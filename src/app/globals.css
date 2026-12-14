@@ -1,8 +1,52 @@
+/*
+ * Design tokens -- the single source of truth for dimensions, type, color
+ * and touch sizing (plan 1.1). Tailwind CSS 4 theme variables in @theme drive
+ * the utility classes; the :root/.dark blocks hold the raw shadcn palette
+ * values those utilities resolve to. Rules locked here (see AGENTS.md):
+ * Tailwind default breakpoints only (no invented tokens), a 4 px spacing
+ * grid via --spacing, a rem type scale whose body/input floor is text-base
+ * (1rem = 16px), 44px/48px minimum touch targets, and safe-area/dvh
+ * utilities so fixed bars respect notches and mobile browser chrome.
+ * Do not add pixel-based type or container sizes; user font settings must
+ * scale the whole UI.
+ */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+/*
+ * Locked structural tokens. Tailwind's defaults are restated explicitly so a
+ * silent upstream default change can never move a breakpoint, the spacing
+ * grid, or body text size in this product without a deliberate diff here.
+ */
+@theme {
+  --spacing: 0.25rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+  /* Type scale in rem. text-xs/text-sm exist for captions and meta labels
+     only; body copy and form inputs must use text-base or larger. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -49,6 +93,9 @@
 }
 
 :root {
+  color-scheme: light;
+  --touch-target: 2.75rem;
+  --touch-target-primary: 3rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -84,6 +131,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -122,9 +170,63 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-base text-foreground;
   }
   html {
     @apply font-sans;
   }
+  /* Form controls at text-base (16px) stop iOS Safari zooming on focus.
+     Component styles in item 1.3 build on this floor, never below it. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/*
+ * Touch-target utilities. Every interactive element is at least 44px tall
+ * and wide; primary POS actions (add item, close bill, pay) use the 48px
+ * variant. Values stay in rem so enlarged user font settings grow targets
+ * instead of shrinking them below the floor.
+ */
+@utility touch-target {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+
+@utility touch-target-primary {
+  min-width: var(--touch-target-primary);
+  min-height: var(--touch-target-primary);
+}
+
+/*
+ * Safe-area padding utilities for fixed bars (bottom navigation, sticky
+ * action bars). viewport-fit=cover is set in the root layout, so without
+ * these the bars would slide under notches and the home indicator.
+ */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@utility py-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
