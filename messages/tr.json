@@ -126,6 +126,13 @@
     "description": "Bu ekran sonraki bir plan aşamasında oluşturulur.",
     "demoText": "Kabuk düzeninin her görünüm alanında ve her iki yönde de kontrol edilebilmesi için yer tutucu içerik."
   },
+  "PricingPage": {
+    "title": "Fiyatlandırma",
+    "loading": "Planlar yükleniyor...",
+    "error": "Planlar yüklenemedi.",
+    "empty": "Kullanılabilir plan yok.",
+    "perMonth": "/ ay"
+  },
   "FeaturesPage": {
     "title": "Özellikler",
     "intro": "Kafeler için tasarlandı.",

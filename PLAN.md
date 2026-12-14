@@ -320,8 +320,10 @@ Content is placeholder copy in both languages until the owner supplies final tex
   a decision to ask the owner, since the backend has no contact endpoint).
   - Added features page and client-side contact form with zod validation; messages in en/tr.
   - Verified: lint, format:check, typecheck, i18n:check, build pass.
-- [ ] 2.3 Pricing page that reads `GET /v1/billing/plans`, shows money from integer kurus in TRY for
+- [x] 2.3 Pricing page that reads `GET /v1/billing/plans`, shows money from integer kurus in TRY for
   both locales, and handles loading, error and empty states.
+  - Added client pricing page fetching plans and formatting money; messages in en/tr.
+  - Verified: lint, format:check, typecheck, i18n:check, build pass.
 - [ ] 2.4 Legal placeholders (terms, privacy, cookies) and a 404/error page; clearly marked as
   drafts until real legal text exists.
 - [ ] 2.5 SEO and performance: metadata per locale, `hreflang`, sitemap, robots, Open Graph, small

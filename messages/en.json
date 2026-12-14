@@ -126,6 +126,13 @@
     "description": "This screen is built in a later plan phase.",
     "demoText": "Placeholder content so the shell layout can be checked at every viewport in both orientations."
   },
+  "PricingPage": {
+    "title": "Pricing",
+    "loading": "Loading plans...",
+    "error": "Could not load plans.",
+    "empty": "No plans available.",
+    "perMonth": "/ month"
+  },
   "FeaturesPage": {
     "title": "Features",
     "intro": "Built for cafes.",
