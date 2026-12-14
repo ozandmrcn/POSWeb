@@ -20,7 +20,12 @@ const colors: Record<Status, string> = {
 
 export function StatusBadge({ status }: { status: Status }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm", colors[status])}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm",
+        colors[status],
+      )}
+    >
       <span aria-hidden="true">●</span>
       {labels[status]}
     </span>
