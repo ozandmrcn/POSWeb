@@ -320,6 +320,15 @@ Goal: lock the dimensions before any feature exists.
   Done when: a first visit with no cookie renders dark, the choice persists across reloads and locales,
   System follows the device, there is no flash on first paint, contrast holds in both themes at the full
   viewport matrix, and the unit and Playwright specs (including 1.6 Slice 5) are updated for the new default.
+  - Implemented: `src/lib/theme.ts` (cookie `theme`, 1-year `Max-Age`, `SameSite=Lax`, dark default), server
+    render in `src/app/[locale]/layout.tsx` reads the cookie and adds `class="dark"` to `<html>` before first
+    paint, client `ThemeSwitcher` component in `src/components/theme-switcher.tsx` added to all three shells
+    (marketing header, app shell, admin shell) and both reference pages (/tokens, /components). Unit tests
+    `tests/unit/lib/theme.test.ts` (3 tests) and Playwright `tests/e2e/theme.spec.ts` (4 tests) cover default
+    dark, persistence, system follow, and 320px overflow. Verified: `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test` (11 files, 72 tests),
+    `npm run build`, `npm run test:e2e` (28/28 pass). Not verified: real-device flash check (headless only),
+    human visual review of screenshots (DOM metrics only), fresh clone run.
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
