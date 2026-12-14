@@ -3,16 +3,22 @@ import { describe, it, expect } from "vitest";
 import en from "../../../messages/en.json";
 import tr from "../../../messages/tr.json";
 
+type Msg = { StatusBadge: Record<string, string> };
+
 describe("StatusBadge messages", () => {
   it("has all five status labels in both locales", () => {
+    const e = en as Msg;
+    const t = tr as Msg;
     for (const key of ["free", "occupied", "paid", "readonly", "error"]) {
-      expect((en as any).StatusBadge[key]).toBeTruthy();
-      expect((tr as any).StatusBadge[key]).toBeTruthy();
+      expect(e.StatusBadge[key]).toBeTruthy();
+      expect(t.StatusBadge[key]).toBeTruthy();
     }
   });
 
   it("labels differ between en and tr", () => {
-    expect((en as any).StatusBadge.free).not.toBe((tr as any).StatusBadge.free);
+    const e = en as Msg;
+    const t = tr as Msg;
+    expect(e.StatusBadge.free).not.toBe(t.StatusBadge.free);
   });
 });
 
