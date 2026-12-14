@@ -240,11 +240,58 @@ Goal: lock the dimensions before any feature exists.
     from the intentional negative fixture in `tests/unit/i18n`.
   - Docs used (checked 2026-12-14): https://next-intl.dev/docs/routing/navigation ,
     `node_modules/next/dist/docs/app/api-reference/file-conventions/route-groups.md` .
-- [ ] 1.3 Core components on shadcn/ui: button, input, select, form field, dialog/drawer
+- [x] 1.3 Core components on shadcn/ui: button, input, select, form field, dialog/drawer
   (bottom sheet on phones, centered from `md`), toast, banner, skeleton, empty state, card list that
   becomes a table from `md`, money display, language switcher, image with placeholder.
   - Done when: every component meets the 44/48 px target rule, has visible focus, and works in
     `en` and `tr` with ~40% longer Turkish strings.
+  - Added the shadcn/ui primitives with the CLI (`button input select label dialog drawer toast
+    skeleton table card alert empty field textarea`, style `base-nova` on Base UI; the CLI needed
+    no new dependencies because `cn` and `@base-ui/react` were already installed) and adapted them
+    to the item 1.1 tokens: all button sizes are at least `h-11` with `lg`/`icon-lg` at 48px and
+    the upstream sub-44px `xs`/`icon-xs`/`icon-sm` sizes removed; input, textarea and the select
+    trigger/options are 44px at `text-base` with upstream `md:text-sm` removed; the dialog is a
+    bottom sheet with safe-area padding on phones and centered from `md`; the drawer stays a
+    bottom sheet but centers horizontally at `max-w-lg` from `md` with safe-area padding; the
+    toast viewport sits at `bottom-20` on phones (clear of the bottom navigation) and
+    `md:bottom-4`. Hard-coded English close labels were replaced with required localized
+    `closeLabel` props (dialog, drawer usage via its footer action, toast via the root-layout
+    `<Toaster>`). Installed exact Stack packages for the form demo: `react-hook-form@7.93.0`,
+    `@hookform/resolvers@7.0.16`, `zod@4.6.7`.
+  - Added the app-level components on those primitives: `Banner` (info/success/warning/error,
+    polite vs assertive roles, optional dismiss), `EmptyState` over the shadcn Empty parts,
+    `ResponsiveTable` (labelled cards below `md`, a real captioned table from `md`, empty-state
+    slot), `Money` + `formatMoney` (integer kurus only, formatted with `Intl.NumberFormat` in the
+    API currency and display locale, non-integer input throws), and `ProductImage` (reserved 4:3
+    frame, icon placeholder for `src: null`, `next/image` fill otherwise). The existing language
+    switcher already met the target rule and is showcased as-is.
+  - Added the localized reference page `/en/components` + `/tr/components` (`ComponentsPage`
+    messages): every component above, with the select, a react-hook-form + zod form on the Field
+    primitives (localized errors, success banner), dialog, drawer and toast as interactive demos.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (9 files, 56 tests) and `npm run build` all pass. A
+    deliberately wrong dialog-width assertion made the component contract test report
+    1 failed / 7 passed; it was restored and passes 8/8. Headless Edge DevTools checks against
+    `npm run start` passed 28/28 cases: the 11 mandatory viewports in both locales on
+    `/components` (no horizontal overflow including 320px, no clipped button labels, 16px body,
+    every visible interactive element at least 44px, localized money grouping, cards below `md`
+    and table from `md`), dialog/drawer/toast/select/form interactions at 320px and 1280px in
+    both locales (dialog bottom-sheet on the phone and centered at desktop, drawer bottom sheet
+    and horizontally centered capped at desktop, toast appears, select shows the localized
+    label, empty form shows field errors and a valid submit shows the success banner), and a
+    real Tab-travel focus check confirming the input's focus ring. Verification caught two
+    defects, both fixed: the select initially displayed raw values (`b`) instead of localized
+    labels (`5089da1`), and the drawer demo had no explicit close action (`7db4a18`). The Base UI
+    select's 1x1 `aria-hidden` form input is a non-interactive proxy (the 44px trigger is the
+    target) and was excluded from the target-size check.
+  - Not run: Playwright (item 1.5), RTL render tests and deep keyboard-order checks (item 1.4),
+    real-device safe-area checks (insets are 0px in emulation), a fresh clone (not required by
+    this item), and human screenshot review (DOM metrics only). The expected "Message key parity
+    failed" line in unit-test output comes from the intentional negative fixture in
+    `tests/unit/i18n`.
+  - Docs used (checked 2026-12-14): https://ui.shadcn.com/docs/cli , the generated `base-nova`
+    component sources under `src/components/ui/`, `node_modules/@base-ui/react/toast/` type
+    definitions (toast manager API), `node_modules/zod/v4/classic/schemas.d.ts` (`z.email`).
 - [ ] 1.4 Component and layout tests: touch-target size, no horizontal overflow at 320 px, long
   Turkish text wraps, keyboard navigation and focus order.
 - [ ] 1.5 Playwright with the viewport matrix (phone, tablet portrait, tablet landscape, desktop
