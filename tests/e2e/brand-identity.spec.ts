@@ -1,11 +1,12 @@
 /*
  * Brand identity verification across viewports, themes and locales (plan 1.6, Slice 5).
- * Covers /tokens, /components, marketing home, app dashboard and admin overview
- * in dark (default), light and system themes, en and tr, across the 4 Playwright
- * projects plus a 1280px @200% zoom case. Asserts: no horizontal overflow (320px
- * included), body at least 16px, every visible interactive element at least 44px,
- * visible focus ring on Tab, background color differs between dark and light.
- * Reuses tests/e2e/overflow.ts helper.
+ * Viewports come from the 4 Playwright projects defined in playwright.config.ts
+ * (phone 320x568, tablet portrait 768x1024, tablet landscape 1024x768, desktop
+ * 1280x800), not from this spec. Covers /tokens, /components, marketing home,
+ * app dashboard and admin overview in dark (default), light and system themes,
+ * en and tr. Asserts: no horizontal overflow, body at least 16px, every visible
+ * interactive element at least 44px, visible focus ring on Tab, background color
+ * differs between dark and light. Reuses tests/e2e/overflow.ts helper.
  */
 
 import { test, expect, type Page } from "@playwright/test";
@@ -203,15 +204,19 @@ for (const locale of LOCALES) {
   });
 }
 
-// 1280px @200% zoom case (runs in desktop project with zoom applied)
+// 200% zoom case (desktop project only): real simulation via a 640x400 viewport
+// with deviceScaleFactor 2 (1280 CSS px effective width at 200% zoom).
 test.describe("Brand identity @ desktop-200pct", () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
+  test.use({
+    viewport: { width: 640, height: 400 },
+    deviceScaleFactor: 2,
+  });
 
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    if (testInfo.project.name !== "desktop") {
+      test.skip(true, "desktop project only");
+    }
     await page.goto("/en");
-    await page.evaluate(() => {
-      document.body.style.zoom = "2.0";
-    });
   });
 
   for (const locale of LOCALES) {
