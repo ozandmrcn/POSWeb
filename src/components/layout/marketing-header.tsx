@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { Menu, UtensilsCrossed, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -69,6 +70,7 @@ export function MarketingHeader() {
 
         <div className="ml-auto flex min-w-0 items-center gap-2">
           <LocaleSwitcher />
+          <ThemeSwitcher />
           <button
             type="button"
             data-marketing-menu-button="true"

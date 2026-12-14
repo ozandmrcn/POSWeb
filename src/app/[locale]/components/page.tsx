@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { Armchair, Save } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Input } from "@/components/ui/input";
@@ -82,8 +83,9 @@ export default async function ComponentsPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl min-w-0 flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
         <LocaleSwitcher />
+        <ThemeSwitcher />
       </div>
       <header className="min-w-0">
         <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>

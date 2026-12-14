@@ -312,5 +312,11 @@
     "paid": "Ödendi",
     "readonly": "Salt okunur",
     "error": "Hata"
+  },
+  "ThemeSwitcher": {
+    "label": "Tema",
+    "dark": "Koyu",
+    "light": "Açık",
+    "system": "Sistem"
   }
 }

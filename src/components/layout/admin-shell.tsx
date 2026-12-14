@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS: { key: string; href: string; icon: LucideIcon }[] = [
@@ -90,6 +91,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </span>
           <div className="ml-auto shrink-0">
             <LocaleSwitcher />
+            <ThemeSwitcher />
           </div>
         </header>
 

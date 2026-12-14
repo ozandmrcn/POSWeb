@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -148,8 +149,9 @@ export default async function DesignTokensPage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl min-w-0 flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8">
       {/* Standalone reference page: it belongs to no surface shell, so it
           hosts its own switcher row instead of inheriting one. */}
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
         <LocaleSwitcher />
+        <ThemeSwitcher />
       </div>
       <header className="min-w-0">
         <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>

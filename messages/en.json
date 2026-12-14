@@ -312,5 +312,11 @@
     "paid": "Paid",
     "readonly": "Read only",
     "error": "Error"
+  },
+  "ThemeSwitcher": {
+    "label": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
   }
 }
