@@ -1,0 +1,18 @@
+{
+  "Metadata": {
+    "siteName": "POSWeb",
+    "title": "POSWeb — Kafe sipariş ve hesap takibi",
+    "description": "Kafeler için sipariş ve hesap takibi."
+  },
+  "HomePage": {
+    "title": "POSWeb",
+    "description": "Kafeler için sipariş ve hesap takibi."
+  },
+  "LocaleSwitcher": {
+    "label": "Dil",
+    "languages": {
+      "en": "English",
+      "tr": "Türkçe"
+    }
+  }
+}

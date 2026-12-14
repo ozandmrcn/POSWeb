@@ -1,0 +1,18 @@
+{
+  "Metadata": {
+    "siteName": "POSWeb",
+    "title": "POSWeb — Cafe order and bill tracking",
+    "description": "Order and bill tracking for cafes."
+  },
+  "HomePage": {
+    "title": "POSWeb",
+    "description": "Order and bill tracking for cafes."
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "languages": {
+      "en": "English",
+      "tr": "Türkçe"
+    }
+  }
+}
