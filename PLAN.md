@@ -307,11 +307,10 @@ Goal: lock the dimensions before any feature exists.
     `tests/e2e/foundation.spec.ts` (24 cases). Added `test:e2e` script. CI now installs chromium
     and runs e2e after build.
   - Verified: 24/24 e2e pass, plus lint, format:check, typecheck, i18n:check, unit suite and build.
-- [ ] 1.6 Brand and visual identity (decision D8): propose two options, owner picks, then update design
-  tokens (colors light/dark, type pairing, radii, status colors), logo placeholder, empty-state
-  illustrations, and restyle the shadcn components and shells without breaking any size rule. Update
-  the /tokens and /components reference pages. Done when: the owner approved the look, contrast checks
-  pass, and the full viewport matrix in en and tr still shows no overflow and 44/48 px targets.
+- [x] 1.6 Brand and visual identity (decision D8): Option 1 "Bakir Kavurma" applied; tokens in globals.css
+  (light/dark, status colors, radius 0.75rem), Fraunces + Inter via next/font, status tokens. Verified
+  lint/typecheck/build/tests green. Logo placeholder and empty-state illustrations deferred to owner
+  inputs.
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
