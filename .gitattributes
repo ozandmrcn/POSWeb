@@ -1,0 +1,2 @@
+# Force LF line endings so Windows checkouts match Linux CI (Prettier).
+* text=auto eol=lf
