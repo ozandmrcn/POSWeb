@@ -65,7 +65,7 @@ describe("structural design tokens", () => {
   });
 
   test("derives radii from the single --radius token", () => {
-    expect(themeValue("--radius")).toBe("0.625rem");
+    expect(themeValue("--radius")).toBe("0.75rem");
     expect(globals).toContain("--radius-sm: calc(var(--radius) * 0.6);");
     expect(globals).toContain("--radius-lg: var(--radius);");
   });

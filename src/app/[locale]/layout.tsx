@@ -11,6 +11,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Toaster } from "@/components/ui/toast";
+import { Fraunces, Inter } from "next/font/google";
+const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-fraunces", display: "swap" });
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -55,8 +58,8 @@ export default async function LocaleLayout({
   const t = await getTranslations("ComponentsPage");
 
   return (
-    <html lang={locale}>
-      <body className="min-h-dvh bg-background text-foreground antialiased">
+    <html lang={locale} className={`${fraunces.variable} ${inter.variable}`}>
+      <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>
           {/* One toast viewport for the whole app; its close button gets the
               localized dismiss label here so feature code never hard-codes it. */}
