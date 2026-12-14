@@ -186,3 +186,5 @@ Notes:
   (server cannot read it, causes flash), `next-themes` (new dependency).
 - **Revisit if:** analytics or feedback show readability problems in bright cafes, the
   cookie conflicts with caching, or the owner approves `next-themes`.
+- **Note:** the theme cookie is a functional cookie and must be listed on the cookies
+  legal page (PLAN item 2.4) as such.
