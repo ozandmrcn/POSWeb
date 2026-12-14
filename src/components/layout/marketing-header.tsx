@@ -5,6 +5,8 @@
  * a toggleable panel under the header; from md the links sit inline. The
  * menu closes on Escape and on navigation, and the toggle always exposes
  * its state with aria-expanded. All targets use the 44px touch token.
+ * Locale and theme switchers move into the mobile menu below md to prevent
+ * horizontal overflow at 320px while keeping 44px touch targets.
  */
 "use client";
 
@@ -69,8 +71,11 @@ export function MarketingHeader() {
         </nav>
 
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          <LocaleSwitcher />
-          <ThemeSwitcher />
+          {/* Switchers visible from md; hidden below md to prevent overflow */}
+          <div className="hidden md:flex items-center gap-2">
+            <LocaleSwitcher />
+            <ThemeSwitcher />
+          </div>
           <button
             type="button"
             data-marketing-menu-button="true"
@@ -119,6 +124,11 @@ export function MarketingHeader() {
               </li>
             ))}
           </ul>
+          {/* Locale and theme switchers inside mobile menu below md */}
+          <div className="mt-4 flex flex-col gap-2">
+            <LocaleSwitcher />
+            <ThemeSwitcher />
+          </div>
         </nav>
       )}
     </header>
