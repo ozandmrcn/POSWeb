@@ -1,0 +1,125 @@
+<!--
+  Purpose: Records the confirmed stack and product decisions for the POS web client.
+  These decisions guide implementation; revisit a decision only when the recorded
+  "Revisit if" condition applies, and record the change here before coding it.
+-->
+
+# Decisions
+
+This file records the approved decisions for the POS web client (`POSWeb`).
+Each item states the decision, the reason, the rejected alternative, and when to
+revisit it. The backend (`POSBackend`) remains the source of truth for business
+rules and API contracts.
+
+## D1 - Project layout
+
+- **Decision:** Use one Next.js project with App Router route groups
+  `(marketing)`, `(app)`, and `(admin)`. Keep the groups splittable so the POS
+  app can move to its own subdomain or project later.
+- **Reason:** A single project keeps shared UI, auth, i18n, types, and tooling in
+  one place while the product is small, and route groups already separate the
+  three surfaces by URL and layout.
+- **Rejected alternative:** Separate Next.js projects for marketing, app, and
+  admin. Rejected for now because it duplicates setup and makes shared auth/type
+  changes harder before the boundaries are proven.
+- **Revisit if:** The app's deploy cadence, performance budget, or access
+  controls diverge enough that a separate project/subdomain is clearly simpler
+  than keeping route groups isolated.
+
+## D2 - Token storage and session transport
+
+- **Decision:** Keep the refresh token in an `httpOnly`, `secure`, same-site
+  cookie managed by thin Next.js route handlers. Keep the access token in memory
+  only. Authenticate the WebSocket with the Socket.IO auth payload only (never a
+  token in the query string).
+- **Reason:** This matches the backend rules (short-lived access token, rotating
+  refresh token, admin and user tokens not interchangeable) while keeping
+  refresh tokens out of browser-readable storage. Socket.IO auth payload avoids
+  leaking tokens into URLs, logs, and browser history.
+- **Rejected alternative:** Storing tokens in `localStorage`/`sessionStorage`.
+  Rejected because browser-readable storage is weaker against XSS and conflicts
+  with the project security rules.
+- **Revisit if:** The hosting topology makes same-origin cookie route handlers
+  impractical (for example a fully separate app origin with no safe proxy path),
+  or the backend adds an approved browser-session mechanism that provides equal
+  or better security.
+
+## D3 - UI kit
+
+- **Decision:** Use Tailwind CSS and shadcn/ui.
+- **Reason:** Tailwind fits the mobile-first, token-driven responsive rules, and
+  shadcn/ui provides accessible primitives that can be adapted to POS touch
+  targets and tablet layouts without locking the project into a heavy runtime
+  theme system.
+- **Rejected alternative:** A prebuilt component suite with fixed styling and
+  heavier runtime assumptions. Rejected because POS screens need tight control
+  over spacing, touch targets, and responsive layout.
+- **Revisit if:** The team needs a component library with stronger built-in
+  enterprise patterns than shadcn/ui can reasonably provide for this scope.
+
+## D4 - Locale selection order
+
+- **Decision:** Resolve locale in this order: saved user choice (cookie), then
+  browser `Accept-Language`, then hosting country hint (Turkey means `tr`), then
+  `en`. A manual language switch always wins and is remembered.
+- **Reason:** The saved choice respects explicit intent, browser language covers
+  first-time visitors, and the country hint gives a sensible Turkey default when
+  language preference is unavailable. `en` is the safe final fallback.
+- **Rejected alternative:** Using only browser language, or only geolocation.
+  Rejected because browser language can miss the desired Turkish default in some
+  cases, and geolocation alone would ignore explicit user preference.
+- **Revisit if:** Product analytics show the default is wrong for a large share
+  of users, or hosting no longer provides a reliable country hint.
+
+## D5 - Admin panel scope
+
+- **Decision:** The first admin panel scope is: business list/detail, business
+  close/reopen, subscription grant/extend/revoke/cancel/history, and user
+  create/deactivate.
+- **Reason:** This covers the backend administration operations already available
+  and needed to operate the SaaS (business lifecycle, entitlement control, and
+  basic user management) without building a broad internal tool.
+- **Rejected alternative:** Building the full set of possible admin operations
+  before the core operational flows are validated. Rejected to keep Phase 9
+  focused and avoid UI for backend capabilities that are not yet needed.
+- **Revisit if:** Support workflows require more admin actions (for example audit
+  browsing, member management, or deeper billing inspection) and the backend
+  endpoints/contracts are ready.
+
+## D6 - Node version
+
+- **Decision:** Use Node.js `26.x` for POSWeb, matching the backend's declared
+  Node version unless Vercel does not support it.
+- **Reason:** The backend currently declares Node 26 (`.github/workflows/ci.yml`
+  sets `NODE_VERSION: '26'`), so using the same major version reduces local and
+  CI drift between repos.
+- **Rejected alternative:** Picking an unrelated LTS version for the web repo.
+  Rejected because it would add avoidable environment differences between the web
+  and backend during development.
+- **Revisit if:** Vercel drops or changes Node 26 support, or the backend changes
+  its declared Node major version.
+
+**Verification note (2026-12-14):** I checked `C:\Users\ozanp\Desktop\POSBackend`
+and did not find a `.nvmrc` file. The backend's Node version is declared as `26`
+in `C:\Users\ozanp\Desktop\POSBackend\.github\workflows\ci.yml`
+(`NODE_VERSION: '26'`). I verified Vercel's supported Node.js versions from the
+official Vercel docs (`https://vercel.com/docs/functions/runtimes/node-js/node-js-versions`,
+last updated 2026-02-27), which list `26.x` (default), `24.x`, and `22.x`.
+Because Vercel supports `26.x`, the selected version is `26.x`.
+
+## Backend settings the web needs
+
+These are backend `.env` settings owned by the backend. The web repo does not
+change them; the owner/configurator sets them in the backend environment.
+
+| Setting | Local example | Purpose |
+| --- | --- | --- |
+| `CORS_ORIGINS` | `http://localhost:3001` | Allowed browser origin for the backend HTTP API and `/ws` Socket.IO namespace. Use the exact web origin (comma-separated when multiple). |
+| `WEB_URL` | `http://localhost:3001/en/payment` | Backend iyzico callback redirect target. After verification the backend redirects here with only `?status=success` or `?status=failed`; it never grants access by itself. |
+| `TRUST_PROXY` | empty locally; usually `1` behind a trusted proxy | Tells the backend how many proxy hops to trust for client IP/rate limiting. Leave empty for direct local access. |
+
+Notes:
+- Local web runs on `http://localhost:3001`; local backend runs on `http://localhost:3000`.
+- The web must not add `/v1` to `NEXT_PUBLIC_API_URL`; the client composes API paths.
+- Production/preview values must use the real deployed web origins/URLs and must
+  be reported to the backend owner before testing hosted flows.
