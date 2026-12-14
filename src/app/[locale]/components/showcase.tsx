@@ -38,8 +38,10 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -179,6 +181,11 @@ export function DrawerDemo() {
             {t("text")}
           </DrawerDescription>
         </DrawerHeader>
+        <DrawerFooter>
+          <DrawerClose render={<Button className="w-full" />}>
+            {t("close")}
+          </DrawerClose>
+        </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );
