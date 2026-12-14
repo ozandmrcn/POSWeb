@@ -14,5 +14,55 @@
       "en": "English",
       "tr": "Türkçe"
     }
+  },
+  "DesignTokens": {
+    "title": "Design tokens",
+    "description": "The shared sizes, type, colors, and touch targets every screen builds on. This page is the reference for later components.",
+    "breakpoints": {
+      "title": "Breakpoints",
+      "description": "Mobile first: base styles are the phone layout; sm, md, lg, xl, and 2xl add wider layouts. No other breakpoints are used.",
+      "current": "Active from this width up:",
+      "base": "Phones, one column",
+      "sm": "Large phones landscape, small tablets",
+      "md": "Tablets portrait, two panes and a side rail",
+      "lg": "Tablets landscape, three panes",
+      "xl": "Laptops and desktops, full sidebar",
+      "xxl": "Large desktops, capped content width"
+    },
+    "spacing": {
+      "title": "Spacing",
+      "description": "Every gap and padding is a multiple of the 4px grid unit (0.25rem), so the layout stays on one rhythm at any size.",
+      "unit": "grid unit"
+    },
+    "type": {
+      "title": "Type scale",
+      "description": "Sizes grow from the body size. Captions may use the two smallest steps; body text and form inputs never go below the base step.",
+      "sample": "Cafe order and bill tracking",
+      "note": "The base step is the smallest size allowed for body text and inputs."
+    },
+    "touch": {
+      "title": "Touch targets",
+      "description": "Every control is at least 44px. Primary POS actions use the larger 48px target. Adjacent targets keep at least 8px between them.",
+      "target": "Standard target (44px)",
+      "primary": "Primary action (48px)"
+    },
+    "radii": {
+      "title": "Corner radii",
+      "description": "One radius token drives every rounded corner, from small chips to large sheets."
+    },
+    "colors": {
+      "title": "Colors",
+      "description": "Semantic colors come in light and dark pairs. Screens use the semantic names, never raw palette values.",
+      "light": "Light",
+      "dark": "Dark preview"
+    },
+    "viewport": {
+      "title": "Viewport and safe areas",
+      "description": "Full-height areas use dvh units so mobile browser bars never hide content. Fixed bars add safe-area padding so they clear notches and the home indicator.",
+      "safeArea": "Safe-area padding demo (pb-safe)",
+      "inputLabel": "Input size check",
+      "inputPlaceholder": "Type here",
+      "inputNote": "Inputs stay at the base text size, so phones do not zoom on focus."
+    }
   }
 }

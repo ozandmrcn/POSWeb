@@ -14,5 +14,55 @@
       "en": "English",
       "tr": "Türkçe"
     }
+  },
+  "DesignTokens": {
+    "title": "Tasarım tokenları",
+    "description": "Her ekranın üzerine inşa edildiği ortak boyutlar, yazı tipleri, renkler ve dokunma hedefleri. Bu sayfa, sonraki bileşenlerin başvurusudur.",
+    "breakpoints": {
+      "title": "Kesme noktaları",
+      "description": "Önce mobil: temel stiller telefon düzenidir; sm, md, lg, xl ve 2xl daha geniş düzenleri ekler. Başka kesme noktası kullanılmaz.",
+      "current": "Bu genişlikten itibaren etkin:",
+      "base": "Telefonlar, tek sütun",
+      "sm": "Büyük telefonlar yatay, küçük tabletler",
+      "md": "Tabletler dikey, iki panel ve yan ray",
+      "lg": "Tabletler yatay, üç panel",
+      "xl": "Dizüstü ve masaüstü bilgisayarlar, tam kenar çubuğu",
+      "xxl": "Büyük masaüstü ekranlar, sınırlı içerik genişliği"
+    },
+    "spacing": {
+      "title": "Boşluklar",
+      "description": "Her aralık ve dolguda 4px ızgara biriminin (0.25rem) katları kullanılır; böylece düzen her boyutta aynı ritmi korur.",
+      "unit": "ızgara birimi"
+    },
+    "type": {
+      "title": "Yazı tipi ölçeği",
+      "description": "Boyutlar gövde boyutundan büyür. Açıklamalar en küçük iki adımı kullanabilir; gövde metni ve form girişleri asla temel adımın altına inmez.",
+      "sample": "Kafe sipariş ve hesap takibi",
+      "note": "Temel adım, gövde metni ve girişler için izin verilen en küçük boyuttur."
+    },
+    "touch": {
+      "title": "Dokunma hedefleri",
+      "description": "Her kontrol en az 44px boyutundadır. Birincil POS işlemleri daha büyük 48px hedefi kullanır. Bitişik hedefler arasında en az 8px boşluk kalır.",
+      "target": "Standart hedef (44px)",
+      "primary": "Birincil işlem (48px)"
+    },
+    "radii": {
+      "title": "Köşe yarıçapları",
+      "description": "Tek yarıçap tokenı, küçük etiketlerden büyük sayfalara kadar her köşeyi belirler."
+    },
+    "colors": {
+      "title": "Renkler",
+      "description": "Anlamsal renkler açık ve koyu çiftler halinde gelir. Ekranlar ham palet değerlerini değil, anlamsal adları kullanır.",
+      "light": "Açık",
+      "dark": "Koyu önizleme"
+    },
+    "viewport": {
+      "title": "Görünüm alanı ve güvenli alanlar",
+      "description": "Tam yükseklikli alanlar dvh birimlerini kullanır; böylece mobil tarayıcı çubukları içeriği gizlemez. Sabit çubuklar, çentik ve ana ekran göstergesinden kurtulmak için güvenli alan dolgusu ekler.",
+      "safeArea": "Güvenli alan dolgusu örneği (pb-safe)",
+      "inputLabel": "Giriş boyutu kontrolü",
+      "inputPlaceholder": "Buraya yazın",
+      "inputNote": "Girişler temel yazı boyutunda kalır; böylece telefonlar odaklanınca yakınlaştırmaz."
+    }
   }
 }

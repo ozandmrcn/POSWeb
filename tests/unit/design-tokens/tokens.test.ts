@@ -7,6 +7,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
+import en from "../../../messages/en.json";
+import tr from "../../../messages/tr.json";
 
 const globals = readFileSync(
   resolve(process.cwd(), "src/app/globals.css"),
@@ -130,5 +132,49 @@ describe("color and viewport tokens", () => {
     expect(layout).toContain('width: "device-width"');
     expect(layout).not.toContain("maximumScale");
     expect(layout).not.toContain("userScalable");
+  });
+});
+
+describe("tokens reference page", () => {
+  const page = readFileSync(
+    resolve(process.cwd(), "src/app/[locale]/tokens/page.tsx"),
+    "utf8",
+  );
+
+  test("renders localized copy from the DesignTokens messages", () => {
+    expect(page).toContain('getTranslations("DesignTokens")');
+    expect(en.DesignTokens.title.length).toBeGreaterThan(0);
+    expect(tr.DesignTokens.title.length).toBeGreaterThan(0);
+    expect(Object.keys(en.DesignTokens).sort()).toEqual(
+      Object.keys(tr.DesignTokens).sort(),
+    );
+    for (const section of [
+      "breakpoints",
+      "spacing",
+      "type",
+      "touch",
+      "radii",
+      "colors",
+      "viewport",
+    ] as const) {
+      expect(Object.keys(en.DesignTokens[section]).sort()).toEqual(
+        Object.keys(tr.DesignTokens[section]).sort(),
+      );
+    }
+  });
+
+  test("demonstrates dvh, safe-area, touch-target and dark utilities", () => {
+    expect(page).toContain("min-h-dvh");
+    expect(page).toContain("pb-safe");
+    expect(page).toContain("touch-target");
+    expect(page).toContain("touch-target-primary");
+    expect(page).toContain('className="dark ');
+  });
+
+  test("keeps the demo input at the base text size without px utilities", () => {
+    expect(page).toContain('htmlFor="token-input-demo"');
+    expect(page).toContain("text-base");
+    expect(page).not.toMatch(/[a-z]+-\d+px/);
+    expect(page).not.toContain("style={{");
   });
 });
