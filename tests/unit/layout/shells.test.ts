@@ -1,0 +1,135 @@
+/*
+ * Guards the layout-shell contract from PLAN.md item 1.2. The responsive
+ * behavior of the marketing, app and admin shells is driven by breakpoint
+ * classes and data markers in the shell components, so a dropped md:hidden,
+ * a missing safe-area padding or a lost noindex must fail here instead of
+ * being discovered only on a real tablet at the counter.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, test } from "vitest";
+import en from "../../../messages/en.json";
+import tr from "../../../messages/tr.json";
+
+const read = (relativePath: string) =>
+  readFileSync(resolve(process.cwd(), relativePath), "utf8");
+
+const marketingHeader = read("src/components/layout/marketing-header.tsx");
+const marketingFooter = read("src/components/layout/marketing-footer.tsx");
+const marketingLayout = read("src/app/[locale]/(marketing)/layout.tsx");
+const appShell = read("src/components/layout/app-shell.tsx");
+const adminShell = read("src/components/layout/admin-shell.tsx");
+const adminLayout = read("src/app/[locale]/(admin)/layout.tsx");
+const rootLayout = read("src/app/[locale]/layout.tsx");
+const tokensPage = read("src/app/[locale]/tokens/page.tsx");
+
+describe("marketing shell", () => {
+  test("collapses navigation behind an accessible toggle below md", () => {
+    expect(marketingHeader).toContain('data-marketing-menu-button="true"');
+    expect(marketingHeader).toContain("aria-expanded={menuOpen}");
+    expect(marketingHeader).toContain('aria-controls="marketing-mobile-menu"');
+    expect(marketingHeader).toContain("md:hidden");
+    expect(marketingHeader).toContain('data-marketing-nav="desktop"');
+    expect(marketingHeader).toContain('data-marketing-nav="mobile"');
+    expect(marketingHeader).toContain("touch-target");
+  });
+
+  test("renders header, content and footer in the marketing layout", () => {
+    expect(marketingLayout).toContain("<MarketingHeader />");
+    expect(marketingLayout).toContain("<MarketingFooter />");
+    expect(marketingFooter).toContain("footer.rights");
+  });
+});
+
+describe("app shell", () => {
+  test("shows bottom navigation on phones and hides it from md", () => {
+    expect(appShell).toContain('data-app-nav="bottom"');
+    expect(appShell).toContain("md:hidden");
+    expect(appShell).toContain("pb-safe");
+    expect(appShell).toContain(
+      'const BOTTOM_NAV_KEYS = ["dashboard", "tables", "bills", "menu", "reports"];',
+    );
+  });
+
+  test("shows the side rail from md and the full sidebar from xl", () => {
+    expect(appShell).toContain('data-app-nav="side"');
+    expect(appShell).toContain("hidden h-dvh w-20");
+    expect(appShell).toContain("md:flex xl:w-64");
+  });
+
+  test("provides a sticky safe-area action bar for page actions", () => {
+    expect(appShell).toContain('data-sticky-action-bar="true"');
+    expect(appShell).toContain("sticky bottom-0");
+    expect(appShell).toContain("pb-safe");
+  });
+});
+
+describe("admin shell", () => {
+  test("keeps the panel usable on phones with a scrollable chip nav", () => {
+    expect(adminShell).toContain('data-admin-nav="side"');
+    expect(adminShell).toContain('data-admin-nav="top"');
+    expect(adminShell).toContain("overflow-x-auto");
+    expect(adminShell).toContain("md:hidden");
+  });
+
+  test("marks the whole admin segment noindex", () => {
+    expect(adminLayout).toContain("index: false");
+    expect(adminLayout).toContain("follow: false");
+  });
+});
+
+describe("shell ownership and stub routes", () => {
+  test("leaves the language switcher to the shells, not the root layout", () => {
+    expect(rootLayout).not.toContain("LocaleSwitcher");
+    expect(appShell).toContain("<LocaleSwitcher />");
+    expect(adminShell).toContain("<LocaleSwitcher />");
+    expect(marketingHeader).toContain("<LocaleSwitcher />");
+    // The standalone tokens page belongs to no shell, so it hosts its own.
+    expect(tokensPage).toContain("<LocaleSwitcher />");
+  });
+
+  test("keeps every shell navigation target routable", () => {
+    const stubPages = [
+      "src/app/[locale]/(marketing)/features/page.tsx",
+      "src/app/[locale]/(marketing)/pricing/page.tsx",
+      "src/app/[locale]/(marketing)/contact/page.tsx",
+      "src/app/[locale]/(app)/dashboard/page.tsx",
+      "src/app/[locale]/(app)/tables/page.tsx",
+      "src/app/[locale]/(app)/bills/page.tsx",
+      "src/app/[locale]/(app)/menu/page.tsx",
+      "src/app/[locale]/(app)/reports/page.tsx",
+      "src/app/[locale]/(app)/staff/page.tsx",
+      "src/app/[locale]/(app)/profile/page.tsx",
+      "src/app/[locale]/(app)/subscription/page.tsx",
+      "src/app/[locale]/(admin)/admin/page.tsx",
+      "src/app/[locale]/(admin)/admin/businesses/page.tsx",
+      "src/app/[locale]/(admin)/admin/subscriptions/page.tsx",
+      "src/app/[locale]/(admin)/admin/users/page.tsx",
+    ];
+    for (const page of stubPages) {
+      expect(existsSync(resolve(process.cwd(), page)), page).toBe(true);
+    }
+  });
+
+  test("keeps shell message keys in parity between en and tr", () => {
+    const namespaces = [
+      "MarketingShell",
+      "AppShell",
+      "AdminShell",
+      "Placeholder",
+    ] as const;
+    for (const namespace of namespaces) {
+      expect(Object.keys(en[namespace]).sort()).toEqual(
+        Object.keys(tr[namespace]).sort(),
+      );
+    }
+    expect(Object.keys(en.AppShell.nav).sort()).toEqual(
+      Object.keys(tr.AppShell.nav).sort(),
+    );
+    expect(en.AppShell.nav.dashboard).toBe("Dashboard");
+    expect(tr.AppShell.nav.dashboard).toBe("Panel");
+    expect(tr.MarketingShell.nav.pricing.length).toBeGreaterThan(
+      en.MarketingShell.nav.pricing.length,
+    );
+  });
+});
