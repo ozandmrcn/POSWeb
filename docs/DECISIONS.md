@@ -123,3 +123,50 @@ Notes:
 - The web must not add `/v1` to `NEXT_PUBLIC_API_URL`; the client composes API paths.
 - Production/preview values must use the real deployed web origins/URLs and must
   be reported to the backend owner before testing hosted flows.
+
+## D7 - State management and API hooks
+
+- **Decision:** Server data (anything from the backend) lives ONLY in TanStack
+  Query. Zustand holds client-only state: the in-memory access token and session
+  status (signed out / claim-less / active business), the active business id,
+  selected table, open panels/sheets, and transient UI preferences.
+- **Zustand rules:** never use the `persist` middleware or any storage for tokens
+  or tenant data (the AGENTS.md token rules win). Stores are created per
+  request/provider (no module-level global store shared on the server). Switching
+  business or signing out resets every store and clears the Query cache. Never copy
+  server data into Zustand.
+- **Hooks:** every backend endpoint gets exactly one custom hook in
+  `src/features/<area>/hooks/` (reads use `useQuery`, writes use `useMutation`),
+  named like `useBills`, `useCloseBill`. Components never call fetch or the API
+  client directly. Query keys come from a per-feature key factory and always
+  include the active business id. Hooks own Idempotency-Key, If-Match, error-code
+  mapping, cache invalidation and optimistic updates (never invented totals). Each
+  hook ships with a test (MSW).
+- **Reason:** TanStack Query is the single source of truth for server data; Zustand
+  is small and fast for ephemeral UI state.
+- **Rejected alternative:** Redux Toolkit (heavier), Zustand for server data
+  (duplicate source of truth, stale and cross-tenant risk), calling the API client
+  from components (scattered logic).
+- **Revisit if:** store boilerplate grows or SSR hydration problems appear.
+- **Note:** this adds `zustand` to the stack; it is installed in the item that
+  first needs it (3.2), not now.
+
+## D8 - Visual identity
+
+- **Decision:** The product is a cafe POS used one-handed at the counter, so the
+  identity is warm, clear and fast to read, not a generic SaaS look. Direction: a
+  distinctive brand color palette (warm primary plus an accent, light and dark), a
+  deliberate type pairing (display + highly legible body, both with Turkish
+  characters), rounded friendly shapes, food and coffee flavored illustrations for
+  empty states, and consistent status colors (free table, occupied, paid,
+  read-only, error) that meet WCAG AA contrast. Tokens stay in `globals.css` and
+  all dimension rules in AGENTS.md remain binding (44/48 px targets, 16 px body,
+  320 px min, no hover-only).
+- **Process:** the agent doing item 1.6 must load and follow the `frontend-design`
+  skill if it is available, propose 2 palette/typography options with a short
+  rationale, and ask the owner to pick before applying. Brand name, logo and final
+  copy are owner inputs.
+- **Reason:** a cafe POS should feel warm and fast, not generic.
+- **Rejected alternative:** keeping the neutral shadcn defaults; fully custom
+  component library.
+- **Revisit if:** the owner supplies a brand guide or a logo.
