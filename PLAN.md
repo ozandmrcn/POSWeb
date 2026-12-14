@@ -314,7 +314,7 @@ Goal: lock the dimensions before any feature exists.
   pass, and the full viewport matrix in en and tr still shows no overflow and 44/48 px targets.
   Progress so far: tokens, fonts, display font, StatusBadge, brand assets and contrast tests done.
   Remaining: Slice 4 reference pages; Slice 5 theme and viewport Playwright.
-- [ ] 1.7 Theme switcher and dark default (decision D9): Dark (default) / Light / System control in the
+- [x] 1.7 Theme switcher and dark default (decision D9): Dark (default) / Light / System control in the
   marketing, app and admin shells and on /tokens and /components, 44 px targets, labels in en and tr,
   choice remembered in a cookie and applied on the server render without flash, mobile and tablet friendly.
   Done when: a first visit with no cookie renders dark, the choice persists across reloads and locales,
