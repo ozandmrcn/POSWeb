@@ -64,5 +64,51 @@
       "inputPlaceholder": "Type here",
       "inputNote": "Inputs stay at the base text size, so phones do not zoom on focus."
     }
+  },
+  "MarketingShell": {
+    "nav": {
+      "label": "Primary",
+      "home": "Home",
+      "features": "Features",
+      "pricing": "Pricing",
+      "contact": "Contact"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "footer": {
+      "note": "Order and bill tracking for cafes.",
+      "rights": "All rights reserved."
+    }
+  },
+  "AppShell": {
+    "title": "POS app",
+    "navLabel": "App navigation",
+    "nav": {
+      "dashboard": "Dashboard",
+      "tables": "Tables",
+      "bills": "Bills",
+      "menu": "Menu",
+      "reports": "Reports",
+      "staff": "Staff",
+      "profile": "Profile",
+      "subscription": "Subscription"
+    },
+    "demoAction": "Demo primary action"
+  },
+  "AdminShell": {
+    "title": "Admin panel",
+    "navLabel": "Admin navigation",
+    "nav": {
+      "overview": "Overview",
+      "businesses": "Businesses",
+      "subscriptions": "Subscriptions",
+      "users": "Users"
+    }
+  },
+  "Placeholder": {
+    "description": "This screen is built in a later plan phase.",
+    "demoText": "Placeholder content so the shell layout can be checked at every viewport in both orientations."
   }
 }

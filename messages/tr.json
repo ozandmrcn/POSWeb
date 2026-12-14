@@ -64,5 +64,51 @@
       "inputPlaceholder": "Buraya yazın",
       "inputNote": "Girişler temel yazı boyutunda kalır; böylece telefonlar odaklanınca yakınlaştırmaz."
     }
+  },
+  "MarketingShell": {
+    "nav": {
+      "label": "Ana",
+      "home": "Ana sayfa",
+      "features": "Özellikler",
+      "pricing": "Fiyatlandırma",
+      "contact": "İletişim"
+    },
+    "menu": {
+      "open": "Menüyü aç",
+      "close": "Menüyü kapat"
+    },
+    "footer": {
+      "note": "Kafeler için sipariş ve hesap takibi.",
+      "rights": "Tüm hakları saklıdır."
+    }
+  },
+  "AppShell": {
+    "title": "POS uygulaması",
+    "navLabel": "Uygulama gezintisi",
+    "nav": {
+      "dashboard": "Panel",
+      "tables": "Masalar",
+      "bills": "Hesaplar",
+      "menu": "Menü",
+      "reports": "Raporlar",
+      "staff": "Personel",
+      "profile": "Profil",
+      "subscription": "Abonelik"
+    },
+    "demoAction": "Birincil işlem örneği"
+  },
+  "AdminShell": {
+    "title": "Yönetim paneli",
+    "navLabel": "Yönetim gezintisi",
+    "nav": {
+      "overview": "Genel bakış",
+      "businesses": "İşletmeler",
+      "subscriptions": "Abonelikler",
+      "users": "Kullanıcılar"
+    }
+  },
+  "Placeholder": {
+    "description": "Bu ekran sonraki bir plan aşamasında oluşturulur.",
+    "demoText": "Kabuk düzeninin her görünüm alanında ve her iki yönde de kontrol edilebilmesi için yer tutucu içerik."
   }
 }
