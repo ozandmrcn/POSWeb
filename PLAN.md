@@ -195,10 +195,51 @@ Goal: lock the dimensions before any feature exists.
   - Docs used (checked 2026-12-14): https://tailwindcss.com/docs/theme ,
     https://tailwindcss.com/docs/functions-and-directives ,
     https://tailwindcss.com/docs/dark-mode , `node_modules/tailwindcss/theme.css` (defaults).
-- [ ] 1.2 Layout shells: marketing shell (header with mobile menu, footer), app shell (bottom
+- [x] 1.2 Layout shells: marketing shell (header with mobile menu, footer), app shell (bottom
   navigation on phones, side rail from `md`, full sidebar from `xl`, sticky action bar with safe
   area), admin shell (desktop-friendly but usable on tablets and phones).
   - Done when: each shell adapts correctly at all matrix viewports and in both orientations.
+  - Built the three route-group layouts (`(marketing)`, `(app)`, `(admin)` under
+    `src/app/[locale]`) with shell components in `src/components/layout/`. Marketing: sticky
+    header with inline nav from `md`, an accessible mobile menu below `md` (toggle with
+    `aria-expanded`/`aria-controls`, closes on Escape and on navigation), language switcher in
+    the header, and a footer. App: five-destination bottom navigation on phones (`pb-safe`,
+    caption-size labels), an 80px icon side rail from `md`, one aside that becomes a 256px
+    labelled sidebar from `xl`, plus an exported `StickyActionBar` (`sticky bottom-16 md:bottom-0`
+    with `pb-safe`) that pages fill with their primary action. Admin: 256px sidebar from `md`,
+    a labelled horizontally scrollable chip nav on phones (the page itself never scrolls
+    sideways), and `robots: noindex, nofollow` on the whole admin segment. The root layout no
+    longer renders a global switcher; each shell owns its header, and the standalone tokens
+    page hosts its own switcher row. No new packages were installed. The owner reported item
+    0.6 done during this session; it remains unticked here because it could not be verified
+    from this machine (no `gh`, no push requested).
+  - Every shell navigation target is a real route: lightweight localized placeholder pages
+    (`src/components/placeholder-page.tsx`) stand in for the marketing, app and admin screens
+    that later phase items build, so each shell renders and navigates end to end now. The app
+    dashboard placeholder carries scrollable cards and a demo 48px primary action in the sticky
+    bar so the stuck position is verifiable. No auth or access logic was added (Phase 3).
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (7 files, 42 tests) and `npm run build` (53 pages) all
+    pass. A deliberately wrong sidebar-width assertion made the shell test file report
+    1 failed / 9 passed; it was restored and passes 10/10. Headless Edge DevTools checks
+    against `npm run start` passed 74/74 cases: the 11 mandatory viewports in both locales on
+    the marketing home, app dashboard and admin overview (66), mobile-menu open/close/Escape
+    interaction at 320px per locale, sticky-bar pinning 64px above the bottom navigation at
+    320x568 (top and mid-scroll, fully visible at max scroll), the standalone tokens page at
+    320px, and a 1280px @200% zoom case per locale on the dashboard. Every case confirmed the
+    document language, no horizontal overflow including 320px, 16px body text, all visible
+    interactive elements at least 44px, the breakpoint-correct shell furniture (menu button
+    below `md`, bottom nav below `md`, rail/`md` width, sidebar from `xl`, admin chip nav below
+    `md`), an `aria-current` dashboard link, and `noindex` on admin pages. Verification caught
+    one real defect, fixed in `b29cce6`: the sticky action bar was covered by the equally
+    sticky bottom navigation on phones until given the `bottom-16` offset.
+  - Not run: Playwright (item 1.5), RTL render tests (DOM environment still not approved), deep
+    keyboard/focus-order checks (item 1.4), real-device notch/safe-area checks (insets are 0px
+    in emulation), a fresh clone (not required by this item), and human screenshot review (DOM
+    metrics only). The expected "Message key parity failed" line in unit-test output comes
+    from the intentional negative fixture in `tests/unit/i18n`.
+  - Docs used (checked 2026-12-14): https://next-intl.dev/docs/routing/navigation ,
+    `node_modules/next/dist/docs/app/api-reference/file-conventions/route-groups.md` .
 - [ ] 1.3 Core components on shadcn/ui: button, input, select, form field, dialog/drawer
   (bottom sheet on phones, centered from `md`), toast, banner, skeleton, empty state, card list that
   becomes a table from `md`, money display, language switcher, image with placeholder.
