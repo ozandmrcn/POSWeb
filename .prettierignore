@@ -13,3 +13,6 @@ coverage/
 .vitest/
 package-lock.json
 *.tsbuildinfo
+
+playwright-report/
+test-results/
