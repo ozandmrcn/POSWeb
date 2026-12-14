@@ -1,14 +1,9 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 type Status = "free" | "occupied" | "paid" | "readonly" | "error";
-
-const labels: Record<Status, string> = {
-  free: "Free",
-  occupied: "Occupied",
-  paid: "Paid",
-  readonly: "Read only",
-  error: "Error",
-};
 
 const colors: Record<Status, string> = {
   free: "bg-status-free/15 text-status-free",
@@ -19,6 +14,7 @@ const colors: Record<Status, string> = {
 };
 
 export function StatusBadge({ status }: { status: Status }) {
+  const t = useTranslations("StatusBadge");
   return (
     <span
       className={cn(
@@ -27,7 +23,7 @@ export function StatusBadge({ status }: { status: Status }) {
       )}
     >
       <span aria-hidden="true">●</span>
-      {labels[status]}
+      {t(status)}
     </span>
   );
 }

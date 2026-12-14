@@ -284,6 +284,23 @@
       "description": "Products without photos keep the same frame with a placeholder icon.",
       "placeholderAlt": "Product photo placeholder",
       "sampleAlt": "Sample product photo"
+    },
+    "status": {
+      "title": "Status",
+      "description": "StatusBadge"
+    },
+    "brand": {
+      "title": "Brand assets",
+      "description": "Logo placeholder and empty-state illustrations.",
+      "logoAlt": "Brand logo placeholder",
+      "emptyAlt": "Empty state illustration"
     }
+  },
+  "StatusBadge": {
+    "free": "Free",
+    "occupied": "Occupied",
+    "paid": "Paid",
+    "readonly": "Read only",
+    "error": "Error"
   }
 }

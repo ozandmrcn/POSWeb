@@ -306,13 +306,30 @@ export default async function ComponentsPage() {
           <ProductImage src={SAMPLE_IMAGE} alt={t("image.sampleAlt")} />
         </div>
       </Section>
-      <Section title="Status" description="StatusBadge">
+      <Section title={t("status.title")} description={t("status.description")}>
         <div className="flex flex-wrap gap-2">
           <StatusBadge status="free" />
           <StatusBadge status="occupied" />
           <StatusBadge status="paid" />
           <StatusBadge status="readonly" />
           <StatusBadge status="error" />
+        </div>
+      </Section>
+
+      <Section title={t("brand.title")} description={t("brand.description")}>
+        <div className="flex flex-wrap items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-placeholder.svg"
+            alt={t("brand.logoAlt")}
+            className="h-12 w-auto"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/empty-cup.svg"
+            alt={t("brand.emptyAlt")}
+            className="h-24 w-auto"
+          />
         </div>
       </Section>
     </main>

@@ -284,6 +284,23 @@
       "description": "Fotoğrafı olmayan ürünler aynı çerçeveyi yer tutucu simgeyle korur.",
       "placeholderAlt": "Ürün fotoğrafı yer tutucusu",
       "sampleAlt": "Örnek ürün fotoğrafı"
+    },
+    "status": {
+      "title": "Durum",
+      "description": "StatusBadge"
+    },
+    "brand": {
+      "title": "Marka varlıkları",
+      "description": "Logo yer tutucusu ve boş durum görselleri.",
+      "logoAlt": "Marka logosu yer tutucusu",
+      "emptyAlt": "Boş durum görseli"
     }
+  },
+  "StatusBadge": {
+    "free": "Boş",
+    "occupied": "Dolu",
+    "paid": "Ödendi",
+    "readonly": "Salt okunur",
+    "error": "Hata"
   }
 }
