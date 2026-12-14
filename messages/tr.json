@@ -142,6 +142,7 @@
     "body": "Aradığınız sayfa mevcut değil."
   },
   "FeaturesPage": {
+    "title": "Özellikler",
     "intro": "Kafeler için tasarlandı.",
     "items": ["Masalar", "Hesaplar", "Menü", "Raporlar", "Personel"]
   },
@@ -154,6 +155,7 @@
     "success": "Mesaj gönderildi."
   },
   "ComponentsPage": {
+    "title": "Temel bileşenler",
     "description": "Her ekranın kullandığı ortak yapı taşları, dokunma ve yazı tokenlarına uyarlanmış hali. Her biri her görünüm alanında iki dilde de kontrol edilir.",
     "switcher": {
       "title": "Dil değiştirici"

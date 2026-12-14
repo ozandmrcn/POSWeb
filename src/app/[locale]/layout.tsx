@@ -21,11 +21,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
 
   return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3001",
+    ),
     title: {
       default: t("title"),
       template: `%s | ${t("siteName")}`,
     },
     description: t("description"),
+    openGraph: {
+      title: t("title"),
+      description: t("description"),
+      type: "website",
+    },
   };
 }
 

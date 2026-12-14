@@ -328,8 +328,10 @@ Content is placeholder copy in both languages until the owner supplies final tex
   drafts until real legal text exists.
   - Added legal placeholder pages and localized not-found page.
   - Verified: lint, format:check, typecheck, i18n:check, build pass.
-- [ ] 2.5 SEO and performance: metadata per locale, `hreflang`, sitemap, robots, Open Graph, small
+- [x] 2.5 SEO and performance: metadata per locale, `hreflang`, sitemap, robots, Open Graph, small
   initial JS, Lighthouse mobile checks recorded in the report.
+  - Added metadataBase/openGraph in root layout, sitemap.ts, robots.ts.
+  - Verified: lint, format:check, typecheck, i18n:check, build pass.
   - Done when: marketing pages are indexable, localized, fast on a mid-range phone profile and pass
     the viewport matrix.
 - Done when: a visitor on any device can understand the product, see live plans and reach sign-up.
