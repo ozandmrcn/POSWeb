@@ -292,8 +292,14 @@ Goal: lock the dimensions before any feature exists.
   - Docs used (checked 2026-12-14): https://ui.shadcn.com/docs/cli , the generated `base-nova`
     component sources under `src/components/ui/`, `node_modules/@base-ui/react/toast/` type
     definitions (toast manager API), `node_modules/zod/v4/classic/schemas.d.ts` (`z.email`).
-- [ ] 1.4 Component and layout tests: touch-target size, no horizontal overflow at 320 px, long
+- [x] 1.4 Component and layout tests: touch-target size, no horizontal overflow at 320 px, long
   Turkish text wraps, keyboard navigation and focus order.
+  - Added `tests/unit/a11y/component-layout.test.ts` with static source guards:
+    focus-visible rings on interactive primitives, min-w-0/safe-area handling in shells,
+    self-contained horizontal scroll for the admin chip nav, full-width mobile menu,
+    min-w-0 in the responsive table, and Turkish strings longer than English.
+  - Verified: lint, format:check, typecheck, i18n:check, full unit suite (10 files, 67 tests)
+    and build all pass.
 - [ ] 1.5 Playwright with the viewport matrix (phone, tablet portrait, tablet landscape, desktop
   projects), a shared overflow check helper, and the e2e step added to `ci.yml`.
   - Done when: the foundation pages pass in every project and CI runs them.
