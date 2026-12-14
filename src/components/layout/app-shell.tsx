@@ -56,7 +56,10 @@ export function StickyActionBar({ children }: { children: ReactNode }) {
   return (
     <div
       data-sticky-action-bar="true"
-      className="sticky bottom-0 z-30 border-t bg-background/95 pb-safe backdrop-blur"
+      // bottom-16 on phones keeps the bar clear of the 64px bottom
+      // navigation, which is also sticky and would otherwise cover it;
+      // from md the bottom navigation is gone, so the bar pins to 0.
+      className="sticky bottom-16 z-30 border-t bg-background/95 pb-safe backdrop-blur md:bottom-0"
     >
       <div className="flex items-center justify-end gap-2 px-4 py-3 sm:px-6">
         {children}
@@ -137,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-app-nav="bottom"
           className="sticky bottom-0 z-40 border-t bg-background pb-safe md:hidden"
         >
-          <ul className="grid grid-cols-5">
+          <ul className="grid min-h-16 grid-cols-5">
             {NAV_ITEMS.filter((item) => BOTTOM_NAV_KEYS.includes(item.key)).map(
               (item) => {
                 const Icon = item.icon;

@@ -59,7 +59,8 @@ describe("app shell", () => {
 
   test("provides a sticky safe-area action bar for page actions", () => {
     expect(appShell).toContain('data-sticky-action-bar="true"');
-    expect(appShell).toContain("sticky bottom-0");
+    expect(appShell).toContain("sticky bottom-16");
+    expect(appShell).toContain("md:bottom-0");
     expect(appShell).toContain("pb-safe");
   });
 });
