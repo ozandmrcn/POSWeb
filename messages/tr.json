@@ -71,6 +71,16 @@
       "light": "Açık",
       "dark": "Koyu önizleme"
     },
+    "brand": {
+      "title": "Marka",
+      "description": "Marka paleti, yazı eşleşmesi ve varlıklar.",
+      "logoAlt": "Marka logosu yer tutucusu",
+      "emptyAlt": "Boş durum görseli",
+      "status": "Durum renkleri",
+      "fraunces": "Fraunces başlık örneği: ğ ş ı İ ö ü ç",
+      "inter": "Inter gövde örneği: ğ ş ı İ ö ü ç",
+      "radius": "0,75rem yarıçap"
+    },
     "viewport": {
       "title": "Görünüm alanı ve güvenli alanlar",
       "description": "Tam yükseklikli alanlar dvh birimlerini kullanır; böylece mobil tarayıcı çubukları içeriği gizlemez. Sabit çubuklar, çentik ve ana ekran göstergesinden kurtulmak için güvenli alan dolgusu ekler.",

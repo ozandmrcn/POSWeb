@@ -155,6 +155,7 @@ describe("tokens reference page", () => {
       "touch",
       "radii",
       "colors",
+      "brand",
       "viewport",
     ] as const) {
       expect(Object.keys(en.DesignTokens[section]).sort()).toEqual(

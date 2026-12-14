@@ -67,9 +67,19 @@
     },
     "colors": {
       "title": "Colors",
-      "description": "Semantic colors come in light and dark pairs. Screens use the semantic names, never raw palette values.",
+      "description": "Semantic color tokens in light and dark.",
       "light": "Light",
-      "dark": "Dark preview"
+      "dark": "Dark"
+    },
+    "brand": {
+      "title": "Brand",
+      "description": "Brand palette, type pairing, and assets.",
+      "logoAlt": "Brand logo placeholder",
+      "emptyAlt": "Empty state illustration",
+      "status": "Status colors",
+      "fraunces": "Fraunces display sample: ğ ş ı İ ö ü ç",
+      "inter": "Inter body sample: ğ ş ı İ ö ü ç",
+      "radius": "0.75rem radius"
     },
     "viewport": {
       "title": "Viewport and safe areas",

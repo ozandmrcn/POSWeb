@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -282,6 +283,37 @@ export default async function DesignTokensPage() {
         </div>
       </Section>
 
+      <Section title={t("brand.title")} description={t("brand.description")}>
+        <div className="flex flex-wrap items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-placeholder.svg"
+            alt={t("brand.logoAlt")}
+            className="h-12 w-auto"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/empty-cup.svg"
+            alt={t("brand.emptyAlt")}
+            className="h-24 w-auto"
+          />
+        </div>
+        <p className="mt-4 font-display text-2xl">{t("brand.fraunces")}</p>
+        <p className="mt-2 text-base">{t("brand.inter")}</p>
+        <div className="mt-4 flex gap-2">
+          <span className="rounded-[0.75rem] border bg-accent px-3 py-2 text-base">
+            {t("brand.radius")}
+          </span>
+        </div>
+        <h3 className="mt-4 text-base font-semibold">{t("brand.status")}</h3>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <StatusBadge status="free" />
+          <StatusBadge status="occupied" />
+          <StatusBadge status="paid" />
+          <StatusBadge status="readonly" />
+          <StatusBadge status="error" />
+        </div>
+      </Section>
       <Section
         title={t("viewport.title")}
         description={t("viewport.description")}
