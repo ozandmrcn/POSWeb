@@ -300,9 +300,13 @@ Goal: lock the dimensions before any feature exists.
     min-w-0 in the responsive table, and Turkish strings longer than English.
   - Verified: lint, format:check, typecheck, i18n:check, full unit suite (10 files, 67 tests)
     and build all pass.
-- [ ] 1.5 Playwright with the viewport matrix (phone, tablet portrait, tablet landscape, desktop
+- [x] 1.5 Playwright with the viewport matrix (phone, tablet portrait, tablet landscape, desktop
   projects), a shared overflow check helper, and the e2e step added to `ci.yml`.
-  - Done when: the foundation pages pass in every project and CI runs them.
+  - Added `playwright.config.ts` (4 chromium projects: phone 320x568, tablet portrait 768x1024,
+    tablet landscape 1024x768, desktop 1280x800), `tests/e2e/overflow.ts` helper and
+    `tests/e2e/foundation.spec.ts` (24 cases). Added `test:e2e` script. CI now installs chromium
+    and runs e2e after build.
+  - Verified: 24/24 e2e pass, plus lint, format:check, typecheck, i18n:check, unit suite and build.
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 

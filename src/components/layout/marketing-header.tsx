@@ -38,10 +38,10 @@ export function MarketingHeader() {
         if (event.key === "Escape") setMenuOpen(false);
       }}
     >
-      <div className="mx-auto flex min-h-16 w-full max-w-6xl min-w-0 items-center gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 w-full max-w-6xl min-w-0 flex-wrap items-center gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className={cn(linkClassName, "shrink-0 px-2 text-lg font-semibold")}
+          className={cn(linkClassName, "min-w-0 px-2 text-lg font-semibold")}
         >
           <UtensilsCrossed aria-hidden="true" className="size-6 shrink-0" />
           <span className="truncate">{siteName}</span>
@@ -67,7 +67,7 @@ export function MarketingHeader() {
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ml-auto flex min-w-0 items-center gap-2">
           <LocaleSwitcher />
           <button
             type="button"
@@ -78,7 +78,7 @@ export function MarketingHeader() {
             onClick={() => setMenuOpen((open) => !open)}
             className={cn(
               linkClassName,
-              "touch-target justify-center border px-0 md:hidden",
+              "touch-target shrink-0 justify-center border px-0 md:hidden",
             )}
           >
             {menuOpen ? (

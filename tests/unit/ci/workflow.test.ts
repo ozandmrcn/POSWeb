@@ -37,11 +37,13 @@ describe("CI workflow", () => {
       "npm test",
       "npm run i18n:check",
       "npm run build",
+      "npx playwright install --with-deps chromium",
+      "npm run test:e2e",
     ]);
   });
 
-  test("keeps browser e2e out until item 1.5", () => {
-    expect(workflow).not.toContain("npm run test:e2e");
-    expect(workflow).not.toMatch(/playwright/i);
+  test("runs browser e2e after build", () => {
+    expect(workflow).toContain("npm run test:e2e");
+    expect(workflow).toMatch(/playwright/i);
   });
 });
