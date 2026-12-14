@@ -7,11 +7,16 @@
  */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Toaster } from "@/components/ui/toast";
 import { Fraunces, Inter } from "next/font/google";
+import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import "../globals.css";
+
 const fraunces = Fraunces({
   subsets: ["latin", "latin-ext"],
   variable: "--font-fraunces",
@@ -22,7 +27,6 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
-import "../globals.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -56,6 +60,17 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+async function ThemeBootstrap() {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const code =
+    theme === "dark"
+      ? "document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';"
+      : theme === "light"
+        ? "document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';"
+        : "if(window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}";
+  return <script dangerouslySetInnerHTML={{ __html: code }} />;
+}
+
 export default async function LocaleLayout({
   children,
 }: {
@@ -66,8 +81,15 @@ export default async function LocaleLayout({
   const t = await getTranslations("ComponentsPage");
 
   return (
-    <html lang={locale} className={`${fraunces.variable} ${inter.variable}`}>
+    <html
+      lang={locale}
+      className={`${fraunces.variable} ${inter.variable} dark`}
+      style={{ colorScheme: "dark" }}
+    >
       <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
+        <Suspense fallback={null}>
+          <ThemeBootstrap />
+        </Suspense>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {/* One toast viewport for the whole app; its close button gets the
               localized dismiss label here so feature code never hard-codes it. */}
