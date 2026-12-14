@@ -13,6 +13,7 @@ import { Armchair, Save } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -303,6 +304,15 @@ export default async function ComponentsPage() {
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
           <ProductImage src={null} alt={t("image.placeholderAlt")} />
           <ProductImage src={SAMPLE_IMAGE} alt={t("image.sampleAlt")} />
+        </div>
+      </Section>
+      <Section title="Status" description="StatusBadge">
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge status="free" />
+          <StatusBadge status="occupied" />
+          <StatusBadge status="paid" />
+          <StatusBadge status="readonly" />
+          <StatusBadge status="error" />
         </div>
       </Section>
     </main>
