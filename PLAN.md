@@ -1,0 +1,221 @@
+# POS Web Plan
+
+Web client for the POS SaaS backend (`C:\Users\ozanp\Desktop\POSBackend`). Work top to bottom.
+Each phase must end running and tested. Every UI item is verified at the mandatory viewport matrix
+in `AGENTS.md` (320 px up to desktop, phones and tablets in both orientations) in both `en` and `tr`.
+
+Backend facts this plan relies on (from the backend README/PLAN, re-check before each API item):
+- Backend Phases 0-9 are implemented. Verified manually: iyzico sandbox checkout/callback/cancel and
+  Cloudflare R2 round trip. Unverified: real iyzico webhook delivery, real SMTP mail, real
+  Cloudflare AI calls, ARM64 runtime, the Oracle server. The web client therefore develops against
+  the local Docker stack and mocks.
+- Backend `.env` needs `CORS_ORIGINS` (web origin), `WEB_URL` (payment return page) and
+  `TRUST_PROXY` for the hosted setup. These are reported, not edited, from this repo.
+
+## Viewport matrix (used by every item)
+| Class | Viewports (W x H) |
+|---|---|
+| Phone | 320x568, 360x640, 375x667, 390x844, 430x932 |
+| Tablet portrait | 768x1024, 820x1180 |
+| Tablet landscape | 1024x768, 1180x820 |
+| Desktop | 1280x800, 1440x900 |
+
+POS layout target: phone = one column + bottom navigation; tablet portrait = two panes + side rail;
+tablet landscape = three panes (tables / bill / menu) + side rail; desktop = full sidebar.
+
+## Phase 0: Foundation
+- [x] 0.1 (decision) Confirm the proposed defaults below and record them in `docs/DECISIONS.md`.
+  - D1 Project layout: one Next.js project with route groups `(marketing)`, `(app)`, `(admin)`,
+    kept splittable so the app can move to its own subdomain later. Alternative: separate projects.
+  - D2 Token storage: refresh token in an httpOnly cookie via thin route handlers, access token in
+    memory only, WebSocket auth through the Socket.IO auth payload. Alternative: `localStorage`
+    (simpler, weaker against XSS).
+  - D3 UI kit: Tailwind CSS + shadcn/ui.
+  - D4 Locale choice: cookie, then `Accept-Language`, then hosting country hint, then `en`;
+    manual switch always wins.
+  - D5 Admin panel scope: start with business list/detail, close/reopen, subscription
+    grant/extend/revoke/cancel/history, user create/deactivate; add the rest on request.
+  - D6 Node version: match the backend's `.nvmrc` unless Vercel does not support it; verify.
+  - Done when: the owner has approved the note and every decision is recorded.
+  - Recorded in `docs/DECISIONS.md`: D1-D6 as approved, with reason, rejected alternative and
+    revisit condition for each, plus "Backend settings the web needs" (`CORS_ORIGINS`, `WEB_URL`,
+    `TRUST_PROXY`) with local examples. Backend `.nvmrc` was not found; backend Node is declared as
+    `26` in `C:\Users\ozanp\Desktop\POSBackend\.github\workflows\ci.yml`. Vercel docs (checked
+    2026-12-14, page last updated 2026-02-27) list `26.x` as supported/default, so `26.x` is
+    selected. No code/runtime verification was possible because the web app is not scaffolded yet
+    (0.2).
+- [ ] 0.2 Scaffold Next.js (App Router, TypeScript strict, Tailwind, shadcn/ui, npm) in this repo,
+  dev server on port 3001, `.env.example` with `NEXT_PUBLIC_API_URL`, `.gitignore` covering `.env*`.
+  - Done when: `npm run dev` serves a placeholder page on port 3001 and the build passes.
+- [ ] 0.3 Tooling: ESLint, Prettier, `typecheck` script, Vitest + Testing Library, commit hooks if
+  approved; fill in the Commands section of `AGENTS.md`.
+  - Done when: lint, format check, typecheck and one sample test pass from a clean clone.
+- [ ] 0.4 Internationalization: `next-intl`, `/en` and `/tr` routes, locale detection order from
+  D4, language switcher, `messages/en.json` and `messages/tr.json`, `i18n:check` key-parity script.
+  - Done when: both locales render, detection follows the agreed order, the choice is remembered,
+    and CI-style key parity fails on a missing key.
+- [ ] 0.5 CI (`ci.yml`): lint, format check, typecheck, unit tests, i18n check, build; npm cache.
+  Playwright joins in item 1.5.
+  - Done when: CI is green on a pull request and a deliberately broken lint rule turns it red.
+- [ ] 0.6 (human) Connect the GitHub repo to Vercel, set `NEXT_PUBLIC_API_URL` per environment,
+  and protect `main` so merging requires green CI. Tell the backend owner the preview/production
+  origins for `CORS_ORIGINS` and `WEB_URL`.
+  - Done when: a preview deployment builds from a PR and `main` cannot merge with red CI.
+- Done when: a clean clone installs, runs on port 3001, passes CI, and the stack decisions are recorded.
+
+## Phase 1: Responsive foundation and design system
+Goal: lock the dimensions before any feature exists.
+- [ ] 1.1 Design tokens: breakpoints (Tailwind defaults), 4 px spacing grid, type scale in `rem`
+  (body and inputs at least 16 px), touch-target sizes (44/48 px), radii, colors with light/dark
+  support, safe-area and `dvh` utilities, viewport meta with `viewport-fit=cover` and zoom allowed.
+  - Done when: a tokens page renders at every viewport with no horizontal overflow at 320 px.
+- [ ] 1.2 Layout shells: marketing shell (header with mobile menu, footer), app shell (bottom
+  navigation on phones, side rail from `md`, full sidebar from `xl`, sticky action bar with safe
+  area), admin shell (desktop-friendly but usable on tablets and phones).
+  - Done when: each shell adapts correctly at all matrix viewports and in both orientations.
+- [ ] 1.3 Core components on shadcn/ui: button, input, select, form field, dialog/drawer
+  (bottom sheet on phones, centered from `md`), toast, banner, skeleton, empty state, card list that
+  becomes a table from `md`, money display, language switcher, image with placeholder.
+  - Done when: every component meets the 44/48 px target rule, has visible focus, and works in
+    `en` and `tr` with ~40% longer Turkish strings.
+- [ ] 1.4 Component and layout tests: touch-target size, no horizontal overflow at 320 px, long
+  Turkish text wraps, keyboard navigation and focus order.
+- [ ] 1.5 Playwright with the viewport matrix (phone, tablet portrait, tablet landscape, desktop
+  projects), a shared overflow check helper, and the e2e step added to `ci.yml`.
+  - Done when: the foundation pages pass in every project and CI runs them.
+- Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
+  enforces it.
+
+## Phase 2: Marketing site (sales)
+Content is placeholder copy in both languages until the owner supplies final text.
+- [ ] 2.1 Home page: hero, value proposition for cafes, feature highlights, how it works, pricing
+  teaser, call to action (sign up / sign in), mobile-first layout, optimized images.
+- [ ] 2.2 Features page and contact page (form validated with zod; the destination of the message is
+  a decision to ask the owner, since the backend has no contact endpoint).
+- [ ] 2.3 Pricing page that reads `GET /v1/billing/plans`, shows money from integer kurus in TRY for
+  both locales, and handles loading, error and empty states.
+- [ ] 2.4 Legal placeholders (terms, privacy, cookies) and a 404/error page; clearly marked as
+  drafts until real legal text exists.
+- [ ] 2.5 SEO and performance: metadata per locale, `hreflang`, sitemap, robots, Open Graph, small
+  initial JS, Lighthouse mobile checks recorded in the report.
+  - Done when: marketing pages are indexable, localized, fast on a mid-range phone profile and pass
+    the viewport matrix.
+- Done when: a visitor on any device can understand the product, see live plans and reach sign-up.
+
+## Phase 3: API client and authentication
+- [ ] 3.1 Generate types from the backend Swagger JSON (`npm run api:types`) and build the typed
+  fetch client: base URL, error shape mapping to stable codes, `X-Request-Id` capture, cursor
+  pagination helpers, `Idempotency-Key` and `If-Match` support, MSW handlers for tests.
+- [ ] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
+  token, single-flight refresh with token rotation (always store the new pair), sign-out, session
+  expiry handling. No token in URLs, storage or logs.
+- [ ] 3.3 Register, login and sign-out screens (register is `name`, `email`, `password` only and
+  creates no business). Password strength rules mirrored from the backend. Login errors are generic.
+- [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
+  (`POST /v1/businesses`), receive fresh tokens and enter the app. Business list and business
+  switching (`GET /v1/businesses`, `POST /v1/auth/switch-business`), including tenant-scoped cache reset.
+- [ ] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
+  level (`FULL`/`READ_ONLY`/`NONE`) from `GET /v1/auth/me`; read-only banner; `NONE` redirects to the
+  subscription screen.
+- [ ] 3.6 Password screens: forgot (always the generic success message), reset with code, change
+  while signed in. Handle `503 FEATURE_DISABLED` for mail.
+- Done when: register, login, create a business, switch businesses, refresh and sign out work in both
+  locales on the whole viewport matrix, and signed-out/claim-less/role guards have tests.
+
+## Phase 4: Subscription and payment
+- [ ] 4.1 Subscription screen: current business status and `accessEndsAt` from
+  `GET /v1/businesses/{id}`, plan list, per-business payment state when the owner has several.
+- [ ] 4.2 Checkout start (`POST /v1/billing/subscriptions` with optional `businessId` and an
+  `Idempotency-Key` created once per intent): render the returned `checkoutFormContent` safely in the
+  payment page. Handle `409` (already active, renewal needed) and `422`/`503` provider failures.
+  - Sandbox only. Never build card fields.
+- [ ] 4.3 Payment return page (`/{locale}/payment?status=success|failed`): show a neutral result,
+  then re-read business status from the backend; access is shown only from backend state. A replayed
+  or manipulated URL must not change what the user can do.
+- [ ] 4.4 Explicit renewal (`renewal: true`) and owner cancel (`/cancel`, optional `businessId`);
+  explain that cancel makes the business read-only; manual subscriptions cannot be cancelled by the
+  owner (`409`) and the UI says so.
+- Done when: with a mocked provider the full pay, return, activate, renew and cancel flows pass at all
+  viewports; real iyzico sandbox is checked manually against the local backend stack and the result
+  is recorded here.
+
+## Phase 5: POS core (the main product screens)
+Priority phase for dimensions: these screens are used on phones and tablets at the counter.
+- [ ] 5.1 Tables screen: list and status of tables (free/occupied), open a bill from a table, CRUD
+  for OWNER/CASHIER, read-only for WAITER. Phone: grid of large cards; tablet: table grid next to the
+  bill pane.
+- [ ] 5.2 Bill screen: open bill, add and remove items with the optional line note (120 characters),
+  running total from the server, `If-Match` versioning with conflict handling, optimistic UI that
+  never invents totals. Layout per device class (phone single column with sticky total/action bar;
+  tablet landscape three panes).
+- [ ] 5.3 Close bill (cash or card) with a stable `Idempotency-Key`, cancel bill with a required
+  reason (OWNER/CASHIER), move bill to another free table. Confirmation sheets sized for touch.
+- [ ] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
+  `bill.updated` (including `previousTableId`) with the cache; reconnect and token refresh handling;
+  two-client e2e.
+- [ ] 5.5 Read-only and role behavior on every POS screen: `READ_ONLY` disables writes with the
+  banner, WAITER sees only permitted actions, `403 ACCESS_READ_ONLY` handled gracefully.
+- Done when: an open table to closed bill flow works on phone and tablet in both orientations, two
+  clients stay in sync, conflicts resolve cleanly, and access levels and roles are covered by tests.
+
+## Phase 6: Menu and images
+- [ ] 6.1 Categories and products CRUD (OWNER/CASHIER write, WAITER read), active/inactive,
+  filters, cursor pagination, money input in lira converted to integer kurus without float errors.
+- [ ] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
+  client-side resize, delete, placeholder when `imageUrl` is null, `503 FEATURE_DISABLED` handling.
+- [ ] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
+  a default; handle library images that answer 404 until the bucket is populated.
+- [ ] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
+  attach, `429 IMAGE_GENERATION_LIMIT_EXCEEDED` and `503` states.
+- Done when: a product can carry an uploaded, default or AI-generated image with every optional
+  provider disabled-safe, on all viewports.
+
+## Phase 7: Staff, profiles and business settings
+- [ ] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,
+  reactivate, role change CASHIER/WAITER; handle `409` cases (owner membership, admin-blocked).
+- [ ] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
+- [ ] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
+  (`GET /v1/profile-avatars`), AI avatar preview and confirm; the correct route group per active role;
+  owner reads staff profiles.
+- [ ] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
+- Done when: an owner manages staff and every role manages its own profile, in both locales and on all
+  viewports.
+
+## Phase 8: Reports
+- [ ] 8.1 Daily report screen (`GET /v1/reports/daily?date=`): revenue, bill count, product sales,
+  date picker, empty days, read-only access allowed. Phone shows summary cards and ranked lists;
+  tablet/desktop adds charts (lazy-loaded).
+- Done when: report numbers match the backend response exactly and render correctly on every viewport.
+
+## Phase 9: Admin panel
+Scope follows decision D5. Separate admin login and session, `noindex`, admin code lazy-loaded and
+never shipped to POS users.
+- [ ] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
+- [ ] 9.2 Business list with filters and cursor pagination, business detail with members and status.
+- [ ] 9.3 Business lifecycle: close and reopen with the required reason.
+- [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
+  required `reason`, `durationDays` 1-3650, `replace` conflict handling.
+- [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
+- Done when: an administrator completes every action in scope on tablet and desktop, the panel is
+  usable on a phone, and user and admin sessions never mix.
+
+## Phase 10: Release
+- [ ] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
+- [ ] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
+  optimization, lazy loading for admin and charts.
+- [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
+- [ ] 10.4 (human) Production domain, Vercel production environment variables, backend `CORS_ORIGINS`,
+  `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
+- [ ] 10.5 End-to-end smoke on the hosted preview against the backend: register, create business,
+  pay in the iyzico sandbox, create a product, open and close a bill, view the report.
+- [ ] 10.6 README and architecture notes for the web repo.
+- Done when: the demo flow works on a real phone and a real tablet against the hosted stack, CI is
+  green, and unverified items are listed honestly.
+
+## Unverified or open (carry forward)
+- Real iyzico webhook delivery and V3 signature (backend Phase B), real SMTP delivery, real Cloudflare
+  AI calls, ARM64 runtime and the Oracle server are unverified in the backend.
+- `ETag` is exposed but no backend endpoint emits it yet; bill versions travel in the body.
+- Library default images (products and avatars) are not uploaded to the bucket yet, so those URLs
+  answer 404 until they are.
+- The contact form destination and final marketing/legal copy need owner input.
