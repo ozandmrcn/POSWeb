@@ -125,9 +125,34 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
     `node_modules/next/dist/docs/app/api-reference/file-conventions/proxy.md` ,
     `node_modules/next/dist/docs/app/api-reference/functions/next-root-params.md` ,
     https://vercel.com/docs/headers/request-headers .
-- [ ] 0.5 CI (`ci.yml`): lint, format check, typecheck, unit tests, i18n check, build; npm cache.
+- [x] 0.5 CI (`ci.yml`): lint, format check, typecheck, unit tests, i18n check, build; npm cache.
   Playwright joins in item 1.5.
   - Done when: CI is green on a pull request and a deliberately broken lint rule turns it red.
+  - Added `.github/workflows/ci.yml` for `push` and `pull_request` with `contents: read`,
+    `actions/checkout@v7`, `actions/setup-node@v7` (`node-version-file: .nvmrc`, `cache: npm`),
+    `npm ci`, lint, format check, typecheck, unit tests, translation key parity and build. The
+    lint step uses `npm run lint -- --max-warnings=0` because the current ESLint config reports
+    rule violations as warnings and plain `npm run lint` otherwise exits successfully. Playwright
+    is deliberately absent until item 1.5. `tests/unit/ci/workflow.test.ts` guards the triggers,
+    permissions, action references, Node pin, cache, exact command order and the absence of e2e.
+  - Verified locally with the exact CI commands: `npm ci` succeeded; lint with zero warnings,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check` and `npm run build` passed;
+    `npm test` passed 5 files / 18 tests. A temporary assertion expecting `contents: write` made
+    the CI guard fail (1 failed test); a temporary unused variable made lint exit 1 with
+    `--max-warnings=0`. Both probes were restored and the final suite is green. `npm ci` printed
+    peer-dependency warnings from the existing ESLint 10 / plugin range mismatch but did not modify
+    `package-lock.json` or add packages. No UI changed, so the viewport matrix was not re-checked.
+  - Not verified: a real GitHub-hosted pull request run or a red remote check, because no push or
+    PR was requested. Local command results are the available equivalent and must be re-observed
+    on GitHub once item 0.6 protects `main`. No npm packages were added; `act`, `actionlint` and
+    other unapproved tools were not installed. The expected "Message key parity failed" line in
+    unit-test output comes from the intentional negative fixture in `tests/unit/i18n`, not from
+    `npm run i18n:check`.
+  - Docs used (checked 2026-12-14): https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions ,
+    https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows ,
+    https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions ,
+    https://github.com/actions/checkout/tags , https://github.com/actions/setup-node/tags ,
+    https://github.com/actions/cache .
 - [ ] 0.6 (human) Connect the GitHub repo to Vercel, set `NEXT_PUBLIC_API_URL` per environment,
   and protect `main` so merging requires green CI. Tell the backend owner the preview/production
   origins for `CORS_ORIGINS` and `WEB_URL`.
