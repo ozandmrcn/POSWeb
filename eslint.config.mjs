@@ -1,3 +1,7 @@
+/*
+ * ESLint flat config: Next.js recommended rules plus generated-file ignores.
+ * The Vitest artifact directory is ignored so lint never reads test output.
+ */
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -12,6 +16,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Test artifacts are generated and must not be linted.
+    ".vitest/**",
   ]),
 ]);
 

@@ -1,0 +1,15 @@
+# Generated artifacts, dependency trees and local files are not source code.
+# Prettier already follows .gitignore; these entries cover committed or
+# generated files that should stay untouched by the formatter.
+# AGENTS.md and DECISIONS.md are governed rule/decision documents; PLAN.md is
+# edited deliberately one item at a time. Item 0.3 must not reformat them.
+AGENTS.md
+PLAN.md
+docs/DECISIONS.md
+.next/
+.vercel/
+node_modules/
+coverage/
+.vitest/
+package-lock.json
+*.tsbuildinfo
