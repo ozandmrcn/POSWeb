@@ -55,9 +55,36 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
     The placeholder was checked in Chromium at all 11 mandatory viewports: no horizontal overflow,
     16 px body text, `lang="en"`, and a zoomable `width=device-width, initial-scale=1,
     viewport-fit=cover` viewport. Tests wait for the framework in item 0.3.
-- [ ] 0.3 Tooling: ESLint, Prettier, `typecheck` script, Vitest + Testing Library, commit hooks if
+- [x] 0.3 Tooling: ESLint, Prettier, `typecheck` script, Vitest + Testing Library, commit hooks if
   approved; fill in the Commands section of `AGENTS.md`.
   - Done when: lint, format check, typecheck and one sample test pass from a clean clone.
+  - Installed exact dev versions: `prettier@3.10.3`, `vitest@5.1.2`,
+    `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2` and `@types/node@26.6.12`.
+    `@types/node@20` was replaced to satisfy Vitest 5's peer range and the Node 26 decision (D6).
+    ESLint 10.17.0 came from item 0.2 and still provides linting. Added scripts `typecheck`,
+    `format`, `format:check`, `test` (`vitest run`) and `test:watch` (`vitest`), plus
+    `prettier.config.mjs`, `.prettierignore`, `vitest.config.mts`, `.vitest/` ignores and a unit
+    test for the real `cn` utility in `src/lib/utils.ts`.
+  - Verified: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`
+    (1 file, 2 tests passed) and `npm run build` all pass. A deliberately wrong assertion made
+    Vitest report 1 failed / 1 passed; the original assertion was restored and passes again.
+    Verification ran in the existing install, not from a freshly cloned directory. No UI changed,
+    so the viewport matrix was not re-checked.
+  - Not added: commit hooks (not approved). The Next.js Vitest guide also recommends `jsdom`,
+    `@vitejs/plugin-react` and `vite-tsconfig-paths`; none are in the Stack section or item 0.3,
+    so they need approval and were not installed. Testing Library is ready for future component
+    tests, but RTL render tests cannot run until a DOM environment is approved. The task forbade
+    editing `AGENTS.md`, so its Commands section was left unchanged even though PLAN.md lists it;
+    the scripts themselves use the intended names. `AGENTS.md`, `PLAN.md` and
+    `docs/DECISIONS.md` are excluded from Prettier so this item cannot reformat governed docs.
+  - Docs used (checked 2026-12-14): https://vitest.dev/guide/ , https://vitest.dev/config/ ,
+    https://vitest.dev/guide/environment , https://nextjs.org/docs/app/guides/testing ,
+    https://nextjs.org/docs/app/guides/testing/vitest ,
+    https://testing-library.com/docs/react-testing-library/intro/ ,
+    https://testing-library.com/docs/react-testing-library/setup ,
+    https://prettier.io/docs/en/install , https://prettier.io/docs/en/configuration ,
+    https://eslint.org/docs/latest/use/configure/configuration-files ,
+    https://www.typescriptlang.org/docs/handbook/compiler-options.html .
 - [ ] 0.4 Internationalization: `next-intl`, `/en` and `/tr` routes, locale detection order from
   D4, language switcher, `messages/en.json` and `messages/tr.json`, `i18n:check` key-parity script.
   - Done when: both locales render, detection follows the agreed order, the choice is remembered,
