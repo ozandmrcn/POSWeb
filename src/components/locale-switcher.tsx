@@ -1,15 +1,23 @@
+"use client";
+
 /*
- * Minimal server-rendered language switcher. Links rather than a client-side
- * select keep the initial bundle small and let next-intl's proxy set the
- * remembered locale cookie when a prefixed route is visited.
+ * Locale switcher. Stays a client component so it can read the current
+ * pathname and keep the user on the same page when changing language.
+ * next-intl writes the remembered locale cookie when a prefixed route is
+ * visited, so no extra cookie handling is needed here.
  */
+import { Suspense } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
 import { routing } from "@/i18n/routing";
 
-export function LocaleSwitcher() {
+function Switcher() {
   const activeLocale = useLocale();
   const t = useTranslations("LocaleSwitcher");
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = Object.fromEntries(searchParams.entries());
 
   return (
     <nav aria-label={t("label")}>
@@ -17,7 +25,7 @@ export function LocaleSwitcher() {
         {routing.locales.map((locale) => (
           <li key={locale}>
             <Link
-              href="/"
+              href={{ pathname, query }}
               locale={locale}
               hrefLang={locale}
               aria-current={locale === activeLocale ? "page" : undefined}
@@ -29,5 +37,13 @@ export function LocaleSwitcher() {
         ))}
       </ul>
     </nav>
+  );
+}
+
+export function LocaleSwitcher() {
+  return (
+    <Suspense fallback={null}>
+      <Switcher />
+    </Suspense>
   );
 }
