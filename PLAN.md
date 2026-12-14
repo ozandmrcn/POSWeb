@@ -312,8 +312,10 @@ Goal: lock the dimensions before any feature exists.
 
 ## Phase 2: Marketing site (sales)
 Content is placeholder copy in both languages until the owner supplies final text.
-- [ ] 2.1 Home page: hero, value proposition for cafes, feature highlights, how it works, pricing
+- [x] 2.1 Home page: hero, value proposition for cafes, feature highlights, how it works, pricing
   teaser, call to action (sign up / sign in), mobile-first layout, optimized images.
+  - Replaced placeholder with marketing home sections and expanded HomePage messages in en/tr.
+  - Verified: lint, format:check, typecheck, i18n:check, build pass.
 - [ ] 2.2 Features page and contact page (form validated with zod; the destination of the message is
   a decision to ask the owner, since the backend has no contact endpoint).
 - [ ] 2.3 Pricing page that reads `GET /v1/billing/plans`, shows money from integer kurus in TRY for

@@ -6,7 +6,22 @@
   },
   "HomePage": {
     "title": "POSWeb",
-    "description": "Kafeler için sipariş ve hesap takibi."
+    "description": "Kafeler için sipariş ve hesap takibi.",
+    "heroTitle": "Kafenizi tezgahtan yönetin",
+    "heroBody": "Masalar, hesaplar, menü ve raporlar tek bir hızlı, mobil öncelikli POS'ta.",
+    "heroCtaPrimary": "Ücretsiz deneyin",
+    "heroCtaSecondary": "Giriş yap",
+    "featuresTitle": "Kafenizin ihtiyacı olan her şey",
+    "featureTables": "Masa durumu tek bakışta",
+    "featureBills": "Hızlı, sürümlü hesaplar",
+    "featureMenu": "Görselli menü",
+    "featureReports": "Günlük raporlar",
+    "howTitle": "Nasıl çalışır",
+    "howStep1": "İşletmenizi oluşturun",
+    "howStep2": "Masaları ve menüyü ekleyin",
+    "howStep3": "Hesap açın ve ödeme alın",
+    "pricingTeaser": "Basit abonelik fiyatlandırması. Planları görün.",
+    "pricingCta": "Fiyatları görüntüle"
   },
   "LocaleSwitcher": {
     "label": "Dil",

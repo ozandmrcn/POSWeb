@@ -6,7 +6,22 @@
   },
   "HomePage": {
     "title": "POSWeb",
-    "description": "Order and bill tracking for cafes."
+    "description": "Order and bill tracking for cafes.",
+    "heroTitle": "Run your cafe from the counter",
+    "heroBody": "Tables, bills, menu and reports in one fast, mobile-first POS.",
+    "heroCtaPrimary": "Start free trial",
+    "heroCtaSecondary": "Sign in",
+    "featuresTitle": "Everything a cafe needs",
+    "featureTables": "Table status at a glance",
+    "featureBills": "Fast, versioned bills",
+    "featureMenu": "Menu with images",
+    "featureReports": "Daily reports",
+    "howTitle": "How it works",
+    "howStep1": "Create your business",
+    "howStep2": "Add tables and menu",
+    "howStep3": "Open bills and get paid",
+    "pricingTeaser": "Simple subscription pricing. See plans.",
+    "pricingCta": "View pricing"
   },
   "LocaleSwitcher": {
     "label": "Language",
