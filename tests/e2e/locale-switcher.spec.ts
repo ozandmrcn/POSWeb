@@ -1,23 +1,11 @@
+import { test, expect } from "@playwright/test";
+import { openMobileMenuIfNeeded } from "./helpers";
+
 /*
  * Verifies the language switcher keeps the current page (and query string)
  * instead of sending the user to the home page of the other locale.
  * On phone viewports the switcher is inside the mobile menu; open it first.
  */
-import { test, expect } from "@playwright/test";
-
-async function openMobileMenuIfNeeded(page: import("@playwright/test").Page) {
-  // The mobile menu button has aria-controls="marketing-mobile-menu"
-  const menuButton = page.locator(
-    'button[aria-controls="marketing-mobile-menu"]',
-  );
-  if (await menuButton.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await menuButton.click();
-    await page.waitForSelector('[data-marketing-nav="mobile"]', {
-      state: "visible",
-      timeout: 5000,
-    });
-  }
-}
 
 test("switches /tr/pricing to /en/pricing keeping the query string", async ({
   page,

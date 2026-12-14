@@ -1,17 +1,5 @@
 import { test, expect } from "@playwright/test";
-
-async function openMobileMenuIfNeeded(page: import("@playwright/test").Page) {
-  const menuButton = page.locator(
-    'button[aria-controls="marketing-mobile-menu"]',
-  );
-  if (await menuButton.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await menuButton.click();
-    await page.waitForSelector('[data-marketing-nav="mobile"]', {
-      state: "visible",
-      timeout: 5000,
-    });
-  }
-}
+import { openMobileMenuIfNeeded } from "./helpers";
 
 async function clickThemeButton(
   page: import("@playwright/test").Page,
