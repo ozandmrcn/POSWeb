@@ -133,8 +133,15 @@
     "empty": "No plans available.",
     "perMonth": "/ month"
   },
+  "Legal": {
+    "title": "Legal",
+    "draft": "Draft placeholder until final legal text is provided."
+  },
+  "NotFoundPage": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist."
+  },
   "FeaturesPage": {
-    "title": "Features",
     "intro": "Built for cafes.",
     "items": ["Tables", "Bills", "Menu", "Reports", "Staff"]
   },

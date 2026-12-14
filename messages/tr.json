@@ -133,8 +133,15 @@
     "empty": "Kullanılabilir plan yok.",
     "perMonth": "/ ay"
   },
+  "Legal": {
+    "title": "Yasal",
+    "draft": "Nihai yasal metin sağlanana kadar taslak yer tutucu."
+  },
+  "NotFoundPage": {
+    "title": "Sayfa bulunamadı",
+    "body": "Aradığınız sayfa mevcut değil."
+  },
   "FeaturesPage": {
-    "title": "Özellikler",
     "intro": "Kafeler için tasarlandı.",
     "items": ["Masalar", "Hesaplar", "Menü", "Raporlar", "Personel"]
   },

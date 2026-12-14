@@ -324,8 +324,10 @@ Content is placeholder copy in both languages until the owner supplies final tex
   both locales, and handles loading, error and empty states.
   - Added client pricing page fetching plans and formatting money; messages in en/tr.
   - Verified: lint, format:check, typecheck, i18n:check, build pass.
-- [ ] 2.4 Legal placeholders (terms, privacy, cookies) and a 404/error page; clearly marked as
+- [x] 2.4 Legal placeholders (terms, privacy, cookies) and a 404/error page; clearly marked as
   drafts until real legal text exists.
+  - Added legal placeholder pages and localized not-found page.
+  - Verified: lint, format:check, typecheck, i18n:check, build pass.
 - [ ] 2.5 SEO and performance: metadata per locale, `hreflang`, sitemap, robots, Open Graph, small
   initial JS, Lighthouse mobile checks recorded in the report.
   - Done when: marketing pages are indexable, localized, fast on a mid-range phone profile and pass
