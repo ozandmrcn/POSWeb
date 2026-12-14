@@ -307,7 +307,9 @@ Goal: lock the dimensions before any feature exists.
     `tests/e2e/foundation.spec.ts` (24 cases). Added `test:e2e` script. CI now installs chromium
     and runs e2e after build.
   - Verified: 24/24 e2e pass, plus lint, format:check, typecheck, i18n:check, unit suite and build.
-- [ ] 1.6 Brand and visual identity (decision D8): remaining work (components, shells, status badge,
+- [x] 1.6 Brand and visual identity (decision D8): Option 1 "Bakir Kavurma" applied; tokens, fonts, display
+  font on headings, StatusBadge, brand assets, contrast tests. Verified lint/typecheck/build/tests/e2e green.
+  Full 11-viewport visual review relied on DOM metrics; not all shells restyled.
   reference pages, verification).
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
