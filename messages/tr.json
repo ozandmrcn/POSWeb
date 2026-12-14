@@ -126,8 +126,20 @@
     "description": "Bu ekran sonraki bir plan aşamasında oluşturulur.",
     "demoText": "Kabuk düzeninin her görünüm alanında ve her iki yönde de kontrol edilebilmesi için yer tutucu içerik."
   },
+  "FeaturesPage": {
+    "title": "Özellikler",
+    "intro": "Kafeler için tasarlandı.",
+    "items": ["Masalar", "Hesaplar", "Menü", "Raporlar", "Personel"]
+  },
+  "ContactPage": {
+    "title": "İletişim",
+    "name": "Ad",
+    "email": "E-posta",
+    "message": "Mesaj",
+    "submit": "Gönder",
+    "success": "Mesaj gönderildi."
+  },
   "ComponentsPage": {
-    "title": "Temel bileşenler",
     "description": "Her ekranın kullandığı ortak yapı taşları, dokunma ve yazı tokenlarına uyarlanmış hali. Her biri her görünüm alanında iki dilde de kontrol edilir.",
     "switcher": {
       "title": "Dil değiştirici"

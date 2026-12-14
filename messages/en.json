@@ -126,8 +126,20 @@
     "description": "This screen is built in a later plan phase.",
     "demoText": "Placeholder content so the shell layout can be checked at every viewport in both orientations."
   },
+  "FeaturesPage": {
+    "title": "Features",
+    "intro": "Built for cafes.",
+    "items": ["Tables", "Bills", "Menu", "Reports", "Staff"]
+  },
+  "ContactPage": {
+    "title": "Contact",
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "submit": "Send",
+    "success": "Message sent."
+  },
   "ComponentsPage": {
-    "title": "Core components",
     "description": "The shared building blocks every screen uses, adapted to the touch and type tokens. Each one is checked at every viewport in both languages.",
     "switcher": {
       "title": "Language switcher"
