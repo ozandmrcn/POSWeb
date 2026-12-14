@@ -161,10 +161,40 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
 
 ## Phase 1: Responsive foundation and design system
 Goal: lock the dimensions before any feature exists.
-- [ ] 1.1 Design tokens: breakpoints (Tailwind defaults), 4 px spacing grid, type scale in `rem`
+- [x] 1.1 Design tokens: breakpoints (Tailwind defaults), 4 px spacing grid, type scale in `rem`
   (body and inputs at least 16 px), touch-target sizes (44/48 px), radii, colors with light/dark
   support, safe-area and `dvh` utilities, viewport meta with `viewport-fit=cover` and zoom allowed.
   - Done when: a tokens page renders at every viewport with no horizontal overflow at 320 px.
+  - Locked the tokens in `src/app/globals.css` (Tailwind 4 `@theme`): explicit default breakpoints
+    `sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem`, `--spacing: 0.25rem`, a rem type scale
+    (`text-xs` to `text-4xl`, body/input floor `text-base` = 1rem, also enforced in the base layer
+    for `body` and `input/select/textarea`), `--touch-target: 2.75rem` / `--touch-target-primary:
+    3rem` with `touch-target`/`touch-target-primary` utilities, existing `--radius`-derived radii,
+    existing neutral light/dark semantic colors plus `color-scheme`, `pt/pb/pl/pr/px/py-safe`
+    utilities using `env(safe-area-inset-*)`, and `min-h-dvh` usage on full-height pages. Viewport
+    meta (`viewport-fit=cover`, zoom allowed) was already set in item 0.4 and is now test-guarded.
+    No new packages were installed. Item 0.6 (human) remains unchecked and untouched: connecting
+    Vercel and protecting `main` still need the owner.
+  - Added the localized reference page `src/app/[locale]/tokens` (`/en/tokens`, `/tr/tokens`) with
+    `DesignTokens` messages in both files: breakpoint list plus live min-width indicators, spacing
+    steps, type specimens (xs/sm labelled caption-only), real 44px/48px demo buttons, radius boxes,
+    light swatches and a `.dark` preview block, a `pb-safe` demo bar and a labelled input-size demo.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (6 files, 32 tests) and `npm run build` all pass. A deliberately
+    wrong touch-target assertion made Vitest report 1 failed / 13 passed in the token test file; it
+    was restored and the file passes 14/14. Headless Edge DevTools checks against `npm run start`
+    passed 24/24 cases: the 11 mandatory viewports in both locales on `/tokens` plus a 1280px @200%
+    zoom case per locale. Each case confirmed the document language, localized heading, no horizontal
+    overflow (including 320px), 16px body and input text, every interactive element at least 44px,
+    zoomable `viewport-fit=cover` meta, breakpoint indicators matching the emulated width, and the
+    dark preview present with `color-scheme: dark`. Real safe-area insets are 0px in emulation and
+    screenshots were not visually inspected (DOM metrics only).
+  - Not run: Playwright (item 1.5), RTL render tests (DOM environment still not approved), a fresh
+    clone (not required by this item), and real-device checks. The expected "Message key parity
+    failed" line in unit-test output comes from the intentional negative fixture in `tests/unit/i18n`.
+  - Docs used (checked 2026-12-14): https://tailwindcss.com/docs/theme ,
+    https://tailwindcss.com/docs/functions-and-directives ,
+    https://tailwindcss.com/docs/dark-mode , `node_modules/tailwindcss/theme.css` (defaults).
 - [ ] 1.2 Layout shells: marketing shell (header with mobile menu, footer), app shell (bottom
   navigation on phones, side rail from `md`, full sidebar from `xl`, sticky action bar with safe
   area), admin shell (desktop-friendly but usable on tablets and phones).
