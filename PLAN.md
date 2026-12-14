@@ -85,10 +85,46 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
     https://prettier.io/docs/en/install , https://prettier.io/docs/en/configuration ,
     https://eslint.org/docs/latest/use/configure/configuration-files ,
     https://www.typescriptlang.org/docs/handbook/compiler-options.html .
-- [ ] 0.4 Internationalization: `next-intl`, `/en` and `/tr` routes, locale detection order from
+- [x] 0.4 Internationalization: `next-intl`, `/en` and `/tr` routes, locale detection order from
   D4, language switcher, `messages/en.json` and `messages/tr.json`, `i18n:check` key-parity script.
   - Done when: both locales render, detection follows the agreed order, the choice is remembered,
     and CI-style key parity fails on a missing key.
+  - Installed exact `next-intl@4.17.3`; no other packages were added. Routing now lives under
+    `src/app/[locale]`, with `src/proxy.ts` (the Next.js 16 replacement for `middleware.ts`),
+    `src/i18n/{routing,locale-detection,navigation,request}.ts` and the `next-intl/plugin`
+    registration in `next.config.ts`. Prefixes are always visible (`/en` and `/tr`).
+  - D4 did not record the exact cookie, country header or root behaviour, so this item chose:
+    `NEXT_LOCALE` cookie for one year, Vercel's `x-vercel-ip-country: TR` hint, and `/`
+    redirecting to the detected locale. The proxy delegates prefix/cookie/Accept-Language
+    priority to next-intl and only supplies the country-based default, giving the effective
+    order prefix, cookie, Accept-Language, country hint, English.
+  - Added a server-rendered language switcher with 44 px targets, localized metadata and
+    en/tr/x-default hreflang alternates, both message files, and a dependency-free
+    `scripts/check-i18n.mjs` exposed as `npm run i18n:check`.
+  - Verified: `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run build`,
+    `npm test` (4 files, 14 tests passed) and `npm run i18n:check` (key parity OK). A
+    deliberately wrong assertion made Vitest report 1 failed / 1 passed; it was restored and
+    the full suite passes again. A temporary fixture missing `HomePage.description` made
+    `i18n:check` exit non-zero and name the missing key.
+  - Headless Edge/Chromium DevTools checks against `npm run start` passed 24/24 locale and
+    viewport cases: the 11 mandatory viewports in both locales plus a 1280px @200% zoom case.
+    Each case confirmed the document language, localized copy, 16 px body text, no horizontal
+    overflow at 320 px, unblocked zoom, `viewport-fit=cover`, hreflang alternates and 44 px+
+    switcher targets. Root redirects passed 6/6, including the TR country hint, saved-cookie
+    precedence and the one-year cookie on a manual `/tr` visit. Screenshots were saved in the
+    temp folder, but this model cannot inspect image files, so the browser check relied on
+    rendered DOM metrics rather than human visual review.
+  - Not run: Playwright (item 1.5), RTL render tests (DOM environment still not approved), and
+    verification from a freshly cloned directory. The generated Next.js `AGENTS.md` blocks
+    were preserved in their own `chore` commit before this item's work began.
+  - Docs used (checked 2026-12-14): https://next-intl.dev/docs/getting-started/app-router/with-i18n-routing ,
+    https://next-intl.dev/docs/routing/middleware , https://next-intl.dev/docs/routing/configuration ,
+    https://next-intl.dev/docs/routing/navigation , https://next-intl.dev/docs/usage/plugin ,
+    https://next-intl.dev/docs/environments/server-client-components ,
+    https://nextjs.org/docs/app/guides/internationalization ,
+    `node_modules/next/dist/docs/app/api-reference/file-conventions/proxy.md` ,
+    `node_modules/next/dist/docs/app/api-reference/functions/next-root-params.md` ,
+    https://vercel.com/docs/headers/request-headers .
 - [ ] 0.5 CI (`ci.yml`): lint, format check, typecheck, unit tests, i18n check, build; npm cache.
   Playwright joins in item 1.5.
   - Done when: CI is green on a pull request and a deliberately broken lint rule turns it red.
