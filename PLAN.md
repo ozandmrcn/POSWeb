@@ -44,9 +44,17 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
     2026-12-14, page last updated 2026-02-27) list `26.x` as supported/default, so `26.x` is
     selected. No code/runtime verification was possible because the web app is not scaffolded yet
     (0.2).
-- [ ] 0.2 Scaffold Next.js (App Router, TypeScript strict, Tailwind, shadcn/ui, npm) in this repo,
+- [x] 0.2 Scaffold Next.js (App Router, TypeScript strict, Tailwind, shadcn/ui, npm) in this repo,
   dev server on port 3001, `.env.example` with `NEXT_PUBLIC_API_URL`, `.gitignore` covering `.env*`.
   - Done when: `npm run dev` serves a placeholder page on port 3001 and the build passes.
+  - Scaffolded Next.js 16.5.1 with React 19, Tailwind CSS 4 and shadcn/ui (`components.json`,
+    neutral theme, `src/lib/utils.ts`). `dev` and `start` use port 3001, Node 26 is pinned via
+    `.nvmrc` and `engines.node`, and `.env.example` documents the backend origin without `/v1`.
+    `.gitignore` now keeps local env files and `.idea/` out of the repo.
+  - Verified `npm run lint`, `npm run build`, and `npm run dev` serving `GET / 200` on port 3001.
+    The placeholder was checked in Chromium at all 11 mandatory viewports: no horizontal overflow,
+    16 px body text, `lang="en"`, and a zoomable `width=device-width, initial-scale=1,
+    viewport-fit=cover` viewport. Tests wait for the framework in item 0.3.
 - [ ] 0.3 Tooling: ESLint, Prettier, `typecheck` script, Vitest + Testing Library, commit hooks if
   approved; fill in the Commands section of `AGENTS.md`.
   - Done when: lint, format check, typecheck and one sample test pass from a clean clone.
