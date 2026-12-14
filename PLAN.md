@@ -314,6 +314,12 @@ Goal: lock the dimensions before any feature exists.
   pass, and the full viewport matrix in en and tr still shows no overflow and 44/48 px targets.
   Progress so far: tokens, fonts, display font, StatusBadge, brand assets and contrast tests done.
   Remaining: Slice 4 reference pages; Slice 5 theme and viewport Playwright.
+- [ ] 1.7 Theme switcher and dark default (decision D9): Dark (default) / Light / System control in the
+  marketing, app and admin shells and on /tokens and /components, 44 px targets, labels in en and tr,
+  choice remembered in a cookie and applied on the server render without flash, mobile and tablet friendly.
+  Done when: a first visit with no cookie renders dark, the choice persists across reloads and locales,
+  System follows the device, there is no flash on first paint, contrast holds in both themes at the full
+  viewport matrix, and the unit and Playwright specs (including 1.6 Slice 5) are updated for the new default.
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
@@ -347,7 +353,7 @@ Content is placeholder copy in both languages until the owner supplies final tex
 - Done when: a visitor on any device can understand the product, see live plans and reach sign-up.
 
 ## Phase 3: API client and authentication
-Order: do 1.6 and 2.6 before starting Phase 3.
+Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
 - [ ] 3.1 Generate types from the backend Swagger JSON (`npm run api:types`) and build the typed
   fetch client: base URL, error shape mapping to stable codes, `X-Request-Id` capture, cursor
   pagination helpers, `Idempotency-Key` and `If-Match` support, MSW handlers for tests. Every

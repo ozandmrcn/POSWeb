@@ -170,3 +170,19 @@ Notes:
 - **Rejected alternative:** keeping the neutral shadcn defaults; fully custom
   component library.
 - **Revisit if:** the owner supplies a brand guide or a logo.
+
+## D9 - Theme switcher and default theme
+
+- **Decision:** Users can choose Dark, Light or System manually. The DEFAULT is Dark: a
+  visitor with no saved choice gets the dark theme regardless of the device setting.
+  System (follow `prefers-color-scheme`) remains a selectable option. The choice is
+  stored in a first-party cookie (for example `theme`, one year, `SameSite=Lax`, not
+  `httpOnly` because the client switcher writes it) and read on the server so the
+  first HTML already has the right theme with no flash. No new npm package (`next-themes`
+  is not in the Stack; it would need owner approval).
+- **Reason:** Dark suits the counter and the brand's warm look, and a cookie avoids a
+  wrong-theme flash, consistent with the locale cookie.
+- **Rejected alternative:** System as default (owner preference is dark), `localStorage`
+  (server cannot read it, causes flash), `next-themes` (new dependency).
+- **Revisit if:** analytics or feedback show readability problems in bright cafes, the
+  cookie conflicts with caching, or the owner approves `next-themes`.
