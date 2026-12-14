@@ -110,5 +110,137 @@
   "Placeholder": {
     "description": "This screen is built in a later plan phase.",
     "demoText": "Placeholder content so the shell layout can be checked at every viewport in both orientations."
+  },
+  "ComponentsPage": {
+    "title": "Core components",
+    "description": "The shared building blocks every screen uses, adapted to the touch and type tokens. Each one is checked at every viewport in both languages.",
+    "switcher": {
+      "title": "Language switcher"
+    },
+    "button": {
+      "title": "Button",
+      "description": "Every size stays at least 44px tall; the large size is the 48px primary action target.",
+      "default": "Default",
+      "secondary": "Secondary",
+      "outline": "Outline",
+      "ghost": "Ghost",
+      "destructive": "Destructive",
+      "link": "Link",
+      "large": "Large primary",
+      "iconLabel": "Save"
+    },
+    "input": {
+      "title": "Input and textarea",
+      "description": "Fields are 44px targets at the 16px base text size, so phones never zoom on focus.",
+      "label": "Business name",
+      "placeholder": "Type here",
+      "helper": "Shown under the field as helper text.",
+      "noteLabel": "Order note",
+      "notePlaceholder": "Optional note"
+    },
+    "select": {
+      "title": "Select",
+      "description": "The trigger and every option are at least 44px tall.",
+      "label": "Choose a table",
+      "placeholder": "Select a table",
+      "tableA": "Table A",
+      "tableB": "Table B",
+      "tableC": "Table C"
+    },
+    "form": {
+      "title": "Form field",
+      "description": "Labels, helper text and errors stay attached to their fields; submit with empty fields to see the errors.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Your name",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "submit": "Submit",
+      "success": "The demo form submitted successfully.",
+      "errors": {
+        "nameMin": "Enter at least 2 characters.",
+        "emailInvalid": "Enter a valid email address."
+      }
+    },
+    "dialog": {
+      "title": "Dialog",
+      "description": "A bottom sheet on phones, centered from md.",
+      "trigger": "Open dialog",
+      "heading": "Dialog heading",
+      "text": "Dialog body text explains the choice before the user confirms.",
+      "close": "Close dialog"
+    },
+    "drawer": {
+      "title": "Drawer",
+      "description": "A bottom sheet on phones; from md it centers horizontally with a capped width.",
+      "trigger": "Open drawer",
+      "heading": "Drawer heading",
+      "text": "Drawer body text, swiped away or closed with the button.",
+      "close": "Close drawer"
+    },
+    "toast": {
+      "title": "Toast",
+      "description": "Transient confirmations appear above the bottom navigation on phones.",
+      "trigger": "Show toast",
+      "messageTitle": "Saved",
+      "messageText": "The change was saved successfully.",
+      "close": "Dismiss notification"
+    },
+    "banner": {
+      "title": "Banner",
+      "description": "Persistent notices with polite or assertive roles; the first one can be dismissed.",
+      "close": "Dismiss banner",
+      "info": {
+        "title": "Information",
+        "text": "A subscription renewal is due next week."
+      },
+      "success": {
+        "title": "Saved",
+        "text": "The menu was updated."
+      },
+      "warning": {
+        "title": "Check needed",
+        "text": "Two bills are open for more than four hours."
+      },
+      "error": {
+        "title": "Could not save",
+        "text": "The table could not be updated. Try again."
+      }
+    },
+    "skeleton": {
+      "title": "Skeleton",
+      "description": "Reserved space while content loads, so the layout does not jump.",
+      "loading": "Loading content"
+    },
+    "empty": {
+      "title": "Empty state",
+      "description": "Shown when a list has no rows yet.",
+      "heading": "No tables yet",
+      "text": "Tables you add will appear here.",
+      "action": "Add a table"
+    },
+    "list": {
+      "title": "Card list to table",
+      "description": "Rows are cards on phones and become a real table from md.",
+      "caption": "Open bills by table",
+      "name": "Table",
+      "total": "Total",
+      "status": "Status",
+      "occupied": "Occupied",
+      "free": "Free",
+      "tableName": "Table {number}"
+    },
+    "money": {
+      "title": "Money display",
+      "description": "Integer kurus from the API, formatted in the API currency for the active locale.",
+      "zeroLabel": "Zero",
+      "sampleLabel": "Sample total",
+      "negativeLabel": "Negative example"
+    },
+    "image": {
+      "title": "Image with placeholder",
+      "description": "Products without photos keep the same frame with a placeholder icon.",
+      "placeholderAlt": "Product photo placeholder",
+      "sampleAlt": "Sample product photo"
+    }
   }
 }

@@ -110,5 +110,137 @@
   "Placeholder": {
     "description": "Bu ekran sonraki bir plan aşamasında oluşturulur.",
     "demoText": "Kabuk düzeninin her görünüm alanında ve her iki yönde de kontrol edilebilmesi için yer tutucu içerik."
+  },
+  "ComponentsPage": {
+    "title": "Temel bileşenler",
+    "description": "Her ekranın kullandığı ortak yapı taşları, dokunma ve yazı tokenlarına uyarlanmış hali. Her biri her görünüm alanında iki dilde de kontrol edilir.",
+    "switcher": {
+      "title": "Dil değiştirici"
+    },
+    "button": {
+      "title": "Düğme",
+      "description": "Her boyut en az 44px yüksekliğinde kalır; büyük boyut 48px birincil işlem hedefidir.",
+      "default": "Varsayılan",
+      "secondary": "İkincil",
+      "outline": "Çerçeveli",
+      "ghost": "Sade",
+      "destructive": "Yıkıcı",
+      "link": "Bağlantı",
+      "large": "Büyük birincil",
+      "iconLabel": "Kaydet"
+    },
+    "input": {
+      "title": "Giriş ve çok satırlı giriş",
+      "description": "Alanlar 16px temel yazı boyutunda 44px hedeflerdir; böylece telefonlar odaklanınca yakınlaştırmaz.",
+      "label": "İşletme adı",
+      "placeholder": "Buraya yazın",
+      "helper": "Yardımcı metin alanın altında görünür.",
+      "noteLabel": "Sipariş notu",
+      "notePlaceholder": "İsteğe bağlı not"
+    },
+    "select": {
+      "title": "Seçim",
+      "description": "Seçim düğmesi ve her seçenek en az 44px yüksekliğindedir.",
+      "label": "Bir masa seçin",
+      "placeholder": "Bir masa seçin",
+      "tableA": "Masa A",
+      "tableB": "Masa B",
+      "tableC": "Masa C"
+    },
+    "form": {
+      "title": "Form alanı",
+      "description": "Etiketler, yardımcı metin ve hatalar alanlarına bağlı kalır; hataları görmek için alanlar boşken gönderin.",
+      "nameLabel": "Ad",
+      "namePlaceholder": "Adınız",
+      "emailLabel": "E-posta",
+      "emailPlaceholder": "siz@ornek.com",
+      "submit": "Gönder",
+      "success": "Örnek form başarıyla gönderildi.",
+      "errors": {
+        "nameMin": "En az 2 karakter girin.",
+        "emailInvalid": "Geçerli bir e-posta adresi girin."
+      }
+    },
+    "dialog": {
+      "title": "İletişim penceresi",
+      "description": "Telefonlarda alttan açılan bir sayfadır; md boyutundan itibaren ortalanır.",
+      "trigger": "İletişimi aç",
+      "heading": "İletişim başlığı",
+      "text": "İletişim gövde metni, kullanıcı onaylamadan önce seçimi açıklar.",
+      "close": "İletişimi kapat"
+    },
+    "drawer": {
+      "title": "Çekmece",
+      "description": "Telefonlarda alttan açılan bir sayfadır; md boyutundan itibaren genişliği sınırlanır ve yatayda ortalanır.",
+      "trigger": "Çekmeceyi aç",
+      "heading": "Çekmece başlığı",
+      "text": "Kaydırarak kapatılan veya düğmeyle kapatılan çekmece gövde metni.",
+      "close": "Çekmeceyi kapat"
+    },
+    "toast": {
+      "title": "Bildirim",
+      "description": "Geçici onaylar telefonlarda alt gezintinin üzerinde görünür.",
+      "trigger": "Bildirimi göster",
+      "messageTitle": "Kaydedildi",
+      "messageText": "Değişiklik başarıyla kaydedildi.",
+      "close": "Bildirimi kapat"
+    },
+    "banner": {
+      "title": "Afiş",
+      "description": "Nazik veya ısrarcı rollere sahip kalıcı duyurular; ilki kapatılabilir.",
+      "close": "Afişi kapat",
+      "info": {
+        "title": "Bilgi",
+        "text": "Abonelik yenilemesi gelecek hafta yapılmalıdır."
+      },
+      "success": {
+        "title": "Kaydedildi",
+        "text": "Menü güncellendi."
+      },
+      "warning": {
+        "title": "Kontrol gerekli",
+        "text": "İki hesap dört saatten uzun süredir açıktır."
+      },
+      "error": {
+        "title": "Kaydedilemedi",
+        "text": "Masa güncellenemedi. Tekrar deneyin."
+      }
+    },
+    "skeleton": {
+      "title": "İskelet",
+      "description": "İçerik yüklenirken ayrılan alan sayesinde düzen zıplamaz.",
+      "loading": "İçerik yükleniyor"
+    },
+    "empty": {
+      "title": "Boş durum",
+      "description": "Bir listede henüz satır yokken görünür.",
+      "heading": "Henüz masa yok",
+      "text": "Eklediğiniz masalar burada görünecektir.",
+      "action": "Masa ekle"
+    },
+    "list": {
+      "title": "Kart listesinden tabloya",
+      "description": "Satırlar telefonlarda karttır; md boyutundan itibaren gerçek bir tabloya dönüşür.",
+      "caption": "Masaya göre açık hesaplar",
+      "name": "Masa",
+      "total": "Toplam",
+      "status": "Durum",
+      "occupied": "Dolu",
+      "free": "Boş",
+      "tableName": "Masa {number}"
+    },
+    "money": {
+      "title": "Para gösterimi",
+      "description": "API'den gelen tamsayı kuruş, etkin dil için API para birimiyle biçimlendirilir.",
+      "zeroLabel": "Sıfır",
+      "sampleLabel": "Örnek toplam",
+      "negativeLabel": "Negatif örnek"
+    },
+    "image": {
+      "title": "Yer tutuculu görsel",
+      "description": "Fotoğrafı olmayan ürünler aynı çerçeveyi yer tutucu simgeyle korur.",
+      "placeholderAlt": "Ürün fotoğrafı yer tutucusu",
+      "sampleAlt": "Örnek ürün fotoğrafı"
+    }
   }
 }

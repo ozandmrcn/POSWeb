@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { Toaster } from "@/components/ui/toast";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -43,12 +44,15 @@ export default async function LocaleLayout({
 }) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const t = await getTranslations("ComponentsPage");
 
   return (
     <html lang={locale}>
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
+          {/* One toast viewport for the whole app; its close button gets the
+              localized dismiss label here so feature code never hard-codes it. */}
+          <Toaster closeLabel={t("toast.close")}>{children}</Toaster>
         </NextIntlClientProvider>
       </body>
     </html>
