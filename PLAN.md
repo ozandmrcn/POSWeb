@@ -317,10 +317,12 @@ Goal: lock the dimensions before any feature exists.
   - Done when: Slice 5 (theme and viewport Playwright) completed.
   - Added comprehensive e2e test `tests/e2e/brand-identity.spec.ts` covering 5 pages (marketing home,
     tokens, components, app dashboard, admin overview) × 3 themes (dark, light, system) × 2 locales
-    (en, tr) × 5 viewports (320x568, 360x640, 375x667, 390x844, 430x932) = 150 test cases,
-    plus desktop-200% zoom (120 cases) and background-differs cross-theme checks (2 cases) = 272
-    main assertions, plus 6 display-font tests + 6 foundation overflow tests + 2 locale-switcher
-    tests + 4 theme tests = 312 total tests.
+    (en, tr) × 4 Playwright projects (phone 320x568, tablet portrait 768x1024, tablet landscape
+    1024x768, desktop 1280x800) = 120 test cases, plus a desktop-only 200% zoom simulation
+    (viewport 640x400, deviceScaleFactor 2) covering the same matrix = 120 cases, plus per-locale
+    cross-theme background-differs checks (2 per locale) = 4 cases, plus the zoom group's own
+    background-differs checks (2 per locale) = 4 cases. `npx playwright test --list` reports 256 tests
+    in brand-identity.spec.ts and 312 tests total across 5 e2e files.
   - Fixed marketing header horizontal overflow at 320px by moving LocaleSwitcher/ThemeSwitcher into
     the mobile menu below `md` (`src/components/layout/marketing-header.tsx`).
   - Updated `tests/e2e/locale-switcher.spec.ts` and `tests/e2e/theme.spec.ts` to open mobile menu
