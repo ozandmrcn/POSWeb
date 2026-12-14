@@ -1,13 +1,14 @@
 /*
- * Localized root layout: supplies the request locale and messages to next-intl,
- * sets the document language, and hosts the minimal language switcher. The
- * viewport preserves zoom and safe-area insets for later POS shell bars.
+ * Localized root layout: supplies the request locale and messages to next-intl
+ * and sets the document language. Each surface owns its header since the
+ * shells landed (item 1.2), so the language switcher lives in the marketing,
+ * app and admin shells rather than here. The viewport preserves zoom and
+ * safe-area insets for the shell bars.
  */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import { LocaleSwitcher } from "@/components/locale-switcher";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -47,9 +48,6 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body className="min-h-dvh bg-background text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <header className="flex justify-end px-4 pt-4">
-            <LocaleSwitcher />
-          </header>
           {children}
         </NextIntlClientProvider>
       </body>

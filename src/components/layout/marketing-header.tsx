@@ -1,0 +1,124 @@
+/*
+ * Marketing header (item 1.2). This is a client component because the mobile
+ * menu toggle and active-link detection need interaction state; the markup
+ * is still server-rendered to HTML. Below md the navigation collapses into
+ * a toggleable panel under the header; from md the links sit inline. The
+ * menu closes on Escape and on navigation, and the toggle always exposes
+ * its state with aria-expanded. All targets use the 44px touch token.
+ */
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Menu, UtensilsCrossed, X } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { key: "home", href: "/" },
+  { key: "features", href: "/features" },
+  { key: "pricing", href: "/pricing" },
+  { key: "contact", href: "/contact" },
+] as const;
+
+const linkClassName =
+  "touch-target inline-flex items-center gap-2 rounded-md px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export function MarketingHeader() {
+  const t = useTranslations("MarketingShell");
+  const siteName = useTranslations("Metadata")("siteName");
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <header
+      className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setMenuOpen(false);
+      }}
+    >
+      <div className="mx-auto flex min-h-16 w-full max-w-6xl min-w-0 items-center gap-2 px-4 sm:px-6">
+        <Link
+          href="/"
+          className={cn(linkClassName, "shrink-0 px-2 text-lg font-semibold")}
+        >
+          <UtensilsCrossed aria-hidden="true" className="size-6 shrink-0" />
+          <span className="truncate">{siteName}</span>
+        </Link>
+
+        <nav
+          aria-label={t("nav.label")}
+          data-marketing-nav="desktop"
+          className="ml-4 hidden items-center gap-1 md:flex"
+        >
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.key}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className={cn(
+                linkClassName,
+                pathname === item.href && "bg-accent font-medium",
+              )}
+            >
+              {t(`nav.${item.key}`)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <LocaleSwitcher />
+          <button
+            type="button"
+            data-marketing-menu-button="true"
+            aria-expanded={menuOpen}
+            aria-controls="marketing-mobile-menu"
+            aria-label={menuOpen ? t("menu.close") : t("menu.open")}
+            onClick={() => setMenuOpen((open) => !open)}
+            className={cn(
+              linkClassName,
+              "touch-target justify-center border px-0 md:hidden",
+            )}
+          >
+            {menuOpen ? (
+              <X aria-hidden="true" className="size-6" />
+            ) : (
+              <Menu aria-hidden="true" className="size-6" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <nav
+          id="marketing-mobile-menu"
+          aria-label={t("nav.label")}
+          data-marketing-nav="mobile"
+          className="border-t bg-background px-4 py-2 md:hidden"
+        >
+          <ul className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                  // Navigation always collapses the menu so the panel never
+                  // covers the page the user just chose.
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    linkClassName,
+                    "w-full",
+                    pathname === item.href && "bg-accent font-medium",
+                  )}
+                >
+                  {t(`nav.${item.key}`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}

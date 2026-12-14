@@ -1,7 +1,8 @@
 /*
- * Localized placeholder home page. All visible copy comes from the committed
- * message files, while hreflang alternates point search engines at both
- * prefixed versions. Item 2.1 replaces the placeholder with marketing copy.
+ * Localized placeholder home page inside the marketing shell (item 1.2).
+ * All visible copy comes from the committed message files, while hreflang
+ * alternates point search engines at both prefixed versions. Item 2.1
+ * replaces the placeholder with marketing copy.
  */
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
@@ -26,7 +27,7 @@ export default function HomePage() {
   const t = useTranslations("HomePage");
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-prose flex-col justify-center px-4 py-8">
+    <main className="mx-auto flex max-w-prose min-w-0 flex-col justify-center px-4 py-16">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <p className="mt-2 text-base">{t("description")}</p>
     </main>

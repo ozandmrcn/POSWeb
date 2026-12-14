@@ -10,6 +10,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { LocaleSwitcher } from "@/components/locale-switcher";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -144,6 +145,11 @@ export default async function DesignTokensPage() {
     // min-h-dvh keeps the page correct under mobile browser bars; vh would
     // be hidden behind them on phones.
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl min-w-0 flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8">
+      {/* Standalone reference page: it belongs to no surface shell, so it
+          hosts its own switcher row instead of inheriting one. */}
+      <div className="flex justify-end">
+        <LocaleSwitcher />
+      </div>
       <header className="min-w-0">
         <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
         <p className="mt-2 max-w-prose text-base break-words">
