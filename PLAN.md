@@ -307,6 +307,11 @@ Goal: lock the dimensions before any feature exists.
     `tests/e2e/foundation.spec.ts` (24 cases). Added `test:e2e` script. CI now installs chromium
     and runs e2e after build.
   - Verified: 24/24 e2e pass, plus lint, format:check, typecheck, i18n:check, unit suite and build.
+- [ ] 1.6 Brand and visual identity (decision D8): propose two options, owner picks, then update design
+  tokens (colors light/dark, type pairing, radii, status colors), logo placeholder, empty-state
+  illustrations, and restyle the shadcn components and shells without breaking any size rule. Update
+  the /tokens and /components reference pages. Done when: the owner approved the look, contrast checks
+  pass, and the full viewport matrix in en and tr still shows no overflow and 44/48 px targets.
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
@@ -334,20 +339,28 @@ Content is placeholder copy in both languages until the owner supplies final tex
   - Verified: lint, format:check, typecheck, i18n:check, build pass.
   - Done when: marketing pages are indexable, localized, fast on a mid-range phone profile and pass
     the viewport matrix.
+- [ ] 2.6 Apply the visual identity to the marketing site: hero, sections, imagery and the 404/legal
+  pages, keeping Lighthouse mobile checks in mind. Done when: the pages match the approved identity on
+  every viewport in en and tr.
 - Done when: a visitor on any device can understand the product, see live plans and reach sign-up.
 
 ## Phase 3: API client and authentication
+Order: do 1.6 and 2.6 before starting Phase 3.
 - [ ] 3.1 Generate types from the backend Swagger JSON (`npm run api:types`) and build the typed
   fetch client: base URL, error shape mapping to stable codes, `X-Request-Id` capture, cursor
-  pagination helpers, `Idempotency-Key` and `If-Match` support, MSW handlers for tests.
+  pagination helpers, `Idempotency-Key` and `If-Match` support, MSW handlers for tests. Every
+  endpoint gets its custom hook per D7 in `src/features/<area>/hooks/` with MSW tests, and Query keys
+  use a key factory including the business id.
 - [ ] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
-  expiry handling. No token in URLs, storage or logs.
+  expiry handling. No token in URLs, storage or logs. The access token and session status live in a
+  Zustand store per D7 (memory only, no persist, reset on sign-out and business switch).
 - [ ] 3.3 Register, login and sign-out screens (register is `name`, `email`, `password` only and
   creates no business). Password strength rules mirrored from the backend. Login errors are generic.
 - [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
   (`POST /v1/businesses`), receive fresh tokens and enter the app. Business list and business
   switching (`GET /v1/businesses`, `POST /v1/auth/switch-business`), including tenant-scoped cache reset.
+  The tenant-scoped reset clears Zustand stores as well as the Query cache.
 - [ ] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
   level (`FULL`/`READ_ONLY`/`NONE`) from `GET /v1/auth/me`; read-only banner; `NONE` redirects to the
   subscription screen.
@@ -357,6 +370,7 @@ Content is placeholder copy in both languages until the owner supplies final tex
   locales on the whole viewport matrix, and signed-out/claim-less/role guards have tests.
 
 ## Phase 4: Subscription and payment
+All API calls in Phases 4-9 follow D7 (one hook per endpoint, server data in TanStack Query only).
 - [ ] 4.1 Subscription screen: current business status and `accessEndsAt` from
   `GET /v1/businesses/{id}`, plan list, per-business payment state when the owner has several.
 - [ ] 4.2 Checkout start (`POST /v1/billing/subscriptions` with optional `businessId` and an

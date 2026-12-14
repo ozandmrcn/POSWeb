@@ -43,6 +43,10 @@ payment state.
 - Never store tokens in `localStorage`/`sessionStorage`, never put them in URLs, never log them.
 - Never mix user and admin sessions. They are separate token types and must never share storage,
   cookies, clients or code paths that could confuse them.
+- Server data lives only in TanStack Query; Zustand holds client-only state and never persists
+  tokens or tenant data.
+- Components never call fetch or the API client directly; every endpoint has one custom hook in
+  `features/<area>/hooks`.
 - Ask before adding a dependency not listed in the Stack section.
 - If a requirement is unclear or contradicts this file or the backend docs, ask. Do not guess.
 - Do not claim something works unless you ran it. Report what you could not run.
@@ -71,7 +75,7 @@ payment state.
 
 ## Stack
 Next.js (App Router), React, TypeScript (strict), npm, Tailwind CSS, shadcn/ui, `next-intl`
-(`en` and `tr`), TanStack Query, react-hook-form + zod, `openapi-typescript` (types generated from
+(`en` and `tr`), TanStack Query, Zustand (client-only UI/session state), react-hook-form + zod, `openapi-typescript` (types generated from
 the backend Swagger JSON), `socket.io-client`, Vitest + Testing Library, MSW, Playwright, ESLint,
 Prettier, GitHub Actions (CI only), Vercel (hosting and CD through its Git integration).
 The Next.js version is likely newer than what you know; read the current docs before using any API.
@@ -86,6 +90,9 @@ There is no separate `deploy.yml`; Vercel deploys. CI must be green before merge
     src/components/ui/              shadcn/ui primitives
     src/components/                 shared components (layout shell, lists, forms)
     src/features/<area>/            feature code: components, hooks, schemas, api calls
+    src/features/<area>/hooks/      one custom hook per backend endpoint
+    src/features/<area>/keys.ts     query key factory (includes business id)
+    src/stores/                    Zustand stores and providers (client-only)
     src/lib/api/                    generated types, typed fetch client, error mapping
     src/lib/                        utilities (money, dates, env)
     src/i18n/                       routing, request config, locale detection
@@ -95,6 +102,8 @@ Keep the app group splittable: no marketing code may import from `(app)` or `(ad
 can move to its own subdomain/project later.
 
 ## Dimensions and responsive design (most important UI rule)
+Design identity: follow decision D8 and the approved tokens; never hard-code colors, use semantic
+tokens.
 The product is **mobile first** and must be fully usable on **tablets**. The POS runs on phones and
 tablets at the counter, often one-handed, in portrait and landscape.
 
@@ -204,7 +213,8 @@ Also check rotation (portrait to landscape) on the POS screens and 200% browser 
   120-character item notes, name length) so users get instant feedback.
 - Every code change ships with its tests in the same commit: unit/component tests for logic and
   components, and a Playwright e2e for the changed flow. A step is not finished while its tests are
-  missing.
+  missing. Each hook has an MSW test and stores are created per provider, not as server-shared
+  globals.
 - Playwright runs the viewport matrix above (at least one phone, one tablet portrait, one tablet
   landscape and one desktop project). Tests use MSW or a mocked API; CI never needs the real backend.
 - Mandatory tests: auth states, role visibility, access levels (`FULL`/`READ_ONLY`/`NONE`), error
