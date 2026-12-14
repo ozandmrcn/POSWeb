@@ -65,7 +65,14 @@ export function SelectDemo() {
       </label>
       <Select value={value} onValueChange={(next) => setValue(next ?? null)}>
         <SelectTrigger id="showcase-select" className="w-full min-w-0">
-          <SelectValue placeholder={t("placeholder")} />
+          {/* Base UI renders the raw value by default; map it back to the
+              localized option label (or the placeholder) for display. */}
+          <SelectValue>
+            {(selected: string | null) =>
+              options.find((option) => option.value === selected)?.label ??
+              t("placeholder")
+            }
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((option) => (
