@@ -446,11 +446,17 @@ never shipped to POS users.
 - [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
   required `reason`, `durationDays` 1-3650, `replace` conflict handling.
 - [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
+- [ ] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
+  /admin/design), behind the admin session from 9.1, with noindex, and update the e2e specs that use
+  the old routes. Done when: the pages are no longer publicly reachable and the specs pass at the new
+  routes.
 - Done when: an administrator completes every action in scope on tablet and desktop, the panel is
   usable on a phone, and user and admin sessions never mix.
 
 ## Phase 10: Release
 - [ ] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
+  Until 9.6 is done, /tokens and /components are public reference pages; hide them or add noindex before
+  production launch.
 - [ ] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
   optimization, lazy loading for admin and charts.
 - [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
