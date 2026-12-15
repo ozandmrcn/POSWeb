@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
   Armchair,
+  Activity,
   ChartColumn,
   CreditCard,
   LayoutDashboard,
@@ -83,11 +84,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "touch-target flex flex-col items-center gap-1 rounded-md px-2 py-2 text-center text-foreground xl:flex-row xl:gap-3 xl:px-3 xl:text-left",
+          "touch-target group relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-center text-foreground transition-colors xl:flex-row xl:gap-3 xl:px-3 xl:text-left",
           focusClassName,
-          active && "bg-accent font-medium",
+          active &&
+            "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-sm",
         )}
       >
+        {active && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-2 left-0 hidden w-1 rounded-full bg-sidebar-primary xl:block"
+          />
+        )}
         <Icon aria-hidden="true" className="size-6 shrink-0" />
         <span className="text-xs leading-tight break-words xl:text-base xl:leading-normal">
           {t(`nav.${item.key}`)}
@@ -100,17 +108,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col md:flex-row">
       <aside
         data-app-nav="side"
-        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r bg-background md:flex xl:w-64"
+        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r bg-sidebar md:flex xl:w-64"
       >
-        <div className="flex h-16 items-center justify-center border-b px-2 xl:justify-start xl:px-4">
-          <span className="flex min-w-0 items-center gap-2 text-lg font-semibold">
-            <UtensilsCrossed aria-hidden="true" className="size-6 shrink-0" />
-            <span className="hidden truncate xl:inline">{siteName}</span>
+        <div className="flex min-h-16 items-center justify-center border-b px-2 xl:justify-start xl:px-4">
+          <span className="flex min-w-0 items-center gap-2 text-lg font-semibold text-sidebar-foreground">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
+              <UtensilsCrossed aria-hidden="true" className="size-5" />
+            </span>
+            <span className="hidden min-w-0 xl:block">
+              <span className="block truncate">{siteName}</span>
+              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
+                {t("workspaceMode")}
+              </span>
+            </span>
           </span>
         </div>
         <nav
           aria-label={t("navLabel")}
-          className="min-h-0 flex-1 overflow-y-auto p-2"
+          className="min-h-0 flex-1 overflow-y-auto p-2 xl:p-3"
         >
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
@@ -121,14 +136,28 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex min-h-16 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
+        <header
+          data-app-chrome="true"
+          className="sticky top-0 z-40 flex min-h-16 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur sm:px-6"
+        >
           <span className="flex min-w-0 items-center gap-2 text-lg font-semibold md:hidden">
-            <UtensilsCrossed aria-hidden="true" className="size-6 shrink-0" />
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+              <UtensilsCrossed aria-hidden="true" className="size-5" />
+            </span>
             <span className="truncate">{siteName}</span>
           </span>
-          <span className="hidden text-base font-medium md:block">
-            {t("title")}
-          </span>
+          <div className="hidden min-w-0 items-center gap-3 md:flex">
+            <span className="truncate text-base font-semibold">
+              {t("workspaceMode")}
+            </span>
+            <span className="hidden items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground lg:inline-flex">
+              <Activity
+                aria-hidden="true"
+                className="size-3.5 text-status-free"
+              />
+              {t("workspaceHint")}
+            </span>
+          </div>
           <div className="ml-auto shrink-0">
             <LocaleSwitcher />
             <ThemeSwitcher />

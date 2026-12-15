@@ -57,6 +57,16 @@ describe("app shell", () => {
     expect(appShell).toContain("md:flex xl:w-64");
   });
 
+  test("treats the app shell as operating-system chrome", () => {
+    expect(appShell).toContain('data-app-chrome="true"');
+    expect(appShell).toContain("workspaceMode");
+    expect(appShell).toContain("workspaceHint");
+    expect(appShell).toContain("bg-sidebar-accent");
+    expect(appShell).toContain('aria-current={active ? "page" : undefined}');
+    expect(en.AppShell.workspaceMode).not.toBe(tr.AppShell.workspaceMode);
+    expect(en.AppShell.workspaceHint).not.toBe(tr.AppShell.workspaceHint);
+  });
+
   test("provides a sticky safe-area action bar for page actions", () => {
     expect(appShell).toContain('data-sticky-action-bar="true"');
     expect(appShell).toContain("sticky bottom-16");

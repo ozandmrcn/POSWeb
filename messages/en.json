@@ -113,6 +113,8 @@
   "AppShell": {
     "title": "POS app",
     "navLabel": "App navigation",
+    "workspaceMode": "Operations workspace",
+    "workspaceHint": "Ready for service",
     "nav": {
       "dashboard": "Dashboard",
       "tables": "Tables",

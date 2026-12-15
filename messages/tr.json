@@ -113,6 +113,8 @@
   "AppShell": {
     "title": "POS uygulaması",
     "navLabel": "Uygulama gezintisi",
+    "workspaceMode": "Operasyon çalışma alanı",
+    "workspaceHint": "Servise hazır",
     "nav": {
       "dashboard": "Panel",
       "tables": "Masalar",
