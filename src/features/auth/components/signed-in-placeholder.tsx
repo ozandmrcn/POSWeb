@@ -14,7 +14,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SignOutButton } from "./sign-out-button";
 
@@ -31,14 +31,32 @@ export function SignedInPlaceholder() {
   }, [state.status, router]);
 
   return (
-    <main className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <main
+      data-session-center="true"
+      className="flex h-full min-w-0 items-start justify-center px-4 py-6 sm:items-center sm:px-6 sm:py-8"
+    >
       {state.status === "signed-in" ? (
-        <section className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 text-card-foreground sm:p-8">
-          <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
+        <section className="flex w-full max-w-lg min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-8">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
+              {t("sessionLabel")}
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold break-words">
+              {t("title")}
+            </h1>
+          </div>
           <p className="text-base break-words text-muted-foreground">
             {t("body")}
           </p>
-          <SignOutButton />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/dashboard"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 py-3 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {t("openDashboard")}
+            </Link>
+            <SignOutButton className="sm:flex-1" />
+          </div>
         </section>
       ) : (
         <p role="status" className="text-base text-muted-foreground">

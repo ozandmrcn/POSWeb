@@ -115,6 +115,7 @@
     "navLabel": "Uygulama gezintisi",
     "systemLabel": "POS işletim sistemi",
     "systemOnline": "Sistem çevrimiçi",
+    "sessionLink": "Oturum merkezini aç",
     "workspaceMode": "Operasyon çalışma alanı",
     "workspaceHint": "Servise hazır",
     "nav": {
@@ -215,6 +216,7 @@
     "launcherTitle": "Bir çalışma alanı açın",
     "mobileLauncherLabel": "Mobil uygulama başlatıcı",
     "mobileLauncherPage": "Uygulama sayfası {page}",
+    "sessionLink": "Oturum merkezini aç",
     "appCount": "{count, plural, one {# uygulama} other {# uygulama}}",
     "systemEyebrow": "Sistem izleyici",
     "systemTitle": "Sistem durumu",
@@ -350,8 +352,10 @@
       "loginLink": "Giriş yapın"
     },
     "signedIn": {
+      "sessionLabel": "Oturum merkezi",
       "title": "Giriş yaptınız",
       "body": "Giriş başarılı. POS uygulaması sıradaki adımlarla şekilleniyor — ilk işyeriniz ve ekranların geri kalanı orada geliyor.",
+      "openDashboard": "Panele git",
       "signOut": "Çıkış yap",
       "signingOut": "Çıkış yapılıyor…"
     }

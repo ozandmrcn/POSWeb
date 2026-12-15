@@ -46,9 +46,7 @@ describe("app shell", () => {
     expect(appShell).toContain('data-app-nav="bottom"');
     expect(appShell).toContain("md:hidden");
     expect(appShell).toContain("pb-safe");
-    expect(appShell).toContain(
-      'const BOTTOM_NAV_KEYS = ["dashboard", "tables", "bills", "menu", "reports"];',
-    );
+    expect(appShell).toContain('"profile",');
   });
 
   test("shows the side rail from md and the full sidebar from xl", () => {

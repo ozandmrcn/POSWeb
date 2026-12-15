@@ -1,7 +1,7 @@
 /*
  * POS app shell (item 1.2). Client component because active-link state
  * comes from the current pathname; pages still server-render through it.
- * Navigation follows the locked dimensions: bottom navigation with five
+ * Navigation follows the locked dimensions: a persistent bottom dock with six
  * primary destinations on phones, an icon side rail from md, and a full
  * labelled sidebar from xl. The aside is one element whose width and label
  * presentation change at xl, so rail and sidebar never duplicate DOM.
@@ -47,9 +47,16 @@ const NAV_ITEMS: NavItem[] = [
   { key: "subscription", href: "/subscription", icon: CreditCard },
 ];
 
-// Phones get the five counter-critical destinations; everything remains
-// reachable from the rail/sidebar on larger screens.
-const BOTTOM_NAV_KEYS = ["dashboard", "tables", "bills", "menu", "reports"];
+// The phone dock stays identical across app routes so navigation feels like a
+// persistent operating-system dock; the sidebar exposes the remaining tools.
+const BOTTOM_NAV_KEYS = [
+  "dashboard",
+  "tables",
+  "bills",
+  "menu",
+  "reports",
+  "profile",
+];
 
 const focusClassName =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -166,6 +173,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               {t("systemOnline")}
             </span>
             <div className="ml-auto flex shrink-0 items-center gap-2">
+              <Link
+                href="/signed-in"
+                aria-label={t("sessionLink")}
+                title={t("sessionLink")}
+                className="hidden min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent sm:inline-flex"
+              >
+                <UserRound aria-hidden="true" className="size-5" />
+              </Link>
               <LocaleSwitcher />
               <ThemeSwitcher />
             </div>
@@ -182,7 +197,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             data-app-nav="bottom"
             className="sticky bottom-0 z-40 border-t bg-background pb-safe md:hidden"
           >
-            <ul className="grid min-h-16 grid-cols-5">
+            <ul className="grid min-h-16 grid-cols-6">
               {NAV_ITEMS.filter((item) =>
                 BOTTOM_NAV_KEYS.includes(item.key),
               ).map((item) => {
@@ -194,15 +209,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "touch-target flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-foreground",
+                        "touch-target flex min-w-0 items-center justify-center rounded-xl text-center text-foreground",
                         focusClassName,
                         active && "bg-accent font-medium",
                       )}
+                      title={t(`nav.${item.key}`)}
                     >
                       <Icon aria-hidden="true" className="size-6 shrink-0" />
-                      <span className="max-w-full truncate text-xs leading-tight">
-                        {t(`nav.${item.key}`)}
-                      </span>
+                      <span className="sr-only">{t(`nav.${item.key}`)}</span>
                     </Link>
                   </li>
                 );

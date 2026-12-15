@@ -115,6 +115,7 @@
     "navLabel": "App navigation",
     "systemLabel": "POS operating system",
     "systemOnline": "System online",
+    "sessionLink": "Open session center",
     "workspaceMode": "Operations workspace",
     "workspaceHint": "Ready for service",
     "nav": {
@@ -215,6 +216,7 @@
     "launcherTitle": "Open a workspace",
     "mobileLauncherLabel": "Mobile application launcher",
     "mobileLauncherPage": "Application page {page}",
+    "sessionLink": "Open session center",
     "appCount": "{count, plural, one {# app} other {# apps}}",
     "systemEyebrow": "System monitor",
     "systemTitle": "System status",
@@ -350,8 +352,10 @@
       "loginLink": "Sign in"
     },
     "signedIn": {
+      "sessionLabel": "Session center",
       "title": "You are signed in",
       "body": "Sign-in worked. The POS app comes together in the next steps — your first business and the rest of the screens arrive there.",
+      "openDashboard": "Open dashboard",
       "signOut": "Sign out",
       "signingOut": "Signing out…"
     }

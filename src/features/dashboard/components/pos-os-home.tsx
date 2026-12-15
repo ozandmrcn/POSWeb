@@ -238,6 +238,14 @@ export function PosOsHome() {
               </span>
             </div>
             <div className="hidden items-center gap-2 sm:flex">
+              <Link
+                href="/signed-in"
+                aria-label={t("sessionLink")}
+                title={t("sessionLink")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent"
+              >
+                <UserRound aria-hidden="true" className="size-5" />
+              </Link>
               <LocaleSwitcher />
               <ThemeSwitcher />
             </div>
@@ -255,6 +263,14 @@ export function PosOsHome() {
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <Link
+                href="/signed-in"
+                aria-label={t("sessionLink")}
+                title={t("sessionLink")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent"
+              >
+                <UserRound aria-hidden="true" className="size-5" />
+              </Link>
               <LocaleSwitcher />
               <ThemeSwitcher />
             </div>
@@ -336,7 +352,7 @@ export function PosOsHome() {
             </div>
           </section>
 
-          <aside className="hidden min-w-0 gap-4 md:grid-cols-2 lg:flex lg:flex-col md:grid">
+          <aside className="hidden min-w-0 gap-4 md:grid-cols-2 md:grid lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
             <section
               aria-labelledby="system-status-title"
               className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
