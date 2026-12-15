@@ -544,13 +544,36 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       `npm test` (30 files, 202 tests — 8 new) and `npm run build` all pass. No UI changed, so the
       viewport matrix and e2e were not re-run. Not verified: real backend integration (MSW only);
       table free/occupied status is bill state and arrives with the Phase 5 bill hooks (3.1f).
-- [ ] 3.1f Bill hooks (`src/features/bills/hooks/`): `POST /v1/bills`, `GET /v1/bills`,
+- [x] 3.1f Bill hooks (`src/features/bills/hooks/`): `POST /v1/bills`, `GET /v1/bills`,
   `GET /v1/bills/{billId}`, `POST /v1/bills/{billId}/items`,
   `DELETE /v1/bills/{billId}/items/{itemId}`, `PATCH /v1/bills/{billId}/move`,
   `POST /v1/bills/{billId}/cancel`, `POST /v1/bills/{billId}/close`,
   `POST /v1/bills/{billId}/discounts`, `DELETE /v1/bills/{billId}/discounts/{discountId}`,
   `POST /v1/bills/{billId}/payments`,
   `POST /v1/bills/{billId}/payments/{paymentId}/void`.
+      Implementation note (2026-12-15, completed, ticked): one hook per endpoint in
+      `src/features/bills/hooks/` following the 3.1d menu pattern (reads via `withSessionRetry`,
+      mutations direct with session-authenticated client, no tokens issued). `billKeys` keeps
+      the business slot in every key; list keys carry cursor/limit/status/tableId normalized
+      to `null`; mutation keys carry only the slot plus the action. All bill DTOs were already
+      aliased in `src/lib/api/types.ts` from the OpenAPI snapshot (`Bill`, `BillItem`,
+      `OpenBillRequest`, `AddBillItemRequest`, `MoveBillRequest`, `CancelBillRequest`,
+      `CloseBillRequest`, `ApplyBillDiscountRequest`, `RecordBillPaymentRequest`,
+      `VoidBillPaymentRequest`, `BillPayment`). Required `Idempotency-Key` endpoints
+      (cancel, close, discount apply/remove, payment record/void) generate one key per intent
+      via `createIdempotencyKey()` when the caller does not supply one; optional-key endpoints
+      (open, add/remove item, move) pass the caller's key through. `If-Match` is threaded from
+      the caller's `version` into both the client request and the `withSessionRetry` options so
+      `isReplayableRequest` returns true and a `409 VERSION_CONFLICT` propagates. Every
+      mutation invalidates `billKeys.all(businessId)` plus `billKeys.detail(businessId, billId)`
+      on success. MSW handlers added to `tests/unit/api/handlers.ts` for all 12 endpoints
+      (401 without Authorization, deterministic bill/item/discount/payment data with integer
+      kurus). Unit tests `tests/unit/features/bills/bill-hooks.test.tsx` (jsdom, 33 tests)
+      cover keys, every hook through MSW, a signed-out 401, the 204 void, cache invalidation
+      marking detail plus list stale. Checks re-run: lint `--max-warnings=0`, `format:check`,
+      `typecheck`, `i18n:check`, `npm test` (31 files, 217 tests — 33 new) and `npm run build`
+      all pass. No UI changed, so the viewport matrix and e2e were not re-run. Not verified:
+      real backend integration (MSW only).
 - [ ] 3.1g Report hooks (`src/features/reports/hooks/`): `GET /v1/reports/daily`.
 - [ ] 3.1h Staff and profile hooks (`src/features/staff/hooks/`): `POST /v1/staff-invites`,
   `POST /v1/staff-invites/redeem`, `GET /v1/staff-members`,
