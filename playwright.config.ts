@@ -29,10 +29,26 @@ export default defineConfig({
       use: { browserName: "chromium", viewport: { width: 1280, height: 800 } },
     },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3001",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
+  // Two servers: the mock backend (node:http, tests/e2e/mock-backend.mjs)
+  // and the Next dev server pointed at it via NEXT_PUBLIC_API_URL for e2e
+  // only. The mock is required because /api/auth/* route handlers run on
+  // the Next server, where browser-side MSW cannot intercept their
+  // backend calls (plan 3.3). Locally, stop any dev server already
+  // running on 3001 first, or reuseExistingServer would keep it (and its
+  // old env) instead of starting the configured one.
+  webServer: [
+    {
+      command: "node tests/e2e/mock-backend.mjs",
+      url: "http://localhost:3199/health",
+      reuseExistingServer: !process.env.CI,
+      timeout: 30000,
+    },
+    {
+      command: "npm run dev",
+      url: "http://localhost:3001",
+      reuseExistingServer: !process.env.CI,
+      timeout: 120000,
+      env: { NEXT_PUBLIC_API_URL: "http://localhost:3199" },
+    },
+  ],
 });

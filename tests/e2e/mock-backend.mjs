@@ -1,0 +1,248 @@
+/*
+ * Minimal mock backend for Playwright auth e2e (Web PLAN 3.3).
+ *
+ * Why this exists: the /api/auth/* route handlers run on the Next server,
+ * so browser-side MSW cannot intercept the backend calls they make. This
+ * dependency-free node:http server therefore stands in for the real
+ * backend during e2e only: Playwright's webServer config starts it and
+ * points NEXT_PUBLIC_API_URL at it (see playwright.config.ts), so the
+ * real route handlers, cookie handling and browser client all run for
+ * real against it. It implements exactly the auth surface 3.3 touches —
+ * register (token-less 201, duplicate 409), login (401/429, stripped by
+ * the handler), refresh (rotating, reuse rejects) and logout (204), plus
+ * me and an empty plans list — with in-memory state only. Refresh tokens
+ * are issued as `mock-refresh-<n>` so specs can assert they never appear
+ * in response bodies. The 401 message carries a `[mock-backend]` marker
+ * so a UI that leaks raw backend text fails loudly.
+ */
+import { createServer } from "node:http";
+
+const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
+
+const users = new Map();
+const sessions = new Map();
+const accessIndex = new Map();
+let sequence = 0;
+
+function nextTokenPair(sessionId) {
+  sequence += 1;
+  return {
+    accessToken: `mock-access-${sequence}`,
+    refreshToken: `mock-refresh-${sequence}`,
+    sessionId,
+    expiresIn: 900,
+    activeBusinessId: null,
+    businesses: [],
+  };
+}
+
+function applyCors(request, response) {
+  const origin = request.headers.origin ?? "";
+  // The e2e web app origin only; server-side handler calls need no CORS.
+  const allowed = /^http:\/\/localhost:\d+$/.test(origin)
+    ? origin
+    : "http://localhost:3001";
+  response.setHeader("Access-Control-Allow-Origin", allowed);
+  response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  response.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, Idempotency-Key, If-Match, X-Request-Id",
+  );
+  response.setHeader(
+    "Access-Control-Expose-Headers",
+    "Retry-After, X-Request-Id",
+  );
+}
+
+function sendJson(response, status, body, headers = {}) {
+  response.writeHead(status, {
+    "Content-Type": "application/json",
+    ...headers,
+  });
+  response.end(JSON.stringify(body));
+}
+
+function sendError(response, status, code, message, headers = {}) {
+  sendJson(response, status, { error: { code, message } }, headers);
+}
+
+async function readJson(request) {
+  const chunks = [];
+  for await (const chunk of request) {
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString("utf8");
+  if (!text) {
+    return {};
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {};
+  }
+}
+
+const server = createServer(async (request, response) => {
+  applyCors(request, response);
+  const url = new URL(request.url ?? "/", "http://localhost");
+  const path = url.pathname;
+
+  if (request.method === "OPTIONS") {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  if (path === "/health" && request.method === "GET") {
+    sendJson(response, 200, { ok: true });
+    return;
+  }
+
+  if (path === "/v1/billing/plans" && request.method === "GET") {
+    // Out of 3.3 scope; an empty list keeps the pricing page quiet.
+    sendJson(response, 200, []);
+    return;
+  }
+
+  if (path === "/v1/auth/register" && request.method === "POST") {
+    const body = await readJson(request);
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    const name = String(body.name ?? "").trim();
+    if (!email || !name || typeof body.password !== "string") {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "Missing registration fields.",
+      );
+      return;
+    }
+    if (users.has(email)) {
+      sendError(
+        response,
+        409,
+        "REGISTRATION_REJECTED",
+        "Registration could not be completed.",
+      );
+      return;
+    }
+    sequence += 1;
+    const user = {
+      id: `user-${sequence}`,
+      name,
+      email,
+      password: body.password,
+    };
+    users.set(email, user);
+    sendJson(response, 201, {
+      user: { id: user.id, name: user.name, email: user.email },
+    });
+    return;
+  }
+
+  if (path === "/v1/auth/login" && request.method === "POST") {
+    const body = await readJson(request);
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    if (email === "ratelimited@example.test") {
+      sendError(response, 429, "RATE_LIMITED", "Too many attempts.", {
+        "Retry-After": "30",
+      });
+      return;
+    }
+    const user = users.get(email);
+    if (!user || user.password !== body.password) {
+      sendError(
+        response,
+        401,
+        "INVALID_CREDENTIALS",
+        "Invalid email or password. [mock-backend]",
+      );
+      return;
+    }
+    sequence += 1;
+    const sessionId = `session-${sequence}`;
+    const tokens = nextTokenPair(sessionId);
+    sessions.set(sessionId, { email, currentRefresh: tokens.refreshToken });
+    accessIndex.set(tokens.accessToken, sessionId);
+    sendJson(response, 200, tokens);
+    return;
+  }
+
+  if (path === "/v1/auth/refresh" && request.method === "POST") {
+    const body = await readJson(request);
+    let matched = null;
+    for (const [sessionId, session] of sessions) {
+      if (session.currentRefresh === body.refreshToken) {
+        matched = [sessionId, session];
+      }
+    }
+    if (!matched) {
+      sendError(
+        response,
+        401,
+        "INVALID_REFRESH_TOKEN",
+        "Invalid, expired or reused refresh token.",
+      );
+      return;
+    }
+    const [sessionId, session] = matched;
+    const tokens = nextTokenPair(sessionId);
+    session.currentRefresh = tokens.refreshToken;
+    accessIndex.set(tokens.accessToken, sessionId);
+    sendJson(response, 200, tokens);
+    return;
+  }
+
+  if (path === "/v1/auth/logout" && request.method === "POST") {
+    const body = await readJson(request);
+    for (const [sessionId, session] of sessions) {
+      if (session.currentRefresh === body.refreshToken) {
+        sessions.delete(sessionId);
+      }
+    }
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  if (path === "/v1/auth/me" && request.method === "GET") {
+    const authorization = request.headers.authorization ?? "";
+    const accessToken = authorization.replace(/^Bearer\s+/i, "");
+    const sessionId = accessIndex.get(accessToken);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session) {
+      sendError(
+        response,
+        401,
+        "AUTHENTICATION_REQUIRED",
+        "Authentication is required.",
+      );
+      return;
+    }
+    const user = users.get(session.email);
+    sendJson(response, 200, {
+      userId: user.id,
+      userName: user.name,
+      userEmail: user.email,
+      userRole: null,
+      businessId: null,
+      businessName: null,
+      businessStatus: null,
+      accessEndsAt: null,
+      activeSessionId: sessionId,
+      avatarUrl: null,
+      defaultAvatarId: null,
+    });
+    return;
+  }
+
+  sendError(response, 404, "NOT_FOUND", "Not found.");
+});
+
+server.listen(port, () => {
+  console.log(`mock-backend listening on http://localhost:${port}`);
+});
