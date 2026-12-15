@@ -21,7 +21,8 @@
     "howStep2": "Masaları ve menüyü ekleyin",
     "howStep3": "Hesap açın ve ödeme alın",
     "pricingTeaser": "Basit abonelik fiyatlandırması. Planları görün.",
-    "pricingCta": "Fiyatları görüntüle"
+    "pricingCta": "Fiyatları görüntüle",
+    "heroImageAlt": "Bir kahve fincanı illüstrasyonu"
   },
   "LocaleSwitcher": {
     "label": "Dil",
@@ -149,7 +150,9 @@
   },
   "NotFoundPage": {
     "title": "Sayfa bulunamadı",
-    "body": "Aradığınız sayfa mevcut değil."
+    "body": "Aradığınız sayfa mevcut değil.",
+    "homeCta": "Ana sayfaya dön",
+    "imageAlt": "Bir kahve fincanı illüstrasyonu"
   },
   "FeaturesPage": {
     "title": "Özellikler",

@@ -46,8 +46,15 @@ export function MarketingHeader() {
           href="/"
           className={cn(linkClassName, "min-w-0 px-2 text-lg font-semibold")}
         >
-          <UtensilsCrossed aria-hidden="true" className="size-6 shrink-0" />
-          <span className="truncate">{siteName}</span>
+          {/* Brand mark (item 2.6): the fork-and-knife glyph sits on the
+              primary token tile, so the header identity follows the theme. */}
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"
+          >
+            <UtensilsCrossed className="size-5" />
+          </span>
+          <span className="truncate font-heading text-xl">{siteName}</span>
         </Link>
 
         <nav

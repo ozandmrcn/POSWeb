@@ -386,9 +386,36 @@ Content is placeholder copy in both languages until the owner supplies final tex
   - Verified: lint, format:check, typecheck, i18n:check, build pass.
   - Done when: marketing pages are indexable, localized, fast on a mid-range phone profile and pass
     the viewport matrix.
-- [ ] 2.6 Apply the visual identity to the marketing site: hero, sections, imagery and the 404/legal
+- [x] 2.6 Apply the visual identity to the marketing site: hero, sections, imagery and the 404/legal
   pages, keeping Lighthouse mobile checks in mind. Done when: the pages match the approved identity on
   every viewport in en and tr.
+  - Applied the approved D8 identity (item 1.6 tokens only, no hard-coded colors) to every marketing
+    surface: home hero as a secondary-token panel with the empty-cup brand illustration (`next/image`,
+    reserved square box), feature/how-it-works token cards with icon chips and numbered steps, pricing
+    teaser on the accent surface; features/pricing/contact restyled as card surfaces (pricing fetch and
+    money formatting unchanged, error state now the shared `Banner`); terms/privacy/cookies share the
+    new branded `LegalDraftPage` shell; the 404 page carries the brand art and a 48px home action.
+    Header/footer gained the primary brand tile with the Fraunces site name. New copy keys
+    (`HomePage.heroImageAlt`, `NotFoundPage.homeCta`, `NotFoundPage.imageAlt`) added in en and tr.
+  - Defect found and fixed while verifying: an unmatched URL such as `/en/unknown` never rendered the
+    localized `[locale]/not-found.tsx` (Next 16 `not-found` only catches `notFound()` inside its
+    segment, and the docs point unmatched routes at a matching route or the root/global convention;
+    a root `app/not-found.tsx` was tried first and errors because it renders outside the `[locale]`
+    intl/layout context). Fixed with a `[locale]/[...slug]` catch-all page that always calls
+    `notFound()`, so unknown URLs render the branded 404 inside the localized layout; real routes keep
+    priority and `/en` and `/tr` stay static (`○`) in the build.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (18 files, 86 tests, including 5 new guards in
+    `tests/unit/design-tokens/marketing-brand.test.ts`) and `npm run build` pass. A deliberately
+    broken brand guard (`bg-secondary` changed to `bg-background`) made the new unit file report
+    1 failed / 4 passed; restored and green again. New Playwright spec
+    `tests/e2e/marketing-brand.spec.ts` (64 cases: 7 marketing pages plus the 404 page, both locales,
+    all 4 projects) asserts Fraunces h1, loaded brand imagery, hero panel contrast vs page background,
+    no horizontal overflow and 44px+ targets. Full e2e suite: 296 passed / 96 skipped / 0 failed
+    (392 total; the skips are the desktop-200pct group outside the desktop project). One full-suite
+    run flaked 4 `theme.spec.ts` cases under parallel dev-server load; the spec passed 16/16 alone and
+    the re-run full suite is green. Not verified: Lighthouse mobile scores (no Lighthouse run in this
+    repo yet), human screenshot review (DOM metrics only), real-device check.
 - Done when: a visitor on any device can understand the product, see live plans and reach sign-up.
 
 ## Phase 3: API client and authentication

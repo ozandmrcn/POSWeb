@@ -21,7 +21,8 @@
     "howStep2": "Add tables and menu",
     "howStep3": "Open bills and get paid",
     "pricingTeaser": "Simple subscription pricing. See plans.",
-    "pricingCta": "View pricing"
+    "pricingCta": "View pricing",
+    "heroImageAlt": "Illustration of a coffee cup"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -149,7 +150,9 @@
   },
   "NotFoundPage": {
     "title": "Page not found",
-    "body": "The page you are looking for does not exist."
+    "body": "The page you are looking for does not exist.",
+    "homeCta": "Back to home",
+    "imageAlt": "Illustration of a coffee cup"
   },
   "FeaturesPage": {
     "title": "Features",
