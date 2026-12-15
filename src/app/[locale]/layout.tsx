@@ -7,14 +7,12 @@
  */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Suspense } from "react";
-import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Toaster } from "@/components/ui/toast";
 import { Fraunces, Inter } from "next/font/google";
-import { parseTheme, THEME_COOKIE } from "@/lib/theme";
+import { THEME_COOKIE } from "@/lib/theme";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -60,16 +58,20 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-async function ThemeBootstrap() {
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
-  const code =
-    theme === "dark"
-      ? "document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';"
-      : theme === "light"
-        ? "document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';"
-        : "if(window.matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}";
-  return <script dangerouslySetInnerHTML={{ __html: code }} />;
-}
+/*
+ * Blocking pre-paint theme script (plan 1.7, decision D9). The routes are
+ * partial-prerendered (Cache Components), so the static shell cannot read
+ * the theme cookie on the server without blocking every route under this
+ * layout; the raw shell therefore always carries the dark default. This
+ * script runs synchronously in <head> while the browser parses the first
+ * HTML, reads the theme cookie itself (System via prefers-color-scheme,
+ * dark when absent or invalid), and sets the `dark` class before first
+ * paint. There is no Content Security Policy in this repo, so no nonce is
+ * needed; if one is added later, this inline script needs a nonce or
+ * 'unsafe-inline'. suppressHydrationWarning on <html> tells React to keep
+ * the script's class/style mutation instead of reporting a mismatch.
+ */
+const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/);var t=m?decodeURIComponent(m[1]):"dark";var dark=t==="system"?window.matchMedia("(prefers-color-scheme: dark)").matches:t!=="light";document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
 
 export default async function LocaleLayout({
   children,
@@ -85,11 +87,12 @@ export default async function LocaleLayout({
       lang={locale}
       className={`${fraunces.variable} ${inter.variable} dark`}
       style={{ colorScheme: "dark" }}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
-        <Suspense fallback={null}>
-          <ThemeBootstrap />
-        </Suspense>
         <NextIntlClientProvider locale={locale} messages={messages}>
           {/* One toast viewport for the whole app; its close button gets the
               localized dismiss label here so feature code never hard-codes it. */}
