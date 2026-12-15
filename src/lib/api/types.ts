@@ -174,9 +174,25 @@ export type CancelSubscriptionRequest = Schemas["CancelSubscriptionRequestDto"];
 export type Category = Schemas["CategoryDto"];
 export type CreateCategoryRequest = Schemas["CreateCategoryRequestDto"];
 export type UpdateCategoryRequest = Schemas["UpdateCategoryRequestDto"];
+export type ListCategoriesResponse = Schemas["ListCategoriesResponseDto"];
 export type Product = Schemas["ProductDto"];
 export type CreateProductRequest = Schemas["CreateProductRequestDto"];
 export type UpdateProductRequest = Schemas["UpdateProductRequestDto"];
+export type ListProductsResponse = Schemas["ListProductsResponseDto"];
+
+/* ------------------------------------------------------------------ */
+/* Product images                                                      */
+/* ------------------------------------------------------------------ */
+
+export type SetDefaultProductImage = Schemas["SetDefaultProductImageDto"];
+export type ConfirmProductImagePreviewRequest =
+  Schemas["ConfirmProductImagePreviewRequestDto"];
+export type DefaultProductImage = Schemas["DefaultProductImageDto"];
+export type ListDefaultProductImagesResponse =
+  Schemas["ListDefaultProductImagesResponseDto"];
+export type GenerateProductImageRequest =
+  Schemas["GenerateProductImageRequestDto"];
+export type ProductImagePreview = Schemas["ProductImagePreviewDto"];
 
 /* ------------------------------------------------------------------ */
 /* Tables, bills and payments                                          */

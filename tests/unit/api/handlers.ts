@@ -264,4 +264,463 @@ export const handlers = [
       defaultAvatarId: null,
     });
   }),
+  /*
+   * Menu endpoints for the 3.1d hook tests. All require an Authorization
+   * header like the real backend. Deterministic data for categories,
+   * products, default images, and image generation.
+   */
+  http.get(`${API_BASE}/v1/categories`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "cat-1",
+          name: "Hot Drinks",
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "cat-2",
+          name: "Cold Drinks",
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.get(`${API_BASE}/v1/categories/:categoryId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: params.categoryId,
+      name: "Hot Drinks",
+      isActive: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/categories`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { name?: string };
+    return HttpResponse.json(
+      {
+        id: "cat-new",
+        name: body.name ?? "New Category",
+        isActive: true,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch(
+    `${API_BASE}/v1/categories/:categoryId`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        name?: string;
+        isActive?: boolean;
+      };
+      return HttpResponse.json({
+        id: params.categoryId,
+        name: body.name ?? "Hot Drinks",
+        isActive: body.isActive ?? true,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(`${API_BASE}/v1/categories/:categoryId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.get(`${API_BASE}/v1/products`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "prod-1",
+          categoryId: "cat-1",
+          name: "Latte",
+          unitPriceKurus: 9500,
+          vatRatePercent: 10,
+          currency: "TRY",
+          isActive: true,
+          imageUrl: null,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "prod-2",
+          categoryId: "cat-1",
+          name: "Cappuccino",
+          unitPriceKurus: 9500,
+          vatRatePercent: 10,
+          currency: "TRY",
+          isActive: true,
+          imageUrl: null,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.get(`${API_BASE}/v1/products/:productId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: params.productId,
+      categoryId: "cat-1",
+      name: "Latte",
+      unitPriceKurus: 9500,
+      vatRatePercent: 10,
+      currency: "TRY",
+      isActive: true,
+      imageUrl: null,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/products`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      name?: string;
+      unitPriceKurus?: number;
+      vatRatePercent?: number;
+      currency?: string;
+      categoryId?: string;
+    };
+    return HttpResponse.json(
+      {
+        id: "prod-new",
+        categoryId: body.categoryId ?? "cat-1",
+        name: body.name ?? "New Product",
+        unitPriceKurus: body.unitPriceKurus ?? 10000,
+        vatRatePercent: body.vatRatePercent ?? 10,
+        currency: body.currency ?? "TRY",
+        isActive: true,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch(
+    `${API_BASE}/v1/products/:productId`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        name?: string;
+        unitPriceKurus?: number;
+        vatRatePercent?: number;
+        currency?: string;
+        categoryId?: string | null;
+        isActive?: boolean;
+      };
+      return HttpResponse.json({
+        id: params.productId,
+        categoryId: body.categoryId ?? "cat-1",
+        name: body.name ?? "Latte",
+        unitPriceKurus: body.unitPriceKurus ?? 9500,
+        vatRatePercent: body.vatRatePercent ?? 10,
+        currency: body.currency ?? "TRY",
+        isActive: body.isActive ?? true,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(`${API_BASE}/v1/products/:productId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.put(
+    `${API_BASE}/v1/products/:productId/image`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: params.productId,
+        categoryId: "cat-1",
+        name: "Latte",
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        imageUrl:
+          "https://images.example.com/tenants/biz-1/products/prod-1.jpg",
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.put(
+    `${API_BASE}/v1/products/:productId/image/default`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as { id?: string };
+      return HttpResponse.json({
+        id: params.productId,
+        categoryId: "cat-1",
+        name: "Latte",
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        imageUrl: `https://images.example.com/library/product-images/${body.id ?? "latte"}.png`,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.post(
+    `${API_BASE}/v1/products/:productId/image/from-preview`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        previewId?: string;
+      };
+      return HttpResponse.json({
+        id: params.productId,
+        categoryId: "cat-1",
+        name: "Latte",
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        imageUrl: `https://images.example.com/tenants/biz-1/products/${body.previewId ?? "preview-1"}.jpg`,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(`${API_BASE}/v1/products/:productId/image`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    // The OpenAPI contract answers 204 with no body, not the product.
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.get(`${API_BASE}/v1/product-images`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "cay",
+          nameTr: "Çay",
+          nameEn: "Tea",
+          imageUrl: "https://images.example.com/library/product-images/cay.png",
+        },
+        {
+          id: "latte",
+          nameTr: "Latte",
+          nameEn: "Latte",
+          imageUrl:
+            "https://images.example.com/library/product-images/latte.png",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.post(
+    `${API_BASE}/v1/products/image-generations`,
+    async ({ request }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        prompt?: string;
+      };
+      if (body.prompt === "ratelimit") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IMAGE_GENERATION_LIMIT_EXCEEDED",
+              message: "Image generation limit exceeded.",
+            },
+          },
+          { status: 429 },
+        );
+      }
+      if (body.prompt === "disabled") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "FEATURE_DISABLED",
+              message: "AI image generation is not available.",
+            },
+          },
+          { status: 503 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          previewId: "preview-1",
+          previewUrl:
+            "https://images.example.com/tenants/biz-1/previews/preview-1.jpg",
+          expiresAt: "2026-01-01T10:30:00.000Z",
+        },
+        { status: 201 },
+      );
+    },
+  ),
 ];
