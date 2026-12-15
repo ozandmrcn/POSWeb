@@ -852,4 +852,663 @@ export const handlers = [
     }
     return new HttpResponse(null, { status: 204 });
   }),
+  /*
+   * Bill endpoints for the 3.1f hook tests. All require an Authorization
+   * header like the real backend. Deterministic bill, item, discount and
+   * payment data follows `docs/openapi.json`; money stays integer kurus.
+   */
+  http.get(`${API_BASE}/v1/bills`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "bill-1",
+          tableId: "table-1",
+          status: "OPEN",
+          paymentMethod: null,
+          currency: "TRY",
+          version: 1,
+          items: [
+            {
+              id: "item-1",
+              productId: "prod-1",
+              productName: "Latte",
+              unitPriceKurus: 9500,
+              vatRatePercent: 10,
+              quantity: 2,
+              note: null,
+              lineTotalKurus: 19000,
+            },
+          ],
+          subtotalKurus: 19000,
+          discounts: [],
+          discountTotalKurus: 0,
+          payments: [],
+          paidTotalKurus: 0,
+          changeDueKurus: 0,
+          remainingTotalKurus: 19000,
+          totalKurus: 19000,
+          vatBreakdown: [],
+          openedAt: "2026-01-01T10:00:00.000Z",
+          closedAt: null,
+          openedOccurredAt: null,
+          closedOccurredAt: null,
+          cancellationReason: null,
+          cancelledByUserId: null,
+          cancelledAt: null,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.get(`${API_BASE}/v1/bills/:billId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: params.billId,
+      tableId: "table-1",
+      status: "OPEN",
+      paymentMethod: null,
+      currency: "TRY",
+      version: 1,
+      items: [
+        {
+          id: "item-1",
+          productId: "prod-1",
+          productName: "Latte",
+          unitPriceKurus: 9500,
+          vatRatePercent: 10,
+          quantity: 2,
+          note: null,
+          lineTotalKurus: 19000,
+        },
+      ],
+      subtotalKurus: 19000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [],
+      paidTotalKurus: 0,
+      changeDueKurus: 0,
+      remainingTotalKurus: 19000,
+      totalKurus: 19000,
+      vatBreakdown: [],
+      openedAt: "2026-01-01T10:00:00.000Z",
+      closedAt: null,
+      openedOccurredAt: null,
+      closedOccurredAt: null,
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/bills`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: "bill-new",
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 1,
+        items: [],
+        subtotalKurus: 0,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [],
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 0,
+        totalKurus: 0,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(`${API_BASE}/v1/bills/:billId/items`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: "bill-1",
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 2,
+        items: [
+          {
+            id: "item-1",
+            productId: "prod-1",
+            productName: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 19000,
+          },
+          {
+            id: "item-new",
+            productId: "prod-2",
+            productName: "Cappuccino",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            quantity: 1,
+            note: "extra hot",
+            lineTotalKurus: 9500,
+          },
+        ],
+        subtotalKurus: 28500,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [],
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 28500,
+        totalKurus: 28500,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.delete(`${API_BASE}/v1/bills/:billId/items/:itemId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.patch(`${API_BASE}/v1/bills/:billId/move`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: "bill-1",
+      tableId: "table-2",
+      status: "OPEN",
+      paymentMethod: null,
+      currency: "TRY",
+      version: 2,
+      items: [
+        {
+          id: "item-1",
+          productId: "prod-1",
+          productName: "Latte",
+          unitPriceKurus: 9500,
+          vatRatePercent: 10,
+          quantity: 2,
+          note: null,
+          lineTotalKurus: 19000,
+        },
+      ],
+      subtotalKurus: 19000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [],
+      paidTotalKurus: 0,
+      changeDueKurus: 0,
+      remainingTotalKurus: 19000,
+      totalKurus: 19000,
+      vatBreakdown: [],
+      openedAt: "2026-01-01T10:00:00.000Z",
+      closedAt: null,
+      openedOccurredAt: null,
+      closedOccurredAt: null,
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/bills/:billId/cancel`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: "bill-1",
+      tableId: "table-1",
+      status: "CANCELLED",
+      paymentMethod: null,
+      currency: "TRY",
+      version: 2,
+      items: [
+        {
+          id: "item-1",
+          productId: "prod-1",
+          productName: "Latte",
+          unitPriceKurus: 9500,
+          vatRatePercent: 10,
+          quantity: 2,
+          note: null,
+          lineTotalKurus: 19000,
+        },
+      ],
+      subtotalKurus: 19000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [],
+      paidTotalKurus: 0,
+      changeDueKurus: 0,
+      remainingTotalKurus: 19000,
+      totalKurus: 19000,
+      vatBreakdown: [],
+      openedAt: "2026-01-01T10:00:00.000Z",
+      closedAt: null,
+      openedOccurredAt: null,
+      closedOccurredAt: null,
+      cancellationReason: "Customer left",
+      cancelledByUserId: "user-1",
+      cancelledAt: "2026-01-01T11:00:00.000Z",
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/bills/:billId/close`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: "bill-1",
+      tableId: "table-1",
+      status: "CLOSED",
+      paymentMethod: "CASH",
+      currency: "TRY",
+      version: 2,
+      items: [
+        {
+          id: "item-1",
+          productId: "prod-1",
+          productName: "Latte",
+          unitPriceKurus: 9500,
+          vatRatePercent: 10,
+          quantity: 2,
+          note: null,
+          lineTotalKurus: 19000,
+        },
+      ],
+      subtotalKurus: 19000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [
+        {
+          id: "payment-1",
+          method: "CASH",
+          amountKurus: 19000,
+          tenderedKurus: 20000,
+          changeDueKurus: 1000,
+          terminalReference: null,
+          createdByUserId: "user-1",
+          createdAt: "2026-01-01T11:00:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+      ],
+      paidTotalKurus: 19000,
+      changeDueKurus: 1000,
+      remainingTotalKurus: 0,
+      totalKurus: 19000,
+      vatBreakdown: [],
+      openedAt: "2026-01-01T10:00:00.000Z",
+      closedAt: "2026-01-01T11:00:00.000Z",
+      openedOccurredAt: null,
+      closedOccurredAt: null,
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/bills/:billId/discounts`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: "bill-1",
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 2,
+        items: [
+          {
+            id: "item-1",
+            productId: "prod-1",
+            productName: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 19000,
+          },
+        ],
+        subtotalKurus: 19000,
+        discounts: [
+          {
+            id: "discount-1",
+            billItemId: null,
+            kind: "PERCENT",
+            percentBasisPoints: 1000,
+            fixedAmountKurus: null,
+            appliedAmountKurus: 1900,
+            reason: "Loyalty",
+            createdByUserId: "user-1",
+            createdAt: "2026-01-01T11:00:00.000Z",
+          },
+        ],
+        discountTotalKurus: 1900,
+        payments: [],
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 17100,
+        totalKurus: 17100,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.delete(
+    `${API_BASE}/v1/bills/:billId/discounts/:discountId`,
+    ({ request }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: "bill-1",
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 2,
+        items: [
+          {
+            id: "item-1",
+            productId: "prod-1",
+            productName: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 19000,
+          },
+        ],
+        subtotalKurus: 19000,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [],
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 19000,
+        totalKurus: 19000,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.post(`${API_BASE}/v1/bills/:billId/payments`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: "bill-1",
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 2,
+        items: [
+          {
+            id: "item-1",
+            productId: "prod-1",
+            productName: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 19000,
+          },
+        ],
+        subtotalKurus: 19000,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [
+          {
+            id: "payment-1",
+            method: "CASH",
+            amountKurus: 5000,
+            tenderedKurus: null,
+            changeDueKurus: null,
+            terminalReference: null,
+            createdByUserId: "user-1",
+            createdAt: "2026-01-01T11:00:00.000Z",
+            occurredAt: null,
+            voidedAt: null,
+            voidReason: null,
+            voidedByUserId: null,
+          },
+        ],
+        paidTotalKurus: 5000,
+        changeDueKurus: 0,
+        remainingTotalKurus: 14000,
+        totalKurus: 19000,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/payments/:paymentId/void`,
+    async ({ request }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: "bill-1",
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 2,
+        items: [
+          {
+            id: "item-1",
+            productId: "prod-1",
+            productName: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 19000,
+          },
+        ],
+        subtotalKurus: 19000,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [
+          {
+            id: "payment-1",
+            method: "CASH",
+            amountKurus: 5000,
+            tenderedKurus: null,
+            changeDueKurus: null,
+            terminalReference: null,
+            createdByUserId: "user-1",
+            createdAt: "2026-01-01T10:00:00.000Z",
+            occurredAt: null,
+            voidedAt: "2026-01-01T11:00:00.000Z",
+            voidReason: "Recorded twice",
+            voidedByUserId: "user-1",
+          },
+        ],
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 19000,
+        totalKurus: 19000,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
 ];

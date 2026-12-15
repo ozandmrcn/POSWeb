@@ -1,0 +1,65 @@
+/*
+ * List-bills read hook (Web PLAN 3.1f, decision D7).
+ *
+ * `GET /v1/bills` returns cursor-paginated bills for the active
+ * business, optionally filtered by `status` and `tableId`. It uses the
+ * session-authenticated client with `withSessionRetry` as a replayable
+ * GET (one refresh + replay on 401). The list key carries cursor, limit
+ * and both filters (see `keys.ts`) so pages never collide in the cache.
+ */
+"use client";
+
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import type { ApiClient } from "@/lib/api/client";
+import type { Bill, ListResponse } from "@/lib/api/types";
+import {
+  createAuthenticatedClient,
+  session as defaultSession,
+  type SessionManager,
+} from "@/lib/session/session";
+import { billKeys } from "../keys";
+
+export interface ListBillsOptions {
+  client?: ApiClient;
+  manager?: SessionManager;
+  businessId?: string | null;
+  enabled?: boolean;
+  limit?: number;
+  cursor?: string;
+  status?: "OPEN" | "CLOSED" | "CANCELLED";
+  tableId?: string;
+}
+
+export function listBillsQueryOptions(options: ListBillsOptions = {}) {
+  const manager = options.manager ?? defaultSession;
+  const client = options.client ?? createAuthenticatedClient(manager);
+  return queryOptions({
+    queryKey: billKeys.list(options.businessId ?? null, {
+      limit: options.limit,
+      cursor: options.cursor,
+      status: options.status,
+      tableId: options.tableId,
+    }),
+    queryFn: ({ signal }) =>
+      manager.withSessionRetry(
+        () =>
+          client.get<ListResponse<Bill>>("/v1/bills", {
+            query: {
+              limit: options.limit,
+              cursor: options.cursor,
+              status: options.status,
+              tableId: options.tableId,
+            },
+            signal,
+          }),
+        { method: "GET" },
+      ),
+  });
+}
+
+export function useListBills(options: ListBillsOptions = {}) {
+  return useQuery({
+    ...listBillsQueryOptions(options),
+    enabled: options.enabled ?? true,
+  });
+}
