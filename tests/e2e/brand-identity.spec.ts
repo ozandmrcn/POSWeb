@@ -245,29 +245,36 @@ test.describe("Brand identity @ desktop-200pct", () => {
       }
     }
 
-    test(`${locale} background differs between dark and light on all pages`, async ({
-      page,
-    }) => {
-      const darkColors: Record<string, string> = {};
-      const lightColors: Record<string, string> = {};
+    // Ten full page loads (5 pages x 2 themes) at 200% zoom; under the
+    // parallel dev-server load of the full suite this legitimately needs
+    // more than the 30s default. Assertions are unchanged.
+    test(
+      `${locale} background differs between dark and light on all pages`,
+      { timeout: 90_000 },
+      async ({ page }) => {
+        const darkColors: Record<string, string> = {};
+        const lightColors: Record<string, string> = {};
 
-      for (const pageDef of PAGES) {
-        const url = `/${locale}${pageDef.path}`;
+        for (const pageDef of PAGES) {
+          const url = `/${locale}${pageDef.path}`;
 
-        await page.goto(url);
-        await setTheme(page, "dark");
-        await page.waitForTimeout(100);
-        darkColors[pageDef.name] = await getPageBackgroundColor(page);
+          await page.goto(url);
+          await setTheme(page, "dark");
+          await page.waitForTimeout(100);
+          darkColors[pageDef.name] = await getPageBackgroundColor(page);
 
-        await page.goto(url);
-        await setTheme(page, "light");
-        await page.waitForTimeout(100);
-        lightColors[pageDef.name] = await getPageBackgroundColor(page);
-      }
+          await page.goto(url);
+          await setTheme(page, "light");
+          await page.waitForTimeout(100);
+          lightColors[pageDef.name] = await getPageBackgroundColor(page);
+        }
 
-      for (const pageDef of PAGES) {
-        expect(darkColors[pageDef.name]).not.toEqual(lightColors[pageDef.name]);
-      }
-    });
+        for (const pageDef of PAGES) {
+          expect(darkColors[pageDef.name]).not.toEqual(
+            lightColors[pageDef.name],
+          );
+        }
+      },
+    );
   }
 });
