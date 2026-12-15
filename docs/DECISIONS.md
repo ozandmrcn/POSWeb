@@ -188,3 +188,19 @@ Notes:
   cookie conflicts with caching, or the owner approves `next-themes`.
 - **Note:** the theme cookie is a functional cookie and must be listed on the cookies
   legal page (PLAN item 2.4) as such.
+
+## D10 - One product, all roles and platforms
+
+- **Decision:** All business logic lives in the backend. The goal is ONE product running on all
+  platforms (web, Android, others) and all roles (waiter, cashier, owner, customer), not
+  separate apps per role. Offline support is built in the mobile app with a local queue that
+  syncs when online; the web client is online-only and does not need offline support. The
+  backend only needs replay-safe (idempotent) APIs.
+- **Reason:** One product keeps every role and platform consistent with a single backend
+  contract; clients stay thin and never own business rules. Offline queuing belongs to the
+  mobile client, and replay-safe backend APIs make that queue safe to resend.
+- **Rejected alternative:** Separate apps per role (waiter app, cashier app, owner app,
+  customer app). Rejected because it duplicates UI, auth and business logic across platforms
+  and drifts from the single-backend contract.
+- **Revisit if:** A platform's constraints cannot be met by the shared web client plus mobile
+  offline queue, or the owner decides role-specific apps are worth the duplication.
