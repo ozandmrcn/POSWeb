@@ -630,7 +630,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       Checks re-run: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`, `npm test`
       (32 files, 221 tests — 5 new) and `npm run build` all pass. No UI changed, so the viewport
       matrix and e2e were not re-run. Not verified: real backend integration (MSW only).
-- [ ] 3.1h Staff and profile hooks (`src/features/staff/hooks/`): `POST /v1/staff-invites`,
+- [x] 3.1h Staff and profile hooks (`src/features/staff/hooks/`): `POST /v1/staff-invites`,
   `POST /v1/staff-invites/redeem`, `GET /v1/staff-members`,
   `POST /v1/staff-members/{staffMemberId}/deactivate`,
   `POST /v1/staff-members/{staffMemberId}/reactivate`, `PATCH /v1/staff-members/{staffMemberId}/role`,
@@ -640,6 +640,13 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `PUT /v1/staff/profile/avatar/default`, `PUT /v1/staff/profile/avatar`,
   `DELETE /v1/staff/profile/avatar`, `GET /v1/owner/staff-profiles/{userId}`,
   `POST /v1/profile/image-generations`, `POST /v1/profile/avatar/from-preview`.
+  - Completed 2026-12-16 against the generated OpenAPI schema: added tenant-aware staff/profile
+    keys, typed hooks for every listed endpoint, FormData avatar uploads without a manual multipart
+    header, and cache invalidation after profile/staff mutations. MSW handlers and Testing Library
+    tests cover list reads, profile reads/updates, invite/redeem, role changes, avatar upload,
+    owner staff lookup and AI preview confirmation. Verified with `npm test` (34 files, 231 tests),
+    lint, typecheck, format check, i18n parity and production build. Real backend integration and
+    profile/staff screens remain Phase 7 work; this item only establishes the data layer.
 - [ ] 3.1i Subscription hooks (`src/features/billing/hooks/`; `GET /v1/billing/plans` is done as
   the 3.1 reference hook): `POST /v1/billing/subscriptions`,
   `POST /v1/billing/subscriptions/cancel`. The callback and iyzico webhook endpoints are not

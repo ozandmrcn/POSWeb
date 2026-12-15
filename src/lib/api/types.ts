@@ -238,3 +238,14 @@ export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
+export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];
+export type ProfileAvatar = Schemas["ProfileAvatarDto"];
+export type ListProfileAvatarsResponse =
+  Schemas["ListProfileAvatarsResponseDto"];
+export type UpdateProfileNameRequest = Schemas["UpdateProfileNameDto"];
+export type SelectDefaultAvatarRequest = Schemas["SelectDefaultAvatarDto"];
+export type GenerateProfileImageRequest =
+  Schemas["GenerateProfileImageRequestDto"];
+export type ProfileImagePreview = Schemas["ProfileImagePreviewDto"];
+export type ConfirmProfileImagePreviewRequest =
+  Schemas["ConfirmProfileImagePreviewRequestDto"];

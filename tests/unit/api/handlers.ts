@@ -1545,4 +1545,223 @@ export const handlers = [
       ],
     });
   }),
+  /* Staff/profile endpoints for the 3.1h hook tests. */
+  http.post(`${API_BASE}/v1/staff-invites`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { role?: string };
+    return HttpResponse.json(
+      {
+        id: "invite-1",
+        code: "CAFE-1234",
+        role: body.role ?? "WAITER",
+        expiresAt: "2026-01-02T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      name?: string;
+      email?: string;
+    };
+    return HttpResponse.json(
+      {
+        id: "staff-2",
+        name: body.name ?? "Test Waiter",
+        email: body.email ?? "waiter@example.test",
+        role: "WAITER",
+        isActive: true,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.get(`${API_BASE}/v1/staff-members`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "staff-1",
+          name: "Test Cashier",
+          email: "cashier@example.test",
+          role: "CASHIER",
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.post(
+    `${API_BASE}/v1/staff-members/:staffMemberId/:action`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (params.action === "deactivate")
+        return new HttpResponse(null, { status: 204 });
+      return HttpResponse.json({
+        id: params.staffMemberId,
+        name: "Test Cashier",
+        email: "cashier@example.test",
+        role: "CASHIER",
+        isActive: true,
+        createdAt: "2026-01-01T10:00:00.000Z",
+      });
+    },
+  ),
+  http.patch(`${API_BASE}/v1/staff-members/:staffMemberId/role`, () =>
+    HttpResponse.json({
+      id: "staff-1",
+      name: "Test Cashier",
+      email: "cashier@example.test",
+      role: "WAITER",
+      isActive: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    }),
+  ),
+  http.get(`${API_BASE}/v1/profile-avatars`, ({ request }) => {
+    if (!request.headers.get("Authorization"))
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    return HttpResponse.json({
+      data: [{ id: "latte", url: "https://images.example.test/latte.png" }],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.get(`${API_BASE}/v1/owner/profile`, () =>
+    HttpResponse.json({
+      name: "Test Owner",
+      email: "owner@example.test",
+      avatarUrl: null,
+      defaultAvatarId: null,
+    }),
+  ),
+  http.patch(`${API_BASE}/v1/owner/profile`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { name?: string };
+    return HttpResponse.json({
+      name: body.name ?? "Test Owner",
+      email: "owner@example.test",
+      avatarUrl: null,
+      defaultAvatarId: null,
+    });
+  }),
+  http.get(`${API_BASE}/v1/staff/profile`, () =>
+    HttpResponse.json({
+      name: "Test Cashier",
+      email: "cashier@example.test",
+      avatarUrl: null,
+      defaultAvatarId: null,
+    }),
+  ),
+  http.patch(`${API_BASE}/v1/staff/profile`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { name?: string };
+    return HttpResponse.json({
+      name: body.name ?? "Test Cashier",
+      email: "cashier@example.test",
+      avatarUrl: null,
+      defaultAvatarId: null,
+    });
+  }),
+  http.put(`${API_BASE}/v1/owner/profile/avatar/default`, () =>
+    HttpResponse.json({
+      name: "Test Owner",
+      email: "owner@example.test",
+      avatarUrl: "https://images.example.test/latte.png",
+      defaultAvatarId: "latte",
+    }),
+  ),
+  http.put(`${API_BASE}/v1/staff/profile/avatar/default`, () =>
+    HttpResponse.json({
+      name: "Test Cashier",
+      email: "cashier@example.test",
+      avatarUrl: "https://images.example.test/latte.png",
+      defaultAvatarId: "latte",
+    }),
+  ),
+  http.put(`${API_BASE}/v1/owner/profile/avatar`, () =>
+    HttpResponse.json({
+      name: "Test Owner",
+      email: "owner@example.test",
+      avatarUrl: "https://images.example.test/upload.png",
+      defaultAvatarId: null,
+    }),
+  ),
+  http.put(`${API_BASE}/v1/staff/profile/avatar`, () =>
+    HttpResponse.json({
+      name: "Test Cashier",
+      email: "cashier@example.test",
+      avatarUrl: "https://images.example.test/upload.png",
+      defaultAvatarId: null,
+    }),
+  ),
+  http.delete(
+    `${API_BASE}/v1/owner/profile/avatar`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+  http.delete(
+    `${API_BASE}/v1/staff/profile/avatar`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+  http.get(`${API_BASE}/v1/owner/staff-profiles/:userId`, () =>
+    HttpResponse.json({
+      name: "Test Cashier",
+      email: "cashier@example.test",
+      avatarUrl: null,
+      defaultAvatarId: null,
+    }),
+  ),
+  http.post(`${API_BASE}/v1/profile/image-generations`, () =>
+    HttpResponse.json(
+      {
+        previewId: "preview-1",
+        previewUrl: "https://images.example.test/preview.png",
+        expiresAt: "2026-01-01T10:30:00.000Z",
+      },
+      { status: 201 },
+    ),
+  ),
+  http.post(`${API_BASE}/v1/profile/avatar/from-preview`, () =>
+    HttpResponse.json({
+      name: "Test Owner",
+      email: "owner@example.test",
+      avatarUrl: "https://images.example.test/preview.png",
+      defaultAvatarId: null,
+    }),
+  ),
 ];
