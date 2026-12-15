@@ -348,6 +348,17 @@ Goal: lock the dimensions before any feature exists.
     `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test` (11 files, 72 tests),
     `npm run build`, `npm run test:e2e` (28/28 pass). Not verified: real-device flash check (headless only),
     human visual review of screenshots (DOM metrics only), fresh clone run.
+  - Defect found later (first-HTML check): `curl -H "Cookie: theme=light"` still returned
+    `<html ... class="... dark" style="color-scheme:dark">` for every cookie value, because the
+    server bootstrap sat in a streamed Suspense hole in the body, after `</head>`. Fixed with a
+    blocking inline script in `<head>` that reads the `theme` cookie itself (System via
+    `prefers-color-scheme`, dark default/no-cookie) and toggles `dark` before first paint, plus
+    `suppressHydrationWarning` on `<html>` (no CSP exists in the repo, so no nonce is needed).
+    Honest limit: the raw static shell still carries `class="dark"` by design under Cache
+    Components (reading the cookie in the root layout would block prerendering); the pinned
+    contract is the effective class before paint in the browser
+    (`tests/e2e/theme-first-html.spec.ts`), and the build keeps routes prerendered
+    (`/[locale]` ◐, `/en` and `/tr` ○, none ƒ).
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
