@@ -134,6 +134,33 @@ describe("login handler", () => {
     });
     expect(response.headers.get("set-cookie")).toBeNull();
   });
+
+  it("forwards a backend Retry-After header on a 429 without setting a cookie", async () => {
+    stubBackend(
+      () =>
+        new Response(
+          JSON.stringify({
+            error: { code: "RATE_LIMITED", message: "Too many attempts." },
+          }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              "Retry-After": "30",
+            },
+          },
+        ),
+    );
+
+    const response = await login(
+      authRequest("/api/auth/login", { email: "a@b.test", password: "pw" }),
+    );
+
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("30");
+    expect((await response.json()).error.code).toBe("RATE_LIMITED");
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
 });
 
 describe("refresh handler", () => {

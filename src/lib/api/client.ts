@@ -38,6 +38,12 @@ export class ApiError extends Error {
   readonly code: ClientApiErrorCode;
   readonly details?: unknown;
   readonly requestId?: string;
+  /**
+   * Seconds to wait before retrying, from a numeric or HTTP-date
+   * `Retry-After` response header when the server sent one (429). The auth
+   * error mapping (plan 3.3) shows it; the client itself never sleeps.
+   */
+  readonly retryAfterSeconds?: number;
 
   constructor(options: {
     status: number;
@@ -45,6 +51,7 @@ export class ApiError extends Error {
     message: string;
     details?: unknown;
     requestId?: string;
+    retryAfterSeconds?: number;
   }) {
     super(options.message);
     this.name = "ApiError";
@@ -52,6 +59,7 @@ export class ApiError extends Error {
     this.code = options.code;
     this.details = options.details;
     this.requestId = options.requestId;
+    this.retryAfterSeconds = options.retryAfterSeconds;
   }
 }
 
@@ -69,6 +77,7 @@ export class ApiNetworkError extends Error {
 export interface ApiResponseMeta {
   status: number;
   requestId?: string;
+  retryAfterSeconds?: number;
 }
 
 export interface ApiClientOptions {
@@ -207,7 +216,14 @@ export class ApiClient {
     }
 
     const requestId = response.headers.get("x-request-id") ?? undefined;
-    this.#onResponse?.({ status: response.status, requestId });
+    const retryAfterSeconds = parseRetryAfter(
+      response.headers.get("retry-after"),
+    );
+    this.#onResponse?.({
+      status: response.status,
+      requestId,
+      retryAfterSeconds,
+    });
 
     if (response.status === 204) {
       return undefined as T;
@@ -225,6 +241,7 @@ export class ApiClient {
           message: body.message,
           details: body.details,
           requestId: body.requestId ?? requestId,
+          retryAfterSeconds,
         });
       }
       throw new ApiError({
@@ -232,6 +249,7 @@ export class ApiClient {
         code: response.status >= 500 ? "INTERNAL_ERROR" : "UNKNOWN_ERROR",
         message: "The API request failed.",
         requestId,
+        retryAfterSeconds,
       });
     }
 
@@ -326,6 +344,27 @@ function safeJsonParse(text: string): unknown {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Parses a `Retry-After` header (delta-seconds or HTTP-date) into whole
+ * seconds to wait. Returns undefined when the header is absent or invalid,
+ * so callers fall back to a generic "try again later" message.
+ */
+function parseRetryAfter(value: string | null): number | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const seconds = Number(value.trim());
+  if (Number.isFinite(seconds)) {
+    return seconds > 0 ? Math.ceil(seconds) : undefined;
+  }
+  const retryAt = Date.parse(value);
+  if (Number.isNaN(retryAt)) {
+    return undefined;
+  }
+  const waitSeconds = Math.ceil((retryAt - Date.now()) / 1000);
+  return waitSeconds > 0 ? waitSeconds : undefined;
 }
 
 /** Creates a client instance; prefer this over the shared default in tests. */

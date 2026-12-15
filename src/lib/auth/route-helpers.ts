@@ -145,16 +145,26 @@ async function readJsonBody(request: Request): Promise<unknown> {
   return JSON.parse(text) as unknown;
 }
 
-function backendErrorResponse(status: number, body: unknown): NextResponse {
+function backendErrorResponse(
+  status: number,
+  body: unknown,
+  retryAfter?: string | null,
+): NextResponse {
   const error = (body as { error?: { code?: unknown; message?: unknown } })
     ?.error;
+  // A backend 429 may carry `Retry-After`; forward it unchanged so the
+  // browser client can show a real wait time instead of guessing (3.3).
+  const headers = retryAfter ? { "Retry-After": retryAfter } : undefined;
   if (typeof error?.code === "string" && typeof error?.message === "string") {
     return NextResponse.json(
       { error: { code: error.code, message: error.message } },
-      { status },
+      { status, headers },
     );
   }
-  return errorResponse(status, "INTERNAL_ERROR", "The request failed.");
+  return NextResponse.json(
+    { error: { code: "INTERNAL_ERROR", message: "The request failed." } },
+    { status, headers },
+  );
 }
 
 async function callBackend(
@@ -216,7 +226,11 @@ export async function proxyTokenEndpoint(
 
   const body: unknown = await backendResponse.json().catch(() => null);
   if (!backendResponse.ok) {
-    return backendErrorResponse(backendResponse.status, body);
+    return backendErrorResponse(
+      backendResponse.status,
+      body,
+      backendResponse.headers.get("retry-after"),
+    );
   }
   const stripped = stripRefreshToken(body);
   if (!stripped) {
@@ -274,7 +288,11 @@ export async function handleRefresh(
 
   const body: unknown = await backendResponse.json().catch(() => null);
   if (!backendResponse.ok) {
-    const response = backendErrorResponse(backendResponse.status, body);
+    const response = backendErrorResponse(
+      backendResponse.status,
+      body,
+      backendResponse.headers.get("retry-after"),
+    );
     if (backendResponse.status === 401) {
       clearRefreshCookie(response);
     }

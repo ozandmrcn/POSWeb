@@ -12,6 +12,81 @@ import { http, HttpResponse } from "msw";
 const API_BASE = "http://localhost:3000";
 
 export const handlers = [
+  /*
+   * Auth endpoints for the 3.1b hook tests (plan 3.3). The backend-direct
+   * register and me calls are mocked at the backend origin; login/logout
+   * are mocked at the SAME origin as our same-origin `/api/auth/*`
+   * handlers, whose contract is "stripped tokens, no refreshToken in the
+   * body" (the real cookie behavior is covered by auth-routes.test.ts).
+   * Deterministic triggers for failures: taken@example.test -> register
+   * 409, wrong password -> login 401, ratelimited@example.test -> 429
+   * with Retry-After: 30.
+   */
+  http.post(`${API_BASE}/v1/auth/register`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      email?: string;
+    };
+    if (body.email === "taken@example.test") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "REGISTRATION_REJECTED",
+            message: "Registration could not be completed.",
+          },
+        },
+        { status: 409 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        user: {
+          id: "user-1",
+          name: "Test Owner",
+          email: body.email ?? "owner@example.test",
+        },
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(`${API_BASE}/api/auth/login`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as {
+      email?: string;
+      password?: string;
+    };
+    if (body.email === "ratelimited@example.test") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many attempts. Retry after the delay.",
+          },
+        },
+        { status: 429, headers: { "Retry-After": "30" } },
+      );
+    }
+    if (body.password !== "correct-password") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "INVALID_CREDENTIALS",
+            message: "Invalid email or password.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      accessToken: "access-1",
+      sessionId: "session-1",
+      expiresIn: 900,
+      activeBusinessId: null,
+      businesses: [],
+    });
+  }),
+  http.post(
+    `${API_BASE}/api/auth/logout`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
   http.get(`${API_BASE}/v1/billing/plans`, () =>
     HttpResponse.json({
       data: [
