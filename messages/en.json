@@ -125,6 +125,34 @@
     },
     "demoAction": "Demo primary action"
   },
+  "Dashboard": {
+    "previewBadge": "Preview workspace",
+    "lastUpdated": "Today · live operations",
+    "greeting": "Good morning, your floor is ready",
+    "intro": "A calm view of the shift, with the actions your team reaches for most.",
+    "notifications": "Open notifications",
+    "shiftLive": "Shift is in motion",
+    "heroTitle": "Keep every table moving",
+    "heroBody": "Open a new order, check the floor, or jump into today’s numbers without losing your place.",
+    "openTables": "Open floor",
+    "metricsLabel": "Shift metrics",
+    "metrics": {
+      "revenue": "Today’s revenue",
+      "orders": "Closed orders",
+      "guests": "Guests served",
+      "avgTime": "Average service"
+    },
+    "floorTitle": "Floor at a glance",
+    "floorBody": "A quick read of the tables that need attention.",
+    "viewAll": "View all",
+    "pulseTitle": "Shift pulse",
+    "pulseBody": "Team activity, last 45 minutes",
+    "actionsTitle": "Quick actions",
+    "newOrder": "New order",
+    "editMenu": "Edit menu",
+    "dailyReport": "Daily report",
+    "manageTeam": "Manage team"
+  },
   "AdminShell": {
     "title": "Admin panel",
     "navLabel": "Admin navigation",

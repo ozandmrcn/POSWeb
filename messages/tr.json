@@ -125,6 +125,34 @@
     },
     "demoAction": "Birincil işlem örneği"
   },
+  "Dashboard": {
+    "previewBadge": "Önizleme alanı",
+    "lastUpdated": "Bugün · canlı operasyon",
+    "greeting": "Günaydın, salonunuz hazır",
+    "intro": "Ekibinizin en sık kullandığı aksiyonlarla vardiyayı sakin ve net bir şekilde yönetin.",
+    "notifications": "Bildirimleri aç",
+    "shiftLive": "Vardiya devam ediyor",
+    "heroTitle": "Her masayı akışta tutun",
+    "heroBody": "Yeriniz kaybolmadan yeni hesap açın, salonu kontrol edin veya bugünün rakamlarına geçin.",
+    "openTables": "Salonu aç",
+    "metricsLabel": "Vardiya metrikleri",
+    "metrics": {
+      "revenue": "Bugünün cirosu",
+      "orders": "Kapanan hesap",
+      "guests": "Ağırlanan misafir",
+      "avgTime": "Ortalama servis"
+    },
+    "floorTitle": "Salona hızlı bakış",
+    "floorBody": "İlgilenmeniz gereken masaların kısa özeti.",
+    "viewAll": "Tümünü gör",
+    "pulseTitle": "Vardiya nabzı",
+    "pulseBody": "Son 45 dakikanın ekip hareketleri",
+    "actionsTitle": "Hızlı işlemler",
+    "newOrder": "Yeni hesap",
+    "editMenu": "Menüyü düzenle",
+    "dailyReport": "Günlük rapor",
+    "manageTeam": "Ekibi yönet"
+  },
   "AdminShell": {
     "title": "Yönetim paneli",
     "navLabel": "Yönetim gezintisi",
