@@ -456,11 +456,21 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       `npm run test:e2e` finished 296 passed, 0 failed, 96 skipped. Remaining endpoint hooks
       are sub-items 3.1b-3.1i below, each unticked and grouped by area from the snapshot
       endpoints.
-- [ ] 3.1b Auth hooks (one per endpoint in `src/features/auth/hooks/`, keys include the business
-  id, MSW tests): `POST /v1/auth/register`, `POST /v1/auth/login`, `POST /v1/auth/refresh`,
-  `POST /v1/auth/logout`, `POST /v1/auth/switch-business`, `POST /v1/auth/password/forgot`,
-  `POST /v1/auth/password/reset`, `POST /v1/auth/password/change`, `GET /v1/auth/me`,
-  `GET /v1/health`.
+- [x] 3.1b Auth hooks (part done in 3.3): register, login, logout and current user, one hook per
+  endpoint in `src/features/auth/hooks/` with business-slot keys and MSW tests. Not part of this
+  sub-item: `POST /v1/auth/refresh` (the 3.2 session layer owns it; the browser never calls it
+  directly), `POST /v1/auth/switch-business` (item 3.4), the password forgot/reset/change
+  endpoints (item 3.6) and `GET /v1/health` (no UI consumer yet).
+      Implementation note (2026-12-15, as the 3.3 prerequisite): `keys.ts` carries the business
+      slot (`["business", businessId, "auth", ...]`) and `useRegister` (backend-direct, token-less
+      201), `useLogin` (same-origin `/api/auth/login` only, adopts the access token into the
+      session, mutation retry off), `useLogout` (via `SessionManager.signOut()`, clears tenant
+      queries) and `useMe` (session-authenticated `GET /v1/auth/me` through
+      `withSessionRetry`, replayable once after a refresh). Error translation lives in ONE place:
+      `src/features/auth/auth-errors.ts` maps stable codes to message keys (login 401 generic,
+      register 409 non-revealing, 429 keeps `Retry-After` seconds — captured by the API client and
+      forwarded by the route handlers — network/5xx generic), and forms translate the key. Covered
+      by render-hook + factory tests and a 429 `Retry-After` route-handler test.
 - [ ] 3.1c Business hooks (`src/features/businesses/hooks/`): `POST /v1/businesses`,
   `GET /v1/businesses`, `GET /v1/businesses/{businessId}`,
   `PATCH /v1/businesses/{businessId}`.
@@ -543,8 +553,60 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       Not verified: real backend integration; real multi-tab behaviour in a browser (the Web Lock
       and BroadcastChannel are tested only with fakes shared by two managers in jsdom); and rate
       limiting behind a real proxy (see the client-IP forwarding risk in `docs/DECISIONS.md`).
-- [ ] 3.3 Register, login and sign-out screens (register is `name`, `email`, `password` only and
+- [x] 3.3 Register, login and sign-out screens (register is `name`, `email`, `password` only and
   creates no business). Password strength rules mirrored from the backend. Login errors are generic.
+      Implementation note (2026-12-15, completed, ticked; done together with the 3.1b auth hooks
+      above as the owner-approved exception to one item per task): owner decisions recorded as
+      D11/D12/D13 in `docs/DECISIONS.md` (the task labels D8/D9/D10 collided with the existing
+      D8-D10, so numbering continues): D11 keeps the framework-free `SessionManager` bound via
+      `useSyncExternalStore` (no Zustand install), D12 auto-signs-in after register with the same
+      form credentials (password never stored, only passed to the login call; on auto-login
+      failure the user lands on `/login?notice=account-created`), D13 lands every signed-in user
+      on the minimal `(app)/signed-in` placeholder with a sign-out button until 3.4/3.5 replace
+      it, with no route guards. Session restore did NOT exist before this item (access token is
+      memory-only, so a reload always started signed-out): it now exists — `restoring` state +
+      single-flight `restoreSession()` in the manager, triggered once by `SessionProvider` at the
+      locale root, so screens never flash the signed-out form. Forms (`LoginForm`,
+      `RegisterForm`, `SignOutButton` in `src/features/auth/components/`, react-hook-form + zod —
+      both already installed at 7.93.0 / 4.6.7, nothing added) mirror the backend limits exactly
+      (name 2-80 trimmed, email max 254 trimmed, password 8-128 untrimmed; the backend has NO
+      complexity rule beyond length, so none was invented): visible labels, correct autocomplete
+      (`name`/`email`/`current-password`/`new-password`), 16px inputs, 44px targets (48px primary
+      submit, full-width on phones), show/hide password with a switching accessible name,
+      `aria-describedby` field errors, an announced form-level alert, and disabled + ref-latch
+      double-submit protection. Pages: `/[locale]/login` and `/[locale]/register` under
+      `(marketing)` (noindex, locale alternates, `QueryProvider` scoped to the auth pages,
+      account-created notice via a Suspense-wrapped `searchParams` read), header sign-in/register
+      actions (desktop) and menu items (phones), home hero CTAs now point to
+      `/register` and `/login`; an already signed-in visitor to login/register redirects to the
+      placeholder. All strings live in `messages/en.json`/`tr.json` under `Auth.*` (plus
+      `MarketingShell.nav.login/register`). Checks: lint `--max-warnings=0`, `format:check`,
+      `typecheck`, `i18n:check`, `build` and `npm audit` (0 vulnerabilities) pass; unit tests rose
+      from 131 in 23 files to 164 in 27 files (+33: hooks, error mapper, forms, restore, session
+      hook, Retry-After route test); `npm run test:e2e` finished 336 passed / 96 skipped / 0 failed
+      (296 previously known + 40 new auth tests — register+auto-login+reload+redirect+sign-out,
+      generic 401, 429 with seconds, notice, keyboard-only, in both locales across all four
+      viewport projects; the 96 skips are the unchanged desktop-only 200pct group). One
+      pre-existing heavy test (`tr` background sweep at 200pct, ten page loads) timed out at 30s
+      under full-suite parallel load on the first two full runs and passed isolated; its timeout
+      is now 90s with assertions unchanged, after which the full suite passed. E2E runs against a
+      new dependency-free mock backend (`tests/e2e/mock-backend.mjs`, node:http) started by the
+      Playwright `webServer` array with `NEXT_PUBLIC_API_URL` pointed at it for e2e only, because
+      the `/api/auth/*` handlers run server-side where browser MSW cannot intercept; specs assert
+      the refresh token (`mock-refresh-*`) appears in no response body and `document.cookie`, and
+      the cookie is httpOnly. Mutation checks (each restored, clean tree after): showing the raw
+      backend `message` on a 401 failed `wrong password -> generic credentials message, raw text
+      hidden` (raw `Invalid email or password.` reached the DOM); removing the double-submit latch
+      and the disabled submit failed `disables the form while submitting and never submits twice`
+      (`Unable to find role="button" and name "Signing in…"`). A garbled-character scan of PLAN.md,
+      AGENTS.md, `docs/DECISIONS.md` and `docs/openapi.README.md` found no mojibake, replacement
+      characters or control characters — only legitimate non-ASCII (×, ◐/○/ƒ route symbols,
+      dashes, the Turkish word "fiş") — so nothing was fixed. Not verified: the real backend or a
+      hosted deployment (all flows ran against MSW or the mock backend); real multi-tab behaviour
+      in a browser (Web Locks/BroadcastChannel still only fake-tested); rate limiting and client-IP
+      handling behind a real proxy; real-device keyboard behaviour (emulated viewports and
+      keyboard events only). Business creation/switching (3.4), guards (3.5) and password screens
+      (3.6) were not built.
 - [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
   (`POST /v1/businesses`), receive fresh tokens and enter the app. Business list and business
   switching (`GET /v1/businesses`, `POST /v1/auth/switch-business`), including tenant-scoped cache reset.
