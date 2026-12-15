@@ -102,6 +102,49 @@ export const handlers = [
       meta: { nextCursor: null, hasMore: false },
     }),
   ),
+  http.post(`${API_BASE}/v1/billing/subscriptions`, async ({ request }) => {
+    if (
+      !request.headers.get("Authorization") ||
+      !request.headers.get("Idempotency-Key")
+    ) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication or idempotency is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      planCode?: string;
+    };
+    return HttpResponse.json(
+      {
+        id: "checkout-1",
+        planCode: body.planCode ?? "cafe-monthly",
+        token: "checkout-token",
+        checkoutFormContent: "<form id=iyzico></form>",
+        tokenExpiresAt: "2026-01-01T10:30:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(`${API_BASE}/v1/billing/subscriptions/cancel`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
   /*
    * Business endpoints for the 3.1c hook tests (plan 3.4). Create and
    * switch sit at the same-origin handler paths (cookie behavior itself

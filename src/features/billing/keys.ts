@@ -11,4 +11,10 @@ export const planKeys = {
     ["business", businessId, "billing", "plans"] as const,
   list: (businessId: string | null) =>
     [...planKeys.all(businessId), "list"] as const,
+  subscription: (businessId: string | null) =>
+    ["business", businessId, "billing", "subscription"] as const,
+  checkout: (businessId: string | null) =>
+    [...planKeys.subscription(businessId), "checkout"] as const,
+  cancel: (businessId: string | null) =>
+    [...planKeys.subscription(businessId), "cancel"] as const,
 };

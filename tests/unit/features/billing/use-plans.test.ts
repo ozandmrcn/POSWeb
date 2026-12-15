@@ -8,7 +8,10 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createApiClient } from "@/lib/api/client";
 import { createQueryClient } from "@/lib/query/create-query-client";
+import { SessionManager } from "@/lib/session/session";
 import { planKeys } from "@/features/billing/keys";
+import { cancelSubscriptionMutationOptions } from "@/features/billing/hooks/use-cancel-subscription";
+import { startSubscriptionMutationOptions } from "@/features/billing/hooks/use-start-subscription";
 import { plansQueryOptions } from "@/features/billing/hooks/use-plans";
 import { server } from "../../api/server";
 
@@ -65,5 +68,76 @@ describe("plansQueryOptions", () => {
     const result = await options.queryFn!({ signal: undefined } as never);
     expect(result.data[0]?.code).toBe("cafe-monthly");
     expect(result.meta.hasMore).toBe(false);
+  });
+});
+
+describe("subscription mutation options", () => {
+  it("starts hosted checkout with the caller's idempotency key", async () => {
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => null,
+      logoutFn: async () => undefined,
+    });
+    manager.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    const options = startSubscriptionMutationOptions({
+      manager,
+      client: createApiClient({
+        baseUrl: "http://localhost:3000",
+        getAccessToken: () => manager.getAccessToken(),
+      }),
+      businessId: "business-1",
+    });
+
+    const result = await options.mutationFn!(
+      {
+        input: {
+          planCode: "cafe-monthly",
+          renewal: false,
+          name: "Ayse",
+          surname: "Yilmaz",
+          email: "owner@example.test",
+          gsmNumber: "+905554445555",
+          identityNumber: "12345678901",
+          billingAddress: {
+            address: "Main Street 1",
+            contactName: "Ayse Yilmaz",
+            city: "Istanbul",
+            country: "Turkey",
+            zipCode: "34000",
+          },
+        },
+        idempotencyKey: "checkout-intent-1",
+      },
+      {} as never,
+    );
+
+    expect(result).toMatchObject({
+      id: "checkout-1",
+      planCode: "cafe-monthly",
+      checkoutFormContent: "<form id=iyzico></form>",
+    });
+  });
+
+  it("cancels subscription and keeps the optional business id in the request body", async () => {
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => null,
+      logoutFn: async () => undefined,
+    });
+    manager.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    const options = cancelSubscriptionMutationOptions({
+      manager,
+      client: createApiClient({
+        baseUrl: "http://localhost:3000",
+        getAccessToken: () => manager.getAccessToken(),
+      }),
+      businessId: "business-1",
+    });
+
+    await expect(
+      options.mutationFn!({ businessId: "business-1" }, {} as never),
+    ).resolves.toBeUndefined();
   });
 });

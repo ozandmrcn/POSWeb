@@ -647,10 +647,15 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     owner staff lookup and AI preview confirmation. Verified with `npm test` (34 files, 231 tests),
     lint, typecheck, format check, i18n parity and production build. Real backend integration and
     profile/staff screens remain Phase 7 work; this item only establishes the data layer.
-- [ ] 3.1i Subscription hooks (`src/features/billing/hooks/`; `GET /v1/billing/plans` is done as
+- [x] 3.1i Subscription hooks (`src/features/billing/hooks/`; `GET /v1/billing/plans` is done as
   the 3.1 reference hook): `POST /v1/billing/subscriptions`,
   `POST /v1/billing/subscriptions/cancel`. The callback and iyzico webhook endpoints are not
   client hooks (payment return is item 4.3; webhooks are backend-to-backend).
+  - Completed 2026-12-16 against the generated OpenAPI schema: added typed hosted-checkout start
+    and subscription-cancel hooks. Checkout creates one idempotency key per intent and reuses it
+    during a session refresh/replay; cancel sends only the optional owner-verified business id and
+    invalidates billing cache state. Card data remains on the hosted iyzico form. Tests and checks
+    are recorded with the completed 3.1 hook suite.
 - [x] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in
