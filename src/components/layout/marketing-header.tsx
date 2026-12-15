@@ -25,6 +25,14 @@ const NAV_ITEMS = [
   { key: "contact", href: "/contact" },
 ] as const;
 
+// Auth entry points (plan 3.3): desktop shows them as header actions;
+// on phones they live at the end of the collapsible menu so the 320px
+// bar keeps only the brand, switchers and menu button.
+const AUTH_ITEMS = [
+  { key: "login", href: "/login" },
+  { key: "register", href: "/register" },
+] as const;
+
 const linkClassName =
   "touch-target inline-flex items-center gap-2 rounded-md px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -78,6 +86,21 @@ export function MarketingHeader() {
         </nav>
 
         <div className="ml-auto flex min-w-0 items-center gap-2">
+          {/* Auth actions from md (plan 3.3); phones reach them via the menu. */}
+          <div className="hidden items-center gap-2 md:flex">
+            <Link
+              href="/login"
+              className="touch-target inline-flex items-center rounded-lg border px-4 text-base font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {t("nav.login")}
+            </Link>
+            <Link
+              href="/register"
+              className="touch-target inline-flex items-center rounded-lg bg-primary px-4 text-base font-medium whitespace-nowrap text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {t("nav.register")}
+            </Link>
+          </div>
           {/* Switchers visible from md; hidden below md to prevent overflow */}
           <div className="hidden md:flex items-center gap-2">
             <LocaleSwitcher />
@@ -119,6 +142,22 @@ export function MarketingHeader() {
                   aria-current={pathname === item.href ? "page" : undefined}
                   // Navigation always collapses the menu so the panel never
                   // covers the page the user just chose.
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    linkClassName,
+                    "w-full",
+                    pathname === item.href && "bg-accent font-medium",
+                  )}
+                >
+                  {t(`nav.${item.key}`)}
+                </Link>
+              </li>
+            ))}
+            {AUTH_ITEMS.map((item) => (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
                     linkClassName,

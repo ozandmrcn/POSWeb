@@ -66,14 +66,14 @@ export default function HomePage() {
             <p className="max-w-prose text-lg break-words">{t("heroBody")}</p>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/pricing"
+                href="/register"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-medium text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {t("heroCtaPrimary")}
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
               </Link>
               <Link
-                href="/"
+                href="/login"
                 className="inline-flex min-h-12 items-center justify-center rounded-lg border bg-background px-6 text-base font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {t("heroCtaSecondary")}
