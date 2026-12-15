@@ -574,7 +574,19 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       `typecheck`, `i18n:check`, `npm test` (31 files, 217 tests — 33 new) and `npm run build`
       all pass. No UI changed, so the viewport matrix and e2e were not re-run. Not verified:
       real backend integration (MSW only).
-- [ ] 3.1g Report hooks (`src/features/reports/hooks/`): `GET /v1/reports/daily`.
+- [x] 3.1g Report hooks (`src/features/reports/hooks/`): `GET /v1/reports/daily`.
+      Implementation note (2026-12-15, completed, ticked): one hook `useGetDailyReport` in
+      `src/features/reports/hooks/` following the 3.1e pattern (read via `withSessionRetry`,
+      replayable GET on 401, no tokens issued). `reportKeys` keeps the business slot in every key;
+      the daily key carries the required `date` (YYYY-MM-DD) instead of cursor/limit/filters since
+      the endpoint is not paginated. `DailyReport` and `DailyProductSales` were already aliased in
+      `src/lib/api/types.ts` from the OpenAPI snapshot. MSW handler added to
+      `tests/unit/api/handlers.ts` for `/v1/reports/daily` (401 without Authorization, deterministic
+      daily report with integer kurus). Unit tests `tests/unit/features/reports/report-hooks.test.tsx`
+      (jsdom, 5 tests) cover keys, the read through MSW, and disabled state without a date.
+      Checks re-run: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`, `npm test`
+      (32 files, 221 tests — 5 new) and `npm run build` all pass. No UI changed, so the viewport
+      matrix and e2e were not re-run. Not verified: real backend integration (MSW only).
 - [ ] 3.1h Staff and profile hooks (`src/features/staff/hooks/`): `POST /v1/staff-invites`,
   `POST /v1/staff-invites/redeem`, `GET /v1/staff-members`,
   `POST /v1/staff-members/{staffMemberId}/deactivate`,

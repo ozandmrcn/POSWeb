@@ -1511,4 +1511,38 @@ export const handlers = [
       });
     },
   ),
+  /*
+   * Report endpoints for the 3.1g hook tests. Requires an Authorization
+   * header like the real backend. Deterministic daily report data follows
+   * `docs/openapi.json`; money stays integer kurus.
+   */
+  http.get(`${API_BASE}/v1/reports/daily`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const date = url.searchParams.get("date") ?? "2026-01-01";
+    return HttpResponse.json({
+      date,
+      currency: "TRY",
+      totalKurus: 114000,
+      billCount: 12,
+      products: [
+        {
+          productId: "prod-1",
+          productName: "Latte",
+          quantity: 12,
+          totalKurus: 114000,
+        },
+      ],
+    });
+  }),
 ];
