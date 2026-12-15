@@ -143,9 +143,9 @@ export function PosOsHome() {
   return (
     <main
       data-pos-os-home="true"
-      className="pos-os-wallpaper min-h-full overflow-hidden text-foreground"
+      className="pos-os-wallpaper h-full min-h-0 overflow-hidden text-foreground"
     >
-      <div className="mx-auto flex min-h-dvh w-full max-w-[100rem] flex-col gap-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-8">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-[100rem] flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
@@ -183,8 +183,11 @@ export function PosOsHome() {
           </div>
         </header>
 
-        <div className="grid min-w-0 flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <section aria-labelledby="pos-apps-title" className="min-w-0">
+        <div className="grid min-h-0 min-w-0 flex-1 gap-5 overflow-y-auto overscroll-contain lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
+          <section
+            aria-labelledby="pos-apps-title"
+            className="min-w-0 lg:min-h-0 lg:overflow-y-auto"
+          >
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
                 <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
@@ -207,18 +210,21 @@ export function PosOsHome() {
                 <Link
                   key={key}
                   href={href}
-                  className="pos-os-app-card group relative flex min-h-40 min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 p-4 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="pos-os-app-card group relative flex min-h-32 min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 p-3 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-32 md:p-4 lg:min-h-36 xl:min-h-40"
                   style={{ animationDelay: `${index * 45}ms` }}
                 >
                   <span
                     className={cn(
-                      "grid size-12 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 sm:size-14",
+                      "grid size-10 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 md:size-12 lg:size-14",
                       tone,
                     )}
                   >
-                    <Icon aria-hidden="true" className="size-6 sm:size-7" />
+                    <Icon
+                      aria-hidden="true"
+                      className="size-5 md:size-6 lg:size-7"
+                    />
                   </span>
-                  <span className="mt-6 min-w-0">
+                  <span className="mt-3 min-w-0 md:mt-4">
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-lg font-semibold sm:text-xl">
                         {t(`apps.${key}.title`)}
@@ -237,7 +243,7 @@ export function PosOsHome() {
             </div>
           </section>
 
-          <aside className="flex min-w-0 flex-col gap-4">
+          <aside className="grid min-w-0 gap-4 md:grid-cols-2 lg:flex lg:flex-col">
             <section
               aria-labelledby="system-status-title"
               className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"

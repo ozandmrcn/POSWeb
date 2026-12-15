@@ -46,4 +46,10 @@ describe("POS operating-system dashboard", () => {
     expect(globals).toContain(".pos-os-app-card");
     expect(globals).toContain("prefers-reduced-motion: reduce");
   });
+
+  test("keeps the launcher inside the fixed OS viewport", () => {
+    expect(launcher).toContain("h-full min-h-0");
+    expect(launcher).toContain("overflow-hidden");
+    expect(launcher).toContain("overflow-y-auto");
+  });
 });

@@ -107,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
+    <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
       {!isOperatingSystemHome && (
         <aside
           data-app-nav="side"
@@ -172,7 +172,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
         )}
 
-        <div className="min-w-0 flex-1">{children}</div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+          {children}
+        </div>
 
         {!isOperatingSystemHome && (
           <nav

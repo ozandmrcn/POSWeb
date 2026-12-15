@@ -67,6 +67,11 @@ describe("app shell", () => {
     expect(en.AppShell.workspaceHint).not.toBe(tr.AppShell.workspaceHint);
   });
 
+  test("keeps the OS viewport fixed and delegates scrolling to the workspace", () => {
+    expect(appShell).toContain("h-dvh flex-col overflow-hidden");
+    expect(appShell).toContain("min-h-0 min-w-0 flex-1 overflow-y-auto");
+  });
+
   test("provides a sticky safe-area action bar for page actions", () => {
     expect(appShell).toContain('data-sticky-action-bar="true"');
     expect(appShell).toContain("sticky bottom-16");
