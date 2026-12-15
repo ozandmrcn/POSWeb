@@ -471,9 +471,28 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       register 409 non-revealing, 429 keeps `Retry-After` seconds — captured by the API client and
       forwarded by the route handlers — network/5xx generic), and forms translate the key. Covered
       by render-hook + factory tests and a 429 `Retry-After` route-handler test.
-- [ ] 3.1c Business hooks (`src/features/businesses/hooks/`): `POST /v1/businesses`,
+- [x] 3.1c Business hooks (`src/features/businesses/hooks/`): `POST /v1/businesses`,
   `GET /v1/businesses`, `GET /v1/businesses/{businessId}`,
   `PATCH /v1/businesses/{businessId}`.
+      Implementation note (2026-12-15, completed, ticked): code committed in `575f14d`; this
+      note and the re-verification were finished in a later session. `useCreateBusiness` goes
+      through the same-origin `/api/auth/businesses` handler (token-issuing, cookie-stripped,
+      current access token forwarded — a claim-less token may create its first business),
+      `useListBusinesses`/`useGetBusiness` are session-authenticated GETs through
+      `withSessionRetry`, and `useUpdateBusiness` is the rename PATCH with no auto-replay.
+      `useSwitchBusiness` (the 3.4 endpoint) landed here too because both token-issuing hooks
+      share the adopt-tokens + tenant-reset path in `business-tokens.ts`: on success the new
+      access token replaces the old and every `["business"]` entry is removed + invalidated, so
+      no previous-tenant data survives a switch; the switch/create screens remain item 3.4.
+      Keys stay under the tenant prefix (`businessKeys`), error mapping gained a `business`
+      context (`401` -> `Auth.sessionExpired` in both locales, the one mapped place). Shapes
+      re-checked against `docs/openapi.json`: create/switch return `AuthTokensDto`, list returns
+      `ListBusinessesResponseDto`, detail/rename return `OwnedBusinessDto`. Checks re-run
+      2026-12-15: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`, `npm test`
+      (28 files, 173 tests — 8 business-hook tests) and `npm run build` all pass. Mutation
+      check: disabling `removeQueries` in `resetTenantQueries` made the switch test fail
+      (previous-tenant list entry survived); restored and 8/8 green again. Not verified: real
+      backend integration (MSW only) and the 3.4 screens.
 - [ ] 3.1d Menu hooks (`src/features/menu/hooks/`): `POST /v1/categories`, `GET /v1/categories`,
   `GET /v1/categories/{categoryId}`, `PATCH /v1/categories/{categoryId}`,
   `DELETE /v1/categories/{categoryId}`, `POST /v1/products`, `GET /v1/products`,
