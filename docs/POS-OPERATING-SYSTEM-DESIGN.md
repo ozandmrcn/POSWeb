@@ -43,16 +43,16 @@ service work.
 
 Each screen is a first-party tool, not a recolored copy of the dashboard.
 
-| Screen | Mental model | Primary question | Signature interaction |
-| --- | --- | --- | --- |
-| Dashboard | Command center | What needs attention now? | Scan the shift, floor pulse and quick actions |
-| Tables | Live floor map | Which table needs service? | See status at a glance and open a bill |
-| Bills | Transaction workspace | What is on this account? | Add, review, move, pay or close safely |
-| Menu | Catalog studio | What can we sell today? | Browse, search and manage categories/products |
-| Reports | Business intelligence | How did the shift perform? | Read summaries, trends and ranked products |
-| Staff | People hub | Who is working and what can they do? | Manage members, roles and invitations |
-| Profile/settings | Identity and configuration | Who am I and how is this business configured? | Update profile and business settings |
-| Subscription | Account and access center | What access does this business have? | Understand status and manage subscription |
+| Screen           | Mental model               | Primary question                              | Signature interaction                         |
+| ---------------- | -------------------------- | --------------------------------------------- | --------------------------------------------- |
+| Dashboard        | Command center             | What needs attention now?                     | Scan the shift, floor pulse and quick actions |
+| Tables           | Live floor map             | Which table needs service?                    | See status at a glance and open a bill        |
+| Bills            | Transaction workspace      | What is on this account?                      | Add, review, move, pay or close safely        |
+| Menu             | Catalog studio             | What can we sell today?                       | Browse, search and manage categories/products |
+| Reports          | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
+| Staff            | People hub                 | Who is working and what can they do?          | Manage members, roles and invitations         |
+| Profile/settings | Identity and configuration | Who am I and how is this business configured? | Update profile and business settings          |
+| Subscription     | Account and access center  | What access does this business have?          | Understand status and manage subscription     |
 
 ## Dashboard composition
 

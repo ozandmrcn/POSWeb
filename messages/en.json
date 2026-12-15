@@ -137,10 +137,60 @@
     "openTables": "Open floor",
     "metricsLabel": "Shift metrics",
     "metrics": {
-      "revenue": "Today’s revenue",
-      "orders": "Closed orders",
-      "guests": "Guests served",
-      "avgTime": "Average service"
+      "revenue": {
+        "label": "Today’s revenue",
+        "value": "₺12,480",
+        "trend": "+18.4%"
+      },
+      "orders": {
+        "label": "Closed orders",
+        "value": "84",
+        "trend": "+12 today"
+      },
+      "guests": {
+        "label": "Guests served",
+        "value": "126",
+        "trend": "Busy shift"
+      },
+      "avgTime": {
+        "label": "Average service",
+        "value": "14 min",
+        "trend": "−3 min"
+      }
+    },
+    "tables": {
+      "terrace": {
+        "name": "Terrace 01",
+        "terraceDetail": "4 items · 12 min",
+        "terraceAmount": "₺248"
+      },
+      "window": {
+        "name": "Window 04",
+        "windowDetail": "Ready for service",
+        "windowAmount": "₺184"
+      },
+      "bar": {
+        "name": "Bar 02",
+        "barDetail": "2 items · 04 min",
+        "barAmount": "₺96"
+      },
+      "garden": {
+        "name": "Garden 07",
+        "gardenDetail": "Available now",
+        "gardenAmount": "—"
+      }
+    },
+    "pulseScore": "68%",
+    "activity": {
+      "orderClosed": "Order #1048 closed",
+      "orderClosedDetail": "Table Terrace 01",
+      "orderClosedTime": "2 min",
+      "newTeamMember": "New team member",
+      "newTeamMemberDetail": "Mert joined the shift",
+      "newTeamMemberTime": "18 min",
+      "paymentReceived": "Payment received",
+      "paymentReceivedDetail": "Card · Order #1046",
+      "paymentReceivedTime": "32 min"
     },
     "floorTitle": "Floor at a glance",
     "floorBody": "A quick read of the tables that need attention.",

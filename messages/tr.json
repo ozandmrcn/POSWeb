@@ -137,10 +137,60 @@
     "openTables": "Salonu aç",
     "metricsLabel": "Vardiya metrikleri",
     "metrics": {
-      "revenue": "Bugünün cirosu",
-      "orders": "Kapanan hesap",
-      "guests": "Ağırlanan misafir",
-      "avgTime": "Ortalama servis"
+      "revenue": {
+        "label": "Bugünün cirosu",
+        "value": "₺12.480",
+        "trend": "+18,4%"
+      },
+      "orders": {
+        "label": "Kapanan hesap",
+        "value": "84",
+        "trend": "Bugün +12"
+      },
+      "guests": {
+        "label": "Ağırlanan misafir",
+        "value": "126",
+        "trend": "Yoğun vardiya"
+      },
+      "avgTime": {
+        "label": "Ortalama servis",
+        "value": "14 dk",
+        "trend": "−3 dk"
+      }
+    },
+    "tables": {
+      "terrace": {
+        "name": "Teras 01",
+        "terraceDetail": "4 ürün · 12 dk",
+        "terraceAmount": "₺248"
+      },
+      "window": {
+        "name": "Pencere 04",
+        "windowDetail": "Servise hazır",
+        "windowAmount": "₺184"
+      },
+      "bar": {
+        "name": "Bar 02",
+        "barDetail": "2 ürün · 04 dk",
+        "barAmount": "₺96"
+      },
+      "garden": {
+        "name": "Bahçe 07",
+        "gardenDetail": "Şimdi müsait",
+        "gardenAmount": "—"
+      }
+    },
+    "pulseScore": "%68",
+    "activity": {
+      "orderClosed": "#1048 hesabı kapandı",
+      "orderClosedDetail": "Teras 01 masası",
+      "orderClosedTime": "2 dk",
+      "newTeamMember": "Yeni ekip üyesi",
+      "newTeamMemberDetail": "Mert vardiyaya katıldı",
+      "newTeamMemberTime": "18 dk",
+      "paymentReceived": "Ödeme alındı",
+      "paymentReceivedDetail": "Kart · #1046 hesap",
+      "paymentReceivedTime": "32 dk"
     },
     "floorTitle": "Salona hızlı bakış",
     "floorBody": "İlgilenmeniz gereken masaların kısa özeti.",

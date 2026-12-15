@@ -4,6 +4,7 @@
  * preview so the UI never presents invented business data as authoritative.
  */
 import { getTranslations } from "next-intl/server";
+import type { LucideIcon } from "lucide-react";
 import {
   ArrowUpRight,
   BellRing,
@@ -22,40 +23,60 @@ import { Link } from "@/i18n/navigation";
 
 const tablePreview = [
   {
-    name: "Terrace 01",
+    nameKey: "terrace",
     status: "busy",
-    detail: "4 items · 12 min",
-    amount: "₺248",
+    detailKey: "terraceDetail",
+    amountKey: "terraceAmount",
   },
   {
-    name: "Window 04",
+    nameKey: "window",
     status: "ready",
-    detail: "Ready for service",
-    amount: "₺184",
+    detailKey: "windowDetail",
+    amountKey: "windowAmount",
   },
-  { name: "Bar 02", status: "busy", detail: "2 items · 04 min", amount: "₺96" },
-  { name: "Garden 07", status: "free", detail: "Available now", amount: "—" },
+  {
+    nameKey: "bar",
+    status: "busy",
+    detailKey: "barDetail",
+    amountKey: "barAmount",
+  },
+  {
+    nameKey: "garden",
+    status: "free",
+    detailKey: "gardenDetail",
+    amountKey: "gardenAmount",
+  },
 ];
 
 const activityPreview = [
   {
     icon: Receipt,
-    title: "Order #1048 closed",
-    detail: "Table Terrace 01",
-    time: "2 min",
+    titleKey: "orderClosed",
+    detailKey: "orderClosedDetail",
+    timeKey: "orderClosedTime",
   },
   {
     icon: UsersRound,
-    title: "New team member",
-    detail: "Mert joined the shift",
-    time: "18 min",
+    titleKey: "newTeamMember",
+    detailKey: "newTeamMemberDetail",
+    timeKey: "newTeamMemberTime",
   },
   {
     icon: CreditCard,
-    title: "Payment received",
-    detail: "Card · Order #1046",
-    time: "32 min",
+    titleKey: "paymentReceived",
+    detailKey: "paymentReceivedDetail",
+    timeKey: "paymentReceivedTime",
   },
+];
+
+const metricPreview: Array<{
+  icon: LucideIcon;
+  key: "revenue" | "orders" | "guests" | "avgTime";
+}> = [
+  { icon: TrendingUp, key: "revenue" },
+  { icon: Receipt, key: "orders" },
+  { icon: UsersRound, key: "guests" },
+  { icon: Clock3, key: "avgTime" },
 ];
 
 export default async function DashboardPage() {
@@ -83,7 +104,7 @@ export default async function DashboardPage() {
           <button
             type="button"
             aria-label={d("notifications")}
-            className="touch-target shrink-0 rounded-xl border bg-card p-2.5 text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="touch-target min-h-12 min-w-12 shrink-0 rounded-xl border bg-card p-2.5 text-foreground shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <BellRing aria-hidden="true" className="size-5" />
           </button>
@@ -118,16 +139,10 @@ export default async function DashboardPage() {
           aria-label={d("metricsLabel")}
           className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4"
         >
-          {[
-            [TrendingUp, "revenue", "₺12,480", "+18.4%"],
-            [Receipt, "orders", "84", "+12 today"],
-            [UsersRound, "guests", "126", "Busy shift"],
-            [Clock3, "avgTime", "14 min", "−3 min"],
-          ].map(([Icon, label, value, trend], index) => {
-            const MetricIcon = Icon as typeof TrendingUp;
+          {metricPreview.map(({ icon: MetricIcon, key }, index) => {
             return (
               <article
-                key={label as string}
+                key={key}
                 className={`dashboard-reveal dashboard-delay-${index + 2} min-w-0 rounded-2xl border bg-card p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:p-5`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -135,17 +150,17 @@ export default async function DashboardPage() {
                     <MetricIcon aria-hidden="true" className="size-5" />
                   </span>
                   <span className="hidden text-xs font-medium text-status-free sm:block">
-                    {trend as string}
+                    {d(`metrics.${key}.trend`)}
                   </span>
                 </div>
                 <p className="mt-4 truncate text-sm text-muted-foreground">
-                  {d(`metrics.${label as string}`)}
+                  {d(`metrics.${key}.label`)}
                 </p>
                 <p className="mt-1 truncate text-2xl font-semibold tracking-tight sm:text-3xl">
-                  {value as string}
+                  {d(`metrics.${key}.value`)}
                 </p>
                 <p className="mt-1 text-xs font-medium text-status-free sm:hidden">
-                  {trend as string}
+                  {d(`metrics.${key}.trend`)}
                 </p>
               </article>
             );
@@ -163,7 +178,7 @@ export default async function DashboardPage() {
               </div>
               <Link
                 href="/tables"
-                className="touch-target inline-flex shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                className="touch-target min-h-12 shrink-0 inline-flex items-center gap-1 rounded-lg px-2 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring"
               >
                 {d("viewAll")}
                 <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -173,7 +188,7 @@ export default async function DashboardPage() {
               {tablePreview.map((table) => (
                 <Link
                   href="/tables"
-                  key={table.name}
+                  key={table.nameKey}
                   className="group flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-background p-3 transition duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <div className="flex min-w-0 items-center gap-3">
@@ -184,15 +199,15 @@ export default async function DashboardPage() {
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium">
-                        {table.name}
+                        {d(`tables.${table.nameKey}.name`)}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        {table.detail}
+                        {d(`tables.${table.nameKey}.${table.detailKey}`)}
                       </span>
                     </span>
                   </div>
                   <span className="shrink-0 text-sm font-semibold">
-                    {table.amount}
+                    {d(`tables.${table.nameKey}.${table.amountKey}`)}
                   </span>
                 </Link>
               ))}
@@ -208,26 +223,33 @@ export default async function DashboardPage() {
                 </p>
               </div>
               <span className="grid size-12 shrink-0 place-items-center rounded-full border-8 border-primary/20 border-t-primary text-sm font-semibold">
-                68%
+                {d("pulseScore")}
               </span>
             </div>
             <div className="mt-5 space-y-4">
-              {activityPreview.map(({ icon: Icon, title, detail, time }) => (
-                <div key={title} className="flex min-w-0 items-center gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
-                    <Icon aria-hidden="true" className="size-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{title}</p>
-                    <p className="truncate text-sm text-muted-foreground">
-                      {detail}
-                    </p>
+              {activityPreview.map(
+                ({ icon: Icon, titleKey, detailKey, timeKey }) => (
+                  <div
+                    key={titleKey}
+                    className="flex min-w-0 items-center gap-3"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {d(`activity.${titleKey}`)}
+                      </p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {d(`activity.${detailKey}`)}
+                      </p>
+                    </div>
+                    <time className="shrink-0 text-xs text-muted-foreground">
+                      {d(`activity.${timeKey}`)}
+                    </time>
                   </div>
-                  <time className="shrink-0 text-xs text-muted-foreground">
-                    {time}
-                  </time>
-                </div>
-              ))}
+                ),
+              )}
             </div>
           </section>
         </div>
