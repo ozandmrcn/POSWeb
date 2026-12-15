@@ -496,10 +496,50 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   the 3.1 reference hook): `POST /v1/billing/subscriptions`,
   `POST /v1/billing/subscriptions/cancel`. The callback and iyzico webhook endpoints are not
   client hooks (payment return is item 4.3; webhooks are backend-to-backend).
-- [ ] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
+- [x] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in a
   Zustand store per D7 (memory only, no persist, reset on sign-out and business switch).
+      Implementation note (2026-12-15, completed, ticked): thin route handlers under
+      `src/app/api/auth/` (`login`, `refresh`, `logout`, `switch-business`, `businesses`) proxy the
+      backend and own the refresh cookie via `src/lib/auth/route-helpers.ts`; the browser session
+      is `src/lib/session/session.ts` (in-memory only). Token-issuing endpoints found in the
+      OpenAPI snapshot: login (`POST /v1/auth/login`), refresh (`POST /v1/auth/refresh`),
+      switch-business (`POST /v1/auth/switch-business`) and create-business
+      (`POST /v1/businesses`) each return `AuthTokensDto`; redeem invite returns `StaffMemberDto`
+      with no tokens, so it needs no cookie handler. Admin login/refresh
+      (`/v1/admin/auth/*`, `AdminAuthTokensDto`) are deferred to item 9.1 and were not proxied.
+      Cookie: `pos_user_refresh_token`, `httpOnly`, `Secure` in production, `SameSite=Lax`,
+      `Path=/api/auth`, 30-day `Max-Age` — Lax plus the handlers' same-origin check gives two CSRF
+      layers while still allowing the payment-provider return navigation, the path limits the
+      cookie to the auth handlers, and the `USER` name keeps it separate from the future admin
+      cookie. The refresh token is stripped from every JSON body returned to the browser.
+      Refresh lifetime is NOT documented in OpenAPI (`AuthTokensDto` carries only the access-token
+      `expiresIn`); 30 days follows the backend default (`DEFAULT_REFRESH_TTL_SECONDS`, env
+      `REFRESH_TOKEN_TTL`) and is unverified against a real backend, whose `401` on refresh clears
+      the cookie if it is configured shorter. Refresh retry rule: within a tab concurrent callers
+      share one in-flight refresh; across tabs a Web Lock serializes refreshers and the winner
+      shares the access token over BroadcastChannel. On a `401`, safe requests (GET/HEAD) and
+      mutations carrying an `Idempotency-Key` or `If-Match` are replayed exactly once after a
+      refresh; other mutations are never replayed automatically, and a second `401` ends the
+      session locally. Deviation from the item text: no Zustand store was added (Zustand is not
+      installed), so the token/session state is the framework-free `SessionManager` module with
+      subscribe/getState and reset on sign-out/business switch; swapping the container later does
+      not change the token or refresh rules. DOM test tooling (`jsdom`, commit `9d0893c`) was added
+      so the session tests can run cross-tab fakes. Mutation checks (all restored with
+      `git checkout`, clean tree after each): returning the full token object from
+      `stripRefreshToken` made 4 auth-route tests fail (refresh token present in the response
+      body); skipping the rotated-cookie store in the refresh handler made the refresh test fail
+      (`set-cookie` was null); removing single-flight made the concurrent-refresh test fail
+      (5 refresh calls instead of 1). Unit tests rose from 107 in 21 files to 131 in 23 files
+      (+11 auth-route tests, +13 session tests). Checks run: `lint --max-warnings=0`,
+      `format:check`, `typecheck`, `i18n:check` and `build` pass; `npm test` 131 passed;
+      `npm run test:e2e` 296 passed / 96 skipped / 0 failed (the 96 skips are the
+      `Brand identity @ desktop-200pct` group in `brand-identity.spec.ts` outside the desktop
+      project: `test.skip(true, "desktop project only")`, 32 tests x 3 non-desktop projects).
+      Not verified: real backend integration; real multi-tab behaviour in a browser (the Web Lock
+      and BroadcastChannel are tested only with fakes shared by two managers in jsdom); and rate
+      limiting behind a real proxy (see the client-IP forwarding risk in `docs/DECISIONS.md`).
 - [ ] 3.3 Register, login and sign-out screens (register is `name`, `email`, `password` only and
   creates no business). Password strength rules mirrored from the backend. Login errors are generic.
 - [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
