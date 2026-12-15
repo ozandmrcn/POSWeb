@@ -327,6 +327,85 @@ describe("cross-tab coordination", () => {
   });
 });
 
+describe("restore on load (plan 3.3)", () => {
+  it("starts in restoring state with a stable snapshot identity", () => {
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => null,
+    });
+
+    expect(manager.getState()).toEqual({ status: "restoring" });
+    // useSyncExternalStore loops on fresh snapshots; identity must hold.
+    expect(manager.getState()).toBe(manager.getState());
+  });
+
+  it("restores tokens from one refresh for all concurrent callers", async () => {
+    let refreshCalls = 0;
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => {
+        refreshCalls += 1;
+        return token("restored-access");
+      },
+    });
+
+    const results = await Promise.all([
+      manager.restoreSession(),
+      manager.restoreSession(),
+      manager.restoreSession(),
+    ]);
+
+    expect(results).toEqual([
+      "restored-access",
+      "restored-access",
+      "restored-access",
+    ]);
+    expect(refreshCalls).toBe(1);
+    expect(manager.getState().status).toBe("signed-in");
+
+    // A repeat restore after success must not refresh again.
+    await manager.restoreSession();
+    expect(refreshCalls).toBe(1);
+  });
+
+  it("resolves to signed-out and notifies when restore finds no session", async () => {
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => null,
+    });
+    const seen: string[] = [];
+    manager.subscribe((state) => seen.push(state.status));
+
+    await expect(manager.restoreSession()).resolves.toBeNull();
+
+    expect(manager.getState()).toEqual({ status: "signed-out" });
+    expect(seen).toEqual(["signed-out"]);
+  });
+
+  it("keeps a token adopted while the restore refresh was in flight", async () => {
+    let finishRefresh: (value: unknown) => void = () => undefined;
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: () =>
+        new Promise((resolve) => {
+          finishRefresh = resolve;
+        }) as never,
+    });
+
+    const restoring = manager.restoreSession();
+    manager.adoptTokens(token("login-access"));
+    finishRefresh(null);
+    await restoring;
+
+    expect(manager.getAccessToken()).toBe("login-access");
+    expect(manager.getState().status).toBe("signed-in");
+  });
+});
+
 describe("sign-out", () => {
   it("clears memory even when the logout call fails", async () => {
     const manager = new SessionManager({

@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { SessionProvider } from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/toast";
 import { Fraunces, Inter } from "next/font/google";
 import { THEME_COOKIE } from "@/lib/theme";
@@ -94,9 +95,13 @@ export default async function LocaleLayout({
       </head>
       <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          {/* One toast viewport for the whole app; its close button gets the
-              localized dismiss label here so feature code never hard-codes it. */}
-          <Toaster closeLabel={t("toast.close")}>{children}</Toaster>
+          {/* Session restore runs once at app start (plan 3.3); it never
+              blocks rendering, screens read the restoring state instead. */}
+          <SessionProvider>
+            {/* One toast viewport for the whole app; its close button gets the
+                localized dismiss label here so feature code never hard-codes it. */}
+            <Toaster closeLabel={t("toast.close")}>{children}</Toaster>
+          </SessionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -22,10 +22,18 @@
  * are never replayed automatically; their 401 propagates to the caller.
  * A second 401 after a refresh ends the session locally.
  *
- * Note: PLAN 3.2 originally named a Zustand store here (D7). Zustand is
- * not installed or approved in this item, so the store is this small
- * framework-free manager module instead; swapping the container later
- * does not change the token or refresh rules above.
+ * Note: owner decision D11 (docs/DECISIONS.md) confirms this framework-free
+ * manager as the session store — no Zustand. React binds to it with
+ * `useSyncExternalStore` (see `use-session-state.ts`); the token and refresh
+ * rules above are the contract that binding must not change.
+ *
+ * Restore on load (plan 3.3): the access token is memory-only, so a full
+ * page reload starts with no token even when the refresh cookie survives.
+ * Until `restoreSession()` has run its single refresh attempt, `getState()`
+ * reports `restoring` (never a false "signed-out"), so screens can show a
+ * loading state instead of flashing the signed-out UI; the attempt resolves
+ * to `signed-in` (adopted tokens) or `signed-out` (no/failed refresh), and
+ * an explicit adopt/clear (login, sign-out, a second 401) resolves it too.
  */
 import {
   ApiError,
@@ -35,7 +43,19 @@ import {
 } from "@/lib/api/client";
 
 export type SessionState =
-  { status: "signed-in"; expiresAt: number } | { status: "signed-out" };
+  | { status: "restoring" }
+  | { status: "signed-in"; expiresAt: number }
+  | { status: "signed-out" };
+
+/*
+ * Stable snapshot objects for the two token-less states. `getState()` must
+ * return the SAME object until the state actually changes, because React's
+ * `useSyncExternalStore` re-renders (and can loop) when `getSnapshot`
+ * returns a fresh object every call; the signed-in snapshot is likewise
+ * cached per token+expiry below.
+ */
+const RESTORING_STATE: SessionState = { status: "restoring" };
+const SIGNED_OUT_STATE: SessionState = { status: "signed-out" };
 
 export interface SessionTokens {
   accessToken: string;
@@ -157,6 +177,10 @@ export class SessionManager {
   #accessToken: string | null = null;
   #expiresAt: number | null = null;
   #refreshInFlight: Promise<string | null> | null = null;
+  #restorePromise: Promise<string | null> | null = null;
+  #signedInState: Extract<SessionState, { status: "signed-in" }> | null = null;
+  /** True until the first adopt/clear/restore resolves the initial state. */
+  #restorePending = true;
 
   constructor(options: SessionManagerOptions = {}) {
     this.#refreshFn = options.refreshFn ?? defaultRefresh;
@@ -181,14 +205,20 @@ export class SessionManager {
   }
 
   getState(): SessionState {
-    if (
-      this.#accessToken &&
-      this.#expiresAt !== null &&
-      this.getAccessToken()
-    ) {
-      return { status: "signed-in", expiresAt: this.#expiresAt };
+    if (this.getAccessToken()) {
+      if (
+        this.#signedInState &&
+        this.#signedInState.expiresAt === this.#expiresAt
+      ) {
+        return this.#signedInState;
+      }
+      this.#signedInState = {
+        status: "signed-in",
+        expiresAt: this.#expiresAt ?? 0,
+      };
+      return this.#signedInState;
     }
-    return { status: "signed-out" };
+    return this.#restorePending ? RESTORING_STATE : SIGNED_OUT_STATE;
   }
 
   subscribe(listener: (state: SessionState) => void): () => void {
@@ -205,6 +235,8 @@ export class SessionManager {
   ): void {
     this.#accessToken = tokens.accessToken;
     this.#expiresAt = this.#now() + tokens.expiresIn * 1000;
+    this.#restorePending = false;
+    this.#signedInState = null;
     this.#notify();
     if (options.broadcast !== false) {
       this.#post({
@@ -217,9 +249,12 @@ export class SessionManager {
 
   clearSession(options: { broadcast?: boolean } = {}): void {
     const hadToken = this.#accessToken !== null;
+    const wasRestoring = this.#restorePending;
     this.#accessToken = null;
     this.#expiresAt = null;
-    if (hadToken) {
+    this.#restorePending = false;
+    this.#signedInState = null;
+    if (hadToken || wasRestoring) {
       this.#notify();
     }
     if (options.broadcast !== false) {
@@ -261,6 +296,34 @@ export class SessionManager {
   /** Returns a usable access token, refreshing first when missing/expired. */
   async ensureAccessToken(): Promise<string | null> {
     return this.getAccessToken() ?? this.refreshAccessToken();
+  }
+
+  /**
+   * Restores the session on app start from the refresh cookie (plan 3.3):
+   * runs the single-flight refresh at most once and resolves the initial
+   * `restoring` state to signed-in (tokens adopted) or signed-out (no
+   * cookie / refresh rejected). Concurrent and repeat callers share the
+   * same attempt; a token adopted meanwhile (login in another tab,
+   * broadcast) is kept. Callers: `SessionProvider` on mount.
+   */
+  restoreSession(): Promise<string | null> {
+    const current = this.getAccessToken();
+    if (current) {
+      this.#restorePending = false;
+      return Promise.resolve(current);
+    }
+    if (this.#restorePromise) {
+      return this.#restorePromise;
+    }
+    const run = this.refreshAccessToken();
+    this.#restorePromise = run;
+    void run.finally(() => {
+      if (this.#restorePromise === run) {
+        this.#restorePromise = null;
+        this.#restorePending = false;
+      }
+    });
+    return run;
   }
 
   /**
@@ -315,6 +378,7 @@ export class SessionManager {
   }
 
   async #doRefresh(): Promise<string | null> {
+    const tokenAtStart = this.#accessToken;
     let tokens: SessionTokens | null = null;
     try {
       tokens = await this.#refreshFn();
@@ -322,6 +386,12 @@ export class SessionManager {
       tokens = null;
     }
     if (!tokens?.accessToken) {
+      // A login or cross-tab broadcast that landed while this refresh was
+      // in flight must not be wiped by its failure.
+      const adoptedMeanwhile = this.getAccessToken();
+      if (adoptedMeanwhile && adoptedMeanwhile !== tokenAtStart) {
+        return adoptedMeanwhile;
+      }
       this.clearSession();
       return null;
     }
@@ -343,6 +413,8 @@ export class SessionManager {
       }
       this.#accessToken = message.accessToken;
       this.#expiresAt = message.expiresAt;
+      this.#restorePending = false;
+      this.#signedInState = null;
       this.#notify();
     } else if (message.type === "sign-out") {
       this.clearSession({ broadcast: false });
