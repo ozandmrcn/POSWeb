@@ -56,19 +56,24 @@ Each screen is a first-party tool, not a recolored copy of the dashboard.
 
 ## Dashboard composition
 
-The dashboard is the home workspace and should be composed in this order:
+The dashboard is an independent OS home/launcher, not a report page. It should feel closer to a
+mobile Linux tablet home screen than to an analytics SaaS landing page:
 
-1. Context header: greeting or shift state, active business, last-updated/live indicator and
-   notifications.
-2. Hero command surface: a short operational message plus the most important next action, such as
-   opening the floor or continuing service.
-3. Shift metrics: a small set of useful, scannable values. Do not overload the first screen with
-   charts.
-4. Floor snapshot: free, occupied, waiting or attention-needed tables with clear status semantics.
-5. Shift pulse: recent activity, payments or team changes, always sourced from the backend once the
-   endpoint exists.
-6. Quick actions: new order, menu, daily report and team actions. These must be large enough for
-   touch and placed where a thumb can reach them.
+1. System header: product identity, current time/date, active business context when available and
+   device/system status.
+2. Application launcher: large first-party app cards for Tables, Bills, Menu, Reports, Staff and
+   Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
+3. System monitor: connection state, current environment and later backend health/sync state. Browser
+   connectivity is not a substitute for backend health; label preview/device state honestly until a
+   health contract exists.
+4. Recent apps: a compact list of the workspaces used most recently, backed by client-only UI state
+   first and server state only where the contract supports it.
+5. Application dock: persistent home and high-frequency app shortcuts. It is the launcher chrome, not
+   a second business-data navigation tree.
+
+The dashboard should not lead with revenue, table occupancy, charts or a hero CTA. Those belong inside
+their first-party applications. A later dashboard contract may add small widgets, but widgets must not
+turn the home screen back into a generic report grid.
 
 Until a dashboard contract exists, preview data must be labelled as preview/demo. The UI must reserve
 space for loading, empty, read-only, feature-disabled, error and stale-data states rather than hiding

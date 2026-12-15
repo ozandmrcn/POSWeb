@@ -205,6 +205,57 @@
     "dailyReport": "Daily report",
     "manageTeam": "Manage team"
   },
+  "DashboardOS": {
+    "brandLabel": "POSWeb operating system",
+    "welcome": "Your workspace",
+    "loadingTime": "Loading time",
+    "launcherEyebrow": "Application launcher",
+    "launcherTitle": "Open a workspace",
+    "appCount": "{count, plural, one {# app} other {# apps}}",
+    "systemEyebrow": "System monitor",
+    "systemTitle": "System status",
+    "systemReady": "System ready",
+    "systemOffline": "Connection unavailable",
+    "connectionLabel": "Connection",
+    "connected": "Connected",
+    "offline": "Offline",
+    "modeLabel": "Environment",
+    "previewMode": "Preview mode",
+    "recentTitle": "Recent apps",
+    "recentBody": "Jump back into your most-used workspaces.",
+    "dockLabel": "Application dock",
+    "homeLabel": "Home",
+    "apps": {
+      "tables": {
+        "title": "Tables",
+        "description": "See the floor and start service."
+      },
+      "bills": {
+        "title": "Bills",
+        "description": "Continue open accounts and payments."
+      },
+      "menu": {
+        "title": "Menu",
+        "description": "Manage what your cafe serves."
+      },
+      "reports": {
+        "title": "Reports",
+        "description": "Understand the day at a glance."
+      },
+      "staff": {
+        "title": "Staff",
+        "description": "Coordinate the people behind service."
+      },
+      "profile": {
+        "title": "Profile",
+        "description": "Your identity and preferences."
+      },
+      "subscription": {
+        "title": "Subscription",
+        "description": "Manage access for this business."
+      }
+    }
+  },
   "AdminShell": {
     "title": "Admin panel",
     "navLabel": "Admin navigation",

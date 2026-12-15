@@ -387,11 +387,13 @@ dashboard. The design brief, screen roles, responsive workspace modes and motion
   - Scope boundary: this item establishes the experience and shell. Real tables, bills, menu,
     reports, staff, subscription and realtime data remain governed by their later feature items and
     backend contracts.
-  - Progress (2026-12-16): the dashboard command-center prototype is localized and covered by
-    source/unit contracts plus dashboard brand e2e checks. The app shell now exposes a dock-like
-    active state, system chrome marker, workspace context and a service-readiness hint using semantic
-    tokens. The item remains open until the shared shell and dashboard states are completed across
-    the full mandatory matrix and the later feature work replaces preview data with backend state.
+  - Progress (2026-12-16): the dashboard direction was reset from a metrics/hero page to an
+    independent POS operating-system home. The Ubuntu Touch-inspired launcher prototype now has a
+    live local clock, device connection state, app cards, system monitor, recent-app panel and dock;
+    it uses original POSWeb tokens and copy rather than copying Ubuntu artwork. The app shell still
+    exposes the shared dock-like navigation and system chrome. The item remains open until this home
+    surface and its states are completed across the full mandatory matrix and later feature work
+    replaces preview/device state with backend state where appropriate.
 
 ## Phase 2: Marketing site (sales)
 Content is placeholder copy in both languages until the owner supplies final text.

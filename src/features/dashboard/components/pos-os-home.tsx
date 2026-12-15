@@ -1,0 +1,378 @@
+/*
+ * POS OS launcher. This client island owns only browser/device context (clock
+ * and navigator connectivity); server data must be added through feature hooks
+ * when a dashboard contract exists. The layout is inspired by mobile Linux
+ * launchers without copying their visual identity or artwork.
+ */
+"use client";
+
+import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import type { LucideIcon } from "lucide-react";
+import {
+  Armchair,
+  ArrowUpRight,
+  ChartNoAxesCombined,
+  CreditCard,
+  LayoutGrid,
+  ReceiptText,
+  Settings2,
+  Signal,
+  SignalZero,
+  UserRound,
+  UsersRound,
+  UtensilsCrossed,
+} from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
+
+type AppDefinition = {
+  key:
+    | "tables"
+    | "bills"
+    | "menu"
+    | "reports"
+    | "staff"
+    | "profile"
+    | "subscription";
+  href:
+    | "/tables"
+    | "/bills"
+    | "/menu"
+    | "/reports"
+    | "/staff"
+    | "/profile"
+    | "/subscription";
+  icon: LucideIcon;
+  tone: string;
+};
+
+const APP_DEFINITIONS: AppDefinition[] = [
+  {
+    key: "tables",
+    href: "/tables",
+    icon: Armchair,
+    tone: "bg-primary text-primary-foreground",
+  },
+  {
+    key: "bills",
+    href: "/bills",
+    icon: ReceiptText,
+    tone: "bg-accent text-accent-foreground",
+  },
+  {
+    key: "menu",
+    href: "/menu",
+    icon: UtensilsCrossed,
+    tone: "bg-secondary text-secondary-foreground",
+  },
+  {
+    key: "reports",
+    href: "/reports",
+    icon: ChartNoAxesCombined,
+    tone: "bg-primary/15 text-primary",
+  },
+  {
+    key: "staff",
+    href: "/staff",
+    icon: UsersRound,
+    tone: "bg-accent text-accent-foreground",
+  },
+  {
+    key: "profile",
+    href: "/profile",
+    icon: UserRound,
+    tone: "bg-secondary text-secondary-foreground",
+  },
+  {
+    key: "subscription",
+    href: "/subscription",
+    icon: CreditCard,
+    tone: "bg-primary/15 text-primary",
+  },
+];
+
+const DOCK_KEYS: AppDefinition["key"][] = [
+  "tables",
+  "bills",
+  "menu",
+  "reports",
+];
+
+export function PosOsHome() {
+  const t = useTranslations("DashboardOS");
+  const locale = useLocale();
+  const [now, setNow] = useState<Date | null>(null);
+  const [online, setOnline] = useState(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+
+  useEffect(() => {
+    const update = () => setNow(new Date());
+    const firstUpdate = window.setTimeout(update, 0);
+    const timer = window.setInterval(update, 30_000);
+    const onlineListener = () => setOnline(true);
+    const offlineListener = () => setOnline(false);
+    window.addEventListener("online", onlineListener);
+    window.addEventListener("offline", offlineListener);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(firstUpdate);
+      window.removeEventListener("online", onlineListener);
+      window.removeEventListener("offline", offlineListener);
+    };
+  }, []);
+
+  const time = now
+    ? new Intl.DateTimeFormat(locale, {
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(now)
+    : "—:—";
+  const date = now
+    ? new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }).format(now)
+    : t("loadingTime");
+  const visibleApps = APP_DEFINITIONS.filter((app) => app.key !== "profile");
+
+  return (
+    <main
+      data-pos-os-home="true"
+      className="pos-os-wallpaper min-h-full overflow-hidden text-foreground"
+    >
+      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[100rem] flex-col gap-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-8">
+        <header className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+              <UtensilsCrossed aria-hidden="true" className="size-6" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-muted-foreground">
+                {t("brandLabel")}
+              </p>
+              <h1 className="truncate font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+                {t("welcome")}
+              </h1>
+            </div>
+          </div>
+          <div className="shrink-0 text-right">
+            <time
+              className="block font-heading text-3xl font-semibold tracking-tight sm:text-5xl"
+              dateTime={now?.toISOString()}
+            >
+              {time}
+            </time>
+            <span className="block max-w-[12rem] truncate text-sm capitalize text-muted-foreground sm:max-w-none">
+              {date}
+            </span>
+          </div>
+        </header>
+
+        <div className="grid min-w-0 flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <section aria-labelledby="pos-apps-title" className="min-w-0">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
+                  {t("launcherEyebrow")}
+                </p>
+                <h2
+                  id="pos-apps-title"
+                  className="mt-1 font-heading text-2xl font-semibold sm:text-3xl"
+                >
+                  {t("launcherTitle")}
+                </h2>
+              </div>
+              <span className="hidden items-center gap-2 rounded-full border bg-background/60 px-3 py-2 text-sm text-muted-foreground sm:inline-flex">
+                <LayoutGrid aria-hidden="true" className="size-4" />
+                {t("appCount", { count: visibleApps.length })}
+              </span>
+            </div>
+            <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
+              {visibleApps.map(({ key, href, icon: Icon, tone }, index) => (
+                <Link
+                  key={key}
+                  href={href}
+                  className="pos-os-app-card group relative flex min-h-40 min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 p-4 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  style={{ animationDelay: `${index * 45}ms` }}
+                >
+                  <span
+                    className={cn(
+                      "grid size-12 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 sm:size-14",
+                      tone,
+                    )}
+                  >
+                    <Icon aria-hidden="true" className="size-6 sm:size-7" />
+                  </span>
+                  <span className="mt-6 min-w-0">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-lg font-semibold sm:text-xl">
+                        {t(`apps.${key}.title`)}
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
+                    </span>
+                    <span className="mt-1 block line-clamp-2 text-sm leading-5 text-muted-foreground">
+                      {t(`apps.${key}.description`)}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <aside className="flex min-w-0 flex-col gap-4">
+            <section
+              aria-labelledby="system-status-title"
+              className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
+                    {t("systemEyebrow")}
+                  </p>
+                  <h2
+                    id="system-status-title"
+                    className="mt-1 text-xl font-semibold"
+                  >
+                    {t("systemTitle")}
+                  </h2>
+                </div>
+                <span
+                  className={cn(
+                    "grid size-10 place-items-center rounded-2xl",
+                    online
+                      ? "bg-status-free/10 text-status-free"
+                      : "bg-status-error/10 text-status-error",
+                  )}
+                >
+                  {online ? (
+                    <Signal aria-hidden="true" className="size-5" />
+                  ) : (
+                    <SignalZero aria-hidden="true" className="size-5" />
+                  )}
+                </span>
+              </div>
+              <div className="mt-6 flex items-center gap-3 rounded-2xl bg-accent/70 p-3">
+                <span
+                  className={cn(
+                    "size-3 rounded-full",
+                    online
+                      ? "bg-status-free shadow-[0_0_0_0.25rem] shadow-status-free/15"
+                      : "bg-status-error",
+                  )}
+                />
+                <span className="text-base font-medium">
+                  {online ? t("systemReady") : t("systemOffline")}
+                </span>
+              </div>
+              <dl className="mt-5 grid grid-cols-2 gap-4">
+                <div>
+                  <dt className="text-sm text-muted-foreground">
+                    {t("connectionLabel")}
+                  </dt>
+                  <dd className="mt-1 font-medium">
+                    {online ? t("connected") : t("offline")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">
+                    {t("modeLabel")}
+                  </dt>
+                  <dd className="mt-1 font-medium">{t("previewMode")}</dd>
+                </div>
+              </dl>
+            </section>
+            <section
+              aria-labelledby="recent-title"
+              className="min-w-0 rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="recent-title" className="text-xl font-semibold">
+                  {t("recentTitle")}
+                </h2>
+                <Settings2
+                  aria-hidden="true"
+                  className="size-5 text-muted-foreground"
+                />
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {t("recentBody")}
+              </p>
+              <div className="mt-5 space-y-2">
+                {DOCK_KEYS.map((key) => {
+                  const app = APP_DEFINITIONS.find((item) => item.key === key);
+                  if (!app) return null;
+                  const Icon = app.icon;
+                  return (
+                    <Link
+                      key={key}
+                      href={app.href}
+                      className="touch-target flex min-w-0 items-center gap-3 rounded-2xl px-2 py-2 transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-9 shrink-0 place-items-center rounded-xl",
+                          app.tone,
+                        )}
+                      >
+                        <Icon aria-hidden="true" className="size-4" />
+                      </span>
+                      <span className="min-w-0 truncate text-base font-medium">
+                        {t(`apps.${key}.title`)}
+                      </span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="ml-auto size-4 shrink-0 text-muted-foreground"
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <nav
+          aria-label={t("dockLabel")}
+          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-2 rounded-3xl border bg-card/85 p-2 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3"
+        >
+          <Link
+            href="/dashboard"
+            aria-current="page"
+            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <LayoutGrid aria-hidden="true" className="size-5" />
+            <span className="sr-only">{t("homeLabel")}</span>
+          </Link>
+          {DOCK_KEYS.map((key) => {
+            const app = APP_DEFINITIONS.find((item) => item.key === key);
+            if (!app) return null;
+            const Icon = app.icon;
+            return (
+              <Link
+                key={key}
+                href={app.href}
+                aria-label={t(`apps.${key}.title`)}
+                className="grid size-12 shrink-0 place-items-center rounded-2xl text-foreground transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <Icon aria-hidden="true" className="size-5" />
+              </Link>
+            );
+          })}
+          <Link
+            href="/profile"
+            aria-label={t("apps.profile.title")}
+            className="grid size-12 shrink-0 place-items-center rounded-2xl text-foreground transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <UserRound aria-hidden="true" className="size-5" />
+          </Link>
+        </nav>
+      </div>
+    </main>
+  );
+}

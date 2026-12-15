@@ -74,6 +74,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations("AppShell");
   const siteName = useTranslations("Metadata")("siteName");
   const pathname = usePathname();
+  const isOperatingSystemHome = pathname === "/dashboard";
 
   const renderSideLink = (item: NavItem) => {
     const Icon = item.icon;
@@ -106,34 +107,36 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside
-        data-app-nav="side"
-        className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r bg-sidebar md:flex xl:w-64"
-      >
-        <div className="flex min-h-16 items-center justify-center border-b px-2 xl:justify-start xl:px-4">
-          <span className="flex min-w-0 items-center gap-2 text-lg font-semibold text-sidebar-foreground">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
-              <UtensilsCrossed aria-hidden="true" className="size-5" />
-            </span>
-            <span className="hidden min-w-0 xl:block">
-              <span className="block truncate">{siteName}</span>
-              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
-                {t("workspaceMode")}
+      {!isOperatingSystemHome && (
+        <aside
+          data-app-nav="side"
+          className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r bg-sidebar md:flex xl:w-64"
+        >
+          <div className="flex min-h-16 items-center justify-center border-b px-2 xl:justify-start xl:px-4">
+            <span className="flex min-w-0 items-center gap-2 text-lg font-semibold text-sidebar-foreground">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
+                <UtensilsCrossed aria-hidden="true" className="size-5" />
+              </span>
+              <span className="hidden min-w-0 xl:block">
+                <span className="block truncate">{siteName}</span>
+                <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
+                  {t("workspaceMode")}
+                </span>
               </span>
             </span>
-          </span>
-        </div>
-        <nav
-          aria-label={t("navLabel")}
-          className="min-h-0 flex-1 overflow-y-auto p-2 xl:p-3"
-        >
-          <ul className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.key}>{renderSideLink(item)}</li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
+          </div>
+          <nav
+            aria-label={t("navLabel")}
+            className="min-h-0 flex-1 overflow-y-auto p-2 xl:p-3"
+          >
+            <ul className="flex flex-col gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.key}>{renderSideLink(item)}</li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header
@@ -166,14 +169,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <div className="min-w-0 flex-1">{children}</div>
 
-        <nav
-          aria-label={t("navLabel")}
-          data-app-nav="bottom"
-          className="sticky bottom-0 z-40 border-t bg-background pb-safe md:hidden"
-        >
-          <ul className="grid min-h-16 grid-cols-5">
-            {NAV_ITEMS.filter((item) => BOTTOM_NAV_KEYS.includes(item.key)).map(
-              (item) => {
+        {!isOperatingSystemHome && (
+          <nav
+            aria-label={t("navLabel")}
+            data-app-nav="bottom"
+            className="sticky bottom-0 z-40 border-t bg-background pb-safe md:hidden"
+          >
+            <ul className="grid min-h-16 grid-cols-5">
+              {NAV_ITEMS.filter((item) =>
+                BOTTOM_NAV_KEYS.includes(item.key),
+              ).map((item) => {
                 const Icon = item.icon;
                 const active = pathname === item.href;
                 return (
@@ -194,10 +199,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </Link>
                   </li>
                 );
-              },
-            )}
-          </ul>
-        </nav>
+              })}
+            </ul>
+          </nav>
+        )}
       </div>
     </div>
   );

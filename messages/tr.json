@@ -205,6 +205,57 @@
     "dailyReport": "Günlük rapor",
     "manageTeam": "Ekibi yönet"
   },
+  "DashboardOS": {
+    "brandLabel": "POSWeb işletim sistemi",
+    "welcome": "Çalışma alanınız",
+    "loadingTime": "Saat yükleniyor",
+    "launcherEyebrow": "Uygulama başlatıcı",
+    "launcherTitle": "Bir çalışma alanı açın",
+    "appCount": "{count, plural, one {# uygulama} other {# uygulama}}",
+    "systemEyebrow": "Sistem izleyici",
+    "systemTitle": "Sistem durumu",
+    "systemReady": "Sistem hazır",
+    "systemOffline": "Bağlantı kullanılamıyor",
+    "connectionLabel": "Bağlantı",
+    "connected": "Bağlı",
+    "offline": "Çevrimdışı",
+    "modeLabel": "Ortam",
+    "previewMode": "Önizleme modu",
+    "recentTitle": "Son uygulamalar",
+    "recentBody": "En sık kullandığınız çalışma alanlarına dönün.",
+    "dockLabel": "Uygulama dock'u",
+    "homeLabel": "Ana ekran",
+    "apps": {
+      "tables": {
+        "title": "Masalar",
+        "description": "Salonu görün ve servisi başlatın."
+      },
+      "bills": {
+        "title": "Hesaplar",
+        "description": "Açık hesaplara ve ödemelere devam edin."
+      },
+      "menu": {
+        "title": "Menü",
+        "description": "Kafenizin sunduğu ürünleri yönetin."
+      },
+      "reports": {
+        "title": "Raporlar",
+        "description": "Günün durumunu tek bakışta anlayın."
+      },
+      "staff": {
+        "title": "Personel",
+        "description": "Servis ekibini birlikte yönetin."
+      },
+      "profile": {
+        "title": "Profil",
+        "description": "Kimliğiniz ve tercihleriniz."
+      },
+      "subscription": {
+        "title": "Abonelik",
+        "description": "Bu işletmenin erişimini yönetin."
+      }
+    }
+  },
   "AdminShell": {
     "title": "Yönetim paneli",
     "navLabel": "Yönetim gezintisi",

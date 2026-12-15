@@ -238,6 +238,42 @@
   }
 }
 
+/* The dashboard is an OS-like home surface, so the wallpaper adds depth while
+   still resolving entirely from the product's semantic theme tokens. */
+.pos-os-wallpaper {
+  background-image:
+    radial-gradient(
+      circle at 15% 5%,
+      color-mix(in srgb, var(--primary) 18%, transparent),
+      transparent 28rem
+    ),
+    radial-gradient(
+      circle at 85% 75%,
+      color-mix(in srgb, var(--accent) 22%, transparent),
+      transparent 26rem
+    ),
+    linear-gradient(135deg, var(--background), var(--muted));
+}
+
+.pos-os-app-card {
+  animation: pos-os-app-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pos-os-app-rise {
+  from {
+    transform: translateY(0.5rem);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-os-app-card {
+    animation: none;
+  }
+}
+
 /*
  * Touch-target utilities. Every interactive element is at least 44px tall
  * and wide; primary POS actions (add item, close bill, pay) use the 48px

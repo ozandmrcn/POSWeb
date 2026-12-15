@@ -1,8 +1,8 @@
 /*
  * Protects the dashboard handoff contract. The dashboard is intentionally a
- * server-rendered visual prototype until its backend endpoint is planned, so
- * this test guards the meaningful workspace sections and localized copy rather
- * than trying to turn preview data into a fake API test.
+ * client launcher until its backend endpoint is planned, so this test guards
+ * the operating-system surface and localized copy rather than turning preview
+ * data into a fake API test.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -14,29 +14,26 @@ const page = readFileSync(
   resolve(process.cwd(), "src/app/[locale]/(app)/dashboard/page.tsx"),
   "utf8",
 );
+const launcher = readFileSync(
+  resolve(process.cwd(), "src/features/dashboard/components/pos-os-home.tsx"),
+  "utf8",
+);
 
 describe("POS operating-system dashboard", () => {
   test("keeps the command-center workspace sections", () => {
-    expect(page).toContain('d("heroTitle")');
-    expect(page).toContain('d("floorTitle")');
-    expect(page).toContain('d("pulseTitle")');
-    expect(page).toContain('d("actionsTitle")');
-    expect(page).toContain("metricPreview");
-    expect(page).toContain("tablePreview");
-    expect(page).toContain("activityPreview");
+    expect(page).toContain("<PosOsHome />");
+    expect(launcher).toContain('data-pos-os-home="true"');
+    expect(launcher).toContain('t("systemTitle")');
+    expect(launcher).toContain('t("launcherTitle")');
+    expect(launcher).toContain('aria-label={t("dockLabel")}');
   });
 
   test("keeps preview copy localized and out of the component", () => {
-    expect(page).not.toContain("Terrace 01");
-    expect(page).not.toContain("Order #1048 closed");
-    expect(en.Dashboard.metrics.revenue.label).not.toBe(
-      tr.Dashboard.metrics.revenue.label,
-    );
-    expect(en.Dashboard.tables.terrace.name).not.toBe(
-      tr.Dashboard.tables.terrace.name,
-    );
-    expect(en.Dashboard.activity.orderClosed).not.toBe(
-      tr.Dashboard.activity.orderClosed,
+    expect(launcher).not.toContain("Tables");
+    expect(launcher).not.toContain("System status");
+    expect(en.DashboardOS.systemTitle).not.toBe(tr.DashboardOS.systemTitle);
+    expect(en.DashboardOS.apps.tables.title).not.toBe(
+      tr.DashboardOS.apps.tables.title,
     );
   });
 
@@ -45,7 +42,8 @@ describe("POS operating-system dashboard", () => {
       resolve(process.cwd(), "src/app/globals.css"),
       "utf8",
     );
-    expect(globals).toContain("@utility dashboard-reveal");
+    expect(globals).toContain(".pos-os-wallpaper");
+    expect(globals).toContain(".pos-os-app-card");
     expect(globals).toContain("prefers-reduced-motion: reduce");
   });
 });
