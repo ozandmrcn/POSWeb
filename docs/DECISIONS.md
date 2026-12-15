@@ -274,3 +274,23 @@ Notes:
   3.3 and finishing them later. Rejected to keep one item per scope.
 - **Revisit if:** Item 3.4 lands (claim-less users go to create-business) and
   item 3.5 adds the guards; the placeholder is deleted then.
+
+## D14 - POS operating-system experience (owner direction, 2026-12-16)
+
+- **Decision:** The authenticated web client is one cafe POS operating system. The dashboard is its
+  command-center workspace and the app shell is its system chrome/dock. Each major route is a
+  first-party tool with a distinct job and interaction model, while all routes share the same brand,
+  context, accessibility and responsive rules.
+- **Reason:** The owner wants the product to feel like entering the cafe's own operating environment,
+  especially on tablets, rather than opening a generic SaaS admin panel. The supplied Menulux page and
+  screenshot are inspiration for information hierarchy and polished card surfaces only.
+- **Product shape:** dashboard = command center; tables = live floor map; bills = transaction
+  workspace; menu = catalog studio; reports = intelligence; staff = people hub; profile/settings =
+  identity/configuration; subscription = account/access center.
+- **Interaction principles:** progressive disclosure, fast thumb-zone primary actions, persistent
+  business/shift/user context, purposeful motion with reduced-motion support, honest loading/empty/
+  read-only/error states, and tablet-first workspace composition.
+- **Rejected alternative:** repeating one generic dashboard/card template on every screen, or cloning
+  the referenced competitor's branding and layout.
+- **Revisit if:** the owner supplies a formal brand guide, a dedicated tablet/native product replaces
+  the web POS, or real user research shows that a workspace model harms counter speed.

@@ -362,6 +362,32 @@ Goal: lock the dimensions before any feature exists.
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
+### POS operating-system experience
+
+The authenticated product is designed as a cafe's own POS operating system, not as a generic SaaS
+dashboard. The design brief, screen roles, responsive workspace modes and motion rules live in
+`docs/POS-OPERATING-SYSTEM-DESIGN.md`; `AGENTS.md` makes the direction binding for every agent.
+
+- [ ] 1.8 POS operating-system shell and dashboard direction: replace the generic app placeholder
+  with the command-center workspace and evolve the authenticated shell into a coherent first-party
+  operating environment. Keep the dashboard API-free until its contract is planned; preview values
+  must be visibly labelled and must never masquerade as backend truth.
+  - Dashboard acceptance: shift context, live floor snapshot, useful metrics, recent activity and
+    primary quick actions; no repeated placeholder cards; semantic tokens only; purposeful motion
+    with reduced-motion fallback; all copy in `en` and `tr`.
+  - System acceptance: navigation feels like a dock/launcher, business and user context remain
+    discoverable, each major screen has a distinct role, and the shared shell works at phone,
+    tablet portrait, tablet landscape and desktop densities.
+  - Responsive acceptance: no horizontal overflow at 320px; phone single-column thumb-zone flow;
+    tablet portrait two-pane workspace; tablet landscape three-pane rhythm where applicable; desktop
+    adds density without changing the interaction model; 200% zoom remains usable.
+  - Testing acceptance: add focused unit/source contracts and Playwright coverage for the dashboard
+    and shell states in both locales across the mandatory viewport matrix. Do not mark this item done
+    from a screenshot-only review.
+  - Scope boundary: this item establishes the experience and shell. Real tables, bills, menu,
+    reports, staff, subscription and realtime data remain governed by their later feature items and
+    backend contracts.
+
 ## Phase 2: Marketing site (sales)
 Content is placeholder copy in both languages until the owner supplies final text.
 - [x] 2.1 Home page: hero, value proposition for cafes, feature highlights, how it works, pricing

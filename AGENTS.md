@@ -112,6 +112,42 @@ tokens.
 The product is **mobile first** and must be fully usable on **tablets**. The POS runs on phones and
 tablets at the counter, often one-handed, in portrait and landscape.
 
+### POS operating-system product direction
+The authenticated app is not a generic analytics dashboard. Treat it as the operating system of the
+cafe: when a user opens it, they should feel that they have entered the cafe's own operating
+environment, with a stable shell, a clear workspace, and purpose-built tools.
+
+- The dashboard is the home/workspace of the POS operating system. It is an operations command
+  center, not a placeholder card grid: show shift context, live floor awareness, high-value metrics,
+  recent activity and thumb-reachable actions.
+- The app shell is the system chrome. Navigation should feel like a dock or launcher, while the
+  active screen feels like an open first-party app inside the same product. Keep business identity,
+  active business/shift, notifications, theme and profile context consistently available.
+- Every major screen must have its own job and visual emphasis while sharing the same system language:
+  dashboard = command center; tables = live floor map; bills = transaction workspace; menu = catalog
+  studio; reports = business intelligence; staff = people hub; profile/settings = identity and
+  configuration; subscription = account and access center. Do not clone one generic page layout for
+  every route.
+- Use progressive disclosure. The first view should answer "what needs attention now?" and expose the
+  primary next action; secondary detail can live in panels, drawers or dedicated workspaces.
+- Inspiration may come from the supplied Menulux page and screenshot (strong card hierarchy,
+  product-specific surfaces and clear calls to action), but do not copy their branding, text,
+  illustrations or layout one-for-one. Build an original POS identity using this repo's semantic
+  tokens and D8 direction.
+- Motion is part of the product language: use short, purposeful entrance, state-change and panel
+  transition animations to make the system feel alive. Never animate critical content in a way that
+  delays work, causes layout shift or hides a state. Every animation must respect
+  `prefers-reduced-motion: reduce`.
+- Tablet is a first-class operating surface, not a scaled phone. At tablet portrait use a focused
+  two-pane workspace; at tablet landscape use the three-pane POS rhythm where the feature supports
+  it; at desktop add density and a full labelled sidebar without changing the mental model.
+- Use honest data states. A visual prototype may use clearly labelled preview data, but it must not
+  present invented values as backend truth. When an endpoint is connected, server data and backend
+  states win; loading, empty, read-only, feature-disabled and error states must belong to the same
+  designed surface.
+- Read `docs/POS-OPERATING-SYSTEM-DESIGN.md` before changing an authenticated POS screen. If a new
+  screen does not fit the map, document its role and unique interaction model there before coding.
+
 ### Mobile first means
 - Base styles (no prefix) are the phone layout. Larger screens are added with `sm:`/`md:`/`lg:`
   and so on, never the other way round. Do not write desktop styles and then shrink them.
