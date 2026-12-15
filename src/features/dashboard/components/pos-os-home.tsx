@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -108,6 +108,8 @@ export function PosOsHome() {
   const [online, setOnline] = useState(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
   );
+  const [launcherPage, setLauncherPage] = useState(0);
+  const mobileLauncherRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const update = () => setNow(new Date());
@@ -139,23 +141,86 @@ export function PosOsHome() {
       }).format(now)
     : t("loadingTime");
   const visibleApps = APP_DEFINITIONS.filter((app) => app.key !== "profile");
+  const mobileAppPages = Array.from(
+    { length: Math.ceil(visibleApps.length / 4) },
+    (_, pageIndex) => visibleApps.slice(pageIndex * 4, pageIndex * 4 + 4),
+  );
+
+  function handleMobileLauncherScroll() {
+    const launcher = mobileLauncherRef.current;
+    if (!launcher) return;
+    setLauncherPage(Math.round(launcher.scrollLeft / launcher.clientWidth));
+  }
+
+  function goToMobileLauncherPage(pageIndex: number) {
+    mobileLauncherRef.current?.scrollTo({
+      left: pageIndex * (mobileLauncherRef.current.clientWidth || 0),
+      behavior: "smooth",
+    });
+    setLauncherPage(pageIndex);
+  }
+
+  function renderAppCard(
+    { key, href, icon: Icon, tone }: AppDefinition,
+    index: number,
+    mobile = false,
+  ) {
+    return (
+      <Link
+        key={`${key}-${mobile ? "mobile" : "desktop"}`}
+        href={href}
+        className={cn(
+          "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-4 lg:min-h-36 xl:min-h-40",
+          mobile ? "min-h-28 p-2" : "min-h-32 p-3 md:min-h-32",
+        )}
+        style={{ animationDelay: `${index * 45}ms` }}
+      >
+        <span
+          className={cn(
+            "grid size-10 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 md:size-12 lg:size-14",
+            mobile && "size-9",
+            tone,
+          )}
+        >
+          <Icon aria-hidden="true" className="size-5 md:size-6 lg:size-7" />
+        </span>
+        <span className={cn("min-w-0 md:mt-4", mobile ? "mt-2" : "mt-3")}>
+          <span className="flex items-center justify-between gap-2">
+            <span className="truncate text-lg font-semibold sm:text-xl">
+              {t(`apps.${key}.title`)}
+            </span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </span>
+          <span className="mt-1 block line-clamp-2 text-sm leading-5 text-muted-foreground">
+            {t(`apps.${key}.description`)}
+          </span>
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <main
       data-pos-os-home="true"
       className="pos-os-wallpaper h-full min-h-0 overflow-hidden text-foreground"
     >
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-[100rem] flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
-        <header className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-[100rem] flex-col gap-2 px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
+        <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-              <UtensilsCrossed aria-hidden="true" className="size-6" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 sm:size-12">
+              <UtensilsCrossed
+                aria-hidden="true"
+                className="size-5 sm:size-6"
+              />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-muted-foreground">
                 {t("brandLabel")}
               </p>
-              <h1 className="truncate font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="truncate font-heading text-xl font-semibold tracking-tight sm:text-3xl">
                 {t("welcome")}
               </h1>
             </div>
@@ -163,12 +228,12 @@ export function PosOsHome() {
           <div className="flex shrink-0 items-start gap-3">
             <div className="text-right">
               <time
-                className="block font-heading text-3xl font-semibold tracking-tight sm:text-5xl"
+                className="block font-heading text-2xl font-semibold tracking-tight sm:text-5xl"
                 dateTime={now?.toISOString()}
               >
                 {time}
               </time>
-              <span className="block max-w-[12rem] truncate text-sm capitalize text-muted-foreground sm:max-w-none">
+              <span className="block max-w-[12rem] truncate text-xs capitalize text-muted-foreground sm:text-sm sm:max-w-none">
                 {date}
               </span>
             </div>
@@ -177,13 +242,26 @@ export function PosOsHome() {
               <ThemeSwitcher />
             </div>
           </div>
-          <div className="flex w-full justify-end gap-2 sm:hidden">
-            <LocaleSwitcher />
-            <ThemeSwitcher />
+          <div className="flex w-full items-center justify-between gap-2 md:hidden">
+            <div className="flex min-w-0 items-center gap-2 rounded-2xl border bg-card/70 px-3 py-2 text-sm">
+              <span
+                className={cn(
+                  "size-2.5 shrink-0 rounded-full",
+                  online ? "bg-status-free" : "bg-status-error",
+                )}
+              />
+              <span className="truncate font-medium">
+                {online ? t("systemReady") : t("systemOffline")}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <LocaleSwitcher />
+              <ThemeSwitcher />
+            </div>
           </div>
         </header>
 
-        <div className="grid min-h-0 min-w-0 flex-1 gap-5 overflow-y-auto overscroll-contain lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
+        <div className="grid min-h-0 min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain md:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
           <section
             aria-labelledby="pos-apps-title"
             className="min-w-0 lg:min-h-0 lg:overflow-y-auto"
@@ -195,7 +273,7 @@ export function PosOsHome() {
                 </p>
                 <h2
                   id="pos-apps-title"
-                  className="mt-1 font-heading text-2xl font-semibold sm:text-3xl"
+                  className="mt-1 font-heading text-xl font-semibold sm:text-3xl"
                 >
                   {t("launcherTitle")}
                 </h2>
@@ -205,45 +283,60 @@ export function PosOsHome() {
                 {t("appCount", { count: visibleApps.length })}
               </span>
             </div>
-            <div className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
-              {visibleApps.map(({ key, href, icon: Icon, tone }, index) => (
-                <Link
-                  key={key}
-                  href={href}
-                  className="pos-os-app-card group relative flex min-h-32 min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 p-3 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:min-h-32 md:p-4 lg:min-h-36 xl:min-h-40"
-                  style={{ animationDelay: `${index * 45}ms` }}
+            <div
+              ref={mobileLauncherRef}
+              data-mobile-launcher="true"
+              onScroll={handleMobileLauncherScroll}
+              className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+              aria-label={t("mobileLauncherLabel")}
+            >
+              {mobileAppPages.map((apps, pageIndex) => (
+                <div
+                  key={pageIndex}
+                  className="grid min-w-full shrink-0 snap-center grid-cols-2 gap-3 px-0.5"
                 >
-                  <span
-                    className={cn(
-                      "grid size-10 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 md:size-12 lg:size-14",
-                      tone,
-                    )}
-                  >
-                    <Icon
-                      aria-hidden="true"
-                      className="size-5 md:size-6 lg:size-7"
-                    />
-                  </span>
-                  <span className="mt-3 min-w-0 md:mt-4">
-                    <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-lg font-semibold sm:text-xl">
-                        {t(`apps.${key}.title`)}
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      />
-                    </span>
-                    <span className="mt-1 block line-clamp-2 text-sm leading-5 text-muted-foreground">
-                      {t(`apps.${key}.description`)}
-                    </span>
-                  </span>
-                </Link>
+                  {apps.map((app, index) =>
+                    renderAppCard(app, pageIndex * 4 + index, true),
+                  )}
+                </div>
               ))}
+            </div>
+            <div className="mt-1 flex justify-center gap-2 md:hidden">
+              {mobileAppPages.map((_, pageIndex) => (
+                <button
+                  key={pageIndex}
+                  type="button"
+                  aria-label={t("mobileLauncherPage", {
+                    page: pageIndex + 1,
+                  })}
+                  aria-current={launcherPage === pageIndex ? "page" : undefined}
+                  onClick={() => goToMobileLauncherPage(pageIndex)}
+                  className={cn(
+                    "min-h-11 min-w-11 rounded-full p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    launcherPage === pageIndex ? "bg-primary" : "bg-muted",
+                  )}
+                >
+                  <span className="sr-only">
+                    {t("mobileLauncherPage", { page: pageIndex + 1 })}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "block size-2 rounded-full",
+                      launcherPage === pageIndex
+                        ? "bg-primary-foreground"
+                        : "bg-muted-foreground",
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+            <div className="hidden min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid xl:grid-cols-4">
+              {visibleApps.map((app, index) => renderAppCard(app, index))}
             </div>
           </section>
 
-          <aside className="grid min-w-0 gap-4 md:grid-cols-2 lg:flex lg:flex-col">
+          <aside className="hidden min-w-0 gap-4 md:grid-cols-2 lg:flex lg:flex-col md:grid">
             <section
               aria-labelledby="system-status-title"
               className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
@@ -357,7 +450,7 @@ export function PosOsHome() {
 
         <nav
           aria-label={t("dockLabel")}
-          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-2 rounded-3xl border bg-card/85 p-2 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3"
+          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-1 rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2"
         >
           <Link
             href="/dashboard"

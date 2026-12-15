@@ -213,6 +213,8 @@
     "loadingTime": "Saat yükleniyor",
     "launcherEyebrow": "Uygulama başlatıcı",
     "launcherTitle": "Bir çalışma alanı açın",
+    "mobileLauncherLabel": "Mobil uygulama başlatıcı",
+    "mobileLauncherPage": "Uygulama sayfası {page}",
     "appCount": "{count, plural, one {# uygulama} other {# uygulama}}",
     "systemEyebrow": "Sistem izleyici",
     "systemTitle": "Sistem durumu",

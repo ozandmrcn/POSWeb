@@ -213,6 +213,8 @@
     "loadingTime": "Loading time",
     "launcherEyebrow": "Application launcher",
     "launcherTitle": "Open a workspace",
+    "mobileLauncherLabel": "Mobile application launcher",
+    "mobileLauncherPage": "Application page {page}",
     "appCount": "{count, plural, one {# app} other {# apps}}",
     "systemEyebrow": "System monitor",
     "systemTitle": "System status",
