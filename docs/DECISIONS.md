@@ -123,6 +123,16 @@ Notes:
 - The web must not add `/v1` to `NEXT_PUBLIC_API_URL`; the client composes API paths.
 - Production/preview values must use the real deployed web origins/URLs and must
   be reported to the backend owner before testing hosted flows.
+- **Client IP forwarding risk (recorded 2026-12-15, plan 3.2):** backend calls
+  made by our `/api/auth/*` route handlers originate from the web server (for
+  example Vercel), not from the user's browser. Unless the real client IP is
+  forwarded in `X-Forwarded-For` (the 3.2 handlers forward the platform's
+  `x-forwarded-for`/`x-real-ip` and `x-forwarded-proto` headers) and the backend
+  trusts it via a correctly set `TRUST_PROXY` for the actual proxy topology, the
+  backend sees one shared server IP for all users, so per-IP rate limiting and
+  IP-based logging/controls cannot distinguish users. The backend owner (not
+  this repo) sets/verifies `TRUST_PROXY`; setting it too high would let clients
+  spoof forwarded headers. This was not verified against a hosted backend.
 
 ## D7 - State management and API hooks
 
