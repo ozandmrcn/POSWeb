@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <nav
             aria-label={t("navLabel")}
-            className="min-h-0 flex-1 overflow-y-auto p-2 xl:p-3"
+            className="pos-os-scrollbar min-h-0 flex-1 overflow-y-auto p-2 xl:p-3"
           >
             <ul className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
@@ -187,7 +187,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </header>
         )}
 
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="pos-os-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
           {children}
         </div>
 

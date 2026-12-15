@@ -45,6 +45,7 @@ describe("POS operating-system dashboard", () => {
     );
     expect(globals).toContain(".pos-os-wallpaper");
     expect(globals).toContain(".pos-os-app-card");
+    expect(globals).toContain(".pos-os-scrollbar");
     expect(globals).toContain("prefers-reduced-motion: reduce");
   });
 

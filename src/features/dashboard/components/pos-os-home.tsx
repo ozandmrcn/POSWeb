@@ -277,10 +277,10 @@ export function PosOsHome() {
           </div>
         </header>
 
-        <div className="grid min-h-0 min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain md:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
+        <div className="pos-os-scrollbar grid min-h-0 min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain md:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
           <section
             aria-labelledby="pos-apps-title"
-            className="min-w-0 lg:min-h-0 lg:overflow-y-auto"
+            className="pos-os-scrollbar min-w-0 lg:min-h-0 lg:overflow-y-auto"
           >
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
@@ -352,7 +352,7 @@ export function PosOsHome() {
             </div>
           </section>
 
-          <aside className="hidden min-w-0 gap-4 md:grid-cols-2 md:grid lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
+          <aside className="pos-os-scrollbar hidden min-w-0 gap-4 md:grid-cols-2 md:grid lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
             <section
               aria-labelledby="system-status-title"
               className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
