@@ -6,7 +6,28 @@ async function clickThemeButton(
   name: string,
 ) {
   await openMobileMenuIfNeeded(page);
-  await page.getByRole("button", { name }).click();
+  const button = page.getByRole("button", { name });
+  await button.click();
+  // A Playwright click can land before React hydration attaches onClick,
+  // which loses the click and the theme cookie is never written; after a
+  // reload the bootstrap script then falls back to dark. Poll for the
+  // cookie the handler writes and click again while it is missing --
+  // re-applying the same theme is idempotent, so this waits for hydration
+  // without masking a handler that never runs.
+  const expected = name.toLowerCase();
+  await expect
+    .poll(
+      async () => {
+        const cookies = await page.context().cookies();
+        const value = cookies.find((cookie) => cookie.name === "theme")?.value;
+        if (value !== expected) {
+          await button.click();
+        }
+        return value;
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(expected);
 }
 
 test("first visit renders dark", async ({ page }) => {

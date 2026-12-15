@@ -16,11 +16,26 @@ export async function openMobileMenuIfNeeded(page: Page): Promise<void> {
   const menuButton = page.locator(
     'button[aria-controls="marketing-mobile-menu"]',
   );
+  const mobileNav = '[data-marketing-nav="mobile"]';
   await menuButton.waitFor({ state: "attached", timeout: 5000 });
   await menuButton.waitFor({ state: "visible", timeout: 5000 });
-  await menuButton.click();
-  await page.waitForSelector('[data-marketing-nav="mobile"]', {
-    state: "visible",
-    timeout: 5000,
-  });
+  // The menu button is a React toggle: a click that lands before hydration
+  // is lost, but clicking again once the panel is open would close it.
+  // Check visibility before every click and only retry while closed.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    if (await page.locator(mobileNav).isVisible()) {
+      return;
+    }
+    await menuButton.click();
+    try {
+      await page.waitForSelector(mobileNav, {
+        state: "visible",
+        timeout: 1_000,
+      });
+      return;
+    } catch {
+      // The click was lost before hydration; loop and click again.
+    }
+  }
+  await page.waitForSelector(mobileNav, { state: "visible", timeout: 5_000 });
 }
