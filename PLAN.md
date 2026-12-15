@@ -540,7 +540,7 @@ never shipped to POS users.
 - Done when: the demo flow works on a real phone and a real tablet against the hosted stack, CI is
   green, and unverified items are listed honestly.
 
-## Phase 11: Product strategy: one product, all roles and platforms
+## Phase 11 (Web PLAN): Product strategy: one product, all roles and platforms
 
 Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
 - All business logic lives in the backend. The goal is ONE product running on all platforms
@@ -549,7 +549,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
 - Offline support will be built in the mobile app with a local queue that syncs when online.
   The web client does not need offline. The backend only needs replay-safe (idempotent) APIs.
 
-- [ ] 11.1 Barcode scanning (product lookup / add to bill) (agent)
+- [ ] Web PLAN 11.1 Barcode scanning (product lookup / add to bill) (agent)
   - Goal: a waiter or cashier scans a product barcode (camera or Bluetooth scanner) and adds
     the matching product to an open bill, with the usual line snapshot, VAT and note.
   - Roles: WAITER and CASHIER scan and add; OWNER manages product barcodes.
@@ -563,7 +563,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     phone and tablet; an unknown or inactive code returns a stable translated error; the same
     flow works without a table for counter sales.
 
-- [ ] 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
+- [ ] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
   - Goal: after payment, an explicit print produces a Turkish-standard receipt snapshot
     (lines, VAT, discounts, payments, totals, legal profile) that never changes after printing.
   - Roles: CASHIER and OWNER print; WAITER may view; the customer receives the printed slip.
@@ -579,7 +579,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     change later; a reprint is marked as a copy; concurrent receipt creation produces gapless,
     duplicate-free numbers; the receipt carries the business legal profile as of print time.
 
-- [ ] 11.3 Split payments when closing a bill (agent)
+- [ ] Web PLAN 11.3 Split payments when closing a bill (agent)
   - Goal: a bill may be paid in several parts (for example part cash, part card); every part is
     stored and the bill closes only when the total is covered.
   - Roles: CASHIER and OWNER take payments; WAITER may not pay, void or close.
@@ -596,7 +596,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     `Idempotency-Key` returns the same payment with no second effect; two cashiers paying at
     once never exceed the total.
 
-- [ ] 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
+- [ ] Web PLAN 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
   - Goal: the receipt is never printed automatically with payment; the user pays first and then
     explicitly prints the receipt afterwards (reprint included).
   - Roles: CASHIER and OWNER.
@@ -604,7 +604,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     receipt" button triggers `POST /v1/bills/{id}/receipts` (payment slip for a closed bill);
     a reprint button exists on the receipt; no automatic print after payment; both locales,
     mandatory viewports.
-  - Backend must provide: receipt creation after close (11.2), `GET /v1/receipts/{id}`, the
+  - Backend must provide: receipt creation after close (Web PLAN 11.2), `GET /v1/receipts/{id}`, the
     reprint endpoint incrementing `printCount`; no backend-initiated printing (printing is
     client work).
   - Acceptance criteria: paying a bill prints nothing; an explicit button click is required to
@@ -617,49 +617,54 @@ The backend was checked read-only against `C:\Users\ozanp\Desktop\POSBackend`
 endpoint was invented.
 
 1. Barcode scanning
-   - Already supports: nothing for barcodes yet. Backend PLAN.md Phase 12 items 12.1
-     (`product_barcodes` table, attach/detach), 12.2 (`GET /v1/products/by-barcode/{code}`,
-     add-by-barcode on bills) and 12.3 (bill types DINE_IN/TAKEAWAY/COUNTER) are unchecked;
-     only the design note 12.0 exists (docs/PHASE12-DESIGN.md, agent-chosen defaults pending
-     owner review).
+   - Already supports: nothing for barcodes yet. Backend PLAN 12.1
+     (`product_barcodes` table, attach/detach), Backend PLAN 12.2
+     (`GET /v1/products/by-barcode/{code}`, add-by-barcode on bills) and Backend PLAN 12.3
+     (bill types DINE_IN/TAKEAWAY/COUNTER) are unchecked; only the design note Backend PLAN 12.0
+     exists (docs/PHASE12-DESIGN.md, agent-chosen defaults pending owner review).
    - Missing: tenant-scoped product barcodes with EAN-8/EAN-13/UPC-A checksum plus internal
      codes, unique per tenant; `GET /v1/products/by-barcode/{code}` returning `404` for unknown
      codes; `POST /v1/bills/{id}/items` accepting `barcode`; inactive-product rejection
      (`PRODUCT_INACTIVE`); nullable `tableId` bill types so counter sales need no table.
    - Idempotent/replay-safe: not applicable to barcode lookup itself; bill add mutations are
-     idempotent when an `Idempotency-Key` is present (backend Phase 11.1 implemented).
+     idempotent when an `Idempotency-Key` is present (Backend PLAN 11.1 implemented).
 
 2. Turkish-standard receipts
-   - Already supports: nothing for receipts yet. Backend PLAN.md Phase 13 items 13.0 (human,
-     awaiting cash register vendor choice), 13.1 legal profile, 13.2 kitchen routing, 13.3
-     receipt documents, 13.4 fiscal records and 13.5 client printing contract are all unchecked.
+   - Already supports: nothing for receipts yet. Backend PLAN 13.0 (human, awaiting cash
+     register vendor choice), Backend PLAN 13.1 legal profile, Backend PLAN 13.2 kitchen routing,
+     Backend PLAN 13.3 receipt documents, Backend PLAN 13.4 fiscal records and Backend PLAN 13.5
+     client printing contract are all unchecked.
    - Missing: `receipts` table, gapless row-locked `receiptNo` per business, immutable snapshot
      (lines, VAT, discounts, payments, totals, legal profile), `POST /v1/bills/{id}/receipts`,
      `GET /v1/bills/{id}/receipts`, `GET /v1/receipts/{id}`, `POST /v1/receipts/{id}/reprint`,
      fixed-width plain-text rendering (32/42 columns, Turkish characters), legal profile edit
      endpoint, and the non-fiscal wording constant confirmed with the accountant.
    - Idempotent/replay-safe: receipt creation is not yet planned as idempotent; concurrent
-     numbering must be gapless and duplicate-free (13.3 acceptance criteria).
+     numbering must be gapless and duplicate-free (Backend PLAN 13.3 acceptance criteria).
 
 3. Split payments
-   - Already supports: bill close with `Idempotency-Key` (backend PLAN.md Phase 4.2; close
-     idempotency follow-up closed in Phase 11.1; checkout/cancel replay verified in 2.3).
-     `order.closed.v1` exists. VAT is done (10.2); line/bill discounts are not (10.3 unchecked).
+   - Already supports: bill close with `Idempotency-Key` (Backend PLAN 4.2; close
+     idempotency follow-up closed in Backend PLAN 11.1; checkout/cancel replay verified in
+     Backend PLAN 2.3). `order.closed.v1` exists. VAT is done (Backend PLAN 10.2);
+     line/bill discounts are not (Backend PLAN 10.3 unchecked).
    - Missing: `bill_payments` table, `POST /v1/bills/{id}/payments` requiring `Idempotency-Key`
-     (plan 10.4 unchecked), payment void with reason (10.4), close requiring `remaining = 0`
-     with legacy single-method backward compatibility (10.5), reports per payment method (10.6).
+     (Backend PLAN 10.4 unchecked), payment void with reason (Backend PLAN 10.4), close requiring
+     `remaining = 0` with legacy single-method backward compatibility (Backend PLAN 10.5),
+     reports per payment method (Backend PLAN 10.6).
    - Idempotent/replay-safe: subscription checkout start and cancel are idempotent (replay
-     verified in backend PLAN.md 2.3); bill close is idempotent (backend Phase 11.1). Planned
-     bill payment endpoints (10.4) require `Idempotency-Key` per the plan but are not
-     implemented yet (unchecked plan item), so no payment-replay behavior can be claimed until
-     10.4 lands.
+     verified in Backend PLAN 2.3); bill close is idempotent (Backend PLAN 11.1). Planned
+     bill payment endpoints (Backend PLAN 10.4) require `Idempotency-Key` per Backend PLAN 10.4
+     but are not implemented yet (unchecked Backend PLAN 10.4 item), so no payment-replay
+     behavior can be claimed until Backend PLAN 10.4 lands.
 
 4. Receipt printed last (client workflow)
    - Already supports: nothing specific; printing is client work (backend AGENTS.md scope:
-     printers are on the shop's LAN, not the server). Receipt endpoints (13.3) are unchecked.
-   - Missing: none beyond receipts support in item 2; the "print last" rule is a web-client
-     workflow decision recorded in D10.
-   - Idempotent/replay-safe: not applicable (client UI rule; receipt creation follows item 2).
+     printers are on the shop's LAN, not the server). Receipt endpoints (Backend PLAN 13.3) are
+     unchecked.
+   - Missing: none beyond receipts support in Backend needs item 2 above; the "print last" rule
+     is a web-client workflow decision recorded in D10.
+   - Idempotent/replay-safe: not applicable (client UI rule; receipt creation follows Backend
+     needs item 2).
 
 ## Unverified or open (carry forward)
 - Real iyzico webhook delivery and V3 signature (backend Phase B), real SMTP delivery, real Cloudflare
