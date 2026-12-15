@@ -201,6 +201,7 @@ export type ProductImagePreview = Schemas["ProductImagePreviewDto"];
 export type Table = Schemas["TableDto"];
 export type CreateTableRequest = Schemas["CreateTableRequestDto"];
 export type UpdateTableRequest = Schemas["UpdateTableRequestDto"];
+export type ListTablesResponse = Schemas["ListTablesResponseDto"];
 
 export type BillStatus = Schemas["BillDto"]["status"];
 

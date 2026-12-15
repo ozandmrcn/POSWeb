@@ -723,4 +723,133 @@ export const handlers = [
       );
     },
   ),
+  /*
+   * Table endpoints for the 3.1e hook tests. All require an Authorization
+   * header like the real backend. `seats` is a plain number on the wire;
+   * the generated TS type for it is a schema quirk (see the update-table
+   * hook note), so the handlers type the request body locally.
+   */
+  http.get(`${API_BASE}/v1/tables`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "table-1",
+          name: "Table 1",
+          seats: 4,
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "table-2",
+          name: "Table 2",
+          seats: 2,
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.get(`${API_BASE}/v1/tables/:tableId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      id: params.tableId,
+      name: "Table 1",
+      seats: 4,
+      isActive: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.post(`${API_BASE}/v1/tables`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      name?: string;
+      seats?: number | null;
+    };
+    return HttpResponse.json(
+      {
+        id: "table-new",
+        name: body.name ?? "New Table",
+        seats: body.seats ?? null,
+        isActive: true,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch(`${API_BASE}/v1/tables/:tableId`, async ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      name?: string;
+      seats?: number | null;
+      isActive?: boolean;
+    };
+    return HttpResponse.json({
+      id: params.tableId,
+      name: body.name ?? "Table 1",
+      seats: body.seats ?? 4,
+      isActive: body.isActive ?? true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    });
+  }),
+  http.delete(`${API_BASE}/v1/tables/:tableId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
 ];
