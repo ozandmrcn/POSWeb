@@ -97,7 +97,9 @@
       "home": "Ana sayfa",
       "features": "Özellikler",
       "pricing": "Fiyatlandırma",
-      "contact": "İletişim"
+      "contact": "İletişim",
+      "login": "Giriş yap",
+      "register": "Kayıt ol"
     },
     "menu": {
       "open": "Menüyü aç",
@@ -166,6 +168,57 @@
     "message": "Mesaj",
     "submit": "Gönder",
     "success": "Mesaj gönderildi."
+  },
+  "Auth": {
+    "common": {
+      "email": "E-posta",
+      "password": "Parola",
+      "showPassword": "Parolayı göster",
+      "hidePassword": "Parolayı gizle",
+      "loading": "Yükleniyor…"
+    },
+    "validation": {
+      "nameTooShort": "Ad en az {min} karakter olmalıdır.",
+      "nameTooLong": "Ad en fazla {max} karakter olabilir.",
+      "emailInvalid": "Geçerli bir e-posta adresi girin.",
+      "emailTooLong": "E-posta en fazla {max} karakter olabilir.",
+      "passwordTooShort": "Parola en az {min} karakter olmalıdır.",
+      "passwordTooLong": "Parola en fazla {max} karakter olabilir."
+    },
+    "errors": {
+      "invalidCredentials": "E-posta veya parola hatalı.",
+      "registrationRejected": "Kayıt tamamlanamadı. Lütfen tekrar deneyin.",
+      "rateLimited": "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.",
+      "rateLimitedWithSeconds": "Çok fazla deneme yapıldı. Lütfen {seconds} saniye sonra tekrar deneyin.",
+      "validation": "Bazı bilgileri düzeltmeniz gerekiyor. Lütfen formu kontrol edin.",
+      "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "server": "Bizim tarafımızda bir sorun oluştu. Lütfen tekrar deneyin."
+    },
+    "login": {
+      "title": "Giriş yap",
+      "subtitle": "Kafe POS hesabınıza giriş yapın.",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor…",
+      "noAccount": "POSWeb'e yeni misiniz?",
+      "registerLink": "Hesap oluşturun",
+      "accountCreated": "Hesap oluşturuldu. Lütfen giriş yapın."
+    },
+    "register": {
+      "title": "Hesap oluştur",
+      "subtitle": "POSWeb'i kullanmaya başlamak için hesabınızı oluşturun.",
+      "name": "Ad Soyad",
+      "passwordHint": "En az {min} karakter kullanın.",
+      "submit": "Hesap oluştur",
+      "submitting": "Hesap oluşturuluyor…",
+      "hasAccount": "Zaten hesabınız var mı?",
+      "loginLink": "Giriş yapın"
+    },
+    "signedIn": {
+      "title": "Giriş yaptınız",
+      "body": "Giriş başarılı. POS uygulaması sıradaki adımlarla şekilleniyor — ilk işyeriniz ve ekranların geri kalanı orada geliyor.",
+      "signOut": "Çıkış yap",
+      "signingOut": "Çıkış yapılıyor…"
+    }
   },
   "ComponentsPage": {
     "title": "Temel bileşenler",

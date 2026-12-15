@@ -97,7 +97,9 @@
       "home": "Home",
       "features": "Features",
       "pricing": "Pricing",
-      "contact": "Contact"
+      "contact": "Contact",
+      "login": "Sign in",
+      "register": "Register"
     },
     "menu": {
       "open": "Open menu",
@@ -166,6 +168,57 @@
     "message": "Message",
     "submit": "Send",
     "success": "Message sent."
+  },
+  "Auth": {
+    "common": {
+      "email": "Email",
+      "password": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "loading": "Loading…"
+    },
+    "validation": {
+      "nameTooShort": "Name must be at least {min} characters.",
+      "nameTooLong": "Name must be at most {max} characters.",
+      "emailInvalid": "Enter a valid email address.",
+      "emailTooLong": "Email must be at most {max} characters.",
+      "passwordTooShort": "Password must be at least {min} characters.",
+      "passwordTooLong": "Password must be at most {max} characters."
+    },
+    "errors": {
+      "invalidCredentials": "Email or password is incorrect.",
+      "registrationRejected": "Registration could not be completed. Please try again.",
+      "rateLimited": "Too many attempts. Please try again later.",
+      "rateLimitedWithSeconds": "Too many attempts. Please try again in {seconds} seconds.",
+      "validation": "Some details need correction. Please check the form.",
+      "network": "Could not reach the server. Check your connection and try again.",
+      "server": "Something went wrong on our side. Please try again."
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Sign in to your cafe POS account.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "New to POSWeb?",
+      "registerLink": "Create an account",
+      "accountCreated": "Account created. Please sign in."
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Create your account to start using POSWeb.",
+      "name": "Full name",
+      "passwordHint": "Use at least {min} characters.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in"
+    },
+    "signedIn": {
+      "title": "You are signed in",
+      "body": "Sign-in worked. The POS app comes together in the next steps — your first business and the rest of the screens arrive there.",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…"
+    }
   },
   "ComponentsPage": {
     "title": "Core components",
