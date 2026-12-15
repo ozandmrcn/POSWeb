@@ -493,7 +493,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       check: disabling `removeQueries` in `resetTenantQueries` made the switch test fail
       (previous-tenant list entry survived); restored and 8/8 green again. Not verified: real
       backend integration (MSW only) and the 3.4 screens.
-- [ ] 3.1d Menu hooks (`src/features/menu/hooks/`): `POST /v1/categories`, `GET /v1/categories`,
+- [x] 3.1d Menu hooks (`src/features/menu/hooks/`): `POST /v1/categories`, `GET /v1/categories`,
   `GET /v1/categories/{categoryId}`, `PATCH /v1/categories/{categoryId}`,
   `DELETE /v1/categories/{categoryId}`, `POST /v1/products`, `GET /v1/products`,
   `GET /v1/products/{productId}`, `PATCH /v1/products/{productId}`,
@@ -501,6 +501,28 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `PUT /v1/products/{productId}/image/default`, `POST /v1/products/{productId}/image/from-preview`,
   `DELETE /v1/products/{productId}/image`, `GET /v1/product-images`,
   `POST /v1/products/image-generations`.
+      Implementation note (2026-12-15, completed, ticked): an uncommitted draft was found in the
+      working tree and audited against a fresh re-read of `docs/openapi.json` before being finished
+      in `e30523d`. All 16 endpoints have exactly one hook in `src/features/menu/hooks/` (reads via
+      `withSessionRetry`, mutations direct and never auto-replayed, no tokens issued); `keys.ts`
+      keeps the business slot in every key, list keys carry cursor/limit/filters normalized to
+      `null`, and mutation keys carry no entity id (it arrives with the variables). Defects fixed
+      against the contract: remove-product-image is `204`/`void`, not a returned product; the upload
+      no longer sets a manual `Content-Type` (it would drop the multipart boundary); the default
+      image list sends only `q` (the endpoint has no limit/cursor); category/product lists expose
+      the schema's `isActive` (and product `categoryId`) filters; detail and invalidation keys use
+      the business slot (`?? null`), not the entity id; MSW answers 201 for creates; comments now
+      state the schema limits (category name 1-80) instead of invented owner-only rules. Tests were
+      rewritten from the draft's queryFn style to the 3.1c render-hook pattern
+      (`tests/unit/features/menu/menu-hooks.test.tsx`, jsdom pragma, 21 tests): keys, every hook
+      through MSW, disabled detail reads, a signed-out 401, the 204 voids, typed 429/503 generation
+      errors, and invalidation marking detail plus a filtered list stale. The upload test uses
+      Node's `File` because the MSW interceptor cannot read jsdom Blob bytes. Mutation check:
+      pointing update-product invalidation at the categories prefix made the invalidation test fail;
+      restored and green again. Checks: lint `--max-warnings=0`, `format:check`, `typecheck`,
+      `i18n:check`, `npm test` (29 files, 194 tests — 21 new) and `npm run build` all pass. No UI
+      changed, so the viewport matrix and e2e were not re-run. Not verified: real backend
+      integration (MSW only); the menu screens that consume these hooks are Phase 6.
 - [ ] 3.1e Table hooks (`src/features/tables/hooks/`): `POST /v1/tables`, `GET /v1/tables`,
   `GET /v1/tables/{tableId}`, `PATCH /v1/tables/{tableId}`, `DELETE /v1/tables/{tableId}`.
 - [ ] 3.1f Bill hooks (`src/features/bills/hooks/`): `POST /v1/bills`, `GET /v1/bills`,
