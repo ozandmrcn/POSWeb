@@ -153,6 +153,7 @@ export type ResetPasswordResponse = Schemas["ResetPasswordResponseDto"];
 export type CreateBusinessRequest = Schemas["CreateBusinessRequestDto"];
 export type UpdateBusinessRequest = Schemas["UpdateBusinessRequestDto"];
 export type OwnedBusiness = Schemas["OwnedBusinessDto"];
+export type BusinessListResponse = Schemas["ListBusinessesResponseDto"];
 
 /* ------------------------------------------------------------------ */
 /* Subscription plans and checkout                                     */

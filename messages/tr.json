@@ -192,6 +192,7 @@
       "rateLimitedWithSeconds": "Çok fazla deneme yapıldı. Lütfen {seconds} saniye sonra tekrar deneyin.",
       "validation": "Bazı bilgileri düzeltmeniz gerekiyor. Lütfen formu kontrol edin.",
       "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+      "sessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
       "server": "Bizim tarafımızda bir sorun oluştu. Lütfen tekrar deneyin."
     },
     "login": {

@@ -102,6 +102,141 @@ export const handlers = [
       meta: { nextCursor: null, hasMore: false },
     }),
   ),
+  /*
+   * Business endpoints for the 3.1c hook tests (plan 3.4). Create and
+   * switch sit at the same-origin handler paths (cookie behavior itself
+   * is covered by auth-routes.test.ts) and require an Authorization
+   * header like the real handlers forward; list/detail/rename are mocked
+   * at the backend origin. One deterministic business exists.
+   */
+  http.post(`${API_BASE}/api/auth/businesses`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { name?: string };
+    const businessName = body.name ?? "Cafe Yesil";
+    return HttpResponse.json({
+      accessToken: "access-biz-1",
+      sessionId: "session-1",
+      expiresIn: 900,
+      activeBusinessId: "business-1",
+      businesses: [
+        {
+          businessId: "business-1",
+          businessName,
+          role: "OWNER",
+          status: "PENDING_PAYMENT",
+        },
+      ],
+    });
+  }),
+  http.post(`${API_BASE}/api/auth/switch-business`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      businessId?: string;
+    };
+    return HttpResponse.json({
+      accessToken: "access-biz-2",
+      sessionId: "session-1",
+      expiresIn: 900,
+      activeBusinessId: body.businessId ?? "business-2",
+      businesses: [
+        {
+          businessId: body.businessId ?? "business-2",
+          businessName: "Cafe Mavi",
+          role: "OWNER",
+          status: "ACTIVE",
+        },
+      ],
+    });
+  }),
+  http.get(`${API_BASE}/v1/businesses`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          businessId: "business-1",
+          businessName: "Cafe Yesil",
+          role: "OWNER",
+          status: "PENDING_PAYMENT",
+        },
+        {
+          businessId: "business-2",
+          businessName: "Cafe Mavi",
+          role: "CASHIER",
+          status: "ACTIVE",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.get(`${API_BASE}/v1/businesses/:businessId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      businessId: params.businessId,
+      businessName: "Cafe Yesil",
+      role: "OWNER",
+      status: "PENDING_PAYMENT",
+      accessLevel: "NONE",
+      accessEndsAt: null,
+      closed: false,
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/businesses/:businessId`,
+    async ({ request, params }) => {
+      const body = (await request.json().catch(() => ({}))) as {
+        name?: string;
+      };
+      return HttpResponse.json({
+        businessId: params.businessId,
+        businessName: body.name ?? "Cafe Yesil",
+        role: "OWNER",
+        status: "PENDING_PAYMENT",
+        accessLevel: "NONE",
+        accessEndsAt: null,
+        closed: false,
+      });
+    },
+  ),
   http.get(`${API_BASE}/v1/auth/me`, ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(

@@ -58,6 +58,17 @@ describe("mapAuthError", () => {
     });
   });
 
+  it("maps a business 401 to sessionExpired, never to credentials wording", () => {
+    expect(
+      mapAuthError(apiError(401, "AUTHENTICATION_REQUIRED"), "business"),
+    ).toEqual({ key: "sessionExpired" });
+    expect(
+      mapAuthError(apiError(400, "VALIDATION_FAILED"), "business"),
+    ).toEqual({
+      key: "validation",
+    });
+  });
+
   it("maps validation, network and server failures to generic keys", () => {
     expect(
       mapAuthError(apiError(400, "VALIDATION_FAILED"), "register"),

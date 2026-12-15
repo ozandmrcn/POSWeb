@@ -15,7 +15,8 @@
  */
 import { ApiError, ApiNetworkError } from "@/lib/api/client";
 
-export type AuthErrorContext = "login" | "register" | "logout" | "me";
+export type AuthErrorContext =
+  "login" | "register" | "logout" | "me" | "business";
 
 export type AuthErrorKey =
   | "invalidCredentials"
@@ -23,6 +24,7 @@ export type AuthErrorKey =
   | "rateLimited"
   | "validation"
   | "network"
+  | "sessionExpired"
   | "server";
 
 export interface MappedAuthError {
@@ -57,6 +59,14 @@ export function mapAuthError(
         error.code === "AUTHENTICATION_REQUIRED")
     ) {
       return { key: "invalidCredentials" };
+    }
+    if (
+      context === "business" &&
+      (error.status === 401 || error.code === "AUTHENTICATION_REQUIRED")
+    ) {
+      // A business call has no credentials to blame: an expired/invalid
+      // access token means the session is gone, so say exactly that.
+      return { key: "sessionExpired" };
     }
     if (error.status === 400 || error.code === "VALIDATION_FAILED") {
       return { key: "validation" };

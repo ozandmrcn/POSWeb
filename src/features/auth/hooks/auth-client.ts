@@ -11,6 +11,7 @@
  * calls that issue no tokens (register, plans, `GET /v1/auth/me`).
  */
 import { createApiClient, type ApiClient } from "@/lib/api/client";
+import type { SessionManager } from "@/lib/session/session";
 
 /**
  * One shared same-origin client. `baseUrl: ""` keeps request paths
@@ -22,3 +23,20 @@ export function createSameOriginAuthClient(): ApiClient {
 }
 
 export const sameOriginAuthClient: ApiClient = createSameOriginAuthClient();
+
+/**
+ * Same-origin client that also forwards the session access token. The
+ * create-business and switch-business handlers need it: both issue a
+ * fresh token pair, so they must stay behind `/api/auth/*` (cookie
+ * stripping), but the backend also requires the CURRENT access token
+ * (a claim-less token may create its first business). The token is read
+ * lazily per request, so the client never holds a stale one.
+ */
+export function createSameOriginAuthenticatedClient(
+  manager: SessionManager,
+): ApiClient {
+  return createApiClient({
+    baseUrl: "",
+    getAccessToken: () => manager.getAccessToken(),
+  });
+}
