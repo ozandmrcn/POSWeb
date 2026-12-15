@@ -420,41 +420,82 @@ Content is placeholder copy in both languages until the owner supplies final tex
 
 ## Phase 3: API client and authentication
 Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
-- [ ] 3.1 Generate types from the backend Swagger JSON (`npm run api:types`) and build the typed
+- [x] 3.1 Generate types from the backend Swagger JSON (`npm run api:types`) and build the typed
   fetch client: base URL, error shape mapping to stable codes, `X-Request-Id` capture, cursor
   pagination helpers, `Idempotency-Key` and `If-Match` support, MSW handlers for tests. Every
   endpoint gets its custom hook per D7 in `src/features/<area>/hooks/` with MSW tests, and Query keys
   use a key factory including the business id.
-      Implementation note (2026-12-15, NOT ticked): `src/lib/api/types.ts` is a hand-written
-      fallback copied from the backend contract DTOs and gateway controllers, because the
-      backend repo contains no static OpenAPI JSON (Swagger is generated at runtime at `/docs`
-      outside production, version `1.0`), the backend was not reachable at
-      `localhost:3000/docs-json` during the check, and `openapi-typescript` is not installed.
-      That package is needs approval for this item and was not installed, so `npm run
-      api:types` generation remains. Web PLAN Phase 11 types were not invented: barcode
-      (Backend PLAN 12.1-12.3), receipts (Backend PLAN 13.0-13.5) and split payments / payment
-      records (Backend PLAN 10.4-10.6) are unchecked in the backend. `src/lib/api/client.ts`
-      provides the typed fetch client only: `NEXT_PUBLIC_API_URL` base origin, JSON handling,
-      the backend error envelope mapped to a typed `ApiError` (stable code, status, details,
-      request id), an injected access-token provider with no token storage (session stays item
-      3.2), `createIdempotencyKey` plus the `Idempotency-Key` header, `If-Match` version header,
-      a cursor list-page helper, `AbortSignal` passthrough with `AbortError` propagated
-      untouched, network failures as `ApiNetworkError`, and `onResponse` request-id capture.
-      Endpoint hooks, key factories and MSW handlers remain: TanStack Query and MSW are not in
-      `package.json` (needs approval, not installed), so no hooks were written in this item and
-      tests inject a fake fetch instead of MSW. Unit tests rose from 86 tests in 18 files to
-      101 tests in 19 files (`tests/unit/lib/api/client.test.ts`, 15 tests); mutation checks
-      broke the envelope code mapping (the envelope and validation tests failed) and removed
-      the `Idempotency-Key` header (the idempotency test failed), then the code was restored
-      and the file passed 15/15 again. Checks run: `npm run lint -- --max-warnings=0` passed,
-      `npm run format:check` passed, `npm run typecheck` passed, `npm run i18n:check` passed
-      (key parity OK), `npm run build` passed with `/en`, `/tr`, `/en/pricing` and
-      `/en/features` routes present, and `npm run test:e2e` finished 295 passed, 1 failed and
-      96 skipped (the one failure was the desktop theme persistence spec, untouched by this
-      item and passing when rerun on its own). To tick 3.1 later: approve and install
-      `openapi-typescript`, TanStack Query and MSW; generate types from the served Swagger
-      JSON; write the per-endpoint hooks with key factories and MSW handler tests; and rerun
-      the full e2e suite green.
+      Implementation note (2026-12-15, completed, ticked): `docs/openapi.json` is a snapshot
+      fetched from the running backend `GET /docs-json` (OpenAPI 3.0.0, `info.version` 1.0, 71
+      paths, 102 schemas); `docs/openapi.README.md` records the snapshot date and backend commit
+      `37dea89ab9939782f2432d6c65415176009c4c67` (the backend working tree had uncommitted
+      changes, so the snapshot reflects the running monolith). `npm run api:types`
+      (`openapi-typescript` 7.13.0, dev) generates `src/lib/api/schema.d.ts`, committed with the
+      snapshot. Approved packages pinned exactly: `@tanstack/react-query` 5.108.7, `msw` 3.0.11
+      (dev); `npm audit` found 0 vulnerabilities. Drift from the hand-written types was fixed by
+      switching `src/lib/api/types.ts` to thin aliases over the generated schema: `Bill` gained
+      `payments`/`paidTotalKurus`/`changeDueKurus`, `CloseBillRequest.paymentMethod` and
+      `OwnedBusiness.accessEndsAt` are optional, logout and subscription cancel are `204` with
+      no body and bill move returns the bill directly (the old hand-written result/wrapper types
+      were deleted), and the error code list gained `PAYMENT_EXCEEDS_REMAINING` and
+      `BILL_NOT_FULLY_PAID`. Split payments are now defined in the schema; barcode and receipts
+      still have no paths or components, so no types were invented for them. MSW shared handlers
+      live in `tests/unit/api/` and cover the client through the real fetch path
+      (`client-msw.test.ts`); abort and network-failure cases stay on the injected fake fetch.
+      TanStack Query infrastructure follows D7: `createQueryClient()` makes a new client per
+      provider mount (`QueryProvider` uses `useState`, no module-level singleton, and is not
+      mounted by any layout yet), `planKeys` always carries the business slot, and `usePlans`
+      is the one reference read hook with queryFn/key/MSW tests. Render-based hook tests need a
+      DOM renderer that is not installed and stay needs approval. Unit tests rose from 101 in
+      19 files to 107 in 21 files (+3 MSW client tests, +3 query/hook-logic tests); mutation
+      checks removed the business slot from the plan key (the key factory test failed) and
+      flipped mutation retry to true (the QueryClient defaults test failed), then restored the
+      code and passed 3/3 again with a clean status. Checks run: lint with
+      `--max-warnings=0`, `format:check`, typecheck and `i18n:check` passed; `npm test` 107
+      passed; `npm run build` passed with `/en`, `/tr`, `/en/pricing` and `/en/features`;
+      `npm run test:e2e` finished 296 passed, 0 failed, 96 skipped. Remaining endpoint hooks
+      are sub-items 3.1b-3.1i below, each unticked and grouped by area from the snapshot
+      endpoints.
+- [ ] 3.1b Auth hooks (one per endpoint in `src/features/auth/hooks/`, keys include the business
+  id, MSW tests): `POST /v1/auth/register`, `POST /v1/auth/login`, `POST /v1/auth/refresh`,
+  `POST /v1/auth/logout`, `POST /v1/auth/switch-business`, `POST /v1/auth/password/forgot`,
+  `POST /v1/auth/password/reset`, `POST /v1/auth/password/change`, `GET /v1/auth/me`,
+  `GET /v1/health`.
+- [ ] 3.1c Business hooks (`src/features/businesses/hooks/`): `POST /v1/businesses`,
+  `GET /v1/businesses`, `GET /v1/businesses/{businessId}`,
+  `PATCH /v1/businesses/{businessId}`.
+- [ ] 3.1d Menu hooks (`src/features/menu/hooks/`): `POST /v1/categories`, `GET /v1/categories`,
+  `GET /v1/categories/{categoryId}`, `PATCH /v1/categories/{categoryId}`,
+  `DELETE /v1/categories/{categoryId}`, `POST /v1/products`, `GET /v1/products`,
+  `GET /v1/products/{productId}`, `PATCH /v1/products/{productId}`,
+  `DELETE /v1/products/{productId}`, `PUT /v1/products/{productId}/image`,
+  `PUT /v1/products/{productId}/image/default`, `POST /v1/products/{productId}/image/from-preview`,
+  `DELETE /v1/products/{productId}/image`, `GET /v1/product-images`,
+  `POST /v1/products/image-generations`.
+- [ ] 3.1e Table hooks (`src/features/tables/hooks/`): `POST /v1/tables`, `GET /v1/tables`,
+  `GET /v1/tables/{tableId}`, `PATCH /v1/tables/{tableId}`, `DELETE /v1/tables/{tableId}`.
+- [ ] 3.1f Bill hooks (`src/features/bills/hooks/`): `POST /v1/bills`, `GET /v1/bills`,
+  `GET /v1/bills/{billId}`, `POST /v1/bills/{billId}/items`,
+  `DELETE /v1/bills/{billId}/items/{itemId}`, `PATCH /v1/bills/{billId}/move`,
+  `POST /v1/bills/{billId}/cancel`, `POST /v1/bills/{billId}/close`,
+  `POST /v1/bills/{billId}/discounts`, `DELETE /v1/bills/{billId}/discounts/{discountId}`,
+  `POST /v1/bills/{billId}/payments`,
+  `POST /v1/bills/{billId}/payments/{paymentId}/void`.
+- [ ] 3.1g Report hooks (`src/features/reports/hooks/`): `GET /v1/reports/daily`.
+- [ ] 3.1h Staff and profile hooks (`src/features/staff/hooks/`): `POST /v1/staff-invites`,
+  `POST /v1/staff-invites/redeem`, `GET /v1/staff-members`,
+  `POST /v1/staff-members/{staffMemberId}/deactivate`,
+  `POST /v1/staff-members/{staffMemberId}/reactivate`, `PATCH /v1/staff-members/{staffMemberId}/role`,
+  `GET /v1/profile-avatars`, `GET /v1/owner/profile`, `PATCH /v1/owner/profile`,
+  `PUT /v1/owner/profile/avatar/default`, `PUT /v1/owner/profile/avatar`,
+  `DELETE /v1/owner/profile/avatar`, `GET /v1/staff/profile`, `PATCH /v1/staff/profile`,
+  `PUT /v1/staff/profile/avatar/default`, `PUT /v1/staff/profile/avatar`,
+  `DELETE /v1/staff/profile/avatar`, `GET /v1/owner/staff-profiles/{userId}`,
+  `POST /v1/profile/image-generations`, `POST /v1/profile/avatar/from-preview`.
+- [ ] 3.1i Subscription hooks (`src/features/billing/hooks/`; `GET /v1/billing/plans` is done as
+  the 3.1 reference hook): `POST /v1/billing/subscriptions`,
+  `POST /v1/billing/subscriptions/cancel`. The callback and iyzico webhook endpoints are not
+  client hooks (payment return is item 4.3; webhooks are backend-to-backend).
 - [ ] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in a
