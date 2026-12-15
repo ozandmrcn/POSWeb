@@ -195,6 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav
             aria-label={t("navLabel")}
             data-app-nav="bottom"
+            data-os-dock="true"
             className="sticky bottom-0 z-40 border-t bg-background pb-safe md:hidden"
           >
             <ul className="grid min-h-16 grid-cols-6">

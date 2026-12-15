@@ -394,8 +394,10 @@ dashboard. The design brief, screen roles, responsive workspace modes and motion
     owns its special home header and hides the tool navigation so it does not duplicate the dock.
     Tool screens keep a compact shared system chrome with a persistent dark/light control and active
     app identity. Payment is documented as a focused POS transaction workspace inside Bills. The item
-    remains open until this home surface and its states are completed across the full mandatory matrix
-    and later feature work replaces preview/device state with backend state where appropriate.
+    remains open until this home surface and its states are completed across the full mandatory matrix,
+    and later feature work replaces preview/device state with backend state where appropriate. The
+    navigation contract is now fixed: one six-item OS dock on phones and the matching persistent left
+    rail/sidebar on larger screens; feature-specific tabs stay inside each app workspace.
 
 ## Phase 2: Marketing site (sales)
 Content is placeholder copy in both languages until the owner supplies final text.

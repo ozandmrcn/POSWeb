@@ -26,6 +26,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('t("systemTitle")');
     expect(launcher).toContain('t("launcherTitle")');
     expect(launcher).toContain('aria-label={t("dockLabel")}');
+    expect(launcher).toContain('data-os-dock="true"');
   });
 
   test("keeps preview copy localized and out of the component", () => {

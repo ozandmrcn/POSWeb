@@ -466,6 +466,7 @@ export function PosOsHome() {
 
         <nav
           aria-label={t("dockLabel")}
+          data-os-dock="true"
           className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-1 rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2"
         >
           <Link

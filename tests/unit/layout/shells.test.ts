@@ -44,6 +44,7 @@ describe("marketing shell", () => {
 describe("app shell", () => {
   test("shows bottom navigation on phones and hides it from md", () => {
     expect(appShell).toContain('data-app-nav="bottom"');
+    expect(appShell).toContain('data-os-dock="true"');
     expect(appShell).toContain("md:hidden");
     expect(appShell).toContain("pb-safe");
     expect(appShell).toContain('"profile",');
