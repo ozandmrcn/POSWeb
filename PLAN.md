@@ -498,8 +498,9 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   client hooks (payment return is item 4.3; webhooks are backend-to-backend).
 - [x] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
-  expiry handling. No token in URLs, storage or logs. The access token and session status live in a
-  Zustand store per D7 (memory only, no persist, reset on sign-out and business switch).
+  expiry handling. No token in URLs, storage or logs. The access token and session status live in
+  the framework-free SessionManager per D11 (memory only, no persist, reset on sign-out and
+  business switch; bound to React with useSyncExternalStore).
       Implementation note (2026-12-15, completed, ticked): thin route handlers under
       `src/app/api/auth/` (`login`, `refresh`, `logout`, `switch-business`, `businesses`) proxy the
       backend and own the refresh cookie via `src/lib/auth/route-helpers.ts`; the browser session
@@ -522,10 +523,12 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       shares the access token over BroadcastChannel. On a `401`, safe requests (GET/HEAD) and
       mutations carrying an `Idempotency-Key` or `If-Match` are replayed exactly once after a
       refresh; other mutations are never replayed automatically, and a second `401` ends the
-      session locally. Deviation from the item text: no Zustand store was added (Zustand is not
-      installed), so the token/session state is the framework-free `SessionManager` module with
-      subscribe/getState and reset on sign-out/business switch; swapping the container later does
-      not change the token or refresh rules. DOM test tooling (`jsdom`, commit `9d0893c`) was added
+      session locally. Owner decision D11 (2026-12-15, recorded in `docs/DECISIONS.md` during
+      item 3.3) confirms the container: no Zustand store was added (Zustand is not installed), so
+      the token/session state is the framework-free `SessionManager` module with subscribe/getState
+      and reset on sign-out/business switch, bound to React with `useSyncExternalStore`; swapping
+      the container later would not change the token or refresh rules above. DOM test tooling
+      (`jsdom`, commit `9d0893c`) was added
       so the session tests can run cross-tab fakes. Mutation checks (all restored with
       `git checkout`, clean tree after each): returning the full token object from
       `stripRefreshToken` made 4 auth-route tests fail (refresh token present in the response
@@ -545,7 +548,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
 - [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
   (`POST /v1/businesses`), receive fresh tokens and enter the app. Business list and business
   switching (`GET /v1/businesses`, `POST /v1/auth/switch-business`), including tenant-scoped cache reset.
-  The tenant-scoped reset clears Zustand stores as well as the Query cache.
+  The tenant-scoped reset clears the session/client state as well as the Query cache.
 - [ ] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
   level (`FULL`/`READ_ONLY`/`NONE`) from `GET /v1/auth/me`; read-only banner; `NONE` redirects to the
   subscription screen.

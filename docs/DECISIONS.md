@@ -160,6 +160,11 @@ Notes:
 - **Revisit if:** store boilerplate grows or SSR hydration problems appear.
 - **Note:** this adds `zustand` to the stack; it is installed in the item that
   first needs it (3.2), not now.
+- **Superseded in part by D11 (2026-12-15):** the in-memory access token and
+  session status are NOT held in a Zustand store. The framework-free
+  `SessionManager` from item 3.2 stays the session store (see D11); the
+  no-persist rule above still applies to all client-only state. A container
+  for other client-only UI state (selected table, panels) is a later decision.
 
 ## D8 - Visual identity
 
@@ -214,3 +219,58 @@ Notes:
   and drifts from the single-backend contract.
 - **Revisit if:** A platform's constraints cannot be met by the shared web client plus mobile
   offline queue, or the owner decides role-specific apps are worth the duplication.
+
+## D11 - Session store: framework-free SessionManager (owner decision, 2026-12-15)
+
+- **Decision:** The web session store stays the framework-free `SessionManager`
+  built in item 3.2 (`src/lib/session/session.ts`): in-memory access token and
+  session status only, no persistence, no storage APIs. React binds to it with
+  `useSyncExternalStore` over its subscribe/getState API. Zustand is not
+  installed for the session. (Recorded from the owner's task labels D8/D9/D10
+  for plan 3.3; numbering continues after the existing D10 to avoid collisions,
+  so this decision is D11 here.)
+- **Reason:** The manager already implements the D2 rules (single-flight
+  refresh, rotation, cross-tab lock/channel) with tests; its React surface is
+  exactly subscribe + snapshot, which `useSyncExternalStore` consumes directly.
+  Adding a store library now would duplicate a working, tested API and add a
+  dependency whose `persist` middleware is a standing token-storage risk.
+- **Rejected alternative:** Installing Zustand and moving the session into a
+  store. Rejected for now; the PLAN.md wording that named a Zustand store for
+  item 3.2/3.4 was corrected in the same change.
+- **Revisit if:** Client-only UI state grows beyond the session (several
+  stores with cross-store resets) or the manager's hand-rolled subscription
+  becomes a maintenance problem.
+
+## D12 - After register, sign in automatically (owner decision, 2026-12-15)
+
+- **Decision:** After a successful `POST /v1/auth/register` (which returns no
+  token and creates no business), the web client immediately logs the user in
+  with the same email and password from the form, then lands on the signed-in
+  placeholder (D13). The password is passed only to that login call: it is
+  never stored (no storage, no state retained after submit) and never logged.
+  If the automatic login fails, the user is sent to the login screen with a
+  translated "account created, please sign in" notice.
+- **Reason:** Registration alone leaves a claim-less account that still needs
+  a separate manual login; the credentials are already in hand, so one extra
+  step only adds friction and a dead-end screen.
+- **Rejected alternative:** Sending the user to the login screen after every
+  registration, or keeping the password around for a later retry. Storing
+  credentials anywhere was rejected outright.
+- **Revisit if:** The backend makes register return a session (tokens), which
+  would replace the second call.
+
+## D13 - Signed-in landing until 3.4/3.5 (owner decision, 2026-12-15)
+
+- **Decision:** Until items 3.4 (first business/business switching) and 3.5
+  (route protection and access state) exist, a signed-in user — with or
+  without a business — lands on a minimal placeholder page under the `(app)`
+  route group stating that sign-in worked and the next step is coming, with a
+  sign-out button. No route guards are built in 3.3; the page is replaced by
+  3.4/3.5 (recorded in a code comment, no TODO).
+- **Reason:** Login must land somewhere real and testable today without
+  pretending the claim-less and access-level routing of 3.4/3.5 already
+  exists.
+- **Rejected alternative:** Building partial guards or business routing inside
+  3.3 and finishing them later. Rejected to keep one item per scope.
+- **Revisit if:** Item 3.4 lands (claim-less users go to create-business) and
+  item 3.5 adds the guards; the placeholder is deleted then.
