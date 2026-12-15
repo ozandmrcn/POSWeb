@@ -425,6 +425,36 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   pagination helpers, `Idempotency-Key` and `If-Match` support, MSW handlers for tests. Every
   endpoint gets its custom hook per D7 in `src/features/<area>/hooks/` with MSW tests, and Query keys
   use a key factory including the business id.
+      Implementation note (2026-12-15, NOT ticked): `src/lib/api/types.ts` is a hand-written
+      fallback copied from the backend contract DTOs and gateway controllers, because the
+      backend repo contains no static OpenAPI JSON (Swagger is generated at runtime at `/docs`
+      outside production, version `1.0`), the backend was not reachable at
+      `localhost:3000/docs-json` during the check, and `openapi-typescript` is not installed.
+      That package is needs approval for this item and was not installed, so `npm run
+      api:types` generation remains. Web PLAN Phase 11 types were not invented: barcode
+      (Backend PLAN 12.1-12.3), receipts (Backend PLAN 13.0-13.5) and split payments / payment
+      records (Backend PLAN 10.4-10.6) are unchecked in the backend. `src/lib/api/client.ts`
+      provides the typed fetch client only: `NEXT_PUBLIC_API_URL` base origin, JSON handling,
+      the backend error envelope mapped to a typed `ApiError` (stable code, status, details,
+      request id), an injected access-token provider with no token storage (session stays item
+      3.2), `createIdempotencyKey` plus the `Idempotency-Key` header, `If-Match` version header,
+      a cursor list-page helper, `AbortSignal` passthrough with `AbortError` propagated
+      untouched, network failures as `ApiNetworkError`, and `onResponse` request-id capture.
+      Endpoint hooks, key factories and MSW handlers remain: TanStack Query and MSW are not in
+      `package.json` (needs approval, not installed), so no hooks were written in this item and
+      tests inject a fake fetch instead of MSW. Unit tests rose from 86 tests in 18 files to
+      101 tests in 19 files (`tests/unit/lib/api/client.test.ts`, 15 tests); mutation checks
+      broke the envelope code mapping (the envelope and validation tests failed) and removed
+      the `Idempotency-Key` header (the idempotency test failed), then the code was restored
+      and the file passed 15/15 again. Checks run: `npm run lint -- --max-warnings=0` passed,
+      `npm run format:check` passed, `npm run typecheck` passed, `npm run i18n:check` passed
+      (key parity OK), `npm run build` passed with `/en`, `/tr`, `/en/pricing` and
+      `/en/features` routes present, and `npm run test:e2e` finished 295 passed, 1 failed and
+      96 skipped (the one failure was the desktop theme persistence spec, untouched by this
+      item and passing when rerun on its own). To tick 3.1 later: approve and install
+      `openapi-typescript`, TanStack Query and MSW; generate types from the served Swagger
+      JSON; write the per-endpoint hooks with key factories and MSW handler tests; and rerun
+      the full e2e suite green.
 - [ ] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in a
