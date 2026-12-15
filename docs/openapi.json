@@ -1,0 +1,5346 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RegisterResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The request contains invalid fields." },
+          "409": { "description": "Registration could not be completed." },
+          "429": { "description": "Too many attempts. Retry after the delay." }
+        },
+        "summary": "Register a business and its owner",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthTokensDto" }
+              }
+            }
+          },
+          "400": { "description": "The request contains invalid fields." },
+          "401": { "description": "Invalid email or password." },
+          "429": { "description": "Too many attempts. Retry after the delay." }
+        },
+        "summary": "Log in with email and password",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RefreshRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthTokensDto" }
+              }
+            }
+          },
+          "401": { "description": "Invalid, expired or reused refresh token." }
+        },
+        "summary": "Rotate the refresh token and issue new tokens",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/password/forgot": {
+      "post": {
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponseDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "The request contains invalid fields." },
+          "429": { "description": "Too many attempts. Retry after the delay." },
+          "503": { "description": "Email delivery is not configured." }
+        },
+        "summary": "Request a password reset code by email",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/password/reset": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is invalid, expired, or the request is invalid."
+          },
+          "401": { "description": "The code is invalid or expired." },
+          "429": { "description": "Too many attempts. Retry after the delay." }
+        },
+        "summary": "Reset password with an emailed code",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/password/change": {
+      "post": {
+        "operationId": "AuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Password changed; the current session stays signed in."
+          },
+          "400": {
+            "description": "The request contains invalid fields, including a new password equal to the current one."
+          },
+          "401": { "description": "Invalid email or password." },
+          "429": { "description": "Too many attempts. Retry after the delay." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Change password; keeps this session and revokes the others",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LogoutRequestDto" }
+            }
+          }
+        },
+        "responses": { "204": { "description": "The session is ended." } },
+        "summary": "End the session that owns the refresh token",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MeResponseDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing, invalid or expired access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get the current user and business",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/auth/switch-business": {
+      "post": {
+        "operationId": "AuthController_switchBusiness",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchBusinessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthTokensDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing, invalid or expired access token." },
+          "404": {
+            "description": "The account has no active membership in that business."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Act as another business the account belongs to",
+        "tags": ["auth"]
+      }
+    },
+    "/v1/admin/auth/login": {
+      "post": {
+        "operationId": "AdminAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminLoginRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminAuthTokensDto" }
+              }
+            }
+          },
+          "400": { "description": "The request contains invalid fields." },
+          "401": { "description": "Invalid email or password." },
+          "429": { "description": "Too many attempts. Retry after the delay." }
+        },
+        "summary": "Log in to the admin back office",
+        "tags": ["admin-auth"]
+      }
+    },
+    "/v1/admin/auth/refresh": {
+      "post": {
+        "operationId": "AdminAuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RefreshRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminAuthTokensDto" }
+              }
+            }
+          },
+          "401": { "description": "Invalid, expired or reused refresh token." },
+          "429": { "description": "Too many attempts. Retry after the delay." }
+        },
+        "summary": "Rotate an admin refresh token",
+        "tags": ["admin-auth"]
+      }
+    },
+    "/v1/admin/auth/logout": {
+      "post": {
+        "operationId": "AdminAuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LogoutRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "The admin session is ended." }
+        },
+        "summary": "End the admin session that owns the refresh token",
+        "tags": ["admin-auth"]
+      }
+    },
+    "/v1/admin/auth/me": {
+      "get": {
+        "operationId": "AdminAuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminMeResponseDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired admin access token."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get the current admin",
+        "tags": ["admin-auth"]
+      }
+    },
+    "/v1/admin/businesses": {
+      "get": {
+        "operationId": "AdminBusinessController_listBusinesses",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "ACTIVE",
+                "PAST_DUE",
+                "CANCELLED",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminBusinessListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List businesses with optional status filter and cursor pagination",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}": {
+      "get": {
+        "operationId": "AdminBusinessController_getBusiness",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminBusinessDto" }
+              }
+            }
+          },
+          "404": { "description": "Business not found" }
+        },
+        "summary": "Get business detail with members",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/close": {
+      "post": {
+        "operationId": "AdminBusinessController_closeBusiness",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCloseBusinessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminBusinessDto" }
+              }
+            }
+          },
+          "400": { "description": "Reason is required" },
+          "404": { "description": "Business not found" },
+          "409": { "description": "Business already closed" },
+          "503": { "description": "Subscription cancellation unavailable" }
+        },
+        "summary": "Soft close a business (sets CANCELLED + closedAt)",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/reopen": {
+      "post": {
+        "operationId": "AdminBusinessController_reopenBusiness",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminReopenBusinessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminBusinessDto" }
+              }
+            }
+          },
+          "400": { "description": "Reason is required" },
+          "404": { "description": "Business not found" },
+          "409": { "description": "Only closed businesses can be reopened" }
+        },
+        "summary": "Reopen a closed business (returns to PENDING_PAYMENT)",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/users": {
+      "post": {
+        "operationId": "AdminBusinessController_createUser",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCreateUserRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCreateUserResponseDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Validation failed or reason required" },
+          "404": { "description": "Business not found" },
+          "409": { "description": "A user with this email already exists" }
+        },
+        "summary": "Create a CASHIER/WAITER user for a business with a one-time password",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/subscriptions": {
+      "get": {
+        "operationId": "AdminBusinessController_subscriptionHistory",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionHistoryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get subscription history for a business",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/subscriptions/grant": {
+      "post": {
+        "operationId": "AdminBusinessController_grantManualSubscription",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminManualSubscriptionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionHistoryItemDto"
+                }
+              }
+            }
+          },
+          "409": { "description": "A live subscription already exists" }
+        },
+        "summary": "Grant a manual subscription to a business",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/subscription/cancel": {
+      "post": {
+        "operationId": "AdminBusinessController_cancelSubscription",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminManualSubscriptionReasonRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionHistoryItemDto"
+                }
+              }
+            }
+          },
+          "404": { "description": "Business or subscription not found" },
+          "409": { "description": "Business is closed" },
+          "503": { "description": "Provider cancellation unavailable" }
+        },
+        "summary": "Cancel a business subscription without closing it",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/subscriptions/extend": {
+      "post": {
+        "operationId": "AdminBusinessController_extendManualSubscription",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminManualSubscriptionDurationRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionHistoryItemDto"
+                }
+              }
+            }
+          },
+          "404": { "description": "Live manual subscription not found" }
+        },
+        "summary": "Extend a live manual subscription",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/businesses/{businessId}/subscriptions/revoke": {
+      "post": {
+        "operationId": "AdminBusinessController_revokeManualSubscription",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminManualSubscriptionReasonRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionHistoryItemDto"
+                }
+              }
+            }
+          },
+          "404": { "description": "Live manual subscription not found" }
+        },
+        "summary": "Revoke a live manual subscription",
+        "tags": ["Admin - Businesses"]
+      }
+    },
+    "/v1/admin/users/{userId}": {
+      "delete": {
+        "operationId": "AdminUserController_deactivateUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminDeactivateUserRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "User deactivated" },
+          "400": { "description": "Reason required" },
+          "404": { "description": "User not found" }
+        },
+        "summary": "Deactivate a user and revoke all their sessions",
+        "tags": ["Admin - Users"]
+      }
+    },
+    "/v1/billing/plans": {
+      "get": {
+        "operationId": "PlansController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPlansResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the available subscription plans",
+        "tags": ["billing"]
+      }
+    },
+    "/v1/billing/subscriptions": {
+      "post": {
+        "operationId": "SubscriptionsController_start",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this checkout attempt, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSubscriptionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CheckoutSessionDto" }
+              }
+            }
+          },
+          "400": { "description": "The plan or checkout details are invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "The caller is not an active owner of the token business."
+          },
+          "404": { "description": "Business not found." },
+          "409": { "description": "This checkout attempt is still running." },
+          "422": {
+            "description": "The checkout details were rejected by the payment provider as invalid."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Start an iyzico subscription checkout form",
+        "tags": ["billing"]
+      }
+    },
+    "/v1/billing/subscriptions/cancel": {
+      "post": {
+        "operationId": "SubscriptionsController_cancel",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSubscriptionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "The subscription is cancelled." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner may cancel." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Cancel the current business subscription",
+        "tags": ["billing"]
+      }
+    },
+    "/v1/billing/subscriptions/callback": {
+      "post": {
+        "description": "Server-side verification decides access. When WEB_URL is configured the browser is redirected with 303 See Other to that URL with only ?status=success|failed; otherwise the JSON response is kept.",
+        "operationId": "SubscriptionsController_callback",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutCallbackRequestDto"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutCallbackRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "WEB_URL is not configured: the callback was received and verified server-side.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutCallbackResponseDto"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "WEB_URL is configured: redirect the browser to the configured URL with only a neutral ?status=success|failed. The Location carries no token or id and grants nothing by itself.",
+            "headers": {
+              "Location": {
+                "description": "Configured WEB_URL with the status query parameter set.",
+                "schema": { "type": "string" }
+              }
+            }
+          },
+          "400": { "description": "The callback token is invalid." }
+        },
+        "summary": "Verify an iyzico subscription checkout callback",
+        "tags": ["billing"]
+      }
+    },
+    "/v1/billing/webhooks/iyzico/subscription": {
+      "post": {
+        "operationId": "SubscriptionWebhookController_receive",
+        "parameters": [
+          {
+            "name": "X-IYZ-SIGNATURE-V3",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IyzicoSubscriptionWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Notification accepted." },
+          "401": { "description": "Webhook configuration is missing." },
+          "403": { "description": "The webhook signature is invalid." }
+        },
+        "summary": "Receive an iyzico subscription notification",
+        "tags": ["billing"]
+      }
+    },
+    "/v1/businesses": {
+      "post": {
+        "operationId": "BusinessesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBusinessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Fresh tokens; the new business is the active one only if the session had none.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthTokensDto" }
+              }
+            }
+          },
+          "400": { "description": "The request contains invalid fields." },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Open a new business under the signed-in account",
+        "tags": ["businesses"]
+      },
+      "get": {
+        "operationId": "BusinessesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBusinessesResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List every business the account belongs to",
+        "tags": ["businesses"]
+      }
+    },
+    "/v1/businesses/{businessId}": {
+      "get": {
+        "operationId": "BusinessesController_getOwnedBusiness",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OwnedBusinessDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Business not found." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a business subscription status",
+        "tags": ["businesses"]
+      },
+      "patch": {
+        "operationId": "BusinessesController_rename",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBusinessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OwnedBusinessDto" }
+              }
+            }
+          },
+          "400": { "description": "The business name is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an active owner of this business may rename it."
+          },
+          "404": { "description": "Business not found." },
+          "409": { "description": "The business is closed." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Rename a business the caller owns",
+        "tags": ["businesses"]
+      }
+    },
+    "/v1/categories": {
+      "post": {
+        "operationId": "CategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can create." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Create a menu category",
+        "tags": ["catalog"]
+      },
+      "get": {
+        "operationId": "CategoriesController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of categories to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active (true) or inactive (false) categories",
+            "schema": { "example": true, "type": "boolean" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCategoriesResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the menu categories of the business",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/categories/{categoryId}": {
+      "get": {
+        "operationId": "CategoriesController_get",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Category not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a single menu category",
+        "tags": ["catalog"]
+      },
+      "patch": {
+        "operationId": "CategoriesController_update",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CategoryDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can update." },
+          "404": { "description": "Category not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Rename or activate/deactivate a category",
+        "tags": ["catalog"]
+      },
+      "delete": {
+        "operationId": "CategoriesController_delete",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The category was deleted." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can delete." },
+          "404": { "description": "Category not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Delete an empty category",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can create." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Create a menu product",
+        "tags": ["catalog"]
+      },
+      "get": {
+        "operationId": "ProductsController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of products to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active (true) or inactive (false) products",
+            "schema": { "example": true, "type": "boolean" }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "Only products in this category",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListProductsResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the menu products of the business",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products/{productId}": {
+      "get": {
+        "operationId": "ProductsController_get",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Product not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a single menu product",
+        "tags": ["catalog"]
+      },
+      "patch": {
+        "operationId": "ProductsController_update",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can update." },
+          "404": { "description": "Product not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Update or activate/deactivate a product",
+        "tags": ["catalog"]
+      },
+      "delete": {
+        "operationId": "ProductsController_delete",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The product was deleted." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can delete." },
+          "404": { "description": "Product not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Delete a product",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products/{productId}/image": {
+      "put": {
+        "operationId": "ProductsController_uploadImage",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "400": { "description": "The file is empty, truncated or corrupt." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can upload a product image."
+          },
+          "404": { "description": "Product not found in this business." },
+          "413": { "description": "The file exceeds 2 MiB." },
+          "415": {
+            "description": "The file is not a JPEG, PNG or WebP image."
+          },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Upload or replace the product image",
+        "tags": ["catalog"]
+      },
+      "delete": {
+        "operationId": "ProductsController_deleteImage",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The product image was removed." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can remove a product image."
+          },
+          "404": { "description": "Product not found in this business." },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove the product image",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products/{productId}/image/default": {
+      "put": {
+        "operationId": "ProductsController_setDefaultImage",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDefaultProductImageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the default image library."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can choose a default product image."
+          },
+          "404": { "description": "Product not found in this business." },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Use a shared default library image for the product",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products/{productId}/image/from-preview": {
+      "post": {
+        "description": "Copies the preview under the product image key and deletes the preview. The preview id must belong to this business and must not be expired.",
+        "operationId": "ProductsController_confirmImageFromPreview",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmProductImagePreviewRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can attach a product image."
+          },
+          "404": {
+            "description": "Product or preview not found in this business, or expired."
+          },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Attach a generated preview to the product",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/product-images": {
+      "get": {
+        "operationId": "ProductImagesController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Optional name to match suggestions for (Turkish-insensitive); omit for the full list",
+            "schema": { "maxLength": 120, "example": "Çay", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDefaultProductImagesResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the shared default product images, optionally matched by name",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products/image-generations": {
+      "post": {
+        "description": "Returns a short-lived preview; attach it with POST /v1/products/{id}/image/from-preview. The prompt only names the product; the server owns the photo template.",
+        "operationId": "ProductImageGenerationsController_generate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateProductImageRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImagePreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The prompt is empty or longer than 120 characters."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can generate; FULL access only."
+          },
+          "429": {
+            "description": "The daily image generation limit is reached."
+          },
+          "503": {
+            "description": "AI image generation or object storage is not configured, or the provider failed."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Generate a product image preview with AI",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The service is healthy\n\nThe Health Check is successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TerminusHealthCheckResult" }
+                  ],
+                  "properties": {
+                    "status": { "enum": ["ok", "degraded"], "example": "ok" },
+                    "error": { "example": {} },
+                    "details": {
+                      "example": {
+                        "database": { "status": "up", "responseTime": 12 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TerminusHealthCheckResult" }
+                  ],
+                  "properties": {
+                    "status": {
+                      "enum": ["error", "shutting_down"],
+                      "example": "error"
+                    },
+                    "error": {
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      }
+                    },
+                    "details": {
+                      "example": {
+                        "database": { "status": "up", "responseTime": 12 },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness and readiness probe",
+        "tags": ["health"]
+      }
+    },
+    "/v1/tables": {
+      "post": {
+        "operationId": "TablesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateTableRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can create." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Create a table on the floor plan",
+        "tags": ["order"]
+      },
+      "get": {
+        "operationId": "TablesController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of tables to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active (true) or inactive (false) tables",
+            "schema": { "example": true, "type": "boolean" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTablesResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the tables of the business",
+        "tags": ["order"]
+      }
+    },
+    "/v1/tables/{tableId}": {
+      "get": {
+        "operationId": "TablesController_get",
+        "parameters": [
+          {
+            "name": "tableId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Table not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a single table",
+        "tags": ["order"]
+      },
+      "patch": {
+        "operationId": "TablesController_update",
+        "parameters": [
+          {
+            "name": "tableId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateTableRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can update." },
+          "404": { "description": "Table not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Rename or activate/deactivate a table",
+        "tags": ["order"]
+      },
+      "delete": {
+        "operationId": "TablesController_delete",
+        "parameters": [
+          {
+            "name": "tableId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The table was deleted." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can delete." },
+          "404": { "description": "Table not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Delete a table",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills": {
+      "post": {
+        "operationId": "BillsController_open",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional key for safe replay. When present, the same key returns the same result for 24 hours.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OpenBillRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only staff of this business can open a bill."
+          },
+          "404": { "description": "Table not found in this business." },
+          "409": { "description": "The table already has an open bill." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Open a bill on a table",
+        "tags": ["order"]
+      },
+      "get": {
+        "operationId": "BillsController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of bills to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["OPEN", "CLOSED", "CANCELLED"]
+            }
+          },
+          {
+            "name": "tableId",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBillsResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the bills of the business",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}": {
+      "get": {
+        "operationId": "BillsController_get",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Bill not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a single bill with its items and total",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/items": {
+      "post": {
+        "operationId": "BillsController_addItem",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional key for safe replay. When present, the same key returns the same result for 24 hours.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AddBillItemRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only staff of this business can add items."
+          },
+          "404": {
+            "description": "Bill or product not found in this business."
+          },
+          "409": { "description": "The bill is closed." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Add a product to an open bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/items/{itemId}": {
+      "delete": {
+        "operationId": "BillsController_removeItem",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional key for safe replay. When present, the same key returns the same result for 24 hours.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The item was removed." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only staff of this business can remove items."
+          },
+          "404": { "description": "Bill or item not found." },
+          "409": { "description": "The bill is closed." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove an item from an open bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/move": {
+      "patch": {
+        "operationId": "BillsController_move",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional key for safe replay. When present, the same key returns the same result for 24 hours.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MoveBillRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can move." },
+          "404": { "description": "Bill or table not found in this business." },
+          "409": {
+            "description": "The bill is closed, the table is inactive or already has an open bill, or the version is stale (VERSION_CONFLICT carries the current bill)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Move an open bill to another free table",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/cancel": {
+      "post": {
+        "operationId": "BillsController_cancel",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this cancel, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CancelBillRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "400": { "description": "The reason is required." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can cancel." },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is closed, or the version is stale (VERSION_CONFLICT carries the current bill)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Cancel an open bill with a reason",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/close": {
+      "post": {
+        "operationId": "BillsController_close",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this close, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CloseBillRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can close." },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is cancelled, or recorded payments do not yet settle it (BILL_NOT_FULLY_PAID carries the remaining total). A close with paymentMethod and no recorded payments settles the full total as one payment."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Close a fully paid bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/discounts": {
+      "post": {
+        "operationId": "BillsController_applyDiscount",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this discount, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyBillDiscountRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "400": { "description": "The reason, percent or amount is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can discount; a cashier discount above 20% of the bill is DISCOUNT_LIMIT_EXCEEDED."
+          },
+          "404": {
+            "description": "Bill or bill item not found in this business."
+          },
+          "409": {
+            "description": "The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Discount an open bill or one of its lines",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/discounts/{discountId}": {
+      "delete": {
+        "operationId": "BillsController_removeDiscount",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "discountId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this removal, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can remove a discount."
+          },
+          "404": {
+            "description": "Bill or discount not found in this business."
+          },
+          "409": {
+            "description": "The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove a discount from an open bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/payments": {
+      "post": {
+        "operationId": "BillsController_recordPayment",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this payment, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordBillPaymentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "The method, amount, tendered amount or terminal reference is invalid."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can record a payment."
+          },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is not open, the version is stale (VERSION_CONFLICT carries the current bill), or the amount exceeds what remains to pay (PAYMENT_EXCEEDS_REMAINING)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Record a payment part on an open bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/payments/{paymentId}/void": {
+      "post": {
+        "operationId": "BillsController_voidPayment",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "paymentId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this void, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidBillPaymentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "400": { "description": "The void reason is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can void a payment."
+          },
+          "404": {
+            "description": "Bill or payment not found in this business."
+          },
+          "409": {
+            "description": "The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Void a recorded payment part on an open bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/reports/daily": {
+      "get": {
+        "operationId": "ReportsController_getDaily",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "The day to report on, as YYYY-MM-DD",
+            "schema": { "example": "2026-12-05", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DailyReportDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a day's revenue and product sales",
+        "tags": ["report"]
+      }
+    },
+    "/v1/staff-invites": {
+      "post": {
+        "operationId": "StaffInvitesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffInviteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The invite code is returned only in this response.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StaffInviteDto" }
+              }
+            }
+          },
+          "400": { "description": "The request contains invalid fields." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can invite staff." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Invite a cashier or a waiter",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-invites/redeem": {
+      "post": {
+        "operationId": "StaffInvitesController_redeem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemStaffInviteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StaffMemberDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid or the invite is not usable."
+          }
+        },
+        "summary": "Create a staff account from an invite code",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-members": {
+      "get": {
+        "operationId": "StaffMembersController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of staff members to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListStaffMembersResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can list staff." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the staff members of the business",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-members/{staffMemberId}/deactivate": {
+      "post": {
+        "operationId": "StaffMembersController_deactivate",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The staff member is inactive." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can deactivate staff." },
+          "404": { "description": "Staff member not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Deactivate a staff member and end their sessions",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-members/{staffMemberId}/reactivate": {
+      "post": {
+        "operationId": "StaffMembersController_reactivate",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StaffMemberDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can reactivate staff." },
+          "404": { "description": "Staff member not found in this business." },
+          "409": {
+            "description": "The target is the business owner, or the account was deactivated by an administrator."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Reactivate a deactivated staff member",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-members/{staffMemberId}/role": {
+      "patch": {
+        "operationId": "StaffMembersController_changeRole",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeStaffRoleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StaffMemberDto" }
+              }
+            }
+          },
+          "400": { "description": "The role must be CASHIER or WAITER." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can change staff roles." },
+          "404": { "description": "Staff member not found in this business." },
+          "409": { "description": "The target is the business owner." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Change a staff member between CASHIER and WAITER",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/profile-avatars": {
+      "get": {
+        "operationId": "ProfileAvatarsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListProfileAvatarsResponseDto"
+                }
+              }
+            }
+          },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "summary": "List the shared default profile avatars",
+        "tags": ["profile-avatars"]
+      }
+    },
+    "/v1/owner/profile": {
+      "get": {
+        "operationId": "OwnerProfileController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active owner." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get owner profile",
+        "tags": ["owner-profile"]
+      },
+      "patch": {
+        "operationId": "OwnerProfileController_patch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateProfileNameDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The name is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active owner." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Update owner display name",
+        "tags": ["owner-profile"]
+      }
+    },
+    "/v1/owner/profile/avatar/default": {
+      "put": {
+        "operationId": "OwnerProfileController_chooseDefaultAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectDefaultAvatarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The avatar id is unknown." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active owner." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Choose the owner default avatar",
+        "tags": ["owner-profile"]
+      }
+    },
+    "/v1/owner/profile/avatar": {
+      "put": {
+        "operationId": "OwnerProfileController_uploadAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The file is empty, truncated or corrupt." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active owner." },
+          "413": { "description": "The file exceeds 2 MiB." },
+          "415": { "description": "The file is not a JPEG, PNG or WebP image." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Upload or replace the owner avatar",
+        "tags": ["owner-profile"]
+      },
+      "delete": {
+        "operationId": "OwnerProfileController_deleteAvatar",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "The avatar was removed." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active owner." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove the owner avatar",
+        "tags": ["owner-profile"]
+      }
+    },
+    "/v1/staff/profile": {
+      "get": {
+        "operationId": "StaffProfileController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active cashier or waiter." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get staff profile",
+        "tags": ["staff-profile"]
+      },
+      "patch": {
+        "operationId": "StaffProfileController_patch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateProfileNameDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The name is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active cashier or waiter." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Update staff display name",
+        "tags": ["staff-profile"]
+      }
+    },
+    "/v1/staff/profile/avatar/default": {
+      "put": {
+        "operationId": "StaffProfileController_chooseDefaultAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectDefaultAvatarDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The avatar id is unknown." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active cashier or waiter." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Choose the staff default avatar",
+        "tags": ["staff-profile"]
+      }
+    },
+    "/v1/staff/profile/avatar": {
+      "put": {
+        "operationId": "StaffProfileController_uploadAvatar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The file is empty, truncated or corrupt." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Caller is not an active cashier or waiter."
+          },
+          "413": { "description": "The file exceeds 2 MiB." },
+          "415": { "description": "The file is not a JPEG, PNG or WebP image." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Upload or replace the staff avatar",
+        "tags": ["staff-profile"]
+      },
+      "delete": {
+        "operationId": "StaffProfileController_deleteAvatar",
+        "parameters": [],
+        "responses": {
+          "204": { "description": "The avatar was removed." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active cashier or waiter." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove the staff avatar",
+        "tags": ["staff-profile"]
+      }
+    },
+    "/v1/owner/staff-profiles/{userId}": {
+      "get": {
+        "operationId": "OwnerStaffProfileController_get",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Caller is not an active owner." },
+          "404": {
+            "description": "No active cashier or waiter with that id in the business."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a staff profile of the business",
+        "tags": ["owner-profile"]
+      }
+    },
+    "/v1/profile/image-generations": {
+      "post": {
+        "description": "Returns a short-lived preview; attach it with POST /v1/profile/avatar/from-preview. The prompt only describes the person; the server owns the avatar template.",
+        "operationId": "ProfileImageGenerationsController_generate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateProfileImageRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileImagePreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The prompt is empty or longer than 120 characters."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Caller has no active membership in a business."
+          },
+          "429": {
+            "description": "The daily image generation limit is reached."
+          },
+          "503": {
+            "description": "AI image generation or object storage is not configured, or the provider failed."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Generate an avatar preview with AI",
+        "tags": ["profile"]
+      }
+    },
+    "/v1/profile/avatar/from-preview": {
+      "post": {
+        "description": "Copies the preview under the caller own avatar key. A preview from another user, an expired one or an unknown id answers 404.",
+        "operationId": "ProfileImageGenerationsController_confirm",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmProfileImagePreviewRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProfileResponseDto" }
+              }
+            }
+          },
+          "400": { "description": "The preview id is not a UUID." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Caller has no active membership in a business."
+          },
+          "404": {
+            "description": "The preview is unknown, expired or belongs to another user."
+          },
+          "503": { "description": "Object storage is not configured." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Attach a generated avatar preview to the caller profile",
+        "tags": ["profile"]
+      }
+    }
+  },
+  "info": {
+    "title": "POS SaaS API",
+    "description": "Multi-tenant POS backend for cafes",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": { "scheme": "bearer", "bearerFormat": "JWT", "type": "http" }
+    },
+    "schemas": {
+      "RegisterRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Ayse Yilmaz",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "example": "owner@cafemavi.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery staple",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": ["name", "email", "password"]
+      },
+      "RegisteredUserDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "name": { "type": "string", "example": "Ayse Yilmaz" },
+          "email": { "type": "string", "example": "owner@cafemavi.com" }
+        },
+        "required": ["id", "name", "email"]
+      },
+      "RegisterResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": { "$ref": "#/components/schemas/RegisteredUserDto" }
+        },
+        "required": ["user"]
+      },
+      "LoginRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "owner@cafemavi.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "deviceLabel": {
+            "type": "string",
+            "example": "tablet",
+            "description": "Optional label shown when listing sessions",
+            "maxLength": 80
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "AuthBusinessDto": {
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Business id"
+          },
+          "businessName": { "type": "string", "example": "Cafe Mavi" },
+          "role": { "type": "string", "enum": ["OWNER", "CASHIER", "WAITER"] },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "ACTIVE",
+              "PAST_DUE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          }
+        },
+        "required": ["businessId", "businessName", "role", "status"]
+      },
+      "AuthTokensDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Short-lived JWT access token"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque refresh token; store it and use it only once"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Owning session id"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Access token lifetime in seconds",
+            "example": 900
+          },
+          "activeBusinessId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Business the issued tokens act for; null when the account has no business yet"
+          },
+          "businesses": {
+            "description": "Every business this account can switch to",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AuthBusinessDto" }
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "sessionId",
+          "expiresIn",
+          "activeBusinessId",
+          "businesses"
+        ]
+      },
+      "RefreshRequestDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "The opaque refresh token issued earlier"
+          }
+        },
+        "required": ["refreshToken"]
+      },
+      "ForgotPasswordRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "owner@cafemavi.com",
+            "maxLength": 254
+          }
+        },
+        "required": ["email"]
+      },
+      "ForgotPasswordResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "If an account matches this email address, a password reset code has been sent."
+          }
+        },
+        "required": ["message"]
+      },
+      "ResetPasswordRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "owner@cafemavi.com",
+            "maxLength": 254
+          },
+          "code": {
+            "type": "string",
+            "example": "123456",
+            "minLength": 6,
+            "maxLength": 6
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "new correct horse battery",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": ["email", "code", "newPassword"]
+      },
+      "ResetPasswordResponseDto": {
+        "type": "object",
+        "properties": { "success": { "type": "boolean", "example": true } },
+        "required": ["success"]
+      },
+      "ChangePasswordRequestDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password. Only a maximum length applies, so a short wrong guess still reaches the generic credential check instead of a validation error.",
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New password; same strength rules as registration",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": ["currentPassword", "newPassword"]
+      },
+      "LogoutRequestDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "description": "The opaque refresh token of the session to end"
+          }
+        },
+        "required": ["refreshToken"]
+      },
+      "MeResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User id"
+          },
+          "userName": { "type": "string", "example": "Ayse Yilmaz" },
+          "userEmail": { "type": "string", "example": "owner@cafemavi.com" },
+          "userRole": {
+            "type": "string",
+            "enum": ["OWNER", "CASHIER", "WAITER"],
+            "nullable": true,
+            "description": "Role in the active business; null when the account has no business yet"
+          },
+          "businessId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Active business id; null when the account has no business yet"
+          },
+          "businessName": {
+            "type": "object",
+            "example": "Cafe Mavi",
+            "nullable": true
+          },
+          "businessStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "ACTIVE",
+              "PAST_DUE",
+              "CANCELLED",
+              "EXPIRED"
+            ],
+            "nullable": true,
+            "description": "Effective business status; null when the account has no business yet"
+          },
+          "accessEndsAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Paid period end; null when no period was recorded yet"
+          },
+          "activeSessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Active session id"
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true,
+            "format": "uri",
+            "description": "Public URL of the uploaded or chosen default avatar; null without one"
+          },
+          "defaultAvatarId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Chosen default avatar id; null when another avatar is used"
+          }
+        },
+        "required": [
+          "userId",
+          "userName",
+          "userEmail",
+          "userRole",
+          "businessId",
+          "businessName",
+          "businessStatus",
+          "accessEndsAt",
+          "activeSessionId",
+          "avatarUrl",
+          "defaultAvatarId"
+        ]
+      },
+      "SwitchBusinessRequestDto": {
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Business id the caller wants the session to act for"
+          }
+        },
+        "required": ["businessId"]
+      },
+      "AdminLoginRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@pos.example",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "deviceLabel": {
+            "type": "string",
+            "example": "back office",
+            "description": "Optional label shown when listing admin sessions",
+            "maxLength": 80
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "AdminAuthTokensDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Short-lived admin JWT access token"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Opaque refresh token; store it and use it only once"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Owning admin session id"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Access token lifetime in seconds",
+            "example": 900
+          },
+          "adminId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Admin user id"
+          },
+          "adminName": { "type": "string", "example": "Ada Yilmaz" },
+          "adminEmail": { "type": "string", "example": "admin@pos.example" }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "sessionId",
+          "expiresIn",
+          "adminId",
+          "adminName",
+          "adminEmail"
+        ]
+      },
+      "AdminMeResponseDto": {
+        "type": "object",
+        "properties": {
+          "adminId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Admin user id"
+          },
+          "adminName": { "type": "string", "example": "Ada Yilmaz" },
+          "adminEmail": { "type": "string", "example": "admin@pos.example" },
+          "activeSessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Active admin session id"
+          }
+        },
+        "required": ["adminId", "adminName", "adminEmail", "activeSessionId"]
+      },
+      "AdminBusinessMemberDto": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string", "format": "uuid" },
+          "userName": { "type": "string", "example": "Ayse Yilmaz" },
+          "userEmail": { "type": "string", "example": "owner@cafemavi.com" },
+          "role": { "type": "string", "enum": ["OWNER", "CASHIER", "WAITER"] },
+          "isActive": { "type": "boolean", "example": true }
+        },
+        "required": ["userId", "userName", "userEmail", "role", "isActive"]
+      },
+      "AdminBusinessDto": {
+        "type": "object",
+        "properties": {
+          "businessId": { "type": "string", "format": "uuid" },
+          "businessName": { "type": "string", "example": "Cafe Mavi" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "ACTIVE",
+              "PAST_DUE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "closedAt": {
+            "type": "object",
+            "example": "2026-01-15T10:30:00.000Z",
+            "nullable": true
+          },
+          "members": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminBusinessMemberDto" }
+          }
+        },
+        "required": [
+          "businessId",
+          "businessName",
+          "status",
+          "closedAt",
+          "members"
+        ]
+      },
+      "AdminBusinessListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "AdminBusinessListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AdminBusinessDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/AdminBusinessListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "AdminCloseBusinessRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Required reason for closing"
+          }
+        },
+        "required": ["reason"]
+      },
+      "AdminReopenBusinessRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Required reason for reopening"
+          }
+        },
+        "required": ["reason"]
+      },
+      "AdminCreateUserRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "cashier@cafemavi.com",
+            "maxLength": 254
+          },
+          "name": {
+            "type": "string",
+            "example": "Ahmet Kaya",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "role": { "type": "string", "enum": ["CASHIER", "WAITER"] },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Required reason for creating the user"
+          }
+        },
+        "required": ["email", "name", "role", "reason"]
+      },
+      "AdminCreateUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string", "format": "uuid" },
+          "temporaryPassword": {
+            "type": "string",
+            "description": "One-time temporary password. It is returned only at creation."
+          }
+        },
+        "required": ["userId", "temporaryPassword"]
+      },
+      "AdminSubscriptionHistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "source": { "type": "string", "enum": ["IYZICO", "MANUAL"] },
+          "status": {
+            "type": "string",
+            "enum": ["ACTIVE", "PAST_DUE", "CANCELLED", "EXPIRED"]
+          },
+          "planCode": { "type": "string" },
+          "currentPeriodEnd": { "type": "string" },
+          "createdAt": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "source",
+          "status",
+          "planCode",
+          "currentPeriodEnd",
+          "createdAt"
+        ]
+      },
+      "AdminSubscriptionHistoryMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "hasMore": { "type": "boolean" }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "AdminSubscriptionHistoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSubscriptionHistoryItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/AdminSubscriptionHistoryMetaDto"
+          }
+        },
+        "required": ["data", "meta"]
+      },
+      "AdminManualSubscriptionRequestDto": {
+        "type": "object",
+        "properties": {
+          "durationDays": { "type": "number", "minimum": 1, "maximum": 3650 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "startsAt": { "type": "string", "format": "date-time" },
+          "replace": { "type": "boolean", "default": false }
+        },
+        "required": ["durationDays", "reason"]
+      },
+      "AdminManualSubscriptionReasonRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "required": ["reason"]
+      },
+      "AdminManualSubscriptionDurationRequestDto": {
+        "type": "object",
+        "properties": {
+          "durationDays": { "type": "number", "minimum": 1, "maximum": 3650 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "required": ["durationDays", "reason"]
+      },
+      "AdminDeactivateUserRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Required reason for deactivation"
+          }
+        },
+        "required": ["reason"]
+      },
+      "PlanDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "standard-monthly",
+            "description": "Stable plan code used when starting a subscription"
+          },
+          "name": { "type": "string", "example": "Cafe Standard" },
+          "description": {
+            "type": "string",
+            "example": "Monthly subscription for one cafe."
+          },
+          "interval": {
+            "type": "string",
+            "enum": ["MONTHLY", "YEARLY"],
+            "example": "MONTHLY"
+          },
+          "priceKurus": {
+            "type": "number",
+            "example": 29900,
+            "description": "Price in kuruş"
+          },
+          "currency": { "type": "string", "enum": ["TRY"], "example": "TRY" }
+        },
+        "required": [
+          "code",
+          "name",
+          "description",
+          "interval",
+          "priceKurus",
+          "currency"
+        ]
+      },
+      "PlanListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` to read the next page"
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "ListPlansResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlanDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/PlanListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "SubscriptionBillingAddressDto": {
+        "type": "object",
+        "properties": {
+          "address": { "type": "string", "example": "Ataturk Caddesi No: 10" },
+          "contactName": { "type": "string", "example": "Ayse Yilmaz" },
+          "city": { "type": "string", "example": "Istanbul" },
+          "country": { "type": "string", "example": "Turkey" },
+          "zipCode": { "type": "string", "example": "34000" }
+        },
+        "required": ["address", "contactName", "city", "country"]
+      },
+      "StartSubscriptionRequestDto": {
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Business to pay for. The gateway verifies active OWNER membership before using it."
+          },
+          "planCode": { "type": "string", "example": "cafe-monthly" },
+          "renewal": {
+            "type": "boolean",
+            "example": false,
+            "description": "Extend the current paid period instead of starting a second subscription"
+          },
+          "name": { "type": "string", "example": "Ayse" },
+          "surname": { "type": "string", "example": "Yilmaz" },
+          "email": { "type": "string", "example": "owner@cafemavi.com" },
+          "gsmNumber": { "type": "string", "example": "+905554445555" },
+          "identityNumber": {
+            "type": "string",
+            "example": "12345678901",
+            "description": "Sent to iyzico for checkout and never stored or logged."
+          },
+          "billingAddress": {
+            "$ref": "#/components/schemas/SubscriptionBillingAddressDto"
+          }
+        },
+        "required": [
+          "planCode",
+          "name",
+          "surname",
+          "email",
+          "gsmNumber",
+          "identityNumber",
+          "billingAddress"
+        ]
+      },
+      "CheckoutSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "planCode": { "type": "string", "example": "cafe-monthly" },
+          "token": {
+            "type": "string",
+            "example": "c6a48036-327e-4808-89d0-d9049b123538"
+          },
+          "checkoutFormContent": {
+            "type": "string",
+            "description": "HTML returned by iyzico for its hosted Checkout Form."
+          },
+          "tokenExpiresAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "planCode",
+          "token",
+          "checkoutFormContent",
+          "tokenExpiresAt"
+        ]
+      },
+      "CancelSubscriptionRequestDto": {
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Business to cancel. The gateway verifies active OWNER membership before using it."
+          }
+        }
+      },
+      "CheckoutCallbackRequestDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Checkout token posted by iyzico."
+          }
+        },
+        "required": ["token"]
+      },
+      "CheckoutCallbackResponseDto": {
+        "type": "object",
+        "properties": { "received": { "type": "boolean", "example": true } },
+        "required": ["received"]
+      },
+      "IyzicoSubscriptionWebhookDto": {
+        "type": "object",
+        "properties": {
+          "merchantId": {
+            "type": "string",
+            "description": "Merchant identifier when included."
+          },
+          "subscriptionReferenceCode": { "type": "string", "maxLength": 128 },
+          "orderReferenceCode": { "type": "string", "maxLength": 128 },
+          "customerReferenceCode": { "type": "string", "maxLength": 128 },
+          "iyziReferenceCode": { "type": "string", "maxLength": 128 },
+          "iyziEventType": {
+            "type": "string",
+            "enum": ["subscription.order.success", "subscription.order.failure"]
+          },
+          "iyziEventTime": {
+            "type": "number",
+            "description": "Unix timestamp in milliseconds."
+          }
+        },
+        "required": [
+          "subscriptionReferenceCode",
+          "orderReferenceCode",
+          "customerReferenceCode",
+          "iyziReferenceCode",
+          "iyziEventType",
+          "iyziEventTime"
+        ]
+      },
+      "CreateBusinessRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Cafe Yesil",
+            "minLength": 2,
+            "maxLength": 120
+          }
+        },
+        "required": ["name"]
+      },
+      "BusinessListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "The account business list is not paginated"
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "ListBusinessesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AuthBusinessDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/BusinessListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "OwnedBusinessDto": {
+        "type": "object",
+        "properties": {
+          "businessId": { "type": "string", "format": "uuid" },
+          "businessName": { "type": "string" },
+          "role": { "type": "string", "enum": ["OWNER"] },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "ACTIVE",
+              "PAST_DUE",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "accessLevel": {
+            "type": "string",
+            "enum": ["FULL", "READ_ONLY", "NONE"]
+          },
+          "accessEndsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Whether this business is closed."
+          }
+        },
+        "required": [
+          "businessId",
+          "businessName",
+          "role",
+          "status",
+          "accessLevel",
+          "closed"
+        ]
+      },
+      "UpdateBusinessRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Cafe Yesil",
+            "minLength": 2,
+            "maxLength": 120
+          }
+        },
+        "required": ["name"]
+      },
+      "CreateCategoryRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Hot Drinks",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": ["name"]
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "name": { "type": "string", "example": "Hot Drinks" },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive categories are hidden from the menu."
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "name", "isActive", "createdAt", "updatedAt"]
+      },
+      "CatalogListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` to read the next page"
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "ListCategoriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CategoryDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/CatalogListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "UpdateCategoryRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Hot Drinks",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": false,
+            "description": "Set to false to hide the category without deleting it."
+          }
+        }
+      },
+      "CreateProductRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Latte",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "unitPriceKurus": {
+            "type": "number",
+            "example": 9500,
+            "minimum": 0,
+            "description": "Price in kurus (VAT-inclusive)"
+          },
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "enum": [0, 1, 8, 10, 20],
+            "default": 10,
+            "description": "VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation."
+          },
+          "currency": { "type": "string", "enum": ["TRY"], "default": "TRY" },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Category to place the product in; omit to leave uncategorized"
+          }
+        },
+        "required": ["name", "unitPriceKurus"]
+      },
+      "ProductDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Parent category, or null when uncategorized"
+          },
+          "name": { "type": "string", "example": "Latte" },
+          "unitPriceKurus": {
+            "type": "number",
+            "example": 9500,
+            "description": "Price in kurus (VAT-inclusive)"
+          },
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "description": "VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation."
+          },
+          "currency": { "type": "string", "enum": ["TRY"], "example": "TRY" },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive products are hidden from the menu."
+          },
+          "imageUrl": {
+            "type": "object",
+            "nullable": true,
+            "format": "uri",
+            "description": "Public URL of the product image; null without one"
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "name",
+          "unitPriceKurus",
+          "vatRatePercent",
+          "currency",
+          "isActive",
+          "imageUrl",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/CatalogListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "UpdateProductRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Latte",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "unitPriceKurus": {
+            "type": "number",
+            "example": 9500,
+            "minimum": 0,
+            "description": "Price in kurus (VAT-inclusive)"
+          },
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "enum": [0, 1, 8, 10, 20],
+            "description": "VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation."
+          },
+          "currency": { "type": "string", "enum": ["TRY"] },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Move to another category, or send null to uncategorize"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": false,
+            "description": "Set to false to hide the product without deleting it."
+          }
+        }
+      },
+      "SetDefaultProductImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "cay",
+              "turk-kahvesi",
+              "espresso",
+              "americano",
+              "filtre-kahve",
+              "latte",
+              "cappuccino",
+              "mocha",
+              "flat-white",
+              "cortado",
+              "menengic-kahvesi",
+              "dibek-kahvesi",
+              "salep",
+              "sicak-cikolata",
+              "soguk-kahve",
+              "buzlu-latte",
+              "soguk-cay",
+              "limonata",
+              "portakal-suyu",
+              "ayran",
+              "maden-suyu",
+              "gazoz",
+              "cilekli-smoothie",
+              "milkshake",
+              "baklava",
+              "kunefe",
+              "sutlac",
+              "kazandibi",
+              "profiterol",
+              "tiramisu",
+              "cheesecake",
+              "dondurma",
+              "kek",
+              "kurabiye",
+              "brownie",
+              "waffle",
+              "tost",
+              "simit",
+              "pogaca",
+              "borek",
+              "menemen",
+              "serpme-kahvalti",
+              "hamburger",
+              "pizza",
+              "makarna",
+              "salata",
+              "corba",
+              "durum"
+            ],
+            "example": "cay",
+            "description": "Id from GET /v1/product-images"
+          }
+        },
+        "required": ["id"]
+      },
+      "ConfirmProductImagePreviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "previewId returned by the generation route"
+          }
+        },
+        "required": ["previewId"]
+      },
+      "DefaultProductImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "cay",
+              "turk-kahvesi",
+              "espresso",
+              "americano",
+              "filtre-kahve",
+              "latte",
+              "cappuccino",
+              "mocha",
+              "flat-white",
+              "cortado",
+              "menengic-kahvesi",
+              "dibek-kahvesi",
+              "salep",
+              "sicak-cikolata",
+              "soguk-kahve",
+              "buzlu-latte",
+              "soguk-cay",
+              "limonata",
+              "portakal-suyu",
+              "ayran",
+              "maden-suyu",
+              "gazoz",
+              "cilekli-smoothie",
+              "milkshake",
+              "baklava",
+              "kunefe",
+              "sutlac",
+              "kazandibi",
+              "profiterol",
+              "tiramisu",
+              "cheesecake",
+              "dondurma",
+              "kek",
+              "kurabiye",
+              "brownie",
+              "waffle",
+              "tost",
+              "simit",
+              "pogaca",
+              "borek",
+              "menemen",
+              "serpme-kahvalti",
+              "hamburger",
+              "pizza",
+              "makarna",
+              "salata",
+              "corba",
+              "durum"
+            ],
+            "example": "cay"
+          },
+          "nameTr": { "type": "string", "example": "Çay" },
+          "nameEn": { "type": "string", "example": "Tea" },
+          "imageUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://images.example.com/library/product-images/cay.png"
+          }
+        },
+        "required": ["id", "nameTr", "nameEn", "imageUrl"]
+      },
+      "ListDefaultProductImagesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DefaultProductImageDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/CatalogListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "GenerateProductImageRequestDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "Latte",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Product name or short description"
+          }
+        },
+        "required": ["prompt"]
+      },
+      "ProductImagePreviewDto": {
+        "type": "object",
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Opaque id used by the confirm route"
+          },
+          "previewUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://images.example.com/tenants/.../previews/...jpg",
+            "description": "Temporary public URL of the preview object"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The preview is unusable and deleted after this instant"
+          }
+        },
+        "required": ["previewId", "previewUrl", "expiresAt"]
+      },
+      "TerminusHealthIndicatorResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["up", "degraded", "down"],
+            "description": "The status of this health indicator"
+          },
+          "responseTime": {
+            "type": "number",
+            "description": "Time the health indicator took to respond, in ms"
+          },
+          "cachedResponse": {
+            "type": "boolean",
+            "description": "Whether this result was served from the cache"
+          }
+        },
+        "required": ["status"]
+      },
+      "TerminusHealthCheckResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["error", "ok", "degraded", "shutting_down"],
+            "example": "ok"
+          },
+          "info": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                },
+                { "type": "object", "additionalProperties": true }
+              ]
+            },
+            "example": { "database": { "status": "up", "responseTime": 12 } },
+            "nullable": true
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                },
+                { "type": "object", "additionalProperties": true }
+              ]
+            },
+            "example": {},
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/TerminusHealthIndicatorResult"
+                },
+                { "type": "object", "additionalProperties": true }
+              ]
+            },
+            "example": { "database": { "status": "up", "responseTime": 12 } }
+          }
+        },
+        "required": ["status", "details"]
+      },
+      "CreateTableRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Table 1",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "seats": {
+            "type": "number",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["name"]
+      },
+      "TableDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "name": { "type": "string", "example": "Table 1" },
+          "seats": {
+            "type": "object",
+            "nullable": true,
+            "example": 4,
+            "description": "Seat hint for the floor plan, or null when unset"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive tables are hidden from the floor plan."
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "name",
+          "seats",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OrderListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` to read the next page"
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "ListTablesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/OrderListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "UpdateTableRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Table 1",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "seats": {
+            "type": "object",
+            "example": 4,
+            "minimum": 1,
+            "maximum": 1000,
+            "nullable": true,
+            "description": "Update the seat count, or send null to clear it"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": false,
+            "description": "Set to false to hide the table without deleting it."
+          }
+        }
+      },
+      "OpenBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The table to open the bill on"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Client-reported open time (11.2). Stored beside server time; rejected when outside the allowed window."
+          }
+        },
+        "required": ["tableId"]
+      },
+      "BillItemDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "productId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The product this line was created from, if still known"
+          },
+          "productName": {
+            "type": "string",
+            "example": "Latte",
+            "description": "Name snapshot at add time"
+          },
+          "unitPriceKurus": {
+            "type": "number",
+            "example": 9500,
+            "description": "Price snapshot in kurus (VAT-inclusive)"
+          },
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "description": "VAT rate percent snapshot at add time (VAT-inclusive)."
+          },
+          "quantity": { "type": "number", "example": 2, "minimum": 1 },
+          "note": {
+            "type": "object",
+            "example": "no sugar",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Optional note for this line, trimmed at add time; null when none was given"
+          },
+          "lineTotalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "unitPriceKurus * quantity"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "productName",
+          "unitPriceKurus",
+          "vatRatePercent",
+          "quantity",
+          "note",
+          "lineTotalKurus"
+        ]
+      },
+      "BillDiscountDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "billItemId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The discounted line id, or null for a bill-level discount"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["PERCENT", "FIXED"],
+            "example": "PERCENT"
+          },
+          "percentBasisPoints": {
+            "type": "object",
+            "nullable": true,
+            "example": 1000,
+            "description": "Percent in basis points (10000 = 100%), PERCENT discounts only"
+          },
+          "fixedAmountKurus": {
+            "type": "object",
+            "nullable": true,
+            "example": 500,
+            "description": "Fixed amount in kurus, FIXED discounts only"
+          },
+          "appliedAmountKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Amount this discount currently removes, in kurus (server-computed)"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Loyalty",
+            "description": "Why the discount was given"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User who applied the discount"
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "billItemId",
+          "kind",
+          "percentBasisPoints",
+          "fixedAmountKurus",
+          "appliedAmountKurus",
+          "reason",
+          "createdByUserId",
+          "createdAt"
+        ]
+      },
+      "BillPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "example": "CASH"
+          },
+          "amountKurus": {
+            "type": "number",
+            "example": 10000,
+            "description": "Amount applied to the bill, in kurus (server-checked)"
+          },
+          "tenderedKurus": {
+            "type": "object",
+            "nullable": true,
+            "example": 20000,
+            "description": "Cash handed over, in kurus; CASH payments only"
+          },
+          "changeDueKurus": {
+            "type": "object",
+            "nullable": true,
+            "example": 10000,
+            "description": "Tendered minus applied for cash payments with a tendered amount; not revenue"
+          },
+          "terminalReference": {
+            "type": "object",
+            "nullable": true,
+            "example": "AUTH1234",
+            "maxLength": 32,
+            "description": "Optional short terminal reference (never a card number)"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User who recorded the payment"
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "occurredAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Client-reported payment time (11.2), when provided"
+          },
+          "voidedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When this payment was voided; null while it counts"
+          },
+          "voidReason": {
+            "type": "object",
+            "nullable": true,
+            "description": "Why this payment was voided; set only on a voided payment"
+          },
+          "voidedByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The user who voided this payment, if it was voided"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "amountKurus",
+          "tenderedKurus",
+          "changeDueKurus",
+          "terminalReference",
+          "createdByUserId",
+          "createdAt",
+          "occurredAt",
+          "voidedAt",
+          "voidReason",
+          "voidedByUserId"
+        ]
+      },
+      "VatBreakdownLineDto": {
+        "type": "object",
+        "properties": {
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "description": "VAT rate percent for this group"
+          },
+          "grossKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "Gross total in kurus (VAT-inclusive)"
+          },
+          "vatKurus": {
+            "type": "number",
+            "example": 1727,
+            "description": "VAT amount in kurus (half-up)"
+          },
+          "netKurus": {
+            "type": "number",
+            "example": 17273,
+            "description": "Net amount in kurus (gross - VAT)"
+          }
+        },
+        "required": ["vatRatePercent", "grossKurus", "vatKurus", "netKurus"]
+      },
+      "BillDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "tableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The table this bill is open on"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "CLOSED", "CANCELLED"],
+            "example": "OPEN"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": ["CASH", "CARD"],
+            "nullable": true
+          },
+          "currency": { "type": "string", "example": "TRY" },
+          "version": {
+            "type": "number",
+            "example": 1,
+            "description": "Increments on every mutation"
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillItemDto" }
+          },
+          "subtotalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "Sum of line totals in kuruş, before discounts"
+          },
+          "discounts": {
+            "description": "Active discounts (10.3)",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillDiscountDto" }
+          },
+          "discountTotalKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Total removed by discounts, in kuruş"
+          },
+          "payments": {
+            "description": "Recorded payment parts (10.4), including voided ones (marked); voided parts never count toward paid totals",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillPaymentDto" }
+          },
+          "paidTotalKurus": {
+            "type": "number",
+            "example": 10000,
+            "description": "Sum of non-voided payment amounts applied, in kuruş"
+          },
+          "changeDueKurus": {
+            "type": "number",
+            "example": 2900,
+            "description": "Sum of cash change over non-voided cash payments, in kuruş; change is not revenue"
+          },
+          "remainingTotalKurus": {
+            "type": "number",
+            "example": 17100,
+            "description": "Amount still to pay: subtotalKurus - discountTotalKurus - paidTotalKurus"
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 17100,
+            "description": "Sum of line totals minus discounts, in kuruş"
+          },
+          "vatBreakdown": {
+            "description": "VAT breakdown per rate group on the discounted bill total (VAT-inclusive, Phase 10 D5). Additive; consumers without it ignore it.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VatBreakdownLineDto" }
+          },
+          "openedAt": { "type": "string", "format": "date-time" },
+          "closedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "openedOccurredAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Client-reported open time (11.2), when provided."
+          },
+          "closedOccurredAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Client-reported close time (11.2), when provided; used for report day bucketing."
+          },
+          "cancellationReason": {
+            "type": "object",
+            "nullable": true,
+            "description": "Why the bill was cancelled; set only on a cancelled bill"
+          },
+          "cancelledByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The user who cancelled the bill, if it was cancelled"
+          },
+          "cancelledAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "tableId",
+          "status",
+          "paymentMethod",
+          "currency",
+          "version",
+          "items",
+          "subtotalKurus",
+          "discounts",
+          "discountTotalKurus",
+          "payments",
+          "paidTotalKurus",
+          "changeDueKurus",
+          "remainingTotalKurus",
+          "totalKurus",
+          "openedAt",
+          "closedAt",
+          "openedOccurredAt",
+          "closedOccurredAt",
+          "cancellationReason",
+          "cancelledByUserId",
+          "cancelledAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListBillsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/OrderListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "AddBillItemRequestDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The product to add"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "note": {
+            "type": "object",
+            "example": "no sugar",
+            "maxLength": 120,
+            "description": "Optional note for this line. Trimmed before storing; a blank note means no note, and control characters are rejected."
+          }
+        },
+        "required": ["productId", "quantity"]
+      },
+      "MoveBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The free, active table to move the bill to"
+          }
+        },
+        "required": ["tableId"]
+      },
+      "CancelBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "Customer left"
+          }
+        },
+        "required": ["reason"]
+      },
+      "CloseBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "paymentMethod": {
+            "type": "string",
+            "enum": ["CASH", "CARD"],
+            "example": "CASH"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Client-reported close time (11.2). Stored beside server time and used for report day bucketing in the business timezone."
+          }
+        }
+      },
+      "ApplyBillDiscountRequestDto": {
+        "type": "object",
+        "properties": {
+          "billItemId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The line to discount; omitted means the whole bill"
+          },
+          "percentBasisPoints": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 1000,
+            "description": "Percent discount in basis points (10000 = 100%)"
+          },
+          "amountKurus": {
+            "type": "number",
+            "minimum": 1,
+            "example": 500,
+            "description": "Fixed discount amount in kurus"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "Loyalty"
+          }
+        },
+        "required": ["reason"]
+      },
+      "RecordBillPaymentRequestDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "example": "CASH"
+          },
+          "amountKurus": {
+            "type": "number",
+            "minimum": 1,
+            "example": 10000,
+            "description": "Amount applied to the bill, in kurus"
+          },
+          "tenderedKurus": {
+            "type": "number",
+            "minimum": 1,
+            "example": 20000,
+            "description": "Cash handed over, in kurus; CASH payments only"
+          },
+          "terminalReference": {
+            "type": "string",
+            "maxLength": 32,
+            "example": "AUTH1234",
+            "description": "Optional short terminal reference; never a card number (PAN/CVV)"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Client-reported payment time (11.2). Stored beside server time; rejected when outside the allowed window."
+          }
+        },
+        "required": ["method", "amountKurus"]
+      },
+      "VoidBillPaymentRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "example": "Recorded twice"
+          }
+        },
+        "required": ["reason"]
+      },
+      "DailyProductSalesDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The product, if it was known at sale time"
+          },
+          "productName": {
+            "type": "string",
+            "example": "Latte",
+            "description": "Name snapshot at sale time"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 12,
+            "description": "Units sold that day"
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 114000,
+            "description": "Revenue in kuruş"
+          }
+        },
+        "required": ["productId", "productName", "quantity", "totalKurus"]
+      },
+      "DailyReportDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-05",
+            "description": "Calendar day (UTC)"
+          },
+          "currency": { "type": "string", "example": "TRY" },
+          "totalKurus": {
+            "type": "number",
+            "example": 114000,
+            "description": "Sum of closed bills in kuruş"
+          },
+          "billCount": {
+            "type": "number",
+            "example": 12,
+            "description": "Number of closed bills"
+          },
+          "products": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DailyProductSalesDto" }
+          }
+        },
+        "required": ["date", "currency", "totalKurus", "billCount", "products"]
+      },
+      "CreateStaffInviteRequestDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["CASHIER", "WAITER"],
+            "example": "CASHIER"
+          }
+        },
+        "required": ["role"]
+      },
+      "StaffInviteDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "code": {
+            "type": "string",
+            "description": "Single-use invite code. Returned once and stored hashed."
+          },
+          "role": {
+            "type": "string",
+            "enum": ["CASHIER", "WAITER"],
+            "example": "CASHIER"
+          },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "code", "role", "expiresAt"]
+      },
+      "RedeemStaffInviteRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The code returned when the invite was created"
+          },
+          "name": {
+            "type": "string",
+            "example": "Mehmet Kaya",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "example": "mehmet@cafemavi.com",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery",
+            "minLength": 8,
+            "maxLength": 128
+          }
+        },
+        "required": ["code", "name", "email", "password"]
+      },
+      "StaffMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "name": { "type": "string", "example": "Mehmet Kaya" },
+          "email": { "type": "string", "example": "mehmet@cafemavi.com" },
+          "role": {
+            "type": "string",
+            "enum": ["OWNER", "CASHIER", "WAITER"],
+            "example": "CASHIER"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Inactive staff can no longer sign in."
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "name", "email", "role", "isActive", "createdAt"]
+      },
+      "StaffListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` to read the next page"
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "ListStaffMembersResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StaffMemberDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/StaffListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "ChangeStaffRoleRequestDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["CASHIER", "WAITER"],
+            "example": "WAITER"
+          }
+        },
+        "required": ["role"]
+      },
+      "ProfileAvatarDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "latte",
+              "mocha",
+              "matcha",
+              "berry",
+              "citrus",
+              "ocean",
+              "lavender",
+              "sunset"
+            ],
+            "example": "latte"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://images.example.com/library/avatars/latte.png"
+          }
+        },
+        "required": ["id", "url"]
+      },
+      "ProfileAvatarListMetaDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "The default avatar list is not paginated"
+          },
+          "hasMore": { "type": "boolean", "example": false }
+        },
+        "required": ["nextCursor", "hasMore"]
+      },
+      "ListProfileAvatarsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProfileAvatarDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/ProfileAvatarListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "ProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Ayse Yilmaz" },
+          "email": { "type": "string", "example": "owner@cafemavi.com" },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true,
+            "format": "uri",
+            "description": "Public URL of the uploaded avatar or chosen default; null without one"
+          },
+          "defaultAvatarId": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "latte",
+              "mocha",
+              "matcha",
+              "berry",
+              "citrus",
+              "ocean",
+              "lavender",
+              "sunset"
+            ],
+            "description": "Chosen default avatar id; null when another avatar is used"
+          }
+        },
+        "required": ["name", "email", "avatarUrl", "defaultAvatarId"]
+      },
+      "UpdateProfileNameDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Ayse Yilmaz",
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        "required": ["name"]
+      },
+      "SelectDefaultAvatarDto": {
+        "type": "object",
+        "properties": {
+          "defaultAvatarId": {
+            "type": "string",
+            "enum": [
+              "latte",
+              "mocha",
+              "matcha",
+              "berry",
+              "citrus",
+              "ocean",
+              "lavender",
+              "sunset"
+            ],
+            "example": "latte",
+            "description": "Id from GET /v1/profile-avatars"
+          }
+        },
+        "required": ["defaultAvatarId"]
+      },
+      "GenerateProfileImageRequestDto": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "Smiling barista with short dark hair",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Short description of the person to show in the avatar"
+          }
+        },
+        "required": ["prompt"]
+      },
+      "ProfileImagePreviewDto": {
+        "type": "object",
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Opaque id used by the confirm route"
+          },
+          "previewUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://images.example.com/previews/avatars/.../....jpg",
+            "description": "Temporary public URL of the preview object"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The preview is unusable and deleted after this instant"
+          }
+        },
+        "required": ["previewId", "previewUrl", "expiresAt"]
+      },
+      "ConfirmProfileImagePreviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "previewId returned by the generation route"
+          }
+        },
+        "required": ["previewId"]
+      }
+    }
+  }
+}
