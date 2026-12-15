@@ -113,6 +113,8 @@
   "AppShell": {
     "title": "POS app",
     "navLabel": "App navigation",
+    "systemLabel": "POS operating system",
+    "systemOnline": "System online",
     "workspaceMode": "Operations workspace",
     "workspaceHint": "Ready for service",
     "nav": {
@@ -503,6 +505,8 @@
   },
   "ThemeSwitcher": {
     "label": "Theme",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode",
     "dark": "Dark",
     "light": "Light",
     "system": "System"

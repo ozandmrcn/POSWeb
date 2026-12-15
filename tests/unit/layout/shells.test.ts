@@ -59,8 +59,8 @@ describe("app shell", () => {
 
   test("treats the app shell as operating-system chrome", () => {
     expect(appShell).toContain('data-app-chrome="true"');
-    expect(appShell).toContain("workspaceMode");
-    expect(appShell).toContain("workspaceHint");
+    expect(appShell).toContain("systemLabel");
+    expect(appShell).toContain("systemOnline");
     expect(appShell).toContain("bg-sidebar-accent");
     expect(appShell).toContain('aria-current={active ? "page" : undefined}');
     expect(en.AppShell.workspaceMode).not.toBe(tr.AppShell.workspaceMode);

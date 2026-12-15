@@ -24,6 +24,8 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 
 type AppDefinition = {
@@ -143,8 +145,8 @@ export function PosOsHome() {
       data-pos-os-home="true"
       className="pos-os-wallpaper min-h-full overflow-hidden text-foreground"
     >
-      <div className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-[100rem] flex-col gap-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-8">
-        <header className="flex items-start justify-between gap-4">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[100rem] flex-col gap-6 px-4 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-8">
+        <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
               <UtensilsCrossed aria-hidden="true" className="size-6" />
@@ -158,16 +160,26 @@ export function PosOsHome() {
               </h1>
             </div>
           </div>
-          <div className="shrink-0 text-right">
-            <time
-              className="block font-heading text-3xl font-semibold tracking-tight sm:text-5xl"
-              dateTime={now?.toISOString()}
-            >
-              {time}
-            </time>
-            <span className="block max-w-[12rem] truncate text-sm capitalize text-muted-foreground sm:max-w-none">
-              {date}
-            </span>
+          <div className="flex shrink-0 items-start gap-3">
+            <div className="text-right">
+              <time
+                className="block font-heading text-3xl font-semibold tracking-tight sm:text-5xl"
+                dateTime={now?.toISOString()}
+              >
+                {time}
+              </time>
+              <span className="block max-w-[12rem] truncate text-sm capitalize text-muted-foreground sm:max-w-none">
+                {date}
+              </span>
+            </div>
+            <div className="hidden items-center gap-2 sm:flex">
+              <LocaleSwitcher />
+              <ThemeSwitcher />
+            </div>
+          </div>
+          <div className="flex w-full justify-end gap-2 sm:hidden">
+            <LocaleSwitcher />
+            <ThemeSwitcher />
           </div>
         </header>
 

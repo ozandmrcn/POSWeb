@@ -21,7 +21,7 @@ function Switcher() {
 
   return (
     <nav aria-label={t("label")}>
-      <ul className="flex gap-2">
+      <ul className="flex gap-1 rounded-full border border-border/70 bg-background/70 p-1 shadow-sm">
         {routing.locales.map((locale) => (
           <li key={locale}>
             <Link
@@ -29,7 +29,7 @@ function Switcher() {
               locale={locale}
               hrefLang={locale}
               aria-current={locale === activeLocale ? "page" : undefined}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 py-2 text-base"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
             >
               {t(`languages.${locale}`)}
             </Link>

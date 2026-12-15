@@ -75,6 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const siteName = useTranslations("Metadata")("siteName");
   const pathname = usePathname();
   const isOperatingSystemHome = pathname === "/dashboard";
+  const activeApp = NAV_ITEMS.find((item) => item.href === pathname);
 
   const renderSideLink = (item: NavItem) => {
     const Icon = item.icon;
@@ -139,33 +140,37 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header
-          data-app-chrome="true"
-          className="sticky top-0 z-40 flex min-h-16 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur sm:px-6"
-        >
-          <span className="flex min-w-0 items-center gap-2 text-lg font-semibold md:hidden">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <UtensilsCrossed aria-hidden="true" className="size-5" />
-            </span>
-            <span className="truncate">{siteName}</span>
-          </span>
-          <div className="hidden min-w-0 items-center gap-3 md:flex">
-            <span className="truncate text-base font-semibold">
-              {t("workspaceMode")}
-            </span>
-            <span className="hidden items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground lg:inline-flex">
+        {!isOperatingSystemHome && (
+          <header
+            data-app-chrome="true"
+            className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-border/60 bg-background/85 px-4 backdrop-blur-xl sm:px-6"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+                <UtensilsCrossed aria-hidden="true" className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                  {t("systemLabel")}
+                </p>
+                <p className="truncate text-base font-semibold">
+                  {activeApp ? t(`nav.${activeApp.key}`) : siteName}
+                </p>
+              </div>
+            </div>
+            <span className="hidden items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:inline-flex">
               <Activity
                 aria-hidden="true"
                 className="size-3.5 text-status-free"
               />
-              {t("workspaceHint")}
+              {t("systemOnline")}
             </span>
-          </div>
-          <div className="ml-auto shrink-0">
-            <LocaleSwitcher />
-            <ThemeSwitcher />
-          </div>
-        </header>
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              <LocaleSwitcher />
+              <ThemeSwitcher />
+            </div>
+          </header>
+        )}
 
         <div className="min-w-0 flex-1">{children}</div>
 

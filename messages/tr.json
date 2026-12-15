@@ -113,6 +113,8 @@
   "AppShell": {
     "title": "POS uygulaması",
     "navLabel": "Uygulama gezintisi",
+    "systemLabel": "POS işletim sistemi",
+    "systemOnline": "Sistem çevrimiçi",
     "workspaceMode": "Operasyon çalışma alanı",
     "workspaceHint": "Servise hazır",
     "nav": {
@@ -503,6 +505,8 @@
   },
   "ThemeSwitcher": {
     "label": "Tema",
+    "switchToDark": "Koyu moda geç",
+    "switchToLight": "Açık moda geç",
     "dark": "Koyu",
     "light": "Açık",
     "system": "Sistem"

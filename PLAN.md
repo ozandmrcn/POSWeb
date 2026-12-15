@@ -372,9 +372,9 @@ dashboard. The design brief, screen roles, responsive workspace modes and motion
   with the command-center workspace and evolve the authenticated shell into a coherent first-party
   operating environment. Keep the dashboard API-free until its contract is planned; preview values
   must be visibly labelled and must never masquerade as backend truth.
-  - Dashboard acceptance: shift context, live floor snapshot, useful metrics, recent activity and
-    primary quick actions; no repeated placeholder cards; semantic tokens only; purposeful motion
-    with reduced-motion fallback; all copy in `en` and `tr`.
+  - Dashboard acceptance: independent OS launcher with system context, application cards, recent apps
+    and a persistent dock; no repeated analytics placeholder cards; semantic tokens only; purposeful
+    motion with reduced-motion fallback; all copy in `en` and `tr`.
   - System acceptance: navigation feels like a dock/launcher, business and user context remain
     discoverable, each major screen has a distinct role, and the shared shell works at phone,
     tablet portrait, tablet landscape and desktop densities.
@@ -390,10 +390,12 @@ dashboard. The design brief, screen roles, responsive workspace modes and motion
   - Progress (2026-12-16): the dashboard direction was reset from a metrics/hero page to an
     independent POS operating-system home. The Ubuntu Touch-inspired launcher prototype now has a
     live local clock, device connection state, app cards, system monitor, recent-app panel and dock;
-    it uses original POSWeb tokens and copy rather than copying Ubuntu artwork. The app shell still
-    exposes the shared dock-like navigation and system chrome. The item remains open until this home
-    surface and its states are completed across the full mandatory matrix and later feature work
-    replaces preview/device state with backend state where appropriate.
+    it uses original POSWeb tokens and copy rather than copying Ubuntu artwork. The dashboard now
+    owns its special home header and hides the tool navigation so it does not duplicate the dock.
+    Tool screens keep a compact shared system chrome with a persistent dark/light control and active
+    app identity. Payment is documented as a focused POS transaction workspace inside Bills. The item
+    remains open until this home surface and its states are completed across the full mandatory matrix
+    and later feature work replaces preview/device state with backend state where appropriate.
 
 ## Phase 2: Marketing site (sales)
 Content is placeholder copy in both languages until the owner supplies final text.

@@ -37,7 +37,10 @@ The authenticated shell is the operating-system chrome:
 - a content workspace that can grow without horizontal page overflow.
 
 The chrome should be recognizable across every route, but it must not consume the space needed for
-service work.
+service work. It is one persistent system layer: changing from Tables to Bills or Menu changes the
+active application, not the operating environment. Use a compact, modern system bar on tool screens;
+the launcher owns its own home header and dock. Theme is a single persistent dark/light control in
+this chrome, not a page-specific setting that disappears during navigation.
 
 ### Workspaces
 
@@ -74,6 +77,14 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
 The dashboard should not lead with revenue, table occupancy, charts or a hero CTA. Those belong inside
 their first-party applications. A later dashboard contract may add small widgets, but widgets must not
 turn the home screen back into a generic report grid.
+
+### Payment as a POS application
+
+Payment is a focused transaction app inside Bills, not a generic form or SaaS checkout page. Its
+primary surface should keep the bill, remaining total, payment method, amount entry, tendered cash and
+change visible together. Cash/card actions are large 48px POS controls in the thumb zone; confirmation,
+loading, conflict and failure states must preserve the bill context. The shell and theme remain stable
+while the payment workspace changes mode, and the frontend never invents totals or payment status.
 
 Until a dashboard contract exists, preview data must be labelled as preview/demo. The UI must reserve
 space for loading, empty, read-only, feature-disabled, error and stale-data states rather than hiding

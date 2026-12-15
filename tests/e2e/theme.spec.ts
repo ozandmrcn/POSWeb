@@ -4,6 +4,7 @@ import { openMobileMenuIfNeeded } from "./helpers";
 async function clickThemeButton(
   page: import("@playwright/test").Page,
   name: string,
+  expected: "dark" | "light",
 ) {
   await openMobileMenuIfNeeded(page);
   const button = page.getByRole("button", { name });
@@ -14,7 +15,6 @@ async function clickThemeButton(
   // cookie the handler writes and click again while it is missing --
   // re-applying the same theme is idempotent, so this waits for hydration
   // without masking a handler that never runs.
-  const expected = name.toLowerCase();
   await expect
     .poll(
       async () => {
@@ -38,9 +38,11 @@ test("first visit renders dark", async ({ page }) => {
   expect(isDark).toBe(true);
 });
 
-test("choosing light persists after reload", async ({ page }) => {
+test("theme toggle switches to light and persists after reload", async ({
+  page,
+}) => {
   await page.goto("/en");
-  await clickThemeButton(page, "Light");
+  await clickThemeButton(page, "Switch to light mode", "light");
   await page.reload();
   const isDark = await page.evaluate(() =>
     document.documentElement.classList.contains("dark"),
@@ -48,14 +50,14 @@ test("choosing light persists after reload", async ({ page }) => {
   expect(isDark).toBe(false);
 });
 
-test("system follows emulated color scheme", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+test("theme toggle switches back to dark", async ({ page }) => {
   await page.goto("/en");
-  await clickThemeButton(page, "System");
+  await clickThemeButton(page, "Switch to light mode", "light");
+  await clickThemeButton(page, "Switch to dark mode", "dark");
   const isDark = await page.evaluate(() =>
     document.documentElement.classList.contains("dark"),
   );
-  expect(isDark).toBe(false);
+  expect(isDark).toBe(true);
 });
 
 test("no horizontal overflow with switcher at 320px", async ({ page }) => {
