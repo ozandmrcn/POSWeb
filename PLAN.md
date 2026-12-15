@@ -368,7 +368,7 @@ The authenticated product is designed as a cafe's own POS operating system, not 
 dashboard. The design brief, screen roles, responsive workspace modes and motion rules live in
 `docs/POS-OPERATING-SYSTEM-DESIGN.md`; `AGENTS.md` makes the direction binding for every agent.
 
-- [ ] 1.8 POS operating-system shell and dashboard direction: replace the generic app placeholder
+- [x] 1.8 POS operating-system shell and dashboard direction: replace the generic app placeholder
   with the command-center workspace and evolve the authenticated shell into a coherent first-party
   operating environment. Keep the dashboard API-free until its contract is planned; preview values
   must be visibly labelled and must never masquerade as backend truth.
@@ -398,6 +398,12 @@ dashboard. The design brief, screen roles, responsive workspace modes and motion
     and later feature work replaces preview/device state with backend state where appropriate. The
     navigation contract is now fixed: one six-item OS dock on phones and the matching persistent left
     rail/sidebar on larger screens; feature-specific tabs stay inside each app workspace.
+  - Completed (2026-12-16): the launcher, shared OS chrome, persistent dock, Session Center access,
+    fixed viewport/workspace scrolling, themed desktop scrollbars and the responsive shell contract
+    are implemented and tested. Dashboard and shell coverage passed across both locales and the
+    phone, tablet portrait, tablet landscape and desktop Playwright projects. Real tables, bills,
+    menu, reports, staff, subscription and backend health data remain intentionally deferred to their
+    feature/API plan items.
 
 ## Phase 2: Marketing site (sales)
 Content is placeholder copy in both languages until the owner supplies final text.
