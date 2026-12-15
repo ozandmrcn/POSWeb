@@ -523,8 +523,27 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       `i18n:check`, `npm test` (29 files, 194 tests — 21 new) and `npm run build` all pass. No UI
       changed, so the viewport matrix and e2e were not re-run. Not verified: real backend
       integration (MSW only); the menu screens that consume these hooks are Phase 6.
-- [ ] 3.1e Table hooks (`src/features/tables/hooks/`): `POST /v1/tables`, `GET /v1/tables`,
+- [x] 3.1e Table hooks (`src/features/tables/hooks/`): `POST /v1/tables`, `GET /v1/tables`,
   `GET /v1/tables/{tableId}`, `PATCH /v1/tables/{tableId}`, `DELETE /v1/tables/{tableId}`.
+      Implementation note (2026-12-15, completed, ticked): all five endpoints have exactly one hook
+      in `src/features/tables/hooks/` following the 3.1d menu pattern (reads via `withSessionRetry`,
+      mutations direct and never auto-replayed, no tokens issued); `keys.ts` keeps the business
+      slot in every key, the list key carries cursor/limit/`isActive` normalized to `null`, and
+      mutation keys carry no entity id. `ListTablesResponse` was added to `src/lib/api/types.ts`.
+      Create answers 201 and delete 204 per the OpenAPI re-read; schema limits (name 1-80, seats
+      1-1000, update `seats: null` clears) are stated in the hook comments. One contract quirk is
+      recorded in the update hook and the test: the generated `seats` type is
+      `Record<string, never> | null` because the backend schema declares `seats` as
+      `type: object`; callers cast a numeric seat count (the wire value is a number) until the
+      backend schema is fixed and types are regenerated. Tests
+      (`tests/unit/features/tables/table-hooks.test.tsx`, 8 tests) cover the keys, every hook
+      through MSW, a disabled detail read, a signed-out 401, the 204 delete, seats passthrough,
+      and invalidation marking detail plus a filtered list stale. Mutation check: pointing
+      update-table invalidation at the menu prefix made the invalidation test fail; restored and
+      green again. Checks: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`,
+      `npm test` (30 files, 202 tests — 8 new) and `npm run build` all pass. No UI changed, so the
+      viewport matrix and e2e were not re-run. Not verified: real backend integration (MSW only);
+      table free/occupied status is bill state and arrives with the Phase 5 bill hooks (3.1f).
 - [ ] 3.1f Bill hooks (`src/features/bills/hooks/`): `POST /v1/bills`, `GET /v1/bills`,
   `GET /v1/bills/{billId}`, `POST /v1/bills/{billId}/items`,
   `DELETE /v1/bills/{billId}/items/{itemId}`, `PATCH /v1/bills/{billId}/move`,
