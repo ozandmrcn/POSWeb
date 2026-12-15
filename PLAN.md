@@ -616,16 +616,23 @@ The backend was checked read-only against `C:\Users\ozanp\Desktop\POSBackend`
 (PLAN.md, README.md, AGENTS.md, docs/API-CONVENTIONS.md). No backend file was changed and no
 endpoint was invented.
 
+Verification note (2026-12-15, read-only against the backend repo): Backend PLAN 2.3, Backend PLAN
+4.2, Backend PLAN 10.2, Backend PLAN 11.1 and Backend PLAN 12.0 are ticked. Backend PLAN 10.3,
+Backend PLAN 10.4, Backend PLAN 10.5, Backend PLAN 10.6, Backend PLAN 12.1, Backend PLAN 12.2,
+Backend PLAN 12.3, Backend PLAN 13.0, Backend PLAN 13.1, Backend PLAN 13.2, Backend PLAN 13.3,
+Backend PLAN 13.4 and Backend PLAN 13.5 are unchecked.
+
 1. Barcode scanning
    - Already supports: nothing for barcodes yet. Backend PLAN 12.1
-     (`product_barcodes` table, attach/detach), Backend PLAN 12.2
+     (`product_barcodes` table, `PUT`/`DELETE /v1/products/{id}/barcodes/{code}`), Backend PLAN 12.2
      (`GET /v1/products/by-barcode/{code}`, add-by-barcode on bills) and Backend PLAN 12.3
      (bill types DINE_IN/TAKEAWAY/COUNTER) are unchecked; only the design note Backend PLAN 12.0
      exists (docs/PHASE12-DESIGN.md, agent-chosen defaults pending owner review).
    - Missing: tenant-scoped product barcodes with EAN-8/EAN-13/UPC-A checksum plus internal
      codes, unique per tenant; `GET /v1/products/by-barcode/{code}` returning `404` for unknown
      codes; `POST /v1/bills/{id}/items` accepting `barcode`; inactive-product rejection
-     (`PRODUCT_INACTIVE`); nullable `tableId` bill types so counter sales need no table.
+     (`PRODUCT_INACTIVE`); `tableId` nullable for TAKEAWAY/COUNTER bill types (Backend PLAN 12.3)
+     so counter sales need no table.
    - Idempotent/replay-safe: not applicable to barcode lookup itself; bill add mutations are
      idempotent when an `Idempotency-Key` is present (Backend PLAN 11.1 implemented).
 
@@ -637,10 +644,12 @@ endpoint was invented.
    - Missing: `receipts` table, gapless row-locked `receiptNo` per business, immutable snapshot
      (lines, VAT, discounts, payments, totals, legal profile), `POST /v1/bills/{id}/receipts`,
      `GET /v1/bills/{id}/receipts`, `GET /v1/receipts/{id}`, `POST /v1/receipts/{id}/reprint`,
-     fixed-width plain-text rendering (32/42 columns, Turkish characters), legal profile edit
-     endpoint, and the non-fiscal wording constant confirmed with the accountant.
-   - Idempotent/replay-safe: receipt creation is not yet planned as idempotent; concurrent
-     numbering must be gapless and duplicate-free (Backend PLAN 13.3 acceptance criteria).
+     fixed-width plain-text rendering (32/42 columns, Turkish characters),
+     `PATCH /v1/businesses/{id}/legal-profile` legal profile edit endpoint, and the non-fiscal
+     wording constant confirmed with the accountant.
+   - Idempotent/replay-safe: receipt creation idempotency is unverified; Backend PLAN 13.3 does
+     not state an `Idempotency-Key` replay guarantee for receipt creation. Concurrent numbering
+     must be gapless and duplicate-free (Backend PLAN 13.3 acceptance criteria).
 
 3. Split payments
    - Already supports: bill close with `Idempotency-Key` (Backend PLAN 4.2; close
@@ -662,7 +671,7 @@ endpoint was invented.
      printers are on the shop's LAN, not the server). Receipt endpoints (Backend PLAN 13.3) are
      unchecked.
    - Missing: none beyond receipts support in Backend needs item 2 above; the "print last" rule
-     is a web-client workflow decision recorded in D10.
+     is a web-client workflow decision recorded in Web PLAN 11.4 above.
    - Idempotent/replay-safe: not applicable (client UI rule; receipt creation follows Backend
      needs item 2).
 
