@@ -1,0 +1,69 @@
+/*
+ * API client tests over MSW (Web PLAN 3.1). These cases run the real
+ * global fetch through the shared handlers in `tests/unit/api`, which is
+ * clearer than a fake fetch for request/response contract behavior. The
+ * fake-fetch suite (`client.test.ts`) keeps abort, network-failure and
+ * header-construction cases that MSW cannot express as directly.
+ */
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { ApiError, createApiClient } from "@/lib/api/client";
+import type { MeResponse, PlanListResponse } from "@/lib/api/types";
+import { server } from "../../api/server";
+
+beforeAll(() => {
+  server.listen();
+});
+
+afterEach(() => {
+  server.resetHandlers();
+});
+
+afterAll(() => {
+  server.close();
+});
+
+describe("ApiClient over MSW", () => {
+  it("reads the public plan list through the shared handler", async () => {
+    const client = createApiClient({ baseUrl: "http://localhost:3000" });
+
+    const result = await client.get<PlanListResponse>("/v1/billing/plans", {
+      withAuth: false,
+    });
+
+    expect(result.data[0]).toEqual({
+      code: "cafe-monthly",
+      name: "Cafe Monthly",
+      description: "Monthly cafe plan",
+      interval: "MONTHLY",
+      priceKurus: 49900,
+      currency: "TRY",
+    });
+    expect(result.meta).toEqual({ nextCursor: null, hasMore: false });
+  });
+
+  it("maps the MSW 401 envelope to ApiError when no token is injected", async () => {
+    const client = createApiClient({ baseUrl: "http://localhost:3000" });
+
+    const failure = await client
+      .get<MeResponse>("/v1/auth/me")
+      .catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect((failure as ApiError).status).toBe(401);
+    expect((failure as ApiError).code).toBe("AUTHENTICATION_REQUIRED");
+    expect((failure as ApiError).requestId).toBe("req-msw-401");
+  });
+
+  it("sends the injected bearer token and reads me", async () => {
+    const client = createApiClient({
+      baseUrl: "http://localhost:3000",
+      getAccessToken: () => "msw-access-token",
+    });
+
+    const me = await client.get<MeResponse>("/v1/auth/me");
+
+    expect(me.businessId).toBe("business-1");
+    expect(me.userRole).toBe("OWNER");
+    expect(me.businessStatus).toBe("ACTIVE");
+  });
+});
