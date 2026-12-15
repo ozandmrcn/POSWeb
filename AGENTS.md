@@ -73,6 +73,11 @@ payment state.
   `503 FEATURE_DISABLED`. The UI must degrade gracefully: hide or disable that feature with a clear
   message, never break the rest of the screen.
 
+Product strategy (`docs/DECISIONS.md` D10): one product serves all roles (waiter, cashier, owner,
+customer) on all platforms (web, Android, others). All business logic lives in the backend; the web
+client is online-only; offline support is a mobile-app local queue that syncs when online; the
+backend only needs replay-safe (idempotent) APIs.
+
 ## Stack
 Next.js (App Router), React, TypeScript (strict), npm, Tailwind CSS, shadcn/ui, `next-intl`
 (`en` and `tr`), TanStack Query, Zustand (client-only UI/session state), react-hook-form + zod, `openapi-typescript` (types generated from
