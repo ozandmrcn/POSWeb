@@ -23,7 +23,7 @@ import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import type { BillItem } from "@/lib/api/types";
+import type { Bill, BillItem } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useAddBillItem } from "../hooks/use-add-bill-item";
@@ -31,6 +31,7 @@ import { useGetBill } from "../hooks/use-get-bill";
 import { useListBills } from "../hooks/use-list-bills";
 import { useRemoveBillItem } from "../hooks/use-remove-bill-item";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
+import { useListTables } from "@/features/tables/hooks/use-list-tables";
 
 function itemNote(item: BillItem): string | null {
   const note = item.note as unknown;
@@ -39,6 +40,21 @@ function itemNote(item: BillItem): string | null {
 
 function isVersionConflict(error: unknown): boolean {
   return error instanceof ApiError && error.code === "VERSION_CONFLICT";
+}
+
+function numericValue(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function remainingAmount(bill: Bill): number | null {
+  const remaining = numericValue(bill.remainingTotalKurus);
+  if (remaining !== null) return remaining;
+
+  // Some older API deployments may omit the derived field. These are still
+  // server-returned integer amounts, so this fallback does not invent prices.
+  const total = numericValue(bill.totalKurus);
+  const paid = numericValue(bill.paidTotalKurus);
+  return total !== null && paid !== null ? total - paid : null;
 }
 
 export function BillsPageContent() {
@@ -64,6 +80,12 @@ export function BillsPageContent() {
     isActive: true,
     limit: 100,
   });
+  const tables = useListTables({
+    businessId,
+    enabled: signedIn && Boolean(businessId),
+    isActive: true,
+    limit: 100,
+  });
   const billRows = bills.data?.data ?? [];
   const requestedBillId = searchParams.get("billId");
   const selectedBillId = billRows.some((bill) => bill.id === requestedBillId)
@@ -79,6 +101,12 @@ export function BillsPageContent() {
   const [lineNote, setLineNote] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const tableNameById = useMemo(
+    () =>
+      new Map((tables.data?.data ?? []).map((table) => [table.id, table.name])),
+    [tables.data?.data],
+  );
+
   const visibleProducts = useMemo(() => {
     const normalized = search.trim().toLocaleLowerCase(locale);
     return (products.data?.data ?? []).filter((product) =>
@@ -89,9 +117,11 @@ export function BillsPageContent() {
   }, [locale, products.data?.data, search]);
 
   const formatMoney = (amountKurus: number, currency: string) =>
-    new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-      amountKurus / 100,
-    );
+    numericValue(amountKurus) === null
+      ? t("amountUnavailable")
+      : new Intl.NumberFormat(locale, { style: "currency", currency }).format(
+          amountKurus / 100,
+        );
 
   const selectBill = (billId: string) => {
     const next = new URLSearchParams(searchParams.toString());
@@ -144,13 +174,17 @@ export function BillsPageContent() {
   };
 
   const loading =
-    !signedIn || me.isLoading || bills.isLoading || products.isLoading;
+    !signedIn ||
+    me.isLoading ||
+    bills.isLoading ||
+    products.isLoading ||
+    tables.isLoading;
 
   if (loading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
   }
 
-  if (me.isError || bills.isError || products.isError) {
+  if (me.isError || bills.isError || products.isError || tables.isError) {
     return (
       <Banner variant="error" title={t("error")} description={t("errorBody")} />
     );
@@ -217,7 +251,10 @@ export function BillsPageContent() {
                   >
                     <span className="flex items-center justify-between gap-3">
                       <span className="truncate font-semibold">
-                        {t("tableName", { name: row.tableId.slice(0, 8) })}
+                        {t("tableName", {
+                          name:
+                            tableNameById.get(row.tableId) ?? t("unknownTable"),
+                        })}
                       </span>
                       {active && (
                         <Check
@@ -312,7 +349,10 @@ export function BillsPageContent() {
                       {t("detailEyebrow")}
                     </p>
                     <h2 className="mt-2 text-2xl font-semibold">
-                      {t("tableName", { name: bill.tableId.slice(0, 8) })}
+                      {t("tableName", {
+                        name:
+                          tableNameById.get(bill.tableId) ?? t("unknownTable"),
+                      })}
                     </h2>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -370,7 +410,7 @@ export function BillsPageContent() {
                   <div className="flex items-center justify-between gap-3 text-base text-muted-foreground">
                     <span>{t("remaining")}</span>
                     <span>
-                      {formatMoney(bill.remainingTotalKurus, bill.currency)}
+                      {formatMoney(remainingAmount(bill) ?? NaN, bill.currency)}
                     </span>
                   </div>
                   <div className="mt-2 flex items-center justify-between gap-3 text-xl font-semibold">

@@ -675,6 +675,8 @@
     "title": "Bills",
     "body": "Build the order from the menu and keep the server total in view.",
     "openBills": "{count} open bills",
+    "unknownTable": "Unknown",
+    "amountUnavailable": "Unavailable",
     "emptyTitle": "No open bills",
     "emptyBody": "Open a bill from Tables to start taking an order.",
     "billListTitle": "Open bills",

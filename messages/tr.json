@@ -675,6 +675,8 @@
     "title": "Hesaplar",
     "body": "Menüden siparişi oluşturun ve sunucu toplamını sürekli görün.",
     "openBills": "{count} açık hesap",
+    "unknownTable": "Bilinmeyen",
+    "amountUnavailable": "Mevcut değil",
     "emptyTitle": "Açık hesap yok",
     "emptyBody": "Sipariş almaya başlamak için Masalar ekranından bir hesap açın.",
     "billListTitle": "Açık hesaplar",
