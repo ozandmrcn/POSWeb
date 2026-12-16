@@ -6,7 +6,9 @@
  * sign-out action reachable without turning the POS dashboard into an auth
  * screen; route protection lives in PosRouteGuard.
  * While the restore attempt runs it shows the loading status instead of
- * bouncing a reloading user to login.
+ * bouncing a reloading user to login. The session center owns its own
+ * vertical workspace so the two cards remain reachable on short phones
+ * without changing the fixed POS shell or bottom dock.
  */
 "use client";
 
@@ -33,10 +35,10 @@ export function SignedInPlaceholder() {
   return (
     <main
       data-session-center="true"
-      className="flex h-full min-w-0 items-start justify-center px-4 py-6 sm:items-center sm:px-6 sm:py-8"
+      className="pos-os-scrollbar flex min-h-full min-w-0 items-start justify-center overflow-y-auto overscroll-contain px-3 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 sm:pb-[calc(2rem+env(safe-area-inset-bottom))] sm:items-center"
     >
       {state.status === "signed-in" ? (
-        <div className="flex w-full min-w-0 flex-col items-center gap-5">
+        <div className="flex w-full min-w-0 flex-col items-center gap-4 sm:gap-5">
           <BusinessAccessPanel />
           <section className="flex w-full max-w-lg min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-8">
             <div>
