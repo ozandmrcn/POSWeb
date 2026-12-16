@@ -225,6 +225,15 @@ Also check rotation (portrait to landscape) on the POS screens and 200% browser 
   only; the backend rejects tokens in the query string.
 - Handle the states explicitly: signed out, signed in without a business (create one first), signed
   in with a business, business switching, and session expiry (refresh once, then sign out).
+- The active business is authoritative in the backend session and access-token claims. After login,
+  if the account has multiple memberships, the UI must show an explicit business/workspace chooser;
+  it must never infer a cafe from the browser, URL, device label or client-controlled tenant id.
+- Each browser/device session may keep a different active business through the backend
+  `POST /v1/auth/switch-business` flow. The same browser profile has one user refresh cookie and
+  therefore one active business at a time; use the in-app switcher or separate browser profiles for
+  simultaneous cafe work. Never persist the active business or tenant data in localStorage or
+  sessionStorage. After create/switch, adopt the returned access token and clear/reset all
+  tenant-scoped Query and client state before rendering the new workspace.
 - Admin login has its own page, its own session handling and `noindex`.
 
 ## Backend contract rules the UI must follow

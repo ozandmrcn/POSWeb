@@ -760,7 +760,12 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
 - [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
   (`POST /v1/businesses`), receive fresh tokens and enter the app. Business list and business
   switching (`GET /v1/businesses`, `POST /v1/auth/switch-business`), including tenant-scoped cache reset.
-  The tenant-scoped reset clears the session/client state as well as the Query cache.
+  The tenant-scoped reset clears the session/client state as well as the Query cache. The active
+  business belongs to the backend session/token, not localStorage: each device/browser session may
+  select a different cafe, while one browser profile has one active cafe at a time. After login with
+  multiple memberships, show an explicit workspace chooser; never infer the cafe from a URL, device
+  or client-supplied tenant id. Done when create, chooser, switch, refresh and sign-out are covered
+  in both locales and at least one phone, tablet and desktop viewport.
 - [ ] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
   level (`FULL`/`READ_ONLY`/`NONE`) from `GET /v1/auth/me`; read-only banner; `NONE` redirects to the
   subscription screen.
