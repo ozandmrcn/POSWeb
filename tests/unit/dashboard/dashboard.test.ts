@@ -60,5 +60,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("min-h-0 flex-1 snap-x");
     expect(launcher).toContain("h-full min-w-full shrink-0 snap-center");
     expect(launcher).toContain("grid-rows-2");
+    expect(launcher).toContain('mobile && "size-12"');
+    expect(launcher).toContain('mobile && "hidden"');
   });
 });

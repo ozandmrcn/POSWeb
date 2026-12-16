@@ -171,27 +171,37 @@ export function PosOsHome() {
         href={href}
         className={cn(
           "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-4 lg:min-h-36 xl:min-h-40",
-          mobile ? "min-h-28 p-2" : "min-h-32 p-3 md:min-h-32",
+          mobile
+            ? "min-h-28 items-center justify-center p-2 text-center"
+            : "min-h-32 p-3 md:min-h-32",
         )}
         style={{ animationDelay: `${index * 45}ms` }}
       >
         <span
           className={cn(
             "grid size-10 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 md:size-12 lg:size-14",
-            mobile && "size-9",
+            mobile && "size-12",
             tone,
           )}
         >
           <Icon aria-hidden="true" className="size-5 md:size-6 lg:size-7" />
         </span>
         <span className={cn("min-w-0 md:mt-4", mobile ? "mt-2" : "mt-3")}>
-          <span className="flex items-center justify-between gap-2">
+          <span
+            className={cn(
+              "flex items-center justify-between gap-2",
+              mobile && "justify-center",
+            )}
+          >
             <span className="truncate text-lg font-semibold sm:text-xl">
               {t(`apps.${key}.title`)}
             </span>
             <ArrowUpRight
               aria-hidden="true"
-              className="size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              className={cn(
+                "size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
+                mobile && "hidden",
+              )}
             />
           </span>
           <span className="mt-1 block line-clamp-2 text-sm leading-5 text-muted-foreground">
