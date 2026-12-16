@@ -244,6 +244,7 @@ export function TablesPageContent() {
                 const bill = openBillByTable.get(table.id);
                 const selected = table.id === selectedTableId;
                 const seats = tableSeats(table);
+                const numericName = /^\d+$/.test(table.name.trim());
                 return (
                   <article
                     key={table.id}
@@ -254,10 +255,14 @@ export function TablesPageContent() {
                       onClick={() => setSelectedTableId(table.id)}
                       className="flex min-h-28 w-full min-w-0 flex-col items-start justify-between gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
-                      <div className="flex w-full min-w-0 items-start justify-between gap-3">
-                        <span className="min-w-0 truncate text-lg font-semibold">
-                          {table.name}
-                        </span>
+                      <div
+                        className={`flex w-full min-w-0 gap-3 ${numericName ? "justify-end" : "items-start justify-between"}`}
+                      >
+                        {!numericName && (
+                          <span className="min-w-0 truncate text-lg font-semibold">
+                            {table.name}
+                          </span>
+                        )}
                         <span
                           className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${bill ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}
                         >
@@ -272,6 +277,11 @@ export function TablesPageContent() {
                           {bill ? t("occupied") : t("free")}
                         </span>
                       </div>
+                      {numericName && (
+                        <span className="flex min-h-14 w-full flex-1 items-center justify-center text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
+                          {table.name.trim()}
+                        </span>
+                      )}
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Users aria-hidden="true" className="size-4" />
                         {seats

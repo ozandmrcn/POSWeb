@@ -857,6 +857,8 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - UX refinement: table create/edit and delete confirmation now use the shared blurred POS dialog
     style instead of expanding content below the workspace. Active status uses a touch switch, and
     inactive tables explain that they are unavailable for service.
+  - Numeric-only table names are rendered as large centered table numbers, while named tables keep
+    the standard compact title treatment.
 - [x] 5.2 Bill screen: open bill, add and remove items with the optional line note (120 characters),
   running total from the server, `If-Match` versioning with conflict handling, optimistic UI that
   never invents totals. Layout per device class (phone single column with sticky total/action bar;
