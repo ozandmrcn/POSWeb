@@ -6,10 +6,30 @@
  */
 import createMiddleware from "next-intl/middleware";
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { defaultLocaleForRequest } from "@/i18n/locale-detection";
+import { paymentReturnLocale } from "@/i18n/payment-return-locale";
 import { routing } from "@/i18n/routing";
 
 export default function proxy(request: NextRequest) {
+  const pathLocale = request.nextUrl.pathname.split("/")[1];
+  const localeCookieName =
+    typeof routing.localeCookie === "object" &&
+    typeof routing.localeCookie.name === "string"
+      ? routing.localeCookie.name
+      : "NEXT_LOCALE";
+  const callbackLocale = paymentReturnLocale({
+    pathLocale,
+    cookieLocale: request.cookies.get(localeCookieName)?.value,
+    status: request.nextUrl.searchParams.get("status"),
+  });
+
+  if (callbackLocale && pathLocale !== callbackLocale) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${callbackLocale}${request.nextUrl.pathname.slice(3)}`;
+    return NextResponse.redirect(url);
+  }
+
   const handleI18nRouting = createMiddleware({
     ...routing,
     defaultLocale: defaultLocaleForRequest(request.headers),

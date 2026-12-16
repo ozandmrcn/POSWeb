@@ -11,6 +11,7 @@ import {
   defaultLocaleForCountry,
 } from "@/i18n/locale-detection";
 import { routing } from "@/i18n/routing";
+import { paymentReturnLocale } from "@/i18n/payment-return-locale";
 import proxy from "@/proxy";
 
 const origin = "http://localhost:3001";
@@ -57,6 +58,23 @@ describe("defaultLocaleForCountry", () => {
 });
 
 describe("locale proxy", () => {
+  test("keeps the saved Turkish locale on a payment callback", () => {
+    const result = requestLocale("/en/payment?status=success", {
+      Cookie: "NEXT_LOCALE=tr",
+    });
+    expect(result.location).toBe(`${origin}/tr/payment?status=success`);
+  });
+
+  test("does not rewrite an unknown payment status", () => {
+    expect(
+      paymentReturnLocale({
+        pathLocale: "en",
+        cookieLocale: "tr",
+        status: "active",
+      }),
+    ).toBeNull();
+  });
+
   test("redirects to English when no locale hint is present", () => {
     expect(requestLocale("/").location).toBe(`${origin}/en`);
   });
