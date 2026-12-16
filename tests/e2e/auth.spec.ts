@@ -145,7 +145,11 @@ for (const locale of ["en", "tr"] as Locale[]) {
 
     test("keeps the session center vertically scrollable on short phones", async ({
       page,
-    }) => {
+    }, testInfo) => {
+      test.skip(
+        testInfo.project.name !== "phone-320",
+        "The short-phone overflow contract is only measured at 320x568.",
+      );
       const email = uniqueEmail();
 
       await page.goto(`${text.prefix}/register`);

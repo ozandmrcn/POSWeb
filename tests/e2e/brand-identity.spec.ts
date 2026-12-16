@@ -152,6 +152,9 @@ for (const locale of LOCALES) {
       test(`${locale} ${pageDef.name} ${theme}`, async ({ page }) => {
         const url = `/${locale}${pageDef.path}`;
         await page.goto(url);
+        if (pageDef.path === "/dashboard") {
+          await expect(page).toHaveURL(`/${locale}/login`);
+        }
         await setTheme(page, theme);
         // Wait for theme to apply
         await page.waitForTimeout(100);
@@ -225,6 +228,9 @@ test.describe("Brand identity @ desktop-200pct", () => {
         test(`${locale} ${pageDef.name} ${theme}`, async ({ page }) => {
           const url = `/${locale}${pageDef.path}`;
           await page.goto(url);
+          if (pageDef.path === "/dashboard") {
+            await expect(page).toHaveURL(`/${locale}/login`);
+          }
           await setTheme(page, theme);
           await page.waitForTimeout(100);
 

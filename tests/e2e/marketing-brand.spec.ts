@@ -115,11 +115,9 @@ for (const locale of LOCALES) {
     await expectBrandTypography(page);
     await expectTouchTargets(page);
 
-    const image = page.locator('main img[alt]:not([alt=""])').first();
-    await expect(image).toBeVisible();
-    await expect
-      .poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth))
-      .toBeGreaterThan(0);
+    const errorIcon = page.locator("main svg[aria-label]").first();
+    await expect(errorIcon).toBeVisible();
+    await expect(errorIcon).toHaveAttribute("aria-label", /.+/);
 
     const homeHref = await page
       .locator("main a[href]")
