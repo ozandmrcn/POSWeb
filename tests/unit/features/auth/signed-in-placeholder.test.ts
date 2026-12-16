@@ -17,10 +17,10 @@ const source = readFileSync(
 
 describe("signed-in session center", () => {
   test("keeps the mobile workspace vertically reachable", () => {
-    expect(source).toContain("min-h-full");
+    expect(source).toContain("h-full");
+    expect(source).toContain("min-h-0");
     expect(source).toContain("overflow-y-auto");
     expect(source).toContain("overscroll-contain");
     expect(source).toContain("safe-area-inset-bottom");
-    expect(source).not.toContain('className="flex h-full');
   });
 });

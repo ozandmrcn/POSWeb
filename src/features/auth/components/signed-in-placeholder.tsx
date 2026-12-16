@@ -35,7 +35,7 @@ export function SignedInPlaceholder() {
   return (
     <main
       data-session-center="true"
-      className="pos-os-scrollbar flex min-h-full min-w-0 items-start justify-center overflow-y-auto overscroll-contain px-3 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 sm:pb-[calc(2rem+env(safe-area-inset-bottom))] sm:items-center"
+      className="pos-os-scrollbar flex h-full min-h-0 min-w-0 items-start justify-center overflow-y-auto overscroll-contain px-3 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 sm:pb-[calc(2rem+env(safe-area-inset-bottom))] sm:items-center"
     >
       {state.status === "signed-in" ? (
         <div className="flex w-full min-w-0 flex-col items-center gap-4 sm:gap-5">
