@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="pos-os-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
           {children}
         </div>

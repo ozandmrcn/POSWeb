@@ -143,6 +143,44 @@ for (const locale of ["en", "tr"] as Locale[]) {
       await expectNoRefreshTokenLeak(page, bodies, false);
     });
 
+    test("keeps the session center vertically scrollable on short phones", async ({
+      page,
+    }) => {
+      const email = uniqueEmail();
+
+      await page.goto(`${text.prefix}/register`);
+      await page.getByLabel(text.name).fill("Scroll Owner");
+      await page.getByLabel(text.email).fill(email);
+      await page
+        .getByLabel(text.password, { exact: true })
+        .fill("correct-horse-12");
+      await page.getByRole("button", { name: text.registerSubmit }).click();
+      await expect(page).toHaveURL(`${text.prefix}/signed-in`, {
+        timeout: 15_000,
+      });
+      await expect(
+        page.getByRole("heading", { name: text.signedInTitle }),
+      ).toBeVisible({ timeout: 15_000 });
+
+      const metrics = await page
+        .locator('[data-session-center="true"]')
+        .evaluate((main) => {
+          const workspace = main.parentElement;
+          return {
+            workspaceClientHeight: workspace?.clientHeight ?? 0,
+            workspaceScrollHeight: workspace?.scrollHeight ?? 0,
+            workspaceOverflowY: workspace
+              ? getComputedStyle(workspace).overflowY
+              : "",
+          };
+        });
+
+      expect(metrics.workspaceOverflowY).toBe("auto");
+      expect(metrics.workspaceScrollHeight).toBeGreaterThan(
+        metrics.workspaceClientHeight,
+      );
+    });
+
     test("wrong password shows only the generic message", async ({
       page,
       request,

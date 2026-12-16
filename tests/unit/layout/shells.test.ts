@@ -70,6 +70,7 @@ describe("app shell", () => {
 
   test("keeps the OS viewport fixed and delegates scrolling to the workspace", () => {
     expect(appShell).toContain("h-dvh flex-col overflow-hidden");
+    expect(appShell).toContain("flex min-h-0 min-w-0 flex-1 flex-col");
     expect(appShell).toContain("min-h-0 min-w-0 flex-1 overflow-y-auto");
   });
 

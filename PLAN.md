@@ -791,7 +791,9 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     shared loader now covers auth restore, workspace data, pricing data and app route fallbacks.
     The workspace selector exposes language/theme controls and is available as the final OS app in
     the non-dashboard rail and mobile dock. The session-center page now owns an internal vertical
-    workspace with safe-area padding so its stacked cards remain reachable on short phones.
+    workspace with safe-area padding so its stacked cards remain reachable on short phones. The app
+    shell's flex workspace now has an explicit shrink boundary, and the EN/TR 320x568 auth e2e check
+    verifies that the session center genuinely overflows and scrolls.
 - [ ] 3.6 Password screens: forgot (always the generic success message), reset with code, change
   while signed in. Handle `503 FEATURE_DISABLED` for mail.
 - Done when: register, login, create a business, switch businesses, refresh and sign out work in both
