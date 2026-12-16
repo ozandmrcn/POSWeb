@@ -394,7 +394,7 @@ export function TablesPageContent() {
       >
         <DialogContent
           closeLabel={t("close")}
-          className="max-h-[min(90dvh,42rem)] overflow-y-auto rounded-t-[2rem] border-primary/15 bg-card/95 p-5 shadow-2xl shadow-primary/10 backdrop-blur-xl sm:p-7 md:rounded-[2rem]"
+          className="rounded-t-[2rem] border-primary/15 bg-card/95 p-5 shadow-2xl shadow-primary/10 backdrop-blur-xl sm:p-7 md:max-h-none md:overflow-visible md:rounded-[2rem]"
         >
           <DialogHeader className="pr-8">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
