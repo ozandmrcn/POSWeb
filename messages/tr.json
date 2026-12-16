@@ -301,6 +301,36 @@
     "plansTitle": "Kullanılabilir planlar",
     "plansBody": "Plan fiyatı ve para birimi backend tarafından sağlanır.",
     "plansEmpty": "Şu anda kullanılabilir plan yok.",
+    "checkoutChoose": "Planı seç",
+    "checkoutSelected": "Seçildi",
+    "checkoutTitle": "Güvenli ödeme formu",
+    "checkoutBody": "Barındırılan ödeme formunu açmak için gerekli fatura bilgilerini girin.",
+    "checkoutNoCardData": "Kart bilgileri yalnızca güvenli iyzico formuna girilir.",
+    "checkoutSubmitting": "Ödeme açılıyor…",
+    "checkoutSubmit": "Ödemeye devam et",
+    "checkoutValidation": {
+      "required": "Bu alan zorunludur.",
+      "invalid": "Geçerli bir değer girin."
+    },
+    "checkoutFields": {
+      "name": "Ad",
+      "surname": "Soyad",
+      "email": "E-posta",
+      "gsmNumber": "Telefon numarası",
+      "identityNumber": "T.C. kimlik numarası",
+      "address": "Fatura adresi",
+      "contactName": "Fatura ilgili kişisi",
+      "city": "Şehir",
+      "country": "Ülke",
+      "zipCode": "Posta kodu"
+    },
+    "checkoutErrors": {
+      "active": "Bu işletmenin zaten aktif bir aboneliği var.",
+      "invalid": "Ödeme bilgileri kabul edilemedi.",
+      "provider": "Ödeme sağlayıcısı geçici olarak kullanılamıyor.",
+      "generic": "Ödeme başlatılamadı.",
+      "body": "Bilgileri kontrol edip tekrar deneyin. Kart bilgileri bu uygulamaya gönderilmedi."
+    },
     "intervals": {
       "MONTHLY": "/ ay",
       "YEARLY": "/ yıl"
@@ -312,6 +342,15 @@
       "CANCELLED": "İptal edildi",
       "EXPIRED": "Süresi doldu"
     }
+  },
+  "PaymentPage": {
+    "loading": "Ödeme hazırlanıyor…",
+    "eyebrow": "Barındırılan ödeme",
+    "title": "Aboneliğinizi tamamlayın",
+    "body": "Ödemeniz iyzico tarafından güvenli şekilde işlenir. Kart bilgileri bu uygulamadan geçmez.",
+    "missingTitle": "Ödeme oturumu bulunamadı",
+    "missingBody": "Ödemeyi abonelik çalışma alanından yeniden başlatın.",
+    "backToSubscription": "Aboneliğe dön"
   },
   "Legal": {
     "title": "Yasal",

@@ -301,6 +301,36 @@
     "plansTitle": "Available plans",
     "plansBody": "Plan prices and currency are provided by the backend.",
     "plansEmpty": "No plans are available right now.",
+    "checkoutChoose": "Choose plan",
+    "checkoutSelected": "Selected",
+    "checkoutTitle": "Secure hosted checkout",
+    "checkoutBody": "Enter the billing details required to open the hosted payment form.",
+    "checkoutNoCardData": "Card details are entered only on the secure iyzico form.",
+    "checkoutSubmitting": "Opening checkout…",
+    "checkoutSubmit": "Continue to payment",
+    "checkoutValidation": {
+      "required": "This field is required.",
+      "invalid": "Enter a valid value."
+    },
+    "checkoutFields": {
+      "name": "First name",
+      "surname": "Surname",
+      "email": "Email",
+      "gsmNumber": "Phone number",
+      "identityNumber": "Identity number",
+      "address": "Billing address",
+      "contactName": "Billing contact",
+      "city": "City",
+      "country": "Country",
+      "zipCode": "Postal code"
+    },
+    "checkoutErrors": {
+      "active": "This business already has an active subscription.",
+      "invalid": "The checkout details could not be accepted.",
+      "provider": "The payment provider is temporarily unavailable.",
+      "generic": "Checkout could not be started.",
+      "body": "Review the details and try again. No card information was sent to this app."
+    },
     "intervals": {
       "MONTHLY": "/ month",
       "YEARLY": "/ year"
@@ -312,6 +342,15 @@
       "CANCELLED": "Cancelled",
       "EXPIRED": "Expired"
     }
+  },
+  "PaymentPage": {
+    "loading": "Preparing payment…",
+    "eyebrow": "Hosted payment",
+    "title": "Complete your subscription",
+    "body": "Your payment is handled securely by iyzico. Card details never pass through this app.",
+    "missingTitle": "Payment session unavailable",
+    "missingBody": "Start checkout from the subscription workspace again.",
+    "backToSubscription": "Back to subscription"
   },
   "Legal": {
     "title": "Legal",

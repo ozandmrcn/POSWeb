@@ -814,11 +814,15 @@ All API calls in Phases 4-9 follow D7 (one hook per endpoint, server data in Tan
     workspace that reads backend-owned status, access level and `accessEndsAt`, lists every owned
     business payment state, and renders backend-owned plans with locale-aware currency formatting.
     Added the owned-business detail hook, EN/TR translations, loader/error states, MSW coverage and
-    unit coverage. Checkout actions remain in 4.2.
-- [ ] 4.2 Checkout start (`POST /v1/billing/subscriptions` with optional `businessId` and an
+    unit coverage.
+- [x] 4.2 Checkout start (`POST /v1/billing/subscriptions` with optional `businessId` and an
   `Idempotency-Key` created once per intent): render the returned `checkoutFormContent` safely in the
   payment page. Handle `409` (already active, renewal needed) and `422`/`503` provider failures.
-  - Sandbox only. Never build card fields.
+  - Completed 2026-12-16: added the localized hosted-checkout form, backend-aligned billing fields,
+    per-intent idempotency handling, translated 409/422/503 error states and the authenticated
+    `/payment` route. The checkout session stays in TanStack Query memory only; provider HTML is
+    mounted on the payment surface and no card fields or payment tokens are stored in the URL.
+    Added schema and endpoint coverage. Sandbox callback/return verification remains in 4.3.
 - [ ] 4.3 Payment return page (`/{locale}/payment?status=success|failed`): show a neutral result,
   then re-read business status from the backend; access is shown only from backend state. A replayed
   or manipulated URL must not change what the user can do.

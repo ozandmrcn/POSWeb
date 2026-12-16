@@ -14,6 +14,7 @@ import { cancelSubscriptionMutationOptions } from "@/features/billing/hooks/use-
 import { startSubscriptionMutationOptions } from "@/features/billing/hooks/use-start-subscription";
 import { plansQueryOptions } from "@/features/billing/hooks/use-plans";
 import { ownedBusinessQueryOptions } from "@/features/businesses/hooks/use-owned-business";
+import { createCheckoutSchema } from "@/features/billing/schemas";
 import { server } from "../../api/server";
 
 beforeAll(() => {
@@ -100,6 +101,47 @@ describe("owned business detail", () => {
       accessLevel: "FULL",
       accessEndsAt: "2027-01-15T10:30:00.000Z",
     });
+  });
+});
+
+describe("checkout schema", () => {
+  const checkoutSchema = createCheckoutSchema({
+    required: "Required",
+    invalid: "Invalid",
+  });
+
+  it("accepts provider initialization fields without card data", () => {
+    const result = checkoutSchema.safeParse({
+      name: "Ayse",
+      surname: "Yilmaz",
+      email: "owner@cafe.example",
+      gsmNumber: "+905554445555",
+      identityNumber: "12345678901",
+      address: "Main Street 1",
+      contactName: "Ayse Yilmaz",
+      city: "Istanbul",
+      country: "Turkey",
+      zipCode: "34000",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an identity value that is not exactly eleven digits", () => {
+    const result = checkoutSchema.safeParse({
+      name: "Ayse",
+      surname: "Yilmaz",
+      email: "owner@cafe.example",
+      gsmNumber: "+905554445555",
+      identityNumber: "123",
+      address: "Main Street 1",
+      contactName: "Ayse Yilmaz",
+      city: "Istanbul",
+      country: "Turkey",
+      zipCode: "34000",
+    });
+
+    expect(result.success).toBe(false);
   });
 });
 

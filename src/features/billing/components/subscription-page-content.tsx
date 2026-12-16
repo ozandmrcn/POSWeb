@@ -1,8 +1,8 @@
 /*
  * Subscription workspace (Web PLAN 4.1). Reads backend-owned business
  * access and public plan data, then presents the current cafe's entitlement
- * alongside every cafe membership. Checkout actions arrive in PLAN 4.2, so
- * this screen deliberately does not invent a payment button or payment state.
+ * alongside every cafe membership. Plan selection starts the hosted checkout
+ * flow; card data remains on the iyzico surface.
  */
 "use client";
 
@@ -13,6 +13,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { useMe } from "@/features/auth/hooks/use-me";
@@ -20,6 +21,7 @@ import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBusinesses } from "@/features/businesses/hooks/use-list-businesses";
 import { useOwnedBusiness } from "@/features/businesses/hooks/use-owned-business";
 import { usePlans } from "../hooks/use-plans";
+import { CheckoutForm } from "./checkout-form";
 import type { BillingCurrency, Plan } from "@/lib/api/types";
 
 function getStringId(value: unknown): string | null {
@@ -48,6 +50,7 @@ export function SubscriptionPageContent() {
     enabled: signedIn && Boolean(activeBusinessId),
   });
   const plans = usePlans(activeBusinessId);
+  const [selectedPlanCode, setSelectedPlanCode] = useState<string | null>(null);
 
   if (
     !signedIn ||
@@ -158,9 +161,28 @@ export function SubscriptionPageContent() {
         </div>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {plans.data?.data.map((plan) => (
-            <PlanCard key={plan.code} plan={plan} locale={locale} t={t} />
+            <PlanCard
+              key={plan.code}
+              plan={plan}
+              locale={locale}
+              t={t}
+              selected={selectedPlanCode === plan.code}
+              onSelect={() => setSelectedPlanCode(plan.code)}
+            />
           ))}
         </div>
+        {selectedPlanCode && (
+          <div className="mt-6 min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <h3 className="text-xl font-semibold">{t("checkoutTitle")}</h3>
+            <p className="mt-1 text-base text-muted-foreground">
+              {t("checkoutBody")}
+            </p>
+            <CheckoutForm
+              businessId={activeBusinessId}
+              planCode={selectedPlanCode}
+            />
+          </div>
+        )}
         {plans.data?.data.length === 0 && (
           <div className="rounded-3xl border border-dashed p-6 text-base text-muted-foreground">
             {t("plansEmpty")}
@@ -175,13 +197,19 @@ function PlanCard({
   plan,
   locale,
   t,
+  selected,
+  onSelect,
 }: {
   plan: Plan;
   locale: string;
   t: ReturnType<typeof useTranslations<"SubscriptionPage">>;
+  selected: boolean;
+  onSelect: () => void;
 }) {
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm">
+    <article
+      className={`flex min-w-0 flex-col gap-4 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm ${selected ? "border-primary ring-2 ring-primary/20" : ""}`}
+    >
       <div>
         <h3 className="text-xl font-semibold break-words">{plan.name}</h3>
         <p className="mt-2 text-base text-muted-foreground">
@@ -194,6 +222,14 @@ function PlanCard({
           {t(`intervals.${plan.interval}`)}
         </span>
       </p>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        className="touch-target-primary inline-flex items-center justify-center rounded-2xl bg-primary px-4 font-semibold text-primary-foreground transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
+      >
+        {selected ? t("checkoutSelected") : t("checkoutChoose")}
+      </button>
     </article>
   );
 }
