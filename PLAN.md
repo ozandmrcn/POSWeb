@@ -843,9 +843,17 @@ All API calls in Phases 4-9 follow D7 (one hook per endpoint, server data in Tan
 
 ## Phase 5: POS core (the main product screens)
 Priority phase for dimensions: these screens are used on phones and tablets at the counter.
-- [ ] 5.1 Tables screen: list and status of tables (free/occupied), open a bill from a table, CRUD
+- [x] 5.1 Tables screen: list and status of tables (free/occupied), open a bill from a table, CRUD
   for OWNER/CASHIER, read-only for WAITER. Phone: grid of large cards; tablet: table grid next to the
   bill pane.
+  - Replaced the placeholder with a responsive POS workspace: touch-friendly table cards on phones,
+    a table grid plus service detail pane from `lg`, and localized English/Turkish copy. Occupancy is
+    derived from the backend's OPEN bills; table CRUD uses the existing typed hooks and is gated by
+    the active OWNER/CASHIER role and ACTIVE business status. WAITER and unavailable workspaces see
+    the read-only state. Opening a bill uses the backend idempotency-aware mutation hook.
+  - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
+    `npm run build`, and `npm test -- tests/unit/features/tables/table-hooks.test.tsx` (8 tests).
+    Manual viewport-matrix and live-backend checks remain unverified in this step.
 - [ ] 5.2 Bill screen: open bill, add and remove items with the optional line note (120 characters),
   running total from the server, `If-Match` versioning with conflict handling, optimistic UI that
   never invents totals. Layout per device class (phone single column with sticky total/action bar;
