@@ -45,8 +45,13 @@ function isWorkspaceSetupPath(pathname: string) {
   return pathname === "/signed-in" || pathname.startsWith("/signed-in/");
 }
 
-function isSubscriptionPath(pathname: string) {
-  return pathname === "/subscription" || pathname.startsWith("/subscription/");
+export function isBillingPath(pathname: string) {
+  return (
+    pathname === "/subscription" ||
+    pathname.startsWith("/subscription/") ||
+    pathname === "/payment" ||
+    pathname.startsWith("/payment/")
+  );
 }
 
 function GuardLoading() {
@@ -83,7 +88,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
 
     if (
       getPosAccessState(me.data.businessStatus) === "NONE" &&
-      !isSubscriptionPath(pathname) &&
+      !isBillingPath(pathname) &&
       !isWorkspaceSetupPath(pathname)
     ) {
       router.replace("/subscription");
@@ -120,7 +125,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     : "FULL";
   if (
     access === "NONE" &&
-    !isSubscriptionPath(pathname) &&
+    !isBillingPath(pathname) &&
     !isWorkspaceSetupPath(pathname)
   ) {
     return <GuardLoading />;

@@ -345,9 +345,27 @@
   },
   "PaymentPage": {
     "loading": "Preparing payment…",
+    "refreshingStatus": "Refreshing subscription status…",
     "eyebrow": "Hosted payment",
     "title": "Complete your subscription",
     "body": "Your payment is handled securely by iyzico. Card details never pass through this app.",
+    "returnEyebrow": "Payment return",
+    "backendStatus": "Backend subscription status",
+    "accessFromBackend": "Access is available according to the current backend state.",
+    "accessPending": "Access has not been granted by the backend yet.",
+    "accessEnds": "Access until {date}",
+    "statusUnavailableTitle": "Subscription status unavailable",
+    "statusUnavailableBody": "The payment result was received, but the current business state could not be refreshed.",
+    "return": {
+      "success": {
+        "title": "Payment result received",
+        "body": "The provider callback was received. Your access is shown only from the refreshed business status below."
+      },
+      "failed": {
+        "title": "Payment was not completed",
+        "body": "The provider reported an unsuccessful payment. Your current access remains unchanged."
+      }
+    },
     "missingTitle": "Payment session unavailable",
     "missingBody": "Start checkout from the subscription workspace again.",
     "backToSubscription": "Back to subscription"

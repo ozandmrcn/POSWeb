@@ -823,9 +823,13 @@ All API calls in Phases 4-9 follow D7 (one hook per endpoint, server data in Tan
     `/payment` route. The checkout session stays in TanStack Query memory only; provider HTML is
     mounted on the payment surface and no card fields or payment tokens are stored in the URL.
     Added schema and endpoint coverage. Sandbox callback/return verification remains in 4.3.
-- [ ] 4.3 Payment return page (`/{locale}/payment?status=success|failed`): show a neutral result,
+- [x] 4.3 Payment return page (`/{locale}/payment?status=success|failed`): show a neutral result,
   then re-read business status from the backend; access is shown only from backend state. A replayed
   or manipulated URL must not change what the user can do.
+  - Completed 2026-12-16: added neutral success/failed return states, strict callback-status parsing,
+    a fresh owned-business status read with backend access level and expiry, and a billing-route guard
+    exception for pending-payment return flows. Unknown or replayed query values do not grant access.
+    Added unit coverage for callback parsing and pending-business payment-route access.
 - [ ] 4.4 Explicit renewal (`renewal: true`) and owner cancel (`/cancel`, optional `businessId`);
   explain that cancel makes the business read-only; manual subscriptions cannot be cancelled by the
   owner (`409`) and the UI says so.

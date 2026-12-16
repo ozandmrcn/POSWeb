@@ -345,9 +345,27 @@
   },
   "PaymentPage": {
     "loading": "Ödeme hazırlanıyor…",
+    "refreshingStatus": "Abonelik durumu yenileniyor…",
     "eyebrow": "Barındırılan ödeme",
     "title": "Aboneliğinizi tamamlayın",
     "body": "Ödemeniz iyzico tarafından güvenli şekilde işlenir. Kart bilgileri bu uygulamadan geçmez.",
+    "returnEyebrow": "Ödeme dönüşü",
+    "backendStatus": "Backend abonelik durumu",
+    "accessFromBackend": "Erişim, güncel backend durumuna göre kullanılabilir.",
+    "accessPending": "Erişim henüz backend tarafından verilmedi.",
+    "accessEnds": "Erişim: {date} tarihine kadar",
+    "statusUnavailableTitle": "Abonelik durumu alınamadı",
+    "statusUnavailableBody": "Ödeme sonucu alındı ancak güncel işletme durumu yenilenemedi.",
+    "return": {
+      "success": {
+        "title": "Ödeme sonucu alındı",
+        "body": "Sağlayıcı dönüşü alındı. Erişiminiz yalnızca aşağıdaki yenilenmiş işletme durumuna göre gösterilir."
+      },
+      "failed": {
+        "title": "Ödeme tamamlanmadı",
+        "body": "Sağlayıcı başarısız ödeme bildirdi. Mevcut erişiminiz değiştirilmedi."
+      }
+    },
     "missingTitle": "Ödeme oturumu bulunamadı",
     "missingBody": "Ödemeyi abonelik çalışma alanından yeniden başlatın.",
     "backToSubscription": "Aboneliğe dön"

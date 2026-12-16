@@ -15,6 +15,7 @@ import { startSubscriptionMutationOptions } from "@/features/billing/hooks/use-s
 import { plansQueryOptions } from "@/features/billing/hooks/use-plans";
 import { ownedBusinessQueryOptions } from "@/features/businesses/hooks/use-owned-business";
 import { createCheckoutSchema } from "@/features/billing/schemas";
+import { parsePaymentReturnStatus } from "@/features/billing/payment-return";
 import { server } from "../../api/server";
 
 beforeAll(() => {
@@ -142,6 +143,16 @@ describe("checkout schema", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe("payment return status", () => {
+  it("accepts only neutral provider callback values", () => {
+    expect(parsePaymentReturnStatus("success")).toBe("success");
+    expect(parsePaymentReturnStatus("failed")).toBe("failed");
+    expect(parsePaymentReturnStatus("active")).toBeNull();
+    expect(parsePaymentReturnStatus("1")).toBeNull();
+    expect(parsePaymentReturnStatus(null)).toBeNull();
   });
 });
 

@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getPosAccessState,
+  isBillingPath,
   requiredRoleForPath,
 } from "@/components/layout/pos-route-guard";
 
@@ -22,5 +23,11 @@ describe("POS role routes", () => {
     expect(requiredRoleForPath("/subscription")).toBe("OWNER");
     expect(requiredRoleForPath("/tables")).toBeNull();
     expect(requiredRoleForPath("/reports/daily")).toBeNull();
+  });
+
+  it("keeps the payment return route reachable for pending businesses", () => {
+    expect(isBillingPath("/payment")).toBe(true);
+    expect(isBillingPath("/payment/return")).toBe(true);
+    expect(isBillingPath("/tables")).toBe(false);
   });
 });
