@@ -11,6 +11,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { RegisterForm } from "./register-form";
 
@@ -26,11 +27,7 @@ export function RegisterPageContent() {
   }, [state.status, router]);
 
   if (state.status !== "signed-out") {
-    return (
-      <p role="status" className="text-base text-muted-foreground">
-        {tCommon("loading")}
-      </p>
-    );
+    return <PosOsLoader label={tCommon("loading")} fullScreen={false} />;
   }
 
   return <RegisterForm />;

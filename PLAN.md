@@ -787,7 +787,10 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   - The same change added the shared POS OS loader for session/route streaming and replaced the
     generic app header with persistent rail/dock chrome. Dashboard remains the only place for global
     theme, locale and session controls; tool screens keep their workspace and OS identity without
-    reverting to SaaS header chrome. The localized 404 now uses the same POS OS system card.
+    reverting to SaaS header chrome. The localized 404 now uses the same POS OS system card. The
+    shared loader now covers auth restore, workspace data, pricing data and app route fallbacks.
+    The workspace selector exposes language/theme controls and is available as the final OS app in
+    the non-dashboard rail and mobile dock.
 - [ ] 3.6 Password screens: forgot (always the generic success message), reset with code, change
   while signed in. Handle `503 FEATURE_DISABLED` for mail.
 - Done when: register, login, create a business, switch businesses, refresh and sign out work in both

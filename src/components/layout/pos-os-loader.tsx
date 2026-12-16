@@ -7,14 +7,20 @@
  */
 import { useTranslations } from "next-intl";
 
-export function PosOsLoader({ label }: { label?: string } = {}) {
+export function PosOsLoader({
+  label,
+  fullScreen = true,
+}: {
+  label?: string;
+  fullScreen?: boolean;
+} = {}) {
   const t = useTranslations("POSOS");
   const text = label ?? t("loading");
 
   return (
     <main
       data-pos-os-loader="true"
-      className="grid min-h-dvh place-items-center overflow-hidden bg-background px-6 text-foreground"
+      className={`grid place-items-center overflow-hidden bg-background px-6 text-foreground ${fullScreen ? "min-h-dvh" : "min-h-56 rounded-2xl"}`}
     >
       <div className="flex w-full max-w-xs flex-col items-center gap-6 text-center">
         <div className="pos-os-loader-orbit" aria-hidden="true">

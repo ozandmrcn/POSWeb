@@ -47,16 +47,18 @@ workspace toolbar when needed.
 
 The global navigation has one stable identity across routes:
 
-- Phone: a fixed bottom OS dock with Home, Tables, Bills, Menu, Reports and Profile. The same six
-  destinations remain in the same order; only the active application highlight changes.
-- Tablet and desktop: a persistent left app rail/sidebar for the same core destinations, with Staff
-  and Subscription as secondary tools. The rail does not move to the right or become a page-specific
+- Phone: a fixed bottom OS dock with Home, Tables, Bills, Menu, Reports, Profile and Workspaces.
+  Workspaces is the final app and provides the account's cafe switcher plus language/theme controls.
+  The dashboard remains the home app and does not duplicate this final dock entry.
+- Tablet and desktop: a persistent left app rail/sidebar for the same core destinations, with Staff,
+  Subscription and Workspaces as secondary tools. The rail does not move to the right or become a page-specific
   menu.
 - Inside each app: feature tabs and filters belong to the workspace, not the global dock. Tables may
   have floor/section controls, Bills may have open/paid views, and Menu may have category/product
   views without changing the OS chrome.
 - Dashboard: the launcher is the home app and owns the special home header; it must not duplicate the
-  global navigation. Its dock uses the same six destinations and visual order.
+  global navigation. Its dock uses the same core destinations and visual order, while workspace access
+  remains available from the launcher controls.
 
 The right side of a desktop layout is reserved for app context such as Recent apps, bill details or
 payment controls. It is never a second global navigation bar.

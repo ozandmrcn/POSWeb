@@ -25,6 +25,9 @@ import { z } from "zod";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { useRouter } from "@/i18n/navigation";
 import { mapAuthError } from "@/features/auth/auth-errors";
 import { useAuthErrorText } from "@/features/auth/components/use-auth-error-text";
@@ -73,11 +76,7 @@ export function BusinessAccessPanel() {
   });
 
   if (!signedIn || businesses.isLoading || me.isLoading) {
-    return (
-      <p role="status" className="text-base text-muted-foreground">
-        {tCommon("loading")}
-      </p>
-    );
+    return <PosOsLoader label={tCommon("loading")} fullScreen={false} />;
   }
 
   if (businesses.isError || me.isError) {
@@ -133,6 +132,7 @@ export function BusinessAccessPanel() {
   if (rows.length === 0) {
     return (
       <section className="flex w-full max-w-lg min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-8">
+        <WorkspaceTools label={t("workspaceTools")} />
         <div className="flex items-start gap-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
             <Building2 aria-hidden="true" className="size-6" />
@@ -189,6 +189,7 @@ export function BusinessAccessPanel() {
 
   return (
     <section className="flex w-full max-w-2xl min-w-0 flex-col gap-5 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-8">
+      <WorkspaceTools label={t("workspaceTools")} />
       <div className="flex items-start gap-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
           <Building2 aria-hidden="true" className="size-6" />
@@ -235,5 +236,19 @@ export function BusinessAccessPanel() {
         })}
       </div>
     </section>
+  );
+}
+
+function WorkspaceTools({ label }: { label: string }) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+      <span className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        {label}
+      </span>
+      <div className="flex min-w-0 items-center gap-2">
+        <LocaleSwitcher />
+        <ThemeSwitcher />
+      </div>
+    </div>
   );
 }

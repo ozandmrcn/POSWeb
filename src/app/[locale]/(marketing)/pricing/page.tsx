@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Banner } from "@/components/banner";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 
 type Plan = { id: string; name: string; price: number; currency: string };
 
@@ -39,9 +40,9 @@ export default function PricingPage() {
         </div>
       )}
       {plans === null && !error && (
-        <p className="mt-6 max-w-2xl rounded-2xl border border-dashed bg-accent/60 p-6 text-base text-accent-foreground">
-          {t("loading")}
-        </p>
+        <div className="mt-6 max-w-2xl">
+          <PosOsLoader label={t("loading")} fullScreen={false} />
+        </div>
       )}
       {plans !== null && plans.length === 0 && (
         <p className="mt-6 max-w-2xl rounded-2xl border border-dashed bg-accent/60 p-6 text-base text-accent-foreground">

@@ -48,6 +48,8 @@ describe("app shell", () => {
     expect(appShell).toContain("md:hidden");
     expect(appShell).toContain("pb-safe");
     expect(appShell).toContain('"profile",');
+    expect(appShell).toContain('"workspace",');
+    expect(appShell).toContain("grid-cols-7");
   });
 
   test("shows the side rail from md and the full sidebar from xl", () => {
@@ -146,5 +148,7 @@ describe("shell ownership and stub routes", () => {
     expect(tr.MarketingShell.nav.pricing.length).toBeGreaterThan(
       en.MarketingShell.nav.pricing.length,
     );
+    expect(en.AppShell.nav.workspace).toBe("Workspaces");
+    expect(tr.AppShell.nav.workspace).toBe("Çalışma alanları");
   });
 });

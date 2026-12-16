@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import {
   LoginPageContent,
   type LoginNotice,
@@ -78,9 +79,7 @@ export default async function LoginPage({
         <div className="mt-6 min-w-0">
           <Suspense
             fallback={
-              <p role="status" className="text-base text-muted-foreground">
-                {tCommon("loading")}
-              </p>
+              <PosOsLoader label={tCommon("loading")} fullScreen={false} />
             }
           >
             <LoginBody searchParams={searchParams} />

@@ -126,7 +126,8 @@
       "reports": "Reports",
       "staff": "Staff",
       "profile": "Profile",
-      "subscription": "Subscription"
+      "subscription": "Subscription",
+      "workspace": "Workspaces"
     },
     "demoAction": "Demo primary action"
   },
@@ -317,6 +318,7 @@
       "createAction": "Create business",
       "creating": "Creating…",
       "workspaceLabel": "Workspace selector",
+      "workspaceTools": "Workspace controls",
       "chooseTitle": "Choose your active business",
       "chooseBody": "Each device can work in its own cafe workspace. Choose the business this session should use.",
       "active": "Active workspace",

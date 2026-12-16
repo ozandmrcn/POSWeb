@@ -16,6 +16,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { BusinessAccessPanel } from "@/features/businesses/components/business-access-panel";
 import { SignOutButton } from "./sign-out-button";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 
 export function SignedInPlaceholder() {
   const t = useTranslations("Auth.signedIn");
@@ -61,9 +62,7 @@ export function SignedInPlaceholder() {
           </section>
         </div>
       ) : (
-        <p role="status" className="text-base text-muted-foreground">
-          {tCommon("loading")}
-        </p>
+        <PosOsLoader label={tCommon("loading")} fullScreen={false} />
       )}
     </main>
   );

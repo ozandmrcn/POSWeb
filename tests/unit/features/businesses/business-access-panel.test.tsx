@@ -6,6 +6,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { http, HttpResponse } from "msw";
 import {
   afterAll,
@@ -24,6 +25,12 @@ import { server } from "../../api/server";
 
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/signed-in",
+  Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+}));
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const API_BASE = "http://localhost:3000";

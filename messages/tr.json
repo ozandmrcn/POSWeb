@@ -126,7 +126,8 @@
       "reports": "Raporlar",
       "staff": "Personel",
       "profile": "Profil",
-      "subscription": "Abonelik"
+      "subscription": "Abonelik",
+      "workspace": "Çalışma alanları"
     },
     "demoAction": "Birincil işlem örneği"
   },
@@ -317,6 +318,7 @@
       "createAction": "İşletme oluştur",
       "creating": "Oluşturuluyor…",
       "workspaceLabel": "Çalışma alanı seçici",
+      "workspaceTools": "Çalışma alanı kontrolleri",
       "chooseTitle": "Aktif işletmenizi seçin",
       "chooseBody": "Her cihaz kendi kafe çalışma alanında çalışabilir. Bu oturumun kullanacağı işletmeyi seçin.",
       "active": "Aktif çalışma alanı",

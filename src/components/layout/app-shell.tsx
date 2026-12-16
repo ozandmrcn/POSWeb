@@ -1,11 +1,11 @@
 /*
  * POS app shell (item 1.2). Client component because active-link state
  * comes from the current pathname; pages still server-render through it.
- * Navigation follows the locked dimensions: a persistent bottom dock with six
+ * Navigation follows the locked dimensions: a persistent bottom dock with seven
  * primary destinations on phones, an icon side rail from md, and a full
  * labelled sidebar from xl. The aside is one element whose width and label
  * presentation change at xl, so rail and sidebar never duplicate DOM.
- * Bottom-nav labels use the caption text size on purpose: five labelled
+ * Bottom-nav labels use the caption text size on purpose: seven icon targets
  * 44px targets must fit a 320px phone, and the labels are meta text, not
  * body copy. Rail labels wrap inside the rail width instead of overflowing.
  */
@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
   Armchair,
+  Building2,
   ChartColumn,
   CreditCard,
   LayoutDashboard,
@@ -42,6 +43,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: "staff", href: "/staff", icon: Users },
   { key: "profile", href: "/profile", icon: UserRound },
   { key: "subscription", href: "/subscription", icon: CreditCard },
+  { key: "workspace", href: "/signed-in", icon: Building2 },
 ];
 
 // The phone dock stays identical across app routes so navigation feels like a
@@ -53,6 +55,7 @@ const BOTTOM_NAV_KEYS = [
   "menu",
   "reports",
   "profile",
+  "workspace",
 ];
 
 const focusClassName =
@@ -154,7 +157,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             data-os-dock="true"
             className="sticky bottom-0 z-40 border-t bg-background pb-safe md:hidden"
           >
-            <ul className="grid min-h-16 grid-cols-6">
+            <ul className="grid min-h-16 grid-cols-7">
               {NAV_ITEMS.filter((item) =>
                 BOTTOM_NAV_KEYS.includes(item.key),
               ).map((item) => {
