@@ -13,6 +13,7 @@ import { planKeys } from "@/features/billing/keys";
 import { cancelSubscriptionMutationOptions } from "@/features/billing/hooks/use-cancel-subscription";
 import { startSubscriptionMutationOptions } from "@/features/billing/hooks/use-start-subscription";
 import { plansQueryOptions } from "@/features/billing/hooks/use-plans";
+import { ownedBusinessQueryOptions } from "@/features/businesses/hooks/use-owned-business";
 import { server } from "../../api/server";
 
 beforeAll(() => {
@@ -68,6 +69,37 @@ describe("plansQueryOptions", () => {
     const result = await options.queryFn!({ signal: undefined } as never);
     expect(result.data[0]?.code).toBe("cafe-monthly");
     expect(result.meta.hasMore).toBe(false);
+  });
+});
+
+describe("owned business detail", () => {
+  it("reads backend-owned access and payment state", async () => {
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => null,
+      logoutFn: async () => undefined,
+    });
+    manager.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    const client = createApiClient({
+      baseUrl: "http://localhost:3000",
+      getAccessToken: () => manager.getAccessToken(),
+    });
+    const options = ownedBusinessQueryOptions({
+      targetBusinessId: "business-3",
+      businessId: "business-3",
+      client,
+      manager,
+    });
+
+    const result = await options.queryFn!({ signal: undefined } as never);
+
+    expect(result).toMatchObject({
+      businessId: "business-3",
+      status: "ACTIVE",
+      accessLevel: "FULL",
+      accessEndsAt: "2027-01-15T10:30:00.000Z",
+    });
   });
 });
 

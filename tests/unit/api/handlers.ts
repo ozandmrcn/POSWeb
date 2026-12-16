@@ -279,6 +279,28 @@ export const handlers = [
       meta: { nextCursor: null, hasMore: false },
     });
   }),
+  http.get(`${API_BASE}/v1/businesses/business-3`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      businessId: "business-3",
+      businessName: "Cafe Pembe",
+      role: "OWNER",
+      status: "ACTIVE",
+      accessLevel: "FULL",
+      accessEndsAt: "2027-01-15T10:30:00.000Z",
+      closed: false,
+    });
+  }),
   http.get(`${API_BASE}/v1/businesses/:businessId`, ({ request, params }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(

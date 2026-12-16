@@ -808,8 +808,13 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
 
 ## Phase 4: Subscription and payment
 All API calls in Phases 4-9 follow D7 (one hook per endpoint, server data in TanStack Query only).
-- [ ] 4.1 Subscription screen: current business status and `accessEndsAt` from
+- [x] 4.1 Subscription screen: current business status and `accessEndsAt` from
   `GET /v1/businesses/{id}`, plan list, per-business payment state when the owner has several.
+  - Completed 2026-12-16: replaced the subscription placeholder with a localized OS-style
+    workspace that reads backend-owned status, access level and `accessEndsAt`, lists every owned
+    business payment state, and renders backend-owned plans with locale-aware currency formatting.
+    Added the owned-business detail hook, EN/TR translations, loader/error states, MSW coverage and
+    unit coverage. Checkout actions remain in 4.2.
 - [ ] 4.2 Checkout start (`POST /v1/billing/subscriptions` with optional `businessId` and an
   `Idempotency-Key` created once per intent): render the returned `checkoutFormContent` safely in the
   payment page. Handle `409` (already active, renewal needed) and `422`/`503` provider failures.

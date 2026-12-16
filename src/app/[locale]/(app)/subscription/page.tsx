@@ -1,19 +1,9 @@
 /*
- * Placeholder app page (item 1.2 stub). It exists so the app shell
- * navigation is fully usable before the real screen lands in its phase
- * item; that item replaces this file, keeping the route and shell intact.
+ * Subscription workspace route (Web PLAN 4.1). The client component owns
+ * authenticated queries and renders the OS-style subscription surface.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { SubscriptionPageContent } from "@/features/billing/components/subscription-page-content";
 
-export default async function SubscriptionPage() {
-  const t = await getTranslations("AppShell");
-  const placeholder = await getTranslations("Placeholder");
-
-  return (
-    <PlaceholderPage
-      title={t("nav.subscription")}
-      description={placeholder("description")}
-    />
-  );
+export default function SubscriptionPage() {
+  return <SubscriptionPageContent />;
 }

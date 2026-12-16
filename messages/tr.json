@@ -286,6 +286,33 @@
     "empty": "Kullanılabilir plan yok.",
     "perMonth": "/ ay"
   },
+  "SubscriptionPage": {
+    "loading": "Abonelik çalışma alanı yükleniyor…",
+    "error": "Abonelik verileri yüklenemedi.",
+    "errorBody": "Sayfayı yenileyip tekrar deneyin. Erişiminiz hâlâ backend tarafından kontrol edilir.",
+    "eyebrow": "Faturalandırma çalışma alanı",
+    "title": "Abonelik ve erişim",
+    "body": "Her kafenin ödeme durumunu ve işletmeniz için kullanılabilir planları inceleyin.",
+    "activeBusiness": "Aktif işletme",
+    "unknownBusiness": "Aktif işletme",
+    "statusUnknown": "Durum kullanılamıyor",
+    "accessEnds": "Erişim: {date} tarihine kadar",
+    "businessesTitle": "İşletmeleriniz",
+    "plansTitle": "Kullanılabilir planlar",
+    "plansBody": "Plan fiyatı ve para birimi backend tarafından sağlanır.",
+    "plansEmpty": "Şu anda kullanılabilir plan yok.",
+    "intervals": {
+      "MONTHLY": "/ ay",
+      "YEARLY": "/ yıl"
+    },
+    "statuses": {
+      "PENDING_PAYMENT": "Ödeme gerekli",
+      "ACTIVE": "Aktif",
+      "PAST_DUE": "Ödeme gecikmiş",
+      "CANCELLED": "İptal edildi",
+      "EXPIRED": "Süresi doldu"
+    }
+  },
   "Legal": {
     "title": "Yasal",
     "draft": "Nihai yasal metin sağlanana kadar taslak yer tutucu."

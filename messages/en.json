@@ -286,6 +286,33 @@
     "empty": "No plans available.",
     "perMonth": "/ month"
   },
+  "SubscriptionPage": {
+    "loading": "Loading subscription workspace…",
+    "error": "Could not load subscription data.",
+    "errorBody": "Refresh the page and try again. Your access is still controlled by the backend.",
+    "eyebrow": "Billing workspace",
+    "title": "Subscription and access",
+    "body": "Review the payment state for each cafe and the plans available for your business.",
+    "activeBusiness": "Active business",
+    "unknownBusiness": "Active business",
+    "statusUnknown": "Status unavailable",
+    "accessEnds": "Access until {date}",
+    "businessesTitle": "Your businesses",
+    "plansTitle": "Available plans",
+    "plansBody": "Plan prices and currency are provided by the backend.",
+    "plansEmpty": "No plans are available right now.",
+    "intervals": {
+      "MONTHLY": "/ month",
+      "YEARLY": "/ year"
+    },
+    "statuses": {
+      "PENDING_PAYMENT": "Payment needed",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Past due",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired"
+    }
+  },
   "Legal": {
     "title": "Legal",
     "draft": "Draft placeholder until final legal text is provided."

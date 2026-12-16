@@ -1,0 +1,199 @@
+/*
+ * Subscription workspace (Web PLAN 4.1). Reads backend-owned business
+ * access and public plan data, then presents the current cafe's entitlement
+ * alongside every cafe membership. Checkout actions arrive in PLAN 4.2, so
+ * this screen deliberately does not invent a payment button or payment state.
+ */
+"use client";
+
+import {
+  CalendarDays,
+  CheckCircle2,
+  CircleAlert,
+  CreditCard,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Banner } from "@/components/banner";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { useSessionState } from "@/lib/session/use-session-state";
+import { useListBusinesses } from "@/features/businesses/hooks/use-list-businesses";
+import { useOwnedBusiness } from "@/features/businesses/hooks/use-owned-business";
+import { usePlans } from "../hooks/use-plans";
+import type { BillingCurrency, Plan } from "@/lib/api/types";
+
+function getStringId(value: unknown): string | null {
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function formatMoney(plan: Plan, locale: string) {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: plan.currency as BillingCurrency,
+    maximumFractionDigits: 2,
+  }).format(plan.priceKurus / 100);
+}
+
+export function SubscriptionPageContent() {
+  const t = useTranslations("SubscriptionPage");
+  const locale = useLocale();
+  const sessionState = useSessionState();
+  const signedIn = sessionState.status === "signed-in";
+  const me = useMe({ enabled: signedIn });
+  const activeBusinessId = getStringId(me.data?.businessId);
+  const businesses = useListBusinesses({ enabled: signedIn });
+  const activeBusiness = useOwnedBusiness({
+    targetBusinessId: activeBusinessId,
+    businessId: activeBusinessId,
+    enabled: signedIn && Boolean(activeBusinessId),
+  });
+  const plans = usePlans(activeBusinessId);
+
+  if (
+    !signedIn ||
+    me.isLoading ||
+    businesses.isLoading ||
+    (Boolean(activeBusinessId) && activeBusiness.isLoading) ||
+    plans.isLoading
+  ) {
+    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  }
+
+  if (
+    me.isError ||
+    businesses.isError ||
+    activeBusiness.isError ||
+    plans.isError
+  ) {
+    return (
+      <Banner variant="error" title={t("error")} description={t("errorBody")} />
+    );
+  }
+
+  const rows = businesses.data?.data ?? [];
+  const detail = activeBusiness.data;
+  const status =
+    detail?.status ??
+    rows.find((row) => row.businessId === activeBusinessId)?.status;
+  const statusTone =
+    status === "ACTIVE" ? "text-status-free" : "text-status-error";
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+      <header className="flex min-w-0 flex-col gap-2">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+          {t("eyebrow")}
+        </p>
+        <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
+        <p className="max-w-prose text-base text-muted-foreground">
+          {t("body")}
+        </p>
+      </header>
+
+      <section className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
+        <div className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+          <div className="flex min-w-0 items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                {t("activeBusiness")}
+              </p>
+              <h2 className="mt-2 truncate text-2xl font-semibold">
+                {detail?.businessName ?? t("unknownBusiness")}
+              </h2>
+            </div>
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <CreditCard aria-hidden="true" className="size-6" />
+            </span>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-2 text-base font-semibold ${statusTone}`}
+            >
+              {status === "ACTIVE" ? (
+                <CheckCircle2 aria-hidden="true" className="size-5" />
+              ) : (
+                <CircleAlert aria-hidden="true" className="size-5" />
+              )}
+              {status ? t(`statuses.${status}`) : t("statusUnknown")}
+            </span>
+            {detail?.accessEndsAt && (
+              <span className="inline-flex items-center gap-2 text-base text-muted-foreground">
+                <CalendarDays aria-hidden="true" className="size-5" />
+                {t("accessEnds", {
+                  date: new Intl.DateTimeFormat(locale, {
+                    dateStyle: "medium",
+                  }).format(new Date(detail.accessEndsAt)),
+                })}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+          <h2 className="text-xl font-semibold">{t("businessesTitle")}</h2>
+          <div className="mt-4 flex min-w-0 flex-col gap-2">
+            {rows.map((business) => (
+              <div
+                key={business.businessId}
+                className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background px-3 py-3"
+              >
+                <span className="min-w-0 truncate text-base font-medium">
+                  {business.businessName}
+                </span>
+                <span className="shrink-0 text-sm text-muted-foreground">
+                  {t(`statuses.${business.status}`)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="min-w-0">
+        <div className="mb-4">
+          <h2 className="text-2xl font-semibold">{t("plansTitle")}</h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("plansBody")}
+          </p>
+        </div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {plans.data?.data.map((plan) => (
+            <PlanCard key={plan.code} plan={plan} locale={locale} t={t} />
+          ))}
+        </div>
+        {plans.data?.data.length === 0 && (
+          <div className="rounded-3xl border border-dashed p-6 text-base text-muted-foreground">
+            {t("plansEmpty")}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function PlanCard({
+  plan,
+  locale,
+  t,
+}: {
+  plan: Plan;
+  locale: string;
+  t: ReturnType<typeof useTranslations<"SubscriptionPage">>;
+}) {
+  return (
+    <article className="flex min-w-0 flex-col gap-4 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm">
+      <div>
+        <h3 className="text-xl font-semibold break-words">{plan.name}</h3>
+        <p className="mt-2 text-base text-muted-foreground">
+          {plan.description}
+        </p>
+      </div>
+      <p className="mt-auto text-3xl font-semibold">
+        {formatMoney(plan, locale)}
+        <span className="ml-1 text-base font-normal text-muted-foreground">
+          {t(`intervals.${plan.interval}`)}
+        </span>
+      </p>
+    </article>
+  );
+}
