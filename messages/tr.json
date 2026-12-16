@@ -357,6 +357,7 @@
   },
   "PaymentPage": {
     "loading": "Ödeme sayfanız hazırlanıyor…",
+    "waitingForPaymentForm": "Güvenli ödeme formu bekleniyor…",
     "refreshingStatus": "Güncel abonelik durumunuz kontrol ediliyor…",
     "eyebrow": "Güvenli ödeme",
     "title": "Aboneliğinizi tamamlayın",

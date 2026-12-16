@@ -357,6 +357,7 @@
   },
   "PaymentPage": {
     "loading": "Preparing your payment page…",
+    "waitingForPaymentForm": "Waiting for the secure payment form…",
     "refreshingStatus": "Checking your latest subscription status…",
     "eyebrow": "Secure payment",
     "title": "Finish setting up your subscription",

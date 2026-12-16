@@ -7,8 +7,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, CircleAlert } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Link } from "@/i18n/navigation";
@@ -19,11 +21,14 @@ import { useCheckoutSession } from "../hooks/use-checkout-session";
 import { parsePaymentReturnStatus } from "../payment-return";
 
 function HostedCheckoutForm({ html }: { html: string }) {
+  const t = useTranslations("PaymentPage");
   const hostRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    setReady(false);
     host.replaceChildren();
     const template = document.createElement("template");
     template.innerHTML = html;
@@ -36,10 +41,38 @@ function HostedCheckoutForm({ html }: { html: string }) {
       script.replaceWith(replacement);
     }
     host.appendChild(template.content);
-    return () => host.replaceChildren();
+    const markReady = () => {
+      if (
+        host.querySelector(
+          "iframe, form, button, [data-checkout-provider], [id*='iyzipay'], [id*='iyzico']",
+        )
+      ) {
+        setReady(true);
+      }
+    };
+    const observer = new MutationObserver(markReady);
+    observer.observe(host, { childList: true, subtree: true });
+    markReady();
+    return () => {
+      observer.disconnect();
+      host.replaceChildren();
+    };
   }, [html]);
 
-  return <div ref={hostRef} className="min-h-80 min-w-0 overflow-x-auto" />;
+  return (
+    <div className="relative min-h-96 min-w-0">
+      {!ready && (
+        <div className="absolute inset-0 z-10 bg-card">
+          <PosOsLoader label={t("waitingForPaymentForm")} fullScreen={false} />
+        </div>
+      )}
+      <div
+        ref={hostRef}
+        aria-busy={!ready}
+        className={`min-h-96 min-w-0 overflow-x-auto transition-opacity ${ready ? "opacity-100" : "opacity-0"}`}
+      />
+    </div>
+  );
 }
 
 export function PaymentPageContent() {
@@ -90,19 +123,28 @@ export function PaymentPageContent() {
     return (
       <main className="min-h-dvh w-full bg-background px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6">
-          <header>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+          <section
+            className={`rounded-3xl border p-6 shadow-sm sm:p-8 ${returnStatus === "success" ? "border-emerald-500/40 bg-emerald-500/10" : "border-destructive/40 bg-destructive/5"}`}
+          >
+            <div
+              className={`grid size-16 place-items-center rounded-2xl ${returnStatus === "success" ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-destructive/10 text-destructive"}`}
+            >
+              {returnStatus === "success" ? (
+                <CheckCircle2 aria-hidden="true" className="size-9" />
+              ) : (
+                <CircleAlert aria-hidden="true" className="size-9" />
+              )}
+            </div>
+            <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {t("returnEyebrow")}
             </p>
             <h1 className="mt-2 break-words text-3xl font-semibold">
               {t(`return.${returnStatus}.title`)}
             </h1>
-          </header>
-          <Banner
-            variant="info"
-            title={t(`return.${returnStatus}.title`)}
-            description={t(`return.${returnStatus}.body`)}
-          />
+            <p className="mt-3 max-w-prose text-base text-muted-foreground">
+              {t(`return.${returnStatus}.body`)}
+            </p>
+          </section>
           <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {t("backendStatus")}
