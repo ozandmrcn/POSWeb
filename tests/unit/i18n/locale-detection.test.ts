@@ -65,6 +65,13 @@ describe("locale proxy", () => {
     expect(result.location).toBe(`${origin}/tr/payment?status=success`);
   });
 
+  test("prefers the payment locale over a stale locale cookie", () => {
+    const result = requestLocale("/en/payment?status=success", {
+      Cookie: "NEXT_LOCALE=en; PAYMENT_LOCALE=tr",
+    });
+    expect(result.location).toBe(`${origin}/tr/payment?status=success`);
+  });
+
   test("does not rewrite an unknown payment status", () => {
     expect(
       paymentReturnLocale({

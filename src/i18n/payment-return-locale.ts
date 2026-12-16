@@ -8,19 +8,16 @@ import type { AppLocale } from "./routing";
 export function paymentReturnLocale(options: {
   pathLocale: string;
   cookieLocale: string | undefined;
+  paymentCookieLocale?: string | undefined;
   status: string | null;
 }): AppLocale | null {
   const validStatus =
     options.status === "success" || options.status === "failed";
-  const validCookie =
-    options.cookieLocale === "en" || options.cookieLocale === "tr";
+  const preferredLocale = options.paymentCookieLocale ?? options.cookieLocale;
+  const validCookie = preferredLocale === "en" || preferredLocale === "tr";
 
-  if (
-    !validStatus ||
-    !validCookie ||
-    options.cookieLocale === options.pathLocale
-  ) {
+  if (!validStatus || !validCookie || preferredLocale === options.pathLocale) {
     return null;
   }
-  return options.cookieLocale === "en" ? "en" : "tr";
+  return preferredLocale === "en" ? "en" : "tr";
 }

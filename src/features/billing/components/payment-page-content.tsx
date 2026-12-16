@@ -9,7 +9,7 @@
 import { useEffect, useRef } from "react";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -78,9 +78,17 @@ function HostedCheckoutForm({ html }: { html: string }) {
 export function PaymentPageContent() {
   const t = useTranslations("PaymentPage");
   const tSubscription = useTranslations("SubscriptionPage");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const rawStatus = searchParams.get("status");
   const returnStatus = parsePaymentReturnStatus(rawStatus);
+
+  useEffect(() => {
+    if (!returnStatus && (locale === "en" || locale === "tr")) {
+      document.cookie = `PAYMENT_LOCALE=${locale}; Path=/; Max-Age=3600; SameSite=Lax`;
+    }
+  }, [locale, returnStatus]);
+
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });

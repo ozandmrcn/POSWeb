@@ -21,6 +21,7 @@ export default function proxy(request: NextRequest) {
   const callbackLocale = paymentReturnLocale({
     pathLocale,
     cookieLocale: request.cookies.get(localeCookieName)?.value,
+    paymentCookieLocale: request.cookies.get("PAYMENT_LOCALE")?.value,
     status: request.nextUrl.searchParams.get("status"),
   });
 
