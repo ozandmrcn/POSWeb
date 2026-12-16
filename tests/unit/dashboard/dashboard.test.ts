@@ -57,9 +57,12 @@ describe("POS operating-system dashboard", () => {
 
   test("lets the portrait launcher fill its available workspace", () => {
     expect(launcher).toContain("flex min-h-0 min-w-0 flex-col");
-    expect(launcher).toContain("min-h-0 flex-1 snap-x");
-    expect(launcher).toContain("h-full min-w-full shrink-0 snap-center");
-    expect(launcher).toContain("grid-rows-2");
+    expect(launcher).toContain(
+      "grid min-h-0 flex-1 grid-cols-2 auto-rows-max gap-3 overflow-y-auto",
+    );
+    expect(launcher).toContain("visibleApps.map((app, index)");
+    expect(launcher).not.toContain("mobileAppPages");
+    expect(launcher).not.toContain("launcherPage");
     expect(launcher).toContain('mobile && "size-12"');
     expect(launcher).toContain('mobile && "hidden"');
   });

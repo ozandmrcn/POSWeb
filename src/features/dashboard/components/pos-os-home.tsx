@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -108,8 +108,6 @@ export function PosOsHome() {
   const [online, setOnline] = useState(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
   );
-  const [launcherPage, setLauncherPage] = useState(0);
-  const mobileLauncherRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const update = () => setNow(new Date());
@@ -141,24 +139,6 @@ export function PosOsHome() {
       }).format(now)
     : t("loadingTime");
   const visibleApps = APP_DEFINITIONS.filter((app) => app.key !== "profile");
-  const mobileAppPages = Array.from(
-    { length: Math.ceil(visibleApps.length / 4) },
-    (_, pageIndex) => visibleApps.slice(pageIndex * 4, pageIndex * 4 + 4),
-  );
-
-  function handleMobileLauncherScroll() {
-    const launcher = mobileLauncherRef.current;
-    if (!launcher) return;
-    setLauncherPage(Math.round(launcher.scrollLeft / launcher.clientWidth));
-  }
-
-  function goToMobileLauncherPage(pageIndex: number) {
-    mobileLauncherRef.current?.scrollTo({
-      left: pageIndex * (mobileLauncherRef.current.clientWidth || 0),
-      behavior: "smooth",
-    });
-    setLauncherPage(pageIndex);
-  }
 
   function renderAppCard(
     { key, href, icon: Icon, tone }: AppDefinition,
@@ -310,52 +290,11 @@ export function PosOsHome() {
               </span>
             </div>
             <div
-              ref={mobileLauncherRef}
               data-mobile-launcher="true"
-              onScroll={handleMobileLauncherScroll}
-              className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+              className="pos-os-scrollbar grid min-h-0 flex-1 grid-cols-2 auto-rows-max gap-3 overflow-y-auto overscroll-contain md:hidden"
               aria-label={t("mobileLauncherLabel")}
             >
-              {mobileAppPages.map((apps, pageIndex) => (
-                <div
-                  key={pageIndex}
-                  className="grid h-full min-w-full shrink-0 snap-center grid-cols-2 grid-rows-2 gap-3 px-0.5"
-                >
-                  {apps.map((app, index) =>
-                    renderAppCard(app, pageIndex * 4 + index, true),
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="mt-1 flex justify-center gap-2 md:hidden">
-              {mobileAppPages.map((_, pageIndex) => (
-                <button
-                  key={pageIndex}
-                  type="button"
-                  aria-label={t("mobileLauncherPage", {
-                    page: pageIndex + 1,
-                  })}
-                  aria-current={launcherPage === pageIndex ? "page" : undefined}
-                  onClick={() => goToMobileLauncherPage(pageIndex)}
-                  className={cn(
-                    "min-h-11 min-w-11 rounded-full p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                    launcherPage === pageIndex ? "bg-primary" : "bg-muted",
-                  )}
-                >
-                  <span className="sr-only">
-                    {t("mobileLauncherPage", { page: pageIndex + 1 })}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "block size-2 rounded-full",
-                      launcherPage === pageIndex
-                        ? "bg-primary-foreground"
-                        : "bg-muted-foreground",
-                    )}
-                  />
-                </button>
-              ))}
+              {visibleApps.map((app, index) => renderAppCard(app, index, true))}
             </div>
             <div className="hidden min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid xl:grid-cols-4">
               {visibleApps.map((app, index) => renderAppCard(app, index))}
