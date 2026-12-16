@@ -303,8 +303,84 @@
   }
 }
 
+@keyframes pos-os-loader-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pos-os-loader-orbit {
+  position: relative;
+  display: grid;
+  width: 7rem;
+  height: 7rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--card) 82%, var(--primary));
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.pos-os-loader-orbit::before,
+.pos-os-loader-orbit::after {
+  position: absolute;
+  inset: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 34%, transparent);
+  border-radius: 1.5rem;
+  content: "";
+  animation: pos-os-loader-orbit 5s linear infinite;
+}
+
+.pos-os-loader-orbit::after {
+  inset: 1.45rem;
+  border-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  animation-direction: reverse;
+  animation-duration: 3.5s;
+}
+
+.pos-os-loader-core {
+  z-index: 1;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 1.2rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.pos-os-loader-dot {
+  position: absolute;
+  z-index: 2;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 0 0.8rem color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+.pos-os-loader-dot-a {
+  top: 0.35rem;
+}
+.pos-os-loader-dot-b {
+  right: 0.35rem;
+  bottom: 1.1rem;
+}
+.pos-os-loader-dot-c {
+  bottom: 0.35rem;
+  left: 1.2rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pos-os-app-card {
+    animation: none;
+  }
+
+  .pos-os-loader-orbit::before,
+  .pos-os-loader-orbit::after {
     animation: none;
   }
 }

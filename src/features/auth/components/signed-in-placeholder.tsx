@@ -1,12 +1,10 @@
 /*
  * Signed-in placeholder page body (Web PLAN 3.3, owner decision D13).
  *
- * Until item 3.4 (first business / business switching) and item 3.5
- * (route protection and access state) exist, every signed-in user — with
- * or without a business — lands here: a plain statement that sign-in
- * worked plus a sign-out button. This component is replaced by 3.4/3.5;
- * it intentionally contains no route guard beyond sending a signed-out
- * visitor back to login so the placeholder never renders as if signed in.
+ * The Session Center is the signed-in entry point and owns first-business
+ * creation or workspace selection through BusinessAccessPanel. It keeps the
+ * sign-out action reachable without turning the POS dashboard into an auth
+ * screen; route protection lives in PosRouteGuard.
  * While the restore attempt runs it shows the loading status instead of
  * bouncing a reloading user to login.
  */

@@ -57,9 +57,9 @@ describe("app shell", () => {
   });
 
   test("treats the app shell as operating-system chrome", () => {
-    expect(appShell).toContain('data-app-chrome="true"');
-    expect(appShell).toContain("systemLabel");
-    expect(appShell).toContain("systemOnline");
+    expect(appShell).not.toContain('data-app-chrome="true"');
+    expect(appShell).not.toContain("<LocaleSwitcher />");
+    expect(appShell).not.toContain("<ThemeSwitcher />");
     expect(appShell).toContain("bg-sidebar-accent");
     expect(appShell).toContain('aria-current={active ? "page" : undefined}');
     expect(en.AppShell.workspaceMode).not.toBe(tr.AppShell.workspaceMode);
@@ -96,7 +96,7 @@ describe("admin shell", () => {
 describe("shell ownership and stub routes", () => {
   test("leaves the language switcher to the shells, not the root layout", () => {
     expect(rootLayout).not.toContain("LocaleSwitcher");
-    expect(appShell).toContain("<LocaleSwitcher />");
+    expect(appShell).not.toContain("<LocaleSwitcher />");
     expect(adminShell).toContain("<LocaleSwitcher />");
     expect(marketingHeader).toContain("<LocaleSwitcher />");
     // The standalone tokens page belongs to no shell, so it hosts its own.

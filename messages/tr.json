@@ -322,6 +322,11 @@
       "active": "Aktif çalışma alanı",
       "retry": "Tekrar dene"
     },
+    "guard": {
+      "loading": "Çalışma alanınız kontrol ediliyor…",
+      "readOnlyTitle": "Salt okunur çalışma alanı",
+      "readOnlyBody": "Bu işletmenin aboneliği şu anda aktif değil. Mevcut verileri inceleyebilirsiniz; erişim geri gelene kadar yazma işlemleri kapalıdır."
+    },
     "common": {
       "email": "E-posta",
       "password": "Parola",
@@ -523,6 +528,10 @@
     "paid": "Ödendi",
     "readonly": "Salt okunur",
     "error": "Hata"
+  },
+  "POSOS": {
+    "system": "POS işletim sistemi",
+    "loading": "Çalışma alanı başlatılıyor…"
   },
   "ThemeSwitcher": {
     "label": "Tema",

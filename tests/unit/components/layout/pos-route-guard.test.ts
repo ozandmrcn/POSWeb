@@ -1,0 +1,26 @@
+/* Pure route/access rules for the POS guard (Web PLAN 3.5). */
+import { describe, expect, it } from "vitest";
+import {
+  getPosAccessState,
+  requiredRoleForPath,
+} from "@/components/layout/pos-route-guard";
+
+describe("POS access state", () => {
+  it("maps backend business statuses to access levels", () => {
+    expect(getPosAccessState("ACTIVE")).toBe("FULL");
+    expect(getPosAccessState("CANCELLED")).toBe("READ_ONLY");
+    expect(getPosAccessState("EXPIRED")).toBe("READ_ONLY");
+    expect(getPosAccessState("PENDING_PAYMENT")).toBe("NONE");
+    expect(getPosAccessState("PAST_DUE")).toBe("NONE");
+    expect(getPosAccessState(null)).toBe("FULL");
+  });
+});
+
+describe("POS role routes", () => {
+  it("keeps staff and subscription owner-only", () => {
+    expect(requiredRoleForPath("/staff")).toBe("OWNER");
+    expect(requiredRoleForPath("/subscription")).toBe("OWNER");
+    expect(requiredRoleForPath("/tables")).toBeNull();
+    expect(requiredRoleForPath("/reports/daily")).toBeNull();
+  });
+});

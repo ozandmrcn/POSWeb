@@ -1,0 +1,142 @@
+/*
+ * Client-side POS route and access guard (Web PLAN 3.5).
+ *
+ * The refresh token is httpOnly, so the browser cannot make a reliable route
+ * decision before SessionManager restores the access token. This guard waits
+ * for that in-memory state, reads the backend-owned `/v1/auth/me` context,
+ * then keeps claim-less users in the workspace setup screen. Business status
+ * is the available public access signal in the current OpenAPI contract:
+ * ACTIVE is full access, CANCELLED/EXPIRED are read-only, and
+ * PENDING_PAYMENT/PAST_DUE have no POS access. No tenant id or role is
+ * accepted from the URL or client input.
+ */
+"use client";
+
+import type { ReactNode } from "react";
+import { useEffect } from "react";
+import { useTranslations } from "next-intl";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { Banner } from "@/components/banner";
+import { AppShell } from "./app-shell";
+import { PosOsLoader } from "./pos-os-loader";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { useSessionState } from "@/lib/session/use-session-state";
+import type { MeResponse } from "@/lib/api/types";
+
+export type PosAccessState = "FULL" | "READ_ONLY" | "NONE";
+
+export function getPosAccessState(
+  status: MeResponse["businessStatus"],
+): PosAccessState {
+  if (status === "CANCELLED" || status === "EXPIRED") return "READ_ONLY";
+  if (status === "PENDING_PAYMENT" || status === "PAST_DUE") return "NONE";
+  return "FULL";
+}
+
+export function requiredRoleForPath(pathname: string): "OWNER" | null {
+  if (pathname === "/staff" || pathname.startsWith("/staff/")) return "OWNER";
+  if (pathname === "/subscription" || pathname.startsWith("/subscription/")) {
+    return "OWNER";
+  }
+  return null;
+}
+
+function isWorkspaceSetupPath(pathname: string) {
+  return pathname === "/signed-in" || pathname.startsWith("/signed-in/");
+}
+
+function isSubscriptionPath(pathname: string) {
+  return pathname === "/subscription" || pathname.startsWith("/subscription/");
+}
+
+function GuardLoading() {
+  const t = useTranslations("Auth.guard");
+  return <PosOsLoader label={t("loading")} />;
+}
+
+export function PosRouteGuard({ children }: { children: ReactNode }) {
+  const t = useTranslations("Auth.guard");
+  const sessionState = useSessionState();
+  const pathname = usePathname();
+  const router = useRouter();
+  const signedIn = sessionState.status === "signed-in";
+  const me = useMe({ enabled: signedIn });
+
+  useEffect(() => {
+    if (sessionState.status === "signed-out") {
+      router.replace("/login");
+      return;
+    }
+    if (!signedIn || me.isLoading || me.isError || !me.data) return;
+
+    if (!me.data.businessId && !isWorkspaceSetupPath(pathname)) {
+      router.replace("/signed-in");
+      return;
+    }
+    if (!me.data.businessId) return;
+
+    const requiredRole = requiredRoleForPath(pathname);
+    if (requiredRole && me.data.userRole !== requiredRole) {
+      router.replace("/dashboard");
+      return;
+    }
+
+    if (
+      getPosAccessState(me.data.businessStatus) === "NONE" &&
+      !isSubscriptionPath(pathname) &&
+      !isWorkspaceSetupPath(pathname)
+    ) {
+      router.replace("/subscription");
+    }
+  }, [
+    me.data,
+    me.isError,
+    me.isLoading,
+    pathname,
+    router,
+    sessionState.status,
+    signedIn,
+  ]);
+
+  if (
+    sessionState.status !== "signed-in" ||
+    me.isLoading ||
+    me.isError ||
+    !me.data
+  ) {
+    return <GuardLoading />;
+  }
+
+  if (!me.data.businessId && !isWorkspaceSetupPath(pathname)) {
+    return <GuardLoading />;
+  }
+
+  const requiredRole = requiredRoleForPath(pathname);
+  if (requiredRole && me.data.userRole !== requiredRole)
+    return <GuardLoading />;
+
+  const access = me.data.businessId
+    ? getPosAccessState(me.data.businessStatus)
+    : "FULL";
+  if (
+    access === "NONE" &&
+    !isSubscriptionPath(pathname) &&
+    !isWorkspaceSetupPath(pathname)
+  ) {
+    return <GuardLoading />;
+  }
+
+  return (
+    <AppShell>
+      {access === "READ_ONLY" && (
+        <Banner
+          variant="warning"
+          title={t("readOnlyTitle")}
+          description={t("readOnlyBody")}
+          className="mx-4 mt-3 shrink-0 md:mx-6"
+        />
+      )}
+      {children}
+    </AppShell>
+  );
+}

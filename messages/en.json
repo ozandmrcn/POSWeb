@@ -322,6 +322,11 @@
       "active": "Active workspace",
       "retry": "Try again"
     },
+    "guard": {
+      "loading": "Checking your workspace…",
+      "readOnlyTitle": "Read-only workspace",
+      "readOnlyBody": "This business subscription is not currently active. You can review existing data, but write actions are disabled until access is restored."
+    },
     "common": {
       "email": "Email",
       "password": "Password",
@@ -523,6 +528,10 @@
     "paid": "Paid",
     "readonly": "Read only",
     "error": "Error"
+  },
+  "POSOS": {
+    "system": "POS operating system",
+    "loading": "Starting workspace…"
   },
   "ThemeSwitcher": {
     "label": "Theme",

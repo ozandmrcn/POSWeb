@@ -29,18 +29,19 @@ The owner supplied a Menulux restaurant POS page and a screenshot of its product
 
 The authenticated shell is the operating-system chrome:
 
-- persistent app identity and active business context;
+- persistent app identity and active business context through the rail/dock;
 - shift and notification awareness;
-- profile, theme and locale controls;
+- dashboard-owned profile, theme and locale controls;
 - a dock/launcher-like navigation that changes density by viewport;
 - a clear active-tool state;
 - a content workspace that can grow without horizontal page overflow.
 
 The chrome should be recognizable across every route, but it must not consume the space needed for
 service work. It is one persistent system layer: changing from Tables to Bills or Menu changes the
-active application, not the operating environment. Use a compact, modern system bar on tool screens;
-the launcher owns its own home header and dock. Theme is a single persistent dark/light control in
-this chrome, not a page-specific setting that disappears during navigation.
+active application, not the operating environment. Dashboard owns the system status/header controls
+(time, business context, theme, locale and session center). Tool screens do not render a generic SaaS
+header; their persistent rail or bottom dock is the system chrome, while each tool owns its own compact
+workspace toolbar when needed.
 
 ### Navigation contract
 

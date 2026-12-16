@@ -772,9 +772,22 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     dashboard after a successful create/switch. Added localized English/Turkish copy and jsdom/MSW
     coverage for both claim-less and multi-business states. The broader route guards and access-level
     redirects remain item 3.5.
-- [ ] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
+- [x] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
   level (`FULL`/`READ_ONLY`/`NONE`) from `GET /v1/auth/me`; read-only banner; `NONE` redirects to the
   subscription screen.
+  - Completed 2026-12-16: added the client POS route guard around the app shell. It waits for
+    SessionManager restoration, redirects signed-out users to login, claim-less users to workspace
+    setup, restricts owner-only staff/subscription routes, maps the backend's documented business
+    statuses to FULL/READ_ONLY/NONE, shows a localized read-only banner and redirects NONE access to
+    subscription. The current OpenAPI `MeResponseDto` exposes `businessStatus` rather than a literal
+    `accessLevel`, so the documented status mapping is used without inventing a client authority or
+    changing the backend. Added pure route/access tests and verified 237 unit tests, lint, typecheck,
+    format and i18n parity. Real authenticated browser guard flows remain covered by the existing
+    mocked e2e suite; no backend change was needed.
+  - The same change added the shared POS OS loader for session/route streaming and replaced the
+    generic app header with persistent rail/dock chrome. Dashboard remains the only place for global
+    theme, locale and session controls; tool screens keep their workspace and OS identity without
+    reverting to SaaS header chrome. The localized 404 now uses the same POS OS system card.
 - [ ] 3.6 Password screens: forgot (always the generic success message), reset with code, change
   while signed in. Handle `503 FEATURE_DISABLED` for mail.
 - Done when: register, login, create a business, switch businesses, refresh and sign out work in both

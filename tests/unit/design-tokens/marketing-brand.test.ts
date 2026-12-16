@@ -3,7 +3,7 @@ import { describe, it, expect } from "vitest";
 
 /*
  * Guards for PLAN item 2.6: the marketing pages must keep the brand identity
- * applied (semantic token surfaces, brand illustration, primary brand tile)
+ * applied (semantic token surfaces, OS not-found chrome, primary brand tile)
  * and the new copy keys must exist in both locales. These are source guards
  * like the other design-token tests; visual behavior is covered by the
  * Playwright marketing-brand spec.
@@ -34,7 +34,7 @@ describe("marketing brand application (2.6)", () => {
     }
   });
 
-  it("legal pages share the branded draft shell and 404 uses the brand art", () => {
+  it("legal pages share the branded draft shell and 404 uses POS OS chrome", () => {
     const shell = read("src/components/legal-draft-page.tsx");
     expect(shell).toContain("border-primary");
     expect(shell).toContain("bg-accent");
@@ -43,7 +43,8 @@ describe("marketing brand application (2.6)", () => {
       expect(src, name).toContain("LegalDraftPage");
     }
     const notFound = read("src/app/[locale]/not-found.tsx");
-    expect(notFound).toContain("/brand/empty-cup.svg");
+    expect(notFound).toContain("POS OS");
+    expect(notFound).toContain("Blocks");
     expect(notFound).toContain("homeCta");
     expect(notFound).toContain("imageAlt");
   });

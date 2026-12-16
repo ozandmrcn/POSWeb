@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Test artifacts are generated and must not be linted.
     ".vitest/**",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

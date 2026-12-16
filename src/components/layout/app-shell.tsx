@@ -16,7 +16,6 @@ import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
   Armchair,
-  Activity,
   ChartColumn,
   CreditCard,
   LayoutDashboard,
@@ -26,8 +25,6 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
-import { LocaleSwitcher } from "@/components/locale-switcher";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -82,7 +79,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const siteName = useTranslations("Metadata")("siteName");
   const pathname = usePathname();
   const isOperatingSystemHome = pathname === "/dashboard";
-  const activeApp = NAV_ITEMS.find((item) => item.href === pathname);
 
   const renderSideLink = (item: NavItem) => {
     const Icon = item.icon;
@@ -147,46 +143,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {!isOperatingSystemHome && (
-          <header
-            data-app-chrome="true"
-            className="sticky top-0 z-40 flex min-h-16 items-center gap-3 border-b border-border/60 bg-background/85 px-4 backdrop-blur-xl sm:px-6"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
-                <UtensilsCrossed aria-hidden="true" className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  {t("systemLabel")}
-                </p>
-                <p className="truncate text-base font-semibold">
-                  {activeApp ? t(`nav.${activeApp.key}`) : siteName}
-                </p>
-              </div>
-            </div>
-            <span className="hidden items-center gap-2 rounded-full border border-border/70 bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground sm:inline-flex">
-              <Activity
-                aria-hidden="true"
-                className="size-3.5 text-status-free"
-              />
-              {t("systemOnline")}
-            </span>
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              <Link
-                href="/signed-in"
-                aria-label={t("sessionLink")}
-                title={t("sessionLink")}
-                className="hidden min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent sm:inline-flex"
-              >
-                <UserRound aria-hidden="true" className="size-5" />
-              </Link>
-              <LocaleSwitcher />
-              <ThemeSwitcher />
-            </div>
-          </header>
-        )}
-
         <div className="pos-os-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
           {children}
         </div>
