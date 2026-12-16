@@ -757,7 +757,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       handling behind a real proxy; real-device keyboard behaviour (emulated viewports and
       keyboard events only). Business creation/switching (3.4), guards (3.5) and password screens
       (3.6) were not built.
-- [ ] 3.4 Claim-less account flow: after login with no business, show "create your first business"
+- [x] 3.4 Claim-less account flow: after login with no business, show "create your first business"
   (`POST /v1/businesses`), receive fresh tokens and enter the app. Business list and business
   switching (`GET /v1/businesses`, `POST /v1/auth/switch-business`), including tenant-scoped cache reset.
   The tenant-scoped reset clears the session/client state as well as the Query cache. The active
@@ -766,6 +766,12 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   multiple memberships, show an explicit workspace chooser; never infer the cafe from a URL, device
   or client-supplied tenant id. Done when create, chooser, switch, refresh and sign-out are covered
   in both locales and at least one phone, tablet and desktop viewport.
+  - Completed 2026-12-16: `BusinessAccessPanel` now reads the authenticated business list and
+    `/v1/auth/me`, renders the claim-less first-business form or an explicit multi-business chooser,
+    uses the existing token-adopting create/switch hooks with tenant cache reset, and enters the POS
+    dashboard after a successful create/switch. Added localized English/Turkish copy and jsdom/MSW
+    coverage for both claim-less and multi-business states. The broader route guards and access-level
+    redirects remain item 3.5.
 - [ ] 3.5 Route protection and access state: guards for signed-out, claim-less, role and access
   level (`FULL`/`READ_ONLY`/`NONE`) from `GET /v1/auth/me`; read-only banner; `NONE` redirects to the
   subscription screen.

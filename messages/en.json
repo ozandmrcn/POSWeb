@@ -307,6 +307,21 @@
     "success": "Message sent."
   },
   "Auth": {
+    "business": {
+      "claimlessLabel": "Workspace setup",
+      "createTitle": "Create your first business",
+      "createBody": "This account is ready, but it is not connected to a cafe yet. Create the workspace that will power your POS.",
+      "businessName": "Business name",
+      "nameTooShort": "Business name must be at least {min} characters.",
+      "nameTooLong": "Business name must be at most {max} characters.",
+      "createAction": "Create business",
+      "creating": "Creating…",
+      "workspaceLabel": "Workspace selector",
+      "chooseTitle": "Choose your active business",
+      "chooseBody": "Each device can work in its own cafe workspace. Choose the business this session should use.",
+      "active": "Active workspace",
+      "retry": "Try again"
+    },
     "common": {
       "email": "Email",
       "password": "Password",

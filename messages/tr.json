@@ -307,6 +307,21 @@
     "success": "Mesaj gönderildi."
   },
   "Auth": {
+    "business": {
+      "claimlessLabel": "Çalışma alanı kurulumu",
+      "createTitle": "İlk işletmenizi oluşturun",
+      "createBody": "Bu hesap hazır, ancak henüz bir kafeye bağlı değil. POS sisteminiz için çalışma alanını oluşturun.",
+      "businessName": "İşletme adı",
+      "nameTooShort": "İşletme adı en az {min} karakter olmalıdır.",
+      "nameTooLong": "İşletme adı en fazla {max} karakter olabilir.",
+      "createAction": "İşletme oluştur",
+      "creating": "Oluşturuluyor…",
+      "workspaceLabel": "Çalışma alanı seçici",
+      "chooseTitle": "Aktif işletmenizi seçin",
+      "chooseBody": "Her cihaz kendi kafe çalışma alanında çalışabilir. Bu oturumun kullanacağı işletmeyi seçin.",
+      "active": "Aktif çalışma alanı",
+      "retry": "Tekrar dene"
+    },
     "common": {
       "email": "E-posta",
       "password": "Parola",
