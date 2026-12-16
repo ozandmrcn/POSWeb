@@ -854,10 +854,18 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
     `npm run build`, and `npm test -- tests/unit/features/tables/table-hooks.test.tsx` (8 tests).
     Manual viewport-matrix and live-backend checks remain unverified in this step.
-- [ ] 5.2 Bill screen: open bill, add and remove items with the optional line note (120 characters),
+- [x] 5.2 Bill screen: open bill, add and remove items with the optional line note (120 characters),
   running total from the server, `If-Match` versioning with conflict handling, optimistic UI that
   never invents totals. Layout per device class (phone single column with sticky total/action bar;
   tablet landscape three panes).
+  - Replaced the bills placeholder with the POS order workspace: open-bill selector, searchable
+    active menu, 120-character next-line note, server-authoritative line totals, remaining amount and
+    total, plus phone/tablet/desktop layouts. Add/remove item hooks now send the rendered bill version
+    as `If-Match`; a `VERSION_CONFLICT` refreshes the detail and asks the operator to review it. The
+    Tables workspace now links an open bill into this locale-preserving route.
+  - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
+    `npm run build`, and the bill/table hook tests (23 tests). Manual viewport-matrix and live-backend
+    checks remain unverified in this step.
 - [ ] 5.3 Close bill (cash or card) with a stable `Idempotency-Key`, cancel bill with a required
   reason (OWNER/CASHIER), move bill to another free table. Confirmation sheets sized for touch.
 - [ ] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile

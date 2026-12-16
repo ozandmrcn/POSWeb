@@ -1,19 +1,9 @@
 /*
- * Placeholder app page (item 1.2 stub). It exists so the app shell
- * navigation is fully usable before the real screen lands in its phase
- * item; that item replaces this file, keeping the route and shell intact.
+ * Bill workspace route (Web PLAN 5.2). The client feature owns bill
+ * selection, menu actions and server-authoritative bill mutations.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { BillsPageContent } from "@/features/bills/components/bills-page-content";
 
-export default async function BillsPage() {
-  const t = await getTranslations("AppShell");
-  const placeholder = await getTranslations("Placeholder");
-
-  return (
-    <PlaceholderPage
-      title={t("nav.bills")}
-      description={placeholder("description")}
-    />
-  );
+export default function BillsPage() {
+  return <BillsPageContent />;
 }

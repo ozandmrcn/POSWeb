@@ -38,6 +38,7 @@ export interface AddBillItemInput {
   productId: string;
   quantity: number;
   note?: string;
+  version?: number | string;
   idempotencyKey?: string;
 }
 
@@ -51,6 +52,7 @@ export function addBillItemMutationOptions(options: AddBillItemOptions = {}) {
       productId,
       quantity,
       note,
+      version,
       idempotencyKey,
     }: AddBillItemInput) => {
       const key = idempotencyKey ?? createIdempotencyKey();
@@ -63,9 +65,9 @@ export function addBillItemMutationOptions(options: AddBillItemOptions = {}) {
               quantity,
               note,
             },
-            { idempotencyKey: key },
+            { idempotencyKey: key, ifMatch: version },
           ),
-        { method: "POST", idempotencyKey: key },
+        { method: "POST", idempotencyKey: key, ifMatch: version },
       );
     },
   });

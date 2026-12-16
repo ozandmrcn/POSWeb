@@ -9,6 +9,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import {
   Check,
   CircleAlert,
@@ -325,14 +326,12 @@ export function TablesPageContent() {
                   <p className="mt-1 text-base text-muted-foreground">
                     {t("items", { count: selectedBill.items?.length ?? 0 })}
                   </p>
-                  <Button
-                    type="button"
-                    size="lg"
-                    className="mt-5 w-full"
-                    disabled
+                  <Link
+                    href={`/${locale}/bills?billId=${selectedBill.id}`}
+                    className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {t("continueBill")}
-                  </Button>
+                  </Link>
                 </div>
               ) : (
                 <div className="mt-6 rounded-2xl border border-dashed p-4">

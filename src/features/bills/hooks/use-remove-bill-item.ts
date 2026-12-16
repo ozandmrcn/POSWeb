@@ -35,6 +35,7 @@ export interface RemoveBillItemOptions {
 export interface RemoveBillItemInput {
   billId: string;
   itemId: string;
+  version?: number | string;
   idempotencyKey?: string;
 }
 
@@ -45,14 +46,20 @@ export function removeBillItemMutationOptions(
   const client = options.client ?? createAuthenticatedClient(manager);
   return mutationOptions({
     mutationKey: billKeys.removeItem(options.businessId ?? null),
-    mutationFn: ({ billId, itemId, idempotencyKey }: RemoveBillItemInput) => {
+    mutationFn: ({
+      billId,
+      itemId,
+      version,
+      idempotencyKey,
+    }: RemoveBillItemInput) => {
       const key = idempotencyKey ?? createIdempotencyKey();
       return manager.withSessionRetry(
         () =>
           client.delete<void>(`/v1/bills/${billId}/items/${itemId}`, {
             idempotencyKey: key,
+            ifMatch: version,
           }),
-        { method: "DELETE", idempotencyKey: key },
+        { method: "DELETE", idempotencyKey: key, ifMatch: version },
       );
     },
   });
