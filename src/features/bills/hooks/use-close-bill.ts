@@ -38,6 +38,7 @@ export interface CloseBillInput {
   billId: string;
   paymentMethod: "CASH" | "CARD";
   occurredAt?: string;
+  version?: number | string;
   idempotencyKey?: string;
 }
 
@@ -50,6 +51,7 @@ export function closeBillMutationOptions(options: CloseBillOptions = {}) {
       billId,
       paymentMethod,
       occurredAt,
+      version,
       idempotencyKey,
     }: CloseBillInput) => {
       const key = idempotencyKey ?? createIdempotencyKey();
@@ -61,9 +63,9 @@ export function closeBillMutationOptions(options: CloseBillOptions = {}) {
               paymentMethod,
               occurredAt,
             },
-            { idempotencyKey: key },
+            { idempotencyKey: key, ifMatch: version },
           ),
-        { method: "POST", idempotencyKey: key },
+        { method: "POST", idempotencyKey: key, ifMatch: version },
       );
     },
   });

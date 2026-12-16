@@ -866,8 +866,16 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
     `npm run build`, and the bill/table hook tests (23 tests). Manual viewport-matrix and live-backend
     checks remain unverified in this step.
-- [ ] 5.3 Close bill (cash or card) with a stable `Idempotency-Key`, cancel bill with a required
+- [x] 5.3 Close bill (cash or card) with a stable `Idempotency-Key`, cancel bill with a required
   reason (OWNER/CASHIER), move bill to another free table. Confirmation sheets sized for touch.
+  - Added touch-sized payment controls to the bill workspace: CASH/CARD payment recording with
+    integer kurus parsing, optional cash received/change support, version checks and backend-generated
+    idempotency keys. Fully paid bills can be closed with the selected method; OWNER/CASHIER can move
+    an open bill to an active free table or cancel it with a required 1–500 character reason. WAITER
+    sees order-taking controls only, while lifecycle and money actions remain hidden.
+  - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
+    `npm run build`, and the bill hook tests (15 tests). Manual viewport-matrix and live-backend checks
+    remain unverified in this step.
 - [ ] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
   `bill.updated` (including `previousTableId`) with the cache; reconnect and token refresh handling;
   two-client e2e.
