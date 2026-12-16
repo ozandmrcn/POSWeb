@@ -87,6 +87,44 @@ export const handlers = [
     `${API_BASE}/api/auth/logout`,
     () => new HttpResponse(null, { status: 204 }),
   ),
+  http.post(`${API_BASE}/v1/auth/password/forgot`, () =>
+    HttpResponse.json(
+      {
+        message:
+          "If an account matches this email address, a password reset code has been sent.",
+      },
+      { status: 202 },
+    ),
+  ),
+  http.post(`${API_BASE}/v1/auth/password/reset`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { code?: string };
+    if (body.code !== "123456") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "INVALID_PASSWORD_RESET",
+            message: "The code is invalid or expired.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ success: true });
+  }),
+  http.post(`${API_BASE}/v1/auth/password/change`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.get(`${API_BASE}/v1/billing/plans`, () =>
     HttpResponse.json({
       data: [

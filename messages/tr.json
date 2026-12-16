@@ -118,6 +118,8 @@
     "sessionLink": "Oturum merkezini aç",
     "workspaceMode": "Operasyon çalışma alanı",
     "workspaceHint": "Servise hazır",
+    "passwordTitle": "Parolayı değiştir",
+    "passwordBody": "Parolanızı güncellerken bu oturum açık kalır. Diğer oturumlar kapatılır.",
     "nav": {
       "dashboard": "Panel",
       "tables": "Masalar",
@@ -342,7 +344,8 @@
       "emailInvalid": "Geçerli bir e-posta adresi girin.",
       "emailTooLong": "E-posta en fazla {max} karakter olabilir.",
       "passwordTooShort": "Parola en az {min} karakter olmalıdır.",
-      "passwordTooLong": "Parola en fazla {max} karakter olabilir."
+      "passwordTooLong": "Parola en fazla {max} karakter olabilir.",
+      "codeInvalid": "E-postanızdaki 6 haneli kodu girin."
     },
     "errors": {
       "invalidCredentials": "E-posta veya parola hatalı.",
@@ -352,6 +355,8 @@
       "validation": "Bazı bilgileri düzeltmeniz gerekiyor. Lütfen formu kontrol edin.",
       "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "sessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
+      "featureDisabled": "Parola e-posta gönderimi şu anda yapılandırılmamış. Lütfen yöneticiyle iletişime geçin.",
+      "passwordResetInvalid": "Bu sıfırlama kodu geçersiz veya süresi dolmuş. Yeni bir kod isteyip tekrar deneyin.",
       "server": "Bizim tarafımızda bir sorun oluştu. Lütfen tekrar deneyin."
     },
     "login": {
@@ -361,6 +366,7 @@
       "submitting": "Giriş yapılıyor…",
       "noAccount": "POSWeb'e yeni misiniz?",
       "registerLink": "Hesap oluşturun",
+      "forgotPasswordLink": "Parolanızı mı unuttunuz?",
       "accountCreated": "Hesap oluşturuldu. Lütfen giriş yapın."
     },
     "register": {
@@ -372,6 +378,35 @@
       "submitting": "Hesap oluşturuluyor…",
       "hasAccount": "Zaten hesabınız var mı?",
       "loginLink": "Giriş yapın"
+    },
+    "forgot": {
+      "title": "Parolamı unuttum",
+      "subtitle": "E-postanızı girin; eşleşen bir hesap varsa sıfırlama kodu gönderelim.",
+      "submit": "Sıfırlama kodu gönder",
+      "submitting": "Kod gönderiliyor…",
+      "success": "Eşleşen bir hesap varsa sıfırlama kodu gönderildi.",
+      "successBody": "E-postanızı kontrol edin ve kodu sıfırlama ekranında kullanın.",
+      "resetLink": "Sıfırlama kodunu gir",
+      "loginLink": "Girişe dön"
+    },
+    "reset": {
+      "title": "Parolayı sıfırla",
+      "subtitle": "Yeni bir parola belirlemek için e-postanızdaki 6 haneli kodu kullanın.",
+      "code": "Sıfırlama kodu",
+      "newPassword": "Yeni parola",
+      "passwordHint": "En az {min} karakter kullanın.",
+      "submit": "Parolayı sıfırla",
+      "submitting": "Parola sıfırlanıyor…",
+      "success": "Parolanız sıfırlandı. Yeni parolanızla giriş yapın.",
+      "loginLink": "Girişe git"
+    },
+    "change": {
+      "currentPassword": "Mevcut parola",
+      "newPassword": "Yeni parola",
+      "passwordHint": "En az 8 karakter kullanın.",
+      "submit": "Parolayı değiştir",
+      "submitting": "Parola değiştiriliyor…",
+      "success": "Parola değiştirildi. Bu oturum açık kalmaya devam ediyor."
     },
     "signedIn": {
       "sessionLabel": "Oturum merkezi",

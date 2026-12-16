@@ -126,6 +126,12 @@ export function LoginForm() {
       >
         {pending ? t("submitting") : t("submit")}
       </Button>
+      <Link
+        href="/forgot-password"
+        className="touch-target inline-flex items-center text-base font-medium text-primary underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring hover:underline"
+      >
+        {t("forgotPasswordLink")}
+      </Link>
       <p className="text-base text-muted-foreground">
         {t("noAccount")}{" "}
         <Link

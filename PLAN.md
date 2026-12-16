@@ -794,8 +794,15 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     workspace with safe-area padding so its stacked cards remain reachable on short phones. The app
     shell's flex workspace now has an explicit shrink boundary, and the EN/TR 320x568 auth e2e check
     verifies that the session center genuinely overflows and scrolls.
-- [ ] 3.6 Password screens: forgot (always the generic success message), reset with code, change
+- [x] 3.6 Password screens: forgot (always the generic success message), reset with code, change
   while signed in. Handle `503 FEATURE_DISABLED` for mail.
+  - Completed 2026-12-16: added typed hooks for the backend forgot/reset/change password
+    endpoints, localized forgot and reset screens under the marketing auth surface, and a change
+    password form inside the signed-in Profile app. Forgot responses stay generic, reset errors are
+    mapped without exposing backend messages, mail-disabled responses explain the unavailable
+    provider, and the authenticated change keeps the current session active. Added EN/TR copy,
+    route coverage, MSW hook coverage and strict six-digit code/password validation. Verified 242
+    unit tests, lint, typecheck, format, i18n parity and build.
 - Done when: register, login, create a business, switch businesses, refresh and sign out work in both
   locales on the whole viewport matrix, and signed-out/claim-less/role guards have tests.
 

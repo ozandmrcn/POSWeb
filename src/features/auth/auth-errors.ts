@@ -16,7 +16,14 @@
 import { ApiError, ApiNetworkError } from "@/lib/api/client";
 
 export type AuthErrorContext =
-  "login" | "register" | "logout" | "me" | "business";
+  | "login"
+  | "register"
+  | "logout"
+  | "me"
+  | "business"
+  | "forgot"
+  | "reset"
+  | "change";
 
 export type AuthErrorKey =
   | "invalidCredentials"
@@ -25,6 +32,8 @@ export type AuthErrorKey =
   | "validation"
   | "network"
   | "sessionExpired"
+  | "featureDisabled"
+  | "passwordResetInvalid"
   | "server";
 
 export interface MappedAuthError {
@@ -45,6 +54,20 @@ export function mapAuthError(
       return { key: "rateLimited", seconds: error.retryAfterSeconds };
     }
     if (
+      context === "forgot" &&
+      (error.status === 503 || error.code === "FEATURE_DISABLED")
+    ) {
+      return { key: "featureDisabled" };
+    }
+    if (
+      context === "reset" &&
+      (error.status === 400 ||
+        error.status === 401 ||
+        error.code === "INVALID_PASSWORD_RESET")
+    ) {
+      return { key: "passwordResetInvalid" };
+    }
+    if (
       context === "register" &&
       (error.status === 409 ||
         error.code === "REGISTRATION_REJECTED" ||
@@ -53,7 +76,7 @@ export function mapAuthError(
       return { key: "registrationRejected" };
     }
     if (
-      (context === "login" || context === "register") &&
+      (context === "login" || context === "register" || context === "change") &&
       (error.status === 401 ||
         error.code === "INVALID_CREDENTIALS" ||
         error.code === "AUTHENTICATION_REQUIRED")

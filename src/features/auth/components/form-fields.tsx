@@ -60,7 +60,7 @@ interface TextFieldProps {
   error?: string;
   type: "email" | "text";
   autoComplete: string;
-  inputMode?: "email" | "text";
+  inputMode?: "email" | "text" | "numeric";
   disabled?: boolean;
   inputProps: Record<string, unknown>;
 }

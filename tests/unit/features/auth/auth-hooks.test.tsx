@@ -19,6 +19,9 @@ import { useLogin } from "@/features/auth/hooks/use-login";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useRegister } from "@/features/auth/hooks/use-register";
+import { useChangePassword } from "@/features/auth/hooks/use-change-password";
+import { useForgotPassword } from "@/features/auth/hooks/use-forgot-password";
+import { useResetPassword } from "@/features/auth/hooks/use-reset-password";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
 import { server } from "../../api/server";
@@ -182,6 +185,73 @@ describe("useRegister", () => {
           password: "correct-password",
         }),
       ).rejects.toMatchObject({ status: 409, code: "REGISTRATION_REJECTED" });
+    });
+  });
+});
+
+describe("password hooks", () => {
+  it("keeps forgot-password responses generic", async () => {
+    const { result } = renderHook(
+      () => useForgotPassword({ client: backendClient() }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({ email: "unknown@example.test" }),
+      ).resolves.toEqual({
+        message:
+          "If an account matches this email address, a password reset code has been sent.",
+      });
+    });
+  });
+
+  it("accepts a valid reset code and rejects an invalid one", async () => {
+    const { result } = renderHook(
+      () => useResetPassword({ client: backendClient() }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({
+          email: "owner@example.test",
+          code: "123456",
+          newPassword: "new-correct-password",
+        }),
+      ).resolves.toEqual({ success: true });
+      await expect(
+        result.current.mutateAsync({
+          email: "owner@example.test",
+          code: "000000",
+          newPassword: "new-correct-password",
+        }),
+      ).rejects.toMatchObject({
+        status: 400,
+        code: "INVALID_PASSWORD_RESET",
+      });
+    });
+  });
+
+  it("changes the password through the authenticated client", async () => {
+    const { manager } = makeManager();
+    manager.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    const client = createApiClient({
+      baseUrl: API_BASE,
+      getAccessToken: () => manager.getAccessToken(),
+    });
+    const { result } = renderHook(
+      () => useChangePassword({ client, manager }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await expect(
+        result.current.mutateAsync({
+          currentPassword: "current-password",
+          newPassword: "new-correct-password",
+        }),
+      ).resolves.toBeUndefined();
     });
   });
 });

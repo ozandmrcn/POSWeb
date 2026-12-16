@@ -64,5 +64,38 @@ export function createLoginSchema(messages: AuthValidationMessages) {
   });
 }
 
+export function createForgotPasswordSchema(messages: AuthValidationMessages) {
+  return z.object({ email: emailField(messages) });
+}
+
+export function createResetPasswordSchema(
+  messages: AuthValidationMessages,
+  codeInvalid: string,
+) {
+  return z.object({
+    email: emailField(messages),
+    code: z.string().regex(/^\d{6}$/, { message: codeInvalid }),
+    newPassword: passwordField(messages),
+  });
+}
+
+export function createChangePasswordSchema(messages: AuthValidationMessages) {
+  return z.object({
+    currentPassword: z
+      .string()
+      .max(PASSWORD_MAX_LENGTH, { message: messages.passwordTooLong }),
+    newPassword: passwordField(messages),
+  });
+}
+
 export type RegisterValues = z.infer<ReturnType<typeof createRegisterSchema>>;
 export type LoginValues = z.infer<ReturnType<typeof createLoginSchema>>;
+export type ForgotPasswordValues = z.infer<
+  ReturnType<typeof createForgotPasswordSchema>
+>;
+export type ResetPasswordValues = z.infer<
+  ReturnType<typeof createResetPasswordSchema>
+>;
+export type ChangePasswordValues = z.infer<
+  ReturnType<typeof createChangePasswordSchema>
+>;

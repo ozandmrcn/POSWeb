@@ -18,6 +18,12 @@ export const authKeys = {
     [...authKeys.all(businessId), "login"] as const,
   register: (businessId: string | null) =>
     [...authKeys.all(businessId), "register"] as const,
+  forgotPassword: (businessId: string | null) =>
+    [...authKeys.all(businessId), "forgot-password"] as const,
+  resetPassword: (businessId: string | null) =>
+    [...authKeys.all(businessId), "reset-password"] as const,
+  changePassword: (businessId: string | null) =>
+    [...authKeys.all(businessId), "change-password"] as const,
   logout: (businessId: string | null) =>
     [...authKeys.all(businessId), "logout"] as const,
 };

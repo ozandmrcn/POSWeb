@@ -118,6 +118,8 @@
     "sessionLink": "Open session center",
     "workspaceMode": "Operations workspace",
     "workspaceHint": "Ready for service",
+    "passwordTitle": "Change password",
+    "passwordBody": "Keep this session active while updating your password. Other sessions will be signed out.",
     "nav": {
       "dashboard": "Dashboard",
       "tables": "Tables",
@@ -342,7 +344,8 @@
       "emailInvalid": "Enter a valid email address.",
       "emailTooLong": "Email must be at most {max} characters.",
       "passwordTooShort": "Password must be at least {min} characters.",
-      "passwordTooLong": "Password must be at most {max} characters."
+      "passwordTooLong": "Password must be at most {max} characters.",
+      "codeInvalid": "Enter the 6-digit code from your email."
     },
     "errors": {
       "invalidCredentials": "Email or password is incorrect.",
@@ -352,6 +355,8 @@
       "validation": "Some details need correction. Please check the form.",
       "network": "Could not reach the server. Check your connection and try again.",
       "sessionExpired": "Your session expired. Please sign in again.",
+      "featureDisabled": "Password email delivery is not configured right now. Please contact the administrator.",
+      "passwordResetInvalid": "This reset code is invalid or expired. Request a new code and try again.",
       "server": "Something went wrong on our side. Please try again."
     },
     "login": {
@@ -361,6 +366,7 @@
       "submitting": "Signing in…",
       "noAccount": "New to POSWeb?",
       "registerLink": "Create an account",
+      "forgotPasswordLink": "Forgot your password?",
       "accountCreated": "Account created. Please sign in."
     },
     "register": {
@@ -372,6 +378,35 @@
       "submitting": "Creating account…",
       "hasAccount": "Already have an account?",
       "loginLink": "Sign in"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email and we will send a reset code if an account matches.",
+      "submit": "Send reset code",
+      "submitting": "Sending reset code…",
+      "success": "If an account matches, a reset code has been sent.",
+      "successBody": "Check your email, then use the code on the reset screen.",
+      "resetLink": "Enter reset code",
+      "loginLink": "Back to sign in"
+    },
+    "reset": {
+      "title": "Reset password",
+      "subtitle": "Use the six-digit code from your email to choose a new password.",
+      "code": "Reset code",
+      "newPassword": "New password",
+      "passwordHint": "Use at least {min} characters.",
+      "submit": "Reset password",
+      "submitting": "Resetting password…",
+      "success": "Your password has been reset. Sign in with the new password.",
+      "loginLink": "Go to sign in"
+    },
+    "change": {
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "passwordHint": "Use at least 8 characters.",
+      "submit": "Change password",
+      "submitting": "Changing password…",
+      "success": "Password changed. This session is still active."
     },
     "signedIn": {
       "sessionLabel": "Session center",
