@@ -830,9 +830,13 @@ All API calls in Phases 4-9 follow D7 (one hook per endpoint, server data in Tan
     a fresh owned-business status read with backend access level and expiry, and a billing-route guard
     exception for pending-payment return flows. Unknown or replayed query values do not grant access.
     Added unit coverage for callback parsing and pending-business payment-route access.
-- [ ] 4.4 Explicit renewal (`renewal: true`) and owner cancel (`/cancel`, optional `businessId`);
+- [x] 4.4 Explicit renewal (`renewal: true`) and owner cancel (`/cancel`, optional `businessId`);
   explain that cancel makes the business read-only; manual subscriptions cannot be cancelled by the
   owner (`409`) and the UI says so.
+  - Completed 2026-12-16: added the owner-only renewal action with explicit `renewal: true`, a
+    touch-friendly cancellation confirmation flow, translated manual-subscription `409` handling,
+    read-only messaging and query invalidation for business/auth state after cancellation. No card
+    data is collected; provider checkout remains hosted.
 - Done when: with a mocked provider the full pay, return, activate, renew and cancel flows pass at all
   viewports; real iyzico sandbox is checked manually against the local backend stack and the result
   is recorded here.

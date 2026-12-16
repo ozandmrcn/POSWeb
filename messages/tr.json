@@ -294,6 +294,18 @@
     "title": "Abonelik ve erişim",
     "body": "Her kafenin ödeme durumunu ve işletmeniz için kullanılabilir planları inceleyin.",
     "activeBusiness": "Aktif işletme",
+    "renewAction": "Aboneliği yenile",
+    "cancelAction": "Aboneliği iptal et",
+    "cancelConfirmTitle": "Bu abonelik iptal edilsin mi?",
+    "cancelConfirmBody": "İptal işlemi, sağlayıcı durumu uygulandıktan sonra bu işletmeyi salt okunur hale getirir.",
+    "cancelConfirmAction": "İptali onayla",
+    "cancelKeepAction": "Aboneliği koru",
+    "cancelSubmitting": "İptal ediliyor…",
+    "cancelErrors": {
+      "manual": "Manuel abonelikler buradan iptal edilemez.",
+      "generic": "Abonelik iptal edilemedi.",
+      "body": "Mevcut erişiminiz değiştirilmedi. Gerekirse çalışma alanını yenileyip tekrar deneyin."
+    },
     "unknownBusiness": "Aktif işletme",
     "statusUnknown": "Durum kullanılamıyor",
     "accessEnds": "Erişim: {date} tarihine kadar",

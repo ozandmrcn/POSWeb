@@ -15,6 +15,8 @@ import {
 } from "@tanstack/react-query";
 import type { ApiClient } from "@/lib/api/client";
 import type { CancelSubscriptionRequest } from "@/lib/api/types";
+import { authKeys } from "@/features/auth/keys";
+import { businessKeys } from "@/features/businesses/keys";
 import {
   createAuthenticatedClient,
   session as defaultSession,
@@ -47,6 +49,15 @@ export function useCancelSubscription(options: CancelSubscriptionOptions = {}) {
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: planKeys.all(options.businessId ?? null),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: businessKeys.detail(
+          options.businessId ?? null,
+          options.businessId ?? "none",
+        ),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: authKeys.me(options.businessId ?? null),
       });
     },
   });

@@ -294,6 +294,18 @@
     "title": "Subscription and access",
     "body": "Review the payment state for each cafe and the plans available for your business.",
     "activeBusiness": "Active business",
+    "renewAction": "Renew subscription",
+    "cancelAction": "Cancel subscription",
+    "cancelConfirmTitle": "Cancel this subscription?",
+    "cancelConfirmBody": "Cancellation makes this business read-only after the current provider state is applied.",
+    "cancelConfirmAction": "Confirm cancellation",
+    "cancelKeepAction": "Keep subscription",
+    "cancelSubmitting": "Cancelling…",
+    "cancelErrors": {
+      "manual": "Manual subscriptions cannot be cancelled here.",
+      "generic": "The subscription could not be cancelled.",
+      "body": "Your current access remains unchanged. Refresh the workspace and try again if needed."
+    },
     "unknownBusiness": "Active business",
     "statusUnknown": "Status unavailable",
     "accessEnds": "Access until {date}",

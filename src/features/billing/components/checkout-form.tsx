@@ -67,9 +67,11 @@ function Field({
 export function CheckoutForm({
   businessId,
   planCode,
+  renewal = false,
 }: {
   businessId: string | null;
   planCode: string;
+  renewal?: boolean;
 }) {
   const t = useTranslations("SubscriptionPage");
   const router = useRouter();
@@ -115,6 +117,7 @@ export function CheckoutForm({
     setErrorKey(null);
     const input: StartSubscriptionRequest = {
       planCode,
+      ...(renewal ? { renewal: true } : {}),
       ...(businessId ? { businessId } : {}),
       name: values.name,
       surname: values.surname,

@@ -16,13 +16,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import type { ApiError } from "@/lib/api/client";
+import type { BillingCurrency, Plan } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBusinesses } from "@/features/businesses/hooks/use-list-businesses";
 import { useOwnedBusiness } from "@/features/businesses/hooks/use-owned-business";
 import { usePlans } from "../hooks/use-plans";
+import { useCancelSubscription } from "../hooks/use-cancel-subscription";
 import { CheckoutForm } from "./checkout-form";
-import type { BillingCurrency, Plan } from "@/lib/api/types";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -34,6 +36,13 @@ function formatMoney(plan: Plan, locale: string) {
     currency: plan.currency as BillingCurrency,
     maximumFractionDigits: 2,
   }).format(plan.priceKurus / 100);
+}
+
+function getCancelErrorKey(error: unknown): "manual" | "generic" {
+  if (typeof error === "object" && error !== null && "status" in error) {
+    if ((error as ApiError).status === 409) return "manual";
+  }
+  return "generic";
 }
 
 export function SubscriptionPageContent() {
@@ -51,6 +60,14 @@ export function SubscriptionPageContent() {
   });
   const plans = usePlans(activeBusinessId);
   const [selectedPlanCode, setSelectedPlanCode] = useState<string | null>(null);
+  const [renewalMode, setRenewalMode] = useState(false);
+  const [cancelConfirming, setCancelConfirming] = useState(false);
+  const [cancelError, setCancelError] = useState<"manual" | "generic" | null>(
+    null,
+  );
+  const cancelSubscription = useCancelSubscription({
+    businessId: activeBusinessId,
+  });
 
   if (
     !signedIn ||
@@ -130,6 +147,80 @@ export function SubscriptionPageContent() {
               </span>
             )}
           </div>
+          {detail?.status === "ACTIVE" && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setRenewalMode(true);
+                  setSelectedPlanCode(plans.data?.data[0]?.code ?? null);
+                }}
+                className="touch-target inline-flex items-center justify-center rounded-2xl bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("renewAction")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCancelError(null);
+                  setCancelConfirming(true);
+                }}
+                className="touch-target inline-flex items-center justify-center rounded-2xl border border-destructive/40 px-4 font-semibold text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("cancelAction")}
+              </button>
+            </div>
+          )}
+          {cancelConfirming && (
+            <div className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+              <p className="text-base font-semibold">
+                {t("cancelConfirmTitle")}
+              </p>
+              <p className="mt-1 text-base text-muted-foreground">
+                {t("cancelConfirmBody")}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  disabled={cancelSubscription.isPending}
+                  onClick={async () => {
+                    setCancelError(null);
+                    try {
+                      await cancelSubscription.mutateAsync(
+                        activeBusinessId
+                          ? { businessId: activeBusinessId }
+                          : {},
+                      );
+                      setCancelConfirming(false);
+                    } catch (error) {
+                      setCancelError(getCancelErrorKey(error));
+                    }
+                  }}
+                  className="touch-target inline-flex items-center justify-center rounded-2xl bg-destructive px-4 font-semibold text-destructive-foreground disabled:opacity-60"
+                >
+                  {cancelSubscription.isPending
+                    ? t("cancelSubmitting")
+                    : t("cancelConfirmAction")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCancelConfirming(false)}
+                  className="touch-target inline-flex items-center justify-center rounded-2xl border px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {t("cancelKeepAction")}
+                </button>
+              </div>
+            </div>
+          )}
+          {cancelError && (
+            <div className="mt-4">
+              <Banner
+                variant="error"
+                title={t(`cancelErrors.${cancelError}`)}
+                description={t("cancelErrors.body")}
+              />
+            </div>
+          )}
         </div>
 
         <div className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
@@ -180,6 +271,7 @@ export function SubscriptionPageContent() {
             <CheckoutForm
               businessId={activeBusinessId}
               planCode={selectedPlanCode}
+              renewal={renewalMode}
             />
           </div>
         )}
