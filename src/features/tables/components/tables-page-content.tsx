@@ -22,6 +22,14 @@ import {
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type {
   CreateTableRequest,
   Table,
@@ -183,7 +191,10 @@ export function TablesPageContent() {
           <Button
             type="button"
             size="lg"
-            onClick={() => setEditor({ name: "", seats: "", isActive: true })}
+            onClick={() => {
+              setFormError(null);
+              setEditor({ name: "", seats: "", isActive: true });
+            }}
           >
             <Plus aria-hidden="true" />
             {t("addTable")}
@@ -273,14 +284,15 @@ export function TablesPageContent() {
                         <button
                           type="button"
                           aria-label={t("editTable", { name: table.name })}
-                          onClick={() =>
+                          onClick={() => {
+                            setFormError(null);
                             setEditor({
                               id: table.id,
                               name: table.name,
                               seats: seats?.toString() ?? "",
                               isActive: table.isActive,
-                            })
-                          }
+                            });
+                          }}
                           className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
                         >
                           <Pencil aria-hidden="true" className="size-4" />
@@ -336,7 +348,7 @@ export function TablesPageContent() {
               ) : (
                 <div className="mt-6 rounded-2xl border border-dashed p-4">
                   <p className="text-base text-muted-foreground">
-                    {t("freeBody")}
+                    {selectedTable.isActive ? t("freeBody") : t("inactiveBody")}
                   </p>
                   {canWrite && selectedTable.isActive && (
                     <Button
@@ -361,78 +373,138 @@ export function TablesPageContent() {
         </aside>
       </div>
 
-      {editor && (
-        <div className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold">
-              {editor.id ? t("editTitle") : t("addTitle")}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setEditor(null)}
-              className="touch-target rounded-xl px-3 text-muted-foreground hover:bg-muted"
-            >
-              {t("close")}
-            </button>
-          </div>
-          {formError && (
-            <p className="mt-4 text-base text-destructive">{formError}</p>
+      <Dialog
+        open={Boolean(editor)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditor(null);
+            setFormError(null);
+          }
+        }}
+      >
+        <DialogContent
+          closeLabel={t("close")}
+          className="max-h-[min(90dvh,42rem)] overflow-y-auto rounded-t-[2rem] border-primary/15 bg-card/95 p-5 shadow-2xl shadow-primary/10 backdrop-blur-xl sm:p-7 md:rounded-[2rem]"
+        >
+          <DialogHeader className="pr-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+              {t("editorEyebrow")}
+            </p>
+            <DialogTitle className="text-2xl font-semibold">
+              {editor?.id ? t("editTitle") : t("addTitle")}
+            </DialogTitle>
+            <DialogDescription>{t("editorBody")}</DialogDescription>
+          </DialogHeader>
+          {editor && (
+            <>
+              {formError && (
+                <p className="rounded-2xl bg-destructive/10 p-3 text-base text-destructive">
+                  {formError}
+                </p>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex flex-col gap-2 text-base font-medium">
+                  {t("nameLabel")}
+                  <input
+                    value={editor.name}
+                    onChange={(event) =>
+                      setEditor({ ...editor, name: event.target.value })
+                    }
+                    className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    autoComplete="off"
+                    autoFocus
+                  />
+                </label>
+                <label className="flex flex-col gap-2 text-base font-medium">
+                  {t("seatsLabel")}
+                  <input
+                    value={editor.seats}
+                    onChange={(event) =>
+                      setEditor({ ...editor, seats: event.target.value })
+                    }
+                    inputMode="numeric"
+                    className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </label>
+                {editor.id && (
+                  <div className="rounded-2xl border bg-background p-4 sm:col-span-2">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-base font-semibold">
+                          {t("activeLabel")}
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {editor.isActive ? t("activeOn") : t("activeOff")}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={editor.isActive}
+                        aria-label={t("activeLabel")}
+                        onClick={() =>
+                          setEditor({ ...editor, isActive: !editor.isActive })
+                        }
+                        className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${editor.isActive ? "bg-primary" : "bg-muted-foreground/40"}`}
+                      >
+                        <span
+                          className={`size-6 rounded-full bg-white shadow-sm transition-transform ${editor.isActive ? "translate-x-6" : "translate-x-0"}`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <DialogFooter className="-mx-5 -mb-5 mt-1 rounded-b-[2rem] bg-muted/40 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setEditor(null)}
+                >
+                  {t("cancel")}
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={() => void submitEditor()}
+                  disabled={createTable.isPending || updateTable.isPending}
+                >
+                  {createTable.isPending || updateTable.isPending
+                    ? t("saving")
+                    : t("save")}
+                </Button>
+              </DialogFooter>
+            </>
           )}
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-2 text-base font-medium">
-              {t("nameLabel")}
-              <input
-                value={editor.name}
-                onChange={(event) =>
-                  setEditor({ ...editor, name: event.target.value })
-                }
-                className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                autoComplete="off"
-              />
-            </label>
-            <label className="flex flex-col gap-2 text-base font-medium">
-              {t("seatsLabel")}
-              <input
-                value={editor.seats}
-                onChange={(event) =>
-                  setEditor({ ...editor, seats: event.target.value })
-                }
-                inputMode="numeric"
-                className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-            {editor.id && (
-              <label className="flex items-center gap-3 text-base font-medium sm:col-span-2">
-                <input
-                  type="checkbox"
-                  checked={editor.isActive}
-                  onChange={(event) =>
-                    setEditor({ ...editor, isActive: event.target.checked })
-                  }
-                  className="size-5 accent-primary"
-                />
-                {t("activeLabel")}
-              </label>
-            )}
-          </div>
-          <Button
-            type="button"
-            size="lg"
-            className="mt-5"
-            onClick={() => void submitEditor()}
-            disabled={createTable.isPending || updateTable.isPending}
-          >
-            {createTable.isPending || updateTable.isPending
-              ? t("saving")
-              : t("save")}
-          </Button>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
-      {deleteId && (
-        <div className="rounded-3xl border border-destructive/30 bg-destructive/5 p-5 sm:p-6">
-          <p className="text-base font-semibold">{t("deleteConfirm")}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
+      <Dialog
+        open={Boolean(deleteId)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null);
+        }}
+      >
+        <DialogContent
+          closeLabel={t("close")}
+          className="rounded-t-[2rem] border-destructive/20 bg-card/95 p-5 shadow-2xl shadow-destructive/10 backdrop-blur-xl sm:p-7 md:rounded-[2rem]"
+        >
+          <DialogHeader className="pr-8">
+            <DialogTitle className="text-2xl font-semibold">
+              {t("deleteTitle")}
+            </DialogTitle>
+            <DialogDescription>{t("deleteConfirm")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="-mx-5 -mb-5 mt-2 rounded-b-[2rem] bg-destructive/5 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setDeleteId(null)}
+            >
+              {t("cancel")}
+            </Button>
             <Button
               type="button"
               variant="destructive"
@@ -442,17 +514,9 @@ export function TablesPageContent() {
             >
               {deleteTable.isPending ? t("deleting") : t("deleteConfirmAction")}
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => setDeleteId(null)}
-            >
-              {t("cancel")}
-            </Button>
-          </div>
-        </div>
-      )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
