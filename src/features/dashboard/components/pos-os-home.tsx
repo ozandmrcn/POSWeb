@@ -280,7 +280,7 @@ export function PosOsHome() {
         <div className="pos-os-scrollbar grid min-h-0 min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain md:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
           <section
             aria-labelledby="pos-apps-title"
-            className="pos-os-scrollbar min-w-0 lg:min-h-0 lg:overflow-y-auto"
+            className="pos-os-scrollbar flex min-h-0 min-w-0 flex-col lg:overflow-y-auto"
           >
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
@@ -303,13 +303,13 @@ export function PosOsHome() {
               ref={mobileLauncherRef}
               data-mobile-launcher="true"
               onScroll={handleMobileLauncherScroll}
-              className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+              className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
               aria-label={t("mobileLauncherLabel")}
             >
               {mobileAppPages.map((apps, pageIndex) => (
                 <div
                   key={pageIndex}
-                  className="grid min-w-full shrink-0 snap-center grid-cols-2 gap-3 px-0.5"
+                  className="grid h-full min-w-full shrink-0 snap-center grid-cols-2 grid-rows-2 gap-3 px-0.5"
                 >
                   {apps.map((app, index) =>
                     renderAppCard(app, pageIndex * 4 + index, true),

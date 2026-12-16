@@ -54,4 +54,11 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("overflow-hidden");
     expect(launcher).toContain("overflow-y-auto");
   });
+
+  test("lets the portrait launcher fill its available workspace", () => {
+    expect(launcher).toContain("flex min-h-0 min-w-0 flex-col");
+    expect(launcher).toContain("min-h-0 flex-1 snap-x");
+    expect(launcher).toContain("h-full min-w-full shrink-0 snap-center");
+    expect(launcher).toContain("grid-rows-2");
+  });
 });
