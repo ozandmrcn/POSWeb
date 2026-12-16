@@ -54,6 +54,10 @@ export function isBillingPath(pathname: string) {
   );
 }
 
+function isPaymentPath(pathname: string) {
+  return pathname === "/payment" || pathname.startsWith("/payment/");
+}
+
 function GuardLoading() {
   const t = useTranslations("Auth.guard");
   return <PosOsLoader label={t("loading")} />;
@@ -129,6 +133,10 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     !isWorkspaceSetupPath(pathname)
   ) {
     return <GuardLoading />;
+  }
+
+  if (isPaymentPath(pathname)) {
+    return <>{children}</>;
   }
 
   return (

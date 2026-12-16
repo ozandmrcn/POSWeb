@@ -88,86 +88,103 @@ export function PaymentPageContent() {
     }
 
     return (
-      <main className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-        <header>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            {t("returnEyebrow")}
-          </p>
-          <h1 className="mt-2 break-words text-3xl font-semibold">
-            {t(`return.${returnStatus}.title`)}
-          </h1>
-        </header>
-        <Banner
-          variant="info"
-          title={t(`return.${returnStatus}.title`)}
-          description={t(`return.${returnStatus}.body`)}
-        />
-        <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            {t("backendStatus")}
-          </p>
-          <p className="mt-2 text-2xl font-semibold">
-            {tSubscription(`statuses.${business.data.status}`)}
-          </p>
-          <p className="mt-2 text-base text-muted-foreground">
-            {business.data.accessLevel === "FULL"
-              ? t("accessFromBackend")
-              : t("accessPending")}
-          </p>
-          {business.data.accessEndsAt && (
-            <p className="mt-2 text-base text-muted-foreground">
-              {t("accessEnds", {
-                date: new Intl.DateTimeFormat(undefined, {
-                  dateStyle: "medium",
-                }).format(new Date(business.data.accessEndsAt)),
-              })}
+      <main className="min-h-dvh w-full bg-background px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6">
+          <header>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+              {t("returnEyebrow")}
             </p>
-          )}
-        </section>
-        <Link
-          href="/subscription"
-          className="touch-target inline-flex w-fit items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
-        >
-          {t("backToSubscription")}
-        </Link>
+            <h1 className="mt-2 break-words text-3xl font-semibold">
+              {t(`return.${returnStatus}.title`)}
+            </h1>
+          </header>
+          <Banner
+            variant="info"
+            title={t(`return.${returnStatus}.title`)}
+            description={t(`return.${returnStatus}.body`)}
+          />
+          <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              {t("backendStatus")}
+            </p>
+            <p className="mt-2 text-2xl font-semibold">
+              {tSubscription(`statuses.${business.data.status}`)}
+            </p>
+            <p className="mt-2 text-base text-muted-foreground">
+              {business.data.accessLevel === "FULL"
+                ? t("accessFromBackend")
+                : t("accessPending")}
+            </p>
+            {business.data.accessEndsAt && (
+              <p className="mt-2 text-base text-muted-foreground">
+                {t("accessEnds", {
+                  date: new Intl.DateTimeFormat(undefined, {
+                    dateStyle: "medium",
+                  }).format(new Date(business.data.accessEndsAt)),
+                })}
+              </p>
+            )}
+          </section>
+          <Link
+            href="/subscription"
+            className="touch-target inline-flex w-fit items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+          >
+            {t("backToSubscription")}
+          </Link>
+        </div>
       </main>
     );
   }
 
   if (!checkout.data) {
     return (
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <Banner
-          variant="error"
-          title={t("missingTitle")}
-          description={t("missingBody")}
-        />
-        <Link
-          href="/subscription"
-          className="touch-target inline-flex w-fit items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
-        >
-          {t("backToSubscription")}
-        </Link>
+      <main className="flex min-h-dvh w-full items-center justify-center bg-background px-4 py-8 sm:px-6">
+        <div className="flex w-full max-w-3xl flex-col gap-6">
+          <Banner
+            variant="error"
+            title={t("missingTitle")}
+            description={t("missingBody")}
+          />
+          <Link
+            href="/subscription"
+            className="touch-target inline-flex w-fit items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+          >
+            {t("backToSubscription")}
+          </Link>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <header>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-          {t("eyebrow")}
-        </p>
-        <h1 className="mt-2 break-words text-3xl font-semibold">
-          {t("title")}
-        </h1>
-        <p className="mt-2 max-w-prose text-base text-muted-foreground">
-          {t("body")}
-        </p>
-      </header>
-      <section className="min-w-0 rounded-3xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6">
-        <HostedCheckoutForm html={checkout.data.checkoutFormContent} />
-      </section>
+    <main className="min-h-dvh w-full bg-background">
+      <div className="mx-auto flex min-h-dvh w-full max-w-5xl min-w-0 flex-col px-4 py-4 sm:px-6 sm:py-6">
+        <div className="flex min-h-12 items-center justify-between gap-4 border-b pb-4 text-sm">
+          <Link
+            href="/subscription"
+            className="touch-target inline-flex items-center font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            POS OS
+          </Link>
+          <span className="text-right font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            {t("eyebrow")}
+          </span>
+        </div>
+        <header className="py-8 sm:py-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+            {t("eyebrow")}
+          </p>
+          <h1 className="mt-2 break-words text-3xl font-semibold sm:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="mt-3 max-w-prose text-base text-muted-foreground">
+            {t("body")}
+          </p>
+        </header>
+        <section className="min-w-0 flex-1 border-y bg-card py-4 text-card-foreground sm:rounded-3xl sm:border sm:p-6 sm:shadow-sm">
+          <HostedCheckoutForm html={checkout.data.checkoutFormContent} />
+        </section>
+      </div>
     </main>
   );
 }

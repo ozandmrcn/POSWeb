@@ -356,31 +356,31 @@
     }
   },
   "PaymentPage": {
-    "loading": "Preparing payment…",
-    "refreshingStatus": "Refreshing subscription status…",
-    "eyebrow": "Hosted payment",
-    "title": "Complete your subscription",
-    "body": "Your payment is handled securely by iyzico. Card details never pass through this app.",
-    "returnEyebrow": "Payment return",
-    "backendStatus": "Backend subscription status",
-    "accessFromBackend": "Access is available according to the current backend state.",
-    "accessPending": "Access has not been granted by the backend yet.",
-    "accessEnds": "Access until {date}",
-    "statusUnavailableTitle": "Subscription status unavailable",
-    "statusUnavailableBody": "The payment result was received, but the current business state could not be refreshed.",
+    "loading": "Preparing your payment page…",
+    "refreshingStatus": "Checking your latest subscription status…",
+    "eyebrow": "Secure payment",
+    "title": "Finish setting up your subscription",
+    "body": "Enter your payment details in the secure iyzico form below. Your card details never reach POSWeb.",
+    "returnEyebrow": "Payment update",
+    "backendStatus": "Current subscription status",
+    "accessFromBackend": "Your access is active according to the latest workspace status.",
+    "accessPending": "Your access has not been activated yet.",
+    "accessEnds": "Access is active until {date}",
+    "statusUnavailableTitle": "We could not refresh your subscription status",
+    "statusUnavailableBody": "We received the payment response, but could not load your latest business status. Please try again in a moment.",
     "return": {
       "success": {
-        "title": "Payment result received",
-        "body": "The provider callback was received. Your access is shown only from the refreshed business status below."
+        "title": "Payment response received",
+        "body": "We received a response from the payment provider. Your access is shown below using the latest workspace status."
       },
       "failed": {
-        "title": "Payment was not completed",
-        "body": "The provider reported an unsuccessful payment. Your current access remains unchanged."
+        "title": "Payment could not be completed",
+        "body": "The payment provider could not complete the payment. Your current access has not changed."
       }
     },
-    "missingTitle": "Payment session unavailable",
-    "missingBody": "Start checkout from the subscription workspace again.",
-    "backToSubscription": "Back to subscription"
+    "missingTitle": "This payment page has expired",
+    "missingBody": "Start the payment again from your subscription workspace.",
+    "backToSubscription": "Return to subscription"
   },
   "Legal": {
     "title": "Legal",

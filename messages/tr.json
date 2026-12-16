@@ -356,30 +356,30 @@
     }
   },
   "PaymentPage": {
-    "loading": "Ödeme hazırlanıyor…",
-    "refreshingStatus": "Abonelik durumu yenileniyor…",
-    "eyebrow": "Barındırılan ödeme",
+    "loading": "Ödeme sayfanız hazırlanıyor…",
+    "refreshingStatus": "Güncel abonelik durumunuz kontrol ediliyor…",
+    "eyebrow": "Güvenli ödeme",
     "title": "Aboneliğinizi tamamlayın",
-    "body": "Ödemeniz iyzico tarafından güvenli şekilde işlenir. Kart bilgileri bu uygulamadan geçmez.",
-    "returnEyebrow": "Ödeme dönüşü",
-    "backendStatus": "Backend abonelik durumu",
-    "accessFromBackend": "Erişim, güncel backend durumuna göre kullanılabilir.",
-    "accessPending": "Erişim henüz backend tarafından verilmedi.",
-    "accessEnds": "Erişim: {date} tarihine kadar",
-    "statusUnavailableTitle": "Abonelik durumu alınamadı",
-    "statusUnavailableBody": "Ödeme sonucu alındı ancak güncel işletme durumu yenilenemedi.",
+    "body": "Ödeme bilgilerinizi aşağıdaki güvenli iyzico formuna girin. Kart bilgileriniz POSWeb'e ulaşmaz.",
+    "returnEyebrow": "Ödeme durumu",
+    "backendStatus": "Güncel abonelik durumu",
+    "accessFromBackend": "Çalışma alanınızın güncel durumuna göre erişiminiz açık.",
+    "accessPending": "Erişiminiz henüz etkinleştirilmedi.",
+    "accessEnds": "Erişiminiz şu tarihe kadar açık: {date}",
+    "statusUnavailableTitle": "Abonelik durumunuz güncellenemedi",
+    "statusUnavailableBody": "Ödeme sağlayıcısından yanıt aldık ancak işletmenizin güncel durumunu yükleyemedik. Lütfen biraz sonra tekrar deneyin.",
     "return": {
       "success": {
-        "title": "Ödeme sonucu alındı",
-        "body": "Sağlayıcı dönüşü alındı. Erişiminiz yalnızca aşağıdaki yenilenmiş işletme durumuna göre gösterilir."
+        "title": "Ödeme yanıtı alındı",
+        "body": "Ödeme sağlayıcısından yanıt aldık. Erişiminiz aşağıda, çalışma alanınızın güncel durumuna göre gösteriliyor."
       },
       "failed": {
-        "title": "Ödeme tamamlanmadı",
-        "body": "Sağlayıcı başarısız ödeme bildirdi. Mevcut erişiminiz değiştirilmedi."
+        "title": "Ödeme tamamlanamadı",
+        "body": "Ödeme sağlayıcısı işlemi tamamlayamadı. Mevcut erişim durumunuz değişmedi."
       }
     },
-    "missingTitle": "Ödeme oturumu bulunamadı",
-    "missingBody": "Ödemeyi abonelik çalışma alanından yeniden başlatın.",
+    "missingTitle": "Bu ödeme sayfasının süresi dolmuş",
+    "missingBody": "Ödemeyi abonelik çalışma alanınızdan yeniden başlatın.",
     "backToSubscription": "Aboneliğe dön"
   },
   "Legal": {
