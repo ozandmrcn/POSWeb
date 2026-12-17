@@ -27,7 +27,21 @@ const BUSINESS_ID = "business-1";
 function makeBill(overrides: Partial<Bill> = {}): Bill {
   return {
     id: "bill-1",
-    tableId: "table-1",
+    // The backend OpenAPI schema declares tableId as `type: object`, which
+    // generates `Record<string, never> | null`. At runtime tableId is a
+    // string id; cast test fixtures until the backend schema is fixed.
+    tableId: "table-1" as unknown as Bill["tableId"],
+    // The backend OpenAPI schema declares label as `type: object`, which
+    // generates `Record<string, never> | null`. At runtime label is a
+    // string; null satisfies the generated type for test fixtures.
+    label: null,
+    // The backend OpenAPI schema declares openedOccurredAt as `type: object`,
+    // which generates `Record<string, never> | null`. At runtime it is a
+    // timestamp string; null satisfies the generated type for test fixtures.
+    openedOccurredAt: null,
+    closedOccurredAt: null,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
     status: "OPEN",
     paymentMethod: null,
     currency: "TRY",
@@ -58,7 +72,7 @@ function makeListResponse(data: Bill[]): ListResponse<Bill> {
   };
 }
 
-class FakeSocket implements RealtimeSocket {
+class FakeSocket {
   auth: { token: string };
   connected = true;
   readonly handlers = new Map<string, Set<(...args: unknown[]) => void>>();
@@ -105,8 +119,10 @@ class FakeSocket implements RealtimeSocket {
 }
 
 function makeManager(
-  refreshFn: () => Promise<{ accessToken: string; expiresIn: number } | null> = async () =>
-    null,
+  refreshFn: () => Promise<{
+    accessToken: string;
+    expiresIn: number;
+  } | null> = async () => null,
 ) {
   return new SessionManager({
     locks: null,
@@ -144,18 +160,22 @@ describe("reconcileBillUpdated", () => {
     const openKey = billKeys.list(BUSINESS_ID, { status: "OPEN" });
     queryClient.setQueryData(openKey, makeListResponse([]));
 
-    const opened = makeBill({ id: "bill-new", tableId: "table-2", version: 1 });
+    const opened = makeBill({
+      id: "bill-new",
+      tableId: "table-2" as unknown as Bill["tableId"],
+      version: 1,
+    });
     reconcileBillUpdated(queryClient, BUSINESS_ID, {
       bill: opened,
       previousTableId: null,
     });
-    expect(
-      queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data,
-    ).toEqual([opened]);
+    expect(queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data).toEqual(
+      [opened],
+    );
 
     const closed = makeBill({
       id: "bill-new",
-      tableId: "table-2",
+      tableId: "table-2" as unknown as Bill["tableId"],
       status: "CLOSED",
       version: 2,
     });
@@ -163,14 +183,18 @@ describe("reconcileBillUpdated", () => {
       bill: closed,
       previousTableId: null,
     });
-    expect(
-      queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data,
-    ).toEqual([]);
+    expect(queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data).toEqual(
+      [],
+    );
   });
 
   it("moves a bill out of previousTableId list and updates target tableId and OPEN lists", () => {
     const queryClient = createQueryClient();
-    const initial = makeBill({ id: "bill-1", tableId: "table-1", version: 1 });
+    const initial = makeBill({
+      id: "bill-1",
+      tableId: "table-1" as unknown as Bill["tableId"],
+      version: 1,
+    });
     const table1Key = billKeys.list(BUSINESS_ID, { tableId: "table-1" });
     const table2Key = billKeys.list(BUSINESS_ID, { tableId: "table-2" });
     const openKey = billKeys.list(BUSINESS_ID, { status: "OPEN" });
@@ -179,7 +203,11 @@ describe("reconcileBillUpdated", () => {
     queryClient.setQueryData(table2Key, makeListResponse([]));
     queryClient.setQueryData(openKey, makeListResponse([initial]));
 
-    const moved = makeBill({ id: "bill-1", tableId: "table-2", version: 2 });
+    const moved = makeBill({
+      id: "bill-1",
+      tableId: "table-2" as unknown as Bill["tableId"],
+      version: 2,
+    });
     reconcileBillUpdated(queryClient, BUSINESS_ID, {
       bill: moved,
       previousTableId: "table-1",
@@ -191,9 +219,9 @@ describe("reconcileBillUpdated", () => {
     expect(
       queryClient.getQueryData<ListResponse<Bill>>(table2Key)?.data,
     ).toEqual([moved]);
-    expect(
-      queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data,
-    ).toEqual([moved]);
+    expect(queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data).toEqual(
+      [moved],
+    );
   });
 });
 
@@ -204,7 +232,7 @@ describe("useBillRealtime", () => {
     const factoryCalls: string[] = [];
     const socketFactory: SocketFactory = (url) => {
       factoryCalls.push(url);
-      return new FakeSocket("unused");
+      return new FakeSocket("unused") as unknown as RealtimeSocket;
     };
 
     const wrapper = ({ children }: { children: ReactNode }) => (
@@ -247,7 +275,7 @@ describe("useBillRealtime", () => {
       capturedUrl = url;
       capturedToken = options.auth.token;
       activeSocket = new FakeSocket(options.auth.token);
-      return activeSocket;
+      return activeSocket as unknown as RealtimeSocket;
     };
 
     const wrapper = ({ children }: { children: ReactNode }) => (

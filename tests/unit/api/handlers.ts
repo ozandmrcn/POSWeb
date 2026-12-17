@@ -8,8 +8,34 @@
  * obscure the signal the client receives.
  */
 import { http, HttpResponse } from "msw";
+import { turkishInsensitiveMatch } from "@/lib/string-utils";
 
 const API_BASE = "http://localhost:3000";
+
+/*
+ * Deterministic product fixtures keyed by barcode for the 3.1k barcode
+ * endpoint handlers. The same code may exist in another business, but the
+ * backend scopes lookups to the caller's tenant, so one code maps to one
+ * product here.
+ */
+const barcodeProducts: Record<
+  string,
+  { id: string; name: string; barcodes: string[]; isActive: boolean }
+> = {
+  "8690123456789": {
+    id: "prod-1",
+    name: "Latte",
+    barcodes: ["8690123456789"],
+    isActive: true,
+  },
+  "8690123456796": {
+    id: "prod-2",
+    name: "Cappuccino",
+    barcodes: ["8690123456796"],
+    isActive: true,
+  },
+};
+const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
 
 export const handlers = [
   /*
@@ -340,33 +366,6 @@ export const handlers = [
       });
     },
   ),
-  http.get(`${API_BASE}/v1/auth/me`, ({ request }) => {
-    if (!request.headers.get("Authorization")) {
-      return HttpResponse.json(
-        {
-          error: {
-            code: "AUTHENTICATION_REQUIRED",
-            message: "Authentication is required.",
-            requestId: "req-msw-401",
-          },
-        },
-        { status: 401, headers: { "x-request-id": "req-msw-401" } },
-      );
-    }
-    return HttpResponse.json({
-      userId: "user-1",
-      userName: "Test Owner",
-      userEmail: "owner@example.test",
-      userRole: "OWNER",
-      businessId: "business-1",
-      businessName: "Test Cafe",
-      businessStatus: "ACTIVE",
-      accessEndsAt: null,
-      activeSessionId: "session-1",
-      avatarUrl: null,
-      defaultAvatarId: null,
-    });
-  }),
   /*
    * Menu endpoints for the 3.1d hook tests. All require an Authorization
    * header like the real backend. Deterministic data for categories,
@@ -511,6 +510,10 @@ export const handlers = [
           vatRatePercent: 10,
           currency: "TRY",
           isActive: true,
+          barcodes: ["8690123456789"],
+          trackStock: false,
+          stockQuantity: 0,
+          lowStockThreshold: null,
           imageUrl: null,
           createdAt: "2026-01-01T10:00:00.000Z",
           updatedAt: "2026-01-01T10:00:00.000Z",
@@ -523,6 +526,10 @@ export const handlers = [
           vatRatePercent: 10,
           currency: "TRY",
           isActive: true,
+          barcodes: ["8690123456796"],
+          trackStock: true,
+          stockQuantity: 20,
+          lowStockThreshold: 5,
           imageUrl: null,
           createdAt: "2026-01-01T10:00:00.000Z",
           updatedAt: "2026-01-01T10:00:00.000Z",
@@ -551,6 +558,10 @@ export const handlers = [
       vatRatePercent: 10,
       currency: "TRY",
       isActive: true,
+      barcodes: ["8690123456789"],
+      trackStock: false,
+      stockQuantity: 0,
+      lowStockThreshold: null,
       imageUrl: null,
       createdAt: "2026-01-01T10:00:00.000Z",
       updatedAt: "2026-01-01T10:00:00.000Z",
@@ -584,6 +595,10 @@ export const handlers = [
         vatRatePercent: body.vatRatePercent ?? 10,
         currency: body.currency ?? "TRY",
         isActive: true,
+        barcodes: [],
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
         imageUrl: null,
         createdAt: "2026-01-01T10:00:00.000Z",
         updatedAt: "2026-01-01T10:00:00.000Z",
@@ -621,6 +636,10 @@ export const handlers = [
         vatRatePercent: body.vatRatePercent ?? 10,
         currency: body.currency ?? "TRY",
         isActive: body.isActive ?? true,
+        barcodes: ["8690123456789"],
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
         imageUrl: null,
         createdAt: "2026-01-01T10:00:00.000Z",
         updatedAt: "2026-01-01T11:00:00.000Z",
@@ -757,22 +776,35 @@ export const handlers = [
         { status: 401 },
       );
     }
+    // PLAN 6.3: with a `q` the list narrows to Turkish-insensitive
+    // name matches (the backend ranks suggestions; here a simple
+    // filter on the fixture names keeps the mock deterministic).
+    const url = new URL(request.url);
+    const q = url.searchParams.get("q")?.trim() ?? "";
+    const all = [
+      {
+        id: "cay",
+        nameTr: "Çay",
+        nameEn: "Tea",
+        imageUrl: "https://images.example.com/library/product-images/cay.png",
+      },
+      {
+        id: "latte",
+        nameTr: "Latte",
+        nameEn: "Latte",
+        imageUrl: "https://images.example.com/library/product-images/latte.png",
+      },
+    ];
+    const data = q
+      ? all.filter(
+          (img) =>
+            turkishInsensitiveMatch(img.id, q) ||
+            turkishInsensitiveMatch(img.nameTr, q) ||
+            turkishInsensitiveMatch(img.nameEn, q),
+        )
+      : all;
     return HttpResponse.json({
-      data: [
-        {
-          id: "cay",
-          nameTr: "Çay",
-          nameEn: "Tea",
-          imageUrl: "https://images.example.com/library/product-images/cay.png",
-        },
-        {
-          id: "latte",
-          nameTr: "Latte",
-          nameEn: "Latte",
-          imageUrl:
-            "https://images.example.com/library/product-images/latte.png",
-        },
-      ],
+      data,
       meta: { nextCursor: null, hasMore: false },
     });
   }),
@@ -824,6 +856,188 @@ export const handlers = [
         },
         { status: 201 },
       );
+    },
+  ),
+  /*
+   * Product barcode endpoints for the 3.1k hook tests. All require an
+   * Authorization header like the real backend. The lookup is tenant
+   * scoped: known codes return their product (with `isActive`), unknown or
+   * foreign codes answer 404, and malformed GTINs answer 400. Attach and
+   * detach answer 200 with the product's updated `barcodes[]`, 400 for an
+   * invalid code format, and 404 for an unknown product.
+   */
+  http.get(
+    `${API_BASE}/v1/products/by-barcode/:code`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const code = String(params.code);
+      if (!isValidBarcode(code)) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The barcode format is invalid.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const product = barcodeProducts[code];
+      if (!product) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Product not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: product.id,
+        categoryId: "cat-1",
+        name: product.name,
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: product.isActive,
+        barcodes: product.barcodes,
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      });
+    },
+  ),
+  http.put(
+    `${API_BASE}/v1/products/:productId/barcodes/:code`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const code = String(params.code);
+      if (!isValidBarcode(code)) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The barcode format is invalid.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const product = Object.values(barcodeProducts).find(
+        (p) => p.id === String(params.productId),
+      );
+      if (!product) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Product not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: product.id,
+        categoryId: "cat-1",
+        name: product.name,
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        barcodes: product.barcodes.includes(code)
+          ? product.barcodes
+          : [...product.barcodes, code],
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(
+    `${API_BASE}/v1/products/:productId/barcodes/:code`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const code = String(params.code);
+      if (!isValidBarcode(code)) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The barcode format is invalid.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const product = Object.values(barcodeProducts).find(
+        (p) => p.id === String(params.productId),
+      );
+      if (!product) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Product not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: product.id,
+        categoryId: "cat-1",
+        name: product.name,
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        barcodes: product.barcodes.filter((c) => c !== code),
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
     },
   ),
   /*
@@ -977,6 +1191,7 @@ export const handlers = [
         {
           id: "bill-1",
           tableId: "table-1",
+          billType: "DINE_IN",
           status: "OPEN",
           paymentMethod: null,
           currency: "TRY",
@@ -1031,6 +1246,7 @@ export const handlers = [
     return HttpResponse.json({
       id: params.billId,
       tableId: "table-1",
+      billType: "DINE_IN",
       status: "OPEN",
       paymentMethod: null,
       currency: "TRY",
@@ -1083,6 +1299,7 @@ export const handlers = [
       {
         id: "bill-new",
         tableId: "table-1",
+        billType: "DINE_IN",
         status: "OPEN",
         paymentMethod: null,
         currency: "TRY",
@@ -1126,6 +1343,7 @@ export const handlers = [
       {
         id: "bill-1",
         tableId: "table-1",
+        billType: "DINE_IN",
         status: "OPEN",
         paymentMethod: null,
         currency: "TRY",
@@ -1615,6 +1833,137 @@ export const handlers = [
     },
   ),
   /*
+   * Stock endpoints for the 3.1l hook tests. Requires an Authorization
+   * header like the real backend. Deterministic stock data follows
+   * `docs/openapi.json`; money stays integer kurus.
+   */
+  http.post(`${API_BASE}/v1/stock/adjustments`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => null)) as
+      | {
+          mode?: string;
+          reason?: string;
+          productId?: string;
+          quantity?: number;
+        }
+      | undefined;
+    if (
+      !body ||
+      typeof body.reason !== "string" ||
+      body.reason.trim() === "" ||
+      (body.mode !== "DELTA" && body.mode !== "COUNT") ||
+      typeof body.quantity !== "number"
+    ) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Invalid quantity, reason, or Idempotency-Key header.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (body.reason === "tracking-disabled") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "STOCK_TRACKING_DISABLED",
+            message: "Product does not have stock tracking enabled.",
+          },
+        },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        movement: {
+          id: "movement-new",
+          productId: body.productId || "prod-1",
+          type: "ADJUSTMENT",
+          quantityDelta: body.quantity,
+          balanceAfter: 25,
+          reason: body.reason,
+          createdAt: "2026-01-01T11:00:00.000Z",
+        },
+        stockQuantity: 25,
+      },
+      { status: 201 },
+    );
+  }),
+  http.get(`${API_BASE}/v1/stock/low`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          productId: "prod-2",
+          productName: "Cappuccino",
+          categoryId: null,
+          stockQuantity: 2,
+          lowStockThreshold: 5,
+          shortfall: 3,
+        },
+        {
+          productId: "prod-1",
+          productName: "Latte",
+          categoryId: null,
+          stockQuantity: 0,
+          lowStockThreshold: 5,
+          shortfall: 5,
+        },
+      ],
+    });
+  }),
+  http.get(`${API_BASE}/v1/stock/movements`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const productId = url.searchParams.get("productId") ?? null;
+    return HttpResponse.json({
+      data: [
+        {
+          id: "movement-1",
+          productId: productId || "prod-1",
+          type: "ADJUSTMENT",
+          quantityDelta: 10,
+          balanceAfter: 20,
+          reason: "Morning delivery",
+          createdAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  /*
    * Report endpoints for the 3.1g hook tests. Requires an Authorization
    * header like the real backend. Deterministic daily report data follows
    * `docs/openapi.json`; money stays integer kurus.
@@ -1638,6 +1987,11 @@ export const handlers = [
       currency: "TRY",
       totalKurus: 114000,
       billCount: 12,
+      billTypeCounts: [
+        { billType: "DINE_IN", count: 8 },
+        { billType: "TAKEAWAY", count: 3 },
+        { billType: "COUNTER", count: 1 },
+      ],
       products: [
         {
           productId: "prod-1",
@@ -1646,6 +2000,49 @@ export const handlers = [
           totalKurus: 114000,
         },
       ],
+    });
+  }),
+  http.get(`${API_BASE}/v1/reports/range`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const from = url.searchParams.get("from") ?? "2026-01-01";
+    const to = url.searchParams.get("to") ?? "2026-01-31";
+    return HttpResponse.json({
+      from,
+      to,
+      grandTotalKurus: 342000,
+      grandBillCount: 36,
+      paymentMethodTotals: [
+        {
+          method: "CASH",
+          totalKurus: 200000,
+          vatKurus: 1818,
+          discountKurus: 0,
+        },
+        {
+          method: "CARD",
+          totalKurus: 142000,
+          vatKurus: 1291,
+          discountKurus: 0,
+        },
+      ],
+      billTypeTotals: [
+        { billType: "DINE_IN", count: 24 },
+        { billType: "TAKEAWAY", count: 9 },
+        { billType: "COUNTER", count: 3 },
+      ],
+      totalVatKurus: 3109,
+      totalDiscountKurus: 0,
     });
   }),
   /* Staff/profile endpoints for the 3.1h hook tests. */
@@ -1674,14 +2071,60 @@ export const handlers = [
   }),
   http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as {
+      code?: string;
       name?: string;
       email?: string;
+      password?: string;
     };
+    if (!body.code) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Invite code is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (!body.name) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Name is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (!body.email) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Email is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (!body.password) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Password is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
     return HttpResponse.json(
       {
         id: "staff-2",
-        name: body.name ?? "Test Waiter",
-        email: body.email ?? "waiter@example.test",
+        name: body.name,
+        email: body.email,
         role: "WAITER",
         isActive: true,
         createdAt: "2026-01-01T10:00:00.000Z",
@@ -1866,5 +2309,1027 @@ export const handlers = [
       avatarUrl: "https://images.example.test/preview.png",
       defaultAvatarId: null,
     }),
+  ),
+
+  /* QR menu endpoints for the 3.1m hook tests. Requires an Authorization
+   * header like the real backend, except the public menu. Deterministic QR
+   * menu data follows `docs/openapi.json`. */
+  http.get(`${API_BASE}/v1/qr-menus`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "qr-1",
+          name: "Ana Menü",
+          isActive: true,
+          menuPath: "/qr-menu/qr-1",
+          menuUrl: null,
+          qrImageUrl: null,
+          qrImageDataUrl:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+          productIds: ["prod-1", "prod-2"],
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "qr-2",
+          name: "Yaz Menüsü",
+          isActive: false,
+          menuPath: "/qr-menu/qr-2",
+          menuUrl: null,
+          qrImageUrl: null,
+          qrImageDataUrl:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+          productIds: [],
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-02T10:00:00.000Z",
+        },
+      ],
+    });
+  }),
+  http.post(`${API_BASE}/v1/qr-menus`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { name?: string };
+    if (!body.name) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "The menu name is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: "qr-new",
+        name: body.name,
+        isActive: true,
+        menuPath: `/qr-menu/${body.name.toLowerCase().replace(/\s+/g, "-")}`,
+        menuUrl: null,
+        qrImageUrl: null,
+        qrImageDataUrl:
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        productIds: [],
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.get(`${API_BASE}/v1/qr-menus/:qrMenuId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      id: String(params.qrMenuId),
+      name: "Ana Menü",
+      isActive: true,
+      menuPath: "/qr-menu/qr-1",
+      menuUrl: null,
+      qrImageUrl: null,
+      qrImageDataUrl:
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      productIds: ["prod-1", "prod-2"],
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/qr-menus/:qrMenuId`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.qrMenuId) === "qr-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "QR menu not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        name?: string;
+        isActive?: boolean;
+      };
+      return HttpResponse.json({
+        id: String(params.qrMenuId),
+        name: body.name ?? "Ana Menü",
+        isActive: body.isActive ?? true,
+        menuPath: "/qr-menu/qr-1",
+        menuUrl: null,
+        qrImageUrl: null,
+        qrImageDataUrl:
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        productIds: ["prod-1", "prod-2"],
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-02T10:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(`${API_BASE}/v1/qr-menus/:qrMenuId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.get(`${API_BASE}/v1/qr-menus/:qrMenuId/qr`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      id: String(params.qrMenuId),
+      name: "Ana Menü",
+      isActive: true,
+      menuPath: "/qr-menu/qr-1",
+      menuUrl: null,
+      qrImageUrl: null,
+      qrImageDataUrl:
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      productIds: ["prod-1", "prod-2"],
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.get(`${API_BASE}/v1/public/qr-menus/:qrMenuId`, ({ params }) => {
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: String(params.qrMenuId),
+        name: "Ana Menü",
+        categories: [{ id: "cat-1", name: "Sıcak İçecekler" }],
+        items: [
+          {
+            id: "prod-1",
+            categoryId: "cat-1",
+            categoryName: "Sıcak İçecekler",
+            name: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            currency: "TRY",
+            imageUrl: null,
+          },
+        ],
+      },
+      {
+        headers: {
+          ETag: `"qr-${String(params.qrMenuId)}-1"`,
+        },
+      },
+    );
+  }),
+  /*
+   * Receipt endpoints for the 3.1n hook tests. Requires an Authorization
+   * header like the real backend. Deterministic receipt data follows
+   * `docs/openapi.json`; money stays integer kurus. Creation requires an
+   * `Idempotency-Key` header (retained for 24 hours by the backend).
+   */
+  http.post(
+    `${API_BASE}/v1/receipts/bills/:billId/receipts`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        kind?: string;
+      };
+      if (body.kind !== "BILL_SUMMARY" && body.kind !== "PAYMENT_SLIP") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The receipt kind must be BILL_SUMMARY or PAYMENT_SLIP.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      if (String(params.billId) === "bill-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Bill not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.billId) === "bill-open") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "BILL_NOT_FULLY_PAID",
+              message: "A payment slip requires a closed, fully paid bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: "receipt-1",
+          receiptNo: 7,
+          kind: body.kind ?? "BILL_SUMMARY",
+          snapshot: {
+            billId: String(params.billId),
+            status: "CLOSED",
+            billType: "DINE_IN",
+            label: null,
+            currency: "TRY",
+            subtotalKurus: 19000,
+            discountTotalKurus: 1900,
+            paidTotalKurus: 19000,
+            changeDueKurus: 1000,
+            totalKurus: 17100,
+            lines: [
+              {
+                productId: null,
+                productName: "Latte",
+                unitPriceKurus: 9500,
+                vatRatePercent: 10,
+                quantity: 2,
+                note: null,
+                lineTotalKurus: 19000,
+              },
+            ],
+            discounts: [
+              {
+                id: "discount-1",
+                billItemId: null,
+                kind: "PERCENT",
+                percentBasisPoints: 1000,
+                fixedAmountKurus: null,
+                appliedAmountKurus: 1900,
+                reason: "Loyalty",
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+              },
+            ],
+            payments: [
+              {
+                id: "payment-1",
+                method: "CASH",
+                amountKurus: 19000,
+                tenderedKurus: 20000,
+                changeDueKurus: 1000,
+                terminalReference: null,
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+                voidedAt: null,
+                voidReason: null,
+              },
+            ],
+            legalProfile: {
+              legalName: "Kahve Dükkanı",
+              taxOffice: "Vergi Dairesi",
+              address: "Cadde Sokak No:1",
+              phone: "+90 212 000 0000",
+              receiptFooter: "Tesekkurler",
+            },
+            printedAt: "2026-12-16T18:32:00Z",
+          },
+          renderedText: null,
+          createdByUserId: "user-1",
+          printCount: 1,
+          reprintedAt: null,
+          reprintedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+        { status: 200 },
+      );
+    },
+  ),
+  http.get(`${API_BASE}/v1/receipts/bills/:billId/receipts`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "receipt-1",
+          receiptNo: 7,
+          kind: "BILL_SUMMARY",
+          snapshot: {
+            billId: "bill-1",
+            status: "CLOSED",
+            billType: "DINE_IN",
+            label: null,
+            currency: "TRY",
+            subtotalKurus: 19000,
+            discountTotalKurus: 0,
+            paidTotalKurus: 19000,
+            changeDueKurus: 0,
+            totalKurus: 19000,
+            lines: [
+              {
+                productId: null,
+                productName: "Latte",
+                unitPriceKurus: 9500,
+                vatRatePercent: 10,
+                quantity: 2,
+                note: null,
+                lineTotalKurus: 19000,
+              },
+            ],
+            discounts: [],
+            payments: [
+              {
+                id: "payment-1",
+                method: "CASH",
+                amountKurus: 19000,
+                tenderedKurus: 20000,
+                changeDueKurus: 1000,
+                terminalReference: null,
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+                voidedAt: null,
+                voidReason: null,
+              },
+            ],
+            legalProfile: null,
+            printedAt: "2026-01-01T11:00:00.000Z",
+          },
+          renderedText: null,
+          createdByUserId: "user-1",
+          printCount: 1,
+          reprintedAt: null,
+          reprintedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+      ],
+      total: 1,
+    });
+  }),
+  http.get(`${API_BASE}/v1/receipts/:receiptId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.receiptId) === "receipt-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "Receipt not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      id: String(params.receiptId),
+      receiptNo: 7,
+      kind: "BILL_SUMMARY",
+      snapshot: {
+        billId: "bill-1",
+        status: "CLOSED",
+        billType: "DINE_IN",
+        label: null,
+        currency: "TRY",
+        subtotalKurus: 19000,
+        discountTotalKurus: 0,
+        paidTotalKurus: 19000,
+        changeDueKurus: 0,
+        totalKurus: 19000,
+        lines: [],
+        discounts: [],
+        payments: [],
+        legalProfile: null,
+        printedAt: "2026-01-01T11:00:00.000Z",
+      },
+      renderedText: null,
+      createdByUserId: "user-1",
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: "2026-01-01T11:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    });
+  }),
+  http.post(
+    `${API_BASE}/v1/receipts/:receiptId/reprint`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.receiptId) === "receipt-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Receipt not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: String(params.receiptId),
+        receiptNo: 7,
+        kind: "BILL_SUMMARY",
+        snapshot: {
+          billId: "bill-1",
+          status: "CLOSED",
+          billType: "DINE_IN",
+          label: null,
+          currency: "TRY",
+          subtotalKurus: 19000,
+          discountTotalKurus: 0,
+          paidTotalKurus: 19000,
+          changeDueKurus: 0,
+          totalKurus: 19000,
+          lines: [],
+          discounts: [],
+          payments: [],
+          legalProfile: null,
+          printedAt: "2026-01-01T11:00:00.000Z",
+        },
+        renderedText: null,
+        createdByUserId: "user-1",
+        printCount: 2,
+        reprintedAt: "2026-01-01T12:00:00.000Z",
+        reprintedByUserId: "user-1",
+        createdAt: "2026-01-01T11:00:00.000Z",
+        updatedAt: "2026-01-01T12:00:00.000Z",
+      });
+    },
+  ),
+  /*
+   * Fiscal endpoints for the 3.1n hook tests. `POST /v1/bills/{billId}/fiscal`
+   * answers 503 FEATURE_DISABLED until backend Phase 13.0 configures an ÖKC
+   * vendor adapter. `POST /v1/bills/{billId}/fiscal-records` requires an
+   * `Idempotency-Key` header.
+   */
+  http.post(`${API_BASE}/v1/bills/:billId/fiscal`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.billId) === "bill-open") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "BILL_NOT_CLOSED",
+            message: "Fiscal sale data requires a closed bill.",
+          },
+        },
+        { status: 409 },
+      );
+    }
+    // No ÖKC adapter configured yet: the real backend answers 503 here.
+    return HttpResponse.json(
+      {
+        error: {
+          code: "FEATURE_DISABLED",
+          message: "Fiscal document vendor is not configured.",
+        },
+      },
+      { status: 503 },
+    );
+  }),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/fiscal-records`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        status?: string;
+      };
+      if (String(params.billId) === "bill-open") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "BILL_NOT_CLOSED",
+              message: "A fiscal record requires a closed bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (body.status !== "OK" && body.status !== "FAILED") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The fiscal status must be OK or FAILED.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: "fiscal-record-1",
+          billId: String(params.billId),
+          vendorKey: "ingenico",
+          deviceSerial: "ING-2026-0001",
+          fiscalReceiptNo: "0042",
+          zNo: "0015",
+          issuedAt: "2026-12-17T00:15:00.000Z",
+          status: body.status ?? "OK",
+        },
+        { status: 201 },
+      );
+    },
+  ),
+  /*
+   * Invoice / e-Document endpoints for the 3.1o hook tests. Requires an
+   * Authorization header like the real backend. Deterministic invoice data
+   * follows `docs/openapi.json`; money stays integer kurus. Creation and
+   * retry require an `Idempotency-Key` header (retained for 24 hours by
+   * the backend). Both answer `503 FEATURE_DISABLED` until backend Phase
+   * 14.0 configures an e-Document integrator.
+   */
+  http.post(
+    `${API_BASE}/v1/bills/:billId/invoices`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        buyer?: {
+          name?: string;
+          email?: string | null;
+          address?: string | null;
+        };
+        documentType?: string;
+      };
+      if (
+        !body.buyer ||
+        typeof body.buyer.name !== "string" ||
+        body.buyer.name.length === 0 ||
+        body.buyer.name.length > 200
+      ) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The buyer name is required (1-200 characters).",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      if (String(params.billId) === "bill-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Bill not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.billId) === "bill-open") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "BILL_NOT_CLOSED",
+              message: "An invoice request requires a closed bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.billId) === "bill-already-invoiced") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "INVOICE_REQUEST_ALREADY_EXISTS",
+              message:
+                "An active or accepted invoice request already exists for this bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.billId) === "bill-unavailable") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "FEATURE_DISABLED",
+              message: "The e-Document integrator is not configured.",
+            },
+          },
+          { status: 503 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: "invoice-1",
+          billId: String(params.billId),
+          documentType: body.documentType ?? "E_ARCHIVE",
+          status: "QUEUED",
+          buyer: {
+            name: body.buyer.name,
+            email: body.buyer.email ?? null,
+            address: body.buyer.address ?? null,
+          },
+          providerReference: null,
+          documentUrl: null,
+          issuedAt: null,
+          testMarking: null,
+          errorCode: null,
+          errorMessage: null,
+          attempts: 1,
+          sentAt: null,
+          acceptedAt: null,
+          failedAt: null,
+          retriedAt: null,
+          createdByUserId: "user-1",
+          retriedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+        { status: 202 },
+      );
+    },
+  ),
+  http.get(`${API_BASE}/v1/bills/:billId/invoices`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.billId) === "bill-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "Bill not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "invoice-1",
+          billId: String(params.billId),
+          documentType: "E_ARCHIVE",
+          status: "QUEUED",
+          buyer: { name: "Ayse Yilmaz", email: null, address: null },
+          providerReference: null,
+          documentUrl: null,
+          issuedAt: null,
+          testMarking: null,
+          errorCode: null,
+          errorMessage: null,
+          attempts: 1,
+          sentAt: null,
+          acceptedAt: null,
+          failedAt: null,
+          retriedAt: null,
+          createdByUserId: "user-1",
+          retriedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+      ],
+    });
+  }),
+  http.get(
+    `${API_BASE}/v1/bills/:billId/invoices/:invoiceId`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.billId) === "bill-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Bill not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.invoiceId) === "invoice-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Invoice request not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: String(params.invoiceId),
+        billId: String(params.billId),
+        documentType: "E_ARCHIVE",
+        status: "QUEUED",
+        buyer: { name: "Ayse Yilmaz", email: null, address: null },
+        providerReference: null,
+        documentUrl: null,
+        issuedAt: null,
+        testMarking: null,
+        errorCode: null,
+        errorMessage: null,
+        attempts: 1,
+        sentAt: null,
+        acceptedAt: null,
+        failedAt: null,
+        retriedAt: null,
+        createdByUserId: "user-1",
+        retriedByUserId: null,
+        createdAt: "2026-01-01T11:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/invoices/:invoiceId/retry`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      if (String(params.invoiceId) === "invoice-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Invoice request not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.invoiceId) === "invoice-not-retryable") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "INVOICE_NOT_RETRYABLE",
+              message: "Only a FAILED invoice request can be retried.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.billId) === "bill-unavailable") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "FEATURE_DISABLED",
+              message: "The e-Document integrator is not configured.",
+            },
+          },
+          { status: 503 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: String(params.invoiceId),
+          billId: String(params.billId),
+          documentType: "E_ARCHIVE",
+          status: "QUEUED",
+          buyer: { name: "Ayse Yilmaz", email: null, address: null },
+          providerReference: null,
+          documentUrl: null,
+          issuedAt: null,
+          testMarking: null,
+          errorCode: null,
+          errorMessage: null,
+          attempts: 2,
+          sentAt: null,
+          acceptedAt: null,
+          failedAt: null,
+          retriedAt: "2026-01-01T11:05:00.000Z",
+          createdByUserId: "user-1",
+          retriedByUserId: "user-1",
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:05:00.000Z",
+        },
+        { status: 202 },
+      );
+    },
   ),
 ];

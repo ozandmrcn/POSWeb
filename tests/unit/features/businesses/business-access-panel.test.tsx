@@ -96,6 +96,37 @@ describe("BusinessAccessPanel", () => {
 
   it("shows business workspaces when the account has memberships", async () => {
     session.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    server.use(
+      http.get(`${API_BASE}/v1/auth/me`, () =>
+        HttpResponse.json({
+          userId: "user-1",
+          userName: "Test User",
+          userEmail: "user@example.test",
+          userRole: "OWNER",
+          businessId: "biz-1",
+          businessName: "Cafe Yesil",
+          businessStatus: "ACTIVE",
+          accessEndsAt: null,
+          activeSessionId: "session-1",
+          avatarUrl: null,
+          defaultAvatarId: null,
+          memberships: [
+            {
+              businessId: "biz-1",
+              businessName: "Cafe Yesil",
+              role: "OWNER",
+              status: "ACTIVE",
+            },
+            {
+              businessId: "biz-2",
+              businessName: "Cafe Mavi",
+              role: "OWNER",
+              status: "ACTIVE",
+            },
+          ],
+        }),
+      ),
+    );
 
     renderPanel();
 

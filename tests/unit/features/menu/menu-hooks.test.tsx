@@ -304,6 +304,11 @@ describe("product read hooks", () => {
       name: "Latte",
       unitPriceKurus: 9500,
       imageUrl: null,
+      barcodes: ["8690123456789"],
+      trackStock: false,
+      stockQuantity: 0,
+      lowStockThreshold: null,
+      vatRatePercent: 10,
     });
     expect(disabled.result.current.fetchStatus).toBe("idle");
   });
@@ -331,6 +336,9 @@ describe("product mutation hooks", () => {
           vatRatePercent: 10,
           currency: "TRY",
           categoryId: "cat-1",
+          trackStock: true,
+          stockQuantity: 20,
+          lowStockThreshold: null,
         },
       });
     });
@@ -338,6 +346,10 @@ describe("product mutation hooks", () => {
       id: "prod-new",
       name: "Espresso",
       unitPriceKurus: 7000,
+      barcodes: [],
+      trackStock: false,
+      stockQuantity: 0,
+      lowStockThreshold: null,
     });
   });
 
@@ -485,7 +497,7 @@ describe("product image hooks", () => {
     expect(data).toBeUndefined();
   });
 
-  it("useListDefaultProductImages returns the library", async () => {
+  it("useListDefaultProductImages returns the library filtered by query", async () => {
     const manager = signedInManager();
     const { result } = renderHook(
       () =>
@@ -494,6 +506,22 @@ describe("product image hooks", () => {
           manager,
           businessId: BUSINESS_ID,
           query: "çay",
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.data.map((i) => i.id)).toEqual(["cay"]);
+  });
+
+  it("useListDefaultProductImages returns the library without query", async () => {
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useListDefaultProductImages({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
         }),
       { wrapper: makeWrapper() },
     );

@@ -16,12 +16,14 @@ import {
   useChangeStaffRole,
   useConfirmProfileImage,
   useCreateStaffInvite,
+  useDeactivateStaffMember,
   useGenerateProfileImage,
   useGetOwnerProfile,
   useGetOwnerStaffProfile,
   useListProfileAvatars,
   useListStaffMembers,
   useRedeemStaffInvite,
+  useReactivateStaffMember,
   useUpdateOwnerProfile,
   useUploadOwnerAvatar,
 } from "@/features/staff/hooks/staff-profile-hooks";
@@ -127,6 +129,25 @@ describe("staff and profile hooks", () => {
         })
       ).role,
     ).toBe("WAITER");
+  });
+
+  it("runs deactivate staff member mutation", async () => {
+    const hookOptions = options();
+    const deactivate = renderHook(() => useDeactivateStaffMember(hookOptions), {
+      wrapper: wrapper(),
+    });
+    const result = await deactivate.result.current.mutateAsync("staff-1");
+    expect(result).toBeUndefined();
+  });
+
+  it("runs reactivate staff member mutation", async () => {
+    const hookOptions = options();
+    const reactivate = renderHook(() => useReactivateStaffMember(hookOptions), {
+      wrapper: wrapper(),
+    });
+    const result = await reactivate.result.current.mutateAsync("staff-2");
+    expect(result?.id).toBe("staff-2");
+    expect(result?.isActive).toBe(true);
   });
 
   it("supports profile update, upload, owner staff lookup and AI avatar flow", async () => {

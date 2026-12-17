@@ -5,13 +5,56 @@
  * fake-fetch suite (`client.test.ts`) keeps abort, network-failure and
  * header-construction cases that MSW cannot express as directly.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { ApiError, createApiClient } from "@/lib/api/client";
 import type { MeResponse, PlanListResponse } from "@/lib/api/types";
+import { http, HttpResponse } from "msw";
 import { server } from "../../api/server";
+
+const API_BASE = "http://localhost:3000";
 
 beforeAll(() => {
   server.listen();
+});
+
+beforeEach(() => {
+  server.use(
+    http.get(`${API_BASE}/v1/auth/me`, ({ request }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+              requestId: "req-msw-401",
+            },
+          },
+          { status: 401, headers: { "x-request-id": "req-msw-401" } },
+        );
+      }
+      return HttpResponse.json({
+        userId: "user-1",
+        userName: "Test Owner",
+        userEmail: "owner@example.test",
+        userRole: "OWNER",
+        businessId: "business-1",
+        businessName: "Test Cafe",
+        businessStatus: "ACTIVE",
+        accessEndsAt: null,
+        activeSessionId: "session-1",
+        avatarUrl: null,
+        defaultAvatarId: null,
+      });
+    }),
+  );
 });
 
 afterEach(() => {

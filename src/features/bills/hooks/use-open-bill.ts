@@ -34,7 +34,9 @@ export interface OpenBillOptions {
 }
 
 export interface OpenBillInput {
-  tableId: string;
+  tableId?: string;
+  billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+  label?: string;
   occurredAt?: string;
   idempotencyKey?: string;
 }
@@ -44,13 +46,19 @@ export function openBillMutationOptions(options: OpenBillOptions = {}) {
   const client = options.client ?? createAuthenticatedClient(manager);
   return mutationOptions({
     mutationKey: billKeys.open(options.businessId ?? null),
-    mutationFn: ({ tableId, occurredAt, idempotencyKey }: OpenBillInput) => {
+    mutationFn: ({
+      tableId,
+      billType,
+      label,
+      occurredAt,
+      idempotencyKey,
+    }: OpenBillInput) => {
       const key = idempotencyKey ?? createIdempotencyKey();
       return manager.withSessionRetry(
         () =>
           client.post<Bill>(
             "/v1/bills",
-            { tableId, occurredAt },
+            { tableId, billType, label, occurredAt },
             { idempotencyKey: key },
           ),
         { method: "POST", idempotencyKey: key },

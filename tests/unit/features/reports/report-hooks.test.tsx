@@ -14,6 +14,7 @@ import { createApiClient, type ApiClient } from "@/lib/api/client";
 import type { DailyReport } from "@/lib/api/types";
 import { reportKeys } from "@/features/reports/keys";
 import { useGetDailyReport } from "@/features/reports/hooks/use-get-daily-report";
+import { useGetRangeReport } from "@/features/reports/hooks/use-get-range-report";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
 import { server } from "../../api/server";
@@ -80,6 +81,19 @@ describe("reportKeys", () => {
       reportKeys.daily(BUSINESS_ID, "2026-01-02"),
     );
   });
+
+  it("range key carries business slot plus from and to dates", () => {
+    expect(
+      reportKeys.range(BUSINESS_ID, { from: "2026-01-01", to: "2026-01-31" }),
+    ).toEqual([
+      "business",
+      BUSINESS_ID,
+      "reports",
+      "range",
+      "2026-01-01",
+      "2026-01-31",
+    ]);
+  });
 });
 
 describe("report read hooks", () => {
@@ -103,6 +117,13 @@ describe("report read hooks", () => {
       billCount: 12,
     });
     expect((result.current.data as DailyReport).products).toHaveLength(1);
+    expect((result.current.data as DailyReport).billTypeCounts).toHaveLength(3);
+    expect(
+      (result.current.data as DailyReport).billTypeCounts[0],
+    ).toMatchObject({
+      billType: "DINE_IN",
+      count: 8,
+    });
   });
 
   it("useGetDailyReport stays disabled without a date", async () => {
@@ -112,5 +133,61 @@ describe("report read hooks", () => {
     });
 
     expect(disabled.result.current.fetchStatus).toBe("idle");
+  });
+
+  describe("range report read hook", () => {
+    const RANGE_FROM = "2026-01-01";
+    const RANGE_TO = "2026-01-31";
+
+    it("useGetRangeReport returns the range report", async () => {
+      const manager = signedInManager();
+      const { result } = renderHook(
+        () =>
+          useGetRangeReport(
+            { from: RANGE_FROM, to: RANGE_TO },
+            {
+              client: authenticatedClient(manager),
+              manager,
+              businessId: BUSINESS_ID,
+            },
+          ),
+        { wrapper: makeWrapper() },
+      );
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      expect(result.current.data).toMatchObject({
+        from: RANGE_FROM,
+        to: RANGE_TO,
+        grandTotalKurus: 342000,
+        grandBillCount: 36,
+        totalVatKurus: 3109,
+        totalDiscountKurus: 0,
+      });
+      expect(result.current.data?.paymentMethodTotals).toHaveLength(2);
+      expect(result.current.data?.billTypeTotals).toHaveLength(3);
+    });
+
+    it("useGetRangeReport stays disabled without from or to dates", async () => {
+      const manager = signedInManager();
+      const missingFrom = renderHook(
+        () =>
+          useGetRangeReport(
+            { from: null, to: RANGE_TO },
+            { client: authenticatedClient(manager), manager },
+          ),
+        { wrapper: makeWrapper() },
+      );
+      const missingTo = renderHook(
+        () =>
+          useGetRangeReport(
+            { from: RANGE_FROM, to: null },
+            { client: authenticatedClient(manager), manager },
+          ),
+        { wrapper: makeWrapper() },
+      );
+
+      expect(missingFrom.result.current.fetchStatus).toBe("idle");
+      expect(missingTo.result.current.fetchStatus).toBe("idle");
+    });
   });
 });

@@ -28,6 +28,8 @@ export interface ListBillsOptions {
   cursor?: string;
   status?: "OPEN" | "CLOSED" | "CANCELLED";
   tableId?: string;
+  billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+  fiscal?: "missing";
 }
 
 export function listBillsQueryOptions(options: ListBillsOptions = {}) {
@@ -39,6 +41,8 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
       cursor: options.cursor,
       status: options.status,
       tableId: options.tableId,
+      billType: options.billType,
+      fiscal: options.fiscal,
     }),
     queryFn: ({ signal }) =>
       manager.withSessionRetry(
@@ -49,6 +53,8 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
               cursor: options.cursor,
               status: options.status,
               tableId: options.tableId,
+              billType: options.billType,
+              fiscal: options.fiscal,
             },
             signal,
           }),

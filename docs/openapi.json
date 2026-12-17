@@ -1062,6 +1062,51 @@
         "tags": ["businesses"]
       }
     },
+    "/v1/businesses/{businessId}/legal-profile": {
+      "patch": {
+        "operationId": "BusinessesController_legalProfile",
+        "parameters": [
+          {
+            "name": "businessId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLegalProfileRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OwnedBusinessDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "One or more legal profile fields are invalid."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an active owner of this business may set the legal profile."
+          },
+          "404": { "description": "Business not found." },
+          "409": { "description": "The business is closed." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Set the legal profile of a business the caller owns",
+        "tags": ["businesses"]
+      }
+    },
     "/v1/categories": {
       "post": {
         "operationId": "CategoriesController_create",
@@ -1115,6 +1160,13 @@
             "schema": { "maxLength": 512, "type": "string" }
           },
           {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only categories changed after it, plus deleted ids. Cannot be combined with `cursor`.",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
             "name": "isActive",
             "required": false,
             "in": "query",
@@ -1132,6 +1184,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "The list is unchanged since the ETag sent as If-None-Match."
           },
           "401": { "description": "Missing or invalid access token." }
         },
@@ -1278,6 +1333,13 @@
             "schema": { "maxLength": 512, "type": "string" }
           },
           {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only products changed after it, plus deleted ids. Cannot be combined with `cursor`.",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
             "name": "isActive",
             "required": false,
             "in": "query",
@@ -1302,6 +1364,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "The list is unchanged since the ETag sent as If-None-Match."
           },
           "401": { "description": "Missing or invalid access token." }
         },
@@ -1392,6 +1457,37 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Delete a product",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/products/by-barcode/{code}": {
+      "get": {
+        "operationId": "ProductsController_getByBarcode",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is neither an EAN-8, UPC-A or EAN-13 with a valid check digit nor an alphanumeric internal code of at most 64 characters."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Product not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a product by one of its barcodes",
         "tags": ["catalog"]
       }
     },
@@ -1559,6 +1655,82 @@
         "tags": ["catalog"]
       }
     },
+    "/v1/products/{productId}/barcodes/{code}": {
+      "put": {
+        "operationId": "ProductsController_addBarcode",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is neither an EAN-8, UPC-A or EAN-13 with a valid check digit nor an alphanumeric internal code of at most 64 characters."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can change barcodes."
+          },
+          "404": { "description": "Product not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Attach a barcode to the product",
+        "tags": ["catalog"]
+      },
+      "delete": {
+        "operationId": "ProductsController_removeBarcode",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductDto" }
+              }
+            }
+          },
+          "400": { "description": "The barcode format is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can change barcodes."
+          },
+          "404": { "description": "Product not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Detach a barcode from the product",
+        "tags": ["catalog"]
+      }
+    },
     "/v1/product-images": {
       "get": {
         "operationId": "ProductImagesController_list",
@@ -1633,6 +1805,329 @@
         "security": [{ "bearer": [] }],
         "summary": "Generate a product image preview with AI",
         "tags": ["catalog"]
+      }
+    },
+    "/v1/stock/adjustments": {
+      "post": {
+        "operationId": "StockController_adjustStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional unique key (16-128 chars) so offline retries replay safely.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdjustStockRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustStockResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid quantity, reason, or Idempotency-Key header."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can adjust stock."
+          },
+          "404": { "description": "Product not found in this business." },
+          "422": {
+            "description": "Product does not have stock tracking enabled (STOCK_TRACKING_DISABLED) or Idempotency-Key reused with different body."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Adjust stock (DELTA or COUNT) for a product with stock tracking enabled, recording an append-only movement.",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/stock/low": {
+      "get": {
+        "operationId": "StockController_listLowStock",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListLowStockResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List active products with stock tracking enabled that are at or below their low-stock threshold.",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/stock/movements": {
+      "get": {
+        "operationId": "StockController_listMovements",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": { "maxLength": 512, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListStockMovementsResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can inspect stock movements."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List append-only stock movement history (newest first).",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/qr-menus": {
+      "post": {
+        "operationId": "QrMenusController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQrMenuRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QrMenuDto" }
+              }
+            }
+          },
+          "400": { "description": "Invalid menu name or product IDs." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can create QR menus." },
+          "404": {
+            "description": "One or more selected products were not found in this business."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Create a named QR menu selecting products and generate its frontend URL + QR PNG.",
+        "tags": ["catalog"]
+      },
+      "get": {
+        "operationId": "QrMenusController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListQrMenusResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can inspect QR menus."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List QR menus for the authenticated business.",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/qr-menus/{qrMenuId}": {
+      "get": {
+        "operationId": "QrMenusController_get",
+        "parameters": [
+          {
+            "name": "qrMenuId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QrMenuDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can inspect QR menus."
+          },
+          "404": { "description": "QR menu not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read one QR menu and its generated link/image.",
+        "tags": ["catalog"]
+      },
+      "patch": {
+        "operationId": "QrMenusController_update",
+        "parameters": [
+          {
+            "name": "qrMenuId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQrMenuRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QrMenuDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can update QR menus." },
+          "404": {
+            "description": "QR menu or one or more products not found in this business."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Rename a QR menu, update included products, or toggle isActive.",
+        "tags": ["catalog"]
+      },
+      "delete": {
+        "operationId": "QrMenusController_delete",
+        "parameters": [
+          {
+            "name": "qrMenuId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "QR menu deleted." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can delete QR menus." },
+          "404": { "description": "QR menu not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Delete a QR menu and clean up its R2 QR image when configured.",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/qr-menus/{qrMenuId}/qr": {
+      "get": {
+        "operationId": "QrMenusController_getQrPng",
+        "parameters": [
+          {
+            "name": "qrMenuId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "QR PNG binary stream." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can download QR images."
+          },
+          "404": { "description": "QR menu not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Download the generated PNG QR image for this menu.",
+        "tags": ["catalog"]
+      }
+    },
+    "/v1/public/qr-menus/{qrMenuId}": {
+      "get": {
+        "operationId": "PublicQrMenusController_getPublicMenu",
+        "parameters": [
+          {
+            "name": "qrMenuId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicQrMenuResponseDto"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The live menu is unchanged since If-None-Match ETag."
+          },
+          "404": { "description": "QR menu not found or inactive." },
+          "429": { "description": "Rate limit exceeded." }
+        },
+        "summary": "Unauthenticated live read of an active QR menu (ETag cacheable, no internal or tenant fields).",
+        "tags": ["public"]
       }
     },
     "/v1/health": {
@@ -1754,6 +2249,13 @@
             "schema": { "maxLength": 512, "type": "string" }
           },
           {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only tables changed after it, plus deleted ids. Cannot be combined with `cursor`.",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
             "name": "isActive",
             "required": false,
             "in": "query",
@@ -1771,6 +2273,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "The list is unchanged since the ETag sent as If-None-Match."
           },
           "401": { "description": "Missing or invalid access token." }
         },
@@ -1899,7 +2404,7 @@
           "409": { "description": "The table already has an open bill." }
         },
         "security": [{ "bearer": [] }],
-        "summary": "Open a bill on a table",
+        "summary": "Open a bill (DINE_IN on a table, or TAKEAWAY/COUNTER)",
         "tags": ["order"]
       },
       "get": {
@@ -1925,6 +2430,13 @@
             "schema": { "maxLength": 512, "type": "string" }
           },
           {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only bills changed after it, plus deleted ids. Cannot be combined with `cursor`.",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -1934,10 +2446,26 @@
             }
           },
           {
+            "name": "billType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["DINE_IN", "TAKEAWAY", "COUNTER"]
+            }
+          },
+          {
             "name": "tableId",
             "required": false,
             "in": "query",
             "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "fiscal",
+            "required": false,
+            "in": "query",
+            "description": "When set to \"missing\", returns only CLOSED bills that have no successful (OK) fiscal result record.",
+            "schema": { "type": "string", "enum": ["missing"] }
           }
         ],
         "responses": {
@@ -1950,6 +2478,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "The list is unchanged since the ETag sent as If-None-Match."
           },
           "401": { "description": "Missing or invalid access token." }
         },
@@ -2474,6 +3005,477 @@
         "tags": ["order"]
       }
     },
+    "/v1/bills/{billId}/send": {
+      "post": {
+        "operationId": "BillsController_send",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional key for safe replay. When present, the same key returns the same ticket for 24 hours.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SendBillResponseDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only staff of this business can send a bill to the kitchen."
+          },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Send an open bill's unsent items to the kitchen/bar",
+        "tags": ["order"]
+      }
+    },
+    "/v1/receipts/bills/{billId}/receipts": {
+      "post": {
+        "operationId": "ReceiptsController_createReceipt",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this receipt creation, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReceiptRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReceiptDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can create a receipt."
+          },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is not closed (for a payment slip), or not fully paid (for a payment slip)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Create a non-fiscal receipt snapshot for a bill (summary for any bill, payment slip for a closed bill).",
+        "tags": ["order"]
+      },
+      "get": {
+        "operationId": "ReceiptsController_listReceiptsForBill",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "columns",
+            "required": false,
+            "in": "query",
+            "description": "Column width for plain-text rendering (32 or 42).",
+            "schema": { "enum": [32, 42], "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListReceiptsResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Bill not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List receipts for a bill",
+        "tags": ["order"]
+      }
+    },
+    "/v1/receipts/{receiptId}": {
+      "get": {
+        "operationId": "ReceiptsController_getReceipt",
+        "parameters": [
+          {
+            "name": "receiptId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "columns",
+            "required": false,
+            "in": "query",
+            "description": "Column width for plain-text rendering (32 or 42).",
+            "schema": { "enum": [32, 42], "type": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReceiptDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Receipt not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a single receipt with its immutable snapshot",
+        "tags": ["order"]
+      }
+    },
+    "/v1/receipts/{receiptId}/reprint": {
+      "post": {
+        "operationId": "ReceiptsController_reprintReceipt",
+        "parameters": [
+          {
+            "name": "receiptId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReceiptDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can reprint a receipt."
+          },
+          "404": { "description": "Receipt not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Reprint a receipt, incrementing its print count",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/fiscal": {
+      "post": {
+        "operationId": "FiscalDocumentController_buildFiscalDocument",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalDocumentResultDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can request fiscal sale data."
+          },
+          "404": { "description": "Bill not found in this business." },
+          "409": { "description": "The bill is not closed (BILL_NOT_CLOSED)." },
+          "503": {
+            "description": "Fiscal document vendor is not configured (FEATURE_DISABLED) or order service is unavailable."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Build fiscal sale data for a closed bill (register sale data; 503 until a vendor adapter is configured in 13.0).",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/fiscal-records": {
+      "post": {
+        "operationId": "FiscalDocumentController_recordFiscalResult",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this fiscal print attempt, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordFiscalResultRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FiscalRecordDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing Idempotency-Key or invalid status-specific fields (receipt/Z number for OK; error code for FAILED)."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can record a fiscal result."
+          },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is not closed (BILL_NOT_CLOSED), or already has a successful fiscal record (FISCAL_RECORD_ALREADY_EXISTS)."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Record the fiscal result (OK or FAILED) after a cash register print attempt for a closed bill.",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/invoices": {
+      "post": {
+        "operationId": "InvoiceRequestsController_createInvoiceRequest",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this invoice creation request, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceRequestDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing Idempotency-Key, invalid buyer fields, or unsupported fields such as tax/identity numbers."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can request an invoice."
+          },
+          "404": { "description": "Bill not found in this business." },
+          "409": {
+            "description": "The bill is not closed (BILL_NOT_CLOSED), or an active/accepted invoice request already exists (INVOICE_REQUEST_ALREADY_EXISTS)."
+          },
+          "503": {
+            "description": "e-Document integrator is not configured (FEATURE_DISABLED) or order service is unavailable."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Queue an asynchronous e-Document invoice request for a closed bill (503 until an e-Document integrator is configured).",
+        "tags": ["order"]
+      },
+      "get": {
+        "operationId": "InvoiceRequestsController_listInvoicesForBill",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListInvoiceRequestsResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can inspect invoice requests."
+          },
+          "404": { "description": "Bill not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List e-Document invoice requests for a bill (newest first).",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/invoices/{invoiceId}": {
+      "get": {
+        "operationId": "InvoiceRequestsController_getInvoiceForBill",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "invoiceId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceRequestDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can inspect invoice requests."
+          },
+          "404": {
+            "description": "Bill or invoice request not found in this business."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get the current state of an e-Document invoice request.",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/invoices/{invoiceId}/retry": {
+      "post": {
+        "operationId": "InvoiceRequestsController_retryInvoiceRequest",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "invoiceId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this invoice retry request, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/InvoiceRequestDto" }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid Idempotency-Key." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner or cashier can retry invoice requests."
+          },
+          "404": {
+            "description": "Bill or invoice request not found in this business."
+          },
+          "409": {
+            "description": "Invoice request is not FAILED (INVOICE_NOT_RETRYABLE), bill is not closed, or another active invoice request exists."
+          },
+          "503": {
+            "description": "e-Document integrator is not configured (FEATURE_DISABLED) or order service is unavailable."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Re-queue a FAILED e-Document invoice request through the outbox.",
+        "tags": ["order"]
+      }
+    },
     "/v1/reports/daily": {
       "get": {
         "operationId": "ReportsController_getDaily",
@@ -2499,6 +3501,41 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Read a day's revenue and product sales",
+        "tags": ["report"]
+      }
+    },
+    "/v1/reports/range": {
+      "get": {
+        "operationId": "ReportsController_getRange",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Start date inclusive, YYYY-MM-DD",
+            "schema": { "example": "2026-12-01", "type": "string" }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "End date inclusive, YYYY-MM-DD",
+            "schema": { "example": "2026-12-31", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DailyReportRangeDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Read a day's revenue and product sales over a range",
         "tags": ["report"]
       }
     },
@@ -3977,6 +5014,54 @@
         },
         "required": ["name"]
       },
+      "UpdateLegalProfileRequestDto": {
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "object",
+            "example": "Yesil Kahve Isletmesi",
+            "minLength": 2,
+            "maxLength": 120,
+            "nullable": true,
+            "description": "Legal / trade name of the business."
+          },
+          "taxOffice": {
+            "type": "object",
+            "example": "Besiktas Vergi Dairesi",
+            "maxLength": 100,
+            "nullable": true,
+            "description": "Tax office (vergi dairesi)."
+          },
+          "address": {
+            "type": "object",
+            "example": "Cadde Sokak No:1, 34000 Istanbul",
+            "maxLength": 200,
+            "nullable": true,
+            "description": "Business address."
+          },
+          "phone": {
+            "type": "object",
+            "example": "+90 212 555 0123",
+            "maxLength": 30,
+            "nullable": true,
+            "description": "Business phone number."
+          },
+          "receiptFooter": {
+            "type": "object",
+            "example": "Tum fiyatlar KDV dahildir.",
+            "maxLength": 500,
+            "nullable": true,
+            "description": "Receipt footer text printed on non-fiscal documents."
+          }
+        },
+        "required": [
+          "legalName",
+          "taxOffice",
+          "address",
+          "phone",
+          "receiptFooter"
+        ]
+      },
       "CreateCategoryRequestDto": {
         "type": "object",
         "properties": {
@@ -3985,6 +5070,12 @@
             "example": "Hot Drinks",
             "minLength": 1,
             "maxLength": 80
+          },
+          "station": {
+            "type": "string",
+            "enum": ["NONE", "KITCHEN", "BAR"],
+            "example": "KITCHEN",
+            "description": "Kitchen/bar station this category's items print to."
           }
         },
         "required": ["name"]
@@ -3994,6 +5085,12 @@
         "properties": {
           "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
           "name": { "type": "string", "example": "Hot Drinks" },
+          "station": {
+            "type": "string",
+            "enum": ["NONE", "KITCHEN", "BAR"],
+            "example": "KITCHEN",
+            "description": "Kitchen/bar station this category's items print to."
+          },
           "isActive": {
             "type": "boolean",
             "description": "Inactive categories are hidden from the menu."
@@ -4001,7 +5098,14 @@
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }
         },
-        "required": ["id", "name", "isActive", "createdAt", "updatedAt"]
+        "required": [
+          "id",
+          "name",
+          "station",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "CatalogListMetaDto": {
         "type": "object",
@@ -4011,7 +5115,17 @@
             "nullable": true,
             "description": "Pass as `cursor` to read the next page"
           },
-          "hasMore": { "type": "boolean", "example": false }
+          "hasMore": { "type": "boolean", "example": false },
+          "updatedSince": {
+            "type": "string",
+            "nullable": true,
+            "description": "Opaque delta-sync cursor. After a full download, pass it as `updatedSince` to receive only later changes; in delta mode it is the cursor for the next delta call."
+          },
+          "deletedIds": {
+            "description": "Ids deleted since the incoming sync cursor. Present in delta mode so the client can drop removed rows.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
         },
         "required": ["nextCursor", "hasMore"]
       },
@@ -4039,6 +5153,12 @@
             "type": "boolean",
             "example": false,
             "description": "Set to false to hide the category without deleting it."
+          },
+          "station": {
+            "type": "string",
+            "enum": ["NONE", "KITCHEN", "BAR"],
+            "example": "BAR",
+            "description": "Kitchen/bar station this category's items print to."
           }
         }
       },
@@ -4069,6 +5189,24 @@
             "type": "string",
             "format": "uuid",
             "description": "Category to place the product in; omit to leave uncategorized"
+          },
+          "trackStock": {
+            "type": "boolean",
+            "default": false,
+            "description": "Enable optional per-product stock tracking."
+          },
+          "stockQuantity": {
+            "type": "number",
+            "example": 20,
+            "minimum": 0,
+            "description": "Optional initial stock count when trackStock is true (recorded as initial adjustment)."
+          },
+          "lowStockThreshold": {
+            "type": "object",
+            "example": 5,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Optional low-stock threshold for reorder warnings."
           }
         },
         "required": ["name", "unitPriceKurus"]
@@ -4082,6 +5220,12 @@
             "format": "uuid",
             "nullable": true,
             "description": "Parent category, or null when uncategorized"
+          },
+          "station": {
+            "type": "string",
+            "enum": ["NONE", "KITCHEN", "BAR"],
+            "nullable": true,
+            "description": "Kitchen/bar station this product prints to."
           },
           "name": { "type": "string", "example": "Latte" },
           "unitPriceKurus": {
@@ -4099,11 +5243,31 @@
             "type": "boolean",
             "description": "Inactive products are hidden from the menu."
           },
+          "barcodes": {
+            "description": "Barcodes attached to the product: EAN-8, UPC-A, EAN-13 or internal codes",
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "imageUrl": {
             "type": "object",
             "nullable": true,
             "format": "uri",
             "description": "Public URL of the product image; null without one"
+          },
+          "trackStock": {
+            "type": "boolean",
+            "description": "Whether stock tracking is enabled for this product (opt-in, default false)."
+          },
+          "stockQuantity": {
+            "type": "number",
+            "example": 0,
+            "description": "Current tracked stock quantity (may go negative on sales)."
+          },
+          "lowStockThreshold": {
+            "type": "object",
+            "example": 5,
+            "nullable": true,
+            "description": "Optional reorder warning threshold when trackStock is true."
           },
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }
@@ -4116,7 +5280,10 @@
           "vatRatePercent",
           "currency",
           "isActive",
+          "barcodes",
           "imageUrl",
+          "trackStock",
+          "stockQuantity",
           "createdAt",
           "updatedAt"
         ]
@@ -4164,6 +5331,18 @@
             "type": "boolean",
             "example": false,
             "description": "Set to false to hide the product without deleting it."
+          },
+          "trackStock": {
+            "type": "boolean",
+            "example": true,
+            "description": "Enable or disable optional per-product stock tracking."
+          },
+          "lowStockThreshold": {
+            "type": "object",
+            "example": 5,
+            "minimum": 0,
+            "nullable": true,
+            "description": "Low-stock threshold (send null to clear)."
           }
         }
       },
@@ -4352,6 +5531,270 @@
         },
         "required": ["previewId", "previewUrl", "expiresAt"]
       },
+      "AdjustStockRequestDto": {
+        "type": "object",
+        "properties": {
+          "productId": { "type": "string", "format": "uuid" },
+          "mode": {
+            "type": "string",
+            "enum": ["DELTA", "COUNT"],
+            "default": "DELTA",
+            "description": "DELTA adds/subtracts quantity (non-zero integer); COUNT sets physical stock count to quantity and records the difference."
+          },
+          "quantity": {
+            "type": "number",
+            "example": 10,
+            "description": "Signed delta (for DELTA) or counted quantity >= 0 (for COUNT)."
+          },
+          "reason": {
+            "type": "string",
+            "example": "Supplier restock",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": ["productId", "quantity", "reason"]
+      },
+      "StockMovementDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "productId": { "type": "string", "format": "uuid" },
+          "type": {
+            "type": "string",
+            "enum": ["SALE", "ADJUSTMENT"],
+            "example": "ADJUSTMENT"
+          },
+          "quantityDelta": {
+            "type": "number",
+            "example": -2,
+            "description": "Signed stock change applied by this movement."
+          },
+          "balanceAfter": {
+            "type": "number",
+            "example": 18,
+            "description": "Product stock quantity after applying this movement."
+          },
+          "reason": { "type": "string", "example": "Morning delivery" },
+          "referenceId": {
+            "type": "object",
+            "example": "0193f806-26f0-7d8b-a74f-11f25b40a9a2",
+            "nullable": true
+          },
+          "actorUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "productId",
+          "type",
+          "quantityDelta",
+          "balanceAfter",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "AdjustStockResponseDto": {
+        "type": "object",
+        "properties": {
+          "movement": { "$ref": "#/components/schemas/StockMovementDto" },
+          "stockQuantity": { "type": "number", "example": 25 }
+        },
+        "required": ["movement", "stockQuantity"]
+      },
+      "LowStockProductDto": {
+        "type": "object",
+        "properties": {
+          "productId": { "type": "string", "format": "uuid" },
+          "productName": { "type": "string", "example": "Oat Milk" },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "stockQuantity": { "type": "number", "example": 2 },
+          "lowStockThreshold": { "type": "number", "example": 5 },
+          "shortfall": {
+            "type": "number",
+            "example": 3,
+            "description": "Suggested minimum units to reach threshold (max(0, threshold - stock))."
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "stockQuantity",
+          "lowStockThreshold",
+          "shortfall"
+        ]
+      },
+      "ListLowStockResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LowStockProductDto" }
+          }
+        },
+        "required": ["data"]
+      },
+      "ListStockMovementsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StockMovementDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/CatalogListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "CreateQrMenuRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Ana Menü",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "productIds": {
+            "description": "Product IDs included in this QR menu in display order.",
+            "example": [],
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["name"]
+      },
+      "QrMenuDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "name": { "type": "string", "example": "Ana Menü" },
+          "isActive": { "type": "boolean", "example": true },
+          "menuPath": {
+            "type": "string",
+            "example": "/qr-menu/0193f806-26f0-7d8b-a74f-11f25b40a9a2",
+            "description": "Frontend path encoded into the QR menu URL."
+          },
+          "menuUrl": {
+            "type": "object",
+            "example": "https://posweb-indol.vercel.app/qr-menu/0193f806-26f0-7d8b-a74f-11f25b40a9a2",
+            "nullable": true,
+            "description": "Full frontend URL resolved from PUBLIC_WEB_URL (or the first origin in CORS_ORIGINS); null if neither is configured."
+          },
+          "qrImageUrl": {
+            "type": "object",
+            "format": "uri",
+            "nullable": true,
+            "description": "Public Cloudflare R2 CDN URL for the generated QR PNG image when object storage is configured; null otherwise."
+          },
+          "qrImageDataUrl": {
+            "type": "string",
+            "description": "Inline PNG data URL (`data:image/png;base64,...`) for immediate preview/printing even when object storage is disabled."
+          },
+          "productIds": { "type": "array", "items": { "type": "string" } },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "menuPath",
+          "qrImageDataUrl",
+          "productIds",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListQrMenusResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/QrMenuDto" }
+          }
+        },
+        "required": ["data"]
+      },
+      "UpdateQrMenuRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Yaz Menüsü",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "productIds": {
+            "description": "Replaces included product IDs in display order.",
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Disable to temporarily unpublish the public menu link."
+          }
+        }
+      },
+      "PublicQrMenuCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string", "example": "Sıcak İçecekler" }
+        },
+        "required": ["id", "name"]
+      },
+      "PublicQrMenuItemDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "categoryId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "object",
+            "example": "Sıcak İçecekler",
+            "nullable": true
+          },
+          "name": { "type": "string", "example": "Latte" },
+          "unitPriceKurus": { "type": "number", "example": 9500 },
+          "vatRatePercent": { "type": "number", "example": 10 },
+          "currency": { "type": "string", "enum": ["TRY"], "example": "TRY" },
+          "imageUrl": { "type": "object", "format": "uri", "nullable": true }
+        },
+        "required": [
+          "id",
+          "name",
+          "unitPriceKurus",
+          "vatRatePercent",
+          "currency"
+        ]
+      },
+      "PublicQrMenuResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string", "example": "Ana Menü" },
+          "categories": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PublicQrMenuCategoryDto" }
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PublicQrMenuItemDto" }
+          }
+        },
+        "required": ["id", "name", "categories", "items"]
+      },
       "TerminusHealthIndicatorResult": {
         "type": "object",
         "properties": {
@@ -4473,7 +5916,17 @@
             "nullable": true,
             "description": "Pass as `cursor` to read the next page"
           },
-          "hasMore": { "type": "boolean", "example": false }
+          "hasMore": { "type": "boolean", "example": false },
+          "updatedSince": {
+            "type": "string",
+            "nullable": true,
+            "description": "Opaque delta-sync cursor. After a full download, pass it as `updatedSince` to receive only later changes; in delta mode it is the cursor for the next delta call."
+          },
+          "deletedIds": {
+            "description": "Ids deleted since the incoming sync cursor. Present in delta mode so the client can drop removed rows.",
+            "type": "array",
+            "items": { "type": "string" }
+          }
         },
         "required": ["nextCursor", "hasMore"]
       },
@@ -4516,17 +5969,28 @@
         "type": "object",
         "properties": {
           "tableId": {
-            "type": "string",
+            "type": "object",
             "format": "uuid",
-            "description": "The table to open the bill on"
+            "description": "The table to open the bill on (required for DINE_IN)"
+          },
+          "billType": {
+            "type": "string",
+            "enum": ["DINE_IN", "TAKEAWAY", "COUNTER"],
+            "example": "DINE_IN",
+            "description": "Bill type: DINE_IN requires a table"
+          },
+          "label": {
+            "type": "object",
+            "maxLength": 100,
+            "example": "John Doe",
+            "description": "Customer name for a take-away or counter bill"
           },
           "occurredAt": {
             "type": "string",
             "format": "date-time",
             "description": "Client-reported open time (11.2). Stored beside server time; rejected when outside the allowed window."
           }
-        },
-        "required": ["tableId"]
+        }
       },
       "BillItemDto": {
         "type": "object",
@@ -4552,6 +6016,13 @@
             "type": "number",
             "example": 10,
             "description": "VAT rate percent snapshot at add time (VAT-inclusive)."
+          },
+          "station": {
+            "type": "string",
+            "enum": ["NONE", "KITCHEN", "BAR"],
+            "example": "KITCHEN",
+            "nullable": true,
+            "description": "Kitchen/bar station this line prints to."
           },
           "quantity": { "type": "number", "example": 2, "minimum": 1 },
           "note": {
@@ -4738,14 +6209,78 @@
         },
         "required": ["vatRatePercent", "grossKurus", "vatKurus", "netKurus"]
       },
+      "FiscalRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "billId": { "type": "string", "format": "uuid" },
+          "vendorKey": {
+            "type": "string",
+            "example": "ingenico",
+            "maxLength": 64
+          },
+          "deviceSerial": {
+            "type": "string",
+            "example": "ING-2026-0001",
+            "maxLength": 64
+          },
+          "fiscalReceiptNo": {
+            "type": "object",
+            "example": "0042",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Fiscal receipt number reported by the register (set on OK)."
+          },
+          "zNo": {
+            "type": "object",
+            "example": "0015",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Z report number reported by the register (set on OK)."
+          },
+          "issuedAt": { "type": "string", "format": "date-time" },
+          "status": {
+            "type": "string",
+            "enum": ["OK", "FAILED"],
+            "example": "OK"
+          },
+          "errorCode": {
+            "type": "object",
+            "example": "PRINTER_OUT_OF_PAPER",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Register error code (set on FAILED)."
+          },
+          "errorMessage": {
+            "type": "object",
+            "example": "Paper roll empty",
+            "nullable": true,
+            "maxLength": 250,
+            "description": "Optional safe error detail (allowed on FAILED)."
+          },
+          "createdByUserId": { "type": "string", "format": "uuid" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "billId",
+          "vendorKey",
+          "deviceSerial",
+          "issuedAt",
+          "status",
+          "createdByUserId",
+          "createdAt"
+        ]
+      },
       "BillDto": {
         "type": "object",
         "properties": {
           "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
           "tableId": {
-            "type": "string",
+            "type": "object",
             "format": "uuid",
-            "description": "The table this bill is open on"
+            "nullable": true,
+            "description": "The table this bill is open on; null for TAKEAWAY/COUNTER bills without a table"
           },
           "status": {
             "type": "string",
@@ -4812,6 +6347,23 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/VatBreakdownLineDto" }
           },
+          "fiscalRecords": {
+            "description": "Recorded cash-register fiscal result attempts for this bill (13.4). Additive; consumers without it ignore it.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FiscalRecordDto" }
+          },
+          "billType": {
+            "type": "string",
+            "enum": ["DINE_IN", "TAKEAWAY", "COUNTER"],
+            "example": "DINE_IN"
+          },
+          "label": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "John Doe",
+            "description": "Optional short label (for example the customer name for a take-away); null when none was given"
+          },
           "openedAt": { "type": "string", "format": "date-time" },
           "closedAt": {
             "type": "object",
@@ -4865,6 +6417,7 @@
           "changeDueKurus",
           "remainingTotalKurus",
           "totalKurus",
+          "label",
           "openedAt",
           "closedAt",
           "openedOccurredAt",
@@ -4893,7 +6446,13 @@
           "productId": {
             "type": "string",
             "format": "uuid",
-            "description": "The product to add"
+            "description": "The product to add; omit when barcode is given"
+          },
+          "barcode": {
+            "type": "string",
+            "example": "4006381333931",
+            "maxLength": 64,
+            "description": "A barcode of the product (EAN-8/EAN-13/UPC-A with a valid check digit, or an internal code). Exactly one of productId and barcode is required."
           },
           "quantity": {
             "type": "number",
@@ -4908,7 +6467,7 @@
             "description": "Optional note for this line. Trimmed before storing; a blank note means no note, and control characters are rejected."
           }
         },
-        "required": ["productId", "quantity"]
+        "required": ["quantity"]
       },
       "MoveBillRequestDto": {
         "type": "object",
@@ -5024,6 +6583,738 @@
         },
         "required": ["reason"]
       },
+      "SendBillItemDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "productName": {
+            "type": "string",
+            "example": "Latte",
+            "description": "Name snapshot at add time"
+          },
+          "quantity": { "type": "number", "example": 2, "minimum": 1 },
+          "note": {
+            "type": "object",
+            "example": "no sugar",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Optional note for this line, trimmed at add time"
+          }
+        },
+        "required": ["id", "productName", "quantity"]
+      },
+      "SendBillStationDto": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string",
+            "enum": ["KITCHEN", "BAR"],
+            "example": "KITCHEN",
+            "description": "Kitchen/bar station this group prints to."
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SendBillItemDto" }
+          }
+        },
+        "required": ["station", "items"]
+      },
+      "SendBillResponseDto": {
+        "type": "object",
+        "properties": {
+          "stations": {
+            "description": "Ticket lines grouped by kitchen/bar station.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SendBillStationDto" }
+          },
+          "bill": { "$ref": "#/components/schemas/BillDto" }
+        },
+        "required": ["stations", "bill"]
+      },
+      "CreateReceiptRequestDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["BILL_SUMMARY", "PAYMENT_SLIP"],
+            "example": "BILL_SUMMARY"
+          }
+        },
+        "required": ["kind"]
+      },
+      "ReceiptLineDto": {
+        "type": "object",
+        "properties": {
+          "productId": { "type": "object", "format": "uuid", "nullable": true },
+          "productName": {
+            "type": "string",
+            "example": "Latte",
+            "description": "Name snapshot at print time"
+          },
+          "unitPriceKurus": {
+            "type": "number",
+            "example": 9500,
+            "description": "Price snapshot in kurus (VAT-inclusive)"
+          },
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "description": "VAT rate percent snapshot at print time"
+          },
+          "quantity": { "type": "number", "example": 2, "minimum": 1 },
+          "note": {
+            "type": "object",
+            "example": "no sugar",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "lineTotalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "unitPriceKurus * quantity"
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "unitPriceKurus",
+          "vatRatePercent",
+          "quantity",
+          "lineTotalKurus"
+        ]
+      },
+      "ReceiptDiscountDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "billItemId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["PERCENT", "FIXED"],
+            "example": "PERCENT"
+          },
+          "percentBasisPoints": {
+            "type": "object",
+            "nullable": true,
+            "example": 1000
+          },
+          "fixedAmountKurus": {
+            "type": "object",
+            "nullable": true,
+            "example": 500
+          },
+          "appliedAmountKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Amount this discount removes, in kurus"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Loyalty",
+            "description": "Why the discount was given"
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User who applied the discount"
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "billItemId",
+          "kind",
+          "appliedAmountKurus",
+          "reason",
+          "createdByUserId",
+          "createdAt"
+        ]
+      },
+      "ReceiptPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "example": "CASH"
+          },
+          "amountKurus": {
+            "type": "number",
+            "example": 10000,
+            "description": "Amount applied to the bill, in kurus"
+          },
+          "tenderedKurus": {
+            "type": "object",
+            "nullable": true,
+            "example": 20000
+          },
+          "changeDueKurus": {
+            "type": "object",
+            "nullable": true,
+            "example": 10000
+          },
+          "terminalReference": {
+            "type": "object",
+            "nullable": true,
+            "example": "AUTH1234",
+            "maxLength": 32
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User who recorded the payment"
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "voidedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "voidReason": { "type": "object", "nullable": true }
+        },
+        "required": [
+          "id",
+          "method",
+          "amountKurus",
+          "createdByUserId",
+          "createdAt"
+        ]
+      },
+      "ReceiptSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "billId": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "CLOSED", "CANCELLED"],
+            "example": "CLOSED"
+          },
+          "billType": {
+            "type": "string",
+            "enum": ["DINE_IN", "TAKEAWAY", "COUNTER"],
+            "example": "DINE_IN"
+          },
+          "label": {
+            "type": "object",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "John Doe"
+          },
+          "currency": { "type": "string", "example": "TRY" },
+          "subtotalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "Sum of line totals in kurus, before discounts"
+          },
+          "discountTotalKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Total removed by discounts, in kurus"
+          },
+          "paidTotalKurus": {
+            "type": "number",
+            "example": 10000,
+            "description": "Sum of non-voided payment amounts applied, in kurus"
+          },
+          "changeDueKurus": {
+            "type": "number",
+            "example": 2900,
+            "description": "Sum of cash change over non-voided cash payments, in kurus"
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 17100,
+            "description": "Sum of line totals minus discounts, in kurus"
+          },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReceiptLineDto" }
+          },
+          "discounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReceiptDiscountDto" }
+          },
+          "payments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReceiptPaymentDto" }
+          },
+          "legalProfile": {
+            "type": "object",
+            "description": "Legal profile of the business (legalName, taxOffice, address, phone, receiptFooter). No tax or identity number is stored.",
+            "nullable": true
+          },
+          "printedAt": {
+            "type": "string",
+            "example": "2026-12-16T18:32:00Z",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "billId",
+          "status",
+          "label",
+          "currency",
+          "subtotalKurus",
+          "discountTotalKurus",
+          "paidTotalKurus",
+          "changeDueKurus",
+          "totalKurus",
+          "printedAt"
+        ]
+      },
+      "ReceiptDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "receiptNo": {
+            "type": "number",
+            "example": 1,
+            "description": "Gapless receipt number within the business"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["BILL_SUMMARY", "PAYMENT_SLIP"],
+            "example": "BILL_SUMMARY"
+          },
+          "snapshot": { "$ref": "#/components/schemas/ReceiptSnapshotDto" },
+          "renderedText": {
+            "type": "object",
+            "example": "=== receipt text ===",
+            "description": "Fixed-width plain-text rendering (32 or 42 columns, Turkish-safe). Provided for GET endpoints.",
+            "nullable": true
+          },
+          "createdByUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User who created the receipt"
+          },
+          "printCount": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "description": "How many times this receipt has been printed"
+          },
+          "reprintedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When this receipt was last reprinted; null when never reprinted"
+          },
+          "reprintedByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The user who last reprinted this receipt"
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "receiptNo",
+          "kind",
+          "snapshot",
+          "renderedText",
+          "createdByUserId",
+          "printCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListReceiptsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReceiptDto" }
+          },
+          "total": { "type": "number", "example": 1, "minimum": 0 }
+        },
+        "required": ["data", "total"]
+      },
+      "FiscalLineDto": {
+        "type": "object",
+        "properties": {
+          "productName": { "type": "string", "example": "Latte" },
+          "quantity": { "type": "number", "example": 2, "minimum": 1 },
+          "unitPriceKurus": {
+            "type": "number",
+            "example": 9500,
+            "description": "Unit price in kurus (VAT-inclusive)"
+          },
+          "vatRatePercent": {
+            "type": "number",
+            "example": 10,
+            "description": "VAT rate percent"
+          },
+          "lineTotalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "unitPriceKurus * quantity"
+          }
+        },
+        "required": [
+          "productName",
+          "quantity",
+          "unitPriceKurus",
+          "vatRatePercent",
+          "lineTotalKurus"
+        ]
+      },
+      "FiscalDiscountDto": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string", "example": "Loyalty" },
+          "amountKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Discount amount applied, in kurus"
+          }
+        },
+        "required": ["reason", "amountKurus"]
+      },
+      "FiscalPaymentDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "example": "CASH"
+          },
+          "amountKurus": {
+            "type": "number",
+            "example": 10000,
+            "description": "Amount applied to the bill, in kurus"
+          }
+        },
+        "required": ["method", "amountKurus"]
+      },
+      "FiscalDocumentResultDto": {
+        "type": "object",
+        "properties": {
+          "saleId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Opaque sale reference"
+          },
+          "businessName": {
+            "type": "object",
+            "nullable": true,
+            "example": "Kahve Dükkanı"
+          },
+          "taxOffice": {
+            "type": "object",
+            "nullable": true,
+            "example": "Vergi Dairesi"
+          },
+          "address": {
+            "type": "object",
+            "nullable": true,
+            "example": "Cadde Sokak No:1"
+          },
+          "currency": { "type": "string", "example": "TRY" },
+          "lines": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FiscalLineDto" }
+          },
+          "discounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FiscalDiscountDto" }
+          },
+          "payments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FiscalPaymentDto" }
+          },
+          "vatBreakdown": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/VatBreakdownLineDto" }
+          },
+          "subtotalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "Sum of line totals in kurus, before discounts"
+          },
+          "discountTotalKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Total removed by discounts, in kurus"
+          },
+          "paidTotalKurus": {
+            "type": "number",
+            "example": 10000,
+            "description": "Sum of non-voided payment amounts applied, in kurus"
+          },
+          "changeDueKurus": {
+            "type": "number",
+            "example": 2900,
+            "description": "Sum of cash change over non-voided cash payments, in kurus"
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 17100,
+            "description": "Sum of line totals minus discounts, in kurus"
+          },
+          "printedAt": {
+            "type": "string",
+            "example": "2026-12-16T18:32:00Z",
+            "format": "date-time"
+          },
+          "testMarking": {
+            "type": "object",
+            "example": "TEST - MALI DEGERI YOKTUR",
+            "description": "Set only by the test mock; never present on real adapter output."
+          }
+        },
+        "required": [
+          "saleId",
+          "currency",
+          "lines",
+          "discounts",
+          "payments",
+          "vatBreakdown",
+          "subtotalKurus",
+          "discountTotalKurus",
+          "paidTotalKurus",
+          "changeDueKurus",
+          "totalKurus",
+          "printedAt"
+        ]
+      },
+      "RecordFiscalResultRequestDto": {
+        "type": "object",
+        "properties": {
+          "vendorKey": {
+            "type": "string",
+            "example": "ingenico",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Vendor adapter key (letters, digits, hyphen, underscore)."
+          },
+          "deviceSerial": {
+            "type": "string",
+            "example": "ING-2026-0001",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Cash register serial number."
+          },
+          "fiscalReceiptNo": {
+            "type": "object",
+            "example": "0042",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Required when status is OK; omit on FAILED."
+          },
+          "zNo": {
+            "type": "object",
+            "example": "0015",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Required when status is OK; omit on FAILED."
+          },
+          "issuedAt": {
+            "type": "string",
+            "example": "2026-12-17T00:15:00.000Z",
+            "format": "date-time",
+            "description": "Timestamp when the register issued or attempted the receipt."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OK", "FAILED"],
+            "example": "OK"
+          },
+          "errorCode": {
+            "type": "object",
+            "example": "PRINTER_OUT_OF_PAPER",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "Required when status is FAILED; omit on OK."
+          },
+          "errorMessage": {
+            "type": "object",
+            "example": "Paper roll empty",
+            "nullable": true,
+            "maxLength": 250,
+            "description": "Optional safe error detail when status is FAILED."
+          }
+        },
+        "required": ["vendorKey", "deviceSerial", "issuedAt", "status"]
+      },
+      "InvoiceBuyerDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Ayse Yilmaz",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Buyer display or legal name."
+          },
+          "email": {
+            "type": "string",
+            "example": "ayse@example.com",
+            "maxLength": 254,
+            "description": "Optional buyer email for e-Archive delivery."
+          },
+          "address": {
+            "type": "string",
+            "example": "Moda Cad. No: 12, Kadikoy, Istanbul",
+            "maxLength": 500,
+            "description": "Optional buyer address."
+          }
+        },
+        "required": ["name"]
+      },
+      "CreateInvoiceRequestDto": {
+        "type": "object",
+        "properties": {
+          "buyer": { "$ref": "#/components/schemas/InvoiceBuyerDto" },
+          "documentType": {
+            "type": "string",
+            "enum": ["E_ARCHIVE"],
+            "default": "E_ARCHIVE",
+            "description": "Optional e-Document type. Only E_ARCHIVE is supported until Phase 14.0."
+          }
+        },
+        "required": ["buyer"]
+      },
+      "InvoiceBuyerResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Ayse Yilmaz" },
+          "email": {
+            "type": "object",
+            "example": "ayse@example.com",
+            "nullable": true
+          },
+          "address": {
+            "type": "object",
+            "example": "Moda Cad. No: 12, Kadikoy, Istanbul",
+            "nullable": true
+          }
+        },
+        "required": ["name"]
+      },
+      "InvoiceRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "billId": { "type": "string", "format": "uuid" },
+          "documentType": {
+            "type": "string",
+            "enum": ["E_ARCHIVE"],
+            "example": "E_ARCHIVE"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["QUEUED", "SENT", "ACCEPTED", "FAILED"],
+            "example": "QUEUED"
+          },
+          "buyer": { "$ref": "#/components/schemas/InvoiceBuyerResponseDto" },
+          "providerReference": {
+            "type": "object",
+            "example": "MOCK-EDOC-...",
+            "nullable": true
+          },
+          "documentUrl": {
+            "type": "object",
+            "example": "https://mock-edocuments.invalid/documents/MOCK-EDOC-...",
+            "nullable": true,
+            "description": "Link to the issued e-Document once accepted by the provider."
+          },
+          "issuedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "testMarking": {
+            "type": "object",
+            "example": "TEST - MALI DEGERI YOKTUR",
+            "nullable": true,
+            "description": "Present when issued by the test/mock provider."
+          },
+          "errorCode": {
+            "type": "object",
+            "example": "EDOCUMENT_UNAVAILABLE",
+            "nullable": true
+          },
+          "errorMessage": {
+            "type": "object",
+            "example": "The e-Document integrator could not be reached.",
+            "nullable": true
+          },
+          "attempts": { "type": "number", "example": 1 },
+          "sentAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "acceptedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "failedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "retriedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdByUserId": { "type": "string", "format": "uuid" },
+          "retriedByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "billId",
+          "documentType",
+          "status",
+          "buyer",
+          "attempts",
+          "createdByUserId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ListInvoiceRequestsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/InvoiceRequestDto" }
+          }
+        },
+        "required": ["data"]
+      },
+      "BillTypeCountDto": {
+        "type": "object",
+        "properties": {
+          "billType": {
+            "type": "string",
+            "enum": ["DINE_IN", "TAKEAWAY", "COUNTER"],
+            "example": "DINE_IN"
+          },
+          "count": {
+            "type": "number",
+            "example": 12,
+            "description": "Closed bills of this type"
+          }
+        },
+        "required": ["billType", "count"]
+      },
       "DailyProductSalesDto": {
         "type": "object",
         "properties": {
@@ -5070,12 +7361,105 @@
             "example": 12,
             "description": "Number of closed bills"
           },
+          "billTypeCounts": {
+            "description": "Closed bill counts per bill type (12.3, additive; legacy days may be empty)",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillTypeCountDto" }
+          },
           "products": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/DailyProductSalesDto" }
           }
         },
-        "required": ["date", "currency", "totalKurus", "billCount", "products"]
+        "required": [
+          "date",
+          "currency",
+          "totalKurus",
+          "billCount",
+          "billTypeCounts",
+          "products"
+        ]
+      },
+      "PaymentMethodReportDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "example": "CASH"
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 57000,
+            "description": "Total amount in kuruş for this method"
+          },
+          "vatKurus": {
+            "type": "number",
+            "example": 517,
+            "description": "Total VAT in kuruş for this method"
+          },
+          "discountKurus": {
+            "type": "number",
+            "example": 100,
+            "description": "Total discount in kuruş for this method"
+          }
+        },
+        "required": ["method", "totalKurus", "vatKurus", "discountKurus"]
+      },
+      "DailyReportRangeDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-12-01",
+            "description": "Start date inclusive"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31",
+            "description": "End date inclusive"
+          },
+          "grandTotalKurus": {
+            "type": "number",
+            "example": 114000,
+            "description": "Grand total in kuruş"
+          },
+          "grandBillCount": {
+            "type": "number",
+            "example": 12,
+            "description": "Grand total bill count"
+          },
+          "paymentMethodTotals": {
+            "description": "Totals per payment method (additive; unknown methods ignored)",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PaymentMethodReportDto" }
+          },
+          "billTypeTotals": {
+            "description": "Closed bill counts per bill type over the range (12.3, additive)",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillTypeCountDto" }
+          },
+          "totalVatKurus": {
+            "type": "number",
+            "example": 1727,
+            "description": "Total VAT in kuruş across all bills"
+          },
+          "totalDiscountKurus": {
+            "type": "number",
+            "example": 500,
+            "description": "Total discount in kuruş across all bills"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "grandTotalKurus",
+          "grandBillCount",
+          "paymentMethodTotals",
+          "billTypeTotals",
+          "totalVatKurus",
+          "totalDiscountKurus"
+        ]
       },
       "CreateStaffInviteRequestDto": {
         "type": "object",

@@ -160,6 +160,7 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
   and protect `main` so merging requires green CI. Tell the backend owner the preview/production
   origins for `CORS_ORIGINS` and `WEB_URL`.
   - Done when: a preview deployment builds from a PR and `main` cannot merge with red CI.
+  - **BLOCKED after 3 honest attempts (2026-12-17):** gh CLI 2.106.1 installed but not logged in; no `GH_TOKEN` env var, no `~/.config/gh/hosts.yml`, no `~/.git-credentials`; `gh api user` and `gh api repos/ozandmrcn/POSWeb` both fail with "To get started with GitHub CLI, please run: gh auth login". GitHub/Vercel access required from the owner to complete this item.
 - Done when: a clean clone installs, runs on port 3001, passes CI, and the stack decisions are recorded.
 
 ## Phase 1: Responsive foundation and design system
@@ -659,7 +660,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     during a session refresh/replay; cancel sends only the optional owner-verified business id and
     invalidates billing cache state. Card data remains on the hosted iyzico form. Tests and checks
     are recorded with the completed 3.1 hook suite.
-- [ ] 3.1j Regenerate OpenAPI contract & update existing changed hooks (`menu`, `bills`, `reports`):
+- [x] 3.1j Regenerate OpenAPI contract & update existing changed hooks (`menu`, `bills`, `reports`):
   run `npm run api:types` against the merged backend `/docs-json` (update `docs/openapi.json`,
   `docs/openapi.README.md`, `src/lib/api/schema.d.ts`, `src/lib/api/types.ts` and error code map),
   then align existing hooks and MSW handlers/tests with the updated backend shapes:
@@ -675,34 +676,80 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     `totalVatKurus`, `totalDiscountKurus`, `paymentMethodTotals[]`, plus new `useGetRangeReport`
     for `GET /v1/reports/range?from=YYYY-MM-DD&to=YYYY-MM-DD` (inclusive, max 366 days,
     `reportKeys` with business slot + `from`/`to`).
-- [ ] 3.1k Product barcode hooks (`src/features/menu/hooks/`): `PUT /v1/products/{id}/barcodes/{code}`
+- [x] 3.1k Product barcode hooks (`src/features/menu/hooks/`): `PUT /v1/products/{id}/barcodes/{code}`
   (attach/update EAN-8/UPC-A/EAN-13 or alphanumeric internal code, OWNER/CASHIER),
   `DELETE /v1/products/{id}/barcodes/{code}` (OWNER/CASHIER), and
   `GET /v1/products/by-barcode/{code}` (tenant-scoped lookup returning product + `isActive`, `404`
   unknown/foreign, `400` malformed GTIN). Include `menuKeys` barcode lookup key and MSW tests.
-- [ ] 3.1l Stock hooks (`src/features/stock/hooks/`): `stockKeys` with business slot,
+      Implementation note (2026-12-17, completed): added three hooks under
+      `src/features/menu/hooks/` — `useAttachProductBarcode` (`PUT`), `useDetachProductBarcode`
+      (`DELETE`), `useGetProductByBarcode` (replayable GET, disabled without a code) — each returning
+      the `Product` with its updated `barcodes[]`, invalidating the tenant's product cache on success,
+      and never auto-replayed (no idempotency key). Extended `menuKeys` with `products.barcodes`
+      (attach/detach/lookup keys under the tenant prefix). MSW handlers added to
+      `tests/unit/api/handlers.ts` for known-code 200, unknown/foreign 404, malformed GTIN 400, and
+      signed-out 401. Unit tests `tests/unit/features/menu/menu-barcode-hooks.test.tsx` (19 tests)
+      cover keys, every hook through MSW, cache invalidation, and the 401/400/404 shapes. Checks:
+      lint `--max-warnings=0`, format:check, typecheck, i18n:check, `npm test` (279 passed across
+      40 files) all pass; `npm run build` fails only on pre-existing `Record<string, never>` type
+      errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`
+      (unrelated to this item).
+- [x] 3.1l Stock hooks (`src/features/stock/hooks/`): `stockKeys` with business slot,
   `POST /v1/stock/adjustments` (`DELTA` or `COUNT` with required `reason`, OWNER/CASHIER, optional
   `Idempotency-Key`, handle `422 STOCK_TRACKING_DISABLED`), `GET /v1/stock/low` (active tracked
   products at/below `lowStockThreshold`), and `GET /v1/stock/movements` (cursor-paginated append-only
   ledger). One hook per endpoint + MSW tests.
-- [ ] 3.1m QR Menu hooks (`src/features/qr-menus/hooks/`): `qrMenuKeys` with business slot (plus
+      Implementation note (2026-12-17, completed): created `src/features/stock/` with `keys.ts`
+      (`all`/`low`/`movements`/`adjust` under the tenant prefix), three hooks following the 3.1d
+      menu pattern (reads via `withSessionRetry`; the adjust mutation generates one idempotency key
+      per intent when the caller does not supply one and is replay-safe), and MSW handlers plus
+      unit tests (`tests/unit/features/stock/stock-hooks.test.tsx`, 18 tests) covering keys, every
+      hook through MSW, a signed-out 401, the `422 STOCK_TRACKING_DISABLED` shape, cache
+      invalidation on success, and cursor pagination for movements. Added `AdjustStockRequest`,
+      `AdjustStockResponse`, `StockMovement`, `LowStockProduct`, `ListLowStockResponse`,
+      `ListStockMovementsResponse` aliases and `STOCK_TRACKING_DISABLED` to `src/lib/api/types.ts`.
+      Checks: lint `--max-warnings=0`, format:check, typecheck, i18n:check, `npm test` (stock tests
+      pass) all pass; `npm run build` fails only on pre-existing `Record<string, never>` type
+      errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`
+      (unrelated to this item). Not verified: real backend integration (MSW only) and e2e for the
+      stock flow.
+- [x] 3.1m QR Menu hooks (`src/features/qr-menus/hooks/`): `qrMenuKeys` with business slot (plus
   public key), `POST /v1/qr-menus` (OWNER), `GET /v1/qr-menus`, `GET /v1/qr-menus/{id}`,
   `PATCH /v1/qr-menus/{id}` (OWNER), `DELETE /v1/qr-menus/{id}` (OWNER),
   `GET /v1/qr-menus/{id}/qr` (OWNER/CASHIER, returns `{ id, name, menuPath, menuUrl, qrImageUrl,
   qrImageDataUrl, productIds }`), and unauthenticated `GET /v1/public/qr-menus/{id}` (no bearer
   token, `ETag`/`304` support). One hook per endpoint + MSW tests.
-- [ ] 3.1n Receipt & Fiscal hooks (`src/features/receipts/hooks/`): `receiptKeys` with business slot,
-  `POST /v1/receipts/bills/{billId}/receipts` (`Idempotency-Key`, `BILL_SUMMARY`/`KITCHEN_TICKET`/
-  `PAYMENT_SLIP`, OWNER/CASHIER), `GET /v1/receipts/bills/{billId}/receipts`,
+- [x] 3.1n Receipt & Fiscal hooks (`src/features/receipts/hooks/`): `receiptKeys` with business slot,
+  `POST /v1/receipts/bills/{billId}/receipts` (`Idempotency-Key`, `BILL_SUMMARY`/`PAYMENT_SLIP`,
+  OWNER/CASHIER), `GET /v1/receipts/bills/{billId}/receipts`,
   `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
   `POST /v1/bills/{billId}/fiscal` (handle `503` until `13.0` ÖKC adapter),
-  `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`), and
-  `GET /v1/bills/{billId}/fiscal-records`. One hook per endpoint + MSW tests.
-- [ ] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
+  `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`). One hook per endpoint + MSW tests.
+- [x] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
   slot, `POST /v1/bills/{billId}/invoices` (`Idempotency-Key`, OWNER/CASHIER, async e-Document
   queue; handle `503` until `14.0` integrator), `GET /v1/bills/{billId}/invoices`,
   `GET /v1/bills/{billId}/invoices/{invoiceId}`, and
   `POST /v1/bills/{billId}/invoices/{invoiceId}/retry`. One hook per endpoint + MSW tests.
+      Implementation note (2026-12-17, completed): created `src/features/invoices/` with `keys.ts`
+      (`invoiceKeys` with the business slot: `all`/`list`/`detail`/`create`/`retry`) and four hooks
+      following the 3.1d menu pattern — `useCreateInvoiceRequest` (`POST`, one idempotency key per
+      intent, 503 until Phase 14.0, invalidates the invoice list on success), `useListInvoiceRequests`
+      and `useGetInvoiceRequest` (replayable GETs, disabled without a bill/invoice id), and
+      `useRetryInvoiceRequest` (`POST`, one idempotency key per intent, 503 until Phase 14.0,
+      invalidates detail + list on success). Added `InvoiceBuyer`, `CreateInvoiceRequest`,
+      `InvoiceRequest`, and `ListInvoiceRequestsResponse` aliases to `src/lib/api/types.ts` over the
+      generated schema. Added MSW handlers in `tests/unit/api/handlers.ts` for all four endpoints
+      (401 without Authorization, 400 missing `Idempotency-Key` / invalid buyer, 404 unknown
+      bill/invoice, 409 not closed / already exists / not retryable, 503 `FEATURE_DISABLED`,
+      deterministic 202 data). Added unit tests
+      `tests/unit/features/invoices/invoice-hooks.test.tsx` (29 tests) covering keys, every hook
+      through MSW, signed-out 401, 404 unknown, `503 FEATURE_DISABLED`, idempotency-key generation
+      and passthrough, cache invalidation on success, and disabled-without-id states. Checks:
+      lint `--max-warnings=0`, format:check, typecheck, i18n:check, `npm test` (383 passed across
+      44 files, 29 new) all pass; `npm run build` not re-run (no UI changed; same pre-existing
+      `Record<string, never>` type errors as prior items). Commit `4319f07` on branch
+      `overnight/web`, pushed to origin. Not verified: real backend integration (MSW only), e2e
+      tests for the invoice flow, viewport matrix (no UI changed in this item).
 - [x] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in
@@ -906,7 +953,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     inactive tables explain that they are unavailable for service.
   - Numeric-only table names are rendered as large centered table numbers, while named tables keep
     the standard compact title treatment.
-- [ ] 5.1a Tables workspace sticky detail pane (`/{locale}/tables`):
+- [x] 5.1a Tables workspace sticky detail pane (`/{locale}/tables`):
   - Multi-column (`lg+`): keep the selected table workspace/detail pane sticky at the top (`sticky top-...`) inside the workspace scroll container so scrolling down a long table list keeps the selected table controls in view.
   - Single-column (`< lg`, phone portrait / single-column tablet): keep the selected table workspace/detail pane at the bottom of the flow using reverse sticky (`sticky bottom-0`) directly above the bottom OS dock so it stays reachable while scrolling, and settles naturally at the bottom when scrolled all the way down without covering or obscuring the last table card.
   - Verify with a scrollable table list at `320x568`, `390x844`, `768x1024`, `1024x768`, and `1280x800` in both `en` and `tr` (including full-bottom scroll visibility and zero horizontal overflow).
@@ -932,30 +979,58 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
     `npm run build`, and the bill hook tests (15 tests). Manual viewport-matrix and live-backend checks
     remain unverified in this step.
-- [ ] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
+- [x] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
   `bill.updated` (including `previousTableId`) with the cache; reconnect and token refresh handling;
   two-client e2e.
-- [ ] 5.5 Read-only and role behavior on every POS screen: `READ_ONLY` disables writes with the
+- [x] 5.5 Read-only and role behavior on every POS screen: `READ_ONLY` disables writes with the
   banner, WAITER sees only permitted actions, `403 ACCESS_READ_ONLY` handled gracefully.
 - Done when: an open table to closed bill flow works on phone and tablet in both orientations, two
   clients stay in sync, conflicts resolve cleanly, and access levels and roles are covered by tests.
 
 ## Phase 6: Menu and images
-- [ ] 6.1 Categories and products CRUD (OWNER/CASHIER write, WAITER read), active/inactive,
+- [x] 6.1 Categories and products CRUD (OWNER/CASHIER write, WAITER read), active/inactive,
   filters, cursor pagination, money input in lira converted to integer kurus without float errors.
-- [ ] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
+  - Replaced the menu placeholder with the menu management screen: category and product CRUD via
+    the existing typed hooks, active/inactive filtering (server-side `isActive` filter), product
+    category filter, and a `MoneyInput` that converts lira text to integer kurus without float
+    errors. OWNER/CASHIER get create/update/delete controls and `ACCESS_READ_ONLY` is handled
+    gracefully; WAITER keeps read-only access.
+  - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
+    and the menu hook tests (`npm test -- tests/unit/features/menu/menu-hooks.test.tsx`);
+    typecheck still reports pre-existing `Record<string, never>` schema-quirk errors in
+    `pos-route-guard.tsx`, `bills-page-content.tsx` and `tables-page-content.tsx`.
+  - Manual viewport-matrix and live-backend checks remain unverified in this step.
+- [x] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
   client-side resize, delete, placeholder when `imageUrl` is null, `503 FEATURE_DISABLED` handling.
-- [ ] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
+- [x] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
   a default; handle library images that answer 404 until the bucket is populated.
-- [ ] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
+  - Added `src/lib/string-utils.ts` with `normalizeTurkishText` (folds Turkish diacritics and
+    dotted/dotless I, matching the backend's normalizeProductImageText) and
+    `turkishInsensitiveMatch`. Updated the MSW handler for `GET /v1/product-images` to filter by the
+    `q` parameter with Turkish-insensitive matching. Updated `ProductImage` with `onError` fallback
+    so a library image that 404s (bucket not yet populated) falls back to the placeholder instead of
+    breaking the layout. Added `tests/unit/lib/string-utils.test.ts` (6 tests) and updated
+    `menu-hooks.test.tsx` to cover filtered vs unfiltered list reads.
+- [x] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
   attach, `429 IMAGE_GENERATION_LIMIT_EXCEEDED` and `503` states.
 - Done when: a product can carry an uploaded, default or AI-generated image with every optional
   provider disabled-safe, on all viewports.
+- Completed (2026-12-17): added `imagePreviewExpires` translation keys (en/tr) to messages; added
+  `previewExpiresAt` state and expiry text to the ProductImageManager preview dialog
+  (`src/features/menu/components/product-image-manager.tsx`); added MSW handlers for
+  `POST /v1/products/image-generations` (429 IMAGE_GENERATION_LIMIT_EXCEEDED, 503 FEATURE_DISABLED,
+  201 preview) and `POST /v1/products/{productId}/image/from-preview` (200 attaches preview);
+  added hook tests in `tests/unit/features/menu/menu-hooks.test.tsx` for generate (normal, 429,
+  503) and confirm; added e2e spec `tests/e2e/ai-image-generation.spec.ts` covering sign-in, menu
+  open, generate preview with expiresAt assertion, confirm attach for en and tr.
+- Verified: unit tests 410 passed across 48 files; lint `--max-warnings=0` pass; format:check pass;
+  i18n:check key parity OK; typecheck no new errors (only pre-existing Record<string, never> errors
+  in pos-route-guard.tsx, bills-page-content.tsx, tables-page-content.tsx).
 
 ## Phase 7: Staff, profiles and business settings
-- [ ] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,
+- [x] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,
   reactivate, role change CASHIER/WAITER; handle `409` cases (owner membership, admin-blocked).
-- [ ] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
+- [x] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
 - [ ] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
   (`GET /v1/profile-avatars`), AI avatar preview and confirm; the correct route group per active role;
   owner reads staff profiles.

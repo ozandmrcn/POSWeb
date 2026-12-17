@@ -1,19 +1,12 @@
 /*
- * Placeholder app page (item 1.2 stub). It exists so the app shell
- * navigation is fully usable before the real screen lands in its phase
- * item; that item replaces this file, keeping the route and shell intact.
+ * Staff management workspace route (Web PLAN 7.1). OWNER can list staff
+ * members (including inactive), invite staff, deactivate/reactivate members,
+ * and change roles between CASHIER and WAITER.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { StaffPageContent } from "@/features/staff/components/staff-page-content";
 
-export default async function StaffPage() {
-  const t = await getTranslations("AppShell");
-  const placeholder = await getTranslations("Placeholder");
+export const instant = false;
 
-  return (
-    <PlaceholderPage
-      title={t("nav.staff")}
-      description={placeholder("description")}
-    />
-  );
+export default function StaffPage() {
+  return <StaffPageContent />;
 }

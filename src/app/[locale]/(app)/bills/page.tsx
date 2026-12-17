@@ -4,6 +4,8 @@
  */
 import { BillsPageContent } from "@/features/bills/components/bills-page-content";
 
+export const instant = false;
+
 export default function BillsPage() {
   return <BillsPageContent />;
 }

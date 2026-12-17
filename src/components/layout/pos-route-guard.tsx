@@ -71,7 +71,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
-  const activeBusinessId = me.data?.businessId ?? null;
+  const activeBusinessId = (me.data?.businessId as string | null) ?? null;
   const activeAccess =
     activeBusinessId && me.data
       ? getPosAccessState(me.data.businessStatus)

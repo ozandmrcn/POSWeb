@@ -1,0 +1,198 @@
+// @vitest-environment jsdom
+/*
+ * Staff workspace UI tests (Web PLAN 7.1). The screen gates write actions
+ * by role and business status: OWNER on an ACTIVE business can invite staff,
+ * deactivate/reactivate members, and change roles; non-OWNER or
+ * non-ACTIVE status hides writes and shows the read-only banner.
+ */
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, cleanup } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import enMessages from "../../../../messages/en.json";
+import { StaffPageContent } from "@/features/staff/components/staff-page-content";
+import { createQueryClient } from "@/lib/query/create-query-client";
+import { session } from "@/lib/session/session";
+import { server } from "../../api/server";
+
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/staff",
+  Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+}));
+
+const mockUseSessionState = vi.fn();
+const mockUseMe = vi.fn();
+const mockUseListStaffMembers = vi.fn();
+const mockUseCreateStaffInvite = vi.fn();
+const mockUseDeactivateStaffMember = vi.fn();
+const mockUseReactivateStaffMember = vi.fn();
+const mockUseChangeStaffRole = vi.fn();
+
+vi.mock("@/lib/session/use-session-state", () => ({
+  useSessionState: () => mockUseSessionState(),
+}));
+
+vi.mock("@/features/auth/hooks/use-me", () => ({
+  useMe: () => mockUseMe(),
+}));
+
+vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
+  useListStaffMembers: () => mockUseListStaffMembers(),
+  useCreateStaffInvite: () => mockUseCreateStaffInvite(),
+  useDeactivateStaffMember: () => mockUseDeactivateStaffMember(),
+  useReactivateStaffMember: () => mockUseReactivateStaffMember(),
+  useChangeStaffRole: () => mockUseChangeStaffRole(),
+}));
+
+const API_BASE = "http://localhost:3000";
+
+vi.stubEnv("NEXT_PUBLIC_API_URL", API_BASE);
+
+beforeAll(() => server.listen());
+beforeEach(() => {
+  session.clearSession({ broadcast: false });
+  cleanup();
+  mockUseSessionState.mockReturnValue({ status: "signed-in" });
+  mockUseMe.mockReturnValue({
+    data: {
+      userRole: "OWNER",
+      businessStatus: "ACTIVE",
+      businessId: "business-1",
+      userName: "Test Owner",
+      userEmail: "owner@example.test",
+      userId: "user-1",
+      activeSessionId: "session-1",
+      accessEndsAt: null,
+      avatarUrl: null,
+      defaultAvatarId: null,
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseListStaffMembers.mockReturnValue({
+    data: {
+      data: [
+        {
+          id: "staff-1",
+          name: "Test Cashier",
+          email: "cashier@example.test",
+          role: "CASHIER",
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "staff-2",
+          name: "Test Waiter",
+          email: "waiter@example.test",
+          role: "WAITER",
+          isActive: false,
+          createdAt: "2026-01-02T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseCreateStaffInvite.mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue({ code: "CAFE-1234" }),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+  mockUseDeactivateStaffMember.mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue(undefined),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+  mockUseReactivateStaffMember.mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue({
+      id: "staff-2",
+      name: "Test Waiter",
+      email: "waiter@example.test",
+      role: "WAITER",
+      isActive: true,
+      createdAt: "2026-01-02T10:00:00.000Z",
+    }),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+  mockUseChangeStaffRole.mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue({
+      id: "staff-1",
+      name: "Test Cashier",
+      email: "cashier@example.test",
+      role: "WAITER",
+      isActive: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    }),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+});
+afterEach(() => {
+  server.resetHandlers();
+  cleanup();
+});
+afterAll(() => {
+  server.close();
+  vi.unstubAllEnvs();
+});
+
+function renderPage() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <QueryClientProvider client={createQueryClient()}>
+        <StaffPageContent />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe("StaffPageContent basic behavior", () => {
+  it("renders Staff heading and invite button for signed-in OWNER on ACTIVE business", async () => {
+    renderPage();
+    expect(
+      screen.getAllByRole("heading", { name: /Staff/i }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Invite/i })).not.toBeNull();
+  });
+
+  it("renders active and inactive staff members in the list", async () => {
+    renderPage();
+    expect(screen.getByText("Test Cashier")).not.toBeNull();
+    expect(screen.getByText("Test Waiter")).not.toBeNull();
+    expect(screen.getByText("Active")).not.toBeNull();
+    expect(screen.getByText("Inactive")).not.toBeNull();
+  });
+
+  it("shows staff list with name and email columns", async () => {
+    renderPage();
+    const rows = screen.getAllByRole("row");
+    expect(rows.length).toBe(3);
+    expect(rows[1].textContent).toContain("Test Cashier");
+    expect(rows[2].textContent).toContain("Test Waiter");
+  });
+});

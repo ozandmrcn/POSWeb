@@ -5,6 +5,8 @@
  */
 import { PosOsHome } from "@/features/dashboard/components/pos-os-home";
 
+export const instant = false;
+
 export default function DashboardPage() {
   return <PosOsHome />;
 }

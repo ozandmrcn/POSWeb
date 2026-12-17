@@ -35,6 +35,7 @@ import type {
   Table,
   UpdateTableRequest,
 } from "@/lib/api/types";
+import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
@@ -60,6 +61,10 @@ function tableIsWritable(
   status: string | null | undefined,
 ) {
   return (role === "OWNER" || role === "CASHIER") && status === "ACTIVE";
+}
+
+function isAccessReadOnlyError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
 }
 
 export function TablesPageContent() {
@@ -94,7 +99,12 @@ export function TablesPageContent() {
   const tableRows = tables.data?.data ?? [];
   const openBillByTable = useMemo(
     () =>
-      new Map((openBills.data?.data ?? []).map((bill) => [bill.tableId, bill])),
+      new Map(
+        (openBills.data?.data ?? []).map((bill) => [
+          bill.tableId as string | null,
+          bill,
+        ]),
+      ),
     [openBills.data?.data],
   );
   const selectedTable =
@@ -146,8 +156,12 @@ export function TablesPageContent() {
         await createTable.mutateAsync({ input });
       }
       setEditor(null);
-    } catch {
-      setFormError(t("saveError"));
+    } catch (error) {
+      if (isAccessReadOnlyError(error)) {
+        setFormError(t("writeDenied"));
+      } else {
+        setFormError(t("saveError"));
+      }
     }
   };
 
@@ -156,8 +170,12 @@ export function TablesPageContent() {
     setSelectedTableId(tableId);
     try {
       await openBill.mutateAsync({ tableId });
-    } catch {
-      setActionError(t("openBillError"));
+    } catch (error) {
+      if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
+      } else {
+        setActionError(t("openBillError"));
+      }
     }
   };
 
@@ -168,8 +186,12 @@ export function TablesPageContent() {
       await deleteTable.mutateAsync({ tableId: deleteId });
       if (selectedTableId === deleteId) setSelectedTableId(null);
       setDeleteId(null);
-    } catch {
-      setActionError(t("deleteError"));
+    } catch (error) {
+      if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
+      } else {
+        setActionError(t("deleteError"));
+      }
     }
   };
 
@@ -241,7 +263,7 @@ export function TablesPageContent() {
           ) : (
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {tableRows.map((table) => {
-                const bill = openBillByTable.get(table.id);
+                const bill = openBillByTable.get(table.id as string | null);
                 const selected = table.id === selectedTableId;
                 const seats = tableSeats(table);
                 const numericName = /^\d+$/.test(table.name.trim());

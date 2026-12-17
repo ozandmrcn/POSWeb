@@ -78,6 +78,7 @@ export type ApiErrorCode =
   | "UNSUPPORTED_IMAGE_TYPE"
   | "RATE_LIMITED"
   | "IMAGE_GENERATION_LIMIT_EXCEEDED"
+  | "STOCK_TRACKING_DISABLED"
   | "INTERNAL_ERROR"
   | "FEATURE_DISABLED"
   | "SERVICE_UNAVAILABLE";
@@ -227,11 +228,64 @@ export type RecordBillPaymentRequest = Schemas["RecordBillPaymentRequestDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 /* ------------------------------------------------------------------ */
-/* Reports, profile and staff                                          */
+/* Stock                                                              */
+/* ------------------------------------------------------------------ */
+
+export type AdjustStockRequest = Schemas["AdjustStockRequestDto"];
+export type AdjustStockResponse = Schemas["AdjustStockResponseDto"];
+export type StockMovement = Schemas["StockMovementDto"];
+export type LowStockProduct = Schemas["LowStockProductDto"];
+export type ListLowStockResponse = Schemas["ListLowStockResponseDto"];
+export type ListStockMovementsResponse =
+  Schemas["ListStockMovementsResponseDto"];
+
+/* ------------------------------------------------------------------ */
+/* QR menus                                                           */
+/* ------------------------------------------------------------------ */
+
+export type QrMenu = Schemas["QrMenuDto"];
+export type CreateQrMenuRequest = Schemas["CreateQrMenuRequestDto"];
+export type ListQrMenusResponse = Schemas["ListQrMenusResponseDto"];
+export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"];
+export type PublicQrMenuResponse = Schemas["PublicQrMenuResponseDto"];
+
+/* ------------------------------------------------------------------ */
+/* Receipts and fiscal                                                */
+/* ------------------------------------------------------------------ */
+
+export type CreateReceiptRequest = Schemas["CreateReceiptRequestDto"];
+export type Receipt = Schemas["ReceiptDto"];
+export type ReceiptLine = Schemas["ReceiptLineDto"];
+export type ReceiptDiscount = Schemas["ReceiptDiscountDto"];
+export type ReceiptPayment = Schemas["ReceiptPaymentDto"];
+export type ReceiptSnapshot = Schemas["ReceiptSnapshotDto"];
+export type ListReceiptsResponse = Schemas["ListReceiptsResponseDto"];
+export type FiscalDocumentResult = Schemas["FiscalDocumentResultDto"];
+export type FiscalLine = Schemas["FiscalLineDto"];
+export type FiscalDiscount = Schemas["FiscalDiscountDto"];
+export type FiscalPayment = Schemas["FiscalPaymentDto"];
+export type FiscalRecord = Schemas["FiscalRecordDto"];
+export type RecordFiscalResultRequest = Schemas["RecordFiscalResultRequestDto"];
+
+/* ------------------------------------------------------------------ */
+/* Invoices / e-Document                                              */
+/* ------------------------------------------------------------------ */
+
+export type InvoiceBuyer = Schemas["InvoiceBuyerResponseDto"];
+export type CreateInvoiceRequest = Schemas["CreateInvoiceRequestDto"];
+export type InvoiceRequest = Schemas["InvoiceRequestDto"];
+export type ListInvoiceRequestsResponse =
+  Schemas["ListInvoiceRequestsResponseDto"];
+
+/* ------------------------------------------------------------------ */
+/* Reports, profile and staff                                         */
 /* ------------------------------------------------------------------ */
 
 export type DailyProductSales = Schemas["DailyProductSalesDto"];
 export type DailyReport = Schemas["DailyReportDto"];
+export type BillTypeCount = Schemas["BillTypeCountDto"];
+export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
+export type DailyReportRange = Schemas["DailyReportRangeDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];

@@ -6,6 +6,8 @@
  */
 import { SignedInPlaceholder } from "@/features/auth/components/signed-in-placeholder";
 
+export const instant = false;
+
 export default function SignedInPage() {
   return <SignedInPlaceholder />;
 }

@@ -1,0 +1,245 @@
+// @vitest-environment jsdom
+/*
+ * Tables workspace UI tests (Web PLAN 5.5). The screen gates write actions
+ * by role and business status: OWNER/CASHIER on an ACTIVE business can
+ * create/edit/delete tables and open bills; WAITER or READ_ONLY status hides
+ * writes and shows the read-only banner.
+ */
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor, cleanup } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import enMessages from "../../../../messages/en.json";
+import { TablesPageContent } from "@/features/tables/components/tables-page-content";
+import { createQueryClient } from "@/lib/query/create-query-client";
+import { session } from "@/lib/session/session";
+import { server } from "../../api/server";
+
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/tables",
+  Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+}));
+
+const mockUseSessionState = vi.fn();
+const mockUseMe = vi.fn();
+const mockUseListTables = vi.fn();
+const mockUseListBills = vi.fn();
+const mockUseCreateTable = vi.fn();
+const mockUseUpdateTable = vi.fn();
+const mockUseDeleteTable = vi.fn();
+const mockUseOpenBill = vi.fn();
+
+vi.mock("@/lib/session/use-session-state", () => ({
+  useSessionState: () => mockUseSessionState(),
+}));
+
+vi.mock("@/features/auth/hooks/use-me", () => ({
+  useMe: () => mockUseMe(),
+}));
+
+vi.mock("@/features/tables/hooks/use-list-tables", () => ({
+  useListTables: () => mockUseListTables(),
+}));
+
+vi.mock("@/features/bills/hooks/use-list-bills", () => ({
+  useListBills: () => mockUseListBills(),
+}));
+
+vi.mock("@/features/tables/hooks/use-create-table", () => ({
+  useCreateTable: () => mockUseCreateTable(),
+}));
+
+vi.mock("@/features/tables/hooks/use-update-table", () => ({
+  useUpdateTable: () => mockUseUpdateTable(),
+}));
+
+vi.mock("@/features/tables/hooks/use-delete-table", () => ({
+  useDeleteTable: () => mockUseDeleteTable(),
+}));
+
+vi.mock("@/features/bills/hooks/use-open-bill", () => ({
+  useOpenBill: () => mockUseOpenBill(),
+}));
+
+const API_BASE = "http://localhost:3000";
+
+vi.stubEnv("NEXT_PUBLIC_API_URL", API_BASE);
+
+beforeAll(() => server.listen());
+beforeEach(() => {
+  session.clearSession({ broadcast: false });
+  cleanup();
+  mockUseSessionState.mockReturnValue({ status: "signed-in" });
+  mockUseMe.mockReturnValue({
+    data: {
+      userRole: "OWNER",
+      businessStatus: "ACTIVE",
+      businessId: "business-1",
+      userName: "Test Owner",
+      userEmail: "owner@example.test",
+      userId: "user-1",
+      activeSessionId: "session-1",
+      accessEndsAt: null,
+      avatarUrl: null,
+      defaultAvatarId: null,
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseListTables.mockReturnValue({
+    data: {
+      data: [
+        {
+          id: "table-1",
+          name: "Table 1",
+          seats: 4,
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "table-2",
+          name: "Table 2",
+          seats: 2,
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseListBills.mockReturnValue({
+    data: {
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseCreateTable.mockReturnValue({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+  mockUseUpdateTable.mockReturnValue({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+  mockUseDeleteTable.mockReturnValue({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+  mockUseOpenBill.mockReturnValue({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
+});
+afterEach(() => {
+  server.resetHandlers();
+  cleanup();
+});
+afterAll(() => {
+  server.close();
+  vi.unstubAllEnvs();
+});
+
+function renderPage() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <QueryClientProvider client={createQueryClient()}>
+        <TablesPageContent />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe("TablesPageContent read-only and role behavior", () => {
+  it("shows write controls for OWNER on an ACTIVE business", async () => {
+    renderPage();
+    await screen.findByRole("heading", { name: /Tables/i });
+    expect(screen.queryByRole("button", { name: /Add table/i })).not.toBeNull();
+  });
+
+  it("hides write controls for WAITER", async () => {
+    mockUseMe.mockReturnValue({
+      data: {
+        userRole: "WAITER",
+        businessStatus: "ACTIVE",
+        businessId: "business-1",
+        userName: "Test Waiter",
+        userEmail: "waiter@example.test",
+        userId: "user-2",
+        activeSessionId: "session-1",
+        accessEndsAt: null,
+        avatarUrl: null,
+        defaultAvatarId: null,
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: /Tables/i });
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /Add table/i })).toBeNull();
+    });
+  });
+
+  it("shows the read-only banner for a non-ACTIVE business status", async () => {
+    mockUseMe.mockReturnValue({
+      data: {
+        userRole: "OWNER",
+        businessStatus: "CANCELLED",
+        businessId: "business-1",
+        userName: "Test Owner",
+        userEmail: "owner@example.test",
+        userId: "user-1",
+        activeSessionId: "session-1",
+        accessEndsAt: null,
+        avatarUrl: null,
+        defaultAvatarId: null,
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    renderPage();
+    await screen.findByRole("heading", { name: /Tables/i });
+    await waitFor(() =>
+      expect(screen.getByText(/Read-only workspace/i)).not.toBeNull(),
+    );
+  });
+});

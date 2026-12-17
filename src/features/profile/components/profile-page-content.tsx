@@ -1,0 +1,521 @@
+/*
+ * Profile workspace (Web PLAN 7.3). Shows the current user's profile with
+ * display name, avatar upload/delete, default avatar selection from the shared
+ * library, AI avatar preview and confirm. Uses /v1/owner/profile for OWNER
+ * and /v1/staff/profile for CASHIER/WAITER.
+ */
+"use client";
+
+import { useState } from "react";
+import { LoaderCircle, Upload, Trash2, Sparkles, Check, X } from "lucide-react";
+import { useTranslations, useLocale } from "next-intl";
+import { ProductImage } from "@/components/product-image";
+import { Banner } from "@/components/banner";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { useSessionState } from "@/lib/session/use-session-state";
+import { useMe } from "@/features/auth/hooks/use-me";
+import {
+  useGetOwnerProfile,
+  useGetStaffProfile,
+  useUpdateOwnerProfile,
+  useUpdateStaffProfile,
+  useUploadOwnerAvatar,
+  useUploadStaffAvatar,
+  useDeleteOwnerAvatar,
+  useDeleteStaffAvatar,
+  useSelectOwnerAvatar,
+  useSelectStaffAvatar,
+  useListProfileAvatars,
+  useGenerateProfileImage,
+  useConfirmProfileImage,
+} from "@/features/staff/hooks/staff-profile-hooks";
+
+export function ProfilePageContent() {
+  const t = useTranslations("ProfilePage");
+  const locale = useLocale();
+  const sessionState = useSessionState();
+  const signedIn = sessionState.status === "signed-in";
+  const me = useMe({ enabled: signedIn });
+  const role = me.data?.userRole ?? "WAITER";
+  const activeBusinessId =
+    typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const isOwner = role === "OWNER";
+
+  // Owner profile query (only enabled for OWNER)
+  const ownerProfile = useGetOwnerProfile({
+    businessId: activeBusinessId,
+  });
+  // Staff profile query (only enabled for non-OWNER)
+  const staffProfile = useGetStaffProfile({
+    businessId: activeBusinessId,
+  });
+  // Avatar list is shared
+  const avatars = useListProfileAvatars({
+    businessId: activeBusinessId,
+  });
+  // Profile data comes from the role-appropriate query
+  const profile = isOwner ? ownerProfile : staffProfile;
+  const profileData = profile.data;
+  const isProfileLoading = profile.isLoading || avatars.isLoading;
+  const isProfileError = profile.isError || avatars.isError;
+
+  // Profile mutation: always called but only the matching role's mutationFn is used
+  const updateOwnerProfile = useUpdateOwnerProfile({
+    businessId: activeBusinessId,
+  });
+  const updateStaffProfile = useUpdateStaffProfile({
+    businessId: activeBusinessId,
+  });
+  const updateProfile = isOwner ? updateOwnerProfile : updateStaffProfile;
+
+  // Avatar mutations: always called but only the matching role's mutationFn is used
+  const uploadOwnerAvatar = useUploadOwnerAvatar({
+    businessId: activeBusinessId,
+  });
+  const uploadStaffAvatar = useUploadStaffAvatar({
+    businessId: activeBusinessId,
+  });
+  const uploadAvatar = isOwner ? uploadOwnerAvatar : uploadStaffAvatar;
+
+  const deleteOwnerAvatar = useDeleteOwnerAvatar({
+    businessId: activeBusinessId,
+  });
+  const deleteStaffAvatar = useDeleteStaffAvatar({
+    businessId: activeBusinessId,
+  });
+  const deleteAvatar = isOwner ? deleteOwnerAvatar : deleteStaffAvatar;
+
+  // Default avatar selection mutations: always called but only matching role
+  const selectOwnerAvatar = useSelectOwnerAvatar({
+    businessId: activeBusinessId,
+  });
+  const selectStaffAvatar = useSelectStaffAvatar({
+    businessId: activeBusinessId,
+  });
+  const selectAvatar = isOwner ? selectOwnerAvatar : selectStaffAvatar;
+
+  // AI generation mutations
+  const generate = useGenerateProfileImage({ businessId: activeBusinessId });
+  const confirm = useConfirmProfileImage({ businessId: activeBusinessId });
+
+  // State
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiSuccess, setAiSuccess] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewExpiresAt, setPreviewExpiresAt] = useState<string | null>(null);
+
+  if (!signedIn || me.isLoading) {
+    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  }
+
+  if (me.isError || isProfileError) {
+    return (
+      <Banner variant="error" title={t("error")} description={t("errorBody")} />
+    );
+  }
+
+  if (isProfileLoading) {
+    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  }
+
+  // Handle name submit
+  const handleNameSubmit = async (newName: string) => {
+    setNameError(null);
+    try {
+      await updateProfile.mutateAsync({ name: newName });
+    } catch {
+      setNameError(t("nameUpdateFailed"));
+    }
+  };
+
+  // Handle avatar upload
+  const handleUpload = async (file: File) => {
+    setAvatarError(null);
+    setAvatarSuccess(null);
+    try {
+      await uploadAvatar.mutateAsync(file);
+      setAvatarSuccess(t("avatarUploaded"));
+    } catch {
+      setAvatarError(t("avatarUploadFailed"));
+    }
+  };
+
+  // Handle avatar delete
+  const handleDeleteAvatar = async () => {
+    setAvatarError(null);
+    setAvatarSuccess(null);
+    try {
+      await deleteAvatar.mutateAsync();
+      setAvatarSuccess(t("avatarDeleted"));
+    } catch {
+      setAvatarError(t("avatarDeleteFailed"));
+    }
+  };
+
+  // Handle default avatar select
+  const handleSelectDefault = async (
+    avatarId:
+      | "latte"
+      | "mocha"
+      | "matcha"
+      | "berry"
+      | "citrus"
+      | "ocean"
+      | "lavender"
+      | "sunset",
+  ) => {
+    setAvatarError(null);
+    setAvatarSuccess(null);
+    try {
+      await selectAvatar.mutateAsync({ defaultAvatarId: avatarId });
+      setAvatarSuccess(t("defaultAvatarSelected"));
+    } catch {
+      setAvatarError(t("avatarSelectFailed"));
+    }
+  };
+
+  // Handle AI generation
+  const handleGenerateAi = async (prompt: string) => {
+    setAiError(null);
+    setAiSuccess(null);
+    try {
+      const result = await generate.mutateAsync({ prompt });
+      setPreviewId(result.previewId);
+      setPreviewUrl(result.previewUrl);
+      setPreviewExpiresAt(result.expiresAt);
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "status" in error) {
+        const apiError = error as { status: number; code?: string };
+        if (
+          apiError.status === 429 ||
+          apiError.code === "IMAGE_GENERATION_LIMIT_EXCEEDED"
+        ) {
+          setAiError(t("aiLimitExceeded"));
+          return;
+        }
+        if (apiError.status === 503 || apiError.code === "FEATURE_DISABLED") {
+          setAiError(t("aiDisabled"));
+          return;
+        }
+      }
+      setAiError(t("aiGenerateFailed"));
+    }
+  };
+
+  // Handle AI confirmation
+  const handleConfirmAi = async () => {
+    if (!previewId) return;
+    setAiError(null);
+    setAiSuccess(null);
+    try {
+      await confirm.mutateAsync({ previewId });
+      setPreviewId(null);
+      setPreviewUrl(null);
+      setPreviewExpiresAt(null);
+      setAiSuccess(t("aiConfirmed"));
+    } catch {
+      setAiError(t("aiConfirmFailed"));
+    }
+  };
+
+  return (
+    <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+      <header className="flex min-w-0 flex-col gap-2">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+          {t("eyebrow")}
+        </p>
+        <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
+        <p className="max-w-prose text-base text-muted-foreground">
+          {t("body")}
+        </p>
+      </header>
+
+      <div className="flex flex-col gap-6">
+        {/* Display name form */}
+        <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+          <h2 className="text-xl font-semibold">{t("name.title")}</h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("name.body")}
+          </p>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = e.currentTarget as HTMLFormElement;
+              const input = form.elements.namedItem("name") as HTMLInputElement;
+              if (input?.value.trim()) handleNameSubmit(input.value.trim());
+            }}
+            className="mt-4 flex flex-col gap-4"
+          >
+            <div className="flex flex-col gap-2">
+              <label htmlFor="display-name" className="text-sm font-medium">
+                {t("name.label")}
+              </label>
+              <input
+                id="display-name"
+                name="name"
+                type="text"
+                defaultValue={profileData?.name ?? ""}
+                maxLength={80}
+                minLength={2}
+                className="touch-target flex h-10 min-w-0 items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+              <p className="text-xs text-muted-foreground">{t("name.hint")}</p>
+            </div>
+            <button
+              type="submit"
+              disabled={updateProfile.isPending}
+              className="touch-target-primary inline-flex items-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60 self-start"
+            >
+              {updateProfile.isPending ? (
+                <>
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="size-4 animate-spin"
+                  />
+                  <span>{t("saving")}</span>
+                </>
+              ) : (
+                <>
+                  <Check aria-hidden="true" className="size-4" />
+                  <span>{t("save")}</span>
+                </>
+              )}
+            </button>
+          </form>
+          {nameError && <Banner variant="error" title={nameError} />}
+        </section>
+
+        {/* Avatar management section */}
+        <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+          <h2 className="text-xl font-semibold">{t("avatar.title")}</h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("avatar.body")}
+          </p>
+
+          <div className="mt-6 flex items-center gap-4">
+            <ProductImage
+              src={(profileData?.avatarUrl as string | null) ?? null}
+              alt={t("avatar.currentAlt", {
+                name: profileData?.name ?? t("user"),
+              })}
+              className="size-20 rounded-full"
+            />
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-muted-foreground">
+                {t("avatar.currentLabel")}
+              </p>
+              {profileData?.defaultAvatarId && (
+                <p className="text-xs text-muted-foreground">
+                  {t("avatar.defaultBadge", {
+                    id: profileData.defaultAvatarId,
+                  })}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) =>
+                    e.target.files?.[0] && handleUpload(e.target.files[0])
+                  }
+                  className="sr-only"
+                  id="avatar-upload"
+                  disabled={uploadAvatar.isPending || deleteAvatar.isPending}
+                />
+                <label
+                  htmlFor="avatar-upload"
+                  className="touch-target-primary inline-flex items-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground cursor-pointer disabled:opacity-60"
+                >
+                  <Upload aria-hidden="true" className="size-4" />
+                  <span>{t("avatar.uploadAction")}</span>
+                </label>
+                {profileData?.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteAvatar}
+                    disabled={deleteAvatar.isPending || uploadAvatar.isPending}
+                    className="touch-target inline-flex items-center gap-2 rounded-2xl border border-destructive/40 px-4 font-semibold text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" />
+                    <span>{t("avatar.deleteAction")}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {avatarError && <Banner variant="error" title={avatarError} />}
+          {avatarSuccess && <Banner variant="success" title={avatarSuccess} />}
+
+          <div className="mt-6">
+            <h3 className="text-base font-semibold">
+              {t("avatar.defaultLibraryTitle")}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("avatar.defaultLibraryBody")}
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+              {avatars.data?.data.map((avatar) => (
+                <button
+                  key={avatar.id}
+                  type="button"
+                  onClick={() => handleSelectDefault(avatar.id)}
+                  disabled={
+                    selectAvatar.isPending &&
+                    selectAvatar.variables?.defaultAvatarId === avatar.id
+                  }
+                  className="relative touch-target rounded-xl border bg-background p-2 text-center hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                >
+                  <ProductImage
+                    src={avatar.url}
+                    alt={avatar.id}
+                    className="mx-auto size-16 rounded-lg"
+                  />
+                  <p className="mt-2 text-xs font-medium capitalize">
+                    {avatar.id}
+                  </p>
+                  {selectAvatar.isPending &&
+                    selectAvatar.variables?.defaultAvatarId === avatar.id && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-xl">
+                        <LoaderCircle
+                          aria-hidden="true"
+                          className="size-4 animate-spin"
+                        />
+                      </div>
+                    )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* AI avatar generation section */}
+        <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold">{t("ai.title")}</h2>
+            <Sparkles aria-hidden="true" className="size-5 text-primary" />
+          </div>
+          <p className="mt-1 text-base text-muted-foreground">{t("ai.body")}</p>
+
+          <div className="mt-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="ai-prompt" className="text-sm font-medium">
+                {t("ai.promptLabel")}
+              </label>
+              <input
+                id="ai-prompt"
+                type="text"
+                maxLength={120}
+                placeholder={t("ai.promptPlaceholder")}
+                onKeyDown={(e) =>
+                  e.key === "Enter" &&
+                  e.currentTarget.value.trim() &&
+                  handleGenerateAi(e.currentTarget.value.trim())
+                }
+                className="touch-target flex h-10 min-w-0 items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+              <p className="text-xs text-muted-foreground">
+                {t("ai.promptHint")}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  const input = document.getElementById(
+                    "ai-prompt",
+                  ) as HTMLInputElement;
+                  if (input?.value.trim()) handleGenerateAi(input.value.trim());
+                }}
+                disabled={generate.isPending || confirm.isPending}
+                className="touch-target-primary inline-flex items-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60 self-start"
+              >
+                {generate.isPending ? (
+                  <>
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                    <span>{t("ai.generating")}</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles aria-hidden="true" className="size-4" />
+                    <span>{t("ai.generateAction")}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {aiError && <Banner variant="error" title={aiError} />}
+            {aiSuccess && <Banner variant="success" title={aiSuccess} />}
+
+            {previewId && previewUrl && (
+              <div className="rounded-xl border bg-accent/50 p-4">
+                <h3 className="text-sm font-semibold">
+                  {t("ai.previewTitle")}
+                </h3>
+                <div className="mt-2 flex items-center gap-4">
+                  <ProductImage
+                    src={previewUrl}
+                    alt={t("ai.previewAlt")}
+                    className="size-20 rounded-lg"
+                  />
+                  <div className="flex flex-col gap-2">
+                    <p className="text-xs text-muted-foreground">
+                      {t("ai.previewExpires", {
+                        date: new Intl.DateTimeFormat(locale, {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        }).format(new Date(previewExpiresAt!)),
+                      })}
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={handleConfirmAi}
+                        disabled={confirm.isPending}
+                        className="touch-target-primary inline-flex items-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
+                      >
+                        {confirm.isPending ? (
+                          <>
+                            <LoaderCircle
+                              aria-hidden="true"
+                              className="size-4 animate-spin"
+                            />
+                            <span>{t("ai.confirming")}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Check aria-hidden="true" className="size-4" />
+                            <span>{t("ai.confirmAction")}</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPreviewId(null);
+                          setPreviewUrl(null);
+                          setPreviewExpiresAt(null);
+                        }}
+                        disabled={confirm.isPending}
+                        className="touch-target inline-flex items-center gap-2 rounded-2xl border px-4 font-semibold disabled:opacity-60"
+                      >
+                        <X aria-hidden="true" className="size-4" />
+                        <span>{t("cancel")}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

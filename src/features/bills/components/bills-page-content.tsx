@@ -46,6 +46,10 @@ function isVersionConflict(error: unknown): boolean {
   return error instanceof ApiError && error.code === "VERSION_CONFLICT";
 }
 
+function isAccessReadOnlyError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
+}
+
 function numericValue(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -168,6 +172,8 @@ export function BillsPageContent() {
       if (isVersionConflict(error)) {
         await selectedBill.refetch();
         setActionError(t("versionConflict"));
+      } else if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
       } else {
         setActionError(t("addError"));
       }
@@ -188,6 +194,8 @@ export function BillsPageContent() {
       if (isVersionConflict(error)) {
         await selectedBill.refetch();
         setActionError(t("versionConflict"));
+      } else if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
       } else {
         setActionError(t("removeError"));
       }
@@ -228,6 +236,7 @@ export function BillsPageContent() {
       setCashTendered("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("paymentError"));
     }
   };
@@ -248,6 +257,7 @@ export function BillsPageContent() {
       });
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("closeError"));
     }
   };
@@ -265,6 +275,7 @@ export function BillsPageContent() {
       setMoveTargetId("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("moveError"));
     }
   };
@@ -287,6 +298,7 @@ export function BillsPageContent() {
       setCancelReason("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("cancelError"));
     }
   };
@@ -315,8 +327,10 @@ export function BillsPageContent() {
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
       table.isActive &&
-      table.id !== bill?.tableId &&
-      !billRows.some((openBill) => openBill.tableId === table.id),
+      table.id !== (bill?.tableId as string | null) &&
+      !billRows.some(
+        (openBill) => (openBill.tableId as string | null) === table.id,
+      ),
   );
 
   return (
@@ -379,8 +393,11 @@ export function BillsPageContent() {
                     <span className="flex items-center justify-between gap-3">
                       <span className="truncate font-semibold">
                         {t("tableName", {
-                          name:
-                            tableNameById.get(row.tableId) ?? t("unknownTable"),
+                          name: row.tableId
+                            ? (tableNameById.get(
+                                row.tableId as unknown as string,
+                              ) ?? t("unknownTable"))
+                            : t("unknownTable"),
                         })}
                       </span>
                       {active && (
@@ -477,8 +494,11 @@ export function BillsPageContent() {
                     </p>
                     <h2 className="mt-2 text-2xl font-semibold">
                       {t("tableName", {
-                        name:
-                          tableNameById.get(bill.tableId) ?? t("unknownTable"),
+                        name: bill.tableId
+                          ? (tableNameById.get(
+                              bill.tableId as unknown as string,
+                            ) ?? t("unknownTable"))
+                          : t("unknownTable"),
                       })}
                     </h2>
                   </div>
