@@ -2071,14 +2071,60 @@ export const handlers = [
   }),
   http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as {
+      code?: string;
       name?: string;
       email?: string;
+      password?: string;
     };
+    if (!body.code) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Invite code is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (!body.name) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Name is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (!body.email) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Email is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (!body.password) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Password is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
     return HttpResponse.json(
       {
         id: "staff-2",
-        name: body.name ?? "Test Waiter",
-        email: body.email ?? "waiter@example.test",
+        name: body.name,
+        email: body.email,
         role: "WAITER",
         isActive: true,
         createdAt: "2026-01-01T10:00:00.000Z",

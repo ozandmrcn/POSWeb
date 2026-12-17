@@ -1030,7 +1030,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 ## Phase 7: Staff, profiles and business settings
 - [x] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,
   reactivate, role change CASHIER/WAITER; handle `409` cases (owner membership, admin-blocked).
-- [ ] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
+- [x] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
 - [ ] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
   (`GET /v1/profile-avatars`), AI avatar preview and confirm; the correct route group per active role;
   owner reads staff profiles.

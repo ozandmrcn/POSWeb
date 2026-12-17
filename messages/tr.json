@@ -846,6 +846,20 @@
       "confirmAction": "Onayla"
     }
   },
+  "InviteRedeem": {
+    "title": "Davetiye kullan",
+    "subtitle": "Cafenizin çalışma alanına katılmak için davet kodunuzu girin.",
+    "code": "Davet kodu",
+    "codeInvalid": "Davet kodunuzu girin.",
+    "name": "Ad Soyad",
+    "email": "E-posta",
+    "password": "Şifre",
+    "submit": "Davetiye kullan",
+    "submitting": "Kullanılıyor…",
+    "loading": "Yükleniyor…",
+    "success": "Davet kullanıldı. Artık bu cafe çalışma alanının bir parçasısınız.",
+    "generic": "Davet başarısız oldu. Lütfen tekrar deneyin."
+  },
   "MenuPage": {
     "title": "Menü yönetimi",
     "body": "Kategorileri ve ürünleri oluşturun ve yönetin. Sahipler ve kasiyerler ekleyebilir, düzenleyebilir ve öğeleri aktif/pasif yapabilir; garsonların salt okunur erişimi vardır.",

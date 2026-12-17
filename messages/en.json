@@ -846,6 +846,20 @@
       "confirmAction": "Confirm"
     }
   },
+  "InviteRedeem": {
+    "title": "Redeem invite",
+    "subtitle": "Enter your invite code to join your cafe workspace.",
+    "code": "Invite code",
+    "codeInvalid": "Enter your invite code.",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Redeem invite",
+    "submitting": "Redeeming…",
+    "loading": "Loading…",
+    "success": "Invite redeemed. You are now part of this cafe workspace.",
+    "generic": "Failed to redeem invite. Please try again."
+  },
   "MenuPage": {
     "title": "Menu management",
     "body": "Create and manage categories and products. Owners and cashiers can add, edit and activate/deactivate items; waiters have read-only access.",

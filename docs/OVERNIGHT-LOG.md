@@ -477,3 +477,28 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Test results:** none run (no code changed).
 
 **Left unverified:** all of item 0.6 (GitHub-to-Vercel connection, env vars, branch protection).
+
+### 2026-12-17 — PLAN item 7.2 (Invite redemption screen)
+
+**What changed:**
+
+- Created `src/features/staff/components/invite-redeem-form.tsx` with invite redemption form (code, name, email, password fields) using react-hook-form + zod validation, calling `useRedeemStaffInvite` (`POST /v1/staff-invites/redeem` with `withAuth: false`) and auto-logging in through `useLogin` on success.
+- Created `src/app/[locale]\(marketing)/invite-redeem/page.tsx` server component under the marketing group with metadata (noindex, locale alternates) rendering the client page content.
+- Created `src/features/staff/components/invite-redeem-page-content.tsx` client component handling session state (signed-out shown form, signed-in redirected to signed-in placeholder).
+- Added `InviteRedeem` message section to `messages/en.json` and `messages/tr.json` with keys: `title`, `subtitle`, `code`, `codeInvalid`, `name`, `email`, `password`, `submit`, `submitting`, `loading`, `success`, `generic`.
+- Updated MSW handler for `POST /v1/staff-invites/redeem` in `tests/unit/api/handlers.ts` to accept full `RedeemStaffInviteRequest` schema and return 400 validation errors for missing fields.
+- Added unit tests `tests/unit/features/staff/invite-redeem-form.test.tsx` (6 tests) covering English validation messages, generic error on failure (hides raw backend text), and success flow (redeem + auto-login + navigate to `/signed-in`).
+
+**Test results:**
+
+- All 421 unit tests pass (49 test files, +6 new tests).
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run format:check`: pass (my files only; pre-existing warnings unchanged).
+- `npm run i18n:check`: key parity OK (en, tr).
+- `npm run typecheck`: only pre-existing `Record<string, never>` errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`.
+
+**Left unverified:**
+
+- Real backend integration (MSW only), e2e Playwright tests for the redemption flow, viewport matrix checks.
+
+**Commit:** pending on branch `overnight/web`.
