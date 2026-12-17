@@ -10,6 +10,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -140,7 +141,7 @@ function ColorSwatches() {
   );
 }
 
-export default async function DesignTokensPage() {
+export async function DesignTokensContent() {
   const t = await getTranslations("DesignTokens");
 
   return (
@@ -340,4 +341,9 @@ export default async function DesignTokensPage() {
       </Section>
     </main>
   );
+}
+
+/** The old public reference URL now points administrators to the protected design workspace. */
+export default async function DesignTokensPage() {
+  redirect({ href: "/admin/design/tokens", locale: await getLocale() });
 }

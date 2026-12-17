@@ -15,6 +15,7 @@ import {
   BuildingComplex,
   CreditCard,
   LayoutDashboard,
+  Palette,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const NAV_ITEMS: { key: string; href: string; icon: LucideIcon }[] = [
   { key: "businesses", href: "/admin/businesses", icon: BuildingComplex },
   { key: "subscriptions", href: "/admin/subscriptions", icon: CreditCard },
   { key: "users", href: "/admin/users", icon: Users },
+  { key: "design", href: "/admin/design/tokens", icon: Palette },
 ];
 
 const focusClassName =

@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Armchair, Save } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,7 @@ const SAMPLE_IMAGE = `data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect width='400' height='300' fill='#e7e5e4'/><circle cx='200' cy='125' r='60' fill='#a8a29e'/><rect x='120' y='210' width='160' height='18' rx='9' fill='#78716c'/></svg>",
 )}`;
 
-export default async function ComponentsPage() {
+export async function ComponentsContent() {
   const locale = await getLocale();
   const t = await getTranslations("ComponentsPage");
   const currency = "TRY";
@@ -336,4 +337,9 @@ export default async function ComponentsPage() {
       </Section>
     </main>
   );
+}
+
+/** The old public reference URL now points administrators to the protected design workspace. */
+export default async function ComponentsPage() {
+  redirect({ href: "/admin/design/components", locale: await getLocale() });
 }

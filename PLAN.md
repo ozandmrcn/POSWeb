@@ -1098,10 +1098,21 @@ never shipped to POS users.
     business e2e flow (16/16 across English/Turkish and phone/tablet/desktop projects). The e2e
     run was isolated with one worker after a rate-limited stale dev server; live backend integration
     was not run.
-- [ ] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
+- [x] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
   /admin/design), behind the admin session from 9.1, with noindex, and update the e2e specs that use
   the old routes. Done when: the pages are no longer publicly reachable and the specs pass at the new
   routes.
+  - Moved the reference experiences to `/admin/design/tokens` and `/admin/design/components` under
+    the noindex admin route group and `AdminRouteGuard`. Added a Design references entry to the admin
+    shell. The former `/tokens` and `/components` routes now redirect into the protected workspace,
+    preserving the active locale rather than exposing reference content publicly.
+  - Updated brand/foundation route references and added a dedicated admin design e2e spec covering
+    signed-out protection, authenticated rendering, both locales, old URL redirects, and all four
+    responsive Playwright projects.
+  - Verified: format, lint, typecheck, i18n parity, build, and
+    `npx playwright test tests/e2e/admin-design.spec.ts --workers=1` (24/24). The Next dev server
+    emitted its existing instant-shell warning for the dynamic business detail route; it did not
+    affect this step's tests. Live backend integration was not run.
 - Done when: an administrator completes every action in scope on tablet and desktop, the panel is
   usable on a phone, and user and admin sessions never mix.
 
