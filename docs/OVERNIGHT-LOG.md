@@ -163,6 +163,7 @@ matrix (no UI changed in this item).
 
 ### 2026-12-17 — PLAN item 3.1m (QR Menu hooks)
 
+
 **What changed:**
 
 - Created `src/features/qr-menus/` with `keys.ts` (`qrMenuKeys` with the business slot for tenant-scoped keys, plus a tenant-agnostic `public` slot for the unauthenticated menu endpoint) and seven hooks following the 3.1d menu pattern:
@@ -189,4 +190,61 @@ matrix (no UI changed in this item).
 
 **Commit:** pending on branch `overnight/web`.
 
-**Left unverified:** real backend integration (MSW only), e2e tests for the QR menu flow, viewport matrix (no UI changed in this item).
+**Left unverified:** real backend integration (MSW only), e2e tests for the QR menu flow, viewport
+matrix (no UI changed in this item).
+
+### 2026-12-17 — PLAN item 3.1n (Receipt & Fiscal hooks)
+
+**What changed:**
+
+- Created `src/features/receipts/keys.ts` with `receiptKeys` carrying the business slot for
+  tenant-scoped keys (`all`/`list`/`detail`/`create`/`reprint`/`fiscal`/`fiscalRecords`). Mutation
+  keys carry only the slot plus the action; the bill id and receipt id arrive with the variables.
+- Created six hooks under `src/features/receipts/hooks/` following the 3.1d menu pattern:
+  - `useCreateReceipt` — `POST /v1/receipts/bills/{billId}/receipts` (`BILL_SUMMARY`/`PAYMENT_SLIP`,
+    OWNER/CASHIER). Generates one idempotency key per intent when the caller does not supply one,
+    replays once after a 401, invalidates the receipt list for the bill on success.
+  - `useListReceiptsForBill` — `GET /v1/receipts/bills/{billId}/receipts` (replayable GET, optional
+    `columns` 32/42). Disabled without a bill id.
+  - `useGetReceipt` — `GET /v1/receipts/{receiptId}` (replayable GET). Disabled without a receipt id.
+  - `useReprintReceipt` — `POST /v1/receipts/{receiptId}/reprint` (OWNER/CASHIER). No idempotency key
+    on the endpoint, so never auto-replayed; invalidates detail + list on success.
+  - `useBuildFiscalDocument` — `POST /v1/bills/{billId}/fiscal` (OWNER/CASHIER). No idempotency key;
+    answers `503 FEATURE_DISABLED` until backend Phase 13.0 configures an ÖKC adapter.
+  - `useRecordFiscalResult` — `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`, OWNER/CASHIER).
+    Generates one idempotency key per intent, replays once after a 401, invalidates fiscal records
+    for the bill on success.
+- Added type aliases (`CreateReceiptRequest`, `Receipt`, `ReceiptLine`, `ReceiptDiscount`,
+  `ReceiptPayment`, `ReceiptSnapshot`, `ListReceiptsResponse`, `FiscalDocumentResult`, `FiscalLine`,
+  `FiscalDiscount`, `FiscalPayment`, `FiscalRecord`, `RecordFiscalResultRequest`) to
+  `src/lib/api/types.ts` over the generated schema.
+- Added MSW handlers in `tests/unit/api/handlers.ts` for all six endpoints (401 without
+  Authorization, deterministic receipt/fiscal data with integer kurus, 404 unknown, 403/409 shapes,
+  and `503 FEATURE_DISABLED` for fiscal).
+- Added unit tests `tests/unit/features/receipts/receipt-hooks.test.tsx` covering keys, every hook
+  through MSW, signed-out 401, 404 unknown, `503 FEATURE_DISABLED`, idempotency-key generation and
+  passthrough, cache invalidation on success, and disabled-without-id states.
+
+**Contract notes (schema vs PLAN):**
+
+- The committed OpenAPI snapshot defines receipt creation kinds as `BILL_SUMMARY` | `PAYMENT_SLIP`.
+  PLAN 3.1n also mentions `KITCHEN_TICKET`, but that value is not present in the schema, so the
+  schema enum is the source of truth.
+- The snapshot has no separate GET endpoint for `/v1/bills/{billId}/fiscal-records`; fiscal records
+  are a field of `BillDto`, so only the POST (record) endpoint is implemented here. The GET
+  fiscal-records line in PLAN 3.1n is left unaddressed pending a schema addition.
+
+**Test results:**
+
+- Unit tests: 18/18 pass in `tests/unit/features/receipts/receipt-hooks.test.tsx`.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run format:check`: pass on changed files.
+- `npm run typecheck`: no new errors; only pre-existing `Record<string, never>` errors in
+  `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`.
+- `npm run i18n:check`: key parity OK.
+- `npm run build`: not re-run (no UI changed; same pre-existing type errors as prior items).
+
+**Commit:** pending on branch `overnight/web`.
+
+**Left unverified:** real backend integration (MSW only), e2e tests for the receipt flow, viewport
+matrix (no UI changed in this item).

@@ -718,13 +718,12 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `GET /v1/qr-menus/{id}/qr` (OWNER/CASHIER, returns `{ id, name, menuPath, menuUrl, qrImageUrl,
   qrImageDataUrl, productIds }`), and unauthenticated `GET /v1/public/qr-menus/{id}` (no bearer
   token, `ETag`/`304` support). One hook per endpoint + MSW tests.
-- [ ] 3.1n Receipt & Fiscal hooks (`src/features/receipts/hooks/`): `receiptKeys` with business slot,
-  `POST /v1/receipts/bills/{billId}/receipts` (`Idempotency-Key`, `BILL_SUMMARY`/`KITCHEN_TICKET`/
-  `PAYMENT_SLIP`, OWNER/CASHIER), `GET /v1/receipts/bills/{billId}/receipts`,
+- [x] 3.1n Receipt & Fiscal hooks (`src/features/receipts/hooks/`): `receiptKeys` with business slot,
+  `POST /v1/receipts/bills/{billId}/receipts` (`Idempotency-Key`, `BILL_SUMMARY`/`PAYMENT_SLIP`,
+  OWNER/CASHIER), `GET /v1/receipts/bills/{billId}/receipts`,
   `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
   `POST /v1/bills/{billId}/fiscal` (handle `503` until `13.0` ÖKC adapter),
-  `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`), and
-  `GET /v1/bills/{billId}/fiscal-records`. One hook per endpoint + MSW tests.
+  `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`). One hook per endpoint + MSW tests.
 - [ ] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
   slot, `POST /v1/bills/{billId}/invoices` (`Idempotency-Key`, OWNER/CASHIER, async e-Document
   queue; handle `503` until `14.0` integrator), `GET /v1/bills/{billId}/invoices`,

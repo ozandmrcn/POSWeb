@@ -2545,4 +2545,430 @@ export const handlers = [
       },
     );
   }),
+  /*
+   * Receipt endpoints for the 3.1n hook tests. Requires an Authorization
+   * header like the real backend. Deterministic receipt data follows
+   * `docs/openapi.json`; money stays integer kurus. Creation requires an
+   * `Idempotency-Key` header (retained for 24 hours by the backend).
+   */
+  http.post(
+    `${API_BASE}/v1/receipts/bills/:billId/receipts`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        kind?: string;
+      };
+      if (body.kind !== "BILL_SUMMARY" && body.kind !== "PAYMENT_SLIP") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The receipt kind must be BILL_SUMMARY or PAYMENT_SLIP.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      if (String(params.billId) === "bill-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Bill not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.billId) === "bill-open") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "BILL_NOT_FULLY_PAID",
+              message: "A payment slip requires a closed, fully paid bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: "receipt-1",
+          receiptNo: 7,
+          kind: body.kind ?? "BILL_SUMMARY",
+          snapshot: {
+            billId: String(params.billId),
+            status: "CLOSED",
+            billType: "DINE_IN",
+            label: null,
+            currency: "TRY",
+            subtotalKurus: 19000,
+            discountTotalKurus: 1900,
+            paidTotalKurus: 19000,
+            changeDueKurus: 1000,
+            totalKurus: 17100,
+            lines: [
+              {
+                productId: null,
+                productName: "Latte",
+                unitPriceKurus: 9500,
+                vatRatePercent: 10,
+                quantity: 2,
+                note: null,
+                lineTotalKurus: 19000,
+              },
+            ],
+            discounts: [
+              {
+                id: "discount-1",
+                billItemId: null,
+                kind: "PERCENT",
+                percentBasisPoints: 1000,
+                fixedAmountKurus: null,
+                appliedAmountKurus: 1900,
+                reason: "Loyalty",
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+              },
+            ],
+            payments: [
+              {
+                id: "payment-1",
+                method: "CASH",
+                amountKurus: 19000,
+                tenderedKurus: 20000,
+                changeDueKurus: 1000,
+                terminalReference: null,
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+                voidedAt: null,
+                voidReason: null,
+              },
+            ],
+            legalProfile: {
+              legalName: "Kahve Dükkanı",
+              taxOffice: "Vergi Dairesi",
+              address: "Cadde Sokak No:1",
+              phone: "+90 212 000 0000",
+              receiptFooter: "Tesekkurler",
+            },
+            printedAt: "2026-12-16T18:32:00Z",
+          },
+          renderedText: null,
+          createdByUserId: "user-1",
+          printCount: 1,
+          reprintedAt: null,
+          reprintedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+        { status: 200 },
+      );
+    },
+  ),
+  http.get(`${API_BASE}/v1/receipts/bills/:billId/receipts`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "receipt-1",
+          receiptNo: 7,
+          kind: "BILL_SUMMARY",
+          snapshot: {
+            billId: "bill-1",
+            status: "CLOSED",
+            billType: "DINE_IN",
+            label: null,
+            currency: "TRY",
+            subtotalKurus: 19000,
+            discountTotalKurus: 0,
+            paidTotalKurus: 19000,
+            changeDueKurus: 0,
+            totalKurus: 19000,
+            lines: [
+              {
+                productId: null,
+                productName: "Latte",
+                unitPriceKurus: 9500,
+                vatRatePercent: 10,
+                quantity: 2,
+                note: null,
+                lineTotalKurus: 19000,
+              },
+            ],
+            discounts: [],
+            payments: [
+              {
+                id: "payment-1",
+                method: "CASH",
+                amountKurus: 19000,
+                tenderedKurus: 20000,
+                changeDueKurus: 1000,
+                terminalReference: null,
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+                voidedAt: null,
+                voidReason: null,
+              },
+            ],
+            legalProfile: null,
+            printedAt: "2026-01-01T11:00:00.000Z",
+          },
+          renderedText: null,
+          createdByUserId: "user-1",
+          printCount: 1,
+          reprintedAt: null,
+          reprintedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+      ],
+      total: 1,
+    });
+  }),
+  http.get(`${API_BASE}/v1/receipts/:receiptId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.receiptId) === "receipt-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "Receipt not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      id: String(params.receiptId),
+      receiptNo: 7,
+      kind: "BILL_SUMMARY",
+      snapshot: {
+        billId: "bill-1",
+        status: "CLOSED",
+        billType: "DINE_IN",
+        label: null,
+        currency: "TRY",
+        subtotalKurus: 19000,
+        discountTotalKurus: 0,
+        paidTotalKurus: 19000,
+        changeDueKurus: 0,
+        totalKurus: 19000,
+        lines: [],
+        discounts: [],
+        payments: [],
+        legalProfile: null,
+        printedAt: "2026-01-01T11:00:00.000Z",
+      },
+      renderedText: null,
+      createdByUserId: "user-1",
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: "2026-01-01T11:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    });
+  }),
+  http.post(
+    `${API_BASE}/v1/receipts/:receiptId/reprint`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.receiptId) === "receipt-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Receipt not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: String(params.receiptId),
+        receiptNo: 7,
+        kind: "BILL_SUMMARY",
+        snapshot: {
+          billId: "bill-1",
+          status: "CLOSED",
+          billType: "DINE_IN",
+          label: null,
+          currency: "TRY",
+          subtotalKurus: 19000,
+          discountTotalKurus: 0,
+          paidTotalKurus: 19000,
+          changeDueKurus: 0,
+          totalKurus: 19000,
+          lines: [],
+          discounts: [],
+          payments: [],
+          legalProfile: null,
+          printedAt: "2026-01-01T11:00:00.000Z",
+        },
+        renderedText: null,
+        createdByUserId: "user-1",
+        printCount: 2,
+        reprintedAt: "2026-01-01T12:00:00.000Z",
+        reprintedByUserId: "user-1",
+        createdAt: "2026-01-01T11:00:00.000Z",
+        updatedAt: "2026-01-01T12:00:00.000Z",
+      });
+    },
+  ),
+  /*
+   * Fiscal endpoints for the 3.1n hook tests. `POST /v1/bills/{billId}/fiscal`
+   * answers 503 FEATURE_DISABLED until backend Phase 13.0 configures an ÖKC
+   * vendor adapter. `POST /v1/bills/{billId}/fiscal-records` requires an
+   * `Idempotency-Key` header.
+   */
+  http.post(`${API_BASE}/v1/bills/:billId/fiscal`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.billId) === "bill-open") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "BILL_NOT_CLOSED",
+            message: "Fiscal sale data requires a closed bill.",
+          },
+        },
+        { status: 409 },
+      );
+    }
+    // No ÖKC adapter configured yet: the real backend answers 503 here.
+    return HttpResponse.json(
+      {
+        error: {
+          code: "FEATURE_DISABLED",
+          message: "Fiscal document vendor is not configured.",
+        },
+      },
+      { status: 503 },
+    );
+  }),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/fiscal-records`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        status?: string;
+      };
+      if (String(params.billId) === "bill-open") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "BILL_NOT_CLOSED",
+              message: "A fiscal record requires a closed bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (body.status !== "OK" && body.status !== "FAILED") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The fiscal status must be OK or FAILED.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: "fiscal-record-1",
+          billId: String(params.billId),
+          vendorKey: "ingenico",
+          deviceSerial: "ING-2026-0001",
+          fiscalReceiptNo: "0042",
+          zNo: "0015",
+          issuedAt: "2026-12-17T00:15:00.000Z",
+          status: body.status ?? "OK",
+        },
+        { status: 201 },
+      );
+    },
+  ),
 ];

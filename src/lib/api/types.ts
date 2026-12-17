@@ -250,6 +250,24 @@ export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"];
 export type PublicQrMenuResponse = Schemas["PublicQrMenuResponseDto"];
 
 /* ------------------------------------------------------------------ */
+/* Receipts and fiscal                                                */
+/* ------------------------------------------------------------------ */
+
+export type CreateReceiptRequest = Schemas["CreateReceiptRequestDto"];
+export type Receipt = Schemas["ReceiptDto"];
+export type ReceiptLine = Schemas["ReceiptLineDto"];
+export type ReceiptDiscount = Schemas["ReceiptDiscountDto"];
+export type ReceiptPayment = Schemas["ReceiptPaymentDto"];
+export type ReceiptSnapshot = Schemas["ReceiptSnapshotDto"];
+export type ListReceiptsResponse = Schemas["ListReceiptsResponseDto"];
+export type FiscalDocumentResult = Schemas["FiscalDocumentResultDto"];
+export type FiscalLine = Schemas["FiscalLineDto"];
+export type FiscalDiscount = Schemas["FiscalDiscountDto"];
+export type FiscalPayment = Schemas["FiscalPaymentDto"];
+export type FiscalRecord = Schemas["FiscalRecordDto"];
+export type RecordFiscalResultRequest = Schemas["RecordFiscalResultRequestDto"];
+
+/* ------------------------------------------------------------------ */
 /* Reports, profile and staff                                         */
 /* ------------------------------------------------------------------ */
 
