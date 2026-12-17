@@ -193,7 +193,7 @@ describe("ReportsPageContent", () => {
       );
 
       // Switch to range view
-      fireEvent.click(screen.getByRole("switch", { name: /^Range$/ }));
+      fireEvent.click(screen.getByRole("tab", { name: /^Range$/ }));
 
       await waitFor(() =>
         expect(screen.getByText("Range report")).not.toBeNull(),
@@ -234,6 +234,43 @@ describe("ReportsPageContent", () => {
       await waitFor(() => expect(screen.getByText(DAILY_DATE)).not.toBeNull());
       // Turkish "Günlük rapor" daily title
       expect(screen.getByText(/Raporlar/i)).not.toBeNull();
+    });
+
+    it("uses a responsive report workspace and accessible tabs", async () => {
+      mockDaily.mockReturnValue({
+        data: {
+          date: DAILY_DATE,
+          currency: "TRY",
+          totalKurus: 0,
+          billCount: 0,
+          billTypeCounts: [],
+          products: [],
+        },
+        isLoading: false,
+        isError: false,
+      } as unknown as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      const main = await screen.findByRole("main");
+      expect(main.getAttribute("data-report-workspace")).toBe("true");
+      expect(screen.getByRole("tabpanel").className).toContain("md:grid-cols");
+      expect(
+        screen
+          .getByRole("tab", { name: "Daily" })
+          .getAttribute("aria-selected"),
+      ).toBe("true");
     });
   });
 });

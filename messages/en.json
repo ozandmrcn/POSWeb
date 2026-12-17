@@ -1118,6 +1118,7 @@
     "body": "Daily and range report data for the active business.",
     "dailyView": "Daily",
     "rangeView": "Range",
+    "viewSelector": "Report view",
     "dailyTitle": "Daily report",
     "dailyBody": "Pick a day to see its revenue, bill count and breakdowns.",
     "date": "Date",

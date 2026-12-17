@@ -1118,6 +1118,7 @@
     "body": "Aktif işletme için günlük ve aralık rapor verileri.",
     "dailyView": "Günlük",
     "rangeView": "Aralık",
+    "viewSelector": "Rapor görünümü",
     "dailyTitle": "Günlük rapor",
     "dailyBody": "Bir gün seçin ve gelirini, hesap sayısını ve sınıflandırmalarını görün.",
     "date": "Tarih",

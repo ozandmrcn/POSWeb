@@ -86,34 +86,48 @@ export function ReportsPageContent() {
   const currency = dailyHasData ? dailyData!.currency : "TRY";
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <header className="flex min-w-0 flex-col gap-2">
+    <main
+      data-report-workspace="true"
+      className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 px-4 py-5 pb-8 sm:gap-6 sm:px-6 sm:py-8"
+    >
+      <header className="relative isolate overflow-hidden rounded-3xl border bg-card/80 p-5 shadow-sm sm:p-7">
+        <div className="absolute -right-16 -top-20 -z-10 size-56 rounded-full bg-primary/10 blur-3xl" />
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
           {t("eyebrow")}
         </p>
-        <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
-        <p className="max-w-prose text-base text-muted-foreground">
+        <h1 className="mt-2 text-3xl font-semibold leading-tight break-words sm:text-4xl">
+          {t("title")}
+        </h1>
+        <p className="mt-3 max-w-prose text-base leading-7 text-muted-foreground">
           {t("body")}
         </p>
       </header>
 
       {/* View selector */}
-      <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-background p-2 text-muted-foreground sm:p-2.5">
+      <div
+        role="tablist"
+        aria-label={t("viewSelector")}
+        className="grid min-w-0 grid-cols-2 gap-1 rounded-2xl border bg-card/70 p-1.5 text-muted-foreground shadow-sm sm:max-w-md sm:p-2"
+      >
         <button
           type="button"
-          role="switch"
-          aria-checked={showDaily}
+          role="tab"
+          id="daily-report-tab"
+          aria-selected={showDaily}
+          aria-controls="daily-report-panel"
           onClick={() => setView("daily")}
-          className={`min-w-0 flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${showDaily ? "bg-primary text-primary-foreground" : "hover:bg-accent/50"}`}
+          className={`touch-target min-w-0 rounded-xl px-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${showDaily ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-accent/50"}`}
         >
           {t("dailyView")}
         </button>
         <button
           type="button"
-          role="switch"
-          aria-checked={showRange}
+          role="tab"
+          id="range-report-tab"
+          aria-selected={showRange}
+          aria-controls="range-report-panel"
           onClick={() => setView("range")}
-          className={`min-w-0 flex-1 py-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${showRange ? "bg-primary text-primary-foreground" : "hover:bg-accent/50"}`}
+          className={`touch-target min-w-0 rounded-xl px-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${showRange ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-accent/50"}`}
         >
           {t("rangeView")}
         </button>
@@ -121,28 +135,52 @@ export function ReportsPageContent() {
 
       {/* Daily report */}
       {showDaily && (
-        <section className="flex min-w-0 flex-col gap-4 lg:flex-row">
-          <div className="min-w-0 flex-shrink-0 lg:w-[320px]">
-            <div className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-              <h2 className="text-xl font-semibold">{t("dailyTitle")}</h2>
-              <p className="mt-1 text-base text-muted-foreground">
+        <section
+          id="daily-report-panel"
+          role="tabpanel"
+          aria-labelledby="daily-report-tab"
+          className="grid min-w-0 gap-4 md:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] md:items-start lg:gap-6"
+        >
+          <div className="min-w-0">
+            <div className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6 md:sticky md:top-4">
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+                    {t("dailyView")}
+                  </p>
+                  <h2 className="mt-1 text-2xl font-semibold">
+                    {t("dailyTitle")}
+                  </h2>
+                </div>
+                <span
+                  className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"
+                  aria-hidden="true"
+                >
+                  📊
+                </span>
+              </div>
+              <p className="text-base leading-7 text-muted-foreground">
                 {t("dailyBody")}
               </p>
-              <div className="mt-4 flex min-w-0 items-end gap-2">
-                <label className="text-sm font-medium text-muted-foreground">
+              <div className="mt-5 grid min-w-0 gap-2">
+                <label
+                  htmlFor="daily-date"
+                  className="text-sm font-semibold text-muted-foreground"
+                >
                   {t("date")}
                 </label>
                 <input
+                  id="daily-date"
                   type="date"
                   value={dailyDate}
                   onChange={(e) => setDailyDate(e.target.value)}
                   min="2020-01-01"
-                  className="min-w-0 flex-1 h-11 rounded-xl border bg-background px-3 py-2 text-base focus:outline-2 focus:outline-offset-2 focus:outline-ring text-muted-foreground sm:text-sm"
+                  className="min-w-0 h-12 w-full rounded-xl border bg-background px-3 py-2 text-base text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                 />
                 <button
                   type="button"
                   onClick={() => setDailyDate(todayDate())}
-                  className="shrink-0 touch-target-primary inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-3 font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] sm:px-4"
+                  className="touch-target-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
                 >
                   {t("today")}
                 </button>
@@ -150,9 +188,9 @@ export function ReportsPageContent() {
             </div>
           </div>
 
-          <div className="min-w-0 flex-1 flex-col gap-4 lg:ml-6">
+          <div className="min-w-0">
             {dailyHasData && dailyData ? (
-              <article className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+              <article className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
                 <div className="flex min-w-0 items-start justify-between gap-4">
                   <div className="min-w-0">
                     <h3 className="text-lg font-semibold">{dailyData.date}</h3>
@@ -167,8 +205,8 @@ export function ReportsPageContent() {
                   </span>
                 </div>
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <article className="rounded-xl border bg-secondary p-4">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("totalRevenue")}
                     </p>
@@ -180,7 +218,7 @@ export function ReportsPageContent() {
                       />
                     </p>
                   </article>
-                  <article className="rounded-xl border bg-secondary p-4">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("billsClosed")}
                     </p>
@@ -188,7 +226,7 @@ export function ReportsPageContent() {
                       {dailyData.billCount}
                     </p>
                   </article>
-                  <article className="rounded-xl border bg-secondary p-4">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("averageBill")}
                     </p>
@@ -216,7 +254,7 @@ export function ReportsPageContent() {
                       dailyData.billTypeCounts.map((bt) => (
                         <div
                           key={bt.billType}
-                          className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-background p-3"
+                          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background p-3"
                         >
                           <span className="min-w-0 truncate text-base">
                             {billTypeIcon(bt.billType)}{" "}
@@ -246,7 +284,7 @@ export function ReportsPageContent() {
                         {dailyData.products.map((p) => (
                           <div
                             key={p.productName}
-                            className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-background p-3"
+                            className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background p-3"
                           >
                             <div className="min-w-0 flex-col gap-1">
                               <p className="text-base truncate font-medium">
@@ -285,50 +323,78 @@ export function ReportsPageContent() {
 
       {/* Range report */}
       {showRange && (
-        <section className="flex min-w-0 flex-col gap-4 lg:flex-row">
-          <div className="min-w-0 flex-shrink-0 lg:w-[320px]">
-            <div className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-              <h2 className="text-xl font-semibold">{t("rangeTitle")}</h2>
-              <p className="mt-1 text-base text-muted-foreground">
+        <section
+          id="range-report-panel"
+          role="tabpanel"
+          aria-labelledby="range-report-tab"
+          className="grid min-w-0 gap-4 md:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] md:items-start lg:gap-6"
+        >
+          <div className="min-w-0">
+            <div className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6 md:sticky md:top-4">
+              <div className="mb-5 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
+                    {t("rangeView")}
+                  </p>
+                  <h2 className="mt-1 text-2xl font-semibold">
+                    {t("rangeTitle")}
+                  </h2>
+                </div>
+                <span
+                  className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary"
+                  aria-hidden="true"
+                >
+                  📈
+                </span>
+              </div>
+              <p className="text-base leading-7 text-muted-foreground">
                 {t("rangeBody")}
               </p>
-              <div className="mt-4 flex min-w-0 flex-col gap-2">
-                <div className="flex min-w-0 items-end gap-2">
-                  <label className="text-sm font-medium text-muted-foreground">
+              <div className="mt-5 grid min-w-0 gap-4">
+                <div className="grid min-w-0 gap-2">
+                  <label
+                    htmlFor="range-from"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
                     {t("fromDate")}
                   </label>
                   <input
+                    id="range-from"
                     type="date"
                     value={rangeFrom ?? ""}
                     onChange={(e) => setRangeFrom(e.target.value || null)}
                     min="2020-01-01"
-                    className="min-w-0 flex-1 h-11 rounded-xl border bg-background px-3 py-2 text-base focus:outline-2 focus:outline-offset-2 focus:outline-ring text-muted-foreground sm:text-sm"
+                    className="min-w-0 h-12 w-full rounded-xl border bg-background px-3 py-2 text-base text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                   />
                 </div>
-                <div className="flex min-w-0 items-end gap-2">
-                  <label className="text-sm font-medium text-muted-foreground">
+                <div className="grid min-w-0 gap-2">
+                  <label
+                    htmlFor="range-to"
+                    className="text-sm font-semibold text-muted-foreground"
+                  >
                     {t("toDate")}
                   </label>
                   <input
+                    id="range-to"
                     type="date"
                     value={rangeTo ?? ""}
                     onChange={(e) => setRangeTo(e.target.value || null)}
                     min="2020-01-01"
-                    className="min-w-0 flex-1 h-11 rounded-xl border bg-background px-3 py-2 text-base focus:outline-2 focus:outline-offset-2 focus:outline-ring text-muted-foreground sm:text-sm"
+                    className="min-w-0 h-12 w-full rounded-xl border bg-background px-3 py-2 text-base text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                   />
                 </div>
               </div>
-              <div className="mt-3 flex min-w-0 items-center gap-2">
-                <span className="shrink-0 text-sm text-muted-foreground">
+              <div className="mt-5 rounded-2xl bg-secondary/60 px-3 py-2">
+                <span className="text-sm text-muted-foreground">
                   {t("maxDays")}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="min-w-0 flex-1 flex-col gap-4 lg:ml-6">
+          <div className="min-w-0">
             {rangeHasData && rangeData ? (
-              <article className="rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+              <article className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
                 <div className="flex min-w-0 items-start justify-between gap-4">
                   <div className="min-w-0">
                     <h3 className="text-lg font-semibold">
@@ -348,8 +414,8 @@ export function ReportsPageContent() {
                   </span>
                 </div>
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <article className="rounded-xl border bg-secondary p-4">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("grandTotal")}
                     </p>
@@ -361,7 +427,7 @@ export function ReportsPageContent() {
                       />
                     </p>
                   </article>
-                  <article className="rounded-xl border bg-secondary p-4">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("billsClosed")}
                     </p>
@@ -369,7 +435,7 @@ export function ReportsPageContent() {
                       {rangeData.grandBillCount}
                     </p>
                   </article>
-                  <article className="rounded-xl border bg-secondary p-4">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("totalVat")}
                     </p>
@@ -381,7 +447,7 @@ export function ReportsPageContent() {
                       />
                     </p>
                   </article>
-                  <article className="rounded-xl border bg-secondary p-4">
+                  <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("totalDiscount")}
                     </p>
@@ -405,7 +471,7 @@ export function ReportsPageContent() {
                       rangeData.paymentMethodTotals.map((pm) => (
                         <div
                           key={pm.method}
-                          className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-background p-3"
+                          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background p-3"
                         >
                           <span className="min-w-0 truncate text-base">
                             {t(`paymentMethods.${pm.method.toLowerCase()}`)}
@@ -437,7 +503,7 @@ export function ReportsPageContent() {
                       rangeData.billTypeTotals.map((bt) => (
                         <div
                           key={bt.billType}
-                          className="flex min-w-0 items-center justify-between gap-3 rounded-lg border bg-background p-3"
+                          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background p-3"
                         >
                           <span className="min-w-0 truncate text-base">
                             {billTypeIcon(bt.billType)}{" "}
