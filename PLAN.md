@@ -906,7 +906,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     inactive tables explain that they are unavailable for service.
   - Numeric-only table names are rendered as large centered table numbers, while named tables keep
     the standard compact title treatment.
-- [ ] 5.1a Tables workspace sticky detail pane (`/{locale}/tables`):
+- [x] 5.1a Tables workspace sticky detail pane (`/{locale}/tables`):
   - Multi-column (`lg+`): keep the selected table workspace/detail pane sticky at the top (`sticky top-...`) inside the workspace scroll container so scrolling down a long table list keeps the selected table controls in view.
   - Single-column (`< lg`, phone portrait / single-column tablet): keep the selected table workspace/detail pane at the bottom of the flow using reverse sticky (`sticky bottom-0`) directly above the bottom OS dock so it stays reachable while scrolling, and settles naturally at the bottom when scrolled all the way down without covering or obscuring the last table card.
   - Verify with a scrollable table list at `320x568`, `390x844`, `768x1024`, `1024x768`, and `1280x800` in both `en` and `tr` (including full-bottom scroll visibility and zero horizontal overflow).

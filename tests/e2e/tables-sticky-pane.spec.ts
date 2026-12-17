@@ -51,7 +51,10 @@ async function verifyStickyBehavior(page: Page, locale: "en" | "tr") {
   await signInAndOpenTables(page, locale);
 
   // Select the first table so the detail pane renders its active controls.
-  await page.getByRole("button", { name: /Table 1\b/ }).first().click();
+  await page
+    .getByRole("button", { name: /Table 1\b/ })
+    .first()
+    .click();
   const detailPane = page.locator('[data-tables-detail-pane="true"]');
   await expect(detailPane).toBeVisible();
   await expect(
@@ -123,7 +126,7 @@ async function verifyStickyBehavior(page: Page, locale: "en" | "tr") {
     expect(stickyDetailBox!.y).toBeLessThanOrEqual(scrollBox!.y + 32);
 
     const openBillButton = detailPane.getByRole("button", {
-      name: locale === "tr" ? "Yeni adisyon aç" : "Open new bill",
+      name: locale === "tr" ? "Yeni hesap aç" : "Open new bill",
     });
     await expect(openBillButton).toBeVisible();
   }
