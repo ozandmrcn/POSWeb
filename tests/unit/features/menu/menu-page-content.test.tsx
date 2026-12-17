@@ -172,4 +172,102 @@ describe("MenuPageContent product creation", () => {
       ).toBeNull();
     });
   });
+
+  it("closes the product editor after updating a product", async () => {
+    session.adoptTokens({ accessToken: "tok-1", expiresIn: 900 });
+
+    server.use(
+      http.get("http://localhost:3000/v1/auth/me", () =>
+        HttpResponse.json({
+          userId: "u-1",
+          name: "Owner",
+          email: "owner@cafe.test",
+          businessId: "biz-1",
+          businessName: "Cafe Mavi",
+          userRole: "OWNER",
+          businessStatus: "ACTIVE",
+        }),
+      ),
+      http.get("http://localhost:3000/v1/categories", () =>
+        HttpResponse.json({
+          data: [],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+      http.get("http://localhost:3000/v1/products", () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: "prod-1",
+              categoryId: null,
+              station: null,
+              name: "Turkish Coffee",
+              unitPriceKurus: 9500,
+              vatRatePercent: 0,
+              currency: "TRY",
+              isActive: true,
+              barcodes: [],
+              imageUrl: null,
+              trackStock: false,
+              stockQuantity: 0,
+              lowStockThreshold: null,
+            },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+      http.patch("http://localhost:3000/v1/products/prod-1", () =>
+        HttpResponse.json({
+          id: "prod-1",
+          categoryId: null,
+          station: null,
+          name: "Turkish Coffee Updated",
+          unitPriceKurus: 10000,
+          vatRatePercent: 0,
+          currency: "TRY",
+          isActive: true,
+          barcodes: [],
+          imageUrl: null,
+          trackStock: false,
+          stockQuantity: 0,
+          lowStockThreshold: null,
+        }),
+      ),
+    );
+
+    const queryClient = createQueryClient();
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <MenuPageContent />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: enMessages.MenuPage.editProduct.replace(
+          "{name}",
+          "Turkish Coffee",
+        ),
+      }),
+    );
+    fireEvent.change(screen.getByLabelText(enMessages.MenuPage.nameLabel), {
+      target: { value: "Turkish Coffee Updated" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.MenuPage.save }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("heading", {
+          name: enMessages.MenuPage.editTitle,
+        }),
+      ).toBeNull();
+    });
+    expect(
+      screen.queryByRole("heading", { name: enMessages.MenuPage.addTitle }),
+    ).toBeNull();
+  });
 });

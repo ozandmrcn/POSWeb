@@ -317,17 +317,7 @@ export function MenuPageContent() {
           > | null,
         },
       });
-      setProdEditor({
-        id: null,
-        name: "",
-        priceLira: "",
-        vatRatePercent: 10,
-        categoryId: null,
-        trackStock: false,
-        stockQuantity: 0,
-        lowStockThreshold: null,
-        isActive: true,
-      });
+      setProdEditor(null);
       setLoading((s) => ({ ...s, prod: false }));
       toast.add({
         title: t("saved"),
