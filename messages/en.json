@@ -267,6 +267,8 @@
   },
   "AdminShell": {
     "title": "Admin panel",
+    "workspaceLabel": "Control center",
+    "secureWorkspace": "Secure workspace",
     "navLabel": "Admin navigation",
     "nav": {
       "overview": "Overview",

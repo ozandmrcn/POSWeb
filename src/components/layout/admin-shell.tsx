@@ -36,6 +36,13 @@ const focusClassName =
 export function AdminShell({ children }: { children: ReactNode }) {
   const t = useTranslations("AdminShell");
   const pathname = usePathname();
+  const activeItem = NAV_ITEMS.find(
+    (item) =>
+      pathname === item.href ||
+      (item.href !== "/admin" && pathname.startsWith(`${item.href}/`)),
+  );
+  const ActiveIcon = activeItem?.icon ?? LayoutDashboard;
+  const activeKey = activeItem?.key ?? "overview";
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
@@ -43,11 +50,21 @@ export function AdminShell({ children }: { children: ReactNode }) {
         data-admin-nav="side"
         className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-background md:flex"
       >
-        <div className="flex h-16 items-center border-b px-4">
-          <span className="flex min-w-0 items-center gap-2 text-lg font-semibold">
-            <ShieldCheck aria-hidden="true" className="size-6 shrink-0" />
-            <span className="truncate">{t("title")}</span>
-          </span>
+        <div className="relative overflow-hidden border-b px-4 py-5">
+          <div className="pointer-events-none absolute -right-8 -top-10 size-32 rounded-full bg-primary/10 blur-2xl" />
+          <div className="relative flex min-w-0 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+              <ShieldCheck aria-hidden="true" className="size-6" />
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-medium uppercase tracking-[0.16em] text-primary">
+                {t("workspaceLabel")}
+              </span>
+              <span className="mt-0.5 block truncate text-lg font-semibold tracking-tight">
+                {t("title")}
+              </span>
+            </span>
+          </div>
         </div>
         <nav
           aria-label={t("navLabel")}
@@ -81,17 +98,31 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex min-h-16 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
-          <span className="flex min-w-0 items-center gap-2 text-lg font-semibold md:hidden">
-            <ShieldCheck aria-hidden="true" className="size-6 shrink-0" />
-            <span className="truncate">{t("title")}</span>
-          </span>
-          <span className="hidden text-base font-medium md:block">
-            {t("title")}
-          </span>
-          <div className="ml-auto shrink-0">
-            <LocaleSwitcher />
-            <ThemeSwitcher />
+        <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 px-3 py-3 backdrop-blur sm:px-6 lg:px-8">
+          <div className="mx-auto flex w-full max-w-[100rem] flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary shadow-sm md:size-11">
+                <ActiveIcon aria-hidden="true" className="size-5 md:size-6" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium uppercase tracking-[0.16em] text-primary">
+                  {t("workspaceLabel")}
+                </p>
+                <h1 className="truncate font-heading text-xl font-semibold tracking-tight sm:text-2xl">
+                  {t(`nav.${activeKey}`)}
+                </h1>
+              </div>
+            </div>
+            <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto sm:gap-3">
+              <span className="hidden items-center gap-2 rounded-full border bg-card/70 px-3 py-2 text-sm text-muted-foreground sm:inline-flex">
+                <span className="size-2.5 rounded-full bg-status-free shadow-[0_0_0_0.25rem] shadow-status-free/15" />
+                {t("secureWorkspace")}
+              </span>
+              <div className="flex items-center gap-1 rounded-2xl border border-border/70 bg-card/70 p-1 shadow-sm">
+                <LocaleSwitcher />
+                <ThemeSwitcher />
+              </div>
+            </div>
           </div>
         </header>
 

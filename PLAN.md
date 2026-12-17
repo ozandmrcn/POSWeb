@@ -222,6 +222,12 @@ Goal: lock the dimensions before any feature exists.
     that later phase items build, so each shell renders and navigates end to end now. The app
     dashboard placeholder carries scrollable cards and a demo 48px primary action in the sticky
     bar so the stuck position is verifiable. No auth or access logic was added (Phase 3).
+  - Follow-up polish: the admin header now uses the dashboard visual hierarchy with a branded
+    control-center mark, active-section title, secure-workspace status, and grouped locale/theme
+    controls while retaining the phone chip navigation and the desktop sidebar. The dedicated
+    `tests/e2e/admin-shell.spec.ts` check passed 8/8 across English/Turkish and the configured
+    phone, tablet portrait, tablet landscape and desktop projects; the mobile header wraps its
+    controls to keep the 320px layout usable without horizontal overflow.
   - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (7 files, 42 tests) and `npm run build` (53 pages) all
     pass. A deliberately wrong sidebar-width assertion made the shell test file report

@@ -267,6 +267,8 @@
   },
   "AdminShell": {
     "title": "Yönetim paneli",
+    "workspaceLabel": "Kontrol merkezi",
+    "secureWorkspace": "Güvenli çalışma alanı",
     "navLabel": "Yönetim gezintisi",
     "nav": {
       "overview": "Genel bakış",
