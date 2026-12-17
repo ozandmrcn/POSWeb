@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import type { Bill, BillItem } from "@/lib/api/types";
@@ -456,12 +457,24 @@ export function BillsPageContent() {
                   disabled={!bill || addItem.isPending}
                   className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border bg-background p-3 text-left transition-colors hover:bg-muted disabled:cursor-wait disabled:opacity-60"
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">
-                      {product.name}
-                    </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">
-                      {formatMoney(product.unitPriceKurus, product.currency)}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <ProductImage
+                      src={
+                        typeof product.imageUrl === "string"
+                          ? product.imageUrl
+                          : null
+                      }
+                      alt={product.name}
+                      sizes="56px"
+                      className="w-14 shrink-0"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">
+                        {product.name}
+                      </span>
+                      <span className="mt-1 block text-sm text-muted-foreground">
+                        {formatMoney(product.unitPriceKurus, product.currency)}
+                      </span>
                     </span>
                   </span>
                   <Plus

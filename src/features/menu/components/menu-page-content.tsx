@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Banner } from "@/components/banner";
+import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import {
@@ -830,7 +831,23 @@ export function MenuPageContent() {
                       key={prod.id}
                       className="border-b transition-colors hover:bg-muted/50"
                     >
-                      <td className="p-3 font-medium">{prod.name}</td>
+                      <td className="p-3 font-medium">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <ProductImage
+                            src={
+                              typeof prod.imageUrl === "string"
+                                ? prod.imageUrl
+                                : null
+                            }
+                            alt={prod.name}
+                            sizes="56px"
+                            className="w-14 shrink-0"
+                          />
+                          <span className="min-w-0 break-words">
+                            {prod.name}
+                          </span>
+                        </div>
+                      </td>
                       <td className="p-3 font-mono">
                         {formatMoney(
                           prod.unitPriceKurus,

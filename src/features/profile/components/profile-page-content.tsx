@@ -449,7 +449,7 @@ export function ProfilePageContent() {
                   })}
                 </p>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -482,8 +482,14 @@ export function ProfilePageContent() {
             </div>
           </div>
 
-          {avatarError && <Banner variant="error" title={avatarError} />}
-          {avatarSuccess && <Banner variant="success" title={avatarSuccess} />}
+          {(avatarError || avatarSuccess) && (
+            <div className="mt-4 space-y-2">
+              {avatarError && <Banner variant="error" title={avatarError} />}
+              {avatarSuccess && (
+                <Banner variant="success" title={avatarSuccess} />
+              )}
+            </div>
+          )}
 
           <div className="mt-6">
             <h3 className="text-base font-semibold">
