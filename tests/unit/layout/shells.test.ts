@@ -42,27 +42,26 @@ describe("marketing shell", () => {
 });
 
 describe("app shell", () => {
-  test("shows bottom navigation on phones and hides it from md", () => {
+  test("renders the unified floating bottom OS dock across all viewports", () => {
     expect(appShell).toContain('data-app-nav="bottom"');
     expect(appShell).toContain('data-os-dock="true"');
-    expect(appShell).toContain("md:hidden");
+    expect(appShell).toContain("pos-os-dock");
     expect(appShell).toContain("pb-safe");
-    expect(appShell).toContain('"profile",');
-    expect(appShell).toContain('"workspace",');
-    expect(appShell).toContain("grid-cols-7");
+    expect(appShell).toContain("size-11");
+    expect(appShell).toContain("bg-primary text-primary-foreground");
+    expect(appShell).not.toContain("md:hidden");
   });
 
-  test("shows the side rail from md and the full sidebar from xl", () => {
-    expect(appShell).toContain('data-app-nav="side"');
-    expect(appShell).toContain("hidden h-dvh w-20");
-    expect(appShell).toContain("md:flex xl:w-64");
+  test("removes the left global sidebar across all viewports", () => {
+    expect(appShell).not.toContain('data-app-nav="side"');
+    expect(appShell).not.toContain("<aside");
   });
 
   test("treats the app shell as operating-system chrome", () => {
     expect(appShell).not.toContain('data-app-chrome="true"');
     expect(appShell).not.toContain("<LocaleSwitcher />");
     expect(appShell).not.toContain("<ThemeSwitcher />");
-    expect(appShell).toContain("bg-sidebar-accent");
+    expect(appShell).toContain("pos-os-wallpaper");
     expect(appShell).toContain('aria-current={active ? "page" : undefined}');
     expect(en.AppShell.workspaceMode).not.toBe(tr.AppShell.workspaceMode);
     expect(en.AppShell.workspaceHint).not.toBe(tr.AppShell.workspaceHint);
@@ -70,14 +69,12 @@ describe("app shell", () => {
 
   test("keeps the OS viewport fixed and delegates scrolling to the workspace", () => {
     expect(appShell).toContain("h-dvh flex-col overflow-hidden");
-    expect(appShell).toContain("flex min-h-0 min-w-0 flex-1 flex-col");
     expect(appShell).toContain("min-h-0 min-w-0 flex-1 overflow-y-auto");
   });
 
   test("provides a sticky safe-area action bar for page actions", () => {
     expect(appShell).toContain('data-sticky-action-bar="true"');
-    expect(appShell).toContain("sticky bottom-16");
-    expect(appShell).toContain("md:bottom-0");
+    expect(appShell).toContain("sticky bottom-0");
     expect(appShell).toContain("pb-safe");
   });
 });

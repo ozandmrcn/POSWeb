@@ -195,7 +195,7 @@ export function PosOsHome() {
   return (
     <main
       data-pos-os-home="true"
-      className="pos-os-wallpaper h-full min-h-0 overflow-hidden text-foreground"
+      className="h-full min-h-0 overflow-hidden text-foreground"
     >
       <div className="mx-auto flex h-full min-h-0 w-full max-w-[100rem] flex-col gap-2 px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
         <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
@@ -412,43 +412,6 @@ export function PosOsHome() {
             </section>
           </aside>
         </div>
-
-        <nav
-          aria-label={t("dockLabel")}
-          data-os-dock="true"
-          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-1 rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2"
-        >
-          <Link
-            href="/dashboard"
-            aria-current="page"
-            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <LayoutGrid aria-hidden="true" className="size-5" />
-            <span className="sr-only">{t("homeLabel")}</span>
-          </Link>
-          {DOCK_KEYS.map((key) => {
-            const app = APP_DEFINITIONS.find((item) => item.key === key);
-            if (!app) return null;
-            const Icon = app.icon;
-            return (
-              <Link
-                key={key}
-                href={app.href}
-                aria-label={t(`apps.${key}.title`)}
-                className="grid size-12 shrink-0 place-items-center rounded-2xl text-foreground transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <Icon aria-hidden="true" className="size-5" />
-              </Link>
-            );
-          })}
-          <Link
-            href="/profile"
-            aria-label={t("apps.profile.title")}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl text-foreground transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <UserRound aria-hidden="true" className="size-5" />
-          </Link>
-        </nav>
       </div>
     </main>
   );

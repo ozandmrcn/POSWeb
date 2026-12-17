@@ -29,10 +29,10 @@ The owner supplied a Menulux restaurant POS page and a screenshot of its product
 
 The authenticated shell is the operating-system chrome:
 
-- persistent app identity and active business context through the rail/dock;
+- persistent app identity and active business context through the unified bottom OS dock;
 - shift and notification awareness;
 - dashboard-owned profile, theme and locale controls;
-- a dock/launcher-like navigation that changes density by viewport;
+- a single floating bottom OS dock across every route and viewport;
 - a clear active-tool state;
 - a content workspace that can grow without horizontal page overflow.
 
@@ -40,28 +40,28 @@ The chrome should be recognizable across every route, but it must not consume th
 service work. It is one persistent system layer: changing from Tables to Bills or Menu changes the
 active application, not the operating environment. Dashboard owns the system status/header controls
 (time, business context, theme, locale and session center). Tool screens do not render a generic SaaS
-header; their persistent rail or bottom dock is the system chrome, while each tool owns its own compact
-workspace toolbar when needed.
+header or a left sidebar; their persistent floating bottom dock is the system chrome, while each tool
+owns its own compact workspace toolbar when needed.
 
 ### Navigation contract
 
-The global navigation has one stable identity across routes:
+The global navigation has one stable identity across all routes and viewports:
 
-- Phone: a fixed bottom OS dock with Home, Tables, Bills, Menu, Reports, Profile and Workspaces.
-  Workspaces is the final app and provides the account's cafe switcher plus language/theme controls.
-  The dashboard remains the home app and does not duplicate this final dock entry.
-- Tablet and desktop: a persistent left app rail/sidebar for the same core destinations, with Staff,
-  Subscription and Workspaces as secondary tools. The rail does not move to the right or become a page-specific
-  menu.
+- All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent floating
+  bottom OS dock (`data-os-dock="true"`) rendered by `AppShell` with Home (`/dashboard`), Tables,
+  Bills, Menu, Reports and Profile. Keeping six core destinations guarantees at least 44×44 px
+  touch targets even on 320 px phones without horizontal overflow.
+- Secondary and account destinations (Staff, Subscription and Workspaces) are launched from the
+  Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
+  header.
 - Inside each app: feature tabs and filters belong to the workspace, not the global dock. Tables may
   have floor/section controls, Bills may have open/paid views, and Menu may have category/product
   views without changing the OS chrome.
-- Dashboard: the launcher is the home app and owns the special home header; it must not duplicate the
-  global navigation. Its dock uses the same core destinations and visual order, while workspace access
-  remains available from the launcher controls.
+- Dashboard: the launcher is the home app and owns the special home header; it shares the exact
+  same `AppShell` bottom OS dock without rendering a duplicate dock.
 
-The right side of a desktop layout is reserved for app context such as Recent apps, bill details or
-payment controls. It is never a second global navigation bar.
+The left side is never used for a global sidebar/rail, and the right side of a desktop layout is
+reserved for app context such as Recent apps, bill details or payment controls.
 
 ### Workspaces
 
@@ -115,14 +115,15 @@ them in ad hoc text.
 
 The rules in `AGENTS.md` are binding. This brief adds the product composition:
 
-- Phone: one focused column, bottom dock, full-screen sheets/drawers, primary actions in the thumb
-  zone. Never make a user decode a dense desktop dashboard on a phone.
-- Tablet portrait: two-pane composition where useful, with the side rail and a clear list/detail or
-  floor/activity relationship. Cards can become wider and more visual.
+- Phone: one focused column, floating bottom OS dock, full-screen sheets/drawers, primary actions in
+  the thumb zone. Never make a user decode a dense desktop dashboard on a phone.
+- Tablet portrait: two-pane composition where useful, with the shared bottom OS dock and a clear
+  list/detail or floor/activity relationship. Cards can become wider and more visual.
 - Tablet landscape: three-pane POS rhythm where the screen supports it: floor/tables, active bill or
-  task, and menu/detail. Preserve readable touch targets and avoid cramped desktop tables.
-- Desktop: full labelled sidebar, denser information and more simultaneous context, while keeping the
-  same route mental models and primary actions.
+  task, and menu/detail, above the shared bottom OS dock. Preserve readable touch targets and avoid
+  cramped desktop tables.
+- Desktop: denser information and more simultaneous context above the same floating bottom OS dock,
+  keeping the same route mental models and primary actions without a left sidebar.
 - All sizes: Turkish copy may grow significantly, 320px must not scroll horizontally, zoom must remain
   enabled, and orientation changes must not destroy the current task.
 

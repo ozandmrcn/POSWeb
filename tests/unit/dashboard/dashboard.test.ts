@@ -20,13 +20,12 @@ const launcher = readFileSync(
 );
 
 describe("POS operating-system dashboard", () => {
-  test("keeps the command-center workspace sections", () => {
+  test("keeps the command-center workspace sections and delegates dock to AppShell", () => {
     expect(page).toContain("<PosOsHome />");
     expect(launcher).toContain('data-pos-os-home="true"');
     expect(launcher).toContain('t("systemTitle")');
     expect(launcher).toContain('t("launcherTitle")');
-    expect(launcher).toContain('aria-label={t("dockLabel")}');
-    expect(launcher).toContain('data-os-dock="true"');
+    expect(launcher).not.toContain('data-os-dock="true"');
   });
 
   test("keeps preview copy localized and out of the component", () => {
