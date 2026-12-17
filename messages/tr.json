@@ -872,6 +872,7 @@
     "imageGeneratePromptHint": "1-120 karakter",
     "imagePreviewTitle": "Önizleme",
     "imagePreviewAlt": "{name} önizlemesi",
+    "imagePreviewExpires": "Önizleme {expiresAt} sona erecek",
     "imageDeleteFailed": "Resim silinemedi.",
     "imageUploadFailed": "Resim yüklenemedi.",
     "imageSetDefaultFailed": "Varsayılan resim atanamadı.",

@@ -872,6 +872,7 @@
     "imageGeneratePromptHint": "1-120 characters",
     "imagePreviewTitle": "Preview",
     "imagePreviewAlt": "Preview of {name}",
+    "imagePreviewExpires": "Preview expires at {expiresAt}",
     "imageDeleteFailed": "Image deletion failed.",
     "imageUploadFailed": "Image upload failed.",
     "imageSetDefaultFailed": "Default image assignment failed.",

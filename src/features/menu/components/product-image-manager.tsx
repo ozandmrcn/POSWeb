@@ -72,6 +72,7 @@ export function ProductImageManager({
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [generatePrompt, setGeneratePrompt] = useState("");
+  const [previewExpiresAt, setPreviewExpiresAt] = useState<string | null>(null);
 
   const uploadMutate = useUploadProductImage({ businessId });
   const deleteMutate = useDeleteProductImage({ businessId });
@@ -195,6 +196,7 @@ export function ProductImageManager({
       if (result?.previewId && result?.previewUrl) {
         setPreviewId(result.previewId);
         setPreviewUrl(result.previewUrl);
+        setPreviewExpiresAt(result.expiresAt ?? null);
         setShowGeneratePreview(true);
         setShowGenerateDialog(false);
       }
@@ -217,6 +219,7 @@ export function ProductImageManager({
       setShowGeneratePreview(false);
       setPreviewId(null);
       setPreviewUrl(null);
+      setPreviewExpiresAt(null);
       setGeneratePrompt("");
     } catch (err) {
       setConfirmError(handleConfirmError(err));
@@ -461,6 +464,13 @@ export function ProductImageManager({
                 src={previewUrl}
                 alt={t("imagePreviewAlt", { name: productName })}
               />
+            )}
+            {previewExpiresAt && (
+              <div className="text-xs text-muted-foreground">
+                {t("imagePreviewExpires", {
+                  expiresAt: new Date(previewExpiresAt).toLocaleString(),
+                })}
+              </div>
             )}
             {confirmError && <Banner variant="error" title={confirmError} />}
           </div>

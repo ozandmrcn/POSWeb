@@ -1011,10 +1011,21 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     so a library image that 404s (bucket not yet populated) falls back to the placeholder instead of
     breaking the layout. Added `tests/unit/lib/string-utils.test.ts` (6 tests) and updated
     `menu-hooks.test.tsx` to cover filtered vs unfiltered list reads.
-- [ ] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
+- [x] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
   attach, `429 IMAGE_GENERATION_LIMIT_EXCEEDED` and `503` states.
 - Done when: a product can carry an uploaded, default or AI-generated image with every optional
   provider disabled-safe, on all viewports.
+- Completed (2026-12-17): added `imagePreviewExpires` translation keys (en/tr) to messages; added
+  `previewExpiresAt` state and expiry text to the ProductImageManager preview dialog
+  (`src/features/menu/components/product-image-manager.tsx`); added MSW handlers for
+  `POST /v1/products/image-generations` (429 IMAGE_GENERATION_LIMIT_EXCEEDED, 503 FEATURE_DISABLED,
+  201 preview) and `POST /v1/products/{productId}/image/from-preview` (200 attaches preview);
+  added hook tests in `tests/unit/features/menu/menu-hooks.test.tsx` for generate (normal, 429,
+  503) and confirm; added e2e spec `tests/e2e/ai-image-generation.spec.ts` covering sign-in, menu
+  open, generate preview with expiresAt assertion, confirm attach for en and tr.
+- Verified: unit tests 410 passed across 48 files; lint `--max-warnings=0` pass; format:check pass;
+  i18n:check key parity OK; typecheck no new errors (only pre-existing Record<string, never> errors
+  in pos-route-guard.tsx, bills-page-content.tsx, tables-page-content.tsx).
 
 ## Phase 7: Staff, profiles and business settings
 - [ ] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,

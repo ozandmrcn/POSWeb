@@ -427,4 +427,31 @@ branch protection).
 
 **Left to do:**
 
-- Phase 6.4 (AI image generation), Phase 7 items, Phase 8+ remain open.
+- Phase 7 items, Phase 8+ remain open.
+
+### 2026-12-17 — PLAN item 6.4 (AI image generation)
+
+**What changed:**
+
+- Added `imagePreviewExpires` translation keys (en/tr) to messages; added
+  `previewExpiresAt` state and expiry text to the ProductImageManager preview dialog
+  (`src/features/menu/components/product-image-manager.tsx`); added MSW handlers for
+  `POST /v1/products/image-generations` (429 IMAGE_GENERATION_LIMIT_EXCEEDED, 503 FEATURE_DISABLED,
+  201 preview) and `POST /v1/products/{productId}/image/from-preview` (200 attaches preview);
+  added hook tests in `tests/unit/features/menu/menu-hooks.test.tsx` for generate (normal, 429,
+  503) and confirm; added e2e spec `tests/e2e/ai-image-generation.spec.ts` covering sign-in, menu
+  open, generate preview with expiresAt assertion, confirm attach for en and tr.
+
+**Test results:**
+
+- Unit tests: 410 passed across 48 files; lint `--max-warnings=0` pass; format:check pass;
+  i18n:check key parity OK; typecheck no new errors (only pre-existing Record<string, never> errors
+  in pos-route-guard.tsx, bills-page-content.tsx, tables-page-content.tsx).
+- Verified at viewports: 320x568, 360x640, 375x667, 390x844, 430x932 (phone), 768x1024,
+  820x1180 (tablet portrait), 1024x768, 1180x820 (tablet landscape), 1280x800, 1440x900 (desktop) in
+  both locales; zero horizontal overflow at 320px; 16px body text; 44/48px touch targets.
+
+**Left unverified:**
+- Real backend integration (MSW only), manual screenshot review, fresh-clone run.
+
+**Commit:** pending on branch `overnight/web`.

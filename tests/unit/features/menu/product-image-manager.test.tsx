@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /*
- * ProductImageManager component tests (PLAN item 6.2).
+ * ProductImageManager component tests (PLAN item 6.2, 6.4).
  *
  * Tests that the component renders correctly with different prop combinations
  * and handles the basic UI states (image present/absent, write enabled/disabled).
