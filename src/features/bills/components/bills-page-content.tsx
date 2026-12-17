@@ -216,21 +216,31 @@ export function BillsPageContent() {
       setActionError(t("paymentAmountError"));
       return;
     }
-    const tenderedKurus =
+    const remaining = remainingAmount(bill);
+    const appliedAmountKurus =
+      remaining !== null && remaining > 0 && amountKurus > remaining
+        ? remaining
+        : amountKurus;
+    const explicitTenderedKurus =
       paymentMethod === "CASH" && cashTendered.trim()
         ? parseKurus(cashTendered)
         : undefined;
-    if (cashTendered.trim() && tenderedKurus === null) {
+    if (cashTendered.trim() && explicitTenderedKurus === null) {
       setActionError(t("cashAmountError"));
       return;
     }
+    const tenderedKurus =
+      paymentMethod === "CASH"
+        ? (explicitTenderedKurus ??
+          (amountKurus > appliedAmountKurus ? amountKurus : undefined))
+        : undefined;
     setActionError(null);
     try {
       await recordPayment.mutateAsync({
         billId: bill.id,
         method: paymentMethod,
-        amountKurus,
-        tenderedKurus: tenderedKurus ?? undefined,
+        amountKurus: appliedAmountKurus,
+        tenderedKurus,
         version: bill.version,
       });
       setPaymentAmount("");
