@@ -37,7 +37,7 @@ const DIALOG = {
     generateButton: "Oluştur",
     previewTitle: "Önizleme",
     confirm: "Onayla",
-    expiresText: /Önizleme/,
+    expiresText: /Önizleme.*sona erecek/,
   },
 };
 

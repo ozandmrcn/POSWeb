@@ -4,6 +4,8 @@
  */
 import { TablesPageContent } from "@/features/tables/components/tables-page-content";
 
+export const instant = false;
+
 export default function TablesPage() {
   return <TablesPageContent />;
 }

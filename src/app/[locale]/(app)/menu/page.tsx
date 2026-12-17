@@ -6,6 +6,8 @@
  */
 import { MenuPageContent } from "@/features/menu/components/menu-page-content";
 
+export const instant = false;
+
 export default async function MenuPage() {
   return <MenuPageContent />;
 }

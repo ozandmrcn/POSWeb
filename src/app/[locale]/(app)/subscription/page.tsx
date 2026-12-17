@@ -4,6 +4,8 @@
  */
 import { SubscriptionPageContent } from "@/features/billing/components/subscription-page-content";
 
+export const instant = false;
+
 export default function SubscriptionPage() {
   return <SubscriptionPageContent />;
 }

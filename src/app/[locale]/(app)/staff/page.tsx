@@ -5,6 +5,8 @@
  */
 import { StaffPageContent } from "@/features/staff/components/staff-page-content";
 
+export const instant = false;
+
 export default function StaffPage() {
   return <StaffPageContent />;
 }

@@ -6,6 +6,8 @@
  */
 import { ProfilePageContent } from "@/features/profile/components/profile-page-content";
 
+export const instant = false;
+
 export default function ProfilePage() {
   return <ProfilePageContent />;
 }

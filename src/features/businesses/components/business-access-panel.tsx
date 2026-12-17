@@ -206,11 +206,12 @@ export function BusinessAccessPanel() {
       <p className="text-base text-muted-foreground">{t("chooseBody")}</p>
       {actionError && <Banner variant="error" title={actionError} />}
       <div className="grid min-w-0 gap-3 sm:grid-cols-2">
-        {rows.map((business) => {
+        {rows.map((business, index) => {
           const active = business.businessId === activeBusinessId;
+          const key = business.businessId ?? `fallback-${index}`;
           return (
             <button
-              key={business.businessId}
+              key={key}
               type="button"
               disabled={active || switchBusiness.isPending}
               onClick={() => void onSwitch(business.businessId)}
