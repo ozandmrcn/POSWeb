@@ -11,9 +11,10 @@
  * `isSameOriginRequest`) gives two independent CSRF layers for our own
  * handlers, while Lax still permits the top-level return navigation from
  * the payment provider back to this origin. `Path=/api/auth` limits the
- * cookie to these handlers. The name says USER explicitly because the
- * admin session (item 9.1) must use a different cookie and path and the
- * two token types must never mix.
+ * user cookie to these handlers. The name says USER explicitly because the
+ * admin session (item 9.1) uses `pos_admin_refresh_token` with
+ * `Path=/api/admin/auth`: a handler reads ONLY its own cookie, so a user
+ * refresh token can never rotate an admin session or vice versa.
  *
  * Lifetime: the OpenAPI snapshot does not document the refresh lifetime
  * (`AuthTokensDto` only carries the access-token `expiresIn`). The backend
@@ -25,8 +26,30 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { AuthTokens } from "@/lib/api/types";
 
 export const USER_REFRESH_COOKIE = "pos_user_refresh_token";
+export const ADMIN_REFRESH_COOKIE = "pos_admin_refresh_token";
 
 export const REFRESH_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+
+/*
+ * Cookie name + path travel together. The path is part of the isolation
+ * contract: browsers never send the user cookie to `/api/admin/auth/*`
+ * and never send the admin cookie to `/api/auth/*`, in addition to each
+ * handler reading only its configured name.
+ */
+export interface RefreshCookieSettings {
+  name: string;
+  path: string;
+}
+
+export const USER_COOKIE_SETTINGS: RefreshCookieSettings = {
+  name: USER_REFRESH_COOKIE,
+  path: "/api/auth",
+};
+
+export const ADMIN_COOKIE_SETTINGS: RefreshCookieSettings = {
+  name: ADMIN_REFRESH_COOKIE,
+  path: "/api/admin/auth",
+};
 
 export type StrippedAuthTokens = Omit<AuthTokens, "refreshToken">;
 
@@ -45,23 +68,30 @@ interface RefreshCookieOptions {
   maxAge: number;
 }
 
-function cookieOptions(): RefreshCookieOptions {
+function cookieOptions(settings: RefreshCookieSettings): RefreshCookieOptions {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    path: "/api/auth",
+    path: settings.path,
     maxAge: REFRESH_COOKIE_MAX_AGE_SECONDS,
   };
 }
 
-export function setRefreshCookie(response: NextResponse, token: string): void {
-  response.cookies.set(USER_REFRESH_COOKIE, token, cookieOptions());
+export function setRefreshCookie(
+  response: NextResponse,
+  token: string,
+  settings: RefreshCookieSettings = USER_COOKIE_SETTINGS,
+): void {
+  response.cookies.set(settings.name, token, cookieOptions(settings));
 }
 
-export function clearRefreshCookie(response: NextResponse): void {
-  response.cookies.set(USER_REFRESH_COOKIE, "", {
-    ...cookieOptions(),
+export function clearRefreshCookie(
+  response: NextResponse,
+  settings: RefreshCookieSettings = USER_COOKIE_SETTINGS,
+): void {
+  response.cookies.set(settings.name, "", {
+    ...cookieOptions(settings),
     maxAge: 0,
   });
 }
@@ -202,6 +232,7 @@ export async function proxyTokenEndpoint(
   request: NextRequest,
   backendPath: string,
   options: { forwardAuthorization: boolean },
+  settings: RefreshCookieSettings = USER_COOKIE_SETTINGS,
 ): Promise<NextResponse> {
   if (!isSameOriginRequest(request)) {
     return errorResponse(403, "FORBIDDEN", "Request origin is not allowed.");
@@ -243,7 +274,7 @@ export async function proxyTokenEndpoint(
   const response = NextResponse.json(stripped.body, {
     status: backendResponse.status,
   });
-  setRefreshCookie(response, stripped.refreshToken);
+  setRefreshCookie(response, stripped.refreshToken, settings);
   return response;
 }
 
@@ -255,18 +286,20 @@ export async function proxyTokenEndpoint(
  */
 export async function handleRefresh(
   request: NextRequest,
+  settings: RefreshCookieSettings = USER_COOKIE_SETTINGS,
+  backendPath = "/v1/auth/refresh",
 ): Promise<NextResponse> {
   if (!isSameOriginRequest(request)) {
     return errorResponse(403, "FORBIDDEN", "Request origin is not allowed.");
   }
-  const refreshToken = request.cookies.get(USER_REFRESH_COOKIE)?.value;
+  const refreshToken = request.cookies.get(settings.name)?.value;
   if (!refreshToken) {
     const response = errorResponse(
       401,
       "INVALID_REFRESH_TOKEN",
       "No refresh session is available.",
     );
-    clearRefreshCookie(response);
+    clearRefreshCookie(response, settings);
     return response;
   }
 
@@ -274,7 +307,7 @@ export async function handleRefresh(
   try {
     backendResponse = await callBackend(
       request,
-      "/v1/auth/refresh",
+      backendPath,
       { refreshToken },
       { forwardAuthorization: false },
     );
@@ -294,7 +327,7 @@ export async function handleRefresh(
       backendResponse.headers.get("retry-after"),
     );
     if (backendResponse.status === 401) {
-      clearRefreshCookie(response);
+      clearRefreshCookie(response, settings);
     }
     return response;
   }
@@ -309,7 +342,7 @@ export async function handleRefresh(
   const response = NextResponse.json(stripped.body, {
     status: backendResponse.status,
   });
-  setRefreshCookie(response, stripped.refreshToken);
+  setRefreshCookie(response, stripped.refreshToken, settings);
   return response;
 }
 
@@ -320,16 +353,18 @@ export async function handleRefresh(
  */
 export async function handleLogout(
   request: NextRequest,
+  settings: RefreshCookieSettings = USER_COOKIE_SETTINGS,
+  backendPath = "/v1/auth/logout",
 ): Promise<NextResponse> {
   if (!isSameOriginRequest(request)) {
     return errorResponse(403, "FORBIDDEN", "Request origin is not allowed.");
   }
-  const refreshToken = request.cookies.get(USER_REFRESH_COOKIE)?.value;
+  const refreshToken = request.cookies.get(settings.name)?.value;
   if (refreshToken) {
     try {
       await callBackend(
         request,
-        "/v1/auth/logout",
+        backendPath,
         { refreshToken },
         { forwardAuthorization: false },
       );
@@ -339,6 +374,6 @@ export async function handleLogout(
     }
   }
   const response = new NextResponse(null, { status: 204 });
-  clearRefreshCookie(response);
+  clearRefreshCookie(response, settings);
   return response;
 }

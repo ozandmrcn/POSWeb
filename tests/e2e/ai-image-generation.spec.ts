@@ -87,6 +87,28 @@ async function mockProductRoutes(page: Page, locale: Locale) {
       });
       return;
     }
+    if (route.request().method() === "PATCH") {
+      console.log(`[MOCK] Product update request: ${route.request().url()}`);
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: "prod-e2e",
+          name: locale === "en" ? "Updated Espresso" : "Güncel Espresso",
+          unitPriceKurus: 2500,
+          currency: "TRY",
+          vatRatePercent: 10,
+          trackStock: false,
+          stockQuantity: 0,
+          lowStockThreshold: null,
+          isActive: true,
+          categoryId: null,
+          imageUrl: null,
+          barcodes: [],
+        }),
+      });
+      return;
+    }
     await route.continue();
   });
 
@@ -198,6 +220,34 @@ for (const locale of ["en", "tr"] as Locale[]) {
       ).not.toBeVisible();
 
       await expectNoHorizontalOverflow(page);
+    });
+
+    test(`${locale} product update returns to the menu list`, async ({
+      page,
+    }) => {
+      await signIn(page, locale);
+      await mockProductRoutes(page, locale);
+
+      await page.goto(MENU_PATH[locale]);
+      await expect(page.getByText("Espresso")).toBeVisible({
+        timeout: 15_000,
+      });
+      await page
+        .getByRole("button", { name: EDIT_PRODUCT_LABEL[locale] })
+        .first()
+        .click();
+
+      const productEditorDialog = page.getByRole("dialog");
+      await expect(productEditorDialog).toBeVisible();
+      await productEditorDialog
+        .getByLabel(locale === "en" ? "Name" : "Ad")
+        .fill(locale === "en" ? "Updated Espresso" : "Güncel Espresso");
+      await productEditorDialog
+        .getByRole("button", { name: locale === "en" ? "Save" : "Kaydet" })
+        .click();
+
+      await expect(productEditorDialog).toBeHidden({ timeout: 15_000 });
+      await expect(page).toHaveURL(new RegExp(`/${locale}/menu$`));
     });
   });
 }

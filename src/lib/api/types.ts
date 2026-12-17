@@ -137,6 +137,12 @@ export type RegisterResponse = Schemas["RegisterResponseDto"];
 export type LoginRequest = Schemas["LoginRequestDto"];
 export type AuthBusiness = Schemas["AuthBusinessDto"];
 export type AuthTokens = Schemas["AuthTokensDto"];
+export type AdminLoginRequest = Schemas["AdminLoginRequestDto"];
+export type AdminAuthTokens = Schemas["AdminAuthTokensDto"];
+export type AdminMeResponse = Schemas["AdminMeResponseDto"];
+
+/** Admin login response: the backend token pair minus the cookie-only refresh token. */
+export type AdminLoginResponse = Omit<AdminAuthTokens, "refreshToken">;
 export type RefreshRequest = Schemas["RefreshRequestDto"];
 export type LogoutRequest = Schemas["LogoutRequestDto"];
 export type SwitchBusinessRequest = Schemas["SwitchBusinessRequestDto"];
@@ -155,6 +161,27 @@ export type CreateBusinessRequest = Schemas["CreateBusinessRequestDto"];
 export type UpdateBusinessRequest = Schemas["UpdateBusinessRequestDto"];
 export type OwnedBusiness = Schemas["OwnedBusinessDto"];
 export type BusinessListResponse = Schemas["ListBusinessesResponseDto"];
+
+export type AdminBusinessDto = Schemas["AdminBusinessDto"];
+export type AdminBusinessMember = Schemas["AdminBusinessMemberDto"];
+export type AdminBusinessStatus = AdminBusinessDto["status"];
+
+export type AdminBusinessListResponse = Schemas["AdminBusinessListResponseDto"];
+
+export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
+export type AdminCloseBusinessRequest = Schemas["AdminCloseBusinessRequestDto"];
+export type AdminReopenBusinessRequest =
+  Schemas["AdminReopenBusinessRequestDto"];
+export type AdminSubscriptionHistoryItem =
+  Schemas["AdminSubscriptionHistoryItemDto"];
+export type AdminSubscriptionHistoryResponse =
+  Schemas["AdminSubscriptionHistoryResponseDto"];
+export type AdminManualSubscriptionRequest =
+  Schemas["AdminManualSubscriptionRequestDto"];
+export type AdminManualSubscriptionDurationRequest =
+  Schemas["AdminManualSubscriptionDurationRequestDto"];
+export type AdminManualSubscriptionReasonRequest =
+  Schemas["AdminManualSubscriptionReasonRequestDto"];
 
 /* ------------------------------------------------------------------ */
 /* Subscription plans and checkout                                     */

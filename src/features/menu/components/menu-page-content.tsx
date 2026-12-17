@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Banner } from "@/components/banner";
+import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import {
@@ -256,24 +257,27 @@ export function MenuPageContent() {
           unitPriceKurus: priceKurus,
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           currency: "TRY",
-          categoryId: prodEditor.categoryId as string | undefined,
+          ...(prodEditor.categoryId
+            ? { categoryId: prodEditor.categoryId }
+            : {}),
           trackStock: prodEditor.trackStock,
-          stockQuantity: prodEditor.stockQuantity,
-          lowStockThreshold: prodEditor.lowStockThreshold as
-            Record<string, never> | null | undefined,
+          ...(prodEditor.trackStock
+            ? {
+                stockQuantity: prodEditor.stockQuantity,
+                ...(prodEditor.lowStockThreshold !== null
+                  ? {
+                      lowStockThreshold:
+                        prodEditor.lowStockThreshold as unknown as Record<
+                          string,
+                          never
+                        > | null,
+                    }
+                  : {}),
+              }
+            : {}),
         },
       });
-      setProdEditor({
-        id: null,
-        name: "",
-        priceLira: "",
-        vatRatePercent: 10,
-        categoryId: null,
-        trackStock: false,
-        stockQuantity: 0,
-        lowStockThreshold: null,
-        isActive: true,
-      });
+      setProdEditor(null);
       setLoading((s) => ({ ...s, prod: false }));
       toast.add({
         title: t("saved"),
@@ -313,17 +317,7 @@ export function MenuPageContent() {
           > | null,
         },
       });
-      setProdEditor({
-        id: null,
-        name: "",
-        priceLira: "",
-        vatRatePercent: 10,
-        categoryId: null,
-        trackStock: false,
-        stockQuantity: 0,
-        lowStockThreshold: null,
-        isActive: true,
-      });
+      setProdEditor(null);
       setLoading((s) => ({ ...s, prod: false }));
       toast.add({
         title: t("saved"),
@@ -433,7 +427,7 @@ export function MenuPageContent() {
                   id: null,
                   name: "",
                   priceLira: "",
-                  vatRatePercent: 10,
+                  vatRatePercent: 0,
                   categoryId: null,
                   trackStock: false,
                   stockQuantity: 0,
@@ -518,97 +512,105 @@ export function MenuPageContent() {
             <p>{t("noCategories")}</p>
           </div>
         ) : (
-          <table className="min-w-full border-collapse">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground uppercase">
-                <th className="p-3 text-left">{t("name")}</th>
-                <th className="p-3 text-left">{t("station")}</th>
-                <th className="p-3 text-left">{t("active")}</th>
-                {canWrite && <th className="p-3 text-right" />}
-              </tr>
-            </thead>
-            <tbody>
-              {catRows.map((cat) => (
-                <tr
-                  key={cat.id}
-                  className="border-b transition-colors hover:bg-muted/50"
-                >
-                  <td className="p-3 font-medium">{cat.name}</td>
-                  <td className="p-3">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold",
-                        cat.station === "KITCHEN" &&
-                          "bg-amber-500/15 text-amber-700",
-                        cat.station === "BAR" &&
-                          "bg-purple-500/15 text-purple-700",
-                        cat.station === "NONE" &&
-                          "bg-emerald-500/15 text-emerald-700",
-                      )}
-                    >
-                      {cat.station}
-                    </span>
-                  </td>
-                  <td className="p-3">
-                    {cat.isActive ? t("active") : t("inactive")}
-                  </td>
-                  {canWrite && (
-                    <td className="p-3 text-right gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCatEditor({
-                            id: cat.id,
-                            name: cat.name,
-                            station: cat.station,
-                            isActive: cat.isActive,
-                          })
-                        }
-                        aria-label={t("editCategory", { name: cat.name })}
-                        className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteCategory(cat.id)}
-                        aria-label={t("deleteCategory", { name: cat.name })}
-                        className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                        </svg>
-                      </button>
-                    </td>
-                  )}
+          <div className="min-w-0 overflow-x-auto">
+            <table className="min-w-full border-collapse">
+              <thead>
+                <tr className="border-b text-xs text-muted-foreground uppercase">
+                  <th className="p-3 text-left">{t("name")}</th>
+                  <th className="p-3 text-left">{t("station")}</th>
+                  <th className="p-3 text-left">{t("active")}</th>
+                  {canWrite && <th className="p-3 text-right" />}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {catRows.map((cat) => (
+                  <tr
+                    key={cat.id}
+                    className="border-b transition-colors hover:bg-muted/50"
+                  >
+                    <td className="p-3 font-medium">{cat.name}</td>
+                    <td className="p-3">
+                      <span
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold",
+                          cat.station === "KITCHEN" &&
+                            "bg-amber-500/15 text-amber-700",
+                          cat.station === "BAR" &&
+                            "bg-purple-500/15 text-purple-700",
+                          cat.station === "NONE" &&
+                            "bg-emerald-500/15 text-emerald-700",
+                        )}
+                      >
+                        {cat.station === "NONE"
+                          ? t("none")
+                          : cat.station === "KITCHEN"
+                            ? t("kitchen")
+                            : cat.station === "BAR"
+                              ? t("bar")
+                              : t("none")}
+                      </span>
+                    </td>
+                    <td className="p-3">
+                      {cat.isActive ? t("active") : t("inactive")}
+                    </td>
+                    {canWrite && (
+                      <td className="p-3 text-right gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCatEditor({
+                              id: cat.id,
+                              name: cat.name,
+                              station: cat.station,
+                              isActive: cat.isActive,
+                            })
+                          }
+                          aria-label={t("editCategory", { name: cat.name })}
+                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategory(cat.id)}
+                          aria-label={t("deleteCategory", { name: cat.name })}
+                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                          </svg>
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {catEditor && (
@@ -620,69 +622,72 @@ export function MenuPageContent() {
           >
             <DialogContent
               closeLabel={t("close")}
-              className="rounded-t-[2rem] border-primary/15 bg-card/95 p-5 shadow-2xl shadow-primary/10 backdrop-blur-xl sm:p-7 md:max-h-none md:overflow-visible md:rounded-[2rem]"
+              className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-t-[2rem] border-primary/15 bg-card/95 p-0 shadow-2xl shadow-primary/10 backdrop-blur-xl md:max-h-[85dvh] md:rounded-[2rem]"
             >
-              <DialogHeader className="pr-8">
-                <DialogTitle className="text-2xl font-semibold">
+              <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12 sm:px-6">
+                <DialogTitle className="text-xl font-semibold sm:text-2xl">
                   {catEditor.id ? t("editTitle") : t("addTitle")}
                 </DialogTitle>
               </DialogHeader>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("nameLabel")}
-                  <input
-                    value={catEditor.name}
-                    onChange={(e) =>
-                      setCatEditor({
-                        ...catEditor,
-                        name: e.target.value.trim(),
-                      })
-                    }
-                    maxLength={80}
-                    className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    autoComplete="off"
-                    autoFocus
-                  />
-                </label>
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("stationLabel")}
-                  <select
-                    value={catEditor.station}
-                    onChange={(e) =>
-                      setCatEditor({
-                        ...catEditor,
-                        station: e.target.value as "NONE" | "KITCHEN" | "BAR",
-                      })
-                    }
-                    className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="NONE">{t("none")}</option>
-                    <option value="KITCHEN">{t("kitchen")}</option>
-                    <option value="BAR">{t("bar")}</option>
-                  </select>
-                </label>
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("activeLabel")}
-                  <select
-                    value={catEditor.isActive ? "true" : "false"}
-                    onChange={(e) =>
-                      setCatEditor({
-                        ...catEditor,
-                        isActive: e.target.value === "true",
-                      })
-                    }
-                    className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="true">{t("active")}</option>
-                    <option value="false">{t("inactive")}</option>
-                  </select>
-                </label>
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium sm:col-span-2">
+                    {t("nameLabel")}
+                    <input
+                      value={catEditor.name}
+                      onChange={(e) =>
+                        setCatEditor({
+                          ...catEditor,
+                          name: e.target.value,
+                        })
+                      }
+                      maxLength={80}
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      autoComplete="off"
+                      autoFocus
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("stationLabel")}
+                    <select
+                      value={catEditor.station}
+                      onChange={(e) =>
+                        setCatEditor({
+                          ...catEditor,
+                          station: e.target.value as "NONE" | "KITCHEN" | "BAR",
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="NONE">{t("none")}</option>
+                      <option value="KITCHEN">{t("kitchen")}</option>
+                      <option value="BAR">{t("bar")}</option>
+                    </select>
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("activeLabel")}
+                    <select
+                      value={catEditor.isActive ? "true" : "false"}
+                      onChange={(e) =>
+                        setCatEditor({
+                          ...catEditor,
+                          isActive: e.target.value === "true",
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="true">{t("active")}</option>
+                      <option value="false">{t("inactive")}</option>
+                    </select>
+                  </label>
+                </div>
               </div>
-              <DialogFooter className="-mx-5 -mb-5 mt-1 rounded-b-[2rem] bg-muted/40 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
+              <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none border-t bg-transparent px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-4">
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
+                  className="w-full sm:w-auto"
                   onClick={() => setCatEditor(null)}
                 >
                   {t("cancel")}
@@ -690,6 +695,7 @@ export function MenuPageContent() {
                 <Button
                   type="button"
                   size="lg"
+                  className="w-full sm:w-auto"
                   onClick={
                     catEditor.id ? handleUpdateCategory : handleCreateCategory
                   }
@@ -718,7 +724,7 @@ export function MenuPageContent() {
                   id: null,
                   name: "",
                   priceLira: "",
-                  vatRatePercent: 10,
+                  vatRatePercent: 0,
                   categoryId: null,
                   trackStock: false,
                   stockQuantity: 0,
@@ -783,7 +789,7 @@ export function MenuPageContent() {
                     id: null,
                     name: "",
                     priceLira: "",
-                    vatRatePercent: 10,
+                    vatRatePercent: 0,
                     categoryId: null,
                     trackStock: false,
                     stockQuantity: 0,
@@ -798,106 +804,126 @@ export function MenuPageContent() {
             <p>{t("noProducts")}</p>
           </div>
         ) : (
-          <table className="min-w-full border-collapse">
-            <thead>
-              <tr className="border-b text-xs text-muted-foreground uppercase">
-                <th className="p-3 text-left">{t("name")}</th>
-                <th className="p-3 text-left">{t("price")}</th>
-                <th className="p-3 text-left">{t("category")}</th>
-                <th className="p-3 text-left">{t("active")}</th>
-                {canWrite && <th className="p-3 text-right" />}
-              </tr>
-            </thead>
-            <tbody>
-              {prodRows.map((prod) => {
-                const catId = getCategoryId(prod);
-                const catName = catId
-                  ? (catRows.find((c) => c.id === catId)?.name ??
-                    t("uncategorized"))
-                  : t("uncategorized");
-                return (
-                  <tr
-                    key={prod.id}
-                    className="border-b transition-colors hover:bg-muted/50"
-                  >
-                    <td className="p-3 font-medium">{prod.name}</td>
-                    <td className="p-3 font-mono">
-                      {formatMoney(
-                        prod.unitPriceKurus,
-                        prod.currency ?? "TRY",
-                        locale,
-                      )}
-                    </td>
-                    <td className="p-3">{catName}</td>
-                    <td className="p-3">
-                      {prod.isActive ? t("active") : t("inactive")}
-                    </td>
-                    {canWrite && (
-                      <td className="p-3 text-right gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setProdEditor({
-                              id: prod.id,
-                              name: prod.name,
-                              priceLira: (prod.unitPriceKurus / 100).toFixed(2),
-                              vatRatePercent: prod.vatRatePercent ?? 10,
-                              categoryId: catId,
-                              trackStock: prod.trackStock ?? false,
-                              stockQuantity: prod.stockQuantity ?? 0,
-                              lowStockThreshold:
-                                typeof prod.lowStockThreshold === "number"
-                                  ? prod.lowStockThreshold
-                                  : null,
-                              isActive: prod.isActive ?? true,
-                            })
-                          }
-                          aria-label={t("editProduct", { name: prod.name })}
-                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                          </svg>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProduct(prod.id)}
-                          aria-label={t("deleteProduct", { name: prod.name })}
-                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="18"
-                            height="18"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                          </svg>
-                        </button>
+          <div className="min-w-0 overflow-x-auto">
+            <table className="min-w-full border-collapse">
+              <thead>
+                <tr className="border-b text-xs text-muted-foreground uppercase">
+                  <th className="p-3 text-left">{t("name")}</th>
+                  <th className="p-3 text-left">{t("price")}</th>
+                  <th className="p-3 text-left">{t("category")}</th>
+                  <th className="p-3 text-left">{t("active")}</th>
+                  {canWrite && <th className="p-3 text-right" />}
+                </tr>
+              </thead>
+              <tbody>
+                {prodRows.map((prod) => {
+                  const catId = getCategoryId(prod);
+                  const catName = catId
+                    ? (catRows.find((c) => c.id === catId)?.name ??
+                      t("uncategorized"))
+                    : t("uncategorized");
+                  return (
+                    <tr
+                      key={prod.id}
+                      className="border-b transition-colors hover:bg-muted/50"
+                    >
+                      <td className="p-3 font-medium">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <ProductImage
+                            src={
+                              typeof prod.imageUrl === "string"
+                                ? prod.imageUrl
+                                : null
+                            }
+                            alt={prod.name}
+                            sizes="56px"
+                            className="w-14 shrink-0"
+                          />
+                          <span className="min-w-0 break-words">
+                            {prod.name}
+                          </span>
+                        </div>
                       </td>
-                    )}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <td className="p-3 font-mono">
+                        {formatMoney(
+                          prod.unitPriceKurus,
+                          prod.currency ?? "TRY",
+                          locale,
+                        )}
+                      </td>
+                      <td className="p-3">{catName}</td>
+                      <td className="p-3">
+                        {prod.isActive ? t("active") : t("inactive")}
+                      </td>
+                      {canWrite && (
+                        <td className="p-3 text-right gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setProdEditor({
+                                id: prod.id,
+                                name: prod.name,
+                                priceLira: (prod.unitPriceKurus / 100).toFixed(
+                                  2,
+                                ),
+                                vatRatePercent: prod.vatRatePercent ?? 10,
+                                categoryId: catId,
+                                trackStock: prod.trackStock ?? false,
+                                stockQuantity: prod.stockQuantity ?? 0,
+                                lowStockThreshold:
+                                  typeof prod.lowStockThreshold === "number"
+                                    ? prod.lowStockThreshold
+                                    : null,
+                                isActive: prod.isActive ?? true,
+                              })
+                            }
+                            aria-label={t("editProduct", { name: prod.name })}
+                            className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(prod.id)}
+                            aria-label={t("deleteProduct", { name: prod.name })}
+                            className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </svg>
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {prodEditor && (
@@ -909,171 +935,174 @@ export function MenuPageContent() {
           >
             <DialogContent
               closeLabel={t("close")}
-              className="rounded-t-[2rem] border-primary/15 bg-card/95 p-5 shadow-2xl shadow-primary/10 backdrop-blur-xl sm:p-7 md:max-h-none md:overflow-visible md:rounded-[2rem]"
+              className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden rounded-t-[2rem] border-primary/15 bg-card/95 p-0 shadow-2xl shadow-primary/10 backdrop-blur-xl md:max-h-[85dvh] md:rounded-[2rem]"
             >
-              <DialogHeader className="pr-8">
-                <DialogTitle className="text-2xl font-semibold">
+              <DialogHeader className="shrink-0 border-b px-5 py-4 pr-12 sm:px-6">
+                <DialogTitle className="text-xl font-semibold sm:text-2xl">
                   {prodEditor.id ? t("editTitle") : t("addTitle")}
                 </DialogTitle>
               </DialogHeader>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("nameLabel")}
-                  <input
-                    value={prodEditor.name}
-                    onChange={(e) =>
-                      setProdEditor({
-                        ...prodEditor,
-                        name: e.target.value.trim(),
-                      })
+              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("nameLabel")}
+                    <input
+                      value={prodEditor.name}
+                      onChange={(e) =>
+                        setProdEditor({
+                          ...prodEditor,
+                          name: e.target.value,
+                        })
+                      }
+                      maxLength={120}
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      autoComplete="off"
+                      autoFocus
+                    />
+                  </label>
+                  <MoneyInput
+                    label={t("priceLabel")}
+                    placeholder="0.00"
+                    value={prodEditor.priceLira}
+                    onChange={(value) =>
+                      setProdEditor({ ...prodEditor, priceLira: value })
                     }
-                    maxLength={120}
-                    className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    autoComplete="off"
-                    autoFocus
                   />
-                </label>
-                <MoneyInput
-                  label={t("priceLabel")}
-                  placeholder="0.00"
-                  value={prodEditor.priceLira}
-                  onChange={(value) =>
-                    setProdEditor({ ...prodEditor, priceLira: value })
-                  }
-                />
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("vatRateLabel")}
-                  <select
-                    value={String(prodEditor.vatRatePercent)}
-                    onChange={(e) =>
-                      setProdEditor({
-                        ...prodEditor,
-                        vatRatePercent: parseInt(e.target.value, 10),
-                      })
-                    }
-                    className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {[0, 1, 8, 10, 20].map((rate) => (
-                      <option key={rate} value={rate}>
-                        {rate}%
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("categoryLabel")}
-                  <select
-                    value={prodEditor.categoryId ?? ""}
-                    onChange={(e) =>
-                      setProdEditor({
-                        ...prodEditor,
-                        categoryId: e.target.value || null,
-                      })
-                    }
-                    className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="">{t("uncategorized")}</option>
-                    {catRows.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("trackStockLabel")}
-                  <select
-                    value={prodEditor.trackStock ? "true" : "false"}
-                    onChange={(e) =>
-                      setProdEditor({
-                        ...prodEditor,
-                        trackStock: e.target.value === "true",
-                      })
-                    }
-                    className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="false">{t("disabled")}</option>
-                    <option value="true">{t("enabled")}</option>
-                  </select>
-                </label>
-                {prodEditor.trackStock && (
-                  <>
-                    <label className="flex flex-col gap-2 text-base font-medium">
-                      {t("stockQuantityLabel")}
-                      <input
-                        type="number"
-                        value={prodEditor.stockQuantity || ""}
-                        onChange={(e) =>
-                          setProdEditor({
-                            ...prodEditor,
-                            stockQuantity: parseInt(e.target.value, 10) || 0,
-                          })
-                        }
-                        min={0}
-                        className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("vatRateLabel")}
+                    <select
+                      value={String(prodEditor.vatRatePercent)}
+                      onChange={(e) =>
+                        setProdEditor({
+                          ...prodEditor,
+                          vatRatePercent: parseInt(e.target.value, 10),
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {[0, 1, 8, 10, 20].map((rate) => (
+                        <option key={rate} value={rate}>
+                          {rate}%
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("categoryLabel")}
+                    <select
+                      value={prodEditor.categoryId ?? ""}
+                      onChange={(e) =>
+                        setProdEditor({
+                          ...prodEditor,
+                          categoryId: e.target.value || null,
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("uncategorized")}</option>
+                      {catRows.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("trackStockLabel")}
+                    <select
+                      value={prodEditor.trackStock ? "true" : "false"}
+                      onChange={(e) =>
+                        setProdEditor({
+                          ...prodEditor,
+                          trackStock: e.target.value === "true",
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="false">{t("disabled")}</option>
+                      <option value="true">{t("enabled")}</option>
+                    </select>
+                  </label>
+                  {prodEditor.trackStock && (
+                    <>
+                      <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                        {t("stockQuantityLabel")}
+                        <input
+                          type="number"
+                          value={prodEditor.stockQuantity || ""}
+                          onChange={(e) =>
+                            setProdEditor({
+                              ...prodEditor,
+                              stockQuantity: parseInt(e.target.value, 10) || 0,
+                            })
+                          }
+                          min={0}
+                          className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </label>
+                      <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                        {t("lowStockThresholdLabel")}
+                        <input
+                          type="number"
+                          value={prodEditor.lowStockThreshold ?? ""}
+                          onChange={(e) =>
+                            setProdEditor({
+                              ...prodEditor,
+                              lowStockThreshold:
+                                e.target.value === ""
+                                  ? null
+                                  : parseInt(e.target.value, 10),
+                            })
+                          }
+                          min={0}
+                          className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </label>
+                    </>
+                  )}
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("activeLabel")}
+                    <select
+                      value={prodEditor.isActive ? "true" : "false"}
+                      onChange={(e) =>
+                        setProdEditor({
+                          ...prodEditor,
+                          isActive: e.target.value === "true",
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="true">{t("active")}</option>
+                      <option value="false">{t("inactive")}</option>
+                    </select>
+                  </label>
+                  {canWrite && prodEditor.id && (
+                    <div className="min-w-0 sm:col-span-2">
+                      <ProductImageManager
+                        productId={prodEditor.id}
+                        businessId={businessId ?? null}
+                        currentImageUrl={currentProdImageUrl}
+                        productName={prodEditor.name}
+                        canWrite={canWrite}
+                        onImageChange={handleImageChange}
                       />
-                    </label>
-                    <label className="flex flex-col gap-2 text-base font-medium">
-                      {t("lowStockThresholdLabel")}
-                      <input
-                        type="number"
-                        value={prodEditor.lowStockThreshold || ""}
-                        onChange={(e) =>
-                          setProdEditor({
-                            ...prodEditor,
-                            lowStockThreshold:
-                              e.target.value === ""
-                                ? null
-                                : parseInt(e.target.value, 10),
-                          })
-                        }
-                        min={0}
-                        className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      />
-                    </label>
-                  </>
-                )}
-                <label className="flex flex-col gap-2 text-base font-medium">
-                  {t("activeLabel")}
-                  <select
-                    value={prodEditor.isActive ? "true" : "false"}
-                    onChange={(e) =>
-                      setProdEditor({
-                        ...prodEditor,
-                        isActive: e.target.value === "true",
-                      })
-                    }
-                    className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="true">{t("active")}</option>
-                    <option value="false">{t("inactive")}</option>
-                  </select>
-                </label>
+                    </div>
+                  )}
+                  {canWrite && !prodEditor.id && (
+                    <div className="min-w-0 sm:col-span-2">
+                      <p className="text-sm text-muted-foreground">
+                        {t("imageSaveFirst")}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
-              {canWrite && prodEditor.id && (
-                <div className="col-span-2">
-                  <ProductImageManager
-                    productId={prodEditor.id}
-                    businessId={businessId ?? null}
-                    currentImageUrl={currentProdImageUrl}
-                    productName={prodEditor.name}
-                    canWrite={canWrite}
-                    onImageChange={handleImageChange}
-                  />
-                </div>
-              )}
-              {canWrite && !prodEditor.id && (
-                <div className="col-span-2">
-                  <p className="text-sm text-muted-foreground">
-                    {t("imageSaveFirst")}
-                  </p>
-                </div>
-              )}
-              <DialogFooter className="-mx-5 -mb-5 mt-1 rounded-b-[2rem] bg-muted/40 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
+              <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none border-t bg-transparent px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] sm:px-6 md:pb-4">
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
+                  className="w-full sm:w-auto"
                   onClick={() => setProdEditor(null)}
                 >
                   {t("cancel")}
@@ -1081,6 +1110,7 @@ export function MenuPageContent() {
                 <Button
                   type="button"
                   size="lg"
+                  className="w-full sm:w-auto"
                   onClick={
                     prodEditor.id ? handleUpdateProduct : handleCreateProduct
                   }

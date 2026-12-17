@@ -560,6 +560,266 @@ const server = createServer(async (request, response) => {
     }
   }
 
+  if (path === "/v1/admin/auth/login" && request.method === "POST") {
+    const body = await readJson(request);
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    const password = String(body.password ?? "");
+    if (email !== "admin@pos.example" || password !== "Admin!2345") {
+      sendError(
+        response,
+        401,
+        "INVALID_CREDENTIALS",
+        "[mock-backend] Invalid admin credentials.",
+      );
+      return;
+    }
+    sequence += 1;
+    const sessionId = `admin-session-${sequence}`;
+    const accessToken = `admin-access-${sequence}`;
+    const refreshToken = `mock-admin-refresh-${sequence}`;
+    sessions.set(sessionId, {
+      id: sessionId,
+      email: "admin@pos.example",
+      accessToken,
+      refreshToken,
+      isAdmin: true,
+    });
+    accessIndex.set(accessToken, sessionId);
+    sendJson(response, 200, {
+      accessToken,
+      refreshToken,
+      sessionId,
+      expiresIn: 900,
+      adminId: "admin-1",
+      adminName: "Ada Yilmaz",
+      adminEmail: "admin@pos.example",
+    });
+    return;
+  }
+
+  if (path === "/v1/admin/auth/refresh" && request.method === "POST") {
+    const body = await readJson(request);
+    const token = String(body.refreshToken ?? "");
+    const found = Array.from(sessions.values()).find(
+      (s) => s.isAdmin && s.refreshToken === token,
+    );
+    if (!found) {
+      sendError(response, 401, "INVALID_REFRESH", "Invalid admin refresh.");
+      return;
+    }
+    sequence += 1;
+    const nextAccess = `admin-access-${sequence}`;
+    const nextRefresh = `mock-admin-refresh-${sequence}`;
+    accessIndex.delete(found.accessToken);
+    found.accessToken = nextAccess;
+    found.refreshToken = nextRefresh;
+    accessIndex.set(nextAccess, found.id);
+    sendJson(response, 200, {
+      accessToken: nextAccess,
+      refreshToken: nextRefresh,
+      sessionId: found.id,
+      expiresIn: 900,
+      adminId: "admin-1",
+      adminName: "Ada Yilmaz",
+      adminEmail: "admin@pos.example",
+    });
+    return;
+  }
+
+  if (path === "/v1/admin/auth/logout" && request.method === "POST") {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  if (path === "/v1/admin/auth/me" && request.method === "GET") {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      adminId: "admin-1",
+      adminName: "Ada Yilmaz",
+      adminEmail: "admin@pos.example",
+      activeSessionId: session.id,
+    });
+    return;
+  }
+
+  const e2eAdminBusinesses = [
+    {
+      businessId: "biz-e2e-1",
+      businessName: "Cafe Mavi",
+      status: "ACTIVE",
+      closedAt: null,
+      members: [
+        {
+          userId: "u-1",
+          userName: "Ayse Yilmaz",
+          userEmail: "owner@cafemavi.com",
+          role: "OWNER",
+          isActive: true,
+        },
+        {
+          userId: "u-2",
+          userName: "Mehmet Demir",
+          userEmail: "waiter@cafemavi.com",
+          role: "WAITER",
+          isActive: false,
+        },
+      ],
+    },
+    {
+      businessId: "biz-e2e-2",
+      businessName: "Roast House",
+      status: "PENDING_PAYMENT",
+      closedAt: null,
+      members: [
+        {
+          userId: "u-3",
+          userName: "Can Kaya",
+          userEmail: "can@roasthouse.com",
+          role: "OWNER",
+          isActive: true,
+        },
+      ],
+    },
+    {
+      businessId: "biz-e2e-3",
+      businessName: "Closed Bistro",
+      status: "CANCELLED",
+      closedAt: "2026-01-15T10:30:00.000Z",
+      members: [],
+    },
+  ];
+
+  if (path === "/v1/admin/businesses" && request.method === "GET") {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    const status = url.searchParams.get("status");
+    const cursor = url.searchParams.get("cursor");
+    const filtered = status
+      ? e2eAdminBusinesses.filter((b) => b.status === status)
+      : e2eAdminBusinesses;
+    if (!status && !cursor) {
+      sendJson(response, 200, {
+        data: filtered.slice(0, 2),
+        meta: { nextCursor: "cursor-page-2", hasMore: true },
+      });
+      return;
+    }
+    if (!status && cursor === "cursor-page-2") {
+      sendJson(response, 200, {
+        data: filtered.slice(2),
+        meta: { nextCursor: null, hasMore: false },
+      });
+      return;
+    }
+    sendJson(response, 200, {
+      data: filtered,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/close" &&
+    request.method === "POST"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      ...e2eAdminBusinesses[0],
+      closedAt: "2026-12-18T10:30:00.000Z",
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-3/reopen" &&
+    request.method === "POST"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      ...e2eAdminBusinesses[2],
+      status: "ACTIVE",
+      closedAt: null,
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/subscriptions" &&
+    request.method === "GET"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      data: [
+        {
+          id: "sub-e2e-1",
+          source: "MANUAL",
+          status: "ACTIVE",
+          planCode: "manual",
+          currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+          createdAt: "2026-12-18T10:30:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path.startsWith("/v1/admin/businesses/") && request.method === "GET") {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    const businessId = path.slice("/v1/admin/businesses/".length);
+    const found = e2eAdminBusinesses.find((b) => b.businessId === businessId);
+    if (!found) {
+      sendError(response, 404, "NOT_FOUND", "Business not found.");
+      return;
+    }
+    sendJson(response, 200, found);
+    return;
+  }
+
   sendError(response, 404, "NOT_FOUND", "Not found.");
 });
 

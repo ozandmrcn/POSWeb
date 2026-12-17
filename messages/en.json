@@ -267,12 +267,124 @@
   },
   "AdminShell": {
     "title": "Admin panel",
+    "workspaceLabel": "Control center",
+    "secureWorkspace": "Secure workspace",
     "navLabel": "Admin navigation",
     "nav": {
       "overview": "Overview",
       "businesses": "Businesses",
       "subscriptions": "Subscriptions",
       "users": "Users"
+    }
+  },
+  "AdminBusinesses": {
+    "guard": {
+      "checkingSession": "Checking administrator session"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING_PAYMENT": "Pending payment",
+      "PAST_DUE": "Past due",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired",
+      "CLOSED": "Closed"
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "CASHIER": "Cashier",
+      "WAITER": "Waiter"
+    },
+    "list": {
+      "title": "Businesses",
+      "subtitle": "Review registered businesses, subscription statuses, and member rosters.",
+      "filterLabel": "Filter by business status",
+      "filterAll": "All statuses",
+      "tableCaption": "Registered businesses",
+      "columns": {
+        "name": "Business",
+        "status": "Status",
+        "members": "Members",
+        "actions": "Actions"
+      },
+      "membersSummary": "{active} active / {total} total",
+      "viewDetail": "Details",
+      "loadMore": "Load more",
+      "loadingMore": "Loading more…",
+      "loading": "Loading businesses",
+      "emptyTitle": "No businesses found",
+      "emptyDescription": "No businesses match the selected filter.",
+      "errorTitle": "Could not load businesses.",
+      "retry": "Try again"
+    },
+    "detail": {
+      "backToList": "Back to businesses",
+      "loading": "Loading business details",
+      "errorTitle": "Could not load business details.",
+      "notFoundTitle": "Business not found",
+      "notFoundDescription": "This business does not exist or is no longer available.",
+      "memberCountLabel": "Members",
+      "closedAtLabel": "Closed at",
+      "membersTitle": "Members",
+      "membersCaption": "Business members and roles",
+      "memberColumns": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status"
+      },
+      "memberActive": "Active",
+      "memberInactive": "Inactive",
+      "emptyMembersTitle": "No members yet",
+      "emptyMembersDescription": "This business has no registered members.",
+      "closeAction": "Close business",
+      "reopenAction": "Reopen business",
+      "closeDialogTitle": "Close this business?",
+      "reopenDialogTitle": "Reopen this business?",
+      "closeDialogDescription": "Closing disables POS access and records the reason in the admin audit trail.",
+      "reopenDialogDescription": "Reopening makes the business available again according to its subscription state.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Enter a reason (1–500 characters)",
+      "reasonError": "Enter a reason between 1 and 500 characters.",
+      "mutationError": "The business lifecycle change could not be completed.",
+      "cancelAction": "Cancel",
+      "confirmCloseAction": "Confirm close",
+      "confirmReopenAction": "Confirm reopen",
+      "submitting": "Saving…",
+      "closeDialog": "Close dialog",
+      "subscriptionTitle": "Subscription administration",
+      "subscriptionDescription": "Grant access, manage manual periods, and review the audit history.",
+      "grantAction": "Grant",
+      "extendAction": "Extend",
+      "cancelSubscriptionAction": "Cancel subscription",
+      "revokeAction": "Revoke",
+      "subscriptionLoading": "Loading subscription history",
+      "subscriptionError": "Could not load subscription history.",
+      "subscriptionEmpty": "No subscription history yet.",
+      "subscriptionLoadingMore": "Loading more…",
+      "subscriptionLoadMore": "Load more history",
+      "durationLabel": "Duration (days)",
+      "replaceLabel": "Replace an existing live subscription",
+      "subscriptionValidationError": "Enter a reason and a duration between 1 and 3650 days.",
+      "subscriptionMutationError": "The subscription change could not be completed.",
+      "confirmSubscriptionAction": "Confirm change",
+      "subscriptionDialogs": {
+        "grant": {
+          "title": "Grant a subscription?",
+          "description": "This creates a manual subscription and may activate the business."
+        },
+        "extend": {
+          "title": "Extend the subscription?",
+          "description": "The period is extended from the later of now and its current end."
+        },
+        "revoke": {
+          "title": "Revoke the subscription?",
+          "description": "Access will stop immediately."
+        },
+        "cancel": {
+          "title": "Cancel the subscription?",
+          "description": "This cancels the subscription without closing the business."
+        }
+      }
     }
   },
   "Placeholder": {
@@ -703,10 +815,8 @@
     "paymentMethod": "Method",
     "cash": "Cash",
     "card": "Card",
-    "cashTendered": "Cash received",
-    "cashTenderedPlaceholder": "Optional",
-    "recordPayment": "Record payment",
-    "recordingPayment": "Recording payment…",
+    "recordPayment": "Take payment",
+    "recordingPayment": "Taking payment…",
     "closeBill": "Close bill",
     "closing": "Closing…",
     "closeHint": "The bill can close after the remaining amount reaches zero.",
@@ -720,7 +830,6 @@
     "cancelling": "Cancelling…",
     "readOnlyMoney": "Only an owner or cashier can manage payments and bill lifecycle actions.",
     "paymentAmountError": "Enter a valid payment amount.",
-    "cashAmountError": "Enter a valid cash received amount.",
     "paymentError": "The payment could not be recorded.",
     "closeNotReady": "The bill must be fully paid before it can close.",
     "closeError": "The bill could not be closed.",
@@ -979,6 +1088,7 @@
     "saving": "Saving…",
     "save": "Save",
     "cancel": "Cancel",
+    "close": "Close",
     "nameUpdateFailed": "Failed to update name.",
     "avatar": {
       "title": "Avatar",
@@ -1025,8 +1135,22 @@
       "avatarLabel": "Avatar: {url}",
       "defaultAvatarLabel": "Default avatar: {id}",
       "error": "Could not load staff profile.",
-      "errorBody": "Refresh the page and try again."
+      "errorBody": "Refresh the page and try again.",
+      "listEmpty": "No staff members yet.",
+      "statusActive": "Active",
+      "statusInactive": "Inactive"
     }
+  },
+  "BusinessSettings": {
+    "title": "Business settings",
+    "body": "Configure your cafe workspace.",
+    "nameLabel": "Business name",
+    "nameHint": "Must be 2-120 characters.",
+    "save": "Save business",
+    "saving": "Saving…",
+    "saveSuccess": "Business renamed.",
+    "saveFailed": "Failed to rename business.",
+    "writeDenied": "Only the business owner can rename the business."
   },
   "ThemeSwitcher": {
     "label": "Theme",
@@ -1035,5 +1159,53 @@
     "dark": "Dark",
     "light": "Light",
     "system": "System"
+  },
+  "ReportsPage": {
+    "loading": "Loading report…",
+    "errorTitle": "Couldn't load the report",
+    "errorBody": "The report could not be loaded. Check your connection and try again.",
+    "eyebrow": "Business insights",
+    "title": "Reports",
+    "body": "Daily and range report data for the active business.",
+    "dailyView": "Daily",
+    "rangeView": "Range",
+    "viewSelector": "Report view",
+    "dailyTitle": "Daily report",
+    "dailyBody": "Pick a day to see its revenue, bill count and breakdowns.",
+    "date": "Date",
+    "today": "Today",
+    "dateCurrency": "Shows the currency returned by the API (currently TRY).",
+    "totalRevenue": "Total revenue",
+    "billsClosed": "Bills closed",
+    "averageBill": "Average bill",
+    "billTypesTitle": "Bill types",
+    "billTypes": {
+      "dine_in": "Dine-in",
+      "takeaway": "Takeaway",
+      "counter": "Counter"
+    },
+    "billTypesNone": "No bill types for this period.",
+    "productSalesTitle": "Product sales",
+    "unitsSold": "{count} unit(s) sold",
+    "productSalesNone": "No products sold in this period.",
+    "rangeTitle": "Range report",
+    "rangeBody": "Pick a from/to range to see totals over the range.",
+    "fromDate": "From",
+    "toDate": "To",
+    "maxDays": "Max 366 days",
+    "rangePeriod": "Range {from} – {to}",
+    "grandTotal": "Grand total",
+    "totalVat": "Total VAT",
+    "totalDiscount": "Total discount",
+    "paymentMethodsTitle": "Payment methods",
+    "paymentMethods": {
+      "cash": "Cash",
+      "card": "Card",
+      "meal_voucher": "Meal voucher",
+      "other": "Other"
+    },
+    "paymentMethodsNone": "No payment methods for this period.",
+    "noDailyData": "No daily report for this date.",
+    "noRangeData": "Select a range to see the report."
   }
 }

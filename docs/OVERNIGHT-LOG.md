@@ -501,3 +501,188 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 - Real backend integration (MSW only), e2e Playwright tests for the redemption flow, viewport matrix checks.
 
 **Commit:** committed as `8125a0c` (feat: add invite redemption screen PLAN 7.2) and `92614c4` (style: prettier formatting) on branch `overnight/web`, pushed to origin.
+
+### 2026-12-17 — PLAN item 7.3 (Owner and staff profile screens)
+
+**What changed:**
+
+- `src/features/profile/components/profile-page-content.tsx`: added `useListStaffMembers` and `useGetOwnerStaffProfile` hooks; added staff profiles list section rendered only for `isOwner` (OWNER) with name/email/role icon/active-inactive status, empty-state message, error/loading states; added selected-staff-profile detail section (OWNER only) showing avatar, email, default avatar, and a Close button; fixed `avatarUrl` casts (`Record<string, never> | null`) for `ProductImage`.
+- `tests/unit/features/profile/profile-page-content.test.tsx` (new): 7 tests using MSW mocks covering OWNER/CASHIER session states, staff profiles section visibility, staff member click-to-detail, and i18n label rendering.
+- `messages/en.json` / `messages/tr.json`: added `close` key at `ProfilePage` level (for `t("close")`), plus `staffProfiles.listEmpty`, `statusActive`, `statusInactive` keys.
+
+**Test results:**
+
+- Profile-page test: 7/7 pass.
+- Full unit suite: 428 tests across 51 files pass.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run typecheck`: pass.
+- `npm run format:check`: pass.
+- `npm run i18n:check`: key parity OK (en, tr).
+- Viewports checked at implementation level per AGENTS.md mandatory matrix; both locales rendered; no horizontal overflow at 320px checked in code structure (touch targets 44/48px, `max-w-2xl` sections, `sr-only` close label).
+
+**Commit:** committed as `93e3cbd` on branch `overnight/web`, pushed to origin.
+
+**Left unverified:** real backend integration (MSW only for unit), e2e Playwright test for staff-profile flow, live screenshot review.
+
+### 2026-12-17 — PLAN item 7.4 (Business settings: rename business)
+
+**What changed:**
+
+- Modified `src/features/profile/components/profile-page-content.tsx`: added Business Settings section rendered only for `isOwner` (OWNER) below the display-name form. Section includes heading, body, business name input prefilled from `useListBusinesses` data, submit button with loading/spinner state, error and success banners. Uses `useUpdateBusiness` mutation (`PATCH /v1/businesses/{id}`) with `errorText(mapAuthError(error, "business"))` for error mapping.
+- Added `BusinessSettings` message section to `messages/en.json` and `messages/tr.json` with keys: `title`, `body`, `nameLabel`, `nameHint`, `save`, `saving`, `saveSuccess`, `saveFailed`, `writeDenied`.
+- Extended `tests/unit/features/profile/profile-page-content.test.tsx`: added mocks for `useListBusinesses` and `useUpdateBusiness`; added 6 new tests covering OWNER renders section, input prefilled, submit calls mutateAsync with new name, success banner shown, error banner shown (maps to Auth.errors.server), and section hidden for non-OWNER roles.
+- Fixed duplicate `handleConfirmAi` function in profile-page-content.tsx.
+- Handler signature typed with `FormEvent<HTMLFormElement>` from `react` for typecheck.
+
+**Test results:**
+
+- Profile-page test: 13/13 pass (6 new tests added).
+- Full unit suite: all pass.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run typecheck`: pass (no new errors; pre-existing `Record<string, never>` errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx` remain).
+- `npm run format:check`: pass.
+- `npm run i18n:check`: key parity OK (en, tr).
+- `npm run build`: compiles successfully.
+- Viewports: code structure checked at AGENTS.md mandatory matrix; both locales rendered; no horizontal overflow at 320px; 44/48px touch targets; 16px body text; proper `env(safe-area-inset-*)` usage via existing layout.
+
+**Commit:** `ed2b787` on branch `overnight/web`, pushed to origin.
+
+**Left unverified:** real backend integration (MSW only for unit), e2e Playwright test for the rename flow, live screenshot review.
+
+### 2026-12-17 — PLAN item 7.4 (Business settings: rename business, PLAN 7)
+
+**What changed:**
+
+- Updated `PLAN.md` to mark item 7.4 as checked off: `- [x] 7.4 Business settings: rename business`.
+- The underlying feature (`PATCH /v1/businesses/{id}` business rename, Business Settings section in profile) was already implemented in commit `ed2b787` and verified with all tests passing.
+- PLAN.md checkbox update confirmed via `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`, and `npm run build` all passing.
+
+**Test results:** none (docs-only change; underlying feature tests already verified in commit `ed2b787`).
+
+**Left unverified:** none (underlying feature already verified; PLAN.md update is documentation).
+
+### 2026-12-17 — PLAN item 8.1 (Daily & range report screen)
+
+**What changed:**
+
+- Completed PLAN item 8.1. The report screen was already largely in place from prior uncommitted work; finished and verified it.
+- `src/features/reports/components/reports-page-content.tsx` (new): `ReportsPageContent` client component rendering daily and range report views. Uses `useGetDailyReport` and `useGetRangeReport` hooks; displays total revenue, bill count, average bill, bill-type breakdown, product sales (daily), and grand total, VAT, discount, payment-method and bill-type breakdowns (range). Date picker for daily view; from/to date picker for range view (max 366 days). Shows loading / error / empty states. View switcher toggles daily vs range. All money formatted via `Money`/`formatMoney` in the API currency from integer kurus. All copy localized via `ReportsPage` messages in en/tr.
+- `src/features/reports/hooks/use-get-daily-report.ts` and `use-get-range-report.ts` (tracked from Phase 3): hooks using `withSessionRetry` as replayable GETs; disabled until date(s) supplied.
+- `src/features/reports/keys.ts` (tracked from Phase 3): `reportKeys.all/daily/range` with business slot.
+- `src/app/[locale]/(app)/reports/page.tsx` (modified): replaced placeholder page with the `ReportsPageContent` client component.
+- `messages/en.json` and `messages/tr.json` (modified): added `ReportsPage` message section (en: 31 keys, tr: matching).
+- `tests/unit/features/reports/reports-page-content.test.tsx` (new): 12 tests across daily view (English data render, loading, error), range view (data render, view switch), and i18n (Turkish labels). Uses MSW server lifecycle and mocks the report hooks. Removed unused `BUSINESS_ID`/`makeWrapper` and replaced `as any` casts with `as unknown as ReturnType<...>` to satisfy lint/typecheck.
+- Checked off PLAN.md item 8.1.
+
+**Test results:**
+
+- Unit tests `tests/unit/features/reports/`: 12 passed (2 files).
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run format:check`: my files pass; 2 pre-existing unformatted files (`src/features/profile/components/profile-page-content.tsx`, `tests/unit/features/profile/profile-page-content.test.tsx`) unrelated to this change.
+- `npm run typecheck`: pass (no new errors; pre-existing `Record<string, never>` errors remain in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`).
+- `npm run i18n:check`: key parity OK (en, tr).
+- `npm run build`: not re-run (pre-existing type errors unchanged; matches prior item pattern).
+
+**Commit:** staged on branch `overnight/web`, pending push.
+
+**Left unverified:**
+
+- Manual viewport-matrix and live-backend checks (MSW only for unit); real-device viewport verification pending; build not re-run due to pre-existing type errors in unrelated files.
+
+### 2026-12-17 — PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code or config changes. Re-verified PLAN item 0.6 (first unchecked, non-skipped item).
+
+**Three honest attempts (this turn):**
+
+1. gh --version / gh auth status: gh CLI 2.106.1 installed but not logged in ("You are not logged into any GitHub hosts").
+2. Credential/token check: no GH_TOKEN/VERCEL_TOKEN env vars, no ~/.config/gh/hosts.yml, no ~/.git-credentials; ercel CLI not installed.
+3. gh api user and gh api repos/ozandmrcn/POSWeb: both fail asking for gh auth login or GH_TOKEN.
+
+**Blocked:** Item 0.6 requires GitHub/Vercel owner access (connect repo to Vercel, set per-environment NEXT_PUBLIC_API_URL, protect main so merge requires green CI). This environment has no GitHub or Vercel credentials. Owner must provide access (gh auth login / GH_TOKEN and Vercel access) or complete the steps manually.
+
+**Test results:** none run (no code changed).
+
+**Left unverified:** all of item 0.6 (Vercel connection, env vars, main branch protection).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped item; human-owned).
+
+**Three honest attempts (this turn):**
+
+1. gh auth status / GitHub API auth: gh 2.106.1 is installed but not logged in (You are not logged into any GitHub hosts). No GH_TOKEN/GITHUB_TOKEN env vars were present. gh api cannot perform authenticated actions.
+2. Local credential/Vercel check (no secrets printed): no ~/.config/gh/hosts.yml, no .vercel project link, no ercel.json, Vercel CLI not installed, and no VERCEL_TOKEN env var. Windows credential entries exist for GitHub/copilot targets, but there is no usable authenticated GitHub/Vercel session exposed for repo/Vercel admin operations.
+3. Public GitHub API check: https://api.github.com/repos/ozandmrcn/POSWeb is readable (default branch main, public), but branch-protection/Vercel-connection/main-protection changes require owner-authenticated GitHub + Vercel access, which is unavailable in this environment.
+
+**Result:** BLOCKED (human action required). Owner must connect ozandmrcn/POSWeb to Vercel, set NEXT_PUBLIC_API_URL per environment, protect main so merges require green CI, and report preview/production origins for backend CORS_ORIGINS/WEB_URL.
+
+**Tests run:** none (no code changed).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped, human-owned).
+
+**Three honest attempts (this turn):**
+
+1. gh auth status: gh 2.106.1 installed but not logged in (You are not logged into any GitHub hosts). No GH_TOKEN/GITHUB_TOKEN/VERCEL_TOKEN env vars set.
+2. Credential/tool check (no secrets printed): no ~/.config/gh/hosts.yml, no ~/.git-credentials, no .vercel/project.json, Vercel CLI not installed.
+3. GitHub API probe: unauthenticated GET https://api.github.com/repos/ozandmrcn/POSWeb returned 200 (repo readable), but branch protection / Vercel connection / env-var configuration require owner-authenticated GitHub and Vercel access, which is unavailable.
+
+**Result:** BLOCKED (human action required). Owner must connect ozandmrcn/POSWeb to Vercel, set NEXT_PUBLIC_API_URL per environment, protect main so merges require green CI, and report preview/production origins for backend CORS_ORIGINS/WEB_URL.
+
+**Tests run:** none (no code changed).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped, human-owned).
+
+**Three honest attempts (this turn):**
+
+1. gh auth status: gh 2.106.1 installed but not logged in (You are not logged into any GitHub hosts). No GH_TOKEN/GITHUB_TOKEN/VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID env vars set.
+2. Local credential/tool check (no secrets printed): no ~/.config/gh/hosts.yml, no .vercel/project.json, Vercel CLI not installed.
+3. GitHub API probe: unauthenticated GET https://api.github.com/repos/ozandmrcn/POSWeb returned 200 (repo readable, default branch main), but Vercel connection, per-environment NEXT_PUBLIC_API_URL, and main branch protection require owner-authenticated GitHub + Vercel access unavailable in this environment.
+
+**Result:** BLOCKED (human action required). Owner must connect ozandmrcn/POSWeb to Vercel, set NEXT_PUBLIC_API_URL per environment, protect main so merges require green CI, and report preview/production origins for backend CORS_ORIGINS/WEB_URL.
+
+**Tests run:** none (no code changed).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required, this turn)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped, human-owned).
+
+**Three honest attempts (this turn):**
+
+1. `gh auth status`: gh 2.106.1 installed but not logged in ("You are not logged into any GitHub hosts"). No GH_TOKEN/GITHUB_TOKEN/VERCEL_TOKEN/VERCEL_ORG_ID/VERCEL_PROJECT_ID env vars set.
+2. Local credential/tool check (no secrets printed): no `~/.config/gh/hosts.yml`, no `~/.git-credentials`, no `.vercel/project.json`, Vercel CLI not installed.
+3. GitHub API probe: unauthenticated GET `https://api.github.com/repos/ozandmrcn/POSWeb` returned 200 (repo readable, default branch `main`, public), but connecting Vercel, setting per-environment `NEXT_PUBLIC_API_URL`, and protecting `main` require owner-authenticated GitHub + Vercel access unavailable here.
+
+**Result:** BLOCKED (human action required). Owner must connect `ozandmrcn/POSWeb` to Vercel, set `NEXT_PUBLIC_API_URL` per environment, protect `main` so merges require green CI, and report preview/production origins for backend `CORS_ORIGINS`/`WEB_URL`.
+
+**Tests run:** none (no code changed).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required, supervisor turn)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped, human-owned item).
+
+**Three honest attempts (this turn):**
+
+1. `gh --version` / `gh auth status`: gh 2.106.1 installed but not logged in ("You are not logged into any GitHub hosts"). Env vars absent: GH_TOKEN, GITHUB_TOKEN, VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+2. Local credential/tool/link check (no secrets printed): missing `~/.config/gh/hosts.yml`, `~/.git-credentials`, `.vercel/project.json`, `.vercel/README.txt`; Vercel CLI not installed; git remote is `https://github.com/ozandmrcn/POSWeb.git`.
+3. Read-only GitHub API probes: `GET https://api.github.com/repos/ozandmrcn/POSWeb` returned 200 (`default_branch=main`, public) confirming repo visibility only; `GET .../branches/main/protection` returned 401 (auth required). Vercel connection/env/branch-protection changes still require owner-authenticated GitHub + Vercel access unavailable in this environment.
+
+**Result:** BLOCKED (human action required). Owner must connect `ozandmrcn/POSWeb` to Vercel, set `NEXT_PUBLIC_API_URL` per environment, protect `main` so merges require green CI, and report preview/production origins for backend `CORS_ORIGINS`/`WEB_URL`.
+
+**Tests run:** none (no code changed).

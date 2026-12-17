@@ -222,6 +222,12 @@ Goal: lock the dimensions before any feature exists.
     that later phase items build, so each shell renders and navigates end to end now. The app
     dashboard placeholder carries scrollable cards and a demo 48px primary action in the sticky
     bar so the stuck position is verifiable. No auth or access logic was added (Phase 3).
+  - Follow-up polish: the admin header now uses the dashboard visual hierarchy with a branded
+    control-center mark, active-section title, secure-workspace status, and grouped locale/theme
+    controls while retaining the phone chip navigation and the desktop sidebar. The dedicated
+    `tests/e2e/admin-shell.spec.ts` check passed 8/8 across English/Turkish and the configured
+    phone, tablet portrait, tablet landscape and desktop projects; the mobile header wraps its
+    controls to keep the 320px layout usable without horizontal overflow.
   - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (7 files, 42 tests) and `npm run build` (53 pages) all
     pass. A deliberately wrong sidebar-width assertion made the shell test file report
@@ -1031,15 +1037,15 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 - [x] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,
   reactivate, role change CASHIER/WAITER; handle `409` cases (owner membership, admin-blocked).
 - [x] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
-- [ ] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
+- [x] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
   (`GET /v1/profile-avatars`), AI avatar preview and confirm; the correct route group per active role;
   owner reads staff profiles.
-- [ ] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
+- [x] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
 - Done when: an owner manages staff and every role manages its own profile, in both locales and on all
   viewports.
 
 ## Phase 8: Reports
-- [ ] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
+- [x] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
   `GET /v1/reports/range?from=&to=`): revenue, bill count, VAT/discount totals, payment-method and
   bill-type breakdowns, product sales, date/range picker, empty days, read-only access allowed.
   Phone shows summary cards and ranked lists; tablet/desktop adds charts (lazy-loaded).
@@ -1048,11 +1054,38 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 ## Phase 9: Admin panel
 Scope follows decision D5. Separate admin login and session, `noindex`, admin code lazy-loaded and
 never shipped to POS users.
-- [ ] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
-- [ ] 9.2 Business list with filters and cursor pagination, business detail with members and status.
-- [ ] 9.3 Business lifecycle: close and reopen with the required reason.
-- [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
+- [x] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
+  - Completed (2026-12-17): added the admin auth route handlers under `src/app/api/admin/auth/{login,refresh,logout}` using the shared route-helpers with the admin cookie settings (`pos_admin_refresh_token`, path `/api/admin/auth`) and backend paths `/v1/admin/auth/*`; the admin session (`adminSession`) uses its own endpoints, channel and lock; the SessionProvider restores the admin session on `/admin` paths and never the user session there; added the admin feature hooks (login, logout, `GET /v1/admin/auth/me`) and the admin login form/page; cross-token isolation is guarded by tests (admin handlers ignore the user cookie, admin cookie is never set by the user login handler).
+- [x] 9.2 Business list with filters and cursor pagination, business detail with members and status.
+  - Completed (2026-12-17): added `useAdminBusinesses` (`GET /v1/admin/businesses` with status filter and cursor/limit) and `useAdminBusiness` (`GET /v1/admin/businesses/{businessId}`) using `adminSession.withSessionRetry` and `adminKeys`; added `AdminRouteGuard` (restores `adminSession`, redirects unauthenticated visitors to `/admin/login`), `AdminBusinessesPageContent` (status filter pills, `ResponsiveTable` cards/table, cursor "Load more" pagination, loading/empty/error states), and `AdminBusinessDetailContent` (status/closedAt badge, member roster with roles and active state, 404 handling); wired `/[locale]/admin/businesses` and `/[locale]/admin/businesses/[businessId]` with `en`/`tr` translations (`AdminBusinesses.*`).
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run typecheck`, `npm run i18n:check`, `npm test` (58 files, 468 tests), `npm run build`, and `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16 across phone-320, tablet-portrait, tablet-landscape, desktop in `en` and `tr` against mock-backend). Not verified: live backend integration (MSW and mock-backend only).
+- [x] 9.3 Business lifecycle: close and reopen with the required reason.
+  - Added separate admin mutation hooks for `POST /v1/admin/businesses/{id}/close` and
+    `/reopen`, sending the required audited reason and refreshing the detail/list query state.
+    The business detail workspace now provides localized, touch-sized close/reopen actions with
+    a mobile bottom-sheet dialog, 1-500 character validation, pending and failure states, and no
+    optimistic lifecycle status.
+  - Added MSW hook/component coverage for both mutations, required-reason validation and the
+    Turkish reopen action. Extended the Playwright admin business flow with close confirmation,
+    reason entry, dialog completion and overflow checks.
+  - Verified: targeted admin tests (16 passed), `npm run lint -- --max-warnings=0`,
+    `npm run typecheck`, `npm run i18n:check`, `npm run format:check`, `npm run build`, and
+    `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16 across phone, tablet portrait,
+    tablet landscape and desktop in `en` and `tr`). The e2e run required stopping a stale local
+    port-3001 Next process so the configured mock backend could start; no live backend integration
+    was run.
+- [x] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
   required `reason`, `durationDays` 1-3650, `replace` conflict handling.
+  - Added the cursor-paginated subscription history workspace to the admin business detail page,
+    with localized status/period rendering and responsive empty/loading/error states. Added separate
+    authenticated hooks for grant, extend, revoke and subscription-only cancel; dialogs validate the
+    audited reason and 1-3650 day duration, expose the grant `replace` conflict option, and refresh
+    server state after every response. Added MSW hook coverage and admin business e2e coverage across
+    English/Turkish phone, tablet portrait, tablet landscape and desktop projects.
+  - Verified: targeted admin unit tests (24 passed), `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm run build`, and
+    `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16). Live backend integration was
+    not run; e2e uses the repository mock backend.
 - [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
 - [ ] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
   /admin/design), behind the admin session from 9.1, with noindex, and update the e2e specs that use
@@ -1171,3 +1204,4 @@ the backend:
 - Library default images (products and avatars) are not uploaded to the bucket yet, so those URLs
   answer 404 until they are.
 - The contact form destination and final marketing/legal copy need owner input.
+

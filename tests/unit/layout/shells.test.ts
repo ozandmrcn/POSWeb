@@ -87,6 +87,17 @@ describe("admin shell", () => {
     expect(adminShell).toContain("md:hidden");
   });
 
+  test("gives the admin header the dashboard-style workspace hierarchy", () => {
+    expect(adminShell).toContain("workspaceLabel");
+    expect(adminShell).toContain("secureWorkspace");
+    expect(adminShell).toContain("font-heading text-xl font-semibold");
+    expect(adminShell).toContain("bg-primary/12");
+    expect(en.AdminShell.workspaceLabel).not.toBe(tr.AdminShell.workspaceLabel);
+    expect(en.AdminShell.secureWorkspace).not.toBe(
+      tr.AdminShell.secureWorkspace,
+    );
+  });
+
   test("marks the whole admin segment noindex", () => {
     expect(adminLayout).toContain("index: false");
     expect(adminLayout).toContain("follow: false");

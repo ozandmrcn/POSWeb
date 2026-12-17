@@ -10,6 +10,7 @@
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import { useRouter } from "@/i18n/navigation";
 import {
   Check,
   CircleAlert,
@@ -70,6 +71,7 @@ function isAccessReadOnlyError(error: unknown): boolean {
 export function TablesPageContent() {
   const t = useTranslations("TablesPage");
   const locale = useLocale();
+  const router = useRouter();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
@@ -169,7 +171,10 @@ export function TablesPageContent() {
     setActionError(null);
     setSelectedTableId(tableId);
     try {
-      await openBill.mutateAsync({ tableId });
+      const opened = await openBill.mutateAsync({ tableId });
+      if (opened?.id) {
+        router.push(`/bills?billId=${opened.id}`);
+      }
     } catch (error) {
       if (isAccessReadOnlyError(error)) {
         setActionError(t("writeDenied"));

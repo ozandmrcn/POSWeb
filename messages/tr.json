@@ -267,12 +267,124 @@
   },
   "AdminShell": {
     "title": "Yönetim paneli",
+    "workspaceLabel": "Kontrol merkezi",
+    "secureWorkspace": "Güvenli çalışma alanı",
     "navLabel": "Yönetim gezintisi",
     "nav": {
       "overview": "Genel bakış",
       "businesses": "İşletmeler",
       "subscriptions": "Abonelikler",
       "users": "Kullanıcılar"
+    }
+  },
+  "AdminBusinesses": {
+    "guard": {
+      "checkingSession": "Yönetici oturumu kontrol ediliyor"
+    },
+    "status": {
+      "ACTIVE": "Aktif",
+      "PENDING_PAYMENT": "Ödeme bekliyor",
+      "PAST_DUE": "Ödeme gecikmiş",
+      "CANCELLED": "İptal edildi",
+      "EXPIRED": "Süresi dolmuş",
+      "CLOSED": "Kapalı"
+    },
+    "roles": {
+      "OWNER": "İşletme sahibi",
+      "CASHIER": "Kasiyer",
+      "WAITER": "Garson"
+    },
+    "list": {
+      "title": "İşletmeler",
+      "subtitle": "Kayıtlı işletmeleri, abonelik durumlarını ve üye listelerini inceleyin.",
+      "filterLabel": "İşletme durumuna göre filtrele",
+      "filterAll": "Tüm durumlar",
+      "tableCaption": "Kayıtlı işletmeler",
+      "columns": {
+        "name": "İşletme",
+        "status": "Durum",
+        "members": "Üyeler",
+        "actions": "İşlemler"
+      },
+      "membersSummary": "{active} aktif / {total} toplam",
+      "viewDetail": "Detay",
+      "loadMore": "Daha fazla yükle",
+      "loadingMore": "Yükleniyor…",
+      "loading": "İşletmeler yükleniyor",
+      "emptyTitle": "İşletme bulunamadı",
+      "emptyDescription": "Seçilen filtreye uygun işletme yok.",
+      "errorTitle": "İşletmeler yüklenemedi.",
+      "retry": "Tekrar dene"
+    },
+    "detail": {
+      "backToList": "İşletmelere dön",
+      "loading": "İşletme detayları yükleniyor",
+      "errorTitle": "İşletme detayları yüklenemedi.",
+      "notFoundTitle": "İşletme bulunamadı",
+      "notFoundDescription": "Bu işletme mevcut değil veya artık erişilebilir değil.",
+      "memberCountLabel": "Üye sayısı",
+      "closedAtLabel": "Kapanış tarihi",
+      "membersTitle": "Üyeler",
+      "membersCaption": "İşletme üyeleri ve rolleri",
+      "memberColumns": {
+        "name": "Ad",
+        "email": "E-posta",
+        "role": "Rol",
+        "status": "Durum"
+      },
+      "memberActive": "Aktif",
+      "memberInactive": "Pasif",
+      "emptyMembersTitle": "Henüz üye yok",
+      "emptyMembersDescription": "Bu işletmede kayıtlı üye bulunmuyor.",
+      "closeAction": "İşletmeyi kapat",
+      "reopenAction": "İşletmeyi yeniden aç",
+      "closeDialogTitle": "Bu işletme kapatılsın mı?",
+      "reopenDialogTitle": "Bu işletme yeniden açılsın mı?",
+      "closeDialogDescription": "Kapatma, POS erişimini devre dışı bırakır ve nedeni yönetici denetim kaydına ekler.",
+      "reopenDialogDescription": "Yeniden açma, işletmeyi abonelik durumuna göre tekrar kullanılabilir yapar.",
+      "reasonLabel": "Gerekçe",
+      "reasonPlaceholder": "Gerekçe girin (1–500 karakter)",
+      "reasonError": "1 ile 500 karakter arasında bir gerekçe girin.",
+      "mutationError": "İşletme yaşam döngüsü değiştirilemedi.",
+      "cancelAction": "Vazgeç",
+      "confirmCloseAction": "Kapatmayı onayla",
+      "confirmReopenAction": "Yeniden açmayı onayla",
+      "submitting": "Kaydediliyor…",
+      "closeDialog": "Diyaloğu kapat",
+      "subscriptionTitle": "Abonelik yönetimi",
+      "subscriptionDescription": "Erişim verin, manuel dönemleri yönetin ve denetim geçmişini inceleyin.",
+      "grantAction": "Erişim ver",
+      "extendAction": "Uzat",
+      "cancelSubscriptionAction": "Aboneliği iptal et",
+      "revokeAction": "Geri al",
+      "subscriptionLoading": "Abonelik geçmişi yükleniyor",
+      "subscriptionError": "Abonelik geçmişi yüklenemedi.",
+      "subscriptionEmpty": "Henüz abonelik geçmişi yok.",
+      "subscriptionLoadingMore": "Daha fazlası yükleniyor…",
+      "subscriptionLoadMore": "Geçmişi yükle",
+      "durationLabel": "Süre (gün)",
+      "replaceLabel": "Mevcut canlı aboneliği değiştir",
+      "subscriptionValidationError": "Bir neden ve 1 ile 3650 arasında bir süre girin.",
+      "subscriptionMutationError": "Abonelik değişikliği tamamlanamadı.",
+      "confirmSubscriptionAction": "Değişikliği onayla",
+      "subscriptionDialogs": {
+        "grant": {
+          "title": "Abonelik verilsin mi?",
+          "description": "Manuel abonelik oluşturulur ve işletme etkinleşebilir."
+        },
+        "extend": {
+          "title": "Abonelik uzatılsın mı?",
+          "description": "Dönem, şimdi ile mevcut bitiş tarihinin geç olanından uzatılır."
+        },
+        "revoke": {
+          "title": "Abonelik geri alınsın mı?",
+          "description": "Erişim hemen durdurulur."
+        },
+        "cancel": {
+          "title": "Abonelik iptal edilsin mi?",
+          "description": "İşletme kapanmadan abonelik iptal edilir."
+        }
+      }
     }
   },
   "Placeholder": {
@@ -703,10 +815,8 @@
     "paymentMethod": "Yöntem",
     "cash": "Nakit",
     "card": "Kart",
-    "cashTendered": "Alınan nakit",
-    "cashTenderedPlaceholder": "İsteğe bağlı",
-    "recordPayment": "Ödeme kaydet",
-    "recordingPayment": "Ödeme kaydediliyor…",
+    "recordPayment": "Ödeme al",
+    "recordingPayment": "Ödeme alınıyor…",
     "closeBill": "Hesabı kapat",
     "closing": "Kapatılıyor…",
     "closeHint": "Hesap ancak kalan tutar sıfıra ulaştığında kapanabilir.",
@@ -720,7 +830,6 @@
     "cancelling": "İptal ediliyor…",
     "readOnlyMoney": "Ödeme ve hesap yaşam döngüsü işlemlerini yalnızca işletme sahibi veya kasiyer yönetebilir.",
     "paymentAmountError": "Geçerli bir ödeme tutarı girin.",
-    "cashAmountError": "Geçerli bir alınan nakit tutarı girin.",
     "paymentError": "Ödeme kaydedilemedi.",
     "closeNotReady": "Hesap kapanmadan önce tamamen ödenmelidir.",
     "closeError": "Hesap kapatılamadı.",
@@ -979,6 +1088,7 @@
     "saving": "Kaydediliyor…",
     "save": "Kaydet",
     "cancel": "Vazgeç",
+    "close": "Kapat",
     "nameUpdateFailed": "İsim güncellenemedi.",
     "avatar": {
       "title": "Profil fotoğrafı",
@@ -1020,13 +1130,27 @@
     "staffProfiles": {
       "title": "Personel profilleri",
       "body": "İşletmenizin personel profillerini görüntüleyin.",
-      "modalTitle": "{name} profil",
+      "modalTitle": "{name} profili",
       "emailLabel": "E-posta: {email}",
       "avatarLabel": "Avatar: {url}",
       "defaultAvatarLabel": "Varsayılan avatar: {id}",
       "error": "Personel profili yüklenemedi.",
-      "errorBody": "Sayfayı yenileyip tekrar deneyin."
+      "errorBody": "Sayfayı yenileyip tekrar deneyin.",
+      "listEmpty": "Henüz personel eklenmemiş.",
+      "statusActive": "Aktif",
+      "statusInactive": "Pasif"
     }
+  },
+  "BusinessSettings": {
+    "title": "İşletme ayarları",
+    "body": "Kafe çalışma alanınızı yapılandırın.",
+    "nameLabel": "İşletme adı",
+    "nameHint": "2-120 karakter olmalıdır.",
+    "save": "İşletmeyi kaydet",
+    "saving": "Kaydediliyor…",
+    "saveSuccess": "İşletme yeniden adlandırıldı.",
+    "saveFailed": "İşletme adı değiştirilemedi.",
+    "writeDenied": "İşletmeyi yeniden adlandırabilmek için işletme sahibiniz olmalıdır."
   },
   "ThemeSwitcher": {
     "label": "Tema",
@@ -1035,5 +1159,53 @@
     "dark": "Koyu",
     "light": "Açık",
     "system": "Sistem"
+  },
+  "ReportsPage": {
+    "loading": "Rapor yükleniyor…",
+    "errorTitle": "Rapor yüklenemedi",
+    "errorBody": "Rapor yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "eyebrow": "İşletim özeti",
+    "title": "Raporlar",
+    "body": "Aktif işletme için günlük ve aralık rapor verileri.",
+    "dailyView": "Günlük",
+    "rangeView": "Aralık",
+    "viewSelector": "Rapor görünümü",
+    "dailyTitle": "Günlük rapor",
+    "dailyBody": "Bir gün seçin ve gelirini, hesap sayısını ve sınıflandırmalarını görün.",
+    "date": "Tarih",
+    "today": "Bugün",
+    "dateCurrency": "API tarafından döndürülen para birimini gösterir (şu an TRY).",
+    "totalRevenue": "Toplam gelir",
+    "billsClosed": "Kapatılan hesap",
+    "averageBill": "Ortalama hesap",
+    "billTypesTitle": "Hesap tipleri",
+    "billTypes": {
+      "dine_in": "Dine-in",
+      "takeaway": "Takeaway",
+      "counter": "Counter"
+    },
+    "billTypesNone": "Bu dönemde hesap tipi yok.",
+    "productSalesTitle": "Ürün satışları",
+    "unitsSold": "{count} ürün satıldı",
+    "productSalesNone": "Bu dönemde satış yapan ürün yok.",
+    "rangeTitle": "Aralık raporu",
+    "rangeBody": "Bir aralık seçin (başlangıç/son) ve toplamları görün.",
+    "fromDate": "Başlangıç",
+    "toDate": "Bitiş",
+    "maxDays": "Maksimum 366 gün",
+    "rangePeriod": "Aralık {from} – {to}",
+    "grandTotal": "Genel toplam",
+    "totalVat": "Toplam KDV",
+    "totalDiscount": "Toplam indirim",
+    "paymentMethodsTitle": "Ödeme yöntemleri",
+    "paymentMethods": {
+      "cash": "Nakit",
+      "card": "Kart",
+      "meal_voucher": "Çeşitli kart",
+      "other": "Diğer"
+    },
+    "paymentMethodsNone": "Bu dönemde ödeme yöntemi yok.",
+    "noDailyData": "Bu tarihte günlük rapor yok.",
+    "noRangeData": "Aralık seçmeden rapor yok."
   }
 }
