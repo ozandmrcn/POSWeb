@@ -163,7 +163,6 @@ matrix (no UI changed in this item).
 
 ### 2026-12-17 — PLAN item 3.1m (QR Menu hooks)
 
-
 **What changed:**
 
 - Created `src/features/qr-menus/` with `keys.ts` (`qrMenuKeys` with the business slot for tenant-scoped keys, plus a tenant-agnostic `public` slot for the unauthenticated menu endpoint) and seven hooks following the 3.1d menu pattern:
@@ -273,4 +272,29 @@ matrix (no UI changed in this item).
 
 **Commit:** pending on branch `overnight/web`.
 
-**Left unverified:** real backend integration (MSW only), e2e tests for the invoice flow, viewport matrix (no UI changed in this item).
+**Left unverified:** real backend integration (MSW only), e2e tests for the invoice flow, viewport
+matrix (no UI changed in this item).
+
+### 2026-12-17 — PLAN item 5.5 (Read-only and role behavior on every POS screen)
+
+**What changed:**
+
+- `src/features/tables/components/tables-page-content.tsx`: added `isAccessReadOnlyError` helper; `writeDenied` mapped via `t("writeDenied")` in `submitEditor` catch, `startBill` catch, and `removeTable` catch for `403 ACCESS_READ_ONLY` from any write mutation.
+- `src/features/bills/components/bills-page-content.tsx`: added `writeDenied` mapping via `t("writeDenied")` in `handleAddItem`, `handleRemoveItem`, `handlePayment`, `handleClose`, `handleMove`, `handleCancel` catches for `403 ACCESS_READ_ONLY`.
+- `messages/en.json` and `messages/tr.json`: added `writeDenied` translation key under `TablesPage` (`en`/`tr`).
+- Removed the global `/v1/auth/me` MSW handler from `tests/unit/api/handlers.ts` (precedence conflicts with per-test `server.use()` overrides).
+- `tests/unit/lib/api/client-msw.test.ts`: each test now registers its own `/v1/auth/me` handler via `beforeEach` + `server.use`, with `afterEach(() => server.resetHandlers())`.
+- `tests/unit/features/tables/tables-page-content.test.tsx` (new): 3 tests — OWNER on ACTIVE shows write controls; WAITER on ACTIVE hides write controls; OWNER on non-ACTIVE status shows the read-only banner.
+- `tests/unit/features/businesses/business-access-panel.test.tsx`: added missing `/v1/auth/me` handler to the multi-business test so it resolves without the removed global handler.
+
+**Test results:**
+
+- Unit tests: 386 passed across 45 files.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run format:check`: all matched files pass.
+- `npm run i18n:check`: key parity OK.
+- `npm run typecheck` / `npm run build`: fail only on pre-existing type errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx` (confirmed pre-existing via stashed baseline; unrelated to this item).
+
+**Commit:** pending on branch `overnight/web`.
+
+**Left unverified:** e2e Playwright tests for the changed flows, viewport matrix for UI state changes.

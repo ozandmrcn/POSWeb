@@ -47,5 +47,13 @@ export function useBillRealtime({
       origin,
       socketFactory,
     });
-  }, [businessId, enabled, manager, origin, queryClient, signedIn, socketFactory]);
+  }, [
+    businessId,
+    enabled,
+    manager,
+    origin,
+    queryClient,
+    signedIn,
+    socketFactory,
+  ]);
 }

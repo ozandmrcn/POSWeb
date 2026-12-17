@@ -727,6 +727,7 @@
     "moveError": "Hesap taşınamadı.",
     "cancelReasonError": "1 ile 500 karakter arasında bir iptal nedeni girin.",
     "cancelError": "Hesap iptal edilemedi.",
+    "writeDenied": "Bu çalışma alanında değişiklik yapmaya izniniz yok.",
     "versionConflict": "Bu sipariş başka bir ekranda değişti. En güncel sürüm gösterildi; devam etmeden kontrol edin.",
     "addError": "Ürün eklenemedi.",
     "removeError": "Ürün kaldırılamadı."
@@ -784,6 +785,7 @@
     "deleteConfirm": "Bu masa kaldırılsın mı? Açık hesabı olan masalar kaldırılamaz.",
     "deleting": "Kaldırılıyor…",
     "deleteConfirmAction": "Masayı kaldır",
+    "writeDenied": "Bu çalışma alanında değişiklik yapmaya izniniz yok.",
     "cancel": "Vazgeç"
   },
   "ThemeSwitcher": {

@@ -46,6 +46,10 @@ function isVersionConflict(error: unknown): boolean {
   return error instanceof ApiError && error.code === "VERSION_CONFLICT";
 }
 
+function isAccessReadOnlyError(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
+}
+
 function numericValue(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -168,6 +172,8 @@ export function BillsPageContent() {
       if (isVersionConflict(error)) {
         await selectedBill.refetch();
         setActionError(t("versionConflict"));
+      } else if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
       } else {
         setActionError(t("addError"));
       }
@@ -188,6 +194,8 @@ export function BillsPageContent() {
       if (isVersionConflict(error)) {
         await selectedBill.refetch();
         setActionError(t("versionConflict"));
+      } else if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
       } else {
         setActionError(t("removeError"));
       }
@@ -228,6 +236,7 @@ export function BillsPageContent() {
       setCashTendered("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("paymentError"));
     }
   };
@@ -248,6 +257,7 @@ export function BillsPageContent() {
       });
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("closeError"));
     }
   };
@@ -265,6 +275,7 @@ export function BillsPageContent() {
       setMoveTargetId("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("moveError"));
     }
   };
@@ -287,6 +298,7 @@ export function BillsPageContent() {
       setCancelReason("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
       else setActionError(t("cancelError"));
     }
   };

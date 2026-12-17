@@ -727,6 +727,7 @@
     "moveError": "The bill could not be moved.",
     "cancelReasonError": "Enter a cancellation reason between 1 and 500 characters.",
     "cancelError": "The bill could not be cancelled.",
+    "writeDenied": "You are not allowed to make changes in this workspace.",
     "versionConflict": "This order changed elsewhere. The latest version is shown; review it before continuing.",
     "addError": "The item could not be added.",
     "removeError": "The item could not be removed."
@@ -784,6 +785,7 @@
     "deleteConfirm": "Remove this table? Tables with an open bill cannot be removed.",
     "deleting": "Removing…",
     "deleteConfirmAction": "Remove table",
+    "writeDenied": "You are not allowed to make changes in this workspace.",
     "cancel": "Cancel"
   },
   "ThemeSwitcher": {

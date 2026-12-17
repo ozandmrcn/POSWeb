@@ -981,7 +981,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 - [x] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
   `bill.updated` (including `previousTableId`) with the cache; reconnect and token refresh handling;
   two-client e2e.
-- [ ] 5.5 Read-only and role behavior on every POS screen: `READ_ONLY` disables writes with the
+- [x] 5.5 Read-only and role behavior on every POS screen: `READ_ONLY` disables writes with the
   banner, WAITER sees only permitted actions, `403 ACCESS_READ_ONLY` handled gracefully.
 - Done when: an open table to closed bill flow works on phone and tablet in both orientations, two
   clients stay in sync, conflicts resolve cleanly, and access levels and roles are covered by tests.

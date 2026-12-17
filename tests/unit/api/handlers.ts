@@ -365,33 +365,6 @@ export const handlers = [
       });
     },
   ),
-  http.get(`${API_BASE}/v1/auth/me`, ({ request }) => {
-    if (!request.headers.get("Authorization")) {
-      return HttpResponse.json(
-        {
-          error: {
-            code: "AUTHENTICATION_REQUIRED",
-            message: "Authentication is required.",
-            requestId: "req-msw-401",
-          },
-        },
-        { status: 401, headers: { "x-request-id": "req-msw-401" } },
-      );
-    }
-    return HttpResponse.json({
-      userId: "user-1",
-      userName: "Test Owner",
-      userEmail: "owner@example.test",
-      userRole: "OWNER",
-      businessId: "business-1",
-      businessName: "Test Cafe",
-      businessStatus: "ACTIVE",
-      accessEndsAt: null,
-      activeSessionId: "session-1",
-      avatarUrl: null,
-      defaultAvatarId: null,
-    });
-  }),
   /*
    * Menu endpoints for the 3.1d hook tests. All require an Authorization
    * header like the real backend. Deterministic data for categories,
