@@ -12,6 +12,30 @@ PLAN.md item is completed, recording what changed and the test results.
 
 ## Entries
 
+### 2026-12-17 — PLAN item 3.1j (Regenerate OpenAPI contract & align menu/bills/reports hooks)
+
+**What changed:**
+
+- Started the backend monolith via Docker Compose (`docker-compose.monolith.yml`) on port 3000 to fetch a fresh `/docs-json` OpenAPI snapshot (read-only; backend code not modified).
+- Replaced `docs/openapi.json` with the fresh snapshot from backend commit `11a7401`, prettified it, and updated `docs/openapi.README.md` (date `2026-12-17`, hash `11a7401`).
+- Regenerated `src/lib/api/schema.d.ts` via `npm run api:types` (openapi-typescript 7.13.0).
+- Added `BillTypeCount`, `PaymentMethodReport`, and `DailyReportRange` type aliases to `src/lib/api/types.ts`.
+- **Menu:** product DTOs/mutations now carry `vatRatePercent`, `barcodes[]`, `trackStock`, `stockQuantity`, `lowStockThreshold` via the regenerated schema types. MSW handlers return the new fields. Tests assert them.
+- **Bills:** `POST /v1/bills` hook accepts `billType` (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable `tableId`, `label`, `occurredAt`. `GET /v1/bills` list key and query params support `billType` and `fiscal` (`missing`). `POST /v1/bills/{id}/items` accepts `barcode` instead of `productId`. `Bill` carries `vatBreakdown`, `subtotalKurus`, `discountTotalKurus`, `remainingTotalKurus`. Keys, hooks, MSW handlers, and tests updated.
+- **Reports:** `useGetDailyReport` updated with `billTypeCounts[]`. New `useGetRangeReport` hook for `GET /v1/reports/range?from=&to=` (inclusive, max 366 days) with `reportKeys.range(businessId, {from, to})`. New MSW handler and tests.
+
+**Test results:**
+
+- Unit tests: 260 passed across 39 files (menu hooks 21, bills hooks 16, reports hooks 5 + 3 new range tests).
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run i18n:check`: key parity OK.
+- `npm run typecheck` / `npm run build`: fail only on pre-existing type errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`, `bill-realtime.test.tsx` (confirmed pre-existing; unrelated to this item).
+- `npm run format:check`: my files pass; 5 pre-existing unformatted files unrelated to this change.
+
+**Commit:** `f030132` on branch `overnight/web`, pushed to origin.
+
+**Left unverified:** real backend integration (MSW only), e2e tests for the changed flows, viewport matrix for any UI (no UI changed in this item).
+
 ### 2026-12-17 — PLAN item 5.1a (Tables workspace sticky detail pane)
 
 **What changed:**
