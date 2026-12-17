@@ -501,4 +501,4 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 
 - Real backend integration (MSW only), e2e Playwright tests for the redemption flow, viewport matrix checks.
 
-**Commit:** pending on branch `overnight/web`.
+**Commit:** committed as `8125a0c` (feat: add invite redemption screen PLAN 7.2) and `92614c4` (style: prettier formatting) on branch `overnight/web`, pushed to origin.
