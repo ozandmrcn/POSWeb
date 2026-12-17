@@ -35,7 +35,8 @@ export interface AddBillItemOptions {
 
 export interface AddBillItemInput {
   billId: string;
-  productId: string;
+  productId?: string;
+  barcode?: string;
   quantity: number;
   note?: string;
   version?: number | string;
@@ -50,6 +51,7 @@ export function addBillItemMutationOptions(options: AddBillItemOptions = {}) {
     mutationFn: ({
       billId,
       productId,
+      barcode,
       quantity,
       note,
       version,
@@ -62,6 +64,7 @@ export function addBillItemMutationOptions(options: AddBillItemOptions = {}) {
             `/v1/bills/${billId}/items`,
             {
               productId,
+              barcode,
               quantity,
               note,
             },

@@ -511,6 +511,10 @@ export const handlers = [
           vatRatePercent: 10,
           currency: "TRY",
           isActive: true,
+          barcodes: ["8690123456789"],
+          trackStock: false,
+          stockQuantity: 0,
+          lowStockThreshold: null,
           imageUrl: null,
           createdAt: "2026-01-01T10:00:00.000Z",
           updatedAt: "2026-01-01T10:00:00.000Z",
@@ -523,6 +527,10 @@ export const handlers = [
           vatRatePercent: 10,
           currency: "TRY",
           isActive: true,
+          barcodes: ["8690123456796"],
+          trackStock: true,
+          stockQuantity: 20,
+          lowStockThreshold: 5,
           imageUrl: null,
           createdAt: "2026-01-01T10:00:00.000Z",
           updatedAt: "2026-01-01T10:00:00.000Z",
@@ -551,6 +559,10 @@ export const handlers = [
       vatRatePercent: 10,
       currency: "TRY",
       isActive: true,
+      barcodes: ["8690123456789"],
+      trackStock: false,
+      stockQuantity: 0,
+      lowStockThreshold: null,
       imageUrl: null,
       createdAt: "2026-01-01T10:00:00.000Z",
       updatedAt: "2026-01-01T10:00:00.000Z",
@@ -584,6 +596,10 @@ export const handlers = [
         vatRatePercent: body.vatRatePercent ?? 10,
         currency: body.currency ?? "TRY",
         isActive: true,
+        barcodes: [],
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
         imageUrl: null,
         createdAt: "2026-01-01T10:00:00.000Z",
         updatedAt: "2026-01-01T10:00:00.000Z",
@@ -621,6 +637,10 @@ export const handlers = [
         vatRatePercent: body.vatRatePercent ?? 10,
         currency: body.currency ?? "TRY",
         isActive: body.isActive ?? true,
+        barcodes: ["8690123456789"],
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
         imageUrl: null,
         createdAt: "2026-01-01T10:00:00.000Z",
         updatedAt: "2026-01-01T11:00:00.000Z",
@@ -977,6 +997,7 @@ export const handlers = [
         {
           id: "bill-1",
           tableId: "table-1",
+          billType: "DINE_IN",
           status: "OPEN",
           paymentMethod: null,
           currency: "TRY",
@@ -1031,6 +1052,7 @@ export const handlers = [
     return HttpResponse.json({
       id: params.billId,
       tableId: "table-1",
+      billType: "DINE_IN",
       status: "OPEN",
       paymentMethod: null,
       currency: "TRY",
@@ -1083,6 +1105,7 @@ export const handlers = [
       {
         id: "bill-new",
         tableId: "table-1",
+        billType: "DINE_IN",
         status: "OPEN",
         paymentMethod: null,
         currency: "TRY",
@@ -1126,6 +1149,7 @@ export const handlers = [
       {
         id: "bill-1",
         tableId: "table-1",
+        billType: "DINE_IN",
         status: "OPEN",
         paymentMethod: null,
         currency: "TRY",
@@ -1638,6 +1662,11 @@ export const handlers = [
       currency: "TRY",
       totalKurus: 114000,
       billCount: 12,
+      billTypeCounts: [
+        { billType: "DINE_IN", count: 8 },
+        { billType: "TAKEAWAY", count: 3 },
+        { billType: "COUNTER", count: 1 },
+      ],
       products: [
         {
           productId: "prod-1",
@@ -1646,6 +1675,49 @@ export const handlers = [
           totalKurus: 114000,
         },
       ],
+    });
+  }),
+  http.get(`${API_BASE}/v1/reports/range`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const from = url.searchParams.get("from") ?? "2026-01-01";
+    const to = url.searchParams.get("to") ?? "2026-01-31";
+    return HttpResponse.json({
+      from,
+      to,
+      grandTotalKurus: 342000,
+      grandBillCount: 36,
+      paymentMethodTotals: [
+        {
+          method: "CASH",
+          totalKurus: 200000,
+          vatKurus: 1818,
+          discountKurus: 0,
+        },
+        {
+          method: "CARD",
+          totalKurus: 142000,
+          vatKurus: 1291,
+          discountKurus: 0,
+        },
+      ],
+      billTypeTotals: [
+        { billType: "DINE_IN", count: 24 },
+        { billType: "TAKEAWAY", count: 9 },
+        { billType: "COUNTER", count: 3 },
+      ],
+      totalVatKurus: 3109,
+      totalDiscountKurus: 0,
     });
   }),
   /* Staff/profile endpoints for the 3.1h hook tests. */

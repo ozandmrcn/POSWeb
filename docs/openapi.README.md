@@ -9,10 +9,10 @@
 - Source: `GET http://localhost:3000/docs-json` from the running backend
   monolith in non-production mode (Swagger title `POS SaaS API`).
 - OpenAPI version: `3.0.0`; document `info.version`: `1.0`.
-- Snapshot date: 2026-12-15.
+- Snapshot date: 2026-12-17.
 - Backend commit hash at snapshot time:
-  `37dea89ab9939782f2432d6c65415176009c4c67`
-  (`feat(order): record bill payment parts with cash change and voids`).
+  `11a7401`
+  (`fix(order,ci): handle invoice outbox polling errors and log unhealthy monolith`).
   The backend working tree had uncommitted changes at snapshot time, so the
   snapshot reflects the running monolith code, not only that commit.
 

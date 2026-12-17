@@ -93,6 +93,8 @@ describe("billKeys", () => {
       null,
       null,
       null,
+      null,
+      null,
     ]);
     expect(billKeys.open(BUSINESS_ID)).toEqual([
       "business",
@@ -135,6 +137,17 @@ describe("bill read hooks", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.data.map((b) => b.id)).toEqual([BILL_ID]);
     expect(result.current.data?.meta.hasMore).toBe(false);
+    expect(result.current.data?.data[0]?.billType).toBe("DINE_IN");
+  });
+
+  it("useListBills supports billType and fiscal query params in its key", () => {
+    const byType = billKeys.list(BUSINESS_ID, { billType: "DINE_IN" });
+    const byFiscal = billKeys.list(BUSINESS_ID, { fiscal: "missing" });
+    expect(byType[8]).toBe("DINE_IN");
+    expect(byType[9]).toBeNull();
+    expect(byFiscal[8]).toBeNull();
+    expect(byFiscal[9]).toBe("missing");
+    expect(byType).not.toEqual(byFiscal);
   });
 
   it("useGetBill returns one bill and stays disabled without an id", async () => {
@@ -156,6 +169,7 @@ describe("bill read hooks", () => {
     expect(result.current.data).toMatchObject({
       id: BILL_ID,
       tableId: "table-1",
+      billType: "DINE_IN",
       status: "OPEN",
       version: 1,
       totalKurus: 19000,
@@ -181,10 +195,13 @@ describe("bill mutation hooks", () => {
     await act(async () => {
       data = await result.current.mutateAsync({
         tableId: "table-1",
+        billType: "DINE_IN",
+        label: "Walk-in customer",
       });
     });
     expect(data).toMatchObject({
       id: "bill-new",
+      billType: "DINE_IN",
       status: "OPEN",
       totalKurus: 0,
     });
@@ -225,13 +242,14 @@ describe("bill mutation hooks", () => {
     await act(async () => {
       data = await result.current.mutateAsync({
         billId: BILL_ID,
-        productId: "prod-2",
+        barcode: "8690123456789",
         quantity: 1,
         note: "extra hot",
       });
     });
     expect(data).toMatchObject({
       id: BILL_ID,
+      billType: "DINE_IN",
       version: 2,
       totalKurus: 28500,
     });

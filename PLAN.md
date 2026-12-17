@@ -659,7 +659,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     during a session refresh/replay; cancel sends only the optional owner-verified business id and
     invalidates billing cache state. Card data remains on the hosted iyzico form. Tests and checks
     are recorded with the completed 3.1 hook suite.
-- [ ] 3.1j Regenerate OpenAPI contract & update existing changed hooks (`menu`, `bills`, `reports`):
+- [x] 3.1j Regenerate OpenAPI contract & update existing changed hooks (`menu`, `bills`, `reports`):
   run `npm run api:types` against the merged backend `/docs-json` (update `docs/openapi.json`,
   `docs/openapi.README.md`, `src/lib/api/schema.d.ts`, `src/lib/api/types.ts` and error code map),
   then align existing hooks and MSW handlers/tests with the updated backend shapes:

@@ -232,6 +232,9 @@ export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 export type DailyProductSales = Schemas["DailyProductSalesDto"];
 export type DailyReport = Schemas["DailyReportDto"];
+export type BillTypeCount = Schemas["BillTypeCountDto"];
+export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
+export type DailyReportRange = Schemas["DailyReportRangeDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];

@@ -304,6 +304,11 @@ describe("product read hooks", () => {
       name: "Latte",
       unitPriceKurus: 9500,
       imageUrl: null,
+      barcodes: ["8690123456789"],
+      trackStock: false,
+      stockQuantity: 0,
+      lowStockThreshold: null,
+      vatRatePercent: 10,
     });
     expect(disabled.result.current.fetchStatus).toBe("idle");
   });
@@ -331,6 +336,9 @@ describe("product mutation hooks", () => {
           vatRatePercent: 10,
           currency: "TRY",
           categoryId: "cat-1",
+          trackStock: true,
+          stockQuantity: 20,
+          lowStockThreshold: null,
         },
       });
     });
@@ -338,6 +346,10 @@ describe("product mutation hooks", () => {
       id: "prod-new",
       name: "Espresso",
       unitPriceKurus: 7000,
+      barcodes: [],
+      trackStock: false,
+      stockQuantity: 0,
+      lowStockThreshold: null,
     });
   });
 
