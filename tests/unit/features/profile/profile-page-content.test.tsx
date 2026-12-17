@@ -19,6 +19,7 @@ import {
   it,
   vi,
 } from "vitest";
+import { waitFor } from "@testing-library/react";
 import enMessages from "../../../../messages/en.json";
 import { ProfilePageContent } from "@/features/profile/components/profile-page-content";
 import { createQueryClient } from "@/lib/query/create-query-client";
@@ -48,6 +49,8 @@ const mockUseListStaffMembers = vi.fn();
 const mockUseGetOwnerStaffProfile = vi.fn();
 const mockUseGenerateProfileImage = vi.fn();
 const mockUseConfirmProfileImage = vi.fn();
+const mockUseListBusinesses = vi.fn();
+const mockUseUpdateBusiness = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => mockUseSessionState(),
@@ -73,6 +76,14 @@ vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
   useGetOwnerStaffProfile: () => mockUseGetOwnerStaffProfile(),
   useGenerateProfileImage: () => mockUseGenerateProfileImage(),
   useConfirmProfileImage: () => mockUseConfirmProfileImage(),
+}));
+
+vi.mock("@/features/businesses/hooks/use-list-businesses", () => ({
+  useListBusinesses: () => mockUseListBusinesses(),
+}));
+
+vi.mock("@/features/businesses/hooks/use-update-business", () => ({
+  useUpdateBusiness: () => mockUseUpdateBusiness(),
 }));
 
 const API_BASE = "http://localhost:3000";
@@ -269,6 +280,30 @@ beforeEach(() => {
     error: null,
     reset: vi.fn(),
   });
+  mockUseListBusinesses.mockReturnValue({
+    data: {
+      data: [
+        { businessId: "business-1", businessName: "Cafe Test", role: "OWNER" },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    isSuccess: true,
+    refetch: vi.fn(),
+  });
+  mockUseUpdateBusiness.mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue({
+      businessId: "business-1",
+      businessName: "Cafe Test Renamed",
+      accessLevel: "FULL",
+    }),
+    isPending: false,
+    isError: false,
+    error: null,
+    reset: vi.fn(),
+  });
 });
 afterEach(() => {
   server.resetHandlers();
@@ -300,7 +335,7 @@ describe("ProfilePageContent basic behavior", () => {
   it("renders display name section with form", async () => {
     renderPage();
     expect(screen.getByLabelText("Display name")).not.toBeNull();
-    expect(screen.getByRole("button", { name: /Save/i })).not.toBeNull();
+    expect(screen.getByRole("button", { name: /^Save$/i })).not.toBeNull();
   });
 
   it("renders avatar section with upload and default library", async () => {
@@ -383,5 +418,103 @@ describe("ProfilePageContent basic behavior", () => {
     renderPage();
     // Staff profiles section should not be rendered for CASHIER
     expect(screen.queryByText("Staff profiles")).toBeNull();
+  });
+
+  it("renders business settings section for OWNER", async () => {
+    renderPage();
+    expect(screen.getByText("Business settings")).not.toBeNull();
+    expect(screen.getByLabelText("Business name")).not.toBeNull();
+    expect(screen.getByRole("button", { name: /^Save business$/i })).not.toBeNull();
+  });
+
+  it("prefills business name input with current business name", async () => {
+    renderPage();
+    expect(
+      screen.getByDisplayValue("Cafe Test"),
+    ).not.toBeNull();
+  });
+
+  it("calls mutateAsync with new name on submit for OWNER", async () => {
+    renderPage();
+    const input = screen.getByDisplayValue("Cafe Test");
+    const form = input.closest("form");
+    expect(form).not.toBeNull();
+    fireEvent.submit(form!);
+    expect(mockUseUpdateBusiness().mutateAsync).toHaveBeenCalledWith({
+      businessId: "business-1",
+      input: { name: "Cafe Test" },
+    });
+  });
+
+  it("shows success banner after rename succeeds", async () => {
+    renderPage();
+    const input = screen.getByDisplayValue("Cafe Test");
+    const form = input.closest("form");
+    fireEvent.submit(form!);
+    await waitFor(() => expect(screen.getByText("Business renamed.")).not.toBeNull());
+  });
+
+  it("shows error banner when rename fails", async () => {
+    mockUseUpdateBusiness.mockReturnValue({
+      mutateAsync: vi.fn().mockRejectedValue(new Error("boom")),
+      isPending: false,
+      isError: false,
+      error: null,
+      reset: vi.fn(),
+    });
+    renderPage();
+    const input = screen.getByDisplayValue("Cafe Test");
+    const form = input.closest("form");
+    fireEvent.submit(form!);
+    await waitFor(() =>
+      expect(
+        screen.getByText("Something went wrong on our side. Please try again."),
+      ).not.toBeNull(),
+    );
+  });
+
+  it("hides business settings section for non-OWNER roles", async () => {
+    mockUseMe.mockReturnValue({
+      data: {
+        userRole: "CASHIER",
+        businessStatus: "ACTIVE",
+        businessId: "business-1",
+        userName: "Test Cashier",
+        userEmail: "cashier@example.test",
+        userId: "user-2",
+        activeSessionId: "session-2",
+        accessEndsAt: null,
+        avatarUrl: null,
+        defaultAvatarId: null,
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    mockUseGetStaffProfile.mockReturnValue({
+      data: {
+        name: "Test Cashier",
+        email: "cashier@example.test",
+        avatarUrl: null,
+        defaultAvatarId: null,
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      isSuccess: true,
+      refetch: vi.fn(),
+    });
+    mockUseGetOwnerProfile.mockReturnValue({
+      data: null,
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      isSuccess: true,
+      refetch: vi.fn(),
+    });
+
+    renderPage();
+    expect(screen.queryByText("Business settings")).toBeNull();
   });
 });

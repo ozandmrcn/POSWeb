@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   LoaderCircle,
   Upload,
@@ -23,7 +23,11 @@ import { ProductImage } from "@/components/product-image";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { mapAuthError } from "@/features/auth/auth-errors";
+import { useAuthErrorText } from "@/features/auth/components/use-auth-error-text";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useListBusinesses } from "@/features/businesses/hooks/use-list-businesses";
+import { useUpdateBusiness } from "@/features/businesses/hooks/use-update-business";
 import {
   useGetOwnerProfile,
   useGetStaffProfile,
@@ -44,6 +48,8 @@ import {
 
 export function ProfilePageContent() {
   const t = useTranslations("ProfilePage");
+  const bizSettingsT = useTranslations("BusinessSettings");
+  const errorText = useAuthErrorText();
   const locale = useLocale();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
@@ -116,6 +122,18 @@ export function ProfilePageContent() {
     enabled: isOwner,
   });
 
+  // Business list (owner only) to read the current business name for rename
+  const businesses = useListBusinesses({
+    businessId: activeBusinessId,
+    enabled: signedIn && isOwner && activeBusinessId !== null,
+  });
+  const updateBusiness = useUpdateBusiness();
+
+  // Current business name for the rename form default value (owner only)
+  const currentBusinessName =
+    businesses.data?.data.find((b) => b.businessId === activeBusinessId)
+      ?.businessName ?? "";
+
   // State
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const selectedStaffProfile = useGetOwnerStaffProfile(selectedStaffId, {
@@ -129,6 +147,8 @@ export function ProfilePageContent() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewExpiresAt, setPreviewExpiresAt] = useState<string | null>(null);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [renameSuccess, setRenameSuccess] = useState<string | null>(null);
 
   if (!signedIn || me.isLoading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -244,6 +264,33 @@ export function ProfilePageContent() {
     }
   };
 
+  // Handle business rename submit: renames the active business via PATCH
+  // /v1/businesses/{id}. Mutations go through the useUpdateBusiness hook so
+  // role checks, 403 ACCESS_READ_ONLY and version handling stay in the API layer.
+  const handleRenameBusinessSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (activeBusinessId === null) return;
+    const target = event.currentTarget as HTMLFormElement | null;
+    if (!target) return;
+    const inputElement = target.elements.namedItem(
+      "rename-name",
+    ) as HTMLInputElement | null;
+    if (!inputElement) return;
+    const newName = inputElement.value.trim();
+    if (newName.length < 2 || newName.length > 120) return;
+    setRenameError(null);
+    setRenameSuccess(null);
+    try {
+      await updateBusiness.mutateAsync({
+        businessId: activeBusinessId,
+        input: { name: newName },
+      });
+      setRenameSuccess(bizSettingsT("saveSuccess"));
+    } catch (error) {
+      setRenameError(errorText(mapAuthError(error, "business")));
+    }
+  };
+
   return (
     <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <header className="flex min-w-0 flex-col gap-2">
@@ -311,6 +358,67 @@ export function ProfilePageContent() {
           </form>
           {nameError && <Banner variant="error" title={nameError} />}
         </section>
+
+        {/* Business settings: rename business (OWNER only) */}
+        {isOwner && (
+          <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <h2 className="text-xl font-semibold">{bizSettingsT("title")}</h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              {bizSettingsT("body")}
+            </p>
+            {renameError && <Banner variant="error" title={renameError} />}
+            {renameSuccess && (
+              <Banner variant="success" title={renameSuccess} />
+            )}
+            <form
+              onSubmit={handleRenameBusinessSubmit}
+              noValidate
+              className="mt-4 flex flex-col gap-4"
+            >
+              <div className="flex flex-col gap-2">
+                <label
+                  htmlFor="rename-name"
+                  className="text-sm font-medium"
+                >
+                  {bizSettingsT("nameLabel")}
+                </label>
+                <input
+                  id="rename-name"
+                  name="rename-name"
+                  type="text"
+                  defaultValue={currentBusinessName}
+                  minLength={2}
+                  maxLength={120}
+                  disabled={updateBusiness.isPending}
+                  className="touch-target flex h-10 min-w-0 items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {bizSettingsT("nameHint")}
+                </p>
+              </div>
+              <button
+                type="submit"
+                disabled={updateBusiness.isPending}
+                className="touch-target-primary inline-flex items-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60 self-start"
+              >
+                {updateBusiness.isPending ? (
+                  <>
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                    <span>{bizSettingsT("saving")}</span>
+                  </>
+                ) : (
+                  <>
+                    <Check aria-hidden="true" className="size-4" />
+                    <span>{bizSettingsT("save")}</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </section>
+        )}
 
         {/* Avatar management section */}
         <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">

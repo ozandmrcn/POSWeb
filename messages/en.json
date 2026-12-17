@@ -1030,7 +1030,18 @@
       "listEmpty": "No staff members yet.",
       "statusActive": "Active",
       "statusInactive": "Inactive"
-    }
+  }
+},
+  "BusinessSettings": {
+    "title": "Business settings",
+    "body": "Configure your cafe workspace.",
+    "nameLabel": "Business name",
+    "nameHint": "Must be 2-120 characters.",
+    "save": "Save business",
+    "saving": "Saving…",
+    "saveSuccess": "Business renamed.",
+    "saveFailed": "Failed to rename business.",
+    "writeDenied": "Only the business owner can rename the business."
   },
   "ThemeSwitcher": {
     "label": "Theme",

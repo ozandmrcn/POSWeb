@@ -1032,6 +1032,17 @@
       "statusInactive": "Pasif"
     }
   },
+  "BusinessSettings": {
+    "title": "İşletme ayarları",
+    "body": "Kafe çalışma alanınızı yapılandırın.",
+    "nameLabel": "İşletme adı",
+    "nameHint": "2-120 karakter olmalıdır.",
+    "save": "İşletmeyi kaydet",
+    "saving": "Kaydediliyor…",
+    "saveSuccess": "İşletme yeniden adlandırıldı.",
+    "saveFailed": "İşletme adı değiştirilemedi.",
+    "writeDenied": "İşletmeyi yeniden adlandırabilmek için işletme sahibiniz olmalıdır."
+  },
   "ThemeSwitcher": {
     "label": "Tema",
     "switchToDark": "Koyu moda geç",
