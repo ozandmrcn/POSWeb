@@ -116,14 +116,18 @@ them in ad hoc text.
 The rules in `AGENTS.md` are binding. This brief adds the product composition:
 
 - Phone: one focused column, floating bottom OS dock, full-screen sheets/drawers, primary actions in
-  the thumb zone. Never make a user decode a dense desktop dashboard on a phone.
+  the thumb zone. Never make a user decode a dense desktop dashboard on a phone. For split master/detail
+  tools that collapse to a single column (such as `/tables`), the active detail workspace uses reverse
+  sticky (`sticky bottom-0`) directly above the bottom OS dock so it stays reachable during scroll
+  and settles cleanly at the end of the list without covering the last item when scrolled to the bottom.
 - Tablet portrait: two-pane composition where useful, with the shared bottom OS dock and a clear
   list/detail or floor/activity relationship. Cards can become wider and more visual.
 - Tablet landscape: three-pane POS rhythm where the screen supports it: floor/tables, active bill or
   task, and menu/detail, above the shared bottom OS dock. Preserve readable touch targets and avoid
   cramped desktop tables.
 - Desktop: denser information and more simultaneous context above the same floating bottom OS dock,
-  keeping the same route mental models and primary actions without a left sidebar.
+  keeping the same route mental models and primary actions without a left sidebar. Side detail panes
+  (such as `/tables` table workspace) stay sticky (`sticky top-...`) while scrolling the main grid.
 - All sizes: Turkish copy may grow significantly, 320px must not scroll horizontally, zoom must remain
   enabled, and orientation changes must not destroy the current task.
 

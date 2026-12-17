@@ -5,10 +5,13 @@ Each phase must end running and tested. Every UI item is verified at the mandato
 in `AGENTS.md` (320 px up to desktop, phones and tablets in both orientations) in both `en` and `tr`.
 
 Backend facts this plan relies on (from the backend README/PLAN, re-check before each API item):
-- Backend Phases 0-9 are implemented. Verified manually: iyzico sandbox checkout/callback/cancel and
-  Cloudflare R2 round trip. Unverified: real iyzico webhook delivery, real SMTP mail, real
-  Cloudflare AI calls, ARM64 runtime, the Oracle server. The web client therefore develops against
-  the local Docker stack and mocks.
+- Backend Phases 0-13 (`13.1`-`13.5`; `13.0` waits for physical ÖKC hardware/vendor docs), Phase 14
+  (`14.1`-`14.2` e-Document provider port and async invoice queue; `14.0` waits for integrator
+  sandbox docs), and Phase 15 (`15.2` optional per-product stock tracking, `15.3` named QR menus and
+  live public menu; `15.1`/`15.5`/`15.6` postponed, `15.4` paused) are implemented and verified.
+  Verified manually: iyzico sandbox checkout/callback/cancel and Cloudflare R2 round trip.
+  Unverified: real iyzico webhook delivery, real SMTP mail, real Cloudflare AI calls, ARM64 runtime,
+  the Oracle server. The web client therefore develops against the local Docker stack and mocks.
 - Backend `.env` needs `CORS_ORIGINS` (web origin), `WEB_URL` (payment return page) and
   `TRUST_PROXY` for the hosted setup. These are reported, not edited, from this repo.
 
@@ -656,6 +659,50 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     during a session refresh/replay; cancel sends only the optional owner-verified business id and
     invalidates billing cache state. Card data remains on the hosted iyzico form. Tests and checks
     are recorded with the completed 3.1 hook suite.
+- [ ] 3.1j Regenerate OpenAPI contract & update existing changed hooks (`menu`, `bills`, `reports`):
+  run `npm run api:types` against the merged backend `/docs-json` (update `docs/openapi.json`,
+  `docs/openapi.README.md`, `src/lib/api/schema.d.ts`, `src/lib/api/types.ts` and error code map),
+  then align existing hooks and MSW handlers/tests with the updated backend shapes:
+  - `menu` (`src/features/menu/hooks/`): product DTOs/mutations carry `vatRatePercent`,
+    `barcodes[]`, `trackStock`, `stockQuantity`, `lowStockThreshold`.
+  - `bills` (`src/features/bills/hooks/`): `POST /v1/bills` supports `billType`
+    (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable `tableId`, `label`, `occurredAt`; `GET /v1/bills`
+    list key and query params support `billType` and `fiscal` (`missing`); `POST /v1/bills/{id}/items`
+    supports `barcode` instead of `productId`; `POST /v1/bills/{id}/payments` and `/close` support
+    `occurredAt` and `terminalReference`; `Bill` carries `vatBreakdown`, `subtotalKurus`,
+    `discountTotalKurus`, `remainingTotalKurus`.
+  - `reports` (`src/features/reports/hooks/`): `useGetDailyReport` updated for `billTypeCounts[]`,
+    `totalVatKurus`, `totalDiscountKurus`, `paymentMethodTotals[]`, plus new `useGetRangeReport`
+    for `GET /v1/reports/range?from=YYYY-MM-DD&to=YYYY-MM-DD` (inclusive, max 366 days,
+    `reportKeys` with business slot + `from`/`to`).
+- [ ] 3.1k Product barcode hooks (`src/features/menu/hooks/`): `PUT /v1/products/{id}/barcodes/{code}`
+  (attach/update EAN-8/UPC-A/EAN-13 or alphanumeric internal code, OWNER/CASHIER),
+  `DELETE /v1/products/{id}/barcodes/{code}` (OWNER/CASHIER), and
+  `GET /v1/products/by-barcode/{code}` (tenant-scoped lookup returning product + `isActive`, `404`
+  unknown/foreign, `400` malformed GTIN). Include `menuKeys` barcode lookup key and MSW tests.
+- [ ] 3.1l Stock hooks (`src/features/stock/hooks/`): `stockKeys` with business slot,
+  `POST /v1/stock/adjustments` (`DELTA` or `COUNT` with required `reason`, OWNER/CASHIER, optional
+  `Idempotency-Key`, handle `422 STOCK_TRACKING_DISABLED`), `GET /v1/stock/low` (active tracked
+  products at/below `lowStockThreshold`), and `GET /v1/stock/movements` (cursor-paginated append-only
+  ledger). One hook per endpoint + MSW tests.
+- [ ] 3.1m QR Menu hooks (`src/features/qr-menus/hooks/`): `qrMenuKeys` with business slot (plus
+  public key), `POST /v1/qr-menus` (OWNER), `GET /v1/qr-menus`, `GET /v1/qr-menus/{id}`,
+  `PATCH /v1/qr-menus/{id}` (OWNER), `DELETE /v1/qr-menus/{id}` (OWNER),
+  `GET /v1/qr-menus/{id}/qr` (OWNER/CASHIER, returns `{ id, name, menuPath, menuUrl, qrImageUrl,
+  qrImageDataUrl, productIds }`), and unauthenticated `GET /v1/public/qr-menus/{id}` (no bearer
+  token, `ETag`/`304` support). One hook per endpoint + MSW tests.
+- [ ] 3.1n Receipt & Fiscal hooks (`src/features/receipts/hooks/`): `receiptKeys` with business slot,
+  `POST /v1/receipts/bills/{billId}/receipts` (`Idempotency-Key`, `BILL_SUMMARY`/`KITCHEN_TICKET`/
+  `PAYMENT_SLIP`, OWNER/CASHIER), `GET /v1/receipts/bills/{billId}/receipts`,
+  `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
+  `POST /v1/bills/{billId}/fiscal` (handle `503` until `13.0` ÖKC adapter),
+  `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`), and
+  `GET /v1/bills/{billId}/fiscal-records`. One hook per endpoint + MSW tests.
+- [ ] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
+  slot, `POST /v1/bills/{billId}/invoices` (`Idempotency-Key`, OWNER/CASHIER, async e-Document
+  queue; handle `503` until `14.0` integrator), `GET /v1/bills/{billId}/invoices`,
+  `GET /v1/bills/{billId}/invoices/{invoiceId}`, and
+  `POST /v1/bills/{billId}/invoices/{invoiceId}/retry`. One hook per endpoint + MSW tests.
 - [x] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in
@@ -859,6 +906,10 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     inactive tables explain that they are unavailable for service.
   - Numeric-only table names are rendered as large centered table numbers, while named tables keep
     the standard compact title treatment.
+- [ ] 5.1a Tables workspace sticky detail pane (`/{locale}/tables`):
+  - Multi-column (`lg+`): keep the selected table workspace/detail pane sticky at the top (`sticky top-...`) inside the workspace scroll container so scrolling down a long table list keeps the selected table controls in view.
+  - Single-column (`< lg`, phone portrait / single-column tablet): keep the selected table workspace/detail pane at the bottom of the flow using reverse sticky (`sticky bottom-0`) directly above the bottom OS dock so it stays reachable while scrolling, and settles naturally at the bottom when scrolled all the way down without covering or obscuring the last table card.
+  - Verify with a scrollable table list at `320x568`, `390x844`, `768x1024`, `1024x768`, and `1280x800` in both `en` and `tr` (including full-bottom scroll visibility and zero horizontal overflow).
 - [x] 5.2 Bill screen: open bill, add and remove items with the optional line note (120 characters),
   running total from the server, `If-Match` versioning with conflict handling, optimistic UI that
   never invents totals. Layout per device class (phone single column with sticky total/action bar;
@@ -913,9 +964,10 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   viewports.
 
 ## Phase 8: Reports
-- [ ] 8.1 Daily report screen (`GET /v1/reports/daily?date=`): revenue, bill count, product sales,
-  date picker, empty days, read-only access allowed. Phone shows summary cards and ranked lists;
-  tablet/desktop adds charts (lazy-loaded).
+- [ ] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
+  `GET /v1/reports/range?from=&to=`): revenue, bill count, VAT/discount totals, payment-method and
+  bill-type breakdowns, product sales, date/range picker, empty days, read-only access allowed.
+  Phone shows summary cards and ranked lists; tablet/desktop adds charts (lazy-loaded).
 - Done when: report numbers match the backend response exactly and render correctly on every viewport.
 
 ## Phase 9: Admin panel
@@ -979,11 +1031,11 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Web-side work: an explicit "print receipt" button on the closed bill, receipt rendering
     from the snapshot (fixed-width plain text, 32 and 42 columns, Turkish characters), reprint
     marked as a copy, both locales, mandatory viewports.
-  - Backend must provide: `receipts` table with gapless `receiptNo` per business, immutable
-    snapshot storage, `POST /v1/bills/{id}/receipts`, `GET /v1/bills/{id}/receipts`,
-    `GET /v1/receipts/{id}`, `POST /v1/receipts/{id}/reprint`, plain-text rendering (32/42
-    columns, Turkish characters), business legal profile (name, tax office, tax number,
-    address, phone, footer text), and the non-fiscal "no fiscal value" wording constant.
+  - Backend provides (implemented): `receipts` table with gapless `receiptNo` per business, immutable
+    snapshot storage, `POST /v1/receipts/bills/{billId}/receipts`,
+    `GET /v1/receipts/bills/{billId}/receipts`, `GET /v1/receipts/{receiptId}`,
+    `POST /v1/receipts/{receiptId}/reprint`, `POST /v1/bills/{billId}/fiscal-records`,
+    `GET /v1/bills/{billId}/fiscal-records`, and the non-fiscal wording constant.
   - Acceptance criteria: a receipt printed after closing keeps its content if menu prices
     change later; a reprint is marked as a copy; concurrent receipt creation produces gapless,
     duplicate-free numbers; the receipt carries the business legal profile as of print time.
@@ -1010,8 +1062,8 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     explicitly prints the receipt afterwards (reprint included).
   - Roles: CASHIER and OWNER.
   - Web-side work: the close/pay flow ends on the closed bill screen; a separate "print
-    receipt" button triggers `POST /v1/bills/{id}/receipts` (payment slip for a closed bill);
-    a reprint button exists on the receipt; no automatic print after payment; both locales,
+    receipt" button triggers `POST /v1/receipts/bills/{billId}/receipts` (payment slip for a closed
+    bill); a reprint button exists on the receipt; no automatic print after payment; both locales,
     mandatory viewports.
   - Backend must provide: receipt creation after close (Web PLAN 11.2), `GET /v1/receipts/{id}`, the
     reprint endpoint incrementing `printCount`; no backend-initiated printing (printing is
@@ -1019,75 +1071,28 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Acceptance criteria: paying a bill prints nothing; an explicit button click is required to
     print; reprint is marked as a copy; flow verified on phone and tablet in both orientations.
 
-### Backend needs (gaps found against POSBackend, read-only check)
+### Backend status against POSBackend (checked 2026-12-17, read-only)
 
-The backend was checked read-only against `C:\Users\ozanp\Desktop\POSBackend`
-(PLAN.md, README.md, AGENTS.md, docs/API-CONVENTIONS.md). No backend file was changed and no
-endpoint was invented.
-
-Verification note (2026-12-15, read-only against the backend repo): Backend PLAN 2.3, Backend PLAN
-4.2, Backend PLAN 10.2, Backend PLAN 11.1 and Backend PLAN 12.0 are ticked. Backend PLAN 10.3,
-Backend PLAN 10.4, Backend PLAN 10.5, Backend PLAN 10.6, Backend PLAN 12.1, Backend PLAN 12.2,
-Backend PLAN 12.3, Backend PLAN 13.0, Backend PLAN 13.1, Backend PLAN 13.2, Backend PLAN 13.3,
-Backend PLAN 13.4 and Backend PLAN 13.5 are unchecked.
-
-1. Barcode scanning
-   - Already supports: nothing for barcodes yet. Backend PLAN 12.1
-     (`product_barcodes` table, `PUT`/`DELETE /v1/products/{id}/barcodes/{code}`), Backend PLAN 12.2
-     (`GET /v1/products/by-barcode/{code}`, add-by-barcode on bills) and Backend PLAN 12.3
-     (bill types DINE_IN/TAKEAWAY/COUNTER) are unchecked; only the design note Backend PLAN 12.0
-     exists (docs/PHASE12-DESIGN.md, agent-chosen defaults pending owner review).
-   - Missing: tenant-scoped product barcodes with EAN-8/EAN-13/UPC-A checksum plus internal
-     codes, unique per tenant; `GET /v1/products/by-barcode/{code}` returning `404` for unknown
-     codes; `POST /v1/bills/{id}/items` accepting `barcode`; inactive-product rejection
-     (`PRODUCT_INACTIVE`); `tableId` nullable for TAKEAWAY/COUNTER bill types (Backend PLAN 12.3)
-     so counter sales need no table.
-   - Idempotent/replay-safe: not applicable to barcode lookup itself; bill add mutations are
-     idempotent when an `Idempotency-Key` is present (Backend PLAN 11.1 implemented).
-
-2. Turkish-standard receipts
-   - Already supports: nothing for receipts yet. Backend PLAN 13.0 (human, awaiting cash
-     register vendor choice), Backend PLAN 13.1 legal profile, Backend PLAN 13.2 kitchen routing,
-     Backend PLAN 13.3 receipt documents, Backend PLAN 13.4 fiscal records and Backend PLAN 13.5
-     client printing contract are all unchecked.
-   - Missing: `receipts` table, gapless row-locked `receiptNo` per business, immutable snapshot
-     (lines, VAT, discounts, payments, totals, legal profile), `POST /v1/bills/{id}/receipts`,
-     `GET /v1/bills/{id}/receipts`, `GET /v1/receipts/{id}`, `POST /v1/receipts/{id}/reprint`,
-     fixed-width plain-text rendering (32/42 columns, Turkish characters),
-     `PATCH /v1/businesses/{id}/legal-profile` legal profile edit endpoint, and the non-fiscal
-     wording constant confirmed with the accountant.
-   - Idempotent/replay-safe: receipt creation idempotency is unverified; Backend PLAN 13.3 does
-     not state an `Idempotency-Key` replay guarantee for receipt creation. Concurrent numbering
-     must be gapless and duplicate-free (Backend PLAN 13.3 acceptance criteria).
-
-3. Split payments
-   - Already supports: bill close with `Idempotency-Key` (Backend PLAN 4.2; close
-     idempotency follow-up closed in Backend PLAN 11.1; checkout/cancel replay verified in
-     Backend PLAN 2.3). `order.closed.v1` exists. VAT is done (Backend PLAN 10.2);
-     line/bill discounts are not (Backend PLAN 10.3 unchecked).
-   - Missing: `bill_payments` table, `POST /v1/bills/{id}/payments` requiring `Idempotency-Key`
-     (Backend PLAN 10.4 unchecked), payment void with reason (Backend PLAN 10.4), close requiring
-     `remaining = 0` with legacy single-method backward compatibility (Backend PLAN 10.5),
-     reports per payment method (Backend PLAN 10.6).
-   - Idempotent/replay-safe: subscription checkout start and cancel are idempotent (replay
-     verified in Backend PLAN 2.3); bill close is idempotent (Backend PLAN 11.1). Planned
-     bill payment endpoints (Backend PLAN 10.4) require `Idempotency-Key` per Backend PLAN 10.4
-     but are not implemented yet (unchecked Backend PLAN 10.4 item), so no payment-replay
-     behavior can be claimed until Backend PLAN 10.4 lands.
-
-4. Receipt printed last (client workflow)
-   - Already supports: nothing specific; printing is client work (backend AGENTS.md scope:
-     printers are on the shop's LAN, not the server). Receipt endpoints (Backend PLAN 13.3) are
-     unchecked.
-   - Missing: none beyond receipts support in Backend needs item 2 above; the "print last" rule
-     is a web-client workflow decision recorded in Web PLAN 11.4 above.
-   - Idempotent/replay-safe: not applicable (client UI rule; receipt creation follows Backend
-     needs item 2).
+The backend was re-checked read-only against `C:\Users\ozanp\Desktop\POSBackend\README.md`.
+Phases 0-13 (`13.1`-`13.5`), `14.1`-`14.2`, and `15.2`-`15.3` are now implemented and verified in
+the backend:
+1. Barcode scanning: `PUT`/`DELETE /v1/products/{id}/barcodes/{code}`,
+   `GET /v1/products/by-barcode/{code}`, `POST /v1/bills/{id}/items` accepting `barcode`, and
+   `billType` (`DINE_IN`/`TAKEAWAY`/`COUNTER`) with nullable `tableId` are implemented.
+2. Turkish-standard receipts & fiscal: `POST/GET /v1/receipts/bills/{billId}/receipts`,
+   `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
+   `POST/GET /v1/bills/{billId}/fiscal-records` are implemented (`POST /v1/bills/{billId}/fiscal`
+   returns `503` until `13.0` ÖKC hardware/vendor docs).
+3. Split payments & range reports: `bill_payments`, `POST /v1/bills/{id}/payments`, void, close with
+   `remainingTotalKurus = 0`, `GET /v1/reports/daily`, and `GET /v1/reports/range` are implemented.
+4. Stock tracking (`15.2`), Named QR menus (`15.3`), and e-Document invoice queue (`14.1`-`14.2`,
+   returning `503` until `14.0` integrator): all implemented in the backend; hook items `3.1j`-`3.1o`
+   cover syncing `docs/openapi.json` and adding/updating the web hooks once merged.
 
 ## Unverified or open (carry forward)
 - Real iyzico webhook delivery and V3 signature (backend Phase B), real SMTP delivery, real Cloudflare
   AI calls, ARM64 runtime and the Oracle server are unverified in the backend.
-- `ETag` is exposed but no backend endpoint emits it yet; bill versions travel in the body.
+- `ETag` is emitted by `GET /v1/public/qr-menus/{id}` (`304` supported); bill versions travel in the body.
 - Library default images (products and avatars) are not uploaded to the bucket yet, so those URLs
   answer 404 until they are.
 - The contact form destination and final marketing/legal copy need owner input.
