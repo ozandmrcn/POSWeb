@@ -86,3 +86,37 @@ PLAN.md item is completed, recording what changed and the test results.
 
 **Left unverified:** real backend integration (MSW only for unit), other viewport projects for the
 e2e (desktop only per spec design), live iyzico/webhook/report flows.
+
+### 2026-12-17 — PLAN item 3.1k (Product barcode hooks)
+
+**What changed:**
+
+- Added three hooks under `src/features/menu/hooks/`:
+  - `useAttachProductBarcode` — `PUT /v1/products/{productId}/barcodes/{code}` (attach/update a
+    barcode, OWNER/CASHIER), returns the `Product` with updated `barcodes[]`.
+  - `useDetachProductBarcode` — `DELETE /v1/products/{productId}/barcodes/{code}` (detach a barcode,
+    OWNER/CASHIER), returns the `Product` with updated `barcodes[]`.
+  - `useGetProductByBarcode` — `GET /v1/products/by-barcode/{code}` (tenant-scoped lookup, returns
+    product + `isActive`, `404` unknown/foreign, `400` malformed GTIN), replayable GET disabled until
+    a code is supplied.
+- Extended `menuKeys` with `products.barcodes.attach/detach/lookup` keys under the tenant prefix.
+- Added MSW handlers in `tests/unit/api/handlers.ts` for known-code 200, unknown/foreign 404,
+  malformed GTIN 400, and signed-out 401.
+- Added unit tests `tests/unit/features/menu/menu-barcode-hooks.test.tsx` (19 tests) covering keys,
+  every hook through MSW, cache invalidation on success, and the 401/400/404 shapes.
+- Checked off PLAN.md item 3.1k.
+
+**Test results:**
+
+- Unit tests: 279 passed across 40 files (19 new barcode tests).
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run i18n:check`: key parity OK.
+- `npm run format:check`: my files pass; 2 pre-existing unformatted files unrelated to this change.
+- `npm run typecheck` / `npm run build`: fail only on pre-existing `Record<string, never>` type
+  errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx` (confirmed
+  pre-existing; unrelated to this item).
+
+**Commit:** pending on branch `overnight/web`.
+
+**Left unverified:** real backend integration (MSW only), e2e tests for the barcode flow, viewport
+matrix (no UI changed in this item).

@@ -675,11 +675,24 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
     `totalVatKurus`, `totalDiscountKurus`, `paymentMethodTotals[]`, plus new `useGetRangeReport`
     for `GET /v1/reports/range?from=YYYY-MM-DD&to=YYYY-MM-DD` (inclusive, max 366 days,
     `reportKeys` with business slot + `from`/`to`).
-- [ ] 3.1k Product barcode hooks (`src/features/menu/hooks/`): `PUT /v1/products/{id}/barcodes/{code}`
+- [x] 3.1k Product barcode hooks (`src/features/menu/hooks/`): `PUT /v1/products/{id}/barcodes/{code}`
   (attach/update EAN-8/UPC-A/EAN-13 or alphanumeric internal code, OWNER/CASHIER),
   `DELETE /v1/products/{id}/barcodes/{code}` (OWNER/CASHIER), and
   `GET /v1/products/by-barcode/{code}` (tenant-scoped lookup returning product + `isActive`, `404`
   unknown/foreign, `400` malformed GTIN). Include `menuKeys` barcode lookup key and MSW tests.
+      Implementation note (2026-12-17, completed): added three hooks under
+      `src/features/menu/hooks/` — `useAttachProductBarcode` (`PUT`), `useDetachProductBarcode`
+      (`DELETE`), `useGetProductByBarcode` (replayable GET, disabled without a code) — each returning
+      the `Product` with its updated `barcodes[]`, invalidating the tenant's product cache on success,
+      and never auto-replayed (no idempotency key). Extended `menuKeys` with `products.barcodes`
+      (attach/detach/lookup keys under the tenant prefix). MSW handlers added to
+      `tests/unit/api/handlers.ts` for known-code 200, unknown/foreign 404, malformed GTIN 400, and
+      signed-out 401. Unit tests `tests/unit/features/menu/menu-barcode-hooks.test.tsx` (19 tests)
+      cover keys, every hook through MSW, cache invalidation, and the 401/400/404 shapes. Checks:
+      lint `--max-warnings=0`, format:check, typecheck, i18n:check, `npm test` (279 passed across
+      40 files) all pass; `npm run build` fails only on pre-existing `Record<string, never>` type
+      errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`
+      (unrelated to this item).
 - [ ] 3.1l Stock hooks (`src/features/stock/hooks/`): `stockKeys` with business slot,
   `POST /v1/stock/adjustments` (`DELTA` or `COUNT` with required `reason`, OWNER/CASHIER, optional
   `Idempotency-Key`, handle `422 STOCK_TRACKING_DISABLED`), `GET /v1/stock/low` (active tracked

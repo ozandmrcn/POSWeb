@@ -11,6 +11,31 @@ import { http, HttpResponse } from "msw";
 
 const API_BASE = "http://localhost:3000";
 
+/*
+ * Deterministic product fixtures keyed by barcode for the 3.1k barcode
+ * endpoint handlers. The same code may exist in another business, but the
+ * backend scopes lookups to the caller's tenant, so one code maps to one
+ * product here.
+ */
+const barcodeProducts: Record<
+  string,
+  { id: string; name: string; barcodes: string[]; isActive: boolean }
+> = {
+  "8690123456789": {
+    id: "prod-1",
+    name: "Latte",
+    barcodes: ["8690123456789"],
+    isActive: true,
+  },
+  "8690123456796": {
+    id: "prod-2",
+    name: "Cappuccino",
+    barcodes: ["8690123456796"],
+    isActive: true,
+  },
+};
+const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
+
 export const handlers = [
   /*
    * Auth endpoints for the 3.1b hook tests (plan 3.3). The backend-direct
@@ -844,6 +869,188 @@ export const handlers = [
         },
         { status: 201 },
       );
+    },
+  ),
+  /*
+   * Product barcode endpoints for the 3.1k hook tests. All require an
+   * Authorization header like the real backend. The lookup is tenant
+   * scoped: known codes return their product (with `isActive`), unknown or
+   * foreign codes answer 404, and malformed GTINs answer 400. Attach and
+   * detach answer 200 with the product's updated `barcodes[]`, 400 for an
+   * invalid code format, and 404 for an unknown product.
+   */
+  http.get(
+    `${API_BASE}/v1/products/by-barcode/:code`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const code = String(params.code);
+      if (!isValidBarcode(code)) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The barcode format is invalid.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const product = barcodeProducts[code];
+      if (!product) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Product not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: product.id,
+        categoryId: "cat-1",
+        name: product.name,
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: product.isActive,
+        barcodes: product.barcodes,
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      });
+    },
+  ),
+  http.put(
+    `${API_BASE}/v1/products/:productId/barcodes/:code`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const code = String(params.code);
+      if (!isValidBarcode(code)) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The barcode format is invalid.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const product = Object.values(barcodeProducts).find(
+        (p) => p.id === String(params.productId),
+      );
+      if (!product) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Product not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: product.id,
+        categoryId: "cat-1",
+        name: product.name,
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        barcodes: product.barcodes.includes(code)
+          ? product.barcodes
+          : [...product.barcodes, code],
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(
+    `${API_BASE}/v1/products/:productId/barcodes/:code`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const code = String(params.code);
+      if (!isValidBarcode(code)) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The barcode format is invalid.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const product = Object.values(barcodeProducts).find(
+        (p) => p.id === String(params.productId),
+      );
+      if (!product) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Product not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: product.id,
+        categoryId: "cat-1",
+        name: product.name,
+        unitPriceKurus: 9500,
+        vatRatePercent: 10,
+        currency: "TRY",
+        isActive: true,
+        barcodes: product.barcodes.filter((c) => c !== code),
+        trackStock: false,
+        stockQuantity: 0,
+        lowStockThreshold: null,
+        imageUrl: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
     },
   ),
   /*

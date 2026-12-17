@@ -68,6 +68,19 @@ export const menuKeys = {
       [...menuKeys.products.all(businessId), "update"] as const,
     delete: (businessId: string | null) =>
       [...menuKeys.products.all(businessId), "delete"] as const,
+    barcodes: {
+      attach: (businessId: string | null) =>
+        [...menuKeys.products.all(businessId), "barcodes", "attach"] as const,
+      detach: (businessId: string | null) =>
+        [...menuKeys.products.all(businessId), "barcodes", "detach"] as const,
+      lookup: (businessId: string | null, code: string) =>
+        [
+          ...menuKeys.products.all(businessId),
+          "barcodes",
+          "lookup",
+          code,
+        ] as const,
+    },
     image: {
       upload: (businessId: string | null) =>
         [...menuKeys.products.all(businessId), "image", "upload"] as const,
