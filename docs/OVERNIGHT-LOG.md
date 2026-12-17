@@ -588,3 +588,21 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Left unverified:**
 
 - Manual viewport-matrix and live-backend checks (MSW only for unit); real-device viewport verification pending; build not re-run due to pre-existing type errors in unrelated files.
+
+### 2026-12-17 — PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code or config changes. Re-verified PLAN item 0.6 (first unchecked, non-skipped item).
+
+**Three honest attempts (this turn):**
+
+1. gh --version / gh auth status: gh CLI 2.106.1 installed but not logged in ("You are not logged into any GitHub hosts").
+2. Credential/token check: no GH_TOKEN/VERCEL_TOKEN env vars, no ~/.config/gh/hosts.yml, no ~/.git-credentials; ercel CLI not installed.
+3. gh api user and gh api repos/ozandmrcn/POSWeb: both fail asking for gh auth login or GH_TOKEN.
+
+**Blocked:** Item 0.6 requires GitHub/Vercel owner access (connect repo to Vercel, set per-environment NEXT_PUBLIC_API_URL, protect main so merge requires green CI). This environment has no GitHub or Vercel credentials. Owner must provide access (gh auth login / GH_TOKEN and Vercel access) or complete the steps manually.
+
+**Test results:** none run (no code changed).
+
+**Left unverified:** all of item 0.6 (Vercel connection, env vars, main branch protection).
