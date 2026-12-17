@@ -6,7 +6,7 @@
  * non-ACTIVE status hides writes and shows the read-only banner.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, cleanup } from "@testing-library/react";
+import { render, screen, cleanup } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import {

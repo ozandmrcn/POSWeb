@@ -347,6 +347,8 @@ function StaffRow({
   t,
   onDeactivate,
   onReactivate,
+  onConfirmDeactivate,
+  onConfirmReactivate,
   onRoleChange,
   deactivateConfirmId,
   reactivateConfirmId,
