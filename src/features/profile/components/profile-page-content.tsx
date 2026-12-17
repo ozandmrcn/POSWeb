@@ -7,7 +7,17 @@
 "use client";
 
 import { useState } from "react";
-import { LoaderCircle, Upload, Trash2, Sparkles, Check, X } from "lucide-react";
+import {
+  LoaderCircle,
+  Upload,
+  Trash2,
+  Sparkles,
+  Check,
+  X,
+  Shield,
+  UserCheck,
+  User,
+} from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { ProductImage } from "@/components/product-image";
 import { Banner } from "@/components/banner";
@@ -28,6 +38,8 @@ import {
   useListProfileAvatars,
   useGenerateProfileImage,
   useConfirmProfileImage,
+  useListStaffMembers,
+  useGetOwnerStaffProfile,
 } from "@/features/staff/hooks/staff-profile-hooks";
 
 export function ProfilePageContent() {
@@ -98,7 +110,17 @@ export function ProfilePageContent() {
   const generate = useGenerateProfileImage({ businessId: activeBusinessId });
   const confirm = useConfirmProfileImage({ businessId: activeBusinessId });
 
+  // Owner can read staff profiles; staff members cannot
+  const staffList = useListStaffMembers({
+    businessId: activeBusinessId,
+    enabled: isOwner,
+  });
+
   // State
+  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
+  const selectedStaffProfile = useGetOwnerStaffProfile(selectedStaffId, {
+    businessId: activeBusinessId,
+  });
   const [nameError, setNameError] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
@@ -515,6 +537,164 @@ export function ProfilePageContent() {
             )}
           </div>
         </section>
+
+        {/* Staff profiles section (OWNER only) */}
+        {isOwner && (
+          <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <h2 className="text-xl font-semibold">
+              {t("staffProfiles.title")}
+            </h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              {t("staffProfiles.body")}
+            </p>
+
+            {staffList.isLoading && (
+              <div className="mt-4 flex justify-center">
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-6 animate-spin"
+                />
+              </div>
+            )}
+
+            {staffList.isError && (
+              <Banner
+                variant="error"
+                title={t("staffProfiles.error")}
+                description={t("staffProfiles.errorBody")}
+              />
+            )}
+
+            {staffList.isSuccess && !staffList.isLoading && (
+              <div className="mt-4">
+                {staffList.data?.data.length === 0 ? (
+                  <p className="text-base text-muted-foreground text-center py-4">
+                    {t("staffProfiles.listEmpty")}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {staffList.data?.data.map((member) => (
+                      <button
+                        key={member.id}
+                        type="button"
+                        onClick={() => setSelectedStaffId(member.id)}
+                        className="w-full touch-target flex items-center gap-3 rounded-xl border bg-background p-3 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <div className="shrink-0 size-10 rounded-full bg-primary/10 grid place-items-center">
+                          {member.role === "OWNER" ? (
+                            <Shield
+                              className="size-5 text-primary"
+                              aria-hidden="true"
+                            />
+                          ) : member.role === "CASHIER" ? (
+                            <UserCheck
+                              className="size-5 text-primary"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <User
+                              className="size-5 text-primary"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-base font-medium">
+                            {member.name}
+                          </p>
+                          <p className="truncate text-sm text-muted-foreground">
+                            {member.email}
+                          </p>
+                        </div>
+                        <span
+                          className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                            member.isActive
+                              ? "bg-status-free/10 text-status-free"
+                              : "bg-destructive/10 text-destructive"
+                          }`}
+                        >
+                          {member.isActive
+                            ? t("staffProfiles.statusActive")
+                            : t("staffProfiles.statusInactive")}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Selected staff profile detail (OWNER only) */}
+        {isOwner && selectedStaffId && selectedStaffProfile.data && (
+          <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">
+                {t("staffProfiles.modalTitle", {
+                  name: selectedStaffProfile.data.name,
+                })}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelectedStaffId(null)}
+                className="touch-target inline-flex items-center gap-2 rounded-xl border bg-background p-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <X aria-hidden="true" className="size-4" />
+                <span className="sr-only">{t("close")}</span>
+              </button>
+            </div>
+
+            {selectedStaffProfile.isLoading && (
+              <div className="mt-4 flex justify-center">
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-6 animate-spin"
+                />
+              </div>
+            )}
+
+            {selectedStaffProfile.isError && (
+              <Banner
+                variant="error"
+                title={t("staffProfiles.error")}
+                description={t("staffProfiles.errorBody")}
+              />
+            )}
+
+            {selectedStaffProfile.isSuccess &&
+              !selectedStaffProfile.isLoading && (
+                <div className="mt-6 flex items-center gap-4">
+                  <ProductImage
+                    src={
+                      (selectedStaffProfile.data.avatarUrl as string | null) ??
+                      null
+                    }
+                    alt={t("staffProfiles.avatarLabel", {
+                      url:
+                        (selectedStaffProfile.data.avatarUrl as
+                          string | null) ?? "none",
+                    })}
+                    className="size-20 rounded-full"
+                  />
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm text-muted-foreground">
+                      {t("staffProfiles.emailLabel", {
+                        email: selectedStaffProfile.data.email,
+                      })}
+                    </p>
+                    {selectedStaffProfile.data.defaultAvatarId && (
+                      <p className="text-sm text-muted-foreground">
+                        {t("staffProfiles.defaultAvatarLabel", {
+                          id: selectedStaffProfile.data.defaultAvatarId,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+          </section>
+        )}
       </div>
     </main>
   );

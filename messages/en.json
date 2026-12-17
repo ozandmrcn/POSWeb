@@ -979,6 +979,7 @@
     "saving": "Saving…",
     "save": "Save",
     "cancel": "Cancel",
+    "close": "Close",
     "nameUpdateFailed": "Failed to update name.",
     "avatar": {
       "title": "Avatar",
@@ -1025,7 +1026,10 @@
       "avatarLabel": "Avatar: {url}",
       "defaultAvatarLabel": "Default avatar: {id}",
       "error": "Could not load staff profile.",
-      "errorBody": "Refresh the page and try again."
+      "errorBody": "Refresh the page and try again.",
+      "listEmpty": "No staff members yet.",
+      "statusActive": "Active",
+      "statusInactive": "Inactive"
     }
   },
   "ThemeSwitcher": {

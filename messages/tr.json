@@ -979,6 +979,7 @@
     "saving": "Kaydediliyor…",
     "save": "Kaydet",
     "cancel": "Vazgeç",
+    "close": "Kapat",
     "nameUpdateFailed": "İsim güncellenemedi.",
     "avatar": {
       "title": "Profil fotoğrafı",
@@ -1020,12 +1021,15 @@
     "staffProfiles": {
       "title": "Personel profilleri",
       "body": "İşletmenizin personel profillerini görüntüleyin.",
-      "modalTitle": "{name} profil",
+      "modalTitle": "{name} profili",
       "emailLabel": "E-posta: {email}",
       "avatarLabel": "Avatar: {url}",
       "defaultAvatarLabel": "Varsayılan avatar: {id}",
       "error": "Personel profili yüklenemedi.",
-      "errorBody": "Sayfayı yenileyip tekrar deneyin."
+      "errorBody": "Sayfayı yenileyip tekrar deneyin.",
+      "listEmpty": "Henüz personel eklenmemiş.",
+      "statusActive": "Aktif",
+      "statusInactive": "Pasif"
     }
   },
   "ThemeSwitcher": {
