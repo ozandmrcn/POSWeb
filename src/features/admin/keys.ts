@@ -27,4 +27,6 @@ export const adminKeys = {
     ] as const,
   businessDetail: (businessId: string) =>
     [...adminKeys.all(), "businesses", "detail", businessId] as const,
+  subscriptionHistory: (businessId: string, cursor?: string | null) =>
+    [...adminKeys.all(), "subscriptions", businessId, cursor ?? null] as const,
 };

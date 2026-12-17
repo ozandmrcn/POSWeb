@@ -172,6 +172,16 @@ export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
 export type AdminCloseBusinessRequest = Schemas["AdminCloseBusinessRequestDto"];
 export type AdminReopenBusinessRequest =
   Schemas["AdminReopenBusinessRequestDto"];
+export type AdminSubscriptionHistoryItem =
+  Schemas["AdminSubscriptionHistoryItemDto"];
+export type AdminSubscriptionHistoryResponse =
+  Schemas["AdminSubscriptionHistoryResponseDto"];
+export type AdminManualSubscriptionRequest =
+  Schemas["AdminManualSubscriptionRequestDto"];
+export type AdminManualSubscriptionDurationRequest =
+  Schemas["AdminManualSubscriptionDurationRequestDto"];
+export type AdminManualSubscriptionReasonRequest =
+  Schemas["AdminManualSubscriptionReasonRequestDto"];
 
 /* ------------------------------------------------------------------ */
 /* Subscription plans and checkout                                     */

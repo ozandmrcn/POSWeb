@@ -350,7 +350,41 @@
       "confirmCloseAction": "Kapatmayı onayla",
       "confirmReopenAction": "Yeniden açmayı onayla",
       "submitting": "Kaydediliyor…",
-      "closeDialog": "Diyaloğu kapat"
+      "closeDialog": "Diyaloğu kapat",
+      "subscriptionTitle": "Abonelik yönetimi",
+      "subscriptionDescription": "Erişim verin, manuel dönemleri yönetin ve denetim geçmişini inceleyin.",
+      "grantAction": "Erişim ver",
+      "extendAction": "Uzat",
+      "cancelSubscriptionAction": "Aboneliği iptal et",
+      "revokeAction": "Geri al",
+      "subscriptionLoading": "Abonelik geçmişi yükleniyor",
+      "subscriptionError": "Abonelik geçmişi yüklenemedi.",
+      "subscriptionEmpty": "Henüz abonelik geçmişi yok.",
+      "subscriptionLoadingMore": "Daha fazlası yükleniyor…",
+      "subscriptionLoadMore": "Geçmişi yükle",
+      "durationLabel": "Süre (gün)",
+      "replaceLabel": "Mevcut canlı aboneliği değiştir",
+      "subscriptionValidationError": "Bir neden ve 1 ile 3650 arasında bir süre girin.",
+      "subscriptionMutationError": "Abonelik değişikliği tamamlanamadı.",
+      "confirmSubscriptionAction": "Değişikliği onayla",
+      "subscriptionDialogs": {
+        "grant": {
+          "title": "Abonelik verilsin mi?",
+          "description": "Manuel abonelik oluşturulur ve işletme etkinleşebilir."
+        },
+        "extend": {
+          "title": "Abonelik uzatılsın mı?",
+          "description": "Dönem, şimdi ile mevcut bitiş tarihinin geç olanından uzatılır."
+        },
+        "revoke": {
+          "title": "Abonelik geri alınsın mı?",
+          "description": "Erişim hemen durdurulur."
+        },
+        "cancel": {
+          "title": "Abonelik iptal edilsin mi?",
+          "description": "İşletme kapanmadan abonelik iptal edilir."
+        }
+      }
     }
   },
   "Placeholder": {

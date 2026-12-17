@@ -3507,4 +3507,88 @@ export const handlers = [
       });
     },
   ),
+
+  http.get(
+    "http://localhost:3000/v1/admin/businesses/:businessId/subscriptions",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      const cursor = new URL(request.url).searchParams.get("cursor");
+      return HttpResponse.json({
+        data: cursor
+          ? [
+              {
+                id: "sub-history-2",
+                source: "MANUAL",
+                status: "CANCELLED",
+                planCode: "manual",
+                currentPeriodEnd: "2027-01-15T10:30:00.000Z",
+                createdAt: "2026-12-18T11:00:00.000Z",
+              },
+            ]
+          : [
+              {
+                id: "sub-history-1",
+                source: "MANUAL",
+                status: "ACTIVE",
+                planCode: "manual",
+                currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+                createdAt: "2026-12-18T10:30:00.000Z",
+              },
+            ],
+        meta: cursor
+          ? { nextCursor: null, hasMore: false }
+          : { nextCursor: "history-page-2", hasMore: true },
+        businessId: String(params.businessId),
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/subscriptions/:action",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: `sub-${String(params.action)}`,
+        source: "MANUAL",
+        status:
+          String(params.action) === "revoke" ||
+          String(params.action) === "cancel"
+            ? "CANCELLED"
+            : "ACTIVE",
+        planCode: "manual",
+        currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+        createdAt: "2026-12-18T10:30:00.000Z",
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/subscription/cancel",
+    ({ request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: "sub-cancel",
+        source: "MANUAL",
+        status: "CANCELLED",
+        planCode: "manual",
+        currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+        createdAt: "2026-12-18T10:30:00.000Z",
+      });
+    },
+  ),
 ];

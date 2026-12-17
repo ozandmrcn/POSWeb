@@ -78,7 +78,7 @@ for (const locale of LOCALES) {
 
       await page.goto(`/${locale}/admin/businesses`);
       await expect(
-        page.getByRole("heading", { name: c.businessesHeading }),
+        page.getByRole("main").getByRole("heading", { name: c.businessesHeading }),
       ).toBeVisible();
       await expect(
         page.getByText("Cafe Mavi").locator("visible=true").first(),
@@ -136,6 +136,12 @@ for (const locale of LOCALES) {
       await page.getByLabel(c.reasonLabel).fill("Compliance review");
       await page.getByRole("button", { name: c.confirmClose }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", {
+          name: /Subscription administration|Abonelik yönetimi/,
+        }),
+      ).toBeVisible();
+      await expect(page.getByText("manual").first()).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
       await page.getByRole("link", { name: c.backToList }).click();

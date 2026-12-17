@@ -773,6 +773,34 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/subscriptions" &&
+    request.method === "GET"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      data: [
+        {
+          id: "sub-e2e-1",
+          source: "MANUAL",
+          status: "ACTIVE",
+          planCode: "manual",
+          currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+          createdAt: "2026-12-18T10:30:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
   if (path.startsWith("/v1/admin/businesses/") && request.method === "GET") {
     const authHeader = String(request.headers.authorization ?? "");
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";

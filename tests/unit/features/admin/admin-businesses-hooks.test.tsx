@@ -20,6 +20,11 @@ import { useAdminBusinesses } from "@/features/admin/hooks/use-admin-businesses"
 import { useAdminBusiness } from "@/features/admin/hooks/use-admin-business";
 import { useAdminCloseBusiness } from "@/features/admin/hooks/use-admin-close-business";
 import { useAdminReopenBusiness } from "@/features/admin/hooks/use-admin-reopen-business";
+import { useAdminSubscriptionHistory } from "@/features/admin/hooks/use-admin-subscription-history";
+import {
+  useAdminGrantSubscription,
+  useAdminCancelSubscription,
+} from "@/features/admin/hooks/use-admin-subscription-mutations";
 import { server } from "../../api/server";
 
 beforeAll(() => {
@@ -219,5 +224,47 @@ describe("admin business lifecycle mutations (9.3)", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.closedAt).toBeNull();
     expect(result.current.data?.status).toBe("ACTIVE");
+  });
+});
+
+describe("admin subscription administration (9.4)", () => {
+  it("loads cursor-paginated history", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+    const { result } = renderHook(
+      () => useAdminSubscriptionHistory("biz-1", { client, manager }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.data[0]?.status).toBe("ACTIVE");
+    expect(result.current.data?.meta.nextCursor).toBe("history-page-2");
+  });
+
+  it("sends grant and cancel requests through the admin session", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+    const grant = renderHook(
+      () => useAdminGrantSubscription({ client, manager }),
+      { wrapper: createWrapper() },
+    );
+    grant.result.current.mutate({
+      businessId: "biz-1",
+      durationDays: 30,
+      reason: "Support credit",
+      replace: false,
+    });
+    await waitFor(() => expect(grant.result.current.isSuccess).toBe(true));
+    expect(grant.result.current.data?.source).toBe("MANUAL");
+
+    const cancel = renderHook(
+      () => useAdminCancelSubscription({ client, manager }),
+      { wrapper: createWrapper() },
+    );
+    cancel.result.current.mutate({
+      businessId: "biz-1",
+      reason: "End of support",
+    });
+    await waitFor(() => expect(cancel.result.current.isSuccess).toBe(true));
+    expect(cancel.result.current.data?.status).toBe("CANCELLED");
   });
 });

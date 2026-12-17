@@ -350,7 +350,41 @@
       "confirmCloseAction": "Confirm close",
       "confirmReopenAction": "Confirm reopen",
       "submitting": "Saving…",
-      "closeDialog": "Close dialog"
+      "closeDialog": "Close dialog",
+      "subscriptionTitle": "Subscription administration",
+      "subscriptionDescription": "Grant access, manage manual periods, and review the audit history.",
+      "grantAction": "Grant",
+      "extendAction": "Extend",
+      "cancelSubscriptionAction": "Cancel subscription",
+      "revokeAction": "Revoke",
+      "subscriptionLoading": "Loading subscription history",
+      "subscriptionError": "Could not load subscription history.",
+      "subscriptionEmpty": "No subscription history yet.",
+      "subscriptionLoadingMore": "Loading more…",
+      "subscriptionLoadMore": "Load more history",
+      "durationLabel": "Duration (days)",
+      "replaceLabel": "Replace an existing live subscription",
+      "subscriptionValidationError": "Enter a reason and a duration between 1 and 3650 days.",
+      "subscriptionMutationError": "The subscription change could not be completed.",
+      "confirmSubscriptionAction": "Confirm change",
+      "subscriptionDialogs": {
+        "grant": {
+          "title": "Grant a subscription?",
+          "description": "This creates a manual subscription and may activate the business."
+        },
+        "extend": {
+          "title": "Extend the subscription?",
+          "description": "The period is extended from the later of now and its current end."
+        },
+        "revoke": {
+          "title": "Revoke the subscription?",
+          "description": "Access will stop immediately."
+        },
+        "cancel": {
+          "title": "Cancel the subscription?",
+          "description": "This cancels the subscription without closing the business."
+        }
+      }
     }
   },
   "Placeholder": {

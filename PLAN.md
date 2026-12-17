@@ -1074,8 +1074,18 @@ never shipped to POS users.
     tablet landscape and desktop in `en` and `tr`). The e2e run required stopping a stale local
     port-3001 Next process so the configured mock backend could start; no live backend integration
     was run.
-- [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
+- [x] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
   required `reason`, `durationDays` 1-3650, `replace` conflict handling.
+  - Added the cursor-paginated subscription history workspace to the admin business detail page,
+    with localized status/period rendering and responsive empty/loading/error states. Added separate
+    authenticated hooks for grant, extend, revoke and subscription-only cancel; dialogs validate the
+    audited reason and 1-3650 day duration, expose the grant `replace` conflict option, and refresh
+    server state after every response. Added MSW hook coverage and admin business e2e coverage across
+    English/Turkish phone, tablet portrait, tablet landscape and desktop projects.
+  - Verified: targeted admin unit tests (24 passed), `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm run build`, and
+    `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16). Live backend integration was
+    not run; e2e uses the repository mock backend.
 - [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
 - [ ] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
   /admin/design), behind the admin session from 9.1, with noindex, and update the e2e specs that use
