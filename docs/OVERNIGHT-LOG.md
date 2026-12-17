@@ -621,3 +621,19 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Result:** BLOCKED (human action required). Owner must connect ozandmrcn/POSWeb to Vercel, set NEXT_PUBLIC_API_URL per environment, protect main so merges require green CI, and report preview/production origins for backend CORS_ORIGINS/WEB_URL.
 
 **Tests run:** none (no code changed).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped, human-owned).
+
+**Three honest attempts (this turn):**
+
+1. gh auth status: gh 2.106.1 installed but not logged in (You are not logged into any GitHub hosts). No GH_TOKEN/GITHUB_TOKEN/VERCEL_TOKEN env vars set.
+2. Credential/tool check (no secrets printed): no ~/.config/gh/hosts.yml, no ~/.git-credentials, no .vercel/project.json, Vercel CLI not installed.
+3. GitHub API probe: unauthenticated GET https://api.github.com/repos/ozandmrcn/POSWeb returned 200 (repo readable), but branch protection / Vercel connection / env-var configuration require owner-authenticated GitHub and Vercel access, which is unavailable.
+
+**Result:** BLOCKED (human action required). Owner must connect ozandmrcn/POSWeb to Vercel, set NEXT_PUBLIC_API_URL per environment, protect main so merges require green CI, and report preview/production origins for backend CORS_ORIGINS/WEB_URL.
+
+**Tests run:** none (no code changed).
