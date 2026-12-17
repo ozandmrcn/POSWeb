@@ -12,6 +12,32 @@ PLAN.md item is completed, recording what changed and the test results.
 
 ## Entries
 
+### 2026-12-17 — PLAN item 0.6 (blocked confirmation, three honest attempts)
+
+**What changed:**
+
+- Re-attempted PLAN item 0.6 (first unchecked, non-skipped item) with three honest attempts;
+  all three failed, confirming the block recorded previously.
+- PLAN.md item 0.6 is now annotated with the block note (`**BLOCKED after 3 honest attempts (2026-12-17):**`).
+
+**Three honest attempts for item 0.6 (re-run):**
+
+1. `gh --version` / `gh auth status`: gh CLI 2.106.1 is installed but not logged in
+   (`gh auth status` reports "You are not logged into any GitHub hosts").
+2. Credential search: no `GH_TOKEN` env var, no `~/.config/gh/hosts.yml`, no `~/.git-credentials`.
+3. `gh api user` and `gh api repos/ozandmrcn/POSWeb`: both fail with
+   "To get started with GitHub CLI, please run: gh auth login" (or the GH_TOKEN hint).
+
+**Blocked:** the item requires GitHub repository access (Vercel import, branch protection
+on `main`) and Vercel account access to set environment variables. No GitHub/Vercel access
+exists in this environment; the backend owner must provide access (for example a `GH_TOKEN`
+or `gh auth login`). No code, tests or UI changed.
+
+**Test results:** none run (no code changed).
+
+**Left unverified:** all of item 0.6 (GitHub-to-Vercel connection, env vars,
+branch protection).
+
 ### 2026-12-17 — PLAN item 3.1j (Regenerate OpenAPI contract & align menu/bills/reports hooks)
 
 **What changed:**

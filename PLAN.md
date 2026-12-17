@@ -160,6 +160,7 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
   and protect `main` so merging requires green CI. Tell the backend owner the preview/production
   origins for `CORS_ORIGINS` and `WEB_URL`.
   - Done when: a preview deployment builds from a PR and `main` cannot merge with red CI.
+  - **BLOCKED after 3 honest attempts (2026-12-17):** gh CLI 2.106.1 installed but not logged in; no `GH_TOKEN` env var, no `~/.config/gh/hosts.yml`, no `~/.git-credentials`; `gh api user` and `gh api repos/ozandmrcn/POSWeb` both fail with "To get started with GitHub CLI, please run: gh auth login". GitHub/Vercel access required from the owner to complete this item.
 - Done when: a clean clone installs, runs on port 3001, passes CI, and the stack decisions are recorded.
 
 ## Phase 1: Responsive foundation and design system
