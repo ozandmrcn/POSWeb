@@ -1,19 +1,20 @@
 /*
- * Placeholder admin page (item 1.2 stub). It exists so the admin shell
- * navigation is fully usable before the real panel arrives in Phase 9;
- * that item replaces this file, keeping the route and shell intact.
+ * Admin business list page (Web PLAN 9.2).
+ *
+ * Server Component under the `(admin)` route group (which sets
+ * `robots: noindex, nofollow` at layout level). Scopes `QueryProvider`
+ * to the admin surface and guards access with `AdminRouteGuard`.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { QueryProvider } from "@/components/providers/query-provider";
+import { AdminBusinessesPageContent } from "@/features/admin/components/admin-businesses-page-content";
+import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
 
-export default async function AdminBusinessesPage() {
-  const t = await getTranslations("AdminShell");
-  const placeholder = await getTranslations("Placeholder");
-
+export default function AdminBusinessesPage() {
   return (
-    <PlaceholderPage
-      title={t("nav.businesses")}
-      description={placeholder("description")}
-    />
+    <QueryProvider>
+      <AdminRouteGuard>
+        <AdminBusinessesPageContent />
+      </AdminRouteGuard>
+    </QueryProvider>
   );
 }

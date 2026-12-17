@@ -275,6 +275,67 @@
       "users": "Users"
     }
   },
+  "AdminBusinesses": {
+    "guard": {
+      "checkingSession": "Checking administrator session"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "PENDING_PAYMENT": "Pending payment",
+      "PAST_DUE": "Past due",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Expired",
+      "CLOSED": "Closed"
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "CASHIER": "Cashier",
+      "WAITER": "Waiter"
+    },
+    "list": {
+      "title": "Businesses",
+      "subtitle": "Review registered businesses, subscription statuses, and member rosters.",
+      "filterLabel": "Filter by business status",
+      "filterAll": "All statuses",
+      "tableCaption": "Registered businesses",
+      "columns": {
+        "name": "Business",
+        "status": "Status",
+        "members": "Members",
+        "actions": "Actions"
+      },
+      "membersSummary": "{active} active / {total} total",
+      "viewDetail": "Details",
+      "loadMore": "Load more",
+      "loadingMore": "Loading more…",
+      "loading": "Loading businesses",
+      "emptyTitle": "No businesses found",
+      "emptyDescription": "No businesses match the selected filter.",
+      "errorTitle": "Could not load businesses.",
+      "retry": "Try again"
+    },
+    "detail": {
+      "backToList": "Back to businesses",
+      "loading": "Loading business details",
+      "errorTitle": "Could not load business details.",
+      "notFoundTitle": "Business not found",
+      "notFoundDescription": "This business does not exist or is no longer available.",
+      "memberCountLabel": "Members",
+      "closedAtLabel": "Closed at",
+      "membersTitle": "Members",
+      "membersCaption": "Business members and roles",
+      "memberColumns": {
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status"
+      },
+      "memberActive": "Active",
+      "memberInactive": "Inactive",
+      "emptyMembersTitle": "No members yet",
+      "emptyMembersDescription": "This business has no registered members."
+    }
+  },
   "Placeholder": {
     "description": "This screen is built in a later plan phase.",
     "demoText": "Placeholder content so the shell layout can be checked at every viewport in both orientations."

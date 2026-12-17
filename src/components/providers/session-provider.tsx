@@ -15,11 +15,11 @@
  */
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { usePathname } from "@/i18n/navigation";
 import { adminSession, session } from "@/lib/session/session";
 
-export function SessionProvider({ children }: { children: ReactNode }) {
+function SessionRestoreEffect() {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -33,5 +33,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void session.restoreSession();
   }, [pathname]);
 
-  return <>{children}</>;
+  return null;
+}
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Suspense fallback={null}>
+        <SessionRestoreEffect />
+      </Suspense>
+      {children}
+    </>
+  );
 }

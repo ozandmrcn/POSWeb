@@ -1,5 +1,5 @@
 /*
- * Query key factory for the admin surface (Web PLAN 9.1, decision D7).
+ * Query key factory for the admin surface (Web PLAN 9.1 / 9.2, decision D7).
  *
  * Admin identity is account-scoped (one active admin session), so the
  * keys carry no tenant slot. Every key starts with the "admin" prefix
@@ -11,12 +11,20 @@ export const adminKeys = {
   me: () => [...adminKeys.all(), "me"] as const,
   login: () => [...adminKeys.all(), "login"] as const,
   logout: () => [...adminKeys.all(), "logout"] as const,
-  businesses: (options: { status?: string; cursor?: string; limit?: number }) =>
+  businesses: (
+    options: {
+      status?: string | null;
+      cursor?: string | null;
+      limit?: number | null;
+    } = {},
+  ) =>
     [
       ...adminKeys.all(),
       "businesses",
-      options.status,
-      options.cursor,
-      options.limit,
+      options.status ?? null,
+      options.cursor ?? null,
+      options.limit ?? null,
     ] as const,
+  businessDetail: (businessId: string) =>
+    [...adminKeys.all(), "businesses", "detail", businessId] as const,
 };

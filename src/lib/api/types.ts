@@ -163,6 +163,8 @@ export type OwnedBusiness = Schemas["OwnedBusinessDto"];
 export type BusinessListResponse = Schemas["ListBusinessesResponseDto"];
 
 export type AdminBusinessDto = Schemas["AdminBusinessDto"];
+export type AdminBusinessMember = Schemas["AdminBusinessMemberDto"];
+export type AdminBusinessStatus = AdminBusinessDto["status"];
 
 export type AdminBusinessListResponse = Schemas["AdminBusinessListResponseDto"];
 

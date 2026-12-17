@@ -3332,4 +3332,141 @@ export const handlers = [
       );
     },
   ),
+
+  http.get("http://localhost:3000/v1/admin/businesses", ({ request }) => {
+    const authHeader = request.headers.get("authorization");
+    if (!authHeader) {
+      return HttpResponse.json(
+        { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+        { status: 401 },
+      );
+    }
+
+    const url = new URL(request.url);
+    const status = url.searchParams.get("status");
+    const cursor = url.searchParams.get("cursor");
+
+    const allBusinesses = [
+      {
+        businessId: "biz-1",
+        businessName: "Cafe Mavi",
+        status: "ACTIVE",
+        closedAt: null,
+        members: [
+          {
+            userId: "u-1",
+            userName: "Ayse Yilmaz",
+            userEmail: "owner@cafemavi.com",
+            role: "OWNER",
+            isActive: true,
+          },
+          {
+            userId: "u-2",
+            userName: "Mehmet Demir",
+            userEmail: "waiter@cafemavi.com",
+            role: "WAITER",
+            isActive: false,
+          },
+        ],
+      },
+      {
+        businessId: "biz-2",
+        businessName: "Roast House",
+        status: "PENDING_PAYMENT",
+        closedAt: null,
+        members: [
+          {
+            userId: "u-3",
+            userName: "Can Kaya",
+            userEmail: "can@roasthouse.com",
+            role: "OWNER",
+            isActive: true,
+          },
+        ],
+      },
+      {
+        businessId: "biz-3",
+        businessName: "Closed Bistro",
+        status: "CANCELLED",
+        closedAt: "2026-01-15T10:30:00.000Z",
+        members: [],
+      },
+    ];
+
+    const filtered = status
+      ? allBusinesses.filter((b) => b.status === status)
+      : allBusinesses;
+
+    if (!status && !cursor) {
+      return HttpResponse.json({
+        data: filtered.slice(0, 2),
+        meta: { nextCursor: "cursor-page-2", hasMore: true },
+      });
+    }
+
+    if (!status && cursor === "cursor-page-2") {
+      return HttpResponse.json({
+        data: filtered.slice(2),
+        meta: { nextCursor: null, hasMore: false },
+      });
+    }
+
+    return HttpResponse.json({
+      data: filtered,
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+
+  http.get(
+    "http://localhost:3000/v1/admin/businesses/:businessId",
+    ({ params, request }) => {
+      const authHeader = request.headers.get("authorization");
+      if (!authHeader) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+
+      if (String(params.businessId) === "business-unknown") {
+        return HttpResponse.json(
+          { error: { code: "NOT_FOUND", message: "Business not found." } },
+          { status: 404 },
+        );
+      }
+
+      if (String(params.businessId) === "biz-3") {
+        return HttpResponse.json({
+          businessId: "biz-3",
+          businessName: "Closed Bistro",
+          status: "CANCELLED",
+          closedAt: "2026-01-15T10:30:00.000Z",
+          members: [],
+        });
+      }
+
+      return HttpResponse.json({
+        businessId: String(params.businessId),
+        businessName: "Cafe Mavi",
+        status: "ACTIVE",
+        closedAt: null,
+        members: [
+          {
+            userId: "u-1",
+            userName: "Ayse Yilmaz",
+            userEmail: "owner@cafemavi.com",
+            role: "OWNER",
+            isActive: true,
+          },
+          {
+            userId: "u-2",
+            userName: "Mehmet Demir",
+            userEmail: "waiter@cafemavi.com",
+            role: "WAITER",
+            isActive: false,
+          },
+        ],
+      });
+    },
+  ),
 ];

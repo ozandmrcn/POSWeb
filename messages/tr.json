@@ -275,6 +275,67 @@
       "users": "Kullanıcılar"
     }
   },
+  "AdminBusinesses": {
+    "guard": {
+      "checkingSession": "Yönetici oturumu kontrol ediliyor"
+    },
+    "status": {
+      "ACTIVE": "Aktif",
+      "PENDING_PAYMENT": "Ödeme bekliyor",
+      "PAST_DUE": "Ödeme gecikmiş",
+      "CANCELLED": "İptal edildi",
+      "EXPIRED": "Süresi dolmuş",
+      "CLOSED": "Kapalı"
+    },
+    "roles": {
+      "OWNER": "İşletme sahibi",
+      "CASHIER": "Kasiyer",
+      "WAITER": "Garson"
+    },
+    "list": {
+      "title": "İşletmeler",
+      "subtitle": "Kayıtlı işletmeleri, abonelik durumlarını ve üye listelerini inceleyin.",
+      "filterLabel": "İşletme durumuna göre filtrele",
+      "filterAll": "Tüm durumlar",
+      "tableCaption": "Kayıtlı işletmeler",
+      "columns": {
+        "name": "İşletme",
+        "status": "Durum",
+        "members": "Üyeler",
+        "actions": "İşlemler"
+      },
+      "membersSummary": "{active} aktif / {total} toplam",
+      "viewDetail": "Detay",
+      "loadMore": "Daha fazla yükle",
+      "loadingMore": "Yükleniyor…",
+      "loading": "İşletmeler yükleniyor",
+      "emptyTitle": "İşletme bulunamadı",
+      "emptyDescription": "Seçilen filtreye uygun işletme yok.",
+      "errorTitle": "İşletmeler yüklenemedi.",
+      "retry": "Tekrar dene"
+    },
+    "detail": {
+      "backToList": "İşletmelere dön",
+      "loading": "İşletme detayları yükleniyor",
+      "errorTitle": "İşletme detayları yüklenemedi.",
+      "notFoundTitle": "İşletme bulunamadı",
+      "notFoundDescription": "Bu işletme mevcut değil veya artık erişilebilir değil.",
+      "memberCountLabel": "Üye sayısı",
+      "closedAtLabel": "Kapanış tarihi",
+      "membersTitle": "Üyeler",
+      "membersCaption": "İşletme üyeleri ve rolleri",
+      "memberColumns": {
+        "name": "Ad",
+        "email": "E-posta",
+        "role": "Rol",
+        "status": "Durum"
+      },
+      "memberActive": "Aktif",
+      "memberInactive": "Pasif",
+      "emptyMembersTitle": "Henüz üye yok",
+      "emptyMembersDescription": "Bu işletmede kayıtlı üye bulunmuyor."
+    }
+  },
   "Placeholder": {
     "description": "Bu ekran sonraki bir plan aşamasında oluşturulur.",
     "demoText": "Kabuk düzeninin her görünüm alanında ve her iki yönde de kontrol edilebilmesi için yer tutucu içerik."
