@@ -1048,7 +1048,8 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 ## Phase 9: Admin panel
 Scope follows decision D5. Separate admin login and session, `noindex`, admin code lazy-loaded and
 never shipped to POS users.
-- [ ] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
+- [x] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
+  - Completed (2026-12-17): added the admin auth route handlers under `src/app/api/admin/auth/{login,refresh,logout}` using the shared route-helpers with the admin cookie settings (`pos_admin_refresh_token`, path `/api/admin/auth`) and backend paths `/v1/admin/auth/*`; the admin session (`adminSession`) uses its own endpoints, channel and lock; the SessionProvider restores the admin session on `/admin` paths and never the user session there; added the admin feature hooks (login, logout, `GET /v1/admin/auth/me`) and the admin login form/page; cross-token isolation is guarded by tests (admin handlers ignore the user cookie, admin cookie is never set by the user login handler).
 - [ ] 9.2 Business list with filters and cursor pagination, business detail with members and status.
 - [ ] 9.3 Business lifecycle: close and reopen with the required reason.
 - [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
@@ -1171,3 +1172,4 @@ the backend:
 - Library default images (products and avatars) are not uploaded to the bucket yet, so those URLs
   answer 404 until they are.
 - The contact form destination and final marketing/legal copy need owner input.
+

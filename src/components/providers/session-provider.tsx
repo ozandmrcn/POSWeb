@@ -9,16 +9,29 @@
  * there is no signed-out flash. `restoreSession()` is single-flight, so a
  * StrictMode double-effect in development still refreshes only once. With
  * no cookie the handler answers 401 itself and no backend call is made.
+ * Admin routes are handled separately (item 9.1): the user session must
+ * never call its refresh handler on the admin surface; there the admin
+ * session restores from its own admin cookie instead.
  */
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { session } from "@/lib/session/session";
+import { usePathname } from "@/i18n/navigation";
+import { adminSession, session } from "@/lib/session/session";
 
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
   useEffect(() => {
+    if (pathname.startsWith("/admin")) {
+      // The admin surface has its own cookie and manager (item 9.1);
+      // the user session must never read or rotate the admin refresh
+      // token, so only the admin session restores here.
+      void adminSession.restoreSession();
+      return;
+    }
     void session.restoreSession();
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }

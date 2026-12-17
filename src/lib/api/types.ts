@@ -137,6 +137,12 @@ export type RegisterResponse = Schemas["RegisterResponseDto"];
 export type LoginRequest = Schemas["LoginRequestDto"];
 export type AuthBusiness = Schemas["AuthBusinessDto"];
 export type AuthTokens = Schemas["AuthTokensDto"];
+export type AdminLoginRequest = Schemas["AdminLoginRequestDto"];
+export type AdminAuthTokens = Schemas["AdminAuthTokensDto"];
+export type AdminMeResponse = Schemas["AdminMeResponseDto"];
+
+/** Admin login response: the backend token pair minus the cookie-only refresh token. */
+export type AdminLoginResponse = Omit<AdminAuthTokens, "refreshToken">;
 export type RefreshRequest = Schemas["RefreshRequestDto"];
 export type LogoutRequest = Schemas["LogoutRequestDto"];
 export type SwitchBusinessRequest = Schemas["SwitchBusinessRequestDto"];
@@ -155,6 +161,12 @@ export type CreateBusinessRequest = Schemas["CreateBusinessRequestDto"];
 export type UpdateBusinessRequest = Schemas["UpdateBusinessRequestDto"];
 export type OwnedBusiness = Schemas["OwnedBusinessDto"];
 export type BusinessListResponse = Schemas["ListBusinessesResponseDto"];
+
+export type AdminBusinessDto = Schemas["AdminBusinessDto"];
+
+export type AdminBusinessListResponse = Schemas["AdminBusinessListResponseDto"];
+
+export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
 
 /* ------------------------------------------------------------------ */
 /* Subscription plans and checkout                                     */
