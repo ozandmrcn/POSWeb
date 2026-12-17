@@ -240,6 +240,16 @@ export type ListStockMovementsResponse =
   Schemas["ListStockMovementsResponseDto"];
 
 /* ------------------------------------------------------------------ */
+/* QR menus                                                           */
+/* ------------------------------------------------------------------ */
+
+export type QrMenu = Schemas["QrMenuDto"];
+export type CreateQrMenuRequest = Schemas["CreateQrMenuRequestDto"];
+export type ListQrMenusResponse = Schemas["ListQrMenusResponseDto"];
+export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"];
+export type PublicQrMenuResponse = Schemas["PublicQrMenuResponseDto"];
+
+/* ------------------------------------------------------------------ */
 /* Reports, profile and staff                                         */
 /* ------------------------------------------------------------------ */
 

@@ -712,7 +712,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`
       (unrelated to this item). Not verified: real backend integration (MSW only) and e2e for the
       stock flow.
-- [ ] 3.1m QR Menu hooks (`src/features/qr-menus/hooks/`): `qrMenuKeys` with business slot (plus
+- [x] 3.1m QR Menu hooks (`src/features/qr-menus/hooks/`): `qrMenuKeys` with business slot (plus
   public key), `POST /v1/qr-menus` (OWNER), `GET /v1/qr-menus`, `GET /v1/qr-menus/{id}`,
   `PATCH /v1/qr-menus/{id}` (OWNER), `DELETE /v1/qr-menus/{id}` (OWNER),
   `GET /v1/qr-menus/{id}/qr` (OWNER/CASHIER, returns `{ id, name, menuPath, menuUrl, qrImageUrl,

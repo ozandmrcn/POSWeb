@@ -160,3 +160,33 @@ matrix (no UI changed in this item).
 
 **Left unverified:** real backend integration (MSW only), e2e tests for the stock flow, viewport
 matrix (no UI changed in this item).
+
+### 2026-12-17 — PLAN item 3.1m (QR Menu hooks)
+
+**What changed:**
+
+- Created `src/features/qr-menus/` with `keys.ts` (`qrMenuKeys` with the business slot for tenant-scoped keys, plus a tenant-agnostic `public` slot for the unauthenticated menu endpoint) and seven hooks following the 3.1d menu pattern:
+  - `useCreateQrMenu` — `POST /v1/qr-menus` (OWNER), returns the created `QrMenu`, invalidates the tenant list on success.
+  - `useListQrMenus` — `GET /v1/qr-menus` (OWNER/CASHIER), replayable GET via `withSessionRetry`.
+  - `useGetQrMenu` — `GET /v1/qr-menus/{id}` (OWNER/CASHIER), returns the `QrMenu` with `menuPath`, `menuUrl`, `qrImageUrl`, `qrImageDataUrl`, `productIds`; disabled until an id is supplied.
+  - `useUpdateQrMenu` — `PATCH /v1/qr-menus/{id}` (OWNER), returns the updated `QrMenu`, invalidates detail + list on success.
+  - `useDeleteQrMenu` — `DELETE /v1/qr-menus/{id}` (OWNER), answers `204`, invalidates all + detail + list on success.
+  - `useGetQrMenuQr` — `GET /v1/qr-menus/{id}/qr` (OWNER/CASHIER), returns the QR menu DTO per PLAN 3.1m; disabled until an id is supplied.
+  - `useGetPublicQrMenu` — unauthenticated `GET /v1/public/qr-menus/{id}` (`withAuth: false`, no bearer token), returns `PublicQrMenuResponse`; forwards an optional `If-None-Match` for ETag/304 support.
+- Added `QrMenu`, `CreateQrMenuRequest`, `ListQrMenusResponse`, `UpdateQrMenuRequest`, `PublicQrMenuResponse` aliases to `src/lib/api/types.ts` over the generated schema.
+- Added MSW handlers in `tests/unit/api/handlers.ts` for all endpoints (401 without Authorization, 400 validation, 404 unknown, 200/201/204 deterministic data, public 200 + 404).
+- Added unit tests `tests/unit/features/qr-menus/qr-menu-hooks.test.tsx` (25 tests) covering keys, every hook through MSW, signed-out 401, 404 unknown, cache invalidation on success, disabled-without-id, and the unauthenticated public menu.
+- Checked off PLAN.md item 3.1m.
+
+**Test results:**
+
+- Unit tests: 319 passed across 42 files (25 new QR menu tests).
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run format:check`: my files pass; 2 pre-existing unformatted files (`use-bill-realtime.ts`, `schema.d.ts`) unrelated to this change.
+- `npm run i18n:check`: key parity OK.
+- `npm run typecheck`: no new errors; only pre-existing `Record<string, never>` errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx` (unrelated to this item).
+- `npm run build`: not re-run (no UI changed; same pre-existing type errors as prior items).
+
+**Commit:** pending on branch `overnight/web`.
+
+**Left unverified:** real backend integration (MSW only), e2e tests for the QR menu flow, viewport matrix (no UI changed in this item).

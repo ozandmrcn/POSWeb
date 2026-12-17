@@ -2277,4 +2277,272 @@ export const handlers = [
       defaultAvatarId: null,
     }),
   ),
+
+  /* QR menu endpoints for the 3.1m hook tests. Requires an Authorization
+   * header like the real backend, except the public menu. Deterministic QR
+   * menu data follows `docs/openapi.json`. */
+  http.get(`${API_BASE}/v1/qr-menus`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "qr-1",
+          name: "Ana Menü",
+          isActive: true,
+          menuPath: "/qr-menu/qr-1",
+          menuUrl: null,
+          qrImageUrl: null,
+          qrImageDataUrl:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+          productIds: ["prod-1", "prod-2"],
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "qr-2",
+          name: "Yaz Menüsü",
+          isActive: false,
+          menuPath: "/qr-menu/qr-2",
+          menuUrl: null,
+          qrImageUrl: null,
+          qrImageDataUrl:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+          productIds: [],
+          createdAt: "2026-01-01T10:00:00.000Z",
+          updatedAt: "2026-01-02T10:00:00.000Z",
+        },
+      ],
+    });
+  }),
+  http.post(`${API_BASE}/v1/qr-menus`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { name?: string };
+    if (!body.name) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "The menu name is required.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: "qr-new",
+        name: body.name,
+        isActive: true,
+        menuPath: `/qr-menu/${body.name.toLowerCase().replace(/\s+/g, "-")}`,
+        menuUrl: null,
+        qrImageUrl: null,
+        qrImageDataUrl:
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        productIds: [],
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.get(`${API_BASE}/v1/qr-menus/:qrMenuId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      id: String(params.qrMenuId),
+      name: "Ana Menü",
+      isActive: true,
+      menuPath: "/qr-menu/qr-1",
+      menuUrl: null,
+      qrImageUrl: null,
+      qrImageDataUrl:
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      productIds: ["prod-1", "prod-2"],
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/qr-menus/:qrMenuId`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.qrMenuId) === "qr-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "QR menu not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        name?: string;
+        isActive?: boolean;
+      };
+      return HttpResponse.json({
+        id: String(params.qrMenuId),
+        name: body.name ?? "Ana Menü",
+        isActive: body.isActive ?? true,
+        menuPath: "/qr-menu/qr-1",
+        menuUrl: null,
+        qrImageUrl: null,
+        qrImageDataUrl:
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        productIds: ["prod-1", "prod-2"],
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-02T10:00:00.000Z",
+      });
+    },
+  ),
+  http.delete(`${API_BASE}/v1/qr-menus/:qrMenuId`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.get(`${API_BASE}/v1/qr-menus/:qrMenuId/qr`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      id: String(params.qrMenuId),
+      name: "Ana Menü",
+      isActive: true,
+      menuPath: "/qr-menu/qr-1",
+      menuUrl: null,
+      qrImageUrl: null,
+      qrImageDataUrl:
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+      productIds: ["prod-1", "prod-2"],
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.get(`${API_BASE}/v1/public/qr-menus/:qrMenuId`, ({ params }) => {
+    if (String(params.qrMenuId) === "qr-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "QR menu not found.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        id: String(params.qrMenuId),
+        name: "Ana Menü",
+        categories: [{ id: "cat-1", name: "Sıcak İçecekler" }],
+        items: [
+          {
+            id: "prod-1",
+            categoryId: "cat-1",
+            categoryName: "Sıcak İçecekler",
+            name: "Latte",
+            unitPriceKurus: 9500,
+            vatRatePercent: 10,
+            currency: "TRY",
+            imageUrl: null,
+          },
+        ],
+      },
+      {
+        headers: {
+          ETag: `"qr-${String(params.qrMenuId)}-1"`,
+        },
+      },
+    );
+  }),
 ];
