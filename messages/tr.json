@@ -1050,5 +1050,52 @@
     "dark": "Koyu",
     "light": "Açık",
     "system": "Sistem"
+  },
+  "ReportsPage": {
+    "loading": "Rapor yükleniyor…",
+    "errorTitle": "Rapor yüklenemedi",
+    "errorBody": "Rapor yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "eyebrow": "İşletim özeti",
+    "title": "Raporlar",
+    "body": "Aktif işletme için günlük ve aralık rapor verileri.",
+    "dailyView": "Günlük",
+    "rangeView": "Aralık",
+    "dailyTitle": "Günlük rapor",
+    "dailyBody": "Bir gün seçin ve gelirini, hesap sayısını ve sınıflandırmalarını görün.",
+    "date": "Tarih",
+    "today": "Bugün",
+    "dateCurrency": "API tarafından döndürülen para birimini gösterir (şu an TRY).",
+    "totalRevenue": "Toplam gelir",
+    "billsClosed": "Kapatılan hesap",
+    "averageBill": "Ortalama hesap",
+    "billTypesTitle": "Hesap tipleri",
+    "billTypes": {
+      "dine_in": "Dine-in",
+      "takeaway": "Takeaway",
+      "counter": "Counter"
+    },
+    "billTypesNone": "Bu dönemde hesap tipi yok.",
+    "productSalesTitle": "Ürün satışları",
+    "unitsSold": "{count} ürün satıldı",
+    "productSalesNone": "Bu dönemde satış yapan ürün yok.",
+    "rangeTitle": "Aralık raporu",
+    "rangeBody": "Bir aralık seçin (başlangıç/son) ve toplamları görün.",
+    "fromDate": "Başlangıç",
+    "toDate": "Bitiş",
+    "maxDays": "Maksimum 366 gün",
+    "rangePeriod": "Aralık {from} – {to}",
+    "grandTotal": "Genel toplam",
+    "totalVat": "Toplam KDV",
+    "totalDiscount": "Toplam indirim",
+    "paymentMethodsTitle": "Ödeme yöntemleri",
+    "paymentMethods": {
+      "cash": "Nakit",
+      "card": "Kart",
+      "meal_voucher": "Çeşitli kart",
+      "other": "Diğer"
+    },
+    "paymentMethodsNone": "Bu dönemde ödeme yöntemi yok.",
+    "noDailyData": "Bu tarihte günlük rapor yok.",
+    "noRangeData": "Aralık seçmeden rapor yok."
   }
 }

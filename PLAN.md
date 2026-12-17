@@ -1039,7 +1039,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   viewports.
 
 ## Phase 8: Reports
-- [ ] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
+- [x] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
   `GET /v1/reports/range?from=&to=`): revenue, bill count, VAT/discount totals, payment-method and
   bill-type breakdowns, product sales, date/range picker, empty days, read-only access allowed.
   Phone shows summary cards and ranked lists; tablet/desktop adds charts (lazy-loaded).

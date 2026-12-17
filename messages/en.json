@@ -1030,8 +1030,8 @@
       "listEmpty": "No staff members yet.",
       "statusActive": "Active",
       "statusInactive": "Inactive"
-  }
-},
+    }
+  },
   "BusinessSettings": {
     "title": "Business settings",
     "body": "Configure your cafe workspace.",
@@ -1050,5 +1050,52 @@
     "dark": "Dark",
     "light": "Light",
     "system": "System"
+  },
+  "ReportsPage": {
+    "loading": "Loading report…",
+    "errorTitle": "Couldn't load the report",
+    "errorBody": "The report could not be loaded. Check your connection and try again.",
+    "eyebrow": "Business insights",
+    "title": "Reports",
+    "body": "Daily and range report data for the active business.",
+    "dailyView": "Daily",
+    "rangeView": "Range",
+    "dailyTitle": "Daily report",
+    "dailyBody": "Pick a day to see its revenue, bill count and breakdowns.",
+    "date": "Date",
+    "today": "Today",
+    "dateCurrency": "Shows the currency returned by the API (currently TRY).",
+    "totalRevenue": "Total revenue",
+    "billsClosed": "Bills closed",
+    "averageBill": "Average bill",
+    "billTypesTitle": "Bill types",
+    "billTypes": {
+      "dine_in": "Dine-in",
+      "takeaway": "Takeaway",
+      "counter": "Counter"
+    },
+    "billTypesNone": "No bill types for this period.",
+    "productSalesTitle": "Product sales",
+    "unitsSold": "{count} unit(s) sold",
+    "productSalesNone": "No products sold in this period.",
+    "rangeTitle": "Range report",
+    "rangeBody": "Pick a from/to range to see totals over the range.",
+    "fromDate": "From",
+    "toDate": "To",
+    "maxDays": "Max 366 days",
+    "rangePeriod": "Range {from} – {to}",
+    "grandTotal": "Grand total",
+    "totalVat": "Total VAT",
+    "totalDiscount": "Total discount",
+    "paymentMethodsTitle": "Payment methods",
+    "paymentMethods": {
+      "cash": "Cash",
+      "card": "Card",
+      "meal_voucher": "Meal voucher",
+      "other": "Other"
+    },
+    "paymentMethodsNone": "No payment methods for this period.",
+    "noDailyData": "No daily report for this date.",
+    "noRangeData": "Select a range to see the report."
   }
 }

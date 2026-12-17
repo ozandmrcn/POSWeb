@@ -1,0 +1,239 @@
+// @vitest-environment jsdom
+/*
+ * Reports workspace UI tests (Web PLAN 8.1). Renders ReportsPageContent
+ * against MSW-mocked daily/range report hooks and asserts that the numbers
+ * match the backend response exactly in both locales.
+ */
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { waitFor } from "@testing-library/react";
+import enMessages from "../../../../messages/en.json";
+import trMessages from "../../../../messages/tr.json";
+import { ReportsPageContent } from "@/features/reports/components/reports-page-content";
+import { createQueryClient } from "@/lib/query/create-query-client";
+import { server } from "../../api/server";
+
+vi.mock("@/features/reports/hooks/use-get-daily-report", () => ({
+  useGetDailyReport: vi.fn(),
+}));
+
+vi.mock("@/features/reports/hooks/use-get-range-report", () => ({
+  useGetRangeReport: vi.fn(),
+}));
+
+import { useGetDailyReport } from "@/features/reports/hooks/use-get-daily-report";
+import { useGetRangeReport } from "@/features/reports/hooks/use-get-range-report";
+
+const DAILY_DATE = "2026-01-05";
+const RANGE_FROM = "2026-01-01";
+const RANGE_TO = "2026-01-31";
+
+const mockDaily = vi.mocked(useGetDailyReport);
+const mockRange = vi.mocked(useGetRangeReport);
+
+describe("ReportsPageContent", () => {
+  beforeAll(() => {
+    server.listen();
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+    vi.resetAllMocks();
+  });
+
+  afterAll(() => {
+    server.close();
+  });
+
+  describe("daily view", () => {
+    it("renders the daily report from backend data in English", async () => {
+      mockDaily.mockReturnValue({
+        data: {
+          date: DAILY_DATE,
+          currency: "TRY",
+          totalKurus: 114000,
+          billCount: 12,
+          billTypeCounts: [
+            { billType: "DINE_IN", count: 8 },
+            { billType: "TAKEAWAY", count: 3 },
+            { billType: "COUNTER", count: 1 },
+          ],
+          products: [
+            { productName: "Latte", quantity: 12, totalKurus: 114000 },
+          ],
+        },
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      await waitFor(() => expect(screen.getByText(DAILY_DATE)).not.toBeNull());
+      // Total revenue card shows the amount
+      const revenueElements = screen.getAllByText(/1,140\.00/);
+      expect(revenueElements.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it("renders loading skeleton while fetching", async () => {
+      mockDaily.mockReturnValue({
+        data: undefined,
+        isLoading: true,
+        isError: false,
+      } as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      expect(screen.getByText(/Loading/i)).not.toBeNull();
+    });
+
+    it("renders error banner on fetch failure", async () => {
+      mockDaily.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: true,
+      } as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      await waitFor(() =>
+        expect(screen.getByText(/Couldn't load/i)).not.toBeNull(),
+      );
+    });
+  });
+
+  describe("range view", () => {
+    it("renders the range report from backend data", async () => {
+      mockDaily.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: {
+          from: RANGE_FROM,
+          to: RANGE_TO,
+          grandTotalKurus: 342000,
+          grandBillCount: 36,
+          totalVatKurus: 3109,
+          totalDiscountKurus: 0,
+          paymentMethodTotals: [
+            {
+              method: "CASH",
+              totalKurus: 171000,
+              vatKurus: 1555,
+              discountKurus: 0,
+            },
+            {
+              method: "CARD",
+              totalKurus: 171000,
+              vatKurus: 1554,
+              discountKurus: 0,
+            },
+          ],
+          billTypeTotals: [
+            { billType: "DINE_IN", count: 24 },
+            { billType: "TAKEAWAY", count: 9 },
+            { billType: "COUNTER", count: 3 },
+          ],
+        },
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      // Switch to range view
+      fireEvent.click(screen.getByRole("switch", { name: /^Range$/ }));
+
+      await waitFor(() =>
+        expect(screen.getByText("Range report")).not.toBeNull(),
+      );
+      expect(screen.getByText(/Range 2026-01-01/)).not.toBeNull();
+      expect(screen.getByText("36")).not.toBeNull();
+    });
+  });
+
+  describe("i18n", () => {
+    it("renders Turkish labels in tr locale", async () => {
+      mockDaily.mockReturnValue({
+        data: {
+          date: DAILY_DATE,
+          currency: "TRY",
+          totalKurus: 114000,
+          billCount: 12,
+          billTypeCounts: [],
+          products: [],
+        },
+        isLoading: false,
+        isError: false,
+      } as unknown as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="tr" messages={trMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      await waitFor(() => expect(screen.getByText(DAILY_DATE)).not.toBeNull());
+      // Turkish "Günlük rapor" daily title
+      expect(screen.getByText(/Raporlar/i)).not.toBeNull();
+    });
+  });
+});

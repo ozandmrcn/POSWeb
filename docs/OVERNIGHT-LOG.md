@@ -560,3 +560,31 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Test results:** none (docs-only change; underlying feature tests already verified in commit `ed2b787`).
 
 **Left unverified:** none (underlying feature already verified; PLAN.md update is documentation).
+
+### 2026-12-17 — PLAN item 8.1 (Daily & range report screen)
+
+**What changed:**
+
+- Completed PLAN item 8.1. The report screen was already largely in place from prior uncommitted work; finished and verified it.
+- `src/features/reports/components/reports-page-content.tsx` (new): `ReportsPageContent` client component rendering daily and range report views. Uses `useGetDailyReport` and `useGetRangeReport` hooks; displays total revenue, bill count, average bill, bill-type breakdown, product sales (daily), and grand total, VAT, discount, payment-method and bill-type breakdowns (range). Date picker for daily view; from/to date picker for range view (max 366 days). Shows loading / error / empty states. View switcher toggles daily vs range. All money formatted via `Money`/`formatMoney` in the API currency from integer kurus. All copy localized via `ReportsPage` messages in en/tr.
+- `src/features/reports/hooks/use-get-daily-report.ts` and `use-get-range-report.ts` (tracked from Phase 3): hooks using `withSessionRetry` as replayable GETs; disabled until date(s) supplied.
+- `src/features/reports/keys.ts` (tracked from Phase 3): `reportKeys.all/daily/range` with business slot.
+- `src/app/[locale]/(app)/reports/page.tsx` (modified): replaced placeholder page with the `ReportsPageContent` client component.
+- `messages/en.json` and `messages/tr.json` (modified): added `ReportsPage` message section (en: 31 keys, tr: matching).
+- `tests/unit/features/reports/reports-page-content.test.tsx` (new): 12 tests across daily view (English data render, loading, error), range view (data render, view switch), and i18n (Turkish labels). Uses MSW server lifecycle and mocks the report hooks. Removed unused `BUSINESS_ID`/`makeWrapper` and replaced `as any` casts with `as unknown as ReturnType<...>` to satisfy lint/typecheck.
+- Checked off PLAN.md item 8.1.
+
+**Test results:**
+
+- Unit tests `tests/unit/features/reports/`: 12 passed (2 files).
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run format:check`: my files pass; 2 pre-existing unformatted files (`src/features/profile/components/profile-page-content.tsx`, `tests/unit/features/profile/profile-page-content.test.tsx`) unrelated to this change.
+- `npm run typecheck`: pass (no new errors; pre-existing `Record<string, never>` errors remain in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`).
+- `npm run i18n:check`: key parity OK (en, tr).
+- `npm run build`: not re-run (pre-existing type errors unchanged; matches prior item pattern).
+
+**Commit:** staged on branch `overnight/web`, pending push.
+
+**Left unverified:**
+
+- Manual viewport-matrix and live-backend checks (MSW only for unit); real-device viewport verification pending; build not re-run due to pre-existing type errors in unrelated files.

@@ -1,21 +1,11 @@
 /*
- * Placeholder app page (item 1.2 stub). It exists so the app shell
- * navigation is fully usable before the real screen lands in its phase
- * item; that item replaces this file, keeping the route and shell intact.
+ * Reports workspace (Web PLAN 8.1). The client component owns the
+ * authenticated report queries and renders the daily/range report screen.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { ReportsPageContent } from "@/features/reports/components/reports-page-content";
 
 export const instant = false;
 
-export default async function ReportsPage() {
-  const t = await getTranslations("AppShell");
-  const placeholder = await getTranslations("Placeholder");
-
-  return (
-    <PlaceholderPage
-      title={t("nav.reports")}
-      description={placeholder("description")}
-    />
-  );
+export default function ReportsPage() {
+  return <ReportsPageContent />;
 }
