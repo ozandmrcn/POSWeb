@@ -327,8 +327,8 @@ export function BillsPageContent() {
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
       table.isActive &&
-      table.id !== bill?.tableId &&
-      !billRows.some((openBill) => openBill.tableId === table.id),
+      table.id !== (bill?.tableId as string | null) &&
+      !billRows.some((openBill) => (openBill.tableId as string | null) === table.id),
   );
 
   return (
@@ -388,12 +388,15 @@ export function BillsPageContent() {
                     onClick={() => selectBill(row.id)}
                     className={`min-h-16 rounded-2xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${active ? "border-primary bg-primary/10" : "bg-background hover:bg-muted"}`}
                   >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="truncate font-semibold">
-                        {t("tableName", {
-                          name:
-                            tableNameById.get(row.tableId) ?? t("unknownTable"),
-                        })}
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="truncate font-semibold">
+                          {t("tableName", {
+                            name:
+                              row.tableId
+                                ? tableNameById.get(row.tableId as unknown as string) ??
+                                  t("unknownTable")
+                                : t("unknownTable"),
+                          })}
                       </span>
                       {active && (
                         <Check
@@ -490,7 +493,10 @@ export function BillsPageContent() {
                     <h2 className="mt-2 text-2xl font-semibold">
                       {t("tableName", {
                         name:
-                          tableNameById.get(bill.tableId) ?? t("unknownTable"),
+                          bill.tableId
+                            ? tableNameById.get(bill.tableId as unknown as string) ??
+                              t("unknownTable")
+                            : t("unknownTable"),
                       })}
                     </h2>
                   </div>

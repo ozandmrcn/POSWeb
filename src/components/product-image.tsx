@@ -7,6 +7,8 @@
  * async image load are caught to avoid breaking the layout when the
  * bucket is not yet populated.
  */
+"use client";
+
 import { useState } from "react";
 import Image from "next/image";
 import { ImageOff } from "lucide-react";

@@ -99,7 +99,12 @@ export function TablesPageContent() {
   const tableRows = tables.data?.data ?? [];
   const openBillByTable = useMemo(
     () =>
-      new Map((openBills.data?.data ?? []).map((bill) => [bill.tableId, bill])),
+      new Map(
+        (openBills.data?.data ?? []).map((bill) => [
+          bill.tableId as string | null,
+          bill,
+        ]),
+      ),
     [openBills.data?.data],
   );
   const selectedTable =
@@ -258,7 +263,7 @@ export function TablesPageContent() {
           ) : (
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {tableRows.map((table) => {
-                const bill = openBillByTable.get(table.id);
+                const bill = openBillByTable.get(table.id as string | null);
                 const selected = table.id === selectedTableId;
                 const seats = tableSeats(table);
                 const numericName = /^\d+$/.test(table.name.trim());
