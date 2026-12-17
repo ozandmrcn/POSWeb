@@ -130,9 +130,7 @@ describe("InviteRedeemForm validation (tr)", () => {
     );
 
     expect(await screen.findByText("Davet kodunuzu girin.")).toBeTruthy();
-    expect(
-      screen.getByText("Ad en az 2 karakter olmalıdır."),
-    ).toBeTruthy();
+    expect(screen.getByText("Ad en az 2 karakter olmalıdır.")).toBeTruthy();
   });
 });
 
@@ -158,7 +156,9 @@ describe("InviteRedeemForm errors", () => {
     await fill(screen.getByLabelText("Password"), "correct-password");
     fireEvent.click(screen.getByRole("button", { name: "Redeem invite" }));
 
-    expect(await screen.findByText("Failed to redeem invite. Please try again.")).toBeTruthy();
+    expect(
+      await screen.findByText("Failed to redeem invite. Please try again."),
+    ).toBeTruthy();
     expect(screen.queryByText(/raw error detail marker/)).toBeNull();
   });
 
@@ -178,7 +178,9 @@ describe("InviteRedeemForm errors", () => {
     await fill(screen.getByLabelText("Parola"), "correct-password");
     fireEvent.click(screen.getByRole("button", { name: "Davetiye kullan" }));
 
-    expect(await screen.findByText("Davet başarısız oldu. Lütfen tekrar deneyin.")).toBeTruthy();
+    expect(
+      await screen.findByText("Davet başarısız oldu. Lütfen tekrar deneyin."),
+    ).toBeTruthy();
     expect(screen.queryByText(/raw detail marker/)).toBeNull();
   });
 });
@@ -191,7 +193,13 @@ describe("InviteRedeemForm success flow (en)", () => {
       http.post(`${API_BASE}/v1/staff-invites/redeem`, async () => {
         redeemCalls += 1;
         return HttpResponse.json(
-          { id: "staff-2", name: "Test Owner", email: "owner@example.test", role: "WAITER", isActive: true },
+          {
+            id: "staff-2",
+            name: "Test Owner",
+            email: "owner@example.test",
+            role: "WAITER",
+            isActive: true,
+          },
           { status: 201 },
         );
       }),
@@ -223,7 +231,13 @@ describe("InviteRedeemForm success flow (en)", () => {
     server.use(
       http.post(`${API_BASE}/v1/staff-invites/redeem`, async () => {
         return HttpResponse.json(
-          { id: "staff-2", name: "Test Owner", email: "owner@example.test", role: "WAITER", isActive: true },
+          {
+            id: "staff-2",
+            name: "Test Owner",
+            email: "owner@example.test",
+            role: "WAITER",
+            isActive: true,
+          },
           { status: 201 },
         );
       }),
