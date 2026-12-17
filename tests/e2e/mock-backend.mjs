@@ -734,6 +734,45 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/close" &&
+    request.method === "POST"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      ...e2eAdminBusinesses[0],
+      closedAt: "2026-12-18T10:30:00.000Z",
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-3/reopen" &&
+    request.method === "POST"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      ...e2eAdminBusinesses[2],
+      status: "ACTIVE",
+      closedAt: null,
+    });
+    return;
+  }
+
   if (path.startsWith("/v1/admin/businesses/") && request.method === "GET") {
     const authHeader = String(request.headers.authorization ?? "");
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";

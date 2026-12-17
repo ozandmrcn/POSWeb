@@ -333,7 +333,22 @@
       "memberActive": "Active",
       "memberInactive": "Inactive",
       "emptyMembersTitle": "No members yet",
-      "emptyMembersDescription": "This business has no registered members."
+      "emptyMembersDescription": "This business has no registered members.",
+      "closeAction": "Close business",
+      "reopenAction": "Reopen business",
+      "closeDialogTitle": "Close this business?",
+      "reopenDialogTitle": "Reopen this business?",
+      "closeDialogDescription": "Closing disables POS access and records the reason in the admin audit trail.",
+      "reopenDialogDescription": "Reopening makes the business available again according to its subscription state.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Enter a reason (1–500 characters)",
+      "reasonError": "Enter a reason between 1 and 500 characters.",
+      "mutationError": "The business lifecycle change could not be completed.",
+      "cancelAction": "Cancel",
+      "confirmCloseAction": "Confirm close",
+      "confirmReopenAction": "Confirm reopen",
+      "submitting": "Saving…",
+      "closeDialog": "Close dialog"
     }
   },
   "Placeholder": {

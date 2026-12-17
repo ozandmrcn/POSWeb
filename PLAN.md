@@ -1053,7 +1053,21 @@ never shipped to POS users.
 - [x] 9.2 Business list with filters and cursor pagination, business detail with members and status.
   - Completed (2026-12-17): added `useAdminBusinesses` (`GET /v1/admin/businesses` with status filter and cursor/limit) and `useAdminBusiness` (`GET /v1/admin/businesses/{businessId}`) using `adminSession.withSessionRetry` and `adminKeys`; added `AdminRouteGuard` (restores `adminSession`, redirects unauthenticated visitors to `/admin/login`), `AdminBusinessesPageContent` (status filter pills, `ResponsiveTable` cards/table, cursor "Load more" pagination, loading/empty/error states), and `AdminBusinessDetailContent` (status/closedAt badge, member roster with roles and active state, 404 handling); wired `/[locale]/admin/businesses` and `/[locale]/admin/businesses/[businessId]` with `en`/`tr` translations (`AdminBusinesses.*`).
   - Verified: `npm run lint -- --max-warnings=0`, `npm run typecheck`, `npm run i18n:check`, `npm test` (58 files, 468 tests), `npm run build`, and `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16 across phone-320, tablet-portrait, tablet-landscape, desktop in `en` and `tr` against mock-backend). Not verified: live backend integration (MSW and mock-backend only).
-- [ ] 9.3 Business lifecycle: close and reopen with the required reason.
+- [x] 9.3 Business lifecycle: close and reopen with the required reason.
+  - Added separate admin mutation hooks for `POST /v1/admin/businesses/{id}/close` and
+    `/reopen`, sending the required audited reason and refreshing the detail/list query state.
+    The business detail workspace now provides localized, touch-sized close/reopen actions with
+    a mobile bottom-sheet dialog, 1-500 character validation, pending and failure states, and no
+    optimistic lifecycle status.
+  - Added MSW hook/component coverage for both mutations, required-reason validation and the
+    Turkish reopen action. Extended the Playwright admin business flow with close confirmation,
+    reason entry, dialog completion and overflow checks.
+  - Verified: targeted admin tests (16 passed), `npm run lint -- --max-warnings=0`,
+    `npm run typecheck`, `npm run i18n:check`, `npm run format:check`, `npm run build`, and
+    `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16 across phone, tablet portrait,
+    tablet landscape and desktop in `en` and `tr`). The e2e run required stopping a stale local
+    port-3001 Next process so the configured mock backend could start; no live backend integration
+    was run.
 - [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
   required `reason`, `durationDays` 1-3650, `replace` conflict handling.
 - [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.

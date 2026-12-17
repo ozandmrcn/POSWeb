@@ -333,7 +333,22 @@
       "memberActive": "Aktif",
       "memberInactive": "Pasif",
       "emptyMembersTitle": "Henüz üye yok",
-      "emptyMembersDescription": "Bu işletmede kayıtlı üye bulunmuyor."
+      "emptyMembersDescription": "Bu işletmede kayıtlı üye bulunmuyor.",
+      "closeAction": "İşletmeyi kapat",
+      "reopenAction": "İşletmeyi yeniden aç",
+      "closeDialogTitle": "Bu işletme kapatılsın mı?",
+      "reopenDialogTitle": "Bu işletme yeniden açılsın mı?",
+      "closeDialogDescription": "Kapatma, POS erişimini devre dışı bırakır ve nedeni yönetici denetim kaydına ekler.",
+      "reopenDialogDescription": "Yeniden açma, işletmeyi abonelik durumuna göre tekrar kullanılabilir yapar.",
+      "reasonLabel": "Gerekçe",
+      "reasonPlaceholder": "Gerekçe girin (1–500 karakter)",
+      "reasonError": "1 ile 500 karakter arasında bir gerekçe girin.",
+      "mutationError": "İşletme yaşam döngüsü değiştirilemedi.",
+      "cancelAction": "Vazgeç",
+      "confirmCloseAction": "Kapatmayı onayla",
+      "confirmReopenAction": "Yeniden açmayı onayla",
+      "submitting": "Kaydediliyor…",
+      "closeDialog": "Diyaloğu kapat"
     }
   },
   "Placeholder": {

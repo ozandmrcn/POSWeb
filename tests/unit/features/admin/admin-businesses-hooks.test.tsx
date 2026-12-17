@@ -18,6 +18,8 @@ import {
 import { adminKeys } from "@/features/admin/keys";
 import { useAdminBusinesses } from "@/features/admin/hooks/use-admin-businesses";
 import { useAdminBusiness } from "@/features/admin/hooks/use-admin-business";
+import { useAdminCloseBusiness } from "@/features/admin/hooks/use-admin-close-business";
+import { useAdminReopenBusiness } from "@/features/admin/hooks/use-admin-reopen-business";
 import { server } from "../../api/server";
 
 beforeAll(() => {
@@ -184,5 +186,38 @@ describe("useAdminBusiness", () => {
       timeout: 3000,
     });
     expect(result.current.error).toMatchObject({ status: 404 });
+  });
+});
+
+describe("admin business lifecycle mutations (9.3)", () => {
+  it("closes a business with the audited reason", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+    const { result } = renderHook(
+      () => useAdminCloseBusiness({ client, manager }),
+      {
+        wrapper: createWrapper(),
+      },
+    );
+
+    result.current.mutate({ businessId: "biz-1", reason: "Compliance review" });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.closedAt).toBe("2026-12-18T10:30:00.000Z");
+  });
+
+  it("reopens a business with the audited reason", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+    const { result } = renderHook(
+      () => useAdminReopenBusiness({ client, manager }),
+      {
+        wrapper: createWrapper(),
+      },
+    );
+
+    result.current.mutate({ businessId: "biz-3", reason: "Review completed" });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.closedAt).toBeNull();
+    expect(result.current.data?.status).toBe("ACTIVE");
   });
 });

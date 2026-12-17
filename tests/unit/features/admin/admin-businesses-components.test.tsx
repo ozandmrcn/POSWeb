@@ -211,4 +211,55 @@ describe("AdminBusinessDetailContent", () => {
       { timeout: 3000 },
     );
   });
+
+  it("requires a reason before closing and submits the lifecycle action", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+
+    renderWithProviders(
+      <AdminBusinessDetailContent
+        businessId="biz-1"
+        client={client}
+        manager={manager}
+      />,
+      "en",
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Close business" }),
+      ).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Close business" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm close" }));
+    expect(
+      screen.getByText("Enter a reason between 1 and 500 characters."),
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Reason"), {
+      target: { value: "Compliance review" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("renders the reopen action for a closed business", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+
+    renderWithProviders(
+      <AdminBusinessDetailContent
+        businessId="biz-3"
+        client={client}
+        manager={manager}
+      />,
+      "tr",
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "İşletmeyi yeniden aç" }),
+      ).toBeTruthy();
+    });
+  });
 });

@@ -169,6 +169,9 @@ export type AdminBusinessStatus = AdminBusinessDto["status"];
 export type AdminBusinessListResponse = Schemas["AdminBusinessListResponseDto"];
 
 export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
+export type AdminCloseBusinessRequest = Schemas["AdminCloseBusinessRequestDto"];
+export type AdminReopenBusinessRequest =
+  Schemas["AdminReopenBusinessRequestDto"];
 
 /* ------------------------------------------------------------------ */
 /* Subscription plans and checkout                                     */

@@ -3469,4 +3469,42 @@ export const handlers = [
       });
     },
   ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/close",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        businessId: String(params.businessId),
+        businessName: "Cafe Mavi",
+        status: "ACTIVE",
+        closedAt: "2026-12-18T10:30:00.000Z",
+        members: [],
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/reopen",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        businessId: String(params.businessId),
+        businessName: "Closed Bistro",
+        status: "ACTIVE",
+        closedAt: null,
+        members: [],
+      });
+    },
+  ),
 ];

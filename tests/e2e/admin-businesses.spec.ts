@@ -26,6 +26,10 @@ const COPY = {
     allStatuses: "All statuses",
     membersHeading: "Members",
     backToList: "Back to businesses",
+    closeAction: "Close business",
+    closeDialogTitle: "Close this business?",
+    confirmClose: "Confirm close",
+    reasonLabel: "Reason",
   },
   tr: {
     loginHeading: "Giriş yap",
@@ -38,6 +42,10 @@ const COPY = {
     allStatuses: "Tüm durumlar",
     membersHeading: "Üyeler",
     backToList: "İşletmelere dön",
+    closeAction: "İşletmeyi kapat",
+    closeDialogTitle: "Bu işletme kapatılsın mı?",
+    confirmClose: "Kapatmayı onayla",
+    reasonLabel: "Gerekçe",
   },
 } as const;
 
@@ -119,6 +127,15 @@ for (const locale of LOCALES) {
       await expect(
         page.getByText("owner@cafemavi.com").locator("visible=true").first(),
       ).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+
+      await page.getByRole("button", { name: c.closeAction }).click();
+      await expect(
+        page.getByRole("heading", { name: c.closeDialogTitle }),
+      ).toBeVisible();
+      await page.getByLabel(c.reasonLabel).fill("Compliance review");
+      await page.getByRole("button", { name: c.confirmClose }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       await expectNoHorizontalOverflow(page);
 
       await page.getByRole("link", { name: c.backToList }).click();
