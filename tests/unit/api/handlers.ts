@@ -2971,4 +2971,332 @@ export const handlers = [
       );
     },
   ),
+  /*
+   * Invoice / e-Document endpoints for the 3.1o hook tests. Requires an
+   * Authorization header like the real backend. Deterministic invoice data
+   * follows `docs/openapi.json`; money stays integer kurus. Creation and
+   * retry require an `Idempotency-Key` header (retained for 24 hours by
+   * the backend). Both answer `503 FEATURE_DISABLED` until backend Phase
+   * 14.0 configures an e-Document integrator.
+   */
+  http.post(
+    `${API_BASE}/v1/bills/:billId/invoices`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        buyer?: {
+          name?: string;
+          email?: string | null;
+          address?: string | null;
+        };
+        documentType?: string;
+      };
+      if (
+        !body.buyer ||
+        typeof body.buyer.name !== "string" ||
+        body.buyer.name.length === 0 ||
+        body.buyer.name.length > 200
+      ) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "VALIDATION_FAILED",
+              message: "The buyer name is required (1-200 characters).",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      if (String(params.billId) === "bill-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Bill not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.billId) === "bill-open") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "BILL_NOT_CLOSED",
+              message: "An invoice request requires a closed bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.billId) === "bill-already-invoiced") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "INVOICE_REQUEST_ALREADY_EXISTS",
+              message:
+                "An active or accepted invoice request already exists for this bill.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.billId) === "bill-unavailable") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "FEATURE_DISABLED",
+              message: "The e-Document integrator is not configured.",
+            },
+          },
+          { status: 503 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: "invoice-1",
+          billId: String(params.billId),
+          documentType: body.documentType ?? "E_ARCHIVE",
+          status: "QUEUED",
+          buyer: {
+            name: body.buyer.name,
+            email: body.buyer.email ?? null,
+            address: body.buyer.address ?? null,
+          },
+          providerReference: null,
+          documentUrl: null,
+          issuedAt: null,
+          testMarking: null,
+          errorCode: null,
+          errorMessage: null,
+          attempts: 1,
+          sentAt: null,
+          acceptedAt: null,
+          failedAt: null,
+          retriedAt: null,
+          createdByUserId: "user-1",
+          retriedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+        { status: 202 },
+      );
+    },
+  ),
+  http.get(`${API_BASE}/v1/bills/:billId/invoices`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    if (String(params.billId) === "bill-unknown") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "NOT_FOUND",
+            message: "Bill not found in this business.",
+          },
+        },
+        { status: 404 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "invoice-1",
+          billId: String(params.billId),
+          documentType: "E_ARCHIVE",
+          status: "QUEUED",
+          buyer: { name: "Ayse Yilmaz", email: null, address: null },
+          providerReference: null,
+          documentUrl: null,
+          issuedAt: null,
+          testMarking: null,
+          errorCode: null,
+          errorMessage: null,
+          attempts: 1,
+          sentAt: null,
+          acceptedAt: null,
+          failedAt: null,
+          retriedAt: null,
+          createdByUserId: "user-1",
+          retriedByUserId: null,
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:00:00.000Z",
+        },
+      ],
+    });
+  }),
+  http.get(
+    `${API_BASE}/v1/bills/:billId/invoices/:invoiceId`,
+    ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.billId) === "bill-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Bill not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.invoiceId) === "invoice-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Invoice request not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      return HttpResponse.json({
+        id: String(params.invoiceId),
+        billId: String(params.billId),
+        documentType: "E_ARCHIVE",
+        status: "QUEUED",
+        buyer: { name: "Ayse Yilmaz", email: null, address: null },
+        providerReference: null,
+        documentUrl: null,
+        issuedAt: null,
+        testMarking: null,
+        errorCode: null,
+        errorMessage: null,
+        attempts: 1,
+        sentAt: null,
+        acceptedAt: null,
+        failedAt: null,
+        retriedAt: null,
+        createdByUserId: "user-1",
+        retriedByUserId: null,
+        createdAt: "2026-01-01T11:00:00.000Z",
+        updatedAt: "2026-01-01T11:00:00.000Z",
+      });
+    },
+  ),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/invoices/:invoiceId/retry`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (!request.headers.get("Idempotency-Key")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "IDEMPOTENCY_KEY_REUSED",
+              message: "The Idempotency-Key header is required.",
+            },
+          },
+          { status: 400 },
+        );
+      }
+      if (String(params.invoiceId) === "invoice-unknown") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "NOT_FOUND",
+              message: "Invoice request not found in this business.",
+            },
+          },
+          { status: 404 },
+        );
+      }
+      if (String(params.invoiceId) === "invoice-not-retryable") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "INVOICE_NOT_RETRYABLE",
+              message: "Only a FAILED invoice request can be retried.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.billId) === "bill-unavailable") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "FEATURE_DISABLED",
+              message: "The e-Document integrator is not configured.",
+            },
+          },
+          { status: 503 },
+        );
+      }
+      return HttpResponse.json(
+        {
+          id: String(params.invoiceId),
+          billId: String(params.billId),
+          documentType: "E_ARCHIVE",
+          status: "QUEUED",
+          buyer: { name: "Ayse Yilmaz", email: null, address: null },
+          providerReference: null,
+          documentUrl: null,
+          issuedAt: null,
+          testMarking: null,
+          errorCode: null,
+          errorMessage: null,
+          attempts: 2,
+          sentAt: null,
+          acceptedAt: null,
+          failedAt: null,
+          retriedAt: "2026-01-01T11:05:00.000Z",
+          createdByUserId: "user-1",
+          retriedByUserId: "user-1",
+          createdAt: "2026-01-01T11:00:00.000Z",
+          updatedAt: "2026-01-01T11:05:00.000Z",
+        },
+        { status: 202 },
+      );
+    },
+  ),
 ];

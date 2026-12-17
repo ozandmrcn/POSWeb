@@ -248,3 +248,29 @@ matrix (no UI changed in this item).
 
 **Left unverified:** real backend integration (MSW only), e2e tests for the receipt flow, viewport
 matrix (no UI changed in this item).
+
+### 2026-12-17 — PLAN item 3.1o (Invoice / e-Document hooks)
+
+**What changed:**
+
+- Created `src/features/invoices/` with `keys.ts` (`invoiceKeys` with the business slot: `all`/`list`/`detail`/`create`/`retry`) and four hooks following the 3.1d menu pattern:
+  - `useCreateInvoiceRequest` — `POST /v1/bills/{billId}/invoices` (`Idempotency-Key`, OWNER/CASHIER, one key per intent, `503` until Phase 14.0), returns the `InvoiceRequest` (202 QUEUED), invalidates the invoice list for the bill on success.
+  - `useListInvoiceRequests` — `GET /v1/bills/{billId}/invoices` (replayable GET). Disabled without a bill id.
+  - `useGetInvoiceRequest` — `GET /v1/bills/{billId}/invoices/{invoiceId}` (replayable GET). Disabled without a bill or invoice id.
+  - `useRetryInvoiceRequest` — `POST /v1/bills/{billId}/invoices/{invoiceId}/retry` (`Idempotency-Key`, OWNER/CASHIER, one key per intent, `503` until Phase 14.0), invalidates detail + list on success.
+- Added `InvoiceBuyer`, `CreateInvoiceRequest`, `InvoiceRequest`, and `ListInvoiceRequestsResponse` type aliases to `src/lib/api/types.ts` over the generated schema.
+- Added MSW handlers in `tests/unit/api/handlers.ts` for all four endpoints (401 without Authorization, 400 missing `Idempotency-Key` / invalid buyer, 404 unknown bill or invoice, 409 not closed / already exists / not retryable, 503 `FEATURE_DISABLED`, deterministic 202 data).
+- Added unit tests `tests/unit/features/invoices/invoice-hooks.test.tsx` (29 tests) covering keys, every hook through MSW, signed-out 401, 404 unknown, `503 FEATURE_DISABLED`, idempotency-key generation and passthrough, cache invalidation on success, and disabled-without-id states.
+
+**Test results:**
+
+- Unit tests: 29/29 pass in `tests/unit/features/invoices/invoice-hooks.test.tsx`; full suite 383 passed across 44 files.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npx prettier --check`: my files pass; 3 pre-existing unformatted files (`docs/OVERNIGHT-LOG.md`, `use-bill-realtime.ts`, `schema.d.ts`) unrelated to this change.
+- `npm run i18n:check`: key parity OK.
+- `npm run typecheck`: no new errors; only pre-existing `Record<string, never>` errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx` (unrelated to this item).
+- `npm run build`: not re-run (no UI changed; same pre-existing type errors as prior items).
+
+**Commit:** pending on branch `overnight/web`.
+
+**Left unverified:** real backend integration (MSW only), e2e tests for the invoice flow, viewport matrix (no UI changed in this item).

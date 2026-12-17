@@ -268,6 +268,16 @@ export type FiscalRecord = Schemas["FiscalRecordDto"];
 export type RecordFiscalResultRequest = Schemas["RecordFiscalResultRequestDto"];
 
 /* ------------------------------------------------------------------ */
+/* Invoices / e-Document                                              */
+/* ------------------------------------------------------------------ */
+
+export type InvoiceBuyer = Schemas["InvoiceBuyerResponseDto"];
+export type CreateInvoiceRequest = Schemas["CreateInvoiceRequestDto"];
+export type InvoiceRequest = Schemas["InvoiceRequestDto"];
+export type ListInvoiceRequestsResponse =
+  Schemas["ListInvoiceRequestsResponseDto"];
+
+/* ------------------------------------------------------------------ */
 /* Reports, profile and staff                                         */
 /* ------------------------------------------------------------------ */
 
