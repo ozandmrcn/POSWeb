@@ -24,15 +24,102 @@ const sessions = new Map();
 const accessIndex = new Map();
 let sequence = 0;
 
-function nextTokenPair(sessionId) {
+// Seeded active business + owner for two-client POS realtime e2e (Web PLAN 5.4).
+const E2E_BUSINESS_ID = "business-e2e";
+users.set("realtime@demo.cafe", {
+  id: "user-e2e-owner",
+  name: "Realtime Owner",
+  email: "realtime@demo.cafe",
+  password: "Demo!2345",
+  userRole: "OWNER",
+  businessId: E2E_BUSINESS_ID,
+  businessName: "Realtime Cafe",
+  businessStatus: "ACTIVE",
+});
+
+const e2eTables = [
+  {
+    id: "table-1",
+    name: "Table 1",
+    seats: 4,
+    isActive: true,
+    createdAt: "2026-01-01T09:00:00.000Z",
+    updatedAt: "2026-01-01T09:00:00.000Z",
+  },
+  {
+    id: "table-2",
+    name: "Table 2",
+    seats: 2,
+    isActive: true,
+    createdAt: "2026-01-01T09:00:00.000Z",
+    updatedAt: "2026-01-01T09:00:00.000Z",
+  },
+];
+
+const e2eBills = new Map();
+const wsClients = new Map();
+
+function pushWsPacket(client, packet) {
+  client.queue.push(packet);
+  if (client.pendingPoll) {
+    const { response } = client.pendingPoll;
+    client.pendingPoll = null;
+    const payload = client.queue.join("\x1e");
+    client.queue.length = 0;
+    response.writeHead(200, { "Content-Type": "text/plain; charset=UTF-8" });
+    response.end(payload);
+  }
+}
+
+function broadcastBillUpdated(businessId, bill, previousTableId = null) {
+  const packet = `42/ws,${JSON.stringify([
+    "bill.updated",
+    { bill, previousTableId },
+  ])}`;
+  for (const client of wsClients.values()) {
+    if (client.businessId === businessId && client.nsConnected) {
+      pushWsPacket(client, packet);
+    }
+  }
+}
+
+function requireAuth(request, response) {
+  const authorization = request.headers.authorization ?? "";
+  const accessToken = authorization.replace(/^Bearer\s+/i, "");
+  const sessionId = accessIndex.get(accessToken);
+  const session = sessionId ? sessions.get(sessionId) : undefined;
+  if (!session) {
+    sendError(
+      response,
+      401,
+      "AUTHENTICATION_REQUIRED",
+      "Authentication is required.",
+    );
+    return null;
+  }
+  const user = users.get(session.email);
+  return { sessionId, session, user };
+}
+
+function nextTokenPair(sessionId, user = null) {
   sequence += 1;
+  const businessId = user?.businessId ?? null;
   return {
     accessToken: `mock-access-${sequence}`,
     refreshToken: `mock-refresh-${sequence}`,
     sessionId,
     expiresIn: 900,
-    activeBusinessId: null,
-    businesses: [],
+    activeBusinessId: businessId,
+    businesses: businessId
+      ? [
+          {
+            id: businessId,
+            name: user.businessName,
+            role: user.userRole,
+            status: user.businessStatus,
+          },
+        ]
+      : [],
   };
 }
 
@@ -43,7 +130,10 @@ function applyCors(request, response) {
     ? origin
     : "http://localhost:3001";
   response.setHeader("Access-Control-Allow-Origin", allowed);
-  response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  response.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PATCH, DELETE, OPTIONS",
+  );
   response.setHeader(
     "Access-Control-Allow-Headers",
     "Content-Type, Authorization, Idempotency-Key, If-Match, X-Request-Id",
@@ -165,7 +255,7 @@ const server = createServer(async (request, response) => {
     }
     sequence += 1;
     const sessionId = `session-${sequence}`;
-    const tokens = nextTokenPair(sessionId);
+    const tokens = nextTokenPair(sessionId, user);
     sessions.set(sessionId, { email, currentRefresh: tokens.refreshToken });
     accessIndex.set(tokens.accessToken, sessionId);
     sendJson(response, 200, tokens);
@@ -190,7 +280,8 @@ const server = createServer(async (request, response) => {
       return;
     }
     const [sessionId, session] = matched;
-    const tokens = nextTokenPair(sessionId);
+    const user = users.get(session.email);
+    const tokens = nextTokenPair(sessionId, user);
     session.currentRefresh = tokens.refreshToken;
     accessIndex.set(tokens.accessToken, sessionId);
     sendJson(response, 200, tokens);
@@ -228,16 +319,237 @@ const server = createServer(async (request, response) => {
       userId: user.id,
       userName: user.name,
       userEmail: user.email,
-      userRole: null,
-      businessId: null,
-      businessName: null,
-      businessStatus: null,
+      userRole: user.userRole ?? null,
+      businessId: user.businessId ?? null,
+      businessName: user.businessName ?? null,
+      businessStatus: user.businessStatus ?? null,
       accessEndsAt: null,
       activeSessionId: sessionId,
       avatarUrl: null,
       defaultAvatarId: null,
     });
     return;
+  }
+
+  if (path === "/v1/businesses" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const { user } = auth;
+    sendJson(response, 200, {
+      data: user.businessId
+        ? [
+            {
+              id: user.businessId,
+              name: user.businessName,
+              role: user.userRole,
+              status: user.businessStatus,
+              accessEndsAt: null,
+            },
+          ]
+        : [],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/tables" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: e2eTables,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/categories" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/products" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/bills" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const status = url.searchParams.get("status");
+    const tableId = url.searchParams.get("tableId");
+    const data = [...e2eBills.values()].filter(
+      (bill) =>
+        (!status || bill.status === status) &&
+        (!tableId || bill.tableId === tableId),
+    );
+    sendJson(response, 200, {
+      data,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/bills" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    sequence += 1;
+    const bill = {
+      id: `bill-e2e-${sequence}`,
+      tableId: body.tableId,
+      status: "OPEN",
+      paymentMethod: null,
+      currency: "TRY",
+      version: 1,
+      items: [],
+      subtotalKurus: 0,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [],
+      paidTotalKurus: 0,
+      changeDueKurus: 0,
+      remainingTotalKurus: 0,
+      totalKurus: 0,
+      vatBreakdown: [],
+      openedAt: new Date().toISOString(),
+      closedAt: null,
+      cancelledAt: null,
+      cancellationReason: null,
+      cancelledByUserId: null,
+    };
+    e2eBills.set(bill.id, bill);
+    broadcastBillUpdated(auth.user.businessId, bill, null);
+    sendJson(response, 201, bill);
+    return;
+  }
+
+  const singleBillMatch = path.match(/^\/v1\/bills\/([^/]+)$/);
+  if (singleBillMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(singleBillMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    sendJson(response, 200, existing);
+    return;
+  }
+
+  const moveMatch = path.match(/^\/v1\/bills\/([^/]+)\/move$/);
+  if (moveMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(moveMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const previousTableId = existing.tableId;
+    const updated = {
+      ...existing,
+      tableId: body.tableId,
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    broadcastBillUpdated(auth.user.businessId, updated, previousTableId);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  if (path === "/socket.io/") {
+    const sid = url.searchParams.get("sid");
+    if (request.method === "GET" && !sid) {
+      sequence += 1;
+      const newSid = `eio-${sequence}`;
+      wsClients.set(newSid, {
+        sid: newSid,
+        businessId: null,
+        nsConnected: false,
+        queue: [],
+        pendingPoll: null,
+      });
+      response.writeHead(200, { "Content-Type": "text/plain; charset=UTF-8" });
+      response.end(
+        `0${JSON.stringify({
+          sid: newSid,
+          upgrades: [],
+          pingInterval: 25000,
+          pingTimeout: 20000,
+        })}`,
+      );
+      return;
+    }
+
+    const client = sid ? wsClients.get(sid) : undefined;
+    if (!client) {
+      sendError(response, 400, "UNKNOWN_SID", "Unknown session ID.");
+      return;
+    }
+
+    if (request.method === "POST") {
+      const chunks = [];
+      for await (const chunk of request) {
+        chunks.push(chunk);
+      }
+      const raw = Buffer.concat(chunks).toString("utf8");
+      for (const part of raw.split("\x1e")) {
+        if (part.startsWith("40/ws,")) {
+          const authPayload = JSON.parse(part.slice("40/ws,".length));
+          const sessionId = accessIndex.get(authPayload?.token ?? "");
+          const session = sessionId ? sessions.get(sessionId) : undefined;
+          const user = session ? users.get(session.email) : undefined;
+          if (!user?.businessId) {
+            pushWsPacket(client, `44/ws,${JSON.stringify({ message: "Unauthorized" })}`);
+          } else {
+            client.businessId = user.businessId;
+            client.nsConnected = true;
+            pushWsPacket(client, `40/ws,${JSON.stringify({ sid: `ns-${client.sid}` })}`);
+          }
+        }
+      }
+      response.writeHead(200, { "Content-Type": "text/plain; charset=UTF-8" });
+      response.end("ok");
+      return;
+    }
+
+    if (request.method === "GET") {
+      if (client.queue.length > 0) {
+        const payload = client.queue.join("\x1e");
+        client.queue.length = 0;
+        response.writeHead(200, { "Content-Type": "text/plain; charset=UTF-8" });
+        response.end(payload);
+        return;
+      }
+      const timer = setTimeout(() => {
+        if (client.pendingPoll?.response === response) {
+          client.pendingPoll = null;
+          response.writeHead(200, {
+            "Content-Type": "text/plain; charset=UTF-8",
+          });
+          response.end("2");
+        }
+      }, 15000);
+      client.pendingPoll = { response, timer };
+      request.on("close", () => {
+        clearTimeout(timer);
+        if (client.pendingPoll?.response === response) {
+          client.pendingPoll = null;
+        }
+      });
+      return;
+    }
   }
 
   sendError(response, 404, "NOT_FOUND", "Not found.");

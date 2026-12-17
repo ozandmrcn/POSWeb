@@ -325,7 +325,10 @@ export function TablesPageContent() {
           )}
         </section>
 
-        <aside className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+        <aside
+          data-tables-detail-pane="true"
+          className="sticky bottom-0 z-20 min-w-0 max-h-[45dvh] overflow-y-auto rounded-3xl border bg-card/95 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-6 lg:top-6 lg:bottom-auto lg:max-h-none lg:self-start lg:overflow-visible lg:bg-card lg:shadow-sm lg:backdrop-blur-none"
+        >
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             {t("detailEyebrow")}
           </p>

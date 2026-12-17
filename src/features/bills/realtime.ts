@@ -1,0 +1,228 @@
+/*
+ * Realtime bill synchronization over Socket.IO (Web PLAN 5.4).
+ *
+ * Connects to the backend `/ws` namespace with the access token in the
+ * Socket.IO auth handshake payload (never in the query string, which the
+ * gateway rejects). Reconciles `bill.updated` broadcasts—including
+ * `previousTableId` on table moves—into TanStack Query's detail and
+ * list caches for the active business without overwriting newer HTTP
+ * responses.
+ */
+
+import type { QueryClient } from "@tanstack/react-query";
+import { io, type Socket } from "socket.io-client";
+import type { Bill, ListResponse } from "@/lib/api/types";
+import type { SessionManager } from "@/lib/session/session";
+import { billKeys } from "./keys";
+
+export interface BillUpdatedPayload {
+  bill: Bill;
+  previousTableId: string | null;
+}
+
+export type RealtimeSocket = Pick<
+  Socket,
+  "auth" | "connected" | "connect" | "disconnect" | "on" | "off"
+>;
+
+export type SocketFactory = (
+  url: string,
+  options: {
+    auth: { token: string };
+    withCredentials: boolean;
+    autoConnect: boolean;
+    reconnection: boolean;
+  },
+) => RealtimeSocket;
+
+export function getRealtimeOrigin(): string {
+  return (
+    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000"
+  ).replace(/\/+$/, "");
+}
+
+function defaultSocketFactory(
+  url: string,
+  options: {
+    auth: { token: string };
+    withCredentials: boolean;
+    autoConnect: boolean;
+    reconnection: boolean;
+  },
+): RealtimeSocket {
+  return io(url, options);
+}
+
+/**
+ * Reconciles a `bill.updated` event into TanStack Query's detail and
+ * list caches for `businessId`. Guarded by `bill.version` so an older
+ * broadcast never overwrites a newer HTTP response already in cache.
+ */
+export function reconcileBillUpdated(
+  queryClient: QueryClient,
+  businessId: string,
+  payload: BillUpdatedPayload,
+): void {
+  const { bill } = payload;
+  if (!bill || !bill.id) {
+    return;
+  }
+
+  const detailKey = billKeys.detail(businessId, bill.id);
+  queryClient.setQueryData<Bill>(detailKey, (existing) => {
+    if (existing && existing.version > bill.version) {
+      return existing;
+    }
+    return bill;
+  });
+
+  const listPrefix = [...billKeys.all(businessId), "list"] as const;
+  const cachedLists = queryClient.getQueriesData<ListResponse<Bill>>({
+    queryKey: listPrefix,
+  });
+
+  for (const [queryKey, oldList] of cachedLists) {
+    if (!oldList) {
+      continue;
+    }
+    // billKeys.list: ["business", businessId, "bills", "list", cursor, limit, status, tableId]
+    const cursor = queryKey[4] ?? null;
+    const statusFilter = queryKey[6] ?? null;
+    const tableIdFilter = queryKey[7] ?? null;
+
+    const matchesStatus = statusFilter === null || bill.status === statusFilter;
+    const matchesTable =
+      tableIdFilter === null || bill.tableId === tableIdFilter;
+    const matchesFilter = matchesStatus && matchesTable;
+
+    const existingIndex = oldList.data.findIndex((item) => item.id === bill.id);
+
+    if (existingIndex >= 0) {
+      const existingItem = oldList.data[existingIndex];
+      if (existingItem && existingItem.version > bill.version) {
+        continue;
+      }
+      if (!matchesFilter) {
+        queryClient.setQueryData<ListResponse<Bill>>(queryKey, {
+          ...oldList,
+          data: oldList.data.filter((item) => item.id !== bill.id),
+        });
+      } else {
+        const nextData = [...oldList.data];
+        nextData[existingIndex] = bill;
+        queryClient.setQueryData<ListResponse<Bill>>(queryKey, {
+          ...oldList,
+          data: nextData,
+        });
+      }
+    } else if (cursor === null && matchesFilter) {
+      queryClient.setQueryData<ListResponse<Bill>>(queryKey, {
+        ...oldList,
+        data: [bill, ...oldList.data],
+      });
+    }
+  }
+}
+
+export interface ConnectBillRealtimeOptions {
+  businessId: string;
+  manager: SessionManager;
+  queryClient: QueryClient;
+  origin?: string;
+  socketFactory?: SocketFactory;
+}
+
+/**
+ * Opens a `/ws` Socket.IO connection for the active business and keeps
+ * `socket.auth` synchronized with `SessionManager` token refreshes.
+ */
+export function connectBillRealtime({
+  businessId,
+  manager,
+  queryClient,
+  origin = getRealtimeOrigin(),
+  socketFactory = defaultSocketFactory,
+}: ConnectBillRealtimeOptions): () => void {
+  const initialToken = manager.getAccessToken();
+  if (!initialToken) {
+    return () => undefined;
+  }
+
+  const socket = socketFactory(`${origin}/ws`, {
+    auth: { token: initialToken },
+    withCredentials: false,
+    autoConnect: true,
+    reconnection: true,
+  });
+
+  let disposed = false;
+  let refreshing = false;
+
+  const refreshAndReconnect = async () => {
+    if (disposed || refreshing) {
+      return;
+    }
+    refreshing = true;
+    try {
+      const nextToken = await manager.refreshAccessToken();
+      if (disposed) {
+        return;
+      }
+      if (!nextToken) {
+        socket.disconnect();
+        return;
+      }
+      socket.auth = { token: nextToken };
+      if (!socket.connected) {
+        socket.connect();
+      }
+    } finally {
+      refreshing = false;
+    }
+  };
+
+  const handleBillUpdated = (payload: BillUpdatedPayload) => {
+    if (!disposed) {
+      reconcileBillUpdated(queryClient, businessId, payload);
+    }
+  };
+
+  const handleDisconnect = (reason: string) => {
+    // The gateway calls client.disconnect(true) when the JWT is expired or
+    // invalid, which surfaces as "io server disconnect" in Socket.IO.
+    if (reason === "io server disconnect") {
+      void refreshAndReconnect();
+    }
+  };
+
+  const handleConnectError = () => {
+    void refreshAndReconnect();
+  };
+
+  socket.on("bill.updated", handleBillUpdated);
+  socket.on("disconnect", handleDisconnect);
+  socket.on("connect_error", handleConnectError);
+
+  const unsubscribeSession = manager.subscribe((state) => {
+    if (disposed) {
+      return;
+    }
+    if (state.status === "signed-out") {
+      socket.disconnect();
+      return;
+    }
+    const latestToken = manager.getAccessToken();
+    if (latestToken) {
+      socket.auth = { token: latestToken };
+    }
+  });
+
+  return () => {
+    disposed = true;
+    unsubscribeSession();
+    socket.off("bill.updated", handleBillUpdated);
+    socket.off("disconnect", handleDisconnect);
+    socket.off("connect_error", handleConnectError);
+    socket.disconnect();
+  };
+}

@@ -20,6 +20,7 @@ import { Banner } from "@/components/banner";
 import { AppShell } from "./app-shell";
 import { PosOsLoader } from "./pos-os-loader";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useBillRealtime } from "@/features/bills/hooks/use-bill-realtime";
 import { useSessionState } from "@/lib/session/use-session-state";
 import type { MeResponse } from "@/lib/api/types";
 
@@ -70,6 +71,16 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
+  const activeBusinessId = me.data?.businessId ?? null;
+  const activeAccess =
+    activeBusinessId && me.data
+      ? getPosAccessState(me.data.businessStatus)
+      : null;
+
+  useBillRealtime({
+    businessId: activeBusinessId,
+    enabled: Boolean(activeBusinessId) && activeAccess !== "NONE",
+  });
 
   useEffect(() => {
     if (sessionState.status === "signed-out") {
