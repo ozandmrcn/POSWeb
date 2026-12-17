@@ -1034,7 +1034,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 - [x] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
   (`GET /v1/profile-avatars`), AI avatar preview and confirm; the correct route group per active role;
   owner reads staff profiles.
-- [ ] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
+- [x] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
 - Done when: an owner manages staff and every role manages its own profile, in both locales and on all
   viewports.
 
