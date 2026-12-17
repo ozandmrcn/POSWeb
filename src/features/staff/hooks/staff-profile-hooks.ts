@@ -43,6 +43,7 @@ export interface StaffHookOptions {
   client?: ApiClient;
   manager?: SessionManager;
   businessId?: string | null;
+  enabled?: boolean;
 }
 
 export interface ListStaffMembersOptions
@@ -167,6 +168,7 @@ export function useListProfileAvatars(options: StaffHookOptions = {}) {
         () => client.get<ListProfileAvatarsResponse>("/v1/profile-avatars"),
         { method: "GET" },
       ),
+    enabled: options.enabled ?? true,
   });
 }
 
@@ -182,6 +184,7 @@ function useProfileQuery(
         () => client.get<Profile>(`/v1/${subject}/profile`),
         { method: "GET" },
       ),
+    enabled: options.enabled ?? true,
   });
 }
 

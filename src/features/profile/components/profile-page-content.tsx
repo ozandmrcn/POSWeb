@@ -54,22 +54,26 @@ export function ProfilePageContent() {
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
-  const role = me.data?.userRole ?? "WAITER";
+  const role = me.data?.userRole ?? null;
   const activeBusinessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const isOwner = role === "OWNER";
+  const isStaff = role === "CASHIER" || role === "WAITER";
 
   // Owner profile query (only enabled for OWNER)
   const ownerProfile = useGetOwnerProfile({
     businessId: activeBusinessId,
+    enabled: signedIn && isOwner,
   });
   // Staff profile query (only enabled for non-OWNER)
   const staffProfile = useGetStaffProfile({
     businessId: activeBusinessId,
+    enabled: signedIn && isStaff,
   });
   // Avatar list is shared
   const avatars = useListProfileAvatars({
     businessId: activeBusinessId,
+    enabled: signedIn,
   });
   // Profile data comes from the role-appropriate query
   const profile = isOwner ? ownerProfile : staffProfile;
@@ -267,7 +271,9 @@ export function ProfilePageContent() {
   // Handle business rename submit: renames the active business via PATCH
   // /v1/businesses/{id}. Mutations go through the useUpdateBusiness hook so
   // role checks, 403 ACCESS_READ_ONLY and version handling stay in the API layer.
-  const handleRenameBusinessSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleRenameBusinessSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
     event.preventDefault();
     if (activeBusinessId === null) return;
     const target = event.currentTarget as HTMLFormElement | null;
@@ -376,10 +382,7 @@ export function ProfilePageContent() {
               className="mt-4 flex flex-col gap-4"
             >
               <div className="flex flex-col gap-2">
-                <label
-                  htmlFor="rename-name"
-                  className="text-sm font-medium"
-                >
+                <label htmlFor="rename-name" className="text-sm font-medium">
                   {bizSettingsT("nameLabel")}
                 </label>
                 <input
