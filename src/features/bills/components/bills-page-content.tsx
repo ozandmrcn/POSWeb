@@ -122,6 +122,9 @@ export function BillsPageContent() {
   const [lineNote, setLineNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
   const [paymentAmount, setPaymentAmount] = useState("");
+  const [lastChangeDueKurus, setLastChangeDueKurus] = useState<number | null>(
+    null,
+  );
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -153,6 +156,7 @@ export function BillsPageContent() {
     next.set("billId", billId);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     setActionError(null);
+    setLastChangeDueKurus(null);
   };
 
   const handleAddItem = async (productId: string) => {
@@ -217,12 +221,16 @@ export function BillsPageContent() {
     }
     setActionError(null);
     try {
-      await recordPayment.mutateAsync({
+      const updatedBill = await recordPayment.mutateAsync({
         billId: bill.id,
         method: paymentMethod,
         amountKurus,
         version: bill.version,
       });
+      const changeDueKurus = numericValue(updatedBill.changeDueKurus);
+      setLastChangeDueKurus(
+        changeDueKurus !== null && changeDueKurus > 0 ? changeDueKurus : null,
+      );
       setPaymentAmount("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
@@ -311,6 +319,11 @@ export function BillsPageContent() {
   }
 
   const bill = selectedBill.data;
+  const serverChangeDueKurus = bill ? numericValue(bill.changeDueKurus) : null;
+  const changeDueKurus =
+    serverChangeDueKurus !== null && serverChangeDueKurus > 0
+      ? serverChangeDueKurus
+      : lastChangeDueKurus;
   const canManageBill =
     (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
@@ -562,6 +575,12 @@ export function BillsPageContent() {
                       {formatMoney(remainingAmount(bill) ?? NaN, bill.currency)}
                     </span>
                   </div>
+                  {changeDueKurus !== null && changeDueKurus > 0 && (
+                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-status-free/15 px-3 py-2 text-base font-semibold text-status-free">
+                      <span>{t("changeDue")}</span>
+                      <span>{formatMoney(changeDueKurus, bill.currency)}</span>
+                    </div>
+                  )}
                   <div className="mt-2 flex items-center justify-between gap-3 text-xl font-semibold">
                     <span>{t("total")}</span>
                     <span>{formatMoney(bill.totalKurus, bill.currency)}</span>

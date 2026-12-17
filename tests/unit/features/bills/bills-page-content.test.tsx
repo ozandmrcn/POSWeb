@@ -4,8 +4,8 @@
  * - For CASH payments, the entered amount is sent directly. The backend caps
  *   the applied amount to the remaining balance and returns the excess as
  *   `changeDueKurus`.
- * - The cash-received field is not rendered; payment amount is the only
- *   amount input in the payment form.
+ * - The successful payment response's `changeDueKurus` is shown in the bill
+ *   summary so cashiers can see exactly how much to return.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -35,7 +35,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => ({ get: mockSearchParamsGet }),
 }));
 
-const mockRecordPaymentMutate = vi.fn(async () => ({}));
+const mockRecordPaymentMutate = vi.fn(async () => ({ changeDueKurus: 500 }));
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => ({ status: "signed-in", expiresAt: 9999999999 }),
@@ -181,6 +181,10 @@ describe("BillsPageContent payment amount", () => {
         version: 2,
       });
     });
+    expect(
+      await screen.findByText(enMessages.BillsPage.changeDue),
+    ).toBeTruthy();
+    expect(screen.getByText(/5[.,]00/)).toBeTruthy();
   });
 
   it("sends the entered CARD amount without a cash tendered value", async () => {

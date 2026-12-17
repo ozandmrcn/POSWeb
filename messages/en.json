@@ -830,6 +830,7 @@
     "noItems": "Add products from the menu to start this order.",
     "removeItem": "Remove {name}",
     "remaining": "Remaining",
+    "changeDue": "Change to return",
     "total": "Total",
     "serverTotal": "Server total · version {version}",
     "paymentNext": "Payment comes next",

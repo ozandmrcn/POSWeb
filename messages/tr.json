@@ -830,6 +830,7 @@
     "noItems": "Siparişi başlatmak için menüden ürün ekleyin.",
     "removeItem": "{name} ürününü kaldır",
     "remaining": "Kalan",
+    "changeDue": "Verilecek para üstü",
     "total": "Toplam",
     "serverTotal": "Sunucu toplamı · sürüm {version}",
     "paymentNext": "Sıradaki adım ödeme",
