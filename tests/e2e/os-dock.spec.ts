@@ -23,7 +23,7 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
 }) => {
   await page.goto("/tr/login");
   await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Şifre" }).fill("Demo!2345");
+  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
   await page.getByRole("button", { name: "Giriş yap" }).click();
   await page.waitForURL("**/tr/signed-in");
 
