@@ -541,7 +541,13 @@ export function MenuPageContent() {
                             "bg-emerald-500/15 text-emerald-700",
                         )}
                       >
-                        {cat.station}
+                        {cat.station === "NONE"
+                          ? t("none")
+                          : cat.station === "KITCHEN"
+                            ? t("kitchen")
+                            : cat.station === "BAR"
+                              ? t("bar")
+                              : t("none")}
                       </span>
                     </td>
                     <td className="p-3">

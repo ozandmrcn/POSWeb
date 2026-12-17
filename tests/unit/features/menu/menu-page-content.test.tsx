@@ -22,6 +22,7 @@ import {
   vi,
 } from "vitest";
 import enMessages from "../../../../messages/en.json";
+import trMessages from "../../../../messages/tr.json";
 import nextConfig from "../../../../next.config";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { session } from "@/lib/session/session";
@@ -171,6 +172,55 @@ describe("MenuPageContent product creation", () => {
         screen.queryByRole("heading", { name: enMessages.MenuPage.addTitle }),
       ).toBeNull();
     });
+  });
+
+  it("localizes the category station value", async () => {
+    session.adoptTokens({ accessToken: "tok-1", expiresIn: 900 });
+
+    server.use(
+      http.get("http://localhost:3000/v1/auth/me", () =>
+        HttpResponse.json({
+          userId: "u-1",
+          name: "Owner",
+          email: "owner@cafe.test",
+          businessId: "biz-1",
+          businessName: "Cafe Mavi",
+          userRole: "OWNER",
+          businessStatus: "ACTIVE",
+        }),
+      ),
+      http.get("http://localhost:3000/v1/categories", () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: "cat-1",
+              name: "Genel",
+              station: "NONE",
+              isActive: true,
+            },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+      http.get("http://localhost:3000/v1/products", () =>
+        HttpResponse.json({
+          data: [],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+    );
+
+    const queryClient = createQueryClient();
+    render(
+      <NextIntlClientProvider locale="tr" messages={trMessages}>
+        <QueryClientProvider client={queryClient}>
+          <MenuPageContent />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(await screen.findByText("Yok")).not.toBeNull();
+    expect(screen.queryByText("NONE")).toBeNull();
   });
 
   it("closes the product editor after updating a product", async () => {
