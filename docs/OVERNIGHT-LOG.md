@@ -670,3 +670,19 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Result:** BLOCKED (human action required). Owner must connect `ozandmrcn/POSWeb` to Vercel, set `NEXT_PUBLIC_API_URL` per environment, protect `main` so merges require green CI, and report preview/production origins for backend `CORS_ORIGINS`/`WEB_URL`.
 
 **Tests run:** none (no code changed).
+
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required, supervisor turn)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped, human-owned item).
+
+**Three honest attempts (this turn):**
+
+1. `gh --version` / `gh auth status`: gh 2.106.1 installed but not logged in ("You are not logged into any GitHub hosts"). Env vars absent: GH_TOKEN, GITHUB_TOKEN, VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+2. Local credential/tool/link check (no secrets printed): missing `~/.config/gh/hosts.yml`, `~/.git-credentials`, `.vercel/project.json`, `.vercel/README.txt`; Vercel CLI not installed; git remote is `https://github.com/ozandmrcn/POSWeb.git`.
+3. Read-only GitHub API probes: `GET https://api.github.com/repos/ozandmrcn/POSWeb` returned 200 (`default_branch=main`, public) confirming repo visibility only; `GET .../branches/main/protection` returned 401 (auth required). Vercel connection/env/branch-protection changes still require owner-authenticated GitHub + Vercel access unavailable in this environment.
+
+**Result:** BLOCKED (human action required). Owner must connect `ozandmrcn/POSWeb` to Vercel, set `NEXT_PUBLIC_API_URL` per environment, protect `main` so merges require green CI, and report preview/production origins for backend `CORS_ORIGINS`/`WEB_URL`.
+
+**Tests run:** none (no code changed).
