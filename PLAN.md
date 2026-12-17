@@ -987,8 +987,18 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   clients stay in sync, conflicts resolve cleanly, and access levels and roles are covered by tests.
 
 ## Phase 6: Menu and images
-- [ ] 6.1 Categories and products CRUD (OWNER/CASHIER write, WAITER read), active/inactive,
+- [x] 6.1 Categories and products CRUD (OWNER/CASHIER write, WAITER read), active/inactive,
   filters, cursor pagination, money input in lira converted to integer kurus without float errors.
+  - Replaced the menu placeholder with the menu management screen: category and product CRUD via
+    the existing typed hooks, active/inactive filtering (server-side `isActive` filter), product
+    category filter, and a `MoneyInput` that converts lira text to integer kurus without float
+    errors. OWNER/CASHIER get create/update/delete controls and `ACCESS_READ_ONLY` is handled
+    gracefully; WAITER keeps read-only access.
+  - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
+    and the menu hook tests (`npm test -- tests/unit/features/menu/menu-hooks.test.tsx`);
+    typecheck still reports pre-existing `Record<string, never>` schema-quirk errors in
+    `pos-route-guard.tsx`, `bills-page-content.tsx` and `tables-page-content.tsx`.
+  - Manual viewport-matrix and live-backend checks remain unverified in this step.
 - [ ] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
   client-side resize, delete, placeholder when `imageUrl` is null, `503 FEATURE_DISABLED` handling.
 - [ ] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
