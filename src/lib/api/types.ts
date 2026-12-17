@@ -9,7 +9,8 @@
  *
  * Drift found against the previous hand-written copy (2026-12-15) and
  * fixed by this switch: `Bill` gained `payments`, `paidTotalKurus` and
- * `changeDueKurus`; `CloseBillRequest.paymentMethod` is optional;
+ * `changeDueKurus`; the backend has since added `unappliedPaymentKurus`;
+ * `CloseBillRequest.paymentMethod` is optional;
  * `OwnedBusiness.accessEndsAt` is optional; logout and subscription
  * cancel answer `204` with no body (the old hand-written result types
  * were wrong and are removed); bill move returns the bill directly (the
@@ -247,8 +248,16 @@ export type BillItem = Schemas["BillItemDto"];
 export type DiscountKind = Schemas["BillDiscountDto"]["kind"];
 export type BillDiscount = Schemas["BillDiscountDto"];
 export type VatBreakdownLine = Schemas["VatBreakdownLineDto"];
-export type Bill = Schemas["BillDto"];
-export type BillPayment = Schemas["BillPaymentDto"];
+/**
+ * The backend has added this field, but the committed OpenAPI snapshot is
+ * older than that additive contract. Keep it optional until the snapshot is
+ * refreshed from the backend Swagger document; the server remains the source
+ * of truth and the UI never derives this amount locally.
+ */
+export type Bill = Schemas["BillDto"] & { unappliedPaymentKurus?: number };
+export type BillPayment = Schemas["BillPaymentDto"] & {
+  unappliedPaymentKurus?: number;
+};
 export type OpenBillRequest = Schemas["OpenBillRequestDto"];
 export type AddBillItemRequest = Schemas["AddBillItemRequestDto"];
 export type CloseBillRequest = Schemas["CloseBillRequestDto"];

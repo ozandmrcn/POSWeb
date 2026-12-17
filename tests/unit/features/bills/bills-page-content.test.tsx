@@ -4,8 +4,8 @@
  * - For CASH payments, the entered amount is sent directly. The backend caps
  *   the applied amount to the remaining balance and returns the excess as
  *   `changeDueKurus`.
- * - The successful payment response's `changeDueKurus` is shown in the bill
- *   summary so cashiers can see exactly how much to return.
+ * - The bill's server-returned `unappliedPaymentKurus` is shown as available
+ *   payment credit; `changeDueKurus` is never used for balance calculations.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -35,7 +35,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => ({ get: mockSearchParamsGet }),
 }));
 
-const mockRecordPaymentMutate = vi.fn(async () => ({ changeDueKurus: 500 }));
+const mockRecordPaymentMutate = vi.fn(async () => ({
+  changeDueKurus: 500,
+  unappliedPaymentKurus: 500,
+}));
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => ({ status: "signed-in", expiresAt: 9999999999 }),
@@ -93,6 +96,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
       paidTotalKurus: 0,
       remainingTotalKurus: 3000,
       changeDueKurus: 0,
+      unappliedPaymentKurus: 500,
       version: 2,
       items: [],
       payments: [],
@@ -182,7 +186,7 @@ describe("BillsPageContent payment amount", () => {
       });
     });
     expect(
-      await screen.findByText(enMessages.BillsPage.changeDue),
+      await screen.findByText(enMessages.BillsPage.unappliedPayment),
     ).toBeTruthy();
     expect(screen.getByText(/5[.,]00/)).toBeTruthy();
   });
