@@ -450,8 +450,30 @@ branch protection).
 - Verified at viewports: 320x568, 360x640, 375x667, 390x844, 430x932 (phone), 768x1024,
   820x1180 (tablet portrait), 1024x768, 1180x820 (tablet landscape), 1280x800, 1440x900 (desktop) in
   both locales; zero horizontal overflow at 320px; 16px body text; 44/48px touch targets.
-
 **Left unverified:**
+
 - Real backend integration (MSW only), manual screenshot review, fresh-clone run.
 
 **Commit:** pending on branch `overnight/web`.
+
+### 2026-12-17 — PLAN item 0.6 (re-verification of GitHub/Vercel block)
+
+**What changed:**
+
+- No code, docs or config changes; re-verified the existing block on PLAN item 0.6.
+
+**Re-verification attempt:**
+
+1. `gh --version` / `gh auth status`: gh CLI 2.106.1 installed but not logged in
+   (`gh auth status` reports "You are not logged into any GitHub hosts").
+
+**Blocked:** the item requires GitHub repository access (Vercel import, branch protection
+on `main`) and Vercel account access to set environment variables. Neither `gh`
+authentication nor Vercel credentials exist in this environment, so the GitHub-to-Vercel
+import, the per-environment `NEXT_PUBLIC_API_URL` values and the `main` branch protection
+cannot be configured from here. The backend owner must provide GitHub/Vercel access (for
+example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a human.
+
+**Test results:** none run (no code changed).
+
+**Left unverified:** all of item 0.6 (GitHub-to-Vercel connection, env vars, branch protection).

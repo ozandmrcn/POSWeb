@@ -788,6 +788,64 @@
     "writeDenied": "Bu çalışma alanında değişiklik yapmaya izniniz yok.",
     "cancel": "Vazgeç"
   },
+  "StaffPage": {
+    "loading": "Personel yükleniyor…",
+    "error": "Personel yüklenemedi.",
+    "errorBody": "Çalışma alanını yenileyip tekrar deneyin.",
+    "eyebrow": "Personel yönetimi",
+    "title": "Personel",
+    "body": "Cafenizdeki personeli yönetin.",
+    "inviteTitle": "Personel davet et",
+    "inviteSubtitle": "Yeni bir ekip üyesini cafe'nize ekleyin",
+    "inviteAction": "Davet et",
+    "inviteDialogTitle": "Personel daveti",
+    "inviteDialogBody": "Yeni personelin e-posta adresini girin ve rolünü seçin:",
+    "inviteRoleLabel": "Rol",
+    "inviteSubmitting": "Davet ediliyor…",
+    "inviteCreateAction": "Oluştur",
+    "cancelAction": "Vazgeç",
+    "inviteCreated": "Personel davet edildi",
+    "inviteErrors": {
+      "generic": "Personel daveti başarısız oldu.",
+      "validation": "Lütfen geçerli bir e-posta adresi girin.",
+      "ownerMembership": "İşletme sahibi kaldırılamaz veya rolü değiştirilemez.",
+      "ownerMembershipOrAdminBlocked": "Bu işlem mevcut hesap durumu için izin verilmiyor."
+    },
+    "errors": {
+      "generic": "Bir hata oluştu.",
+      "validation": "Lütfen formu kontrol edip tekrar deneyin.",
+      "ownerMembership": "İşletme sahibi kaldırılamaz veya rolü değiştirilemez.",
+      "ownerMembershipOrAdminBlocked": "Bu işlem mevcut hesap durumu için izin verilmiyor."
+    },
+    "listTitle": "Personel listesi",
+    "listBody": "Tüm aktif ve pasif personelin listesi.",
+    "listEmpty": "Henüz personel yok. İlk ekip üyenizi davet edin.",
+    "columns": {
+      "name": "Ad",
+      "email": "E-posta",
+      "role": "Rol",
+      "status": "Durum",
+      "created": "Katılım",
+      "actions": "İşlemler"
+    },
+    "statuses": {
+      "active": "Aktif",
+      "inactive": "Pasif"
+    },
+    "roles": {
+      "cashier": "Kasiyer",
+      "waiter": "Garson",
+      "owner": "Sahip"
+    },
+    "actions": {
+      "deactivate": "Pasifleştir",
+      "reactivate": "Etkinleştir",
+      "confirmDeactivate": "Pasifleştir",
+      "confirmReactivate": "Etkinleştir",
+      "submitting": "Gönderiliyor…",
+      "confirmAction": "Onayla"
+    }
+  },
   "MenuPage": {
     "title": "Menü yönetimi",
     "body": "Kategorileri ve ürünleri oluşturun ve yönetin. Sahipler ve kasiyerler ekleyebilir, düzenleyebilir ve öğeleri aktif/pasif yapabilir; garsonların salt okunur erişimi vardır.",

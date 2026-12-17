@@ -788,6 +788,64 @@
     "writeDenied": "You are not allowed to make changes in this workspace.",
     "cancel": "Cancel"
   },
+  "StaffPage": {
+    "loading": "Loading staff…",
+    "error": "Could not load staff.",
+    "errorBody": "Refresh the workspace and try again.",
+    "eyebrow": "Staff management",
+    "title": "Staff",
+    "body": "Manage your cafe's staff members.",
+    "inviteTitle": "Invite staff member",
+    "inviteSubtitle": "Add a new team member to your cafe",
+    "inviteAction": "Invite",
+    "inviteDialogTitle": "Invite staff",
+    "inviteDialogBody": "Enter the email address for the new staff member and select their role:",
+    "inviteRoleLabel": "Role",
+    "inviteSubmitting": "Inviting…",
+    "inviteCreateAction": "Create",
+    "cancelAction": "Cancel",
+    "inviteCreated": "Staff member invited",
+    "inviteErrors": {
+      "generic": "Failed to invite staff member.",
+      "validation": "Please enter a valid email address.",
+      "ownerMembership": "The business owner cannot be removed or have their role changed.",
+      "ownerMembershipOrAdminBlocked": "This action is not allowed for the current account status."
+    },
+    "errors": {
+      "generic": "An error occurred.",
+      "validation": "Please check the form and try again.",
+      "ownerMembership": "The business owner cannot be removed or have their role changed.",
+      "ownerMembershipOrAdminBlocked": "This action is not allowed for the current account status."
+    },
+    "listTitle": "Staff members",
+    "listBody": "List of all staff members including inactive.",
+    "listEmpty": "No staff members yet. Invite your first team member.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "created": "Joined",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "roles": {
+      "cashier": "Cashier",
+      "waiter": "Waiter",
+      "owner": "Owner"
+    },
+    "actions": {
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "confirmDeactivate": "Deactivate",
+      "confirmReactivate": "Reactivate",
+      "submitting": "Submitting…",
+      "confirmAction": "Confirm"
+    }
+  },
   "MenuPage": {
     "title": "Menu management",
     "body": "Create and manage categories and products. Owners and cashiers can add, edit and activate/deactivate items; waiters have read-only access.",
