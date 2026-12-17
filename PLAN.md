@@ -932,7 +932,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
     `npm run build`, and the bill hook tests (15 tests). Manual viewport-matrix and live-backend checks
     remain unverified in this step.
-- [ ] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
+- [x] 5.4 Realtime: `socket.io-client` on `/ws` with the Socket.IO auth payload; reconcile
   `bill.updated` (including `previousTableId`) with the cache; reconnect and token refresh handling;
   two-client e2e.
 - [ ] 5.5 Read-only and role behavior on every POS screen: `READ_ONLY` disables writes with the

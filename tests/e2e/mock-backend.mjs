@@ -468,7 +468,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (path === "/socket.io/") {
+  if (path.endsWith("/socket.io/")) {
     const sid = url.searchParams.get("sid");
     if (request.method === "GET" && !sid) {
       sequence += 1;
@@ -511,11 +511,17 @@ const server = createServer(async (request, response) => {
           const session = sessionId ? sessions.get(sessionId) : undefined;
           const user = session ? users.get(session.email) : undefined;
           if (!user?.businessId) {
-            pushWsPacket(client, `44/ws,${JSON.stringify({ message: "Unauthorized" })}`);
+            pushWsPacket(
+              client,
+              `44/ws,${JSON.stringify({ message: "Unauthorized" })}`,
+            );
           } else {
             client.businessId = user.businessId;
             client.nsConnected = true;
-            pushWsPacket(client, `40/ws,${JSON.stringify({ sid: `ns-${client.sid}` })}`);
+            pushWsPacket(
+              client,
+              `40/ws,${JSON.stringify({ sid: `ns-${client.sid}` })}`,
+            );
           }
         }
       }
@@ -528,7 +534,9 @@ const server = createServer(async (request, response) => {
       if (client.queue.length > 0) {
         const payload = client.queue.join("\x1e");
         client.queue.length = 0;
-        response.writeHead(200, { "Content-Type": "text/plain; charset=UTF-8" });
+        response.writeHead(200, {
+          "Content-Type": "text/plain; charset=UTF-8",
+        });
         response.end(payload);
         return;
       }

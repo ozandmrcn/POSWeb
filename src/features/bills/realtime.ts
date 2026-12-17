@@ -36,9 +36,10 @@ export type SocketFactory = (
 ) => RealtimeSocket;
 
 export function getRealtimeOrigin(): string {
-  return (
-    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  return (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000").replace(
+    /\/+$/,
+    "",
+  );
 }
 
 function defaultSocketFactory(

@@ -53,7 +53,7 @@ test("two clients stay in sync via /ws bill.updated", async ({
         (res) =>
           res.url().includes("/v1/bills") && res.request().method() === "POST",
       ),
-      pageA.getByRole("button", { name: "Open bill" }).click(),
+      pageA.getByRole("button", { name: "Open new bill" }).click(),
     ]);
     expect(openResponse.status()).toBe(201);
     const openedBill = (await openResponse.json()) as { id: string };
@@ -63,13 +63,14 @@ test("two clients stay in sync via /ws bill.updated", async ({
       pageB.getByRole("button", { name: /^Table 1.*Occupied/i }),
     ).toBeVisible({ timeout: 10000 });
 
-    // Move the bill from Table 1 to Table 2 via Client A's authenticated API
-    // or UI; using Client A's page context fetch exercises the real move route
-    // and broadcasts bill.updated with previousTableId = "table-1".
+    // Move the bill from Table 1 to Table 2. The Move button is disabled
+    // until a target table is chosen in the combobox, so pick Table 2 first.
     await pageA.goto(`/en/bills?billId=${openedBill.id}`);
     await expect(pageA.getByRole("button", { name: /Move/i })).toBeVisible();
+    await pageA
+      .getByRole("combobox", { name: /Move to another table/i })
+      .selectOption("Table 2");
     await pageA.getByRole("button", { name: /Move/i }).click();
-    await pageA.getByRole("button", { name: /^Table 2\b/i }).click();
 
     // Client B sees Table 1 Free and Table 2 Occupied without reloading.
     await expect(

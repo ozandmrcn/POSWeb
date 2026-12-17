@@ -55,3 +55,34 @@ PLAN.md item is completed, recording what changed and the test results.
 - `npm run typecheck` / `npm run build`: fail on pre-existing type errors in `pos-route-guard.tsx` and `bill-realtime.test.tsx` (confirmed pre-existing via `git stash`, unrelated to this item).
 
 **Left unverified:** real-device safe-area checks, human screenshot review, fresh-clone run, live backend integration.
+
+### 2026-12-17 — PLAN item 5.4 (Realtime bill sync over /ws)
+
+**What changed:**
+
+- Checked off PLAN.md item 5.4. The realtime implementation already existed
+  (`src/features/bills/realtime.ts`, `src/features/bills/hooks/use-bill-realtime.ts`) but the item was
+  never completed: its test file had type errors and the e2e spec was unverified.
+- Simplified `RealtimeSocket` in `realtime.ts` from `Pick<Socket, ...>` to a minimal interface so test
+  doubles are structurally interchangeable (the real `Socket` still satisfies it).
+- Fixed type errors in `tests/unit/features/bills/bill-realtime.test.tsx`: cast `tableId`/`label`/`openedOccurredAt`/`closedOccurredAt`/`createdAt`/`updatedAt` fixtures because the backend OpenAPI schema declares those fields as `type: object`, generating `Record<string, never> | null`; cast `FakeSocket` to `RealtimeSocket` at usage sites; removed `implements RealtimeSocket` from the fake class.
+- Fixed `tests/e2e/realtime-bills.spec.ts`: button label is "Open new bill" not "Open bill"; the Move bill button is disabled until a target table is selected, so use `selectOption("Table 2")` on the native `<select>` before clicking Move.
+- Fixed `tests/e2e/mock-backend.mjs`: Socket.IO transport path matching now uses `path.endsWith("/socket.io/")` so the client connecting to `${origin}/ws` (transport path `/ws/socket.io/`) is handled.
+
+**Test results:**
+
+- Unit tests `tests/unit/features/bills/bill-realtime.test.tsx`: 5 passed.
+- Unit tests `tests/unit/features/bills/`: 21 passed across 2 files.
+- E2E `tests/e2e/realtime-bills.spec.ts` (desktop project): 1 passed — two clients stay in sync via
+  `/ws` `bill.updated`, including `previousTableId` on table move.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npx prettier --check` on changed files: pass.
+- `npm run typecheck`: `bill-realtime.test.tsx` is now type-clean; remaining errors are pre-existing
+  `tableId: Record<string, never>` issues in `pos-route-guard.tsx`, `bills-page-content.tsx`,
+  `tables-page-content.tsx` (confirmed pre-existing; unrelated to this item).
+- `npm run build`: not re-run (no UI changed).
+
+**Commit:** pending on branch `overnight/web`.
+
+**Left unverified:** real backend integration (MSW only for unit), other viewport projects for the
+e2e (desktop only per spec design), live iyzico/webhook/report flows.
