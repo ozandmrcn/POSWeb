@@ -174,7 +174,9 @@ function renderPage() {
 describe("StaffPageContent basic behavior", () => {
   it("renders Staff heading and invite button for signed-in OWNER on ACTIVE business", async () => {
     renderPage();
-    expect(screen.getAllByRole("heading", { name: /Staff/i }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole("heading", { name: /Staff/i }).length,
+    ).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Invite/i })).not.toBeNull();
   });
 

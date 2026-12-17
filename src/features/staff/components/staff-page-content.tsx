@@ -42,10 +42,7 @@ function formatDate(dateStr: string, locale: string): string {
   }).format(new Date(dateStr));
 }
 
-function getStaffErrorKey(
-  error: unknown,
-  action: "role" | "status",
-): string {
+function getStaffErrorKey(error: unknown, action: "role" | "status"): string {
   if (typeof error === "object" && error !== null && "status" in error) {
     const apiError = error as ApiError;
     if (apiError.status === 409 || apiError.code === "CONFLICT") {
@@ -76,12 +73,12 @@ export function StaffPageContent() {
   const [inviteSuccess, setInviteSuccess] = useState<string | null>(null);
 
   // confirm state for deactivate/reactivate
-  const [deactivateConfirmId, setDeactivateConfirmId] = useState<
-    string | null
-  >(null);
-  const [reactivateConfirmId, setReactivateConfirmId] = useState<
-    string | null
-  >(null);
+  const [deactivateConfirmId, setDeactivateConfirmId] = useState<string | null>(
+    null,
+  );
+  const [reactivateConfirmId, setReactivateConfirmId] = useState<string | null>(
+    null,
+  );
 
   // action error banner state (mutation failures: deactivate/reactivate/role)
   const [actionError, setActionError] = useState<string | null>(null);
@@ -120,8 +117,7 @@ export function StaffPageContent() {
     }
   };
 
-  const handleRequestDeactivate = (id: string) =>
-    setDeactivateConfirmId(id);
+  const handleRequestDeactivate = (id: string) => setDeactivateConfirmId(id);
 
   const handleConfirmDeactivate = async (id: string) => {
     try {
@@ -134,8 +130,7 @@ export function StaffPageContent() {
     }
   };
 
-  const handleRequestReactivate = (id: string) =>
-    setReactivateConfirmId(id);
+  const handleRequestReactivate = (id: string) => setReactivateConfirmId(id);
 
   const handleConfirmReactivate = async (id: string) => {
     try {
@@ -153,7 +148,10 @@ export function StaffPageContent() {
     newRole: "CASHIER" | "WAITER",
   ) => {
     try {
-      await changeRole.mutateAsync({ staffMemberId: id, input: { role: newRole } });
+      await changeRole.mutateAsync({
+        staffMemberId: id,
+        input: { role: newRole },
+      });
     } catch (error) {
       const key = getStaffErrorKey(error, "role");
       setActionError(t(`errors.${key}`));
@@ -172,9 +170,7 @@ export function StaffPageContent() {
         </p>
       </header>
 
-      {actionError && (
-        <Banner variant="error" title={actionError} />
-      )}
+      {actionError && <Banner variant="error" title={actionError} />}
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
         <div className="flex min-w-0 items-center justify-between gap-4">
@@ -182,7 +178,9 @@ export function StaffPageContent() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {t("inviteTitle")}
             </p>
-            <h2 className="mt-1 truncate text-xl font-semibold">{t("inviteSubtitle")}</h2>
+            <h2 className="mt-1 truncate text-xl font-semibold">
+              {t("inviteSubtitle")}
+            </h2>
           </div>
           <button
             type="button"
@@ -199,7 +197,11 @@ export function StaffPageContent() {
         </div>
 
         {inviteOpen && (
-          <div className="mt-4 rounded-2xl border bg-accent p-4" role="dialog" aria-labelledby="invite-title">
+          <div
+            className="mt-4 rounded-2xl border bg-accent p-4"
+            role="dialog"
+            aria-labelledby="invite-title"
+          >
             <h3 id="invite-title" className="text-lg font-semibold">
               {t("inviteDialogTitle")}
             </h3>
@@ -225,7 +227,9 @@ export function StaffPageContent() {
                 onClick={handleCreateInvite}
                 className="touch-target-primary inline-flex items-center justify-center rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
               >
-                {createInvite.isPending ? t("inviteSubmitting") : t("inviteCreateAction")}
+                {createInvite.isPending
+                  ? t("inviteSubmitting")
+                  : t("inviteCreateAction")}
               </button>
               <button
                 type="button"
@@ -268,49 +272,75 @@ export function StaffPageContent() {
             <table className="w-full min-w-0" role="table">
               <thead>
                 <tr className="border-b bg-accent/50">
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.name")}
                   </th>
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.email")}
                   </th>
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.role")}
                   </th>
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.status")}
                   </th>
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.created")}
                   </th>
-                  <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground">
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.actions")}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {staff.map((member) => (
-                    <StaffRow
-                      key={member.id}
-                      member={member}
-                      locale={locale}
-                      t={t}
-                      onDeactivate={() => handleRequestDeactivate(member.id)}
-                      onReactivate={() => handleRequestReactivate(member.id)}
-                      onConfirmDeactivate={(id) => handleConfirmDeactivate(id)}
-                      onConfirmReactivate={(id) => handleConfirmReactivate(id)}
-                      onRoleChange={handleRoleChange}
-                      deactivateConfirmId={deactivateConfirmId}
-                      reactivateConfirmId={reactivateConfirmId}
-                      setDeactivateConfirmId={setDeactivateConfirmId}
-                      setReactivateConfirmId={setReactivateConfirmId}
-                    deactivating={deactivate.isPending && deactivate.variables === member.id}
-                    reactivating={reactivate.isPending && reactivate.variables === member.id}
+                  <StaffRow
+                    key={member.id}
+                    member={member}
+                    locale={locale}
+                    t={t}
+                    onDeactivate={() => handleRequestDeactivate(member.id)}
+                    onReactivate={() => handleRequestReactivate(member.id)}
+                    onConfirmDeactivate={(id) => handleConfirmDeactivate(id)}
+                    onConfirmReactivate={(id) => handleConfirmReactivate(id)}
+                    onRoleChange={handleRoleChange}
+                    deactivateConfirmId={deactivateConfirmId}
+                    reactivateConfirmId={reactivateConfirmId}
+                    setDeactivateConfirmId={setDeactivateConfirmId}
+                    setReactivateConfirmId={setReactivateConfirmId}
+                    deactivating={
+                      deactivate.isPending && deactivate.variables === member.id
+                    }
+                    reactivating={
+                      reactivate.isPending && reactivate.variables === member.id
+                    }
                     changingRole={
                       changeRole.isPending &&
-                      (changeRole.variables as {
-                        staffMemberId: string;
-                      } | undefined)?.staffMemberId === member.id
+                      (
+                        changeRole.variables as
+                          | {
+                              staffMemberId: string;
+                            }
+                          | undefined
+                      )?.staffMemberId === member.id
                     }
                   />
                 ))}
@@ -362,7 +392,9 @@ function StaffRow({
   const showDeactivateConfirm = deactivateConfirmId === member.id;
   const showReactivateConfirm = reactivateConfirmId === member.id;
 
-  const statusText = member.isActive ? t("statuses.active") : t("statuses.inactive");
+  const statusText = member.isActive
+    ? t("statuses.active")
+    : t("statuses.inactive");
   const statusTone = member.isActive ? "text-status-free" : "text-status-error";
 
   const roleOptions: { value: "CASHIER" | "WAITER"; label: string }[] = [
@@ -428,7 +460,9 @@ function StaffRow({
         </select>
       </td>
       <td className="px-4 py-3">
-        <span className={`inline-flex items-center gap-1 text-sm font-medium ${statusTone}`}>
+        <span
+          className={`inline-flex items-center gap-1 text-sm font-medium ${statusTone}`}
+        >
           {member.isActive ? (
             <UserCheck aria-hidden="true" className="size-4" />
           ) : (
@@ -469,13 +503,15 @@ function StaffRow({
           )}
           {showDeactivateConfirm && (
             <div className="flex items-center gap-1 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
-              <span className="text-sm text-destructive">{t("confirmDeactivate")}</span>
-            <button
-              type="button"
-              onClick={() => onConfirmDeactivate(member.id)}
-              disabled={deactivating}
-              className="touch-target inline-flex items-center justify-center rounded-lg bg-destructive px-2 text-xs font-medium text-destructive-foreground disabled:opacity-60"
-            >
+              <span className="text-sm text-destructive">
+                {t("confirmDeactivate")}
+              </span>
+              <button
+                type="button"
+                onClick={() => onConfirmDeactivate(member.id)}
+                disabled={deactivating}
+                className="touch-target inline-flex items-center justify-center rounded-lg bg-destructive px-2 text-xs font-medium text-destructive-foreground disabled:opacity-60"
+              >
                 {deactivating ? t("submitting") : t("confirmAction")}
               </button>
               <button
@@ -489,13 +525,15 @@ function StaffRow({
           )}
           {showReactivateConfirm && (
             <div className="flex items-center gap-1 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
-              <span className="text-sm text-status-free">{t("confirmReactivate")}</span>
-            <button
-              type="button"
-              onClick={() => onConfirmReactivate(member.id)}
-              disabled={reactivating}
-              className="touch-target inline-flex items-center justify-center rounded-lg bg-status-free px-2 text-xs font-medium text-status-free-foreground disabled:opacity-60"
-            >
+              <span className="text-sm text-status-free">
+                {t("confirmReactivate")}
+              </span>
+              <button
+                type="button"
+                onClick={() => onConfirmReactivate(member.id)}
+                disabled={reactivating}
+                className="touch-target inline-flex items-center justify-center rounded-lg bg-status-free px-2 text-xs font-medium text-status-free-foreground disabled:opacity-60"
+              >
                 {reactivating ? t("submitting") : t("confirmAction")}
               </button>
               <button

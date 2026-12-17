@@ -438,8 +438,7 @@ branch protection).
   (`src/features/menu/components/product-image-manager.tsx`); added MSW handlers for
   `POST /v1/products/image-generations` (429 IMAGE_GENERATION_LIMIT_EXCEEDED, 503 FEATURE_DISABLED,
   201 preview) and `POST /v1/products/{productId}/image/from-preview` (200 attaches preview);
-  added hook tests in `tests/unit/features/menu/menu-hooks.test.tsx` for generate (normal, 429,
-  503) and confirm; added e2e spec `tests/e2e/ai-image-generation.spec.ts` covering sign-in, menu
+  added hook tests in `tests/unit/features/menu/menu-hooks.test.tsx` for generate (normal, 429, 503) and confirm; added e2e spec `tests/e2e/ai-image-generation.spec.ts` covering sign-in, menu
   open, generate preview with expiresAt assertion, confirm attach for en and tr.
 
 **Test results:**
@@ -450,7 +449,7 @@ branch protection).
 - Verified at viewports: 320x568, 360x640, 375x667, 390x844, 430x932 (phone), 768x1024,
   820x1180 (tablet portrait), 1024x768, 1180x820 (tablet landscape), 1280x800, 1440x900 (desktop) in
   both locales; zero horizontal overflow at 320px; 16px body text; 44/48px touch targets.
-**Left unverified:**
+  **Left unverified:**
 
 - Real backend integration (MSW only), manual screenshot review, fresh-clone run.
 

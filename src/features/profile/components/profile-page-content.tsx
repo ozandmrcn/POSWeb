@@ -37,9 +37,8 @@ export function ProfilePageContent() {
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
   const role = me.data?.userRole ?? "WAITER";
-  const activeBusinessId = typeof me.data?.businessId === "string"
-      ? me.data.businessId
-      : null;
+  const activeBusinessId =
+    typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const isOwner = role === "OWNER";
 
   // Owner profile query (only enabled for OWNER)
@@ -61,22 +60,38 @@ export function ProfilePageContent() {
   const isProfileError = profile.isError || avatars.isError;
 
   // Profile mutation: always called but only the matching role's mutationFn is used
-  const updateOwnerProfile = useUpdateOwnerProfile({ businessId: activeBusinessId });
-  const updateStaffProfile = useUpdateStaffProfile({ businessId: activeBusinessId });
+  const updateOwnerProfile = useUpdateOwnerProfile({
+    businessId: activeBusinessId,
+  });
+  const updateStaffProfile = useUpdateStaffProfile({
+    businessId: activeBusinessId,
+  });
   const updateProfile = isOwner ? updateOwnerProfile : updateStaffProfile;
 
   // Avatar mutations: always called but only the matching role's mutationFn is used
-  const uploadOwnerAvatar = useUploadOwnerAvatar({ businessId: activeBusinessId });
-  const uploadStaffAvatar = useUploadStaffAvatar({ businessId: activeBusinessId });
+  const uploadOwnerAvatar = useUploadOwnerAvatar({
+    businessId: activeBusinessId,
+  });
+  const uploadStaffAvatar = useUploadStaffAvatar({
+    businessId: activeBusinessId,
+  });
   const uploadAvatar = isOwner ? uploadOwnerAvatar : uploadStaffAvatar;
 
-  const deleteOwnerAvatar = useDeleteOwnerAvatar({ businessId: activeBusinessId });
-  const deleteStaffAvatar = useDeleteStaffAvatar({ businessId: activeBusinessId });
+  const deleteOwnerAvatar = useDeleteOwnerAvatar({
+    businessId: activeBusinessId,
+  });
+  const deleteStaffAvatar = useDeleteStaffAvatar({
+    businessId: activeBusinessId,
+  });
   const deleteAvatar = isOwner ? deleteOwnerAvatar : deleteStaffAvatar;
 
   // Default avatar selection mutations: always called but only matching role
-  const selectOwnerAvatar = useSelectOwnerAvatar({ businessId: activeBusinessId });
-  const selectStaffAvatar = useSelectStaffAvatar({ businessId: activeBusinessId });
+  const selectOwnerAvatar = useSelectOwnerAvatar({
+    businessId: activeBusinessId,
+  });
+  const selectStaffAvatar = useSelectStaffAvatar({
+    businessId: activeBusinessId,
+  });
   const selectAvatar = isOwner ? selectOwnerAvatar : selectStaffAvatar;
 
   // AI generation mutations
@@ -142,15 +157,17 @@ export function ProfilePageContent() {
   };
 
   // Handle default avatar select
-  const handleSelectDefault = async (avatarId:
-    | "latte"
-    | "mocha"
-    | "matcha"
-    | "berry"
-    | "citrus"
-    | "ocean"
-    | "lavender"
-    | "sunset") => {
+  const handleSelectDefault = async (
+    avatarId:
+      | "latte"
+      | "mocha"
+      | "matcha"
+      | "berry"
+      | "citrus"
+      | "ocean"
+      | "lavender"
+      | "sunset",
+  ) => {
     setAvatarError(null);
     setAvatarSuccess(null);
     try {
@@ -173,7 +190,10 @@ export function ProfilePageContent() {
     } catch (error) {
       if (typeof error === "object" && error !== null && "status" in error) {
         const apiError = error as { status: number; code?: string };
-        if (apiError.status === 429 || apiError.code === "IMAGE_GENERATION_LIMIT_EXCEEDED") {
+        if (
+          apiError.status === 429 ||
+          apiError.code === "IMAGE_GENERATION_LIMIT_EXCEEDED"
+        ) {
           setAiError(t("aiLimitExceeded"));
           return;
         }
@@ -205,16 +225,22 @@ export function ProfilePageContent() {
   return (
     <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <header className="flex min-w-0 flex-col gap-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">{t("eyebrow")}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+          {t("eyebrow")}
+        </p>
         <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
-        <p className="max-w-prose text-base text-muted-foreground">{t("body")}</p>
+        <p className="max-w-prose text-base text-muted-foreground">
+          {t("body")}
+        </p>
       </header>
 
       <div className="flex flex-col gap-6">
         {/* Display name form */}
         <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
           <h2 className="text-xl font-semibold">{t("name.title")}</h2>
-          <p className="mt-1 text-base text-muted-foreground">{t("name.body")}</p>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("name.body")}
+          </p>
 
           <form
             onSubmit={(e) => {
@@ -247,7 +273,10 @@ export function ProfilePageContent() {
             >
               {updateProfile.isPending ? (
                 <>
-                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="size-4 animate-spin"
+                  />
                   <span>{t("saving")}</span>
                 </>
               ) : (
@@ -264,26 +293,36 @@ export function ProfilePageContent() {
         {/* Avatar management section */}
         <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
           <h2 className="text-xl font-semibold">{t("avatar.title")}</h2>
-          <p className="mt-1 text-base text-muted-foreground">{t("avatar.body")}</p>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("avatar.body")}
+          </p>
 
           <div className="mt-6 flex items-center gap-4">
             <ProductImage
               src={(profileData?.avatarUrl as string | null) ?? null}
-              alt={t("avatar.currentAlt", { name: profileData?.name ?? t("user") })}
+              alt={t("avatar.currentAlt", {
+                name: profileData?.name ?? t("user"),
+              })}
               className="size-20 rounded-full"
             />
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-muted-foreground">{t("avatar.currentLabel")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("avatar.currentLabel")}
+              </p>
               {profileData?.defaultAvatarId && (
                 <p className="text-xs text-muted-foreground">
-                  {t("avatar.defaultBadge", { id: profileData.defaultAvatarId })}
+                  {t("avatar.defaultBadge", {
+                    id: profileData.defaultAvatarId,
+                  })}
                 </p>
               )}
               <div className="flex gap-2">
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => e.target.files?.[0] && handleUpload(e.target.files[0])}
+                  onChange={(e) =>
+                    e.target.files?.[0] && handleUpload(e.target.files[0])
+                  }
                   className="sr-only"
                   id="avatar-upload"
                   disabled={uploadAvatar.isPending || deleteAvatar.isPending}
@@ -314,24 +353,41 @@ export function ProfilePageContent() {
           {avatarSuccess && <Banner variant="success" title={avatarSuccess} />}
 
           <div className="mt-6">
-            <h3 className="text-base font-semibold">{t("avatar.defaultLibraryTitle")}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{t("avatar.defaultLibraryBody")}</p>
+            <h3 className="text-base font-semibold">
+              {t("avatar.defaultLibraryTitle")}
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("avatar.defaultLibraryBody")}
+            </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
               {avatars.data?.data.map((avatar) => (
                 <button
                   key={avatar.id}
                   type="button"
                   onClick={() => handleSelectDefault(avatar.id)}
-                  disabled={selectAvatar.isPending && selectAvatar.variables?.defaultAvatarId === avatar.id}
+                  disabled={
+                    selectAvatar.isPending &&
+                    selectAvatar.variables?.defaultAvatarId === avatar.id
+                  }
                   className="relative touch-target rounded-xl border bg-background p-2 text-center hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
                 >
-                  <ProductImage src={avatar.url} alt={avatar.id} className="mx-auto size-16 rounded-lg" />
-                  <p className="mt-2 text-xs font-medium capitalize">{avatar.id}</p>
-                  {selectAvatar.isPending && selectAvatar.variables?.defaultAvatarId === avatar.id && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-xl">
-                      <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                    </div>
-                  )}
+                  <ProductImage
+                    src={avatar.url}
+                    alt={avatar.id}
+                    className="mx-auto size-16 rounded-lg"
+                  />
+                  <p className="mt-2 text-xs font-medium capitalize">
+                    {avatar.id}
+                  </p>
+                  {selectAvatar.isPending &&
+                    selectAvatar.variables?.defaultAvatarId === avatar.id && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-xl">
+                        <LoaderCircle
+                          aria-hidden="true"
+                          className="size-4 animate-spin"
+                        />
+                      </div>
+                    )}
                 </button>
               ))}
             </div>
@@ -357,15 +413,21 @@ export function ProfilePageContent() {
                 maxLength={120}
                 placeholder={t("ai.promptPlaceholder")}
                 onKeyDown={(e) =>
-                  e.key === "Enter" && e.currentTarget.value.trim() && handleGenerateAi(e.currentTarget.value.trim())
+                  e.key === "Enter" &&
+                  e.currentTarget.value.trim() &&
+                  handleGenerateAi(e.currentTarget.value.trim())
                 }
                 className="touch-target flex h-10 min-w-0 items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               />
-              <p className="text-xs text-muted-foreground">{t("ai.promptHint")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("ai.promptHint")}
+              </p>
               <button
                 type="button"
                 onClick={() => {
-                  const input = document.getElementById("ai-prompt") as HTMLInputElement;
+                  const input = document.getElementById(
+                    "ai-prompt",
+                  ) as HTMLInputElement;
                   if (input?.value.trim()) handleGenerateAi(input.value.trim());
                 }}
                 disabled={generate.isPending || confirm.isPending}
@@ -373,7 +435,10 @@ export function ProfilePageContent() {
               >
                 {generate.isPending ? (
                   <>
-                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
                     <span>{t("ai.generating")}</span>
                   </>
                 ) : (
@@ -390,7 +455,9 @@ export function ProfilePageContent() {
 
             {previewId && previewUrl && (
               <div className="rounded-xl border bg-accent/50 p-4">
-                <h3 className="text-sm font-semibold">{t("ai.previewTitle")}</h3>
+                <h3 className="text-sm font-semibold">
+                  {t("ai.previewTitle")}
+                </h3>
                 <div className="mt-2 flex items-center gap-4">
                   <ProductImage
                     src={previewUrl}
@@ -415,7 +482,10 @@ export function ProfilePageContent() {
                       >
                         {confirm.isPending ? (
                           <>
-                            <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                            <LoaderCircle
+                              aria-hidden="true"
+                              className="size-4 animate-spin"
+                            />
                             <span>{t("ai.confirming")}</span>
                           </>
                         ) : (
