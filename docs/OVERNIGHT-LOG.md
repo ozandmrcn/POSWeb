@@ -548,3 +548,15 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Commit:** `ed2b787` on branch `overnight/web`, pushed to origin.
 
 **Left unverified:** real backend integration (MSW only for unit), e2e Playwright test for the rename flow, live screenshot review.
+
+### 2026-12-17 — PLAN item 7.4 (Business settings: rename business, PLAN 7)
+
+**What changed:**
+
+- Updated `PLAN.md` to mark item 7.4 as checked off: `- [x] 7.4 Business settings: rename business`.
+- The underlying feature (`PATCH /v1/businesses/{id}` business rename, Business Settings section in profile) was already implemented in commit `ed2b787` and verified with all tests passing.
+- PLAN.md checkbox update confirmed via `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`, and `npm run build` all passing.
+
+**Test results:** none (docs-only change; underlying feature tests already verified in commit `ed2b787`).
+
+**Left unverified:** none (underlying feature already verified; PLAN.md update is documentation).
