@@ -424,14 +424,14 @@ describe("ProfilePageContent basic behavior", () => {
     renderPage();
     expect(screen.getByText("Business settings")).not.toBeNull();
     expect(screen.getByLabelText("Business name")).not.toBeNull();
-    expect(screen.getByRole("button", { name: /^Save business$/i })).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: /^Save business$/i }),
+    ).not.toBeNull();
   });
 
   it("prefills business name input with current business name", async () => {
     renderPage();
-    expect(
-      screen.getByDisplayValue("Cafe Test"),
-    ).not.toBeNull();
+    expect(screen.getByDisplayValue("Cafe Test")).not.toBeNull();
   });
 
   it("calls mutateAsync with new name on submit for OWNER", async () => {
@@ -451,7 +451,9 @@ describe("ProfilePageContent basic behavior", () => {
     const input = screen.getByDisplayValue("Cafe Test");
     const form = input.closest("form");
     fireEvent.submit(form!);
-    await waitFor(() => expect(screen.getByText("Business renamed.")).not.toBeNull());
+    await waitFor(() =>
+      expect(screen.getByText("Business renamed.")).not.toBeNull(),
+    );
   });
 
   it("shows error banner when rename fails", async () => {
