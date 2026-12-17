@@ -693,11 +693,25 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       40 files) all pass; `npm run build` fails only on pre-existing `Record<string, never>` type
       errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`
       (unrelated to this item).
-- [ ] 3.1l Stock hooks (`src/features/stock/hooks/`): `stockKeys` with business slot,
+- [x] 3.1l Stock hooks (`src/features/stock/hooks/`): `stockKeys` with business slot,
   `POST /v1/stock/adjustments` (`DELTA` or `COUNT` with required `reason`, OWNER/CASHIER, optional
   `Idempotency-Key`, handle `422 STOCK_TRACKING_DISABLED`), `GET /v1/stock/low` (active tracked
   products at/below `lowStockThreshold`), and `GET /v1/stock/movements` (cursor-paginated append-only
   ledger). One hook per endpoint + MSW tests.
+      Implementation note (2026-12-17, completed): created `src/features/stock/` with `keys.ts`
+      (`all`/`low`/`movements`/`adjust` under the tenant prefix), three hooks following the 3.1d
+      menu pattern (reads via `withSessionRetry`; the adjust mutation generates one idempotency key
+      per intent when the caller does not supply one and is replay-safe), and MSW handlers plus
+      unit tests (`tests/unit/features/stock/stock-hooks.test.tsx`, 18 tests) covering keys, every
+      hook through MSW, a signed-out 401, the `422 STOCK_TRACKING_DISABLED` shape, cache
+      invalidation on success, and cursor pagination for movements. Added `AdjustStockRequest`,
+      `AdjustStockResponse`, `StockMovement`, `LowStockProduct`, `ListLowStockResponse`,
+      `ListStockMovementsResponse` aliases and `STOCK_TRACKING_DISABLED` to `src/lib/api/types.ts`.
+      Checks: lint `--max-warnings=0`, format:check, typecheck, i18n:check, `npm test` (stock tests
+      pass) all pass; `npm run build` fails only on pre-existing `Record<string, never>` type
+      errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`
+      (unrelated to this item). Not verified: real backend integration (MSW only) and e2e for the
+      stock flow.
 - [ ] 3.1m QR Menu hooks (`src/features/qr-menus/hooks/`): `qrMenuKeys` with business slot (plus
   public key), `POST /v1/qr-menus` (OWNER), `GET /v1/qr-menus`, `GET /v1/qr-menus/{id}`,
   `PATCH /v1/qr-menus/{id}` (OWNER), `DELETE /v1/qr-menus/{id}` (OWNER),

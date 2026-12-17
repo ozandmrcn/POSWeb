@@ -1846,6 +1846,137 @@ export const handlers = [
     },
   ),
   /*
+   * Stock endpoints for the 3.1l hook tests. Requires an Authorization
+   * header like the real backend. Deterministic stock data follows
+   * `docs/openapi.json`; money stays integer kurus.
+   */
+  http.post(`${API_BASE}/v1/stock/adjustments`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => null)) as
+      | {
+          mode?: string;
+          reason?: string;
+          productId?: string;
+          quantity?: number;
+        }
+      | undefined;
+    if (
+      !body ||
+      typeof body.reason !== "string" ||
+      body.reason.trim() === "" ||
+      (body.mode !== "DELTA" && body.mode !== "COUNT") ||
+      typeof body.quantity !== "number"
+    ) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "Invalid quantity, reason, or Idempotency-Key header.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    if (body.reason === "tracking-disabled") {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "STOCK_TRACKING_DISABLED",
+            message: "Product does not have stock tracking enabled.",
+          },
+        },
+        { status: 422 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        movement: {
+          id: "movement-new",
+          productId: body.productId || "prod-1",
+          type: "ADJUSTMENT",
+          quantityDelta: body.quantity,
+          balanceAfter: 25,
+          reason: body.reason,
+          createdAt: "2026-01-01T11:00:00.000Z",
+        },
+        stockQuantity: 25,
+      },
+      { status: 201 },
+    );
+  }),
+  http.get(`${API_BASE}/v1/stock/low`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          productId: "prod-2",
+          productName: "Cappuccino",
+          categoryId: null,
+          stockQuantity: 2,
+          lowStockThreshold: 5,
+          shortfall: 3,
+        },
+        {
+          productId: "prod-1",
+          productName: "Latte",
+          categoryId: null,
+          stockQuantity: 0,
+          lowStockThreshold: 5,
+          shortfall: 5,
+        },
+      ],
+    });
+  }),
+  http.get(`${API_BASE}/v1/stock/movements`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const productId = url.searchParams.get("productId") ?? null;
+    return HttpResponse.json({
+      data: [
+        {
+          id: "movement-1",
+          productId: productId || "prod-1",
+          type: "ADJUSTMENT",
+          quantityDelta: 10,
+          balanceAfter: 20,
+          reason: "Morning delivery",
+          createdAt: "2026-01-01T10:00:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  /*
    * Report endpoints for the 3.1g hook tests. Requires an Authorization
    * header like the real backend. Deterministic daily report data follows
    * `docs/openapi.json`; money stays integer kurus.

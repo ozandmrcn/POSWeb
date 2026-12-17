@@ -78,6 +78,7 @@ export type ApiErrorCode =
   | "UNSUPPORTED_IMAGE_TYPE"
   | "RATE_LIMITED"
   | "IMAGE_GENERATION_LIMIT_EXCEEDED"
+  | "STOCK_TRACKING_DISABLED"
   | "INTERNAL_ERROR"
   | "FEATURE_DISABLED"
   | "SERVICE_UNAVAILABLE";
@@ -227,7 +228,19 @@ export type RecordBillPaymentRequest = Schemas["RecordBillPaymentRequestDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 /* ------------------------------------------------------------------ */
-/* Reports, profile and staff                                          */
+/* Stock                                                              */
+/* ------------------------------------------------------------------ */
+
+export type AdjustStockRequest = Schemas["AdjustStockRequestDto"];
+export type AdjustStockResponse = Schemas["AdjustStockResponseDto"];
+export type StockMovement = Schemas["StockMovementDto"];
+export type LowStockProduct = Schemas["LowStockProductDto"];
+export type ListLowStockResponse = Schemas["ListLowStockResponseDto"];
+export type ListStockMovementsResponse =
+  Schemas["ListStockMovementsResponseDto"];
+
+/* ------------------------------------------------------------------ */
+/* Reports, profile and staff                                         */
 /* ------------------------------------------------------------------ */
 
 export type DailyProductSales = Schemas["DailyProductSalesDto"];
