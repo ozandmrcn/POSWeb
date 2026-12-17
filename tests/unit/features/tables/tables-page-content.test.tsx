@@ -25,8 +25,10 @@ import { createQueryClient } from "@/lib/query/create-query-client";
 import { session } from "@/lib/session/session";
 import { server } from "../../api/server";
 
+const pushMock = vi.fn();
+
 vi.mock("@/i18n/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => ({ push: pushMock, replace: vi.fn() }),
   usePathname: () => "/tables",
   Link: ({ children }: { children: ReactNode }) => <span>{children}</span>,
 }));
@@ -241,5 +243,29 @@ describe("TablesPageContent read-only and role behavior", () => {
     await waitFor(() =>
       expect(screen.getByText(/Read-only workspace/i)).not.toBeNull(),
     );
+  });
+
+  it("navigates directly to /bills?billId=... when opening a new bill on a table", async () => {
+    pushMock.mockClear();
+    mockUseOpenBill.mockReturnValue({
+      mutateAsync: vi.fn(async () => ({ id: "bill-new-1" })),
+      isPending: false,
+    });
+    const { fireEvent } = await import("@testing-library/react");
+    renderPage();
+
+    const tableButtons = await screen.findAllByRole("button", {
+      name: /Table 1/i,
+    });
+    fireEvent.click(tableButtons[0]!);
+
+    const openBillButton = await screen.findByRole("button", {
+      name: /Open new bill/i,
+    });
+    fireEvent.click(openBillButton);
+
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledWith("/bills?billId=bill-new-1");
+    });
   });
 });
