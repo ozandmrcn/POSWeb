@@ -122,7 +122,6 @@ export function BillsPageContent() {
   const [lineNote, setLineNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
   const [paymentAmount, setPaymentAmount] = useState("");
-  const [cashTendered, setCashTendered] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -216,35 +215,15 @@ export function BillsPageContent() {
       setActionError(t("paymentAmountError"));
       return;
     }
-    const remaining = remainingAmount(bill);
-    const appliedAmountKurus =
-      remaining !== null && remaining > 0 && amountKurus > remaining
-        ? remaining
-        : amountKurus;
-    const explicitTenderedKurus =
-      paymentMethod === "CASH" && cashTendered.trim()
-        ? parseKurus(cashTendered)
-        : undefined;
-    if (cashTendered.trim() && explicitTenderedKurus === null) {
-      setActionError(t("cashAmountError"));
-      return;
-    }
-    const tenderedKurus =
-      paymentMethod === "CASH"
-        ? (explicitTenderedKurus ??
-          (amountKurus > appliedAmountKurus ? amountKurus : undefined))
-        : undefined;
     setActionError(null);
     try {
       await recordPayment.mutateAsync({
         billId: bill.id,
         method: paymentMethod,
-        amountKurus: appliedAmountKurus,
-        tenderedKurus,
+        amountKurus,
         version: bill.version,
       });
       setPaymentAmount("");
-      setCashTendered("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
@@ -630,22 +609,6 @@ export function BillsPageContent() {
                         </select>
                       </label>
                     </div>
-                    {paymentMethod === "CASH" && (
-                      <label className="block">
-                        <span className="text-sm font-medium">
-                          {t("cashTendered")}
-                        </span>
-                        <input
-                          value={cashTendered}
-                          onChange={(event) =>
-                            setCashTendered(event.target.value)
-                          }
-                          inputMode="decimal"
-                          placeholder={t("cashTenderedPlaceholder")}
-                          className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        />
-                      </label>
-                    )}
                     <Button
                       type="button"
                       size="lg"

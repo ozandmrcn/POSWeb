@@ -2,9 +2,10 @@
  * Record-bill-payment mutation hook (Web PLAN 3.1f, decision D7).
  *
  * `POST /v1/bills/{billId}/payments` records a payment part (cash,
- * card, meal voucher or other) on an open bill. The amount, optional
- * tendered/change and an optional terminal reference are sent; card
- * numbers are never collected here. It carries a required
+ * card, meal voucher or other) on an open bill. The amount and an optional
+ * terminal reference are sent; for cash, the backend treats the amount as
+ * the cash handed over and computes change. Card numbers are never collected
+ * here. It carries a required
  * `Idempotency-Key` (generated once per intent when the caller does
  * not supply one) and an optional `If-Match` with the bill version the
  * caller last saw. A stale version or an amount exceeding what remains
@@ -42,7 +43,6 @@ export interface RecordBillPaymentInput {
   billId: string;
   method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
   amountKurus: number;
-  tenderedKurus?: number;
   terminalReference?: string;
   occurredAt?: string;
   version?: number | string;
@@ -60,7 +60,6 @@ export function recordBillPaymentMutationOptions(
       billId,
       method,
       amountKurus,
-      tenderedKurus,
       terminalReference,
       occurredAt,
       version,
@@ -74,7 +73,6 @@ export function recordBillPaymentMutationOptions(
             {
               method,
               amountKurus,
-              tenderedKurus,
               terminalReference,
               occurredAt,
             },

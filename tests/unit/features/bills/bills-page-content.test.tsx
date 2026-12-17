@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 /*
  * BillsPageContent payment tests:
- * - When the entered payment amount exceeds the remaining bill balance
- *   (e.g. remaining 30, entered 35), the applied amount is capped to the
- *   remaining balance (30) instead of failing with PAYMENT_EXCEEDS_REMAINING.
- * - For CASH payments, the entered excess is forwarded as `tenderedKurus`
- *   when no explicit cash-received value was typed, so change is computed.
- * - For CARD payments, `tenderedKurus` stays omitted.
+ * - For CASH payments, the entered amount is sent directly. The backend caps
+ *   the applied amount to the remaining balance and returns the excess as
+ *   `changeDueKurus`.
+ * - The cash-received field is not rendered; payment amount is the only
+ *   amount input in the payment form.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -160,13 +159,14 @@ afterEach(() => {
   cleanup();
 });
 
-describe("BillsPageContent overpayment clamping", () => {
-  it("caps excess CASH payment to remaining balance and forwards tenderedKurus", async () => {
+describe("BillsPageContent payment amount", () => {
+  it("sends an excess CASH amount directly for backend change calculation", async () => {
     renderPage();
 
     const amountInput = await screen.findByLabelText(
       enMessages.BillsPage.paymentAmount,
     );
+    expect(screen.queryByLabelText("Cash received (for change)")).toBeNull();
     fireEvent.change(amountInput, { target: { value: "35" } });
 
     fireEvent.click(
@@ -177,14 +177,13 @@ describe("BillsPageContent overpayment clamping", () => {
       expect(mockRecordPaymentMutate).toHaveBeenCalledWith({
         billId: "bill-1",
         method: "CASH",
-        amountKurus: 3000,
-        tenderedKurus: 3500,
+        amountKurus: 3500,
         version: 2,
       });
     });
   });
 
-  it("caps excess CARD payment to remaining balance without tenderedKurus", async () => {
+  it("sends the entered CARD amount without a cash tendered value", async () => {
     renderPage();
 
     const methodSelect = await screen.findByLabelText(
@@ -205,8 +204,7 @@ describe("BillsPageContent overpayment clamping", () => {
       expect(mockRecordPaymentMutate).toHaveBeenCalledWith({
         billId: "bill-1",
         method: "CARD",
-        amountKurus: 3000,
-        tenderedKurus: undefined,
+        amountKurus: 3500,
         version: 2,
       });
     });
