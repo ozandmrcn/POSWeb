@@ -1002,8 +1002,15 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - Manual viewport-matrix and live-backend checks remain unverified in this step.
 - [x] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
   client-side resize, delete, placeholder when `imageUrl` is null, `503 FEATURE_DISABLED` handling.
-- [ ] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
+- [x] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
   a default; handle library images that answer 404 until the bucket is populated.
+  - Added `src/lib/string-utils.ts` with `normalizeTurkishText` (folds Turkish diacritics and
+    dotted/dotless I, matching the backend's normalizeProductImageText) and
+    `turkishInsensitiveMatch`. Updated the MSW handler for `GET /v1/product-images` to filter by the
+    `q` parameter with Turkish-insensitive matching. Updated `ProductImage` with `onError` fallback
+    so a library image that 404s (bucket not yet populated) falls back to the placeholder instead of
+    breaking the layout. Added `tests/unit/lib/string-utils.test.ts` (6 tests) and updated
+    `menu-hooks.test.tsx` to cover filtered vs unfiltered list reads.
 - [ ] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
   attach, `429 IMAGE_GENERATION_LIMIT_EXCEEDED` and `503` states.
 - Done when: a product can carry an uploaded, default or AI-generated image with every optional

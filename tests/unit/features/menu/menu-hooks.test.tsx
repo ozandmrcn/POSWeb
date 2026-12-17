@@ -497,7 +497,7 @@ describe("product image hooks", () => {
     expect(data).toBeUndefined();
   });
 
-  it("useListDefaultProductImages returns the library", async () => {
+  it("useListDefaultProductImages returns the library filtered by query", async () => {
     const manager = signedInManager();
     const { result } = renderHook(
       () =>
@@ -506,6 +506,22 @@ describe("product image hooks", () => {
           manager,
           businessId: BUSINESS_ID,
           query: "çay",
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.data.map((i) => i.id)).toEqual(["cay"]);
+  });
+
+  it("useListDefaultProductImages returns the library without query", async () => {
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useListDefaultProductImages({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
         }),
       { wrapper: makeWrapper() },
     );

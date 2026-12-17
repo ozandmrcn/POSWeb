@@ -8,6 +8,7 @@
  * obscure the signal the client receives.
  */
 import { http, HttpResponse } from "msw";
+import { turkishInsensitiveMatch } from "@/lib/string-utils";
 
 const API_BASE = "http://localhost:3000";
 
@@ -775,22 +776,35 @@ export const handlers = [
         { status: 401 },
       );
     }
+    // PLAN 6.3: with a `q` the list narrows to Turkish-insensitive
+    // name matches (the backend ranks suggestions; here a simple
+    // filter on the fixture names keeps the mock deterministic).
+    const url = new URL(request.url);
+    const q = url.searchParams.get("q")?.trim() ?? "";
+    const all = [
+      {
+        id: "cay",
+        nameTr: "Çay",
+        nameEn: "Tea",
+        imageUrl: "https://images.example.com/library/product-images/cay.png",
+      },
+      {
+        id: "latte",
+        nameTr: "Latte",
+        nameEn: "Latte",
+        imageUrl: "https://images.example.com/library/product-images/latte.png",
+      },
+    ];
+    const data = q
+      ? all.filter(
+          (img) =>
+            turkishInsensitiveMatch(img.id, q) ||
+            turkishInsensitiveMatch(img.nameTr, q) ||
+            turkishInsensitiveMatch(img.nameEn, q),
+        )
+      : all;
     return HttpResponse.json({
-      data: [
-        {
-          id: "cay",
-          nameTr: "Çay",
-          nameEn: "Tea",
-          imageUrl: "https://images.example.com/library/product-images/cay.png",
-        },
-        {
-          id: "latte",
-          nameTr: "Latte",
-          nameEn: "Latte",
-          imageUrl:
-            "https://images.example.com/library/product-images/latte.png",
-        },
-      ],
+      data,
       meta: { nextCursor: null, hasMore: false },
     });
   }),

@@ -381,3 +381,50 @@ No tests were run because no code changed.
 
 **Left unverified:** all of item 0.6 (GitHub-to-Vercel connection, env vars,
 branch protection).
+
+### 2026-12-17 — PLAN item 6.3 (Default image library)
+
+**What changed:**
+
+- Added `src/lib/string-utils.ts` with `normalizeTurkishText` (folds Turkish
+  diacritics and dotted/dotless I, mirroring the backend's
+  `normalizeProductImageText` in `libs/contracts/src/catalog/product-image-matching.ts`)
+  and `turkishInsensitiveMatch` (exact/prefix/contains after normalization).
+- Updated the MSW handler for `GET /v1/product-images` in
+  `tests/unit/api/handlers.ts` to filter by the `q` query parameter with
+  Turkish-insensitive matching (id, nameTr and nameEn are matched).
+- Updated `ProductImage` (`src/components/product-image.tsx`) with an
+  `onError` handler: when a library image URL answers 404 (bucket not yet
+  populated), the frame falls back to the `ImageOff` placeholder instead of
+  breaking the layout.
+- Aliased the lucide `Image` icon import in `product-image-manager.tsx`
+  (`Image as ImageIcon`) to stop the `jsx-a11y/alt-text` false positive on
+  the lucide SVG icon.
+- Updated `tests/unit/features/menu/menu-hooks.test.tsx`: the
+  `useListDefaultProductImages` test now passes a query and expects filtered
+  results; added a test without a query expecting the full library.
+- Added `tests/unit/lib/string-utils.test.ts` (6 tests) covering
+  normalization (diacritics, Turkish I folding, whitespace collapse) and
+  match behavior (exact/prefix/contains, empty query matches all).
+
+**Test results:**
+
+- Unit tests: 410 passed across 48 files (the string-utils tests are new; the
+  menu-hooks filter expectation is updated).
+- `npm run lint -- --max-warnings=0`: pass (fixed the 2 lucide alt-text
+  warnings).
+- `npm run format:check`: pass.
+- `npm run i18n:check`: key parity OK (no message changes).
+- `npm run typecheck`: fails only on pre-existing
+  `Record<string, never>` errors in `pos-route-guard.tsx`,
+  `bills-page-content.tsx`, `tables-page-content.tsx` (unrelated to this
+  item).
+
+**Left unverified:**
+
+- Real backend integration (MSW only), e2e for the default-image picker flow,
+  viewport matrix for the ProductImage fallback.
+
+**Left to do:**
+
+- Phase 6.4 (AI image generation), Phase 7 items, Phase 8+ remain open.

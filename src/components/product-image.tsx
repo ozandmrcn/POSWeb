@@ -3,8 +3,11 @@
  * for most products, so the frame always reserves a 4:3 box (no layout
  * shift) and renders a neutral icon placeholder when there is no image;
  * with an image it fills the same box via next/image. The accessible name
- * comes from the caller's translated alt text in both cases.
+ * comes from the caller's translated alt text in both cases. Errors on
+ * async image load are caught to avoid breaking the layout when the
+ * bucket is not yet populated.
  */
+import { useState } from "react";
 import Image from "next/image";
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -20,6 +23,8 @@ export function ProductImage({
   className?: string;
   sizes?: string;
 }) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <div
       role="img"
@@ -29,7 +34,7 @@ export function ProductImage({
         className,
       )}
     >
-      {src ? (
+      {src && !imageFailed ? (
         <Image
           src={src}
           alt=""
@@ -37,6 +42,7 @@ export function ProductImage({
           sizes={sizes}
           unoptimized={src.startsWith("data:")}
           className="object-cover"
+          onError={() => setImageFailed(true)}
         />
       ) : (
         <span

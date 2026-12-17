@@ -15,7 +15,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   ImageOff,
-  Image,
+  Image as ImageIcon,
   Trash2,
   Sparkles,
   Check,
@@ -237,7 +237,7 @@ export function ProductImageManager({
               <DialogTrigger
                 render={
                   <Button variant="outline" size="sm">
-                    <Image className="size-4 mr-1" />
+                    <ImageIcon className="size-4 mr-1" />
                     {t("imageSetDefault")}
                   </Button>
                 }
@@ -408,7 +408,7 @@ export function ProductImageManager({
                     input.click();
                   }}
                 >
-                  <Image className="size-4 mr-1" />
+                  <ImageIcon className="size-4 mr-1" />
                   {t("imageUpload")}
                 </Button>
               </span>
