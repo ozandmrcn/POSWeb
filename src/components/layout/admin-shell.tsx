@@ -48,6 +48,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-base focus:font-medium focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+      >
+        {t("skipToContent")}
+      </a>
       <aside
         data-admin-nav="side"
         className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r bg-background md:flex"
@@ -155,7 +161,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
 
-        <div className="min-w-0 flex-1">{children}</div>
+        <div
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 outline-none"
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -1117,9 +1117,13 @@ never shipped to POS users.
   usable on a phone, and user and admin sessions never mix.
 
 ## Phase 10: Release
-- [ ] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
-  Until 9.6 is done, /tokens and /components are public reference pages; hide them or add noindex before
-  production launch.
+- [x] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
+  Added localized skip links to marketing, POS and admin shells, with focusable `#main-content` targets;
+  added unit parity/source guards and Playwright checks for English/Turkish marketing and admin-login flows.
+  Existing semantic labels, focus rings, touch-target and contrast tests remain in the suite. The
+  repository does not add an axe dependency; full assistive-technology and real-device testing remain
+  manual release checks. The protected `/admin/design/*` routes and noindex admin segment satisfy the
+  design-reference production constraint from item 9.6.
 - [ ] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
   optimization, lazy loading for admin and charts.
 - [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).

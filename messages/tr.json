@@ -92,6 +92,7 @@
     }
   },
   "MarketingShell": {
+    "skipToContent": "İçeriğe geç",
     "nav": {
       "label": "Ana",
       "home": "Ana sayfa",
@@ -111,6 +112,7 @@
     }
   },
   "AppShell": {
+    "skipToContent": "İçeriğe geç",
     "title": "POS uygulaması",
     "navLabel": "Uygulama gezintisi",
     "systemLabel": "POS işletim sistemi",
@@ -266,6 +268,7 @@
     }
   },
   "AdminShell": {
+    "skipToContent": "İçeriğe geç",
     "title": "Yönetim paneli",
     "workspaceLabel": "Kontrol merkezi",
     "secureWorkspace": "Güvenli çalışma alanı",

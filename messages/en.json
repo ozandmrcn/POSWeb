@@ -92,6 +92,7 @@
     }
   },
   "MarketingShell": {
+    "skipToContent": "Skip to content",
     "nav": {
       "label": "Primary",
       "home": "Home",
@@ -111,6 +112,7 @@
     }
   },
   "AppShell": {
+    "skipToContent": "Skip to content",
     "title": "POS app",
     "navLabel": "App navigation",
     "systemLabel": "POS operating system",
@@ -266,6 +268,7 @@
     }
   },
   "AdminShell": {
+    "skipToContent": "Skip to content",
     "title": "Admin panel",
     "workspaceLabel": "Control center",
     "secureWorkspace": "Secure workspace",

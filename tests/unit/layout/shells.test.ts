@@ -24,6 +24,14 @@ const rootLayout = read("src/app/[locale]/layout.tsx");
 const tokensPage = read("src/app/[locale]/tokens/page.tsx");
 
 describe("marketing shell", () => {
+  test("provides a localized skip link and focusable main target", () => {
+    expect(marketingHeader).toContain('href="#main-content"');
+    expect(marketingLayout).toContain('id="main-content"');
+    expect(marketingLayout).toContain("tabIndex={-1}");
+    expect(en.MarketingShell.skipToContent).toBe("Skip to content");
+    expect(tr.MarketingShell.skipToContent).toBe("İçeriğe geç");
+  });
+
   test("collapses navigation behind an accessible toggle below md", () => {
     expect(marketingHeader).toContain('data-marketing-menu-button="true"');
     expect(marketingHeader).toContain("aria-expanded={menuOpen}");
@@ -42,6 +50,14 @@ describe("marketing shell", () => {
 });
 
 describe("app shell", () => {
+  test("provides a localized skip link and focusable main target", () => {
+    expect(appShell).toContain('href="#main-content"');
+    expect(appShell).toContain('id="main-content"');
+    expect(appShell).toContain("tabIndex={-1}");
+    expect(en.AppShell.skipToContent).toBe("Skip to content");
+    expect(tr.AppShell.skipToContent).toBe("İçeriğe geç");
+  });
+
   test("renders the unified floating bottom OS dock across all viewports", () => {
     expect(appShell).toContain('data-app-nav="bottom"');
     expect(appShell).toContain('data-os-dock="true"');
@@ -80,6 +96,14 @@ describe("app shell", () => {
 });
 
 describe("admin shell", () => {
+  test("provides a localized skip link and focusable main target", () => {
+    expect(adminShell).toContain('href="#main-content"');
+    expect(adminShell).toContain('id="main-content"');
+    expect(adminShell).toContain("tabIndex={-1}");
+    expect(en.AdminShell.skipToContent).toBe("Skip to content");
+    expect(tr.AdminShell.skipToContent).toBe("İçeriğe geç");
+  });
+
   test("keeps the panel usable on phones with a scrollable chip nav", () => {
     expect(adminShell).toContain('data-admin-nav="side"');
     expect(adminShell).toContain('data-admin-nav="top"');

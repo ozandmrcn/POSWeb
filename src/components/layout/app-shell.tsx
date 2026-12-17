@@ -61,7 +61,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="pos-os-wallpaper flex h-dvh flex-col overflow-hidden">
-      <div className="pos-os-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-base focus:font-medium focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+      >
+        {t("skipToContent")}
+      </a>
+      <div
+        id="main-content"
+        tabIndex={-1}
+        className="pos-os-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+      >
         {children}
       </div>
 
