@@ -606,3 +606,18 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Test results:** none run (no code changed).
 
 **Left unverified:** all of item 0.6 (Vercel connection, env vars, main branch protection).
+### 2026-12-17 - PLAN item 0.6 re-check (blocked, human action required)
+
+**What changed:**
+
+- No code/config changes. Re-checked PLAN item 0.6 (first unchecked, non-skipped item; human-owned).
+
+**Three honest attempts (this turn):**
+
+1. gh auth status / GitHub API auth: gh 2.106.1 is installed but not logged in (You are not logged into any GitHub hosts). No GH_TOKEN/GITHUB_TOKEN env vars were present. gh api cannot perform authenticated actions.
+2. Local credential/Vercel check (no secrets printed): no ~/.config/gh/hosts.yml, no .vercel project link, no ercel.json, Vercel CLI not installed, and no VERCEL_TOKEN env var. Windows credential entries exist for GitHub/copilot targets, but there is no usable authenticated GitHub/Vercel session exposed for repo/Vercel admin operations.
+3. Public GitHub API check: https://api.github.com/repos/ozandmrcn/POSWeb is readable (default branch main, public), but branch-protection/Vercel-connection/main-protection changes require owner-authenticated GitHub + Vercel access, which is unavailable in this environment.
+
+**Result:** BLOCKED (human action required). Owner must connect ozandmrcn/POSWeb to Vercel, set NEXT_PUBLIC_API_URL per environment, protect main so merges require green CI, and report preview/production origins for backend CORS_ORIGINS/WEB_URL.
+
+**Tests run:** none (no code changed).
