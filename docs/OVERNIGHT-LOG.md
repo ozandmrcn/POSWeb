@@ -120,3 +120,43 @@ e2e (desktop only per spec design), live iyzico/webhook/report flows.
 
 **Left unverified:** real backend integration (MSW only), e2e tests for the barcode flow, viewport
 matrix (no UI changed in this item).
+
+### 2026-12-17 — PLAN item 3.1l (Stock hooks)
+
+**What changed:**
+
+- Created `src/features/stock/` with `keys.ts` (`all`/`low`/`movements`/`adjust` under the tenant
+  prefix), three hooks following the 3.1d menu pattern, and MSW handlers plus unit tests:
+  - `useAdjustStock` — `POST /v1/stock/adjustments` (DELTA/COUNT with required `reason`,
+    OWNER/CASHIER, optional `Idempotency-Key`, handles `422 STOCK_TRACKING_DISABLED`), generates one
+    idempotency key per intent when the caller does not supply one, invalidates stock caches on
+    success.
+  - `useGetLowStock` — `GET /v1/stock/low` (active tracked products at/below `lowStockThreshold`).
+  - `useListStockMovements` — `GET /v1/stock/movements` (cursor-paginated append-only ledger with
+    optional `productId`, `limit`, `cursor`).
+- Added `AdjustStockRequest`, `AdjustStockResponse`, `StockMovement`, `LowStockProduct`,
+  `ListLowStockResponse`, `ListStockMovementsResponse` aliases and `STOCK_TRACKING_DISABLED` error
+  code to `src/lib/api/types.ts`.
+- Added MSW handlers in `tests/unit/api/handlers.ts` for all three endpoints (401 without
+  Authorization, 400 validation, 422 tracking-disabled, deterministic 201/200 data with integer
+  kurus).
+- Added unit tests `tests/unit/features/stock/stock-hooks.test.tsx` (15 tests) covering keys, every
+  hook through MSW, signed-out 401, `422 STOCK_TRACKING_DISABLED`, cache invalidation on success,
+  and cursor pagination.
+- Checked off PLAN.md item 3.1l.
+
+**Test results:**
+
+- Unit tests: 15/15 pass in `tests/unit/features/stock/stock-hooks.test.tsx`; full suite
+  294 passed across 41 files.
+- `npm run lint -- --max-warnings=0`: pass (fixed 2 unused-var warnings in `use-adjust-stock.ts`).
+- `npx prettier --check`: pass on all changed files.
+- `npm run typecheck`: no new errors; only pre-existing `Record<string, never>` errors in
+  `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx`.
+- `npm run i18n:check`: key parity OK.
+- `npm run build`: not re-run (no UI changed; same pre-existing type errors as prior items).
+
+**Commit:** `c75ca26` on branch `overnight/web`, pushed to origin.
+
+**Left unverified:** real backend integration (MSW only), e2e tests for the stock flow, viewport
+matrix (no UI changed in this item).
