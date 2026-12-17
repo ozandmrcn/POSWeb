@@ -1,19 +1,11 @@
 /*
- * Placeholder app page (item 1.2 stub). It exists so the app shell
- * navigation is fully usable before the real screen lands in its phase
- * item; that item replaces this file, keeping the route and shell intact.
+ * Menu management page (Web PLAN 6.1).
+ * Categories and products CRUD (OWNER/CASHIER write, WAITER read),
+ * active/inactive, filters, cursor pagination,
+ * money input in lira converted to integer kurus without float errors.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { MenuPageContent } from "@/features/menu/components/menu-page-content";
 
 export default async function MenuPage() {
-  const t = await getTranslations("AppShell");
-  const placeholder = await getTranslations("Placeholder");
-
-  return (
-    <PlaceholderPage
-      title={t("nav.menu")}
-      description={placeholder("description")}
-    />
-  );
+  return <MenuPageContent />;
 }

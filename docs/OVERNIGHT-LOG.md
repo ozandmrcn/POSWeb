@@ -298,3 +298,32 @@ matrix (no UI changed in this item).
 **Commit:** pending on branch `overnight/web`.
 
 **Left unverified:** e2e Playwright tests for the changed flows, viewport matrix for UI state changes.
+
+### 2026-12-17 — PLAN item 0.6 attempt (Connect GitHub repo to Vercel; set env vars; protect main)
+
+**What changed:**
+
+- No code, docs or config changes were made; item 0.6 was attempted only.
+
+**Three honest attempts for item 0.6:**
+
+1. `gh --version` / `gh auth status`: gh CLI 2.106.1 is installed but not logged in
+   (`gh auth status` reports "You are not logged into any GitHub hosts").
+2. Credential search: no `GH_TOKEN` env var, no `~/.config/gh/hosts.yml`, no
+   `~/.git-credentials`.
+3. `gh api user` and `gh api repos/ozandmrcn/POSWeb`: both fail with
+   "To get started with GitHub CLI, please run: gh auth login" (or the GH_TOKEN
+   hint), so no GitHub API access is available.
+
+**Blocked:** the item requires GitHub repository access (Vercel import, branch
+protection on `main`) and Vercel account access to set environment variables.
+Neither `gh` authentication nor Vercel credentials exist in this environment, so
+the GitHub-to-Vercel import, the per-environment `NEXT_PUBLIC_API_URL` values and
+the `main` branch protection cannot be configured from here. The backend owner
+must provide GitHub/Vercel access (for example a `GH_TOKEN` or
+`gh auth login`) and then the item can be finished by a human.
+
+No tests were run because no code changed.
+
+**Left unverified:** all of item 0.6 (GitHub-to-Vercel connection, env vars,
+branch protection).
