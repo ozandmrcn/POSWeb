@@ -724,11 +724,31 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
   `POST /v1/bills/{billId}/fiscal` (handle `503` until `13.0` ÖKC adapter),
   `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`). One hook per endpoint + MSW tests.
-- [ ] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
+- [x] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
   slot, `POST /v1/bills/{billId}/invoices` (`Idempotency-Key`, OWNER/CASHIER, async e-Document
   queue; handle `503` until `14.0` integrator), `GET /v1/bills/{billId}/invoices`,
   `GET /v1/bills/{billId}/invoices/{invoiceId}`, and
   `POST /v1/bills/{billId}/invoices/{invoiceId}/retry`. One hook per endpoint + MSW tests.
+      Implementation note (2026-12-17, completed): created `src/features/invoices/` with `keys.ts`
+      (`invoiceKeys` with the business slot: `all`/`list`/`detail`/`create`/`retry`) and four hooks
+      following the 3.1d menu pattern — `useCreateInvoiceRequest` (`POST`, one idempotency key per
+      intent, 503 until Phase 14.0, invalidates the invoice list on success), `useListInvoiceRequests`
+      and `useGetInvoiceRequest` (replayable GETs, disabled without a bill/invoice id), and
+      `useRetryInvoiceRequest` (`POST`, one idempotency key per intent, 503 until Phase 14.0,
+      invalidates detail + list on success). Added `InvoiceBuyer`, `CreateInvoiceRequest`,
+      `InvoiceRequest`, and `ListInvoiceRequestsResponse` aliases to `src/lib/api/types.ts` over the
+      generated schema. Added MSW handlers in `tests/unit/api/handlers.ts` for all four endpoints
+      (401 without Authorization, 400 missing `Idempotency-Key` / invalid buyer, 404 unknown
+      bill/invoice, 409 not closed / already exists / not retryable, 503 `FEATURE_DISABLED`,
+      deterministic 202 data). Added unit tests
+      `tests/unit/features/invoices/invoice-hooks.test.tsx` (29 tests) covering keys, every hook
+      through MSW, signed-out 401, 404 unknown, `503 FEATURE_DISABLED`, idempotency-key generation
+      and passthrough, cache invalidation on success, and disabled-without-id states. Checks:
+      lint `--max-warnings=0`, format:check, typecheck, i18n:check, `npm test` (383 passed across
+      44 files, 29 new) all pass; `npm run build` not re-run (no UI changed; same pre-existing
+      `Record<string, never>` type errors as prior items). Commit `4319f07` on branch
+      `overnight/web`, pushed to origin. Not verified: real backend integration (MSW only), e2e
+      tests for the invoice flow, viewport matrix (no UI changed in this item).
 - [x] 3.2 Session layer from decision D2: route handlers for the refresh cookie, in-memory access
   token, single-flight refresh with token rotation (always store the new pair), sign-out, session
   expiry handling. No token in URLs, storage or logs. The access token and session status live in
