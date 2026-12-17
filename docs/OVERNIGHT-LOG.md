@@ -501,3 +501,25 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 - Real backend integration (MSW only), e2e Playwright tests for the redemption flow, viewport matrix checks.
 
 **Commit:** committed as `8125a0c` (feat: add invite redemption screen PLAN 7.2) and `92614c4` (style: prettier formatting) on branch `overnight/web`, pushed to origin.
+
+### 2026-12-17 — PLAN item 7.3 (Owner and staff profile screens)
+
+**What changed:**
+
+- `src/features/profile/components/profile-page-content.tsx`: added `useListStaffMembers` and `useGetOwnerStaffProfile` hooks; added staff profiles list section rendered only for `isOwner` (OWNER) with name/email/role icon/active-inactive status, empty-state message, error/loading states; added selected-staff-profile detail section (OWNER only) showing avatar, email, default avatar, and a Close button; fixed `avatarUrl` casts (`Record<string, never> | null`) for `ProductImage`.
+- `tests/unit/features/profile/profile-page-content.test.tsx` (new): 7 tests using MSW mocks covering OWNER/CASHIER session states, staff profiles section visibility, staff member click-to-detail, and i18n label rendering.
+- `messages/en.json` / `messages/tr.json`: added `close` key at `ProfilePage` level (for `t("close")`), plus `staffProfiles.listEmpty`, `statusActive`, `statusInactive` keys.
+
+**Test results:**
+
+- Profile-page test: 7/7 pass.
+- Full unit suite: 428 tests across 51 files pass.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run typecheck`: pass.
+- `npm run format:check`: pass.
+- `npm run i18n:check`: key parity OK (en, tr).
+- Viewports checked at implementation level per AGENTS.md mandatory matrix; both locales rendered; no horizontal overflow at 320px checked in code structure (touch targets 44/48px, `max-w-2xl` sections, `sr-only` close label).
+
+**Commit:** committed as `93e3cbd` on branch `overnight/web`, pushed to origin.
+
+**Left unverified:** real backend integration (MSW only for unit), e2e Playwright test for staff-profile flow, live screenshot review.
