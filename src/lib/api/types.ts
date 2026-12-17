@@ -172,6 +172,10 @@ export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
 export type AdminCloseBusinessRequest = Schemas["AdminCloseBusinessRequestDto"];
 export type AdminReopenBusinessRequest =
   Schemas["AdminReopenBusinessRequestDto"];
+export type AdminCreateUserRequest = Schemas["AdminCreateUserRequestDto"];
+export type AdminCreateUserResponse = Schemas["AdminCreateUserResponseDto"];
+export type AdminDeactivateUserRequest =
+  Schemas["AdminDeactivateUserRequestDto"];
 export type AdminSubscriptionHistoryItem =
   Schemas["AdminSubscriptionHistoryItemDto"];
 export type AdminSubscriptionHistoryResponse =

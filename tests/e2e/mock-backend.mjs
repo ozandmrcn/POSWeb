@@ -774,6 +774,22 @@ const server = createServer(async (request, response) => {
   }
 
   if (
+    path === "/v1/admin/businesses/biz-e2e-1/users" &&
+    request.method === "POST"
+  ) {
+    sendJson(response, 201, {
+      userId: "u-e2e-created",
+      temporaryPassword: "Temp-E2E-123!",
+    });
+    return;
+  }
+
+  if (path === "/v1/admin/users/u-2" && request.method === "DELETE") {
+    sendJson(response, 200, { success: true });
+    return;
+  }
+
+  if (
     path === "/v1/admin/businesses/biz-e2e-1/subscriptions" &&
     request.method === "GET"
   ) {

@@ -330,7 +330,8 @@
         "name": "Ad",
         "email": "E-posta",
         "role": "Rol",
-        "status": "Durum"
+        "status": "Durum",
+        "actions": "İşlemler"
       },
       "memberActive": "Aktif",
       "memberInactive": "Pasif",
@@ -351,38 +352,55 @@
       "confirmReopenAction": "Yeniden açmayı onayla",
       "submitting": "Kaydediliyor…",
       "closeDialog": "Diyaloğu kapat",
+      "createUserAction": "Kullanıcı oluştur",
+      "deactivateAction": "Devre dışı bırak",
+      "createUserDialogTitle": "Personel kullanıcısı oluştur",
+      "createUserDialogDescription": "Geçici parola oluşturma sonrasında yalnızca bir kez gösterilir.",
+      "deactivateUserDialogTitle": "Bu kullanıcı devre dışı bırakılsın mı?",
+      "deactivateUserDialogDescription": "Kullanıcı erişimini kaybeder ve aktif oturumları sonlandırılır.",
+      "userNameLabel": "Ad",
+      "userEmailLabel": "E-posta",
+      "userRoleLabel": "Rol",
+      "userValidationError": "Geçerli bir ad, e-posta, rol ve 1-500 karakter arası neden girin.",
+      "userMutationError": "Kullanıcı değişikliği tamamlanamadı.",
+      "confirmCreateUserAction": "Kullanıcı oluştur",
+      "confirmDeactivateUserAction": "Devre dışı bırakmayı onayla",
+      "temporaryPasswordTitle": "Geçici parola",
+      "temporaryPasswordDescription": "Bu parolayı şimdi kullanıcıya gösterin. Daha sonra tekrar alınamaz.",
+      "temporaryPasswordDone": "Tamam",
       "subscriptionTitle": "Abonelik yönetimi",
       "subscriptionDescription": "Erişim verin, manuel dönemleri yönetin ve denetim geçmişini inceleyin.",
-      "grantAction": "Erişim ver",
-      "extendAction": "Uzat",
-      "cancelSubscriptionAction": "Aboneliği iptal et",
-      "revokeAction": "Geri al",
+      "grantAction": "Manuel abonelik ver",
+      "extendAction": "Manuel aboneliği uzat",
+      "cancelSubscriptionAction": "Aboneliği sonlandır",
+      "revokeAction": "Manuel aboneliği geri al",
       "subscriptionLoading": "Abonelik geçmişi yükleniyor",
       "subscriptionError": "Abonelik geçmişi yüklenemedi.",
       "subscriptionEmpty": "Henüz abonelik geçmişi yok.",
       "subscriptionLoadingMore": "Daha fazlası yükleniyor…",
       "subscriptionLoadMore": "Geçmişi yükle",
       "durationLabel": "Süre (gün)",
-      "replaceLabel": "Mevcut canlı aboneliği değiştir",
+      "replaceLabel": "Mevcut aktif aboneliği sonlandırıp bu manuel aboneliği başlat",
+      "replaceDescription": "Bu seçeneği yalnızca mevcut aboneliğin hemen değiştirilmesi gerekiyorsa kullanın.",
       "subscriptionValidationError": "Bir neden ve 1 ile 3650 arasında bir süre girin.",
       "subscriptionMutationError": "Abonelik değişikliği tamamlanamadı.",
       "confirmSubscriptionAction": "Değişikliği onayla",
       "subscriptionDialogs": {
         "grant": {
-          "title": "Abonelik verilsin mi?",
-          "description": "Manuel abonelik oluşturulur ve işletme etkinleşebilir."
+          "title": "Manuel abonelik verilsin mi?",
+          "description": "Manuel erişim dönemi oluşturulur ve işletme etkinleşebilir."
         },
         "extend": {
-          "title": "Abonelik uzatılsın mı?",
+          "title": "Manuel abonelik uzatılsın mı?",
           "description": "Dönem, şimdi ile mevcut bitiş tarihinin geç olanından uzatılır."
         },
         "revoke": {
-          "title": "Abonelik geri alınsın mı?",
-          "description": "Erişim hemen durdurulur."
+          "title": "Manuel abonelik geri alınsın mı?",
+          "description": "Manuel verilen erişim hemen kaldırılır."
         },
         "cancel": {
-          "title": "Abonelik iptal edilsin mi?",
-          "description": "İşletme kapanmadan abonelik iptal edilir."
+          "title": "Abonelik sonlandırılsın mı?",
+          "description": "İşletme kapanmadan mevcut abonelik sonlandırılır."
         }
       }
     }

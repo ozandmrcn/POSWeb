@@ -1086,7 +1086,18 @@ never shipped to POS users.
     `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm run build`, and
     `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16). Live backend integration was
     not run; e2e uses the repository mock backend.
-- [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
+- [x] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
+  - Added separate admin hooks for creating a business user and deactivating a user. The detail
+    workspace now provides localized, touch-sized create/deactivate dialogs, validates name/email/
+    role/reason limits, and shows the backend-returned temporary password in a one-time dialog
+    without persisting it. OWNER members cannot be deactivated from the admin UI.
+  - Clarified subscription administration labels so manual grant/extend/revoke actions are not
+    confused with general subscription ending; the grant replacement option now explains that it
+    ends the current active subscription and starts the new manual period immediately.
+  - Verified: admin unit tests (26 passed), format, lint, typecheck, i18n parity, and the admin
+    business e2e flow (16/16 across English/Turkish and phone/tablet/desktop projects). The e2e
+    run was isolated with one worker after a rate-limited stale dev server; live backend integration
+    was not run.
 - [ ] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
   /admin/design), behind the admin session from 9.1, with noindex, and update the e2e specs that use
   the old routes. Done when: the pages are no longer publicly reachable and the specs pass at the new

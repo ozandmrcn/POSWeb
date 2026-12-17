@@ -20,6 +20,8 @@ import { useAdminBusinesses } from "@/features/admin/hooks/use-admin-businesses"
 import { useAdminBusiness } from "@/features/admin/hooks/use-admin-business";
 import { useAdminCloseBusiness } from "@/features/admin/hooks/use-admin-close-business";
 import { useAdminReopenBusiness } from "@/features/admin/hooks/use-admin-reopen-business";
+import { useAdminCreateUser } from "@/features/admin/hooks/use-admin-create-user";
+import { useAdminDeactivateUser } from "@/features/admin/hooks/use-admin-deactivate-user";
 import { useAdminSubscriptionHistory } from "@/features/admin/hooks/use-admin-subscription-history";
 import {
   useAdminGrantSubscription,
@@ -266,5 +268,44 @@ describe("admin subscription administration (9.4)", () => {
     });
     await waitFor(() => expect(cancel.result.current.isSuccess).toBe(true));
     expect(cancel.result.current.data?.status).toBe("CANCELLED");
+  });
+});
+
+describe("admin user administration (9.5)", () => {
+  it("returns the one-time password from user creation", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+    const { result } = renderHook(
+      () => useAdminCreateUser({ client, manager }),
+      {
+        wrapper: createWrapper(),
+      },
+    );
+    result.current.mutate({
+      businessId: "biz-1",
+      name: "New Cashier",
+      email: "cashier@example.com",
+      role: "CASHIER",
+      reason: "Staffing change",
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.temporaryPassword).toBe("Temp-Only-123!");
+  });
+
+  it("deactivates a user with an audited reason", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+    const { result } = renderHook(
+      () => useAdminDeactivateUser({ client, manager }),
+      {
+        wrapper: createWrapper(),
+      },
+    );
+    result.current.mutate({
+      businessId: "biz-1",
+      userId: "u-2",
+      reason: "Left business",
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
   });
 });

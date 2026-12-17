@@ -3508,6 +3508,32 @@ export const handlers = [
     },
   ),
 
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/users",
+    ({ request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json(
+        { userId: "u-created", temporaryPassword: "Temp-Only-123!" },
+        { status: 201 },
+      );
+    },
+  ),
+
+  http.delete("http://localhost:3000/v1/admin/users/:userId", ({ request }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({ success: true });
+  }),
+
   http.get(
     "http://localhost:3000/v1/admin/businesses/:businessId/subscriptions",
     ({ params, request }) => {

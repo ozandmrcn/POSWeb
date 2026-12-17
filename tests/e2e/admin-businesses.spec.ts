@@ -78,7 +78,9 @@ for (const locale of LOCALES) {
 
       await page.goto(`/${locale}/admin/businesses`);
       await expect(
-        page.getByRole("main").getByRole("heading", { name: c.businessesHeading }),
+        page
+          .getByRole("main")
+          .getByRole("heading", { name: c.businessesHeading }),
       ).toBeVisible();
       await expect(
         page.getByText("Cafe Mavi").locator("visible=true").first(),
@@ -127,6 +129,18 @@ for (const locale of LOCALES) {
       await expect(
         page.getByText("owner@cafemavi.com").locator("visible=true").first(),
       ).toBeVisible();
+      await page
+        .getByRole("button", { name: /Create user|Kullanıcı oluştur/ })
+        .click();
+      await page.locator("#admin-user-name").fill("New Cashier");
+      await page.locator("#admin-user-email").fill("cashier@example.com");
+      await page.locator("#admin-user-reason").fill("Staffing change");
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /Create user|Kullanıcı oluştur/ })
+        .click();
+      await expect(page.getByText("Temp-E2E-123!")).toBeVisible();
+      await page.getByRole("button", { name: /Done|Tamam/ }).click();
       await expectNoHorizontalOverflow(page);
 
       await page.getByRole("button", { name: c.closeAction }).click();

@@ -330,7 +330,8 @@
         "name": "Name",
         "email": "Email",
         "role": "Role",
-        "status": "Status"
+        "status": "Status",
+        "actions": "Actions"
       },
       "memberActive": "Active",
       "memberInactive": "Inactive",
@@ -351,38 +352,55 @@
       "confirmReopenAction": "Confirm reopen",
       "submitting": "Saving…",
       "closeDialog": "Close dialog",
+      "createUserAction": "Create user",
+      "deactivateAction": "Deactivate",
+      "createUserDialogTitle": "Create a staff user",
+      "createUserDialogDescription": "The temporary password will be shown once after creation.",
+      "deactivateUserDialogTitle": "Deactivate this user?",
+      "deactivateUserDialogDescription": "The user will lose access and active sessions will be revoked.",
+      "userNameLabel": "Name",
+      "userEmailLabel": "Email",
+      "userRoleLabel": "Role",
+      "userValidationError": "Enter a valid name, email, role and a reason between 1 and 500 characters.",
+      "userMutationError": "The user change could not be completed.",
+      "confirmCreateUserAction": "Create user",
+      "confirmDeactivateUserAction": "Confirm deactivation",
+      "temporaryPasswordTitle": "Temporary password",
+      "temporaryPasswordDescription": "Show this password to the user now. It will not be available again.",
+      "temporaryPasswordDone": "Done",
       "subscriptionTitle": "Subscription administration",
       "subscriptionDescription": "Grant access, manage manual periods, and review the audit history.",
-      "grantAction": "Grant",
-      "extendAction": "Extend",
-      "cancelSubscriptionAction": "Cancel subscription",
-      "revokeAction": "Revoke",
+      "grantAction": "Grant manual subscription",
+      "extendAction": "Extend manual subscription",
+      "cancelSubscriptionAction": "End subscription",
+      "revokeAction": "Revoke manual subscription",
       "subscriptionLoading": "Loading subscription history",
       "subscriptionError": "Could not load subscription history.",
       "subscriptionEmpty": "No subscription history yet.",
       "subscriptionLoadingMore": "Loading more…",
       "subscriptionLoadMore": "Load more history",
       "durationLabel": "Duration (days)",
-      "replaceLabel": "Replace an existing live subscription",
+      "replaceLabel": "End the current active subscription and start this manual one",
+      "replaceDescription": "Use this only when the current live subscription should be replaced immediately.",
       "subscriptionValidationError": "Enter a reason and a duration between 1 and 3650 days.",
       "subscriptionMutationError": "The subscription change could not be completed.",
       "confirmSubscriptionAction": "Confirm change",
       "subscriptionDialogs": {
         "grant": {
-          "title": "Grant a subscription?",
-          "description": "This creates a manual subscription and may activate the business."
+          "title": "Grant a manual subscription?",
+          "description": "This creates a manual access period and may activate the business."
         },
         "extend": {
-          "title": "Extend the subscription?",
+          "title": "Extend the manual subscription?",
           "description": "The period is extended from the later of now and its current end."
         },
         "revoke": {
-          "title": "Revoke the subscription?",
-          "description": "Access will stop immediately."
+          "title": "Revoke the manual subscription?",
+          "description": "This immediately removes a manually granted access period."
         },
         "cancel": {
-          "title": "Cancel the subscription?",
-          "description": "This cancels the subscription without closing the business."
+          "title": "End the subscription?",
+          "description": "This ends the current subscription without closing the business."
         }
       }
     }

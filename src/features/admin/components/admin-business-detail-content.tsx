@@ -7,7 +7,13 @@
  */
 "use client";
 
-import { ArrowLeft, CalendarDays, History, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  History,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
@@ -34,6 +40,8 @@ import type { SessionManager } from "@/lib/session/session";
 import { useAdminBusiness } from "../hooks/use-admin-business";
 import { useAdminCloseBusiness } from "../hooks/use-admin-close-business";
 import { useAdminReopenBusiness } from "../hooks/use-admin-reopen-business";
+import { useAdminCreateUser } from "../hooks/use-admin-create-user";
+import { useAdminDeactivateUser } from "../hooks/use-admin-deactivate-user";
 import { useAdminSubscriptionHistory } from "../hooks/use-admin-subscription-history";
 import {
   useAdminCancelSubscription,
@@ -68,6 +76,8 @@ export function AdminBusinessDetailContent({
   const extendSubscription = useAdminExtendSubscription({ client, manager });
   const revokeSubscription = useAdminRevokeSubscription({ client, manager });
   const cancelSubscription = useAdminCancelSubscription({ client, manager });
+  const createUser = useAdminCreateUser({ client, manager });
+  const deactivateUser = useAdminDeactivateUser({ client, manager });
   const [lifecycleAction, setLifecycleAction] = useState<
     "close" | "reopen" | null
   >(null);
@@ -80,6 +90,16 @@ export function AdminBusinessDetailContent({
   const [replaceSubscription, setReplaceSubscription] = useState(false);
   const [, setHistoryCursor] = useState<string | null>(null);
   const history = subscriptionHistory.data?.data ?? [];
+  const [userAction, setUserAction] = useState<"create" | "deactivate" | null>(
+    null,
+  );
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [userRole, setUserRole] = useState<"CASHIER" | "WAITER">("CASHIER");
+  const [temporaryPassword, setTemporaryPassword] = useState<string | null>(
+    null,
+  );
 
   const isNotFound =
     query.error instanceof ApiError && query.error.status === 404;
@@ -122,6 +142,26 @@ export function AdminBusinessDetailContent({
             : t("detail.memberInactive")}
         </span>
       ),
+    },
+    {
+      id: "actions",
+      header: t("detail.memberColumns.actions"),
+      cell: (member) =>
+        member.isActive && member.role !== "OWNER" ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="touch-target"
+            onClick={() => {
+              setSelectedUserId(member.userId);
+              setReason("");
+              setReasonError(false);
+              setUserAction("deactivate");
+            }}
+          >
+            {t("detail.deactivateAction")}
+          </Button>
+        ) : null,
     },
   ];
 
@@ -218,6 +258,53 @@ export function AdminBusinessDetailContent({
       }
       setSubscriptionAction(null);
       setHistoryCursor(null);
+    } catch {
+      // The mutation state renders the localized failure message in the dialog.
+    }
+  };
+
+  const submitUser = async () => {
+    const trimmedName = userName.trim();
+    const trimmedEmail = userEmail.trim().toLowerCase();
+    const trimmedReason = reason.trim();
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+    if (
+      userAction === "create" &&
+      (!trimmedName ||
+        trimmedName.length > 120 ||
+        !validEmail ||
+        !trimmedReason ||
+        trimmedReason.length > 500)
+    ) {
+      setReasonError(true);
+      return;
+    }
+    if (
+      userAction === "deactivate" &&
+      (!selectedUserId || !trimmedReason || trimmedReason.length > 500)
+    ) {
+      setReasonError(true);
+      return;
+    }
+    setReasonError(false);
+    try {
+      if (userAction === "create") {
+        const response = await createUser.mutateAsync({
+          businessId,
+          name: trimmedName,
+          email: trimmedEmail,
+          role: userRole,
+          reason: trimmedReason,
+        });
+        setTemporaryPassword(response.temporaryPassword);
+      } else if (selectedUserId) {
+        await deactivateUser.mutateAsync({
+          businessId,
+          userId: selectedUserId,
+          reason: trimmedReason,
+        });
+        setUserAction(null);
+      }
     } catch {
       // The mutation state renders the localized failure message in the dialog.
     }
@@ -332,9 +419,27 @@ export function AdminBusinessDetailContent({
           </section>
 
           <section className="flex min-w-0 flex-col gap-4">
-            <h2 className="text-xl font-semibold">
-              {t("detail.membersTitle")}
-            </h2>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-xl font-semibold">
+                {t("detail.membersTitle")}
+              </h2>
+              {!isClosed && (
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setReason("");
+                    setReasonError(false);
+                    setUserName("");
+                    setUserEmail("");
+                    setUserRole("CASHIER");
+                    setUserAction("create");
+                  }}
+                >
+                  <UserPlus aria-hidden="true" className="size-4" />
+                  {t("detail.createUserAction")}
+                </Button>
+              )}
+            </div>
             <ResponsiveTable
               rows={business.members}
               columns={memberColumns}
@@ -599,6 +704,11 @@ export function AdminBusinessDetailContent({
                     {t("detail.replaceLabel")}
                   </label>
                 )}
+                {subscriptionAction === "grant" && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("detail.replaceDescription")}
+                  </p>
+                )}
               </div>
             )}
             <div className="grid gap-2">
@@ -647,6 +757,152 @@ export function AdminBusinessDetailContent({
               {subscriptionMutation.isPending
                 ? t("detail.submitting")
                 : t("detail.confirmSubscriptionAction")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={userAction !== null}
+        onOpenChange={(open) => {
+          if (!open && !createUser.isPending && !deactivateUser.isPending) {
+            setUserAction(null);
+          }
+        }}
+      >
+        <DialogContent closeLabel={t("detail.closeDialog")}>
+          <DialogHeader>
+            <DialogTitle>
+              {userAction === "create"
+                ? t("detail.createUserDialogTitle")
+                : t("detail.deactivateUserDialogTitle")}
+            </DialogTitle>
+            <DialogDescription>
+              {userAction === "create"
+                ? t("detail.createUserDialogDescription")
+                : t("detail.deactivateUserDialogDescription")}
+            </DialogDescription>
+          </DialogHeader>
+          {userAction === "create" && (
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <label htmlFor="admin-user-name" className="font-medium">
+                  {t("detail.userNameLabel")}
+                </label>
+                <input
+                  id="admin-user-name"
+                  value={userName}
+                  maxLength={120}
+                  onChange={(event) => setUserName(event.target.value)}
+                  className="h-11 rounded-lg border bg-background px-3"
+                />
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="admin-user-email" className="font-medium">
+                  {t("detail.userEmailLabel")}
+                </label>
+                <input
+                  id="admin-user-email"
+                  type="email"
+                  value={userEmail}
+                  maxLength={254}
+                  onChange={(event) => setUserEmail(event.target.value)}
+                  className="h-11 rounded-lg border bg-background px-3"
+                />
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="admin-user-role" className="font-medium">
+                  {t("detail.userRoleLabel")}
+                </label>
+                <select
+                  id="admin-user-role"
+                  value={userRole}
+                  onChange={(event) =>
+                    setUserRole(event.target.value as "CASHIER" | "WAITER")
+                  }
+                  className="h-11 rounded-lg border bg-background px-3"
+                >
+                  <option value="CASHIER">{t("roles.CASHIER")}</option>
+                  <option value="WAITER">{t("roles.WAITER")}</option>
+                </select>
+              </div>
+            </div>
+          )}
+          <div className="grid gap-2">
+            <label htmlFor="admin-user-reason" className="font-medium">
+              {t("detail.reasonLabel")}
+            </label>
+            <Textarea
+              id="admin-user-reason"
+              value={reason}
+              maxLength={500}
+              onChange={(event) => setReason(event.target.value)}
+              aria-invalid={reasonError}
+            />
+            {reasonError && (
+              <p className="text-sm text-destructive">
+                {t("detail.userValidationError")}
+              </p>
+            )}
+            {(createUser.isError || deactivateUser.isError) && (
+              <p className="text-sm text-destructive">
+                {t("detail.userMutationError")}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={createUser.isPending || deactivateUser.isPending}
+              onClick={() => setUserAction(null)}
+            >
+              {t("detail.cancelAction")}
+            </Button>
+            <Button
+              type="button"
+              variant={userAction === "deactivate" ? "destructive" : "default"}
+              disabled={createUser.isPending || deactivateUser.isPending}
+              onClick={() => void submitUser()}
+            >
+              {createUser.isPending || deactivateUser.isPending
+                ? t("detail.submitting")
+                : userAction === "create"
+                  ? t("detail.confirmCreateUserAction")
+                  : t("detail.confirmDeactivateUserAction")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={temporaryPassword !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTemporaryPassword(null);
+            setUserAction(null);
+          }
+        }}
+      >
+        <DialogContent closeLabel={t("detail.closeDialog")}>
+          <DialogHeader>
+            <DialogTitle>{t("detail.temporaryPasswordTitle")}</DialogTitle>
+            <DialogDescription>
+              {t("detail.temporaryPasswordDescription")}
+            </DialogDescription>
+          </DialogHeader>
+          <p className="select-all rounded-xl border bg-muted p-4 text-center font-mono text-lg font-semibold">
+            {temporaryPassword}
+          </p>
+          <DialogFooter>
+            <Button
+              type="button"
+              onClick={() => {
+                setTemporaryPassword(null);
+                setUserAction(null);
+              }}
+            >
+              {t("detail.temporaryPasswordDone")}
             </Button>
           </DialogFooter>
         </DialogContent>
