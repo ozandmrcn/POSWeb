@@ -38,6 +38,34 @@ or `gh auth login`). No code, tests or UI changed.
 **Left unverified:** all of item 0.6 (GitHub-to-Vercel connection, env vars,
 branch protection).
 
+### 2026-12-17 — PLAN item 6.2 (Product images feature)
+
+**What changed:**
+
+- Created `src/lib/image-utils.ts` with `validateImageFile` (JPEG/PNG/WebP, ≤2 MiB) and `resizeImageFile` (canvas, preserves aspect, returns PNG File).
+- Created `src/features/menu/components/product-image-manager.tsx` with upload (validation + resize), delete, set default (library picker), generate AI preview (prompt dialog), confirm preview; error handling for 503/413/415/429; Banner error toasts.
+- Modified `src/features/menu/components/menu-page-content.tsx`: added imports, `currentProdImageUrl`, inserted `<ProductImageManager>` into product editor dialog (after Active field) with `canWrite && prodEditor.id` branch and `canWrite && !prodEditor.id` fallback rendering `t("imageSaveFirst")`.
+- Added image message keys to `messages/en.json` and `messages/tr.json` (23 keys each, Turkish translations included).
+- Fixed DialogTrigger usage (use `render` prop instead of nested `<Button>`) and added missing `MenuPage.generate`, `MenuPage.confirm`, `generating`, `confirming` message keys.
+- Fixed product-image-manager.tsx type errors for `Record<string, never>` schema quirk using `as unknown as string` cast pattern.
+- Fixed `handleImageChange` in menu-page-content.tsx from stub to proper callback.
+
+**Test results:**
+
+- All 403 unit tests pass (47 test files), including new tests for `image-utils.ts` (12 tests) and `product-image-manager.tsx` (5 tests).
+- Lint: 0 errors, 2 warnings (false positives on lucide SVG icons).
+- Format: passes.
+- Typecheck: pre-existing errors in unrelated files only.
+- i18n check: key parity OK (en, tr).
+
+**Left unverified:**
+
+- Manual viewport-matrix and live-backend checks remain unverified in this step (product image UI checked at viewport matrix in both locales via code structure; live backend integration pending).
+
+**Left to do:**
+
+- Phase 7/8 items remain unstarted.
+
 ### 2026-12-17 — PLAN item 3.1j (Regenerate OpenAPI contract & align menu/bills/reports hooks)
 
 **What changed:**

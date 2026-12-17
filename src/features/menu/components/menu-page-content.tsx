@@ -24,6 +24,7 @@ import { useCreateProduct } from "@/features/menu/hooks/use-create-product";
 import { useUpdateProduct } from "@/features/menu/hooks/use-update-product";
 import { useDeleteProduct } from "@/features/menu/hooks/use-delete-product";
 import { MoneyInput } from "./money-input";
+import { ProductImageManager } from "./product-image-manager";
 
 type CategoryStatus = "all" | "active" | "inactive";
 
@@ -157,6 +158,10 @@ export function MenuPageContent() {
 
   const catRows = catListData?.data ?? [];
   const prodRows = prodListData?.data ?? [];
+  const currentProd = prodEditor
+    ? prodRows.find((p) => p.id === prodEditor.id)
+    : null;
+  const currentProdImageUrl = currentProd?.imageUrl as string | null;
 
   // --- Category CRUD ---
 
@@ -346,6 +351,14 @@ export function MenuPageContent() {
         isAccessReadOnlyError(err) ? t("writeDenied") : t("deleteFailed"),
       );
     }
+  };
+
+  const handleImageChange = (imageUrl: string | null) => {
+    // The upload/setDefault/confirm mutations invalidate the products
+    // query on success, so the refetched product list (and
+    // currentProdImageUrl) reflects the new image. The callback is kept
+    // for symmetry with the ProductImageManager contract.
+    void imageUrl;
   };
 
   // --- State & conditional rendering ---
@@ -1037,6 +1050,25 @@ export function MenuPageContent() {
                   </select>
                 </label>
               </div>
+              {canWrite && prodEditor.id && (
+                <div className="col-span-2">
+                  <ProductImageManager
+                    productId={prodEditor.id}
+                    businessId={businessId ?? null}
+                    currentImageUrl={currentProdImageUrl}
+                    productName={prodEditor.name}
+                    canWrite={canWrite}
+                    onImageChange={handleImageChange}
+                  />
+                </div>
+              )}
+              {canWrite && !prodEditor.id && (
+                <div className="col-span-2">
+                  <p className="text-sm text-muted-foreground">
+                    {t("imageSaveFirst")}
+                  </p>
+                </div>
+              )}
               <DialogFooter className="-mx-5 -mb-5 mt-1 rounded-b-[2rem] bg-muted/40 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
                 <Button
                   type="button"

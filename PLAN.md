@@ -1000,7 +1000,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     typecheck still reports pre-existing `Record<string, never>` schema-quirk errors in
     `pos-route-guard.tsx`, `bills-page-content.tsx` and `tables-page-content.tsx`.
   - Manual viewport-matrix and live-backend checks remain unverified in this step.
-- [ ] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
+- [x] 6.2 Product images: upload with client-side type/size checks (JPEG/PNG/WebP, 2 MiB) and optional
   client-side resize, delete, placeholder when `imageUrl` is null, `503 FEATURE_DISABLED` handling.
 - [ ] 6.3 Default image library: `GET /v1/product-images?q=` suggestions (Turkish-insensitive), pick
   a default; handle library images that answer 404 until the bucket is populated.
