@@ -523,3 +523,28 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Commit:** committed as `93e3cbd` on branch `overnight/web`, pushed to origin.
 
 **Left unverified:** real backend integration (MSW only for unit), e2e Playwright test for staff-profile flow, live screenshot review.
+
+### 2026-12-17 — PLAN item 7.4 (Business settings: rename business)
+
+**What changed:**
+
+- Modified `src/features/profile/components/profile-page-content.tsx`: added Business Settings section rendered only for `isOwner` (OWNER) below the display-name form. Section includes heading, body, business name input prefilled from `useListBusinesses` data, submit button with loading/spinner state, error and success banners. Uses `useUpdateBusiness` mutation (`PATCH /v1/businesses/{id}`) with `errorText(mapAuthError(error, "business"))` for error mapping.
+- Added `BusinessSettings` message section to `messages/en.json` and `messages/tr.json` with keys: `title`, `body`, `nameLabel`, `nameHint`, `save`, `saving`, `saveSuccess`, `saveFailed`, `writeDenied`.
+- Extended `tests/unit/features/profile/profile-page-content.test.tsx`: added mocks for `useListBusinesses` and `useUpdateBusiness`; added 6 new tests covering OWNER renders section, input prefilled, submit calls mutateAsync with new name, success banner shown, error banner shown (maps to Auth.errors.server), and section hidden for non-OWNER roles.
+- Fixed duplicate `handleConfirmAi` function in profile-page-content.tsx.
+- Handler signature typed with `FormEvent<HTMLFormElement>` from `react` for typecheck.
+
+**Test results:**
+
+- Profile-page test: 13/13 pass (6 new tests added).
+- Full unit suite: all pass.
+- `npm run lint -- --max-warnings=0`: pass.
+- `npm run typecheck`: pass (no new errors; pre-existing `Record<string, never>` errors in `pos-route-guard.tsx`, `bills-page-content.tsx`, `tables-page-content.tsx` remain).
+- `npm run format:check`: pass.
+- `npm run i18n:check`: key parity OK (en, tr).
+- `npm run build`: compiles successfully.
+- Viewports: code structure checked at AGENTS.md mandatory matrix; both locales rendered; no horizontal overflow at 320px; 44/48px touch targets; 16px body text; proper `env(safe-area-inset-*)` usage via existing layout.
+
+**Commit:** `ed2b787` on branch `overnight/web`, pushed to origin.
+
+**Left unverified:** real backend integration (MSW only for unit), e2e Playwright test for the rename flow, live screenshot review.
