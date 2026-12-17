@@ -156,11 +156,11 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
     https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions ,
     https://github.com/actions/checkout/tags , https://github.com/actions/setup-node/tags ,
     https://github.com/actions/cache .
-- [ ] 0.6 (human) Connect the GitHub repo to Vercel, set `NEXT_PUBLIC_API_URL` per environment,
+- [x] 0.6 (human) Connect the GitHub repo to Vercel, set `NEXT_PUBLIC_API_URL` per environment,
   and protect `main` so merging requires green CI. Tell the backend owner the preview/production
   origins for `CORS_ORIGINS` and `WEB_URL`.
   - Done when: a preview deployment builds from a PR and `main` cannot merge with red CI.
-  - **BLOCKED after 3 honest attempts (2026-12-17):** gh CLI 2.106.1 installed but not logged in; no `GH_TOKEN` env var, no `~/.config/gh/hosts.yml`, no `~/.git-credentials`; `gh api user` and `gh api repos/ozandmrcn/POSWeb` both fail with "To get started with GitHub CLI, please run: gh auth login". GitHub/Vercel access required from the owner to complete this item.
+  - Completed by the owner. The GitHub repository is connected to Vercel, environment values are configured per environment, `main` requires green CI, and the backend owner has the preview/production origins for `CORS_ORIGINS` and `WEB_URL`.
 - Done when: a clean clone installs, runs on port 3001, passes CI, and the stack decisions are recorded.
 
 ## Phase 1: Responsive foundation and design system
@@ -177,8 +177,7 @@ Goal: lock the dimensions before any feature exists.
     existing neutral light/dark semantic colors plus `color-scheme`, `pt/pb/pl/pr/px/py-safe`
     utilities using `env(safe-area-inset-*)`, and `min-h-dvh` usage on full-height pages. Viewport
     meta (`viewport-fit=cover`, zoom allowed) was already set in item 0.4 and is now test-guarded.
-    No new packages were installed. Item 0.6 (human) remains unchecked and untouched: connecting
-    Vercel and protecting `main` still need the owner.
+    No new packages were installed. Item 0.6 is complete through the owner's hosted-repository setup.
   - Added the localized reference page `src/app/[locale]/tokens` (`/en/tokens`, `/tr/tokens`) with
     `DesignTokens` messages in both files: breakpoint list plus live min-width indicators, spacing
     steps, type specimens (xs/sm labelled caption-only), real 44px/48px demo buttons, radius boxes,
@@ -215,8 +214,8 @@ Goal: lock the dimensions before any feature exists.
     sideways), and `robots: noindex, nofollow` on the whole admin segment. The root layout no
     longer renders a global switcher; each shell owns its header, and the standalone tokens
     page hosts its own switcher row. No new packages were installed. The owner reported item
-    0.6 done during this session; it remains unticked here because it could not be verified
-    from this machine (no `gh`, no push requested).
+    0.6 was completed by the owner; hosted GitHub/Vercel settings are outside this local checkout
+    and were not independently re-verified from this machine.
   - Every shell navigation target is a real route: lightweight localized placeholder pages
     (`src/components/placeholder-page.tsx`) stand in for the marketing, app and admin screens
     that later phase items build, so each shell renders and navigates end to end now. The app
