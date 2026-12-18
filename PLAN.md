@@ -1499,10 +1499,25 @@ Void: payment void dialog with a required reason (confirm which roles may void f
 parts stay visible and marked.
 Cash: explicit `RETURN_CHANGE` / `KEEP_AS_CREDIT` choice with `tenderedKurus`; show `changeDueKurus`,
 `unappliedPaymentKurus` and `remainingTotalKurus` separately and exactly as returned.
-Close: optionally send `occurredAt` and `terminalReference`; `PAYMENT_EXCEEDS_REMAINING` for non-cash
-overpayment gets a translated message.
+Close: optionally send `occurredAt`; the backend `CloseBillRequestDto` does not accept
+`terminalReference`, so terminal references are sent only with payment records. `PAYMENT_EXCEEDS_REMAINING`
+for non-cash overpayment gets a translated message.
 Done when: cash + card + meal voucher parts close a bill, a voided part is excluded from the paid total,
 and a retry with the same idempotency key never doubles a payment (MSW test).
+  - Implemented the payment workspace in `bills-page-content.tsx`: all four backend methods, explicit
+    cash settlement and tendered cash, validated terminal references with the no-card-number hint,
+    server-returned paid/change/remaining/credit values, and required-reason payment void dialog.
+    Extended the payment hook for `tenderedKurus`; added English/Turkish labels and a meal-voucher
+    component test. The backend source was checked on 2026-12-18: `CloseBillRequestDto` confirms that
+    `terminalReference` belongs to payment recording only.
+  - Verified: lint with zero warnings, format check, typecheck, i18n parity, build, and `npm test`
+    (64 files, 508 tests). The new meal-voucher assertion failed when its expected method was temporarily
+    changed to `CARD`, then passed after restoration. Playwright was started against the mock backend
+    (580 tests); it exposed pre-existing failures in brand-identity touch targets and sign-in redirect
+    timing before completion, so the run was stopped and is not a green verification.
+  - Not verified: mandatory viewport matrix, real backend, real devices, hosted environment, physical
+    terminals/printers, or a completed Playwright run. `AGENTS.md` had pre-existing user changes and was
+    preserved unstaged.
 [ ] Web PLAN 13.5 (agent) Closed-bill history and detail: list closed and cancelled bills (status, type,
 fiscal-missing filters, cursor pagination) and a read-only detail with items and notes, discounts,
 payments (including voided), `vatBreakdown[]` per rate group (gross, VAT, net), subtotal and totals as

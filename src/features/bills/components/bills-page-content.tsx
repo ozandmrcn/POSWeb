@@ -38,6 +38,7 @@ import { useCancelBill } from "../hooks/use-cancel-bill";
 import { useCloseBill } from "../hooks/use-close-bill";
 import { useMoveBill } from "../hooks/use-move-bill";
 import { useRecordBillPayment } from "../hooks/use-record-bill-payment";
+import { useVoidBillPayment } from "../hooks/use-void-bill-payment";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
@@ -428,14 +429,24 @@ export function BillsPageContent() {
   const addItem = useAddBillItem({ businessId });
   const removeItem = useRemoveBillItem({ businessId });
   const recordPayment = useRecordBillPayment({ businessId });
+  const voidPayment = useVoidBillPayment({ businessId });
   const closeBill = useCloseBill({ businessId });
   const cancelBill = useCancelBill({ businessId });
   const moveBill = useMoveBill({ businessId });
   const [search, setSearch] = useState("");
   const [barcodeInput, setBarcodeInput] = useState("");
   const [lineNote, setLineNote] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER"
+  >("CASH");
   const [paymentAmount, setPaymentAmount] = useState("");
+  const [cashSettlement, setCashSettlement] = useState<
+    "RETURN_CHANGE" | "KEEP_AS_CREDIT"
+  >("KEEP_AS_CREDIT");
+  const [cashTendered, setCashTendered] = useState("");
+  const [terminalReference, setTerminalReference] = useState("");
+  const [voidPaymentId, setVoidPaymentId] = useState<string | null>(null);
+  const [voidReason, setVoidReason] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -677,6 +688,29 @@ export function BillsPageContent() {
       setActionError(t("paymentAmountError"));
       return;
     }
+    const reference = terminalReference.trim();
+    if (reference && !/^[A-Za-z0-9_-]{1,32}$/.test(reference)) {
+      setActionError(t("terminalReferenceError"));
+      return;
+    }
+    const parsedTenderedKurus =
+      paymentMethod === "CASH" && cashTendered.trim().length > 0
+        ? parseKurus(cashTendered)
+        : undefined;
+    if (cashTendered.trim().length > 0 && parsedTenderedKurus === null) {
+      setActionError(t("cashTenderedError"));
+      return;
+    }
+    const tenderedKurus =
+      parsedTenderedKurus === null ? undefined : parsedTenderedKurus;
+    if (
+      paymentMethod === "CASH" &&
+      tenderedKurus !== undefined &&
+      tenderedKurus < amountKurus
+    ) {
+      setActionError(t("cashTenderedTooLow"));
+      return;
+    }
     setActionError(null);
     try {
       await recordPayment.mutateAsync({
@@ -684,15 +718,51 @@ export function BillsPageContent() {
         method: paymentMethod,
         amountKurus,
         ...(paymentMethod === "CASH"
-          ? { cashSettlement: "KEEP_AS_CREDIT" as const }
+          ? {
+              cashSettlement,
+              ...(tenderedKurus !== undefined ? { tenderedKurus } : {}),
+            }
           : {}),
+        ...(reference ? { terminalReference: reference } : {}),
         version: bill.version,
       });
       setPaymentAmount("");
+      setCashTendered("");
+      setTerminalReference("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
+      else if (
+        error instanceof ApiError &&
+        error.code === "PAYMENT_EXCEEDS_REMAINING"
+      )
+        setActionError(t("paymentExceedsRemaining"));
       else setActionError(t("paymentError"));
+    }
+  };
+
+  const handleVoidPayment = async () => {
+    const bill = selectedBill.data;
+    const reason = voidReason.trim();
+    if (!bill || !voidPaymentId) return;
+    if (reason.length < 1 || reason.length > 500) {
+      setActionError(t("voidReasonError"));
+      return;
+    }
+    setActionError(null);
+    try {
+      await voidPayment.mutateAsync({
+        billId: bill.id,
+        paymentId: voidPaymentId,
+        reason,
+        version: bill.version,
+      });
+      setVoidPaymentId(null);
+      setVoidReason("");
+    } catch (error) {
+      if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
+      else setActionError(t("voidPaymentError"));
     }
   };
 
@@ -708,7 +778,10 @@ export function BillsPageContent() {
     try {
       const closed = await closeBill.mutateAsync({
         billId: bill.id,
-        ...(bill.payments.length === 0 ? { paymentMethod } : {}),
+        ...(bill.payments.length === 0 &&
+        (paymentMethod === "CASH" || paymentMethod === "CARD")
+          ? { paymentMethod }
+          : {}),
         version: bill.version,
       });
       setClosedBill(closed);
@@ -783,6 +856,8 @@ export function BillsPageContent() {
   const unappliedPaymentKurus = bill
     ? numericValue(bill.unappliedPaymentKurus)
     : null;
+  const paidTotalKurus = bill ? numericValue(bill.paidTotalKurus) : null;
+  const changeDueKurus = bill ? numericValue(bill.changeDueKurus) : null;
   const canManageBill =
     (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
@@ -1161,6 +1236,18 @@ export function BillsPageContent() {
                       {formatMoney(remainingAmount(bill) ?? NaN, bill.currency)}
                     </span>
                   </div>
+                  {paidTotalKurus !== null && (
+                    <div className="mt-2 flex items-center justify-between gap-3 text-base text-muted-foreground">
+                      <span>{t("paidTotal")}</span>
+                      <span>{formatMoney(paidTotalKurus, bill.currency)}</span>
+                    </div>
+                  )}
+                  {changeDueKurus !== null && changeDueKurus > 0 && (
+                    <div className="mt-2 flex items-center justify-between gap-3 text-base text-muted-foreground">
+                      <span>{t("changeDue")}</span>
+                      <span>{formatMoney(changeDueKurus, bill.currency)}</span>
+                    </div>
+                  )}
                   {unappliedPaymentKurus !== null &&
                     unappliedPaymentKurus > 0 && (
                       <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-status-free/15 px-3 py-2 text-base font-semibold text-status-free">
@@ -1382,17 +1469,94 @@ export function BillsPageContent() {
                             {payment.voidedAt !== null &&
                               ` · ${t("voidedPayment")}`}
                           </span>
-                          <span className="shrink-0 font-semibold">
-                            {formatMoney(payment.amountKurus, bill.currency)}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="font-semibold">
+                              {formatMoney(payment.amountKurus, bill.currency)}
+                            </span>
+                            {canManageBill &&
+                              billIsOpen &&
+                              payment.voidedAt === null && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setVoidPaymentId(payment.id)}
+                                  disabled={voidPayment.isPending}
+                                >
+                                  {t("voidPayment")}
+                                </Button>
+                              )}
+                          </div>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
+                {voidPaymentId !== null && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
+                    role="presentation"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget)
+                        setVoidPaymentId(null);
+                    }}
+                  >
+                    <div
+                      className="w-full max-w-lg rounded-3xl border bg-card p-5 shadow-2xl sm:p-6"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="void-payment-dialog-title"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3
+                            id="void-payment-dialog-title"
+                            className="text-xl font-semibold"
+                          >
+                            {t("voidPayment")}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {t("voidPaymentBody")}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => setVoidPaymentId(null)}
+                        >
+                          {t("cancel")}
+                        </Button>
+                      </div>
+                      <label className="mt-5 block">
+                        <span className="text-sm font-medium">
+                          {t("voidReason")}
+                        </span>
+                        <textarea
+                          value={voidReason}
+                          maxLength={500}
+                          onChange={(event) =>
+                            setVoidReason(event.target.value)
+                          }
+                          className="mt-1 min-h-24 w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </label>
+                      <Button
+                        type="button"
+                        size="lg"
+                        className="mt-4 w-full"
+                        onClick={() => void handleVoidPayment()}
+                        disabled={voidPayment.isPending}
+                      >
+                        {voidPayment.isPending
+                          ? t("voidingPayment")
+                          : t("confirmVoidPayment")}
+                      </Button>
+                    </div>
+                  </div>
+                )}
                 {canManageBill && billIsOpen && (
                   <div className="mt-4 grid gap-3 rounded-2xl border bg-background p-4">
-                    <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       <label className="block">
                         <span className="text-sm font-medium">
                           {t("paymentAmount")}
@@ -1419,16 +1583,77 @@ export function BillsPageContent() {
                           value={paymentMethod}
                           onChange={(event) =>
                             setPaymentMethod(
-                              event.target.value as "CASH" | "CARD",
+                              event.target.value as
+                                "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER",
                             )
                           }
                           className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <option value="CASH">{t("cash")}</option>
                           <option value="CARD">{t("card")}</option>
+                          <option value="MEAL_VOUCHER">
+                            {t("mealVoucher")}
+                          </option>
+                          <option value="OTHER">{t("other")}</option>
                         </select>
                       </label>
                     </div>
+                    {paymentMethod === "CASH" && (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="text-sm font-medium">
+                            {t("cashTendered")}
+                          </span>
+                          <input
+                            value={cashTendered}
+                            onChange={(event) =>
+                              setCashTendered(event.target.value)
+                            }
+                            inputMode="decimal"
+                            placeholder={paymentAmount || undefined}
+                            className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-sm font-medium">
+                            {t("cashSettlement")}
+                          </span>
+                          <select
+                            value={cashSettlement}
+                            onChange={(event) =>
+                              setCashSettlement(
+                                event.target.value as
+                                  "RETURN_CHANGE" | "KEEP_AS_CREDIT",
+                              )
+                            }
+                            className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="RETURN_CHANGE">
+                              {t("returnChange")}
+                            </option>
+                            <option value="KEEP_AS_CREDIT">
+                              {t("keepAsCredit")}
+                            </option>
+                          </select>
+                        </label>
+                      </div>
+                    )}
+                    <label className="block">
+                      <span className="text-sm font-medium">
+                        {t("terminalReference")}
+                      </span>
+                      <input
+                        value={terminalReference}
+                        maxLength={32}
+                        onChange={(event) =>
+                          setTerminalReference(event.target.value)
+                        }
+                        className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                      <span className="mt-1 block text-sm text-muted-foreground">
+                        {t("terminalReferenceHint")}
+                      </span>
+                    </label>
                     <Button
                       type="button"
                       size="lg"

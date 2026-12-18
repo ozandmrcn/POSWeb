@@ -221,6 +221,12 @@ vi.mock("@/features/bills/hooks/use-record-bill-payment", () => ({
     isPending: false,
   }),
 }));
+vi.mock("@/features/bills/hooks/use-void-bill-payment", () => ({
+  useVoidBillPayment: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+}));
 vi.mock("@/features/bills/hooks/use-close-bill", () => ({
   useCloseBill: () => ({
     mutateAsync: mockCloseBillMutate,
@@ -445,6 +451,35 @@ describe("BillsPageContent payment amount", () => {
       expect(mockRecordPaymentMutate).toHaveBeenCalledWith({
         billId: "bill-1",
         method: "CARD",
+        amountKurus: 3500,
+        version: 2,
+      });
+    });
+  });
+
+  it("supports meal voucher payments", async () => {
+    renderPage();
+
+    fireEvent.change(
+      await screen.findByLabelText(enMessages.BillsPage.paymentMethod),
+      {
+        target: { value: "MEAL_VOUCHER" },
+      },
+    );
+    fireEvent.change(
+      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
+      {
+        target: { value: "35" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
+    );
+
+    await waitFor(() => {
+      expect(mockRecordPaymentMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        method: "MEAL_VOUCHER",
         amountKurus: 3500,
         version: 2,
       });

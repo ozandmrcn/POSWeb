@@ -46,6 +46,7 @@ export interface RecordBillPaymentInput {
   method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
   amountKurus: number;
   cashSettlement?: CashSettlement;
+  tenderedKurus?: number;
   terminalReference?: string;
   occurredAt?: string;
   version?: number | string;
@@ -64,6 +65,7 @@ export function recordBillPaymentMutationOptions(
       method,
       amountKurus,
       cashSettlement,
+      tenderedKurus,
       terminalReference,
       occurredAt,
       version,
@@ -79,6 +81,9 @@ export function recordBillPaymentMutationOptions(
               amountKurus,
               ...(method === "CASH" && cashSettlement
                 ? { cashSettlement }
+                : {}),
+              ...(method === "CASH" && tenderedKurus !== undefined
+                ? { tenderedKurus }
                 : {}),
               terminalReference,
               occurredAt,
