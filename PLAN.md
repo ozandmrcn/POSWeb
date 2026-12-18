@@ -1680,12 +1680,36 @@ Out of scope: customer ordering through the QR menu (backend `15.4` is paused).
     tests passed 65 files / 511 tests; lint, format, typecheck, i18n parity and build passed. Live
     public backend, real ETag caching, real devices and hosted indexing remain unverified.
 Reports, scanning, health
-[ ] Web PLAN 13.13 (agent) Reports completion: charts per D15 (8.1 promised them for tablet/desktop; 10.2
+[x] Web PLAN 13.13 (agent) Reports completion: charts per D15 (8.1 promised them for tablet/desktop; 10.2
 found none); the default date uses the business timezone, not the browser's; `MEAL_VOUCHER`/`OTHER` appear in
 the payment breakdown; the range picker enforces the inclusive 366-day maximum; a note that cancelled bills
 and voided payment parts never count; optional CSV export of the displayed server numbers with no new package.
 Done when: charts and tables show the same server numbers, and a day near midnight lands on the correct
 business date.
+  - Completed (2026-12-18, commit `1c6c3d5`): recorded D15 and implemented dependency-free CSS bar charts
+    for daily bill types and range payment methods, with the same server values retained in accessible lists.
+    Added business-timezone date initialization using the backend's current `Europe/Istanbul` default,
+    inclusive range validation before the hook runs, translated cancelled/voided exclusion copy, all four
+    payment methods, and daily/range CSV exports of displayed integer-kurus values. Added the business-date
+    helper, mock report responses, translated copy, unit/component tests, and `reports.spec.ts`.
+  - Checks: `npm run lint -- --max-warnings=0` passed; `npm run format:check` passed; `npm run typecheck`
+    passed; `npm run i18n:check` passed; full unit suite passed 66 files / 515 tests (the intentional
+    negative i18n fixture prints its expected parity message); `npm run build` passed; reports e2e passed
+    8/8 against the mock backend.
+  - Mutation check: temporarily changed the near-midnight expectation from `2026-01-06` to `2026-01-05`;
+    the focused test failed with the received `2026-01-06`, then the test was restored and passed.
+  - Viewports/locales: reports e2e ran in Turkish at 320x568, 768x1024, 1024x768 and 1280x800; component
+    tests covered English and Turkish. Both themes, 200% zoom and real devices were not separately run.
+  - Not verified: live/hosted backend, real CSV downloads on device, real business-specific timezones,
+    physical printers and hosted deployment.
+  - Backend gap reported: the current backend source buckets business-timezone events and defaults to
+    `Europe/Istanbul`, but the web API/OpenAPI snapshot still describes the daily date as UTC and exposes
+    no per-business timezone field. The web uses the documented current default until that field is exposed;
+    no backend changes were made.
+  - Docs consulted on 2026-12-18: `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`,
+    `docs/POS-OPERATING-SYSTEM-DESIGN.md`, `docs/openapi.json`, `docs/API-ENDPOINT-COVERAGE.md`,
+    `docs/BACKEND-PARITY-MATRIX.md`, backend `apps/report/src/report.service.ts`,
+    `libs/contracts/src/report/report.dto.ts`, and `apps/identity` business timezone/status sources.
 [ ] Web PLAN 13.14 (agent) Real system status: a `GET /v1/health` hook; replace the launcher's preview
 connection state with real backend reachability and the realtime socket state; the Settings route shows the
 API origin (never secrets) and the last check; anything still preview stays visibly labelled.
