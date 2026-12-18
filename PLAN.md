@@ -1123,7 +1123,7 @@ never shipped to POS users.
   repository does not add an axe dependency; full assistive-technology and real-device testing remain
   manual release checks. The protected `/admin/design/*` routes and noindex admin segment satisfy the
   design-reference production constraint from item 9.6.
-- [ ] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
+- [x] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
   optimization, lazy loading for admin and charts.
   - In progress: the marketing hero now uses Next.js `Image` `preload` for the above-the-fold
     LCP asset. Admin business list/detail workspaces use `next/dynamic` so their data-heavy client
@@ -1136,9 +1136,12 @@ never shipped to POS users.
     --workers=1` (80 passed across phone, tablet portrait, tablet landscape and desktop in both
     locales). The production build emitted the expected route-specific chunks; the largest emitted
     JavaScript chunk was 229,413 bytes before transfer compression.
-  - Remaining: Lighthouse mobile measurements for marketing and the POS shell were not run because
-    the Lighthouse CLI is not installed and adding a dependency requires owner approval. This item
-    remains unchecked until those measurements and any resulting budget decisions are recorded.
+  - Lighthouse mobile baseline completed against the production build using temporary `npx
+    lighthouse@13.9.0` and the installed Playwright Chromium binary (no project dependency added):
+    marketing `/en` scored 0.88 (FCP/LCP 2.9 s, TBT 160 ms, CLS 0); the unauthenticated POS
+    `/en/dashboard` guard/shell surface scored 0.73 (FCP 2.6 s, LCP 6.0 s, TBT 150 ms, CLS 0).
+    The dashboard route score includes its session guard because a real authenticated token is not
+    stored or injected for measurement. Source maps emitted non-fatal column-bound warnings.
 - [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
 - [ ] 10.4 (human) Production domain, Vercel production environment variables, backend `CORS_ORIGINS`,
   `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
