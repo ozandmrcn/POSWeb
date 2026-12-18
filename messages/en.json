@@ -241,12 +241,13 @@
     "recentBody": "Choose the tools you want close at hand.",
     "quickAccessTitle": "Quick access",
     "quickAccessEyebrow": "Personal shortcuts",
-    "quickAccessBody": "Add optional tools to the dashboard and your navigation dock.",
+    "quickAccessBody": "Choose and reorder the applications shown in this dashboard panel. It is independent from your navbar.",
     "quickAccessButton": "Customize quick access",
     "selected": "Added",
     "add": "Add",
     "close": "Close",
-    "quickAccessLimit": "Up to two optional tools can appear in the dock so it stays usable on small screens.",
+    "dragLabel": "Drag {app} to reorder",
+    "quickAccessLimit": "Added applications appear in the order you choose.",
     "dockLabel": "Application dock",
     "homeLabel": "Home",
     "apps": {
@@ -369,7 +370,25 @@
     "dockTitle": "Navigation quick access",
     "dockBody": "Choose optional tools for the bottom navigation. Core POS destinations stay fixed.",
     "dockCoreNote": "Home, Tables, Bills, Menu and Profile are core destinations and cannot be removed. Your role still controls which optional tools are available.",
+    "quickAccessSettingsTitle": "Quick access applications",
+    "quickAccessSettingsBody": "Choose and reorder the applications shown in the dashboard quick access panel. This list does not change your navbar.",
+    "navbarTitle": "Navbar applications",
+    "navbarBody": "Choose and reorder the applications shown in the navbar. This list is independent from dashboard quick access.",
+    "dragLabel": "Drag {app} to reorder",
     "quickAccess": {
+      "tables": {
+        "label": "Tables",
+        "description": "Open the live floor map."
+      },
+      "bills": {
+        "label": "Bills",
+        "description": "Open the transaction workspace."
+      },
+      "menu": { "label": "Menu", "description": "Open the catalog studio." },
+      "reports": {
+        "label": "Reports",
+        "description": "Open business intelligence."
+      },
       "staff": { "label": "Staff", "description": "Open the owner staff hub." },
       "staffWorkspace": {
         "label": "My work",
@@ -379,6 +398,10 @@
       "qrMenus": {
         "label": "QR menus",
         "description": "Open named guest menus."
+      },
+      "profile": {
+        "label": "Profile",
+        "description": "Open identity and account settings."
       },
       "subscription": {
         "label": "Subscription",

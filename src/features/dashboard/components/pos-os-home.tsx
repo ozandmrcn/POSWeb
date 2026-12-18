@@ -14,11 +14,13 @@ import {
   ArrowUpRight,
   ChartNoAxesCombined,
   CreditCard,
+  GripVertical,
   LayoutGrid,
   PackageSearch,
   QrCode,
   ReceiptText,
   Settings2,
+  SlidersHorizontal,
   Signal,
   SignalZero,
   UserRound,
@@ -203,7 +205,8 @@ export function PosOsHome() {
       return role === "CASHIER" || role === "WAITER";
     if (key === "stock" || key === "qrMenus")
       return role === "OWNER" || role === "CASHIER";
-    return key === "settings";
+    if (key === "reports") return role !== "WAITER";
+    return true;
   };
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
@@ -219,16 +222,8 @@ export function PosOsHome() {
     if (app.key === "reports") return role !== "WAITER";
     return true;
   });
-  const quickAccessCandidates = APP_DEFINITIONS.filter(
-    (app): app is AppDefinition & { key: QuickAccessApp } =>
-      [
-        "staff",
-        "staffWorkspace",
-        "stock",
-        "qrMenus",
-        "subscription",
-        "settings",
-      ].includes(app.key) && canUseQuickAccess(app.key as QuickAccessApp),
+  const quickAccessCandidates = APP_DEFINITIONS.filter((app) =>
+    canUseQuickAccess(app.key),
   );
   const allowedQuickAccessApps = quickAccessApps.filter((key) =>
     quickAccessCandidates.some((app) => app.key === key),
@@ -240,6 +235,19 @@ export function PosOsHome() {
     const nextApps = quickAccessApps.includes(key)
       ? quickAccessApps.filter((item) => item !== key)
       : [...quickAccessApps, key];
+    const nextSettings = { ...localSettings, quickAccessApps: nextApps };
+    saveLocalLauncherSettings(nextSettings);
+    setLocalSettings(nextSettings);
+    setQuickAccessApps(nextApps);
+  }
+
+  function moveQuickAccess(app: QuickAccessApp, target: QuickAccessApp) {
+    const from = quickAccessApps.indexOf(app);
+    const to = quickAccessApps.indexOf(target);
+    if (from < 0 || to < 0 || from === to) return;
+    const nextApps = [...quickAccessApps];
+    nextApps.splice(from, 1);
+    nextApps.splice(to, 0, app);
     const nextSettings = { ...localSettings, quickAccessApps: nextApps };
     saveLocalLauncherSettings(nextSettings);
     setLocalSettings(nextSettings);
@@ -485,7 +493,7 @@ export function PosOsHome() {
                   title={t("quickAccessButton")}
                   className="grid size-11 place-items-center rounded-2xl text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  <Settings2 aria-hidden="true" className="size-5" />
+                  <SlidersHorizontal aria-hidden="true" className="size-5" />
                 </button>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -530,6 +538,7 @@ export function PosOsHome() {
           apps={quickAccessCandidates}
           selected={quickAccessApps}
           onToggle={toggleQuickAccess}
+          onMove={moveQuickAccess}
           onClose={() => setQuickAccessOpen(false)}
           t={t}
         />
@@ -542,12 +551,14 @@ function QuickAccessDialog({
   apps,
   selected,
   onToggle,
+  onMove,
   onClose,
   t,
 }: {
-  apps: Array<AppDefinition & { key: QuickAccessApp }>;
+  apps: AppDefinition[];
   selected: QuickAccessApp[];
   onToggle: (key: QuickAccessApp) => void;
+  onMove: (app: QuickAccessApp, target: QuickAccessApp) => void;
   onClose: () => void;
   t: ReturnType<typeof useTranslations<"DashboardOS">>;
 }) {
@@ -589,30 +600,57 @@ function QuickAccessDialog({
           </button>
         </div>
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
-          {apps.map(({ key, icon: Icon }) => {
+          {[
+            ...selected
+              .map((key) => apps.find((app) => app.key === key))
+              .filter((app): app is AppDefinition => Boolean(app)),
+            ...apps.filter((app) => !selected.includes(app.key)),
+          ].map(({ key, icon: Icon }) => {
             const active = selected.includes(key);
             return (
-              <button
+              <div
                 key={key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onToggle(key)}
+                draggable={active}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  const source = event.dataTransfer.getData(
+                    "text/plain",
+                  ) as QuickAccessApp;
+                  if (source) onMove(source, key);
+                }}
                 className={cn(
                   "flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active && "border-primary bg-primary/10",
                 )}
               >
+                <button
+                  type="button"
+                  draggable={active}
+                  aria-label={t("dragLabel", { app: t(`apps.${key}.title`) })}
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData("text/plain", key);
+                    event.dataTransfer.effectAllowed = "move";
+                  }}
+                  className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <GripVertical aria-hidden="true" className="size-5" />
+                </button>
                 <Icon
                   aria-hidden="true"
                   className="size-5 shrink-0 text-primary"
                 />
-                <span className="min-w-0 flex-1 truncate text-base font-medium">
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onToggle(key)}
+                  className="min-w-0 flex-1 truncate text-left text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
                   {t(`apps.${key}.title`)}
-                </span>
+                </button>
                 <span className="text-sm text-muted-foreground">
                   {active ? t("selected") : t("add")}
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>

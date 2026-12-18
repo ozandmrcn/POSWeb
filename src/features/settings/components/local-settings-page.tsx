@@ -6,6 +6,8 @@
 "use client";
 
 import {
+  Armchair,
+  ChartNoAxesCombined,
   Check,
   CreditCard,
   LayoutGrid,
@@ -13,6 +15,9 @@ import {
   QrCode,
   ReceiptText,
   Settings2,
+  SlidersHorizontal,
+  UserRound,
+  UtensilsCrossed,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
@@ -24,17 +29,22 @@ import {
   readLocalLauncherSettings,
   saveLocalLauncherSettings,
   type LocalLauncherSettings,
+  type LauncherApp,
   type OptionalLauncherApp,
-  type QuickAccessApp,
 } from "@/features/settings/local-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 
-const QUICK_ACCESS_OPTIONS: Array<{ key: QuickAccessApp; icon: LucideIcon }> = [
+const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
+  { key: "tables", icon: Armchair },
+  { key: "bills", icon: ReceiptText },
+  { key: "menu", icon: UtensilsCrossed },
+  { key: "reports", icon: ChartNoAxesCombined },
   { key: "staff", icon: UsersRound },
   { key: "staffWorkspace", icon: LayoutGrid },
   { key: "stock", icon: PackageSearch },
   { key: "qrMenus", icon: QrCode },
+  { key: "profile", icon: UserRound },
   { key: "subscription", icon: CreditCard },
   { key: "settings", icon: Settings2 },
 ];
@@ -60,23 +70,49 @@ export function LocalSettingsPage() {
     setSettings(next);
   }
 
-  function canUseQuickAccess(key: QuickAccessApp) {
+  function canUseApp(key: LauncherApp) {
     const role = me.data?.userRole;
     if (key === "staff" || key === "subscription") return role === "OWNER";
     if (key === "staffWorkspace")
       return role === "CASHIER" || role === "WAITER";
     if (key === "stock" || key === "qrMenus")
       return role === "OWNER" || role === "CASHIER";
-    return key === "settings";
+    if (key === "reports") return role !== "WAITER";
+    return true;
   }
 
-  function toggleQuickAccess(app: QuickAccessApp) {
-    const nextApps = settings.quickAccessApps.includes(app)
-      ? settings.quickAccessApps.filter((item) => item !== app)
-      : [...settings.quickAccessApps, app];
-    const next = { ...settings, quickAccessApps: nextApps };
+  function updateList(
+    list: "quickAccessApps" | "navbarApps",
+    apps: LauncherApp[],
+  ) {
+    const next = { ...settings, [list]: apps };
     saveLocalLauncherSettings(next);
     setSettings(next);
+  }
+
+  function toggleApp(list: "quickAccessApps" | "navbarApps", app: LauncherApp) {
+    const current = settings[list];
+    updateList(
+      list,
+      current.includes(app)
+        ? current.filter((item) => item !== app)
+        : [...current, app],
+    );
+  }
+
+  function moveApp(
+    list: "quickAccessApps" | "navbarApps",
+    app: LauncherApp,
+    target: LauncherApp,
+  ) {
+    const current = settings[list];
+    const from = current.indexOf(app);
+    const to = current.indexOf(target);
+    if (from < 0 || to < 0 || from === to) return;
+    const next = [...current];
+    next.splice(from, 1);
+    next.splice(to, 0, app);
+    updateList(list, next);
   }
 
   return (
@@ -148,37 +184,132 @@ export function LocalSettingsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="dock-settings-title" className="space-y-4">
+      <section aria-labelledby="quick-settings-title" className="space-y-4">
         <div>
-          <h2 id="dock-settings-title" className="text-2xl font-semibold">
-            {t("dockTitle")}
+          <h2 id="quick-settings-title" className="text-2xl font-semibold">
+            {t("quickAccessSettingsTitle")}
           </h2>
           <p className="mt-1 text-base text-muted-foreground">
-            {t("dockBody")}
+            {t("quickAccessSettingsBody")}
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {QUICK_ACCESS_OPTIONS.filter(({ key }) => canUseQuickAccess(key)).map(
-            ({ key, icon: Icon }) => (
-              <PreferenceToggle
-                key={key}
-                active={settings.quickAccessApps.includes(key)}
-                icon={Icon}
-                label={t(`quickAccess.${key}.label`)}
-                description={t(`quickAccess.${key}.description`)}
-                onToggle={() => toggleQuickAccess(key)}
-                toggleLabel={t("toggleLabel", {
-                  app: t(`quickAccess.${key}.label`),
-                })}
-              />
-            ),
-          )}
+        <LauncherOptionList
+          items={LAUNCHER_OPTIONS.filter(({ key }) => canUseApp(key))}
+          selected={settings.quickAccessApps}
+          list="quickAccessApps"
+          t={t}
+          onToggle={toggleApp}
+          onMove={moveApp}
+        />
+      </section>
+
+      <section aria-labelledby="navbar-settings-title" className="space-y-4">
+        <div>
+          <h2 id="navbar-settings-title" className="text-2xl font-semibold">
+            {t("navbarTitle")}
+          </h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("navbarBody")}
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">{t("dockCoreNote")}</p>
+        <LauncherOptionList
+          items={LAUNCHER_OPTIONS.filter(({ key }) => canUseApp(key))}
+          selected={settings.navbarApps}
+          list="navbarApps"
+          t={t}
+          onToggle={toggleApp}
+          onMove={moveApp}
+        />
       </section>
 
       <p className="text-sm text-muted-foreground">{t("authorityNote")}</p>
     </main>
+  );
+}
+
+function LauncherOptionList({
+  items,
+  selected,
+  list,
+  t,
+  onToggle,
+  onMove,
+}: {
+  items: Array<{ key: LauncherApp; icon: LucideIcon }>;
+  selected: LauncherApp[];
+  list: "quickAccessApps" | "navbarApps";
+  t: ReturnType<typeof useTranslations<"LocalSettings">>;
+  onToggle: (list: "quickAccessApps" | "navbarApps", app: LauncherApp) => void;
+  onMove: (
+    list: "quickAccessApps" | "navbarApps",
+    app: LauncherApp,
+    target: LauncherApp,
+  ) => void;
+}) {
+  const ordered = [
+    ...selected.filter((key) => items.some((item) => item.key === key)),
+    ...items.map((item) => item.key).filter((key) => !selected.includes(key)),
+  ];
+  return (
+    <div className="space-y-3">
+      {ordered.map((key) => {
+        const item = items.find((candidate) => candidate.key === key);
+        if (!item) return null;
+        const Icon = item.icon;
+        const active = selected.includes(key);
+        return (
+          <div
+            key={key}
+            draggable={active}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              const source = event.dataTransfer.getData(
+                "text/plain",
+              ) as LauncherApp;
+              if (source) onMove(list, source, key);
+            }}
+            className="flex min-h-20 items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm"
+          >
+            <button
+              type="button"
+              draggable={active}
+              aria-label={t("dragLabel", {
+                app: t(`quickAccess.${key}.label`),
+              })}
+              onDragStart={(event) => {
+                event.dataTransfer.setData("text/plain", key);
+                event.dataTransfer.effectAllowed = "move";
+              }}
+              className="grid size-11 shrink-0 cursor-grab place-items-center rounded-2xl text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <SlidersHorizontal aria-hidden="true" className="size-5" />
+            </button>
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
+              <Icon aria-hidden="true" className="size-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-semibold">
+                {t(`quickAccess.${key}.label`)}
+              </span>
+              <span className="block text-sm text-muted-foreground">
+                {t(`quickAccess.${key}.description`)}
+              </span>
+            </span>
+            <button
+              type="button"
+              aria-pressed={active}
+              aria-label={t("toggleLabel", {
+                app: t(`quickAccess.${key}.label`),
+              })}
+              onClick={() => onToggle(list, key)}
+              className="grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {active && <Check aria-hidden="true" className="size-5" />}
+            </button>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

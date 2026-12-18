@@ -1382,8 +1382,8 @@ the backend:
     Bills workspace read the preference after mount and keep all optional features visible by default.
   - Verified locally with the existing suite plus local-settings tests. Persistent business settings
     and receipt policy remain intentionally out of scope until the backend contract exists.
-  - Extended the local Settings route with a translated Hızlı erişim editor: the dashboard Settings2
-    action opens a touch-friendly modal, selected optional tools appear in the dashboard launcher and
-    the shared dock, while the six core POS destinations remain fixed. Optional entries stay filtered
-    by backend-derived role and are stored only in the existing device cookie.
+  - Extended the local Settings route with separate translated editors: the dashboard SlidersHorizontal
+    action opens a touch-friendly Hızlı erişim modal for all dashboard applications, while the Settings2
+    route independently controls all navbar applications. Each list supports selection and drag ordering;
+    role filtering remains backend-derived and both lists are stored independently in the device cookie.
 

@@ -241,12 +241,13 @@
     "recentBody": "Sık kullanmak istediğiniz araçları seçin.",
     "quickAccessTitle": "Hızlı erişim",
     "quickAccessEyebrow": "Kişisel kısayollar",
-    "quickAccessBody": "İsteğe bağlı araçları dashboard’a ve navbar’a ekleyin.",
+    "quickAccessBody": "Bu dashboard panelinde gösterilecek uygulamaları seçip sıralayın. Navbar’dan bağımsızdır.",
     "quickAccessButton": "Hızlı erişimi düzenle",
     "selected": "Eklendi",
     "add": "Ekle",
     "close": "Kapat",
-    "quickAccessLimit": "Küçük ekranlarda kullanılabilirliği korumak için navbar’da en fazla iki isteğe bağlı araç görünür.",
+    "dragLabel": "{app} uygulamasını sıralamak için sürükle",
+    "quickAccessLimit": "Eklenen uygulamalar seçtiğiniz sırada görünür.",
     "dockLabel": "Uygulama dock'u",
     "homeLabel": "Ana ekran",
     "apps": {
@@ -369,7 +370,25 @@
     "dockTitle": "Navbar hızlı erişimi",
     "dockBody": "Navbar’da görmek istediğiniz isteğe bağlı araçları seçin. Temel POS hedefleri sabit kalır.",
     "dockCoreNote": "Panel, Masalar, Hesaplar, Menü ve Profil temel hedeflerdir; kaldırılamaz. İsteğe bağlı araçlar yine rolünüze göre filtrelenir.",
+    "quickAccessSettingsTitle": "Hızlı erişim uygulamaları",
+    "quickAccessSettingsBody": "Dashboard hızlı erişim alanında gösterilecek uygulamaları seçip sıralayın. Bu liste navbarı değiştirmez.",
+    "navbarTitle": "Navbar uygulamaları",
+    "navbarBody": "Navbar’da gösterilecek uygulamaları seçip sıralayın. Bu liste dashboard hızlı erişiminden bağımsızdır.",
+    "dragLabel": "{app} uygulamasını sıralamak için sürükle",
     "quickAccess": {
+      "tables": {
+        "label": "Masalar",
+        "description": "Canlı masa planını açın."
+      },
+      "bills": {
+        "label": "Hesaplar",
+        "description": "İşlem çalışma alanını açın."
+      },
+      "menu": { "label": "Menü", "description": "Ürün kataloğunu açın." },
+      "reports": {
+        "label": "Raporlar",
+        "description": "İş zekâsı ekranını açın."
+      },
       "staff": {
         "label": "Personel",
         "description": "Sahibin personel merkezini açın."
@@ -382,6 +401,10 @@
       "qrMenus": {
         "label": "QR menüler",
         "description": "Adlandırılmış misafir menülerini açın."
+      },
+      "profile": {
+        "label": "Profil",
+        "description": "Kimlik ve hesap ayarlarını açın."
       },
       "subscription": {
         "label": "Abonelik",

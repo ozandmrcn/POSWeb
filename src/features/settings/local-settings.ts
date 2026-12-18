@@ -4,19 +4,27 @@
  * select a tenant, change a role or alter receipt/business behavior.
  */
 export type OptionalLauncherApp = "stock" | "qrMenus";
-export type QuickAccessApp =
+export type LauncherApp =
+  | "tables"
+  | "bills"
+  | "menu"
+  | "reports"
   | "staff"
   | "staffWorkspace"
   | "stock"
   | "qrMenus"
+  | "profile"
   | "subscription"
   | "settings";
+export type QuickAccessApp = LauncherApp;
+export type NavbarApp = LauncherApp;
 
 export interface LocalLauncherSettings {
   stock: boolean;
   qrMenus: boolean;
   receiptActions: boolean;
   quickAccessApps: QuickAccessApp[];
+  navbarApps: NavbarApp[];
 }
 
 export const LOCAL_SETTINGS_COOKIE = "pos_launcher_apps";
@@ -26,7 +34,8 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   stock: true,
   qrMenus: true,
   receiptActions: true,
-  quickAccessApps: [],
+  quickAccessApps: ["tables", "bills", "menu", "reports"],
+  navbarApps: ["tables", "bills", "menu", "reports", "profile"],
 };
 
 export function parseLocalLauncherSettings(
@@ -43,6 +52,12 @@ export function parseLocalLauncherSettings(
         .filter(isQuickAccessApp) as QuickAccessApp[];
       continue;
     }
+    if (key === "navbar") {
+      settings.navbarApps = (state ?? "")
+        .split("|")
+        .filter(isLauncherApp) as NavbarApp[];
+      continue;
+    }
     if (key === "stock" || key === "qrMenus" || key === "receiptActions") {
       settings[key] = state !== "0";
     }
@@ -53,18 +68,27 @@ export function parseLocalLauncherSettings(
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")}`;
+  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
 }
 
-function isQuickAccessApp(value: string): value is QuickAccessApp {
+function isLauncherApp(value: string): value is LauncherApp {
   return [
+    "tables",
+    "bills",
+    "menu",
+    "reports",
     "staff",
     "staffWorkspace",
     "stock",
     "qrMenus",
+    "profile",
     "subscription",
     "settings",
   ].includes(value as QuickAccessApp);
+}
+
+function isQuickAccessApp(value: string): value is QuickAccessApp {
+  return isLauncherApp(value);
 }
 
 export function localLauncherCookieString(

@@ -34,7 +34,7 @@ import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
   type LocalLauncherSettings,
-  type QuickAccessApp,
+  type NavbarApp,
 } from "@/features/settings/local-settings";
 
 type NavItem = {
@@ -45,7 +45,7 @@ type NavItem = {
     | "menu"
     | "reports"
     | "profile"
-    | QuickAccessApp;
+    | NavbarApp;
   href: string;
   icon: LucideIcon;
 };
@@ -59,7 +59,7 @@ const DOCK_ITEMS: NavItem[] = [
   { key: "profile", href: "/profile", icon: UserRound },
 ];
 
-const OPTIONAL_DOCK_ITEMS: NavItem[] = [
+const NAVBAR_APP_ITEMS: NavItem[] = [
   { key: "staff", href: "/staff", icon: UsersRound },
   { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
   { key: "stock", href: "/stock", icon: PackageSearch },
@@ -102,23 +102,23 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  const coreDockItems = DOCK_ITEMS.filter(
-    (item) => item.key !== "reports" || me.data?.userRole !== "WAITER",
-  );
-  const optionalDockItems = OPTIONAL_DOCK_ITEMS.filter((item) => {
-    if (!localSettings.quickAccessApps.includes(item.key as QuickAccessApp)) {
-      return false;
-    }
-    const role = me.data?.userRole;
-    if (item.key === "staff" || item.key === "subscription")
-      return role === "OWNER";
-    if (item.key === "staffWorkspace")
-      return role === "CASHIER" || role === "WAITER";
-    if (item.key === "stock" || item.key === "qrMenus")
-      return role === "OWNER" || role === "CASHIER";
-    return item.key === "settings";
-  }).slice(0, 2);
-  const visibleDockItems = [...coreDockItems, ...optionalDockItems];
+  const configuredNavbarItems = localSettings.navbarApps
+    .map((key) => NAVBAR_APP_ITEMS.find((item) => item.key === key))
+    .filter((item): item is NavItem => Boolean(item))
+    .filter((item) => {
+      if (item.key === "staff" || item.key === "subscription")
+        return me.data?.userRole === "OWNER";
+      if (item.key === "staffWorkspace")
+        return (
+          me.data?.userRole === "CASHIER" || me.data?.userRole === "WAITER"
+        );
+      if (item.key === "stock" || item.key === "qrMenus")
+        return me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
+      if (item.key === "reports") return me.data?.userRole !== "WAITER";
+      return true;
+    });
+  /* Home stays reachable; every other navbar entry follows the saved order. */
+  const visibleDockItems = [DOCK_ITEMS[0], ...configuredNavbarItems];
 
   return (
     <div className="pos-os-wallpaper flex h-dvh flex-col overflow-hidden">
