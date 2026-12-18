@@ -42,6 +42,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
 }));
 const mockAddItemMutate = vi.fn(async () => ({}));
 const mockCloseBillMutate = vi.fn();
+const mockWindowPrint = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => ({ status: "signed-in", expiresAt: 9999999999 }),
@@ -208,9 +209,14 @@ function renderPage() {
 }
 
 beforeEach(() => {
+  Object.defineProperty(window, "print", {
+    configurable: true,
+    value: mockWindowPrint,
+  });
   mockRecordPaymentMutate.mockClear();
   mockAddItemMutate.mockClear();
   mockCloseBillMutate.mockClear();
+  mockWindowPrint.mockClear();
 });
 
 afterEach(() => {
@@ -229,6 +235,21 @@ describe("BillsPageContent payment amount", () => {
     expect(
       screen.getByRole("button", { name: enMessages.BillsPage.printReceipt }),
     ).toBeTruthy();
+  });
+
+  it("does not print when a payment is recorded", async () => {
+    renderPage();
+
+    fireEvent.change(
+      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
+      { target: { value: "10" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
+    );
+
+    await waitFor(() => expect(mockRecordPaymentMutate).toHaveBeenCalled());
+    expect(mockWindowPrint).not.toHaveBeenCalled();
   });
 
   it("adds a scanned barcode as a bill item", async () => {

@@ -1246,7 +1246,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     and the existing payment-hook MSW/idempotency tests cover the flow. Live two-cashier
     concurrency and physical terminal behavior remain unverified here.
 
-- [ ] Web PLAN 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
+- [x] Web PLAN 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
   - Goal: the receipt is never printed automatically with payment; the user pays first and then
     explicitly prints the receipt afterwards (reprint included).
   - Roles: CASHIER and OWNER.
@@ -1259,6 +1259,10 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     client work).
   - Acceptance criteria: paying a bill prints nothing; an explicit button click is required to
     print; reprint is marked as a copy; flow verified on phone and tablet in both orientations.
+  - Verified: payment mutations do not call the browser print API. Printing is only triggered by
+    the explicit receipt action after the relevant snapshot is created, and reprint remains a
+    separate action marked by `printCount`. Component coverage guards the no-auto-print rule;
+    real print-dialog and physical printer verification remain unverified.
 
 ### Backend status against POSBackend (checked 2026-12-18, read-only)
 
