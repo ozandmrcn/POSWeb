@@ -248,6 +248,7 @@
     "close": "Close",
     "dragLabel": "Drag {app} to reorder",
     "quickAccessLimit": "Added applications appear in the order you choose.",
+    "quickAccessEmpty": "No applications are selected. Add one above to show it here.",
     "dockLabel": "Application dock",
     "homeLabel": "Home",
     "apps": {

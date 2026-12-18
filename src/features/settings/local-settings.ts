@@ -28,13 +28,25 @@ export interface LocalLauncherSettings {
 }
 
 export const LOCAL_SETTINGS_COOKIE = "pos_launcher_apps";
+export const LOCAL_SETTINGS_EVENT = "pos:local-settings-changed";
 export const LOCAL_SETTINGS_MAX_AGE = 60 * 60 * 24 * 365;
 
 export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   stock: true,
   qrMenus: true,
   receiptActions: true,
-  quickAccessApps: ["tables", "bills", "menu", "reports"],
+  quickAccessApps: [
+    "tables",
+    "bills",
+    "menu",
+    "reports",
+    "staff",
+    "staffWorkspace",
+    "stock",
+    "qrMenus",
+    "subscription",
+    "settings",
+  ],
   navbarApps: ["tables", "bills", "menu", "reports", "profile"],
 };
 
@@ -101,6 +113,11 @@ export function saveLocalLauncherSettings(
   settings: LocalLauncherSettings,
 ): void {
   document.cookie = localLauncherCookieString(settings);
+  window.dispatchEvent(
+    new CustomEvent<LocalLauncherSettings>(LOCAL_SETTINGS_EVENT, {
+      detail: settings,
+    }),
+  );
 }
 
 export function readLocalLauncherSettings(): LocalLauncherSettings {

@@ -248,6 +248,7 @@
     "close": "Kapat",
     "dragLabel": "{app} uygulamasını sıralamak için sürükle",
     "quickAccessLimit": "Eklenen uygulamalar seçtiğiniz sırada görünür.",
+    "quickAccessEmpty": "Hiç uygulama seçilmedi. Burada göstermek için yukarıdan bir uygulama ekleyin.",
     "dockLabel": "Uygulama dock'u",
     "homeLabel": "Ana ekran",
     "apps": {

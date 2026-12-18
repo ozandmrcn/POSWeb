@@ -24,6 +24,7 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
+import { cn } from "@/lib/utils";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -246,6 +247,8 @@ function LauncherOptionList({
     target: LauncherApp,
   ) => void;
 }) {
+  const [draggingKey, setDraggingKey] = useState<LauncherApp | null>(null);
+  const [dragOverKey, setDragOverKey] = useState<LauncherApp | null>(null);
   const ordered = [
     ...selected.filter((key) => items.some((item) => item.key === key)),
     ...items.map((item) => item.key).filter((key) => !selected.includes(key)),
@@ -260,15 +263,22 @@ function LauncherOptionList({
         return (
           <div
             key={key}
-            draggable={active}
+            onDragEnter={() => setDragOverKey(key)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
               const source = event.dataTransfer.getData(
                 "text/plain",
               ) as LauncherApp;
               if (source) onMove(list, source, key);
+              setDraggingKey(null);
+              setDragOverKey(null);
             }}
-            className="flex min-h-20 items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm"
+            onDragLeave={() => setDragOverKey(null)}
+            className={cn(
+              "flex min-h-20 items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm transition-[transform,opacity,background-color,border-color] duration-200",
+              draggingKey === key && "scale-[0.985] opacity-50",
+              dragOverKey === key && "-translate-y-1 border-primary shadow-lg",
+            )}
           >
             <button
               type="button"
@@ -279,6 +289,11 @@ function LauncherOptionList({
               onDragStart={(event) => {
                 event.dataTransfer.setData("text/plain", key);
                 event.dataTransfer.effectAllowed = "move";
+                setDraggingKey(key);
+              }}
+              onDragEnd={() => {
+                setDraggingKey(null);
+                setDragOverKey(null);
               }}
               className="grid size-11 shrink-0 cursor-grab place-items-center rounded-2xl text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >

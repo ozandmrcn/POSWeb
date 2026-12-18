@@ -79,6 +79,7 @@ describe("app shell", () => {
     expect(appShell).not.toContain("<ThemeSwitcher />");
     expect(appShell).toContain("pos-os-wallpaper");
     expect(appShell).toContain('aria-current={active ? "page" : undefined}');
+    expect(appShell).toContain("LOCAL_SETTINGS_EVENT");
     expect(en.AppShell.workspaceMode).not.toBe(tr.AppShell.workspaceMode);
     expect(en.AppShell.workspaceHint).not.toBe(tr.AppShell.workspaceHint);
   });

@@ -32,6 +32,7 @@ import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
+  LOCAL_SETTINGS_EVENT,
   readLocalLauncherSettings,
   type LocalLauncherSettings,
   type NavbarApp,
@@ -100,7 +101,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     const frame = window.requestAnimationFrame(() => {
       setLocalSettings(readLocalLauncherSettings());
     });
-    return () => window.cancelAnimationFrame(frame);
+    const handleLocalSettingsChange = (event: Event) => {
+      const next = (event as CustomEvent<LocalLauncherSettings>).detail;
+      if (next) setLocalSettings(next);
+    };
+    window.addEventListener(LOCAL_SETTINGS_EVENT, handleLocalSettingsChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(
+        LOCAL_SETTINGS_EVENT,
+        handleLocalSettingsChange,
+      );
+    };
   }, []);
 
   const configuredNavbarItems = localSettings.navbarApps

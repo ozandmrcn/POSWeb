@@ -10,6 +10,10 @@ describe("local launcher settings", () => {
     expect(parseLocalLauncherSettings(undefined)).toEqual(
       DEFAULT_LOCAL_LAUNCHER_SETTINGS,
     );
+    expect(DEFAULT_LOCAL_LAUNCHER_SETTINGS.quickAccessApps).toContain(
+      "settings",
+    );
+    expect(DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps).toContain("tables");
   });
 
   it("parses and serializes only device-local optional app choices", () => {

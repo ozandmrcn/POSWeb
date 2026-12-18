@@ -33,6 +33,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('t("quickAccessButton")');
     expect(launcher).toContain("saveLocalLauncherSettings");
     expect(launcher).toContain("moveQuickAccess");
+    expect(launcher).toContain('t("quickAccessEmpty")');
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 

@@ -139,13 +139,6 @@ const APP_DEFINITIONS: AppDefinition[] = [
   },
 ];
 
-const DOCK_KEYS: AppDefinition["key"][] = [
-  "tables",
-  "bills",
-  "menu",
-  "reports",
-];
-
 export function PosOsHome() {
   const t = useTranslations("DashboardOS");
   const locale = useLocale();
@@ -228,8 +221,7 @@ export function PosOsHome() {
   const allowedQuickAccessApps = quickAccessApps.filter((key) =>
     quickAccessCandidates.some((app) => app.key === key),
   );
-  const recentKeys: AppDefinition["key"][] =
-    allowedQuickAccessApps.length > 0 ? allowedQuickAccessApps : DOCK_KEYS;
+  const recentKeys: AppDefinition["key"][] = allowedQuickAccessApps;
 
   function toggleQuickAccess(key: QuickAccessApp) {
     const nextApps = quickAccessApps.includes(key)
@@ -500,6 +492,11 @@ export function PosOsHome() {
                 {t("recentBody")}
               </p>
               <div className="mt-5 space-y-2">
+                {recentKeys.length === 0 && (
+                  <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                    {t("quickAccessEmpty")}
+                  </p>
+                )}
                 {recentKeys.map((key) => {
                   const app = APP_DEFINITIONS.find((item) => item.key === key);
                   if (!app) return null;
@@ -562,6 +559,9 @@ function QuickAccessDialog({
   onClose: () => void;
   t: ReturnType<typeof useTranslations<"DashboardOS">>;
 }) {
+  const [draggingKey, setDraggingKey] = useState<QuickAccessApp | null>(null);
+  const [dragOverKey, setDragOverKey] = useState<QuickAccessApp | null>(null);
+
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4"
@@ -610,16 +610,23 @@ function QuickAccessDialog({
             return (
               <div
                 key={key}
+                onDragEnter={() => setDragOverKey(key)}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   const source = event.dataTransfer.getData(
                     "text/plain",
                   ) as QuickAccessApp;
                   if (source) onMove(source, key);
+                  setDraggingKey(null);
+                  setDragOverKey(null);
                 }}
+                onDragLeave={() => setDragOverKey(null)}
                 className={cn(
-                  "flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition-[transform,opacity,background-color,border-color] duration-200 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active && "border-primary bg-primary/10",
+                  draggingKey === key && "scale-[0.98] opacity-50",
+                  dragOverKey === key &&
+                    "-translate-y-1 border-primary shadow-lg",
                 )}
               >
                 <button
@@ -629,6 +636,11 @@ function QuickAccessDialog({
                   onDragStart={(event) => {
                     event.dataTransfer.setData("text/plain", key);
                     event.dataTransfer.effectAllowed = "move";
+                    setDraggingKey(key);
+                  }}
+                  onDragEnd={() => {
+                    setDraggingKey(null);
+                    setDragOverKey(null);
                   }}
                   className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
