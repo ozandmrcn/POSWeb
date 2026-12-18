@@ -1094,6 +1094,8 @@
     "imageUploadAria": "Choose an image file to upload",
     "imageSetDefault": "Set default",
     "imageSetDefaultTitle": "Choose a default image",
+    "imageApplyDefault": "Apply selected image",
+    "imageApplyingDefault": "Applying image…",
     "imageGenerateAI": "Generate AI image",
     "imageGenerateTitle": "Generate AI image",
     "imageGeneratePromptLabel": "Prompt",

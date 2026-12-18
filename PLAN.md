@@ -1018,6 +1018,9 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     so a library image that 404s (bucket not yet populated) falls back to the placeholder instead of
     breaking the layout. Added `tests/unit/lib/string-utils.test.ts` (6 tests) and updated
     `menu-hooks.test.tsx` to cover filtered vs unfiltered list reads.
+  - Completed (2026-12-18): redesigned the product default-image picker as a responsive labelled
+    gallery. Selecting a card now only stages it; a larger preview and explicit apply button are
+    required before the `set default` mutation runs.
 - [x] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
   attach, `429 IMAGE_GENERATION_LIMIT_EXCEEDED` and `503` states.
 - Done when: a product can carry an uploaded, default or AI-generated image with every optional

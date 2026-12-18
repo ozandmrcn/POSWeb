@@ -1094,6 +1094,8 @@
     "imageUploadAria": "Yüklenecek resim dosyasını seçin",
     "imageSetDefault": "Varsayılan seç",
     "imageSetDefaultTitle": "Varsayılan resim seç",
+    "imageApplyDefault": "Seçili resmi uygula",
+    "imageApplyingDefault": "Resim uygulanıyor…",
     "imageGenerateAI": "AI ile oluştur",
     "imageGenerateTitle": "AI ile resim oluştur",
     "imageGeneratePromptLabel": "Açıklama",
