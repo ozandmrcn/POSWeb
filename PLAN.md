@@ -1596,6 +1596,11 @@ and reprinted as copies, with the print stylesheet unchanged for Turkish charact
     separate `kitchen.ticket` WebSocket flow. No receipt UI change was made until the owner decides
     whether to extend the backend receipt contract or reinterpret this item as the WebSocket ticket.
     A valid backend account/token is also required for an authenticated live contract probe.
+  - Live probe update: the supplied demo account logged in successfully and could read `/v1/auth/me`,
+    but its business is `CANCELLED` with backend `READ_ONLY` access. The business had zero products,
+    tables and bills; a temporary `COUNTER` bill attempt was rejected by `403 ACCESS_READ_ONLY`, so no
+    bill or receipt data was created and the receipt body could not be reached. The live API was
+    `https://ozan-pos-server.tail11c2da.ts.net` and `/v1/health` returned `200`.
 [ ] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
 (`OK`/`FAILED`, append-only); a form to record a client or bridge-printed result with an `Idempotency-Key`;
 `POST /v1/bills/{id}/fiscal` answers `503` until the ÖKC adapter exists, so show a "fiscal device not
