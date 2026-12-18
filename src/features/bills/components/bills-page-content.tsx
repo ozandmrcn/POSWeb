@@ -30,6 +30,7 @@ import { useSessionState } from "@/lib/session/use-session-state";
 import { useAddBillItem } from "../hooks/use-add-bill-item";
 import { useGetBill } from "../hooks/use-get-bill";
 import { useListBills } from "../hooks/use-list-bills";
+import { useOpenBill } from "../hooks/use-open-bill";
 import { useRemoveBillItem } from "../hooks/use-remove-bill-item";
 import { useCancelBill } from "../hooks/use-cancel-bill";
 import { useCloseBill } from "../hooks/use-close-bill";
@@ -133,6 +134,18 @@ function paymentMethodLabel(
   return translate("other");
 }
 
+type BillType = "DINE_IN" | "TAKEAWAY" | "COUNTER";
+type BillStatus = "OPEN" | "CLOSED" | "CANCELLED";
+
+function billTypeLabel(
+  billType: BillType | undefined,
+  translate: (key: "dineIn" | "takeaway" | "counter") => string,
+): string {
+  if (billType === "TAKEAWAY") return translate("takeaway");
+  if (billType === "COUNTER") return translate("counter");
+  return translate("dineIn");
+}
+
 function receiptText(
   receipt: Receipt,
   locale: string,
@@ -224,12 +237,14 @@ function receiptText(
 function BillReceiptPanel({
   billId,
   businessId,
+  billType,
   kind,
   canPrint,
   showReceiptActions,
 }: {
   billId: string;
   businessId: string | null;
+  billType?: BillType;
   kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
   canPrint: boolean;
   showReceiptActions: boolean;
@@ -277,6 +292,9 @@ function BillReceiptPanel({
           <p className="mt-1 text-sm text-muted-foreground">
             {t(kind === "BILL_SUMMARY" ? "summaryBody" : "receiptBody")}
           </p>
+          <span className="mt-3 inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+            {billTypeLabel(billType, (key) => t(key))}
+          </span>
         </div>
         {canPrint && showReceiptActions && (
           <Button
@@ -356,10 +374,15 @@ export function BillsPageContent() {
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const [statusFilter, setStatusFilter] = useState<BillStatus | "ALL">("OPEN");
+  const [billTypeFilter, setBillTypeFilter] = useState<BillType | "ALL">("ALL");
+  const [fiscalFilter, setFiscalFilter] = useState<"ALL" | "missing">("ALL");
   const bills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
-    status: "OPEN",
+    status: statusFilter === "ALL" ? undefined : statusFilter,
+    billType: billTypeFilter === "ALL" ? undefined : billTypeFilter,
+    fiscal: fiscalFilter === "ALL" ? undefined : fiscalFilter,
     limit: 100,
   });
   const products = useListProducts({
@@ -399,6 +422,7 @@ export function BillsPageContent() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
   const [showReceiptActions, setShowReceiptActions] = useState(true);
+  const openBill = useOpenBill({ businessId });
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -445,6 +469,24 @@ export function BillsPageContent() {
     next.set("billId", billId);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     setActionError(null);
+  };
+
+  const handleOpenQuickBill = async (billType: "COUNTER" | "TAKEAWAY") => {
+    if (openBill.isPending) return;
+    setActionError(null);
+    try {
+      const created = await openBill.mutateAsync({ billType });
+      selectBill(created.id);
+      setStatusFilter("OPEN");
+      setBillTypeFilter(billType);
+      setFiscalFilter("ALL");
+    } catch (error) {
+      setActionError(
+        error instanceof ApiError && error.code === "ACCESS_READ_ONLY"
+          ? t("writeDenied")
+          : t("openBillError"),
+      );
+    }
   };
 
   const handleAddItem = async (productId: string) => {
@@ -655,6 +697,7 @@ export function BillsPageContent() {
   const canManageBill =
     (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
+  const billIsOpen = bill?.status === "OPEN";
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
       table.isActive &&
@@ -678,11 +721,80 @@ export function BillsPageContent() {
             {t("body")}
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-2xl border bg-card px-4 py-3 text-sm text-muted-foreground">
-          <ShoppingBag aria-hidden="true" className="size-5 text-primary" />
-          <span>{t("openBills", { count: billRows.length })}</span>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <div className="flex items-center gap-2 rounded-2xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+            <ShoppingBag aria-hidden="true" className="size-5 text-primary" />
+            <span>{t("openBills", { count: billRows.length })}</span>
+          </div>
+          {canManageBill && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => void handleOpenQuickBill("COUNTER")}
+                disabled={openBill.isPending}
+              >
+                {t("newCounterSale")}
+              </Button>
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                onClick={() => void handleOpenQuickBill("TAKEAWAY")}
+                disabled={openBill.isPending}
+              >
+                {t("newTakeaway")}
+              </Button>
+            </div>
+          )}
         </div>
       </header>
+
+      <section className="grid gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-3 sm:p-5">
+        <label className="block">
+          <span className="text-sm font-medium">{t("statusFilter")}</span>
+          <select
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value as BillStatus | "ALL")
+            }
+            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="OPEN">{t("statusOpen")}</option>
+            <option value="CLOSED">{t("statusClosed")}</option>
+            <option value="CANCELLED">{t("statusCancelled")}</option>
+            <option value="ALL">{t("statusAll")}</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium">{t("billTypeFilter")}</span>
+          <select
+            value={billTypeFilter}
+            onChange={(event) =>
+              setBillTypeFilter(event.target.value as BillType | "ALL")
+            }
+            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="ALL">{t("billTypeAll")}</option>
+            <option value="DINE_IN">{t("dineIn")}</option>
+            <option value="TAKEAWAY">{t("takeaway")}</option>
+            <option value="COUNTER">{t("counter")}</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium">{t("fiscalFilter")}</span>
+          <select
+            value={fiscalFilter}
+            onChange={(event) =>
+              setFiscalFilter(event.target.value as "ALL" | "missing")
+            }
+            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="ALL">{t("fiscalAll")}</option>
+            <option value="missing">{t("fiscalMissing")}</option>
+          </select>
+        </label>
+      </section>
 
       {actionError && <Banner variant="error" title={actionError} />}
 
@@ -690,6 +802,7 @@ export function BillsPageContent() {
         <BillReceiptPanel
           billId={closedBill.id}
           businessId={businessId}
+          billType={closedBill.billType}
           kind="PAYMENT_SLIP"
           canPrint={canManageBill}
           showReceiptActions={showReceiptActions}
@@ -733,13 +846,14 @@ export function BillsPageContent() {
                   >
                     <span className="flex items-center justify-between gap-3">
                       <span className="truncate font-semibold">
-                        {t("tableName", {
-                          name: row.tableId
-                            ? (tableNameById.get(
-                                row.tableId as unknown as string,
-                              ) ?? t("unknownTable"))
-                            : t("unknownTable"),
-                        })}
+                        {row.tableId
+                          ? t("tableName", {
+                              name:
+                                tableNameById.get(
+                                  row.tableId as unknown as string,
+                                ) ?? t("unknownTable"),
+                            })
+                          : billTypeLabel(row.billType, (key) => t(key))}
                       </span>
                       {active && (
                         <Check
@@ -749,6 +863,7 @@ export function BillsPageContent() {
                       )}
                     </span>
                     <span className="mt-1 block text-sm text-muted-foreground">
+                      {billTypeLabel(row.billType, (key) => t(key))} ·{" "}
                       {formatMoney(row.totalKurus, row.currency)}
                     </span>
                   </button>
@@ -867,14 +982,18 @@ export function BillsPageContent() {
                       {t("detailEyebrow")}
                     </p>
                     <h2 className="mt-2 text-2xl font-semibold">
-                      {t("tableName", {
-                        name: bill.tableId
-                          ? (tableNameById.get(
-                              bill.tableId as unknown as string,
-                            ) ?? t("unknownTable"))
-                          : t("unknownTable"),
-                      })}
+                      {bill.tableId
+                        ? t("tableName", {
+                            name:
+                              tableNameById.get(
+                                bill.tableId as unknown as string,
+                              ) ?? t("unknownTable"),
+                          })
+                        : billTypeLabel(bill.billType, (key) => t(key))}
                     </h2>
+                    <span className="mt-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+                      {billTypeLabel(bill.billType, (key) => t(key))}
+                    </span>
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     <CircleAlert aria-hidden="true" className="size-3.5" />
@@ -966,6 +1085,7 @@ export function BillsPageContent() {
                   <BillReceiptPanel
                     billId={bill.id}
                     businessId={businessId}
+                    billType={bill.billType}
                     kind="BILL_SUMMARY"
                     canPrint={canManageBill}
                     showReceiptActions={showReceiptActions}
@@ -998,7 +1118,7 @@ export function BillsPageContent() {
                     </div>
                   </div>
                 )}
-                {canManageBill && (
+                {canManageBill && billIsOpen && (
                   <div className="mt-4 grid gap-3 rounded-2xl border bg-background p-4">
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                       <label className="block">
@@ -1065,39 +1185,42 @@ export function BillsPageContent() {
                     </p>
                   </div>
                 )}
-                {canManageBill && (
-                  <div className="mt-3 grid gap-3 rounded-2xl border bg-background p-4">
-                    <label className="block">
-                      <span className="text-sm font-medium">
-                        {t("moveTable")}
-                      </span>
-                      <select
-                        value={moveTargetId}
-                        onChange={(event) =>
-                          setMoveTargetId(event.target.value)
-                        }
-                        className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                {canManageBill &&
+                  billIsOpen &&
+                  bill.billType !== "COUNTER" &&
+                  bill.billType !== "TAKEAWAY" && (
+                    <div className="mt-3 grid gap-3 rounded-2xl border bg-background p-4">
+                      <label className="block">
+                        <span className="text-sm font-medium">
+                          {t("moveTable")}
+                        </span>
+                        <select
+                          value={moveTargetId}
+                          onChange={(event) =>
+                            setMoveTargetId(event.target.value)
+                          }
+                          className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <option value="">{t("chooseTable")}</option>
+                          {freeTables.map((table) => (
+                            <option key={table.id} value={table.id}>
+                              {table.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="outline"
+                        onClick={() => void handleMove()}
+                        disabled={!moveTargetId || moveBill.isPending}
                       >
-                        <option value="">{t("chooseTable")}</option>
-                        {freeTables.map((table) => (
-                          <option key={table.id} value={table.id}>
-                            {table.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <Button
-                      type="button"
-                      size="lg"
-                      variant="outline"
-                      onClick={() => void handleMove()}
-                      disabled={!moveTargetId || moveBill.isPending}
-                    >
-                      {moveBill.isPending ? t("moving") : t("moveBill")}
-                    </Button>
-                  </div>
-                )}
-                {canManageBill && (
+                        {moveBill.isPending ? t("moving") : t("moveBill")}
+                      </Button>
+                    </div>
+                  )}
+                {canManageBill && billIsOpen && (
                   <div className="mt-3 grid gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
                     <label className="block">
                       <span className="text-sm font-medium">

@@ -1462,6 +1462,11 @@ bill list, bill screen and receipts; bills list filters for `billType`, status a
 (the hook already supports them).
 Done when: a counter sale goes from empty bill, to barcode add, to payment, to close without any table,
 in both locales and on phone and tablet.
+Progress note (2026-12-18): Added translated counter/takeaway quick-open actions, server-backed status,
+bill-type and fiscal-missing filters, and bill-type chips on bill list, detail and receipt panels. The
+existing unit coverage passes, but this item remains unchecked: the current Playwright mock does not
+yet implement barcode item, payment and close endpoints, and the existing realtime e2e timed out before
+the new flow could be proven against the mock backend. No backend changes were made.
 [ ] Web PLAN 13.3 (agent) Discounts: line-level or bill-level; `PERCENT` (basis points) or `FIXED` (kurus);
 reason required; OWNER any amount, CASHIER capped at 20% of the bill gross; removable while the bill is OPEN.
 Web work: apply and remove dialogs sized for touch; percent entered as a percentage and sent as integer

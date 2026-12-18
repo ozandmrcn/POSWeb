@@ -42,6 +42,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
 }));
 const mockAddItemMutate = vi.fn(async () => ({}));
 const mockCloseBillMutate = vi.fn();
+const mockOpenBillMutate = vi.fn(async () => ({ id: "bill-2" }));
 const mockWindowPrint = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
@@ -190,7 +191,10 @@ vi.mock("@/features/bills/hooks/use-bill-realtime", () => ({
 }));
 
 vi.mock("@/features/bills/hooks/use-open-bill", () => ({
-  useOpenBill: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useOpenBill: () => ({
+    mutateAsync: mockOpenBillMutate,
+    isPending: false,
+  }),
 }));
 vi.mock("@/features/bills/hooks/use-add-bill-item", () => ({
   useAddBillItem: () => ({
@@ -239,6 +243,7 @@ beforeEach(() => {
   mockRecordPaymentMutate.mockClear();
   mockAddItemMutate.mockClear();
   mockCloseBillMutate.mockClear();
+  mockOpenBillMutate.mockClear();
   mockWindowPrint.mockClear();
 });
 
@@ -247,6 +252,18 @@ afterEach(() => {
 });
 
 describe("BillsPageContent payment amount", () => {
+  it("opens a counter bill without a table", async () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.newCounterSale }),
+    );
+
+    await waitFor(() => {
+      expect(mockOpenBillMutate).toHaveBeenCalledWith({ billType: "COUNTER" });
+    });
+  });
+
   it("shows the pre-close order summary receipt action", async () => {
     renderPage();
 
