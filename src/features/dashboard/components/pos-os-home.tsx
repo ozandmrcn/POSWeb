@@ -15,6 +15,8 @@ import {
   ChartNoAxesCombined,
   CreditCard,
   LayoutGrid,
+  PackageSearch,
+  QrCode,
   ReceiptText,
   Settings2,
   Signal,
@@ -38,6 +40,8 @@ type AppDefinition = {
     | "reports"
     | "staff"
     | "staffWorkspace"
+    | "stock"
+    | "qrMenus"
     | "profile"
     | "subscription";
   href:
@@ -47,6 +51,8 @@ type AppDefinition = {
     | "/reports"
     | "/staff"
     | "/staff-workspace"
+    | "/stock"
+    | "/qr-menus"
     | "/profile"
     | "/subscription";
   icon: LucideIcon;
@@ -89,6 +95,18 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/staff-workspace",
     icon: LayoutGrid,
     tone: "bg-primary/15 text-primary",
+  },
+  {
+    key: "stock",
+    href: "/stock",
+    icon: PackageSearch,
+    tone: "bg-accent text-accent-foreground",
+  },
+  {
+    key: "qrMenus",
+    href: "/qr-menus",
+    icon: QrCode,
+    tone: "bg-secondary text-secondary-foreground",
   },
   {
     key: "profile",
@@ -155,6 +173,9 @@ export function PosOsHome() {
     if (app.key === "profile") return false;
     if (app.key === "staffWorkspace") {
       return role === "CASHIER" || role === "WAITER";
+    }
+    if (app.key === "stock" || app.key === "qrMenus") {
+      return role === "OWNER" || role === "CASHIER";
     }
     if (app.key === "staff" || app.key === "subscription") {
       return role === "OWNER";

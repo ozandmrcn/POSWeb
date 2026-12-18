@@ -8,7 +8,12 @@
 import { test, expect } from "@playwright/test";
 
 for (const locale of ["en", "tr"] as const) {
-  for (const path of ["/dashboard", "/tables"] as const) {
+  for (const path of [
+    "/dashboard",
+    "/tables",
+    "/stock",
+    "/qr-menus",
+  ] as const) {
     test(`${locale} ${path} redirects signed-out users cleanly`, async ({
       page,
     }) => {

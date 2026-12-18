@@ -264,6 +264,14 @@
       "subscription": {
         "title": "Subscription",
         "description": "Manage access for this business."
+      },
+      "stock": {
+        "title": "Stock",
+        "description": "Watch tracked products and replenishment needs."
+      },
+      "qrMenus": {
+        "title": "QR menus",
+        "description": "Review the menus shared with guests."
       }
     }
   },
@@ -288,6 +296,44 @@
       "menu": "Browse the menu"
     },
     "honesty": "Your role and business access come from the server. Shift assignments, attendance and sales totals are not shown until the backend provides those resources."
+  },
+  "StockPage": {
+    "loading": "Loading stock workspace",
+    "featureDisabledTitle": "Stock is not available",
+    "featureDisabledBody": "The stock provider is currently disabled. Other POS workspaces remain available.",
+    "errorTitle": "Stock could not be loaded",
+    "errorBody": "Try again in a moment. The backend remains the source of truth for stock state.",
+    "eyebrow": "Optional application",
+    "title": "Stock watch",
+    "body": "See tracked products that need attention and the latest stock movements.",
+    "readOnlyTitle": "Read-only access",
+    "readOnlyBody": "You can review stock while this business is read-only. Adjustments are controlled by backend access.",
+    "lowStockTitle": "Needs attention",
+    "emptyTitle": "No low-stock products",
+    "emptyBody": "Tracked products at or below their threshold will appear here.",
+    "unitsRemaining": "Threshold: {threshold} units",
+    "shortfall": "Suggested replenishment: {count} units",
+    "movementTitle": "Recent movements",
+    "movementEmptyTitle": "No movements yet",
+    "movementEmptyBody": "Sales and adjustments will appear here when tracked stock changes."
+  },
+  "QrMenusPage": {
+    "loading": "Loading QR menus",
+    "featureDisabledTitle": "QR menus are not available",
+    "featureDisabledBody": "This optional menu service is currently disabled. Other POS workspaces remain available.",
+    "errorTitle": "QR menus could not be loaded",
+    "errorBody": "Try again in a moment. The backend remains the source of truth for menu state.",
+    "eyebrow": "Optional application",
+    "title": "QR menus",
+    "body": "Review the named menus your cafe publishes for guests.",
+    "readOnlyTitle": "Read-only access",
+    "readOnlyBody": "Published menus remain reviewable while this business is read-only. Changes are controlled by backend access.",
+    "emptyTitle": "No QR menus yet",
+    "emptyBody": "Create a named QR menu when your business is ready to publish one.",
+    "listLabel": "QR menu list",
+    "active": "Published",
+    "inactive": "Unpublished",
+    "productCount": "{count, plural, one {# product} other {# products}}"
   },
   "AdminShell": {
     "skipToContent": "Skip to content",

@@ -264,6 +264,14 @@
       "subscription": {
         "title": "Abonelik",
         "description": "Bu işletmenin erişimini yönetin."
+      },
+      "stock": {
+        "title": "Stok",
+        "description": "Takipli ürünleri ve takviye ihtiyaçlarını izleyin."
+      },
+      "qrMenus": {
+        "title": "QR menüler",
+        "description": "Misafirlerle paylaşılan menüleri inceleyin."
       }
     }
   },
@@ -288,6 +296,44 @@
       "menu": "Menüye göz at"
     },
     "honesty": "Rolünüz ve işletme erişiminiz sunucudan gelir. Backend bu kaynakları sağlamadan vardiya atamaları, devam durumu ve satış toplamları gösterilmez."
+  },
+  "StockPage": {
+    "loading": "Stok çalışma alanı yükleniyor",
+    "featureDisabledTitle": "Stok kullanılamıyor",
+    "featureDisabledBody": "Stok sağlayıcısı şu anda devre dışı. Diğer POS çalışma alanları kullanılabilir.",
+    "errorTitle": "Stok yüklenemedi",
+    "errorBody": "Biraz sonra tekrar deneyin. Stok durumunda backend kaynak sistemdir.",
+    "eyebrow": "İsteğe bağlı uygulama",
+    "title": "Stok takibi",
+    "body": "Takibi yapılan ve dikkat gerektiren ürünleri ve son stok hareketlerini görün.",
+    "readOnlyTitle": "Salt okunur erişim",
+    "readOnlyBody": "İşletme salt okunurken stoğu inceleyebilirsiniz. Stok düzeltmelerini backend erişimi belirler.",
+    "lowStockTitle": "Dikkat gerektirenler",
+    "emptyTitle": "Düşük stoklu ürün yok",
+    "emptyBody": "Eşiğinde veya altında olan takipli ürünler burada görünür.",
+    "unitsRemaining": "Eşik: {threshold} adet",
+    "shortfall": "Önerilen takviye: {count} adet",
+    "movementTitle": "Son hareketler",
+    "movementEmptyTitle": "Henüz hareket yok",
+    "movementEmptyBody": "Takipli stok değiştiğinde satışlar ve düzeltmeler burada görünür."
+  },
+  "QrMenusPage": {
+    "loading": "QR menüler yükleniyor",
+    "featureDisabledTitle": "QR menüler kullanılamıyor",
+    "featureDisabledBody": "Bu isteğe bağlı menü hizmeti şu anda devre dışı. Diğer POS çalışma alanları kullanılabilir.",
+    "errorTitle": "QR menüler yüklenemedi",
+    "errorBody": "Biraz sonra tekrar deneyin. Menü durumunda backend kaynak sistemdir.",
+    "eyebrow": "İsteğe bağlı uygulama",
+    "title": "QR menüler",
+    "body": "Kafenizin misafirler için yayınladığı adlandırılmış menüleri inceleyin.",
+    "readOnlyTitle": "Salt okunur erişim",
+    "readOnlyBody": "İşletme salt okunurken yayınlanmış menüler incelenebilir. Değişiklikleri backend erişimi belirler.",
+    "emptyTitle": "Henüz QR menüsü yok",
+    "emptyBody": "İşletmeniz yayınlamaya hazır olduğunda adlandırılmış bir QR menüsü oluşturabilirsiniz.",
+    "listLabel": "QR menü listesi",
+    "active": "Yayında",
+    "inactive": "Yayında değil",
+    "productCount": "{count, plural, one {# ürün} other {# ürün}}"
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",

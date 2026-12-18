@@ -1354,8 +1354,23 @@ the backend:
   - Not verified: an authenticated cashier/waiter browser run against a live backend and real-device
     visual inspection; the local e2e mock currently has owner-oriented session fixtures. No shift or
     business-settings UI was added because the backend does not expose those contracts.
-- [ ] Web PLAN 12.4 Expose Stock and QR Menus as optional dashboard applications and complete their
+- [x] Web PLAN 12.4 Expose Stock and QR Menus as optional dashboard applications and complete their
   loading, empty, read-only and feature-disabled states.
+  - Added role-filtered dashboard applications and localized `/stock` and `/qr-menus` routes for
+    OWNER/CASHIER accounts. Stock reads low-stock products and recent cursor-paginated movements;
+    QR Menus reads named menus and preserves the backend-provided path without requiring object
+    storage/CDN availability.
+  - Both applications have designed loading, empty, generic error, `503 FEATURE_DISABLED`, and
+    `READ_ONLY` states. They use TanStack Query hooks only; no tenant id, product quantity or menu
+    publication state is invented by the client. WAITER and claim-less accounts cannot access these
+    routes through the existing backend-role guard.
+  - Verified: `npm run format:check`, `npm run lint -- --max-warnings=0`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test -- --run` (63 files / 502 tests), focused optional-app tests
+    (11/11), and `npm run build`. The build includes `/en|tr/stock` and `/en|tr/qr-menus`.
+    Signed-out viewport coverage now includes both optional routes in the POS viewport spec.
+  - Not verified: authenticated owner/cashier browser rendering against a live backend across the
+    full viewport matrix; the local e2e mock has owner-oriented session fixtures and no optional-app
+    fixture state. QR CRUD and stock adjustment controls remain outside this read-focused item.
 - [ ] Web PLAN 12.5 Add the Settings route only after the backend approves and implements the business
   settings contract, including the receipt policy semantics.
 
