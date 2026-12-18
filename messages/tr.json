@@ -366,6 +366,8 @@
     "stockDescription": "Takipli stokları ve takviye ihtiyaçlarını gösterin.",
     "qrMenusLabel": "QR menüler",
     "qrMenusDescription": "İşletmenin yayınladığı adlandırılmış misafir menülerini gösterin.",
+    "discountsLabel": "İndirimler",
+    "discountsDescription": "Hesap çalışma alanındaki indirim kontrollerini gösterin.",
     "receiptActionsLabel": "Fiş işlemleri",
     "receiptActionsDescription": "Hesap çalışma alanında yazdırma ve yeniden yazdırma işlemlerini gösterin.",
     "dockTitle": "Navbar hızlı erişimi",
@@ -1440,9 +1442,9 @@
     "averageBill": "Ortalama hesap",
     "billTypesTitle": "Hesap tipleri",
     "billTypes": {
-      "dine_in": "Dine-in",
-      "takeaway": "Takeaway",
-      "counter": "Counter"
+      "dine_in": "Masa içi",
+      "takeaway": "Paket",
+      "counter": "Kasa"
     },
     "billTypesNone": "Bu dönemde hesap tipi yok.",
     "productSalesTitle": "Ürün satışları",

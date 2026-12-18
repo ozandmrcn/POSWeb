@@ -441,6 +441,7 @@ export function BillsPageContent() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
   const [showReceiptActions, setShowReceiptActions] = useState(true);
+  const [discountsEnabled, setDiscountsEnabled] = useState(true);
   const openBill = useOpenBill({ businessId });
   const applyDiscount = useApplyBillDiscount({ businessId });
   const removeDiscount = useRemoveBillDiscount({ businessId });
@@ -448,6 +449,7 @@ export function BillsPageContent() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       setShowReceiptActions(readLocalLauncherSettings().receiptActions);
+      setDiscountsEnabled(readLocalLauncherSettings().discounts);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -1176,7 +1178,7 @@ export function BillsPageContent() {
                     {t("serverTotal", { version: bill.version })}
                   </p>
                 </div>
-                {billIsOpen && canManageBill && (
+                {discountsEnabled && billIsOpen && canManageBill && (
                   <section className="mt-4 rounded-2xl border bg-background p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -1233,121 +1235,124 @@ export function BillsPageContent() {
                     </div>
                   </section>
                 )}
-                {discountOpen && billIsOpen && canManageBill && (
-                  <div
-                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
-                    role="presentation"
-                    onMouseDown={(event) => {
-                      if (event.target === event.currentTarget)
-                        setDiscountOpen(false);
-                    }}
-                  >
-                    <form
-                      onSubmit={handleApplyDiscount}
-                      className="w-full max-w-lg rounded-3xl border bg-card p-5 shadow-2xl sm:p-6"
-                      role="dialog"
-                      aria-modal="true"
-                      aria-labelledby="discount-dialog-title"
+                {discountsEnabled &&
+                  discountOpen &&
+                  billIsOpen &&
+                  canManageBill && (
+                    <div
+                      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
+                      role="presentation"
+                      onMouseDown={(event) => {
+                        if (event.target === event.currentTarget)
+                          setDiscountOpen(false);
+                      }}
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3
-                            id="discount-dialog-title"
-                            className="text-xl font-semibold"
+                      <form
+                        onSubmit={handleApplyDiscount}
+                        className="w-full max-w-lg rounded-3xl border bg-card p-5 shadow-2xl sm:p-6"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="discount-dialog-title"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h3
+                              id="discount-dialog-title"
+                              className="text-xl font-semibold"
+                            >
+                              {t("addDiscount")}
+                            </h3>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {t("discountDialogBody")}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setDiscountOpen(false)}
                           >
-                            {t("addDiscount")}
-                          </h3>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {t("discountDialogBody")}
-                          </p>
+                            {t("cancel")}
+                          </Button>
                         </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setDiscountOpen(false)}
-                        >
-                          {t("cancel")}
-                        </Button>
-                      </div>
-                      <div className="mt-5 grid gap-4">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t("discountScope")}
-                          </span>
-                          <select
-                            value={discountItemId}
-                            onChange={(event) =>
-                              setDiscountItemId(event.target.value)
-                            }
-                            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        <div className="mt-5 grid gap-4">
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t("discountScope")}
+                            </span>
+                            <select
+                              value={discountItemId}
+                              onChange={(event) =>
+                                setDiscountItemId(event.target.value)
+                              }
+                              className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <option value="">{t("wholeBill")}</option>
+                              {bill.items.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                  {item.productName}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t("discountKind")}
+                            </span>
+                            <select
+                              value={discountKind}
+                              onChange={(event) =>
+                                setDiscountKind(
+                                  event.target.value as "PERCENT" | "FIXED",
+                                )
+                              }
+                              className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              <option value="PERCENT">{t("percent")}</option>
+                              <option value="FIXED">{t("fixedAmount")}</option>
+                            </select>
+                          </label>
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t("discountValue")}
+                            </span>
+                            <input
+                              value={discountValue}
+                              onChange={(event) =>
+                                setDiscountValue(event.target.value)
+                              }
+                              inputMode="decimal"
+                              placeholder={
+                                discountKind === "PERCENT" ? "10" : "5.00"
+                              }
+                              className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            />
+                          </label>
+                          <label className="block">
+                            <span className="text-sm font-medium">
+                              {t("discountReason")}
+                            </span>
+                            <textarea
+                              value={discountReason}
+                              maxLength={500}
+                              onChange={(event) =>
+                                setDiscountReason(event.target.value)
+                              }
+                              className="mt-1 min-h-24 w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            />
+                          </label>
+                          <Button
+                            type="submit"
+                            size="lg"
+                            disabled={applyDiscount.isPending}
                           >
-                            <option value="">{t("wholeBill")}</option>
-                            {bill.items.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.productName}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t("discountKind")}
-                          </span>
-                          <select
-                            value={discountKind}
-                            onChange={(event) =>
-                              setDiscountKind(
-                                event.target.value as "PERCENT" | "FIXED",
-                              )
-                            }
-                            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <option value="PERCENT">{t("percent")}</option>
-                            <option value="FIXED">{t("fixedAmount")}</option>
-                          </select>
-                        </label>
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t("discountValue")}
-                          </span>
-                          <input
-                            value={discountValue}
-                            onChange={(event) =>
-                              setDiscountValue(event.target.value)
-                            }
-                            inputMode="decimal"
-                            placeholder={
-                              discountKind === "PERCENT" ? "10" : "5.00"
-                            }
-                            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          />
-                        </label>
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t("discountReason")}
-                          </span>
-                          <textarea
-                            value={discountReason}
-                            maxLength={500}
-                            onChange={(event) =>
-                              setDiscountReason(event.target.value)
-                            }
-                            className="mt-1 min-h-24 w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          />
-                        </label>
-                        <Button
-                          type="submit"
-                          size="lg"
-                          disabled={applyDiscount.isPending}
-                        >
-                          {applyDiscount.isPending
-                            ? t("applyingDiscount")
-                            : t("applyDiscount")}
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
-                )}
+                            {applyDiscount.isPending
+                              ? t("applyingDiscount")
+                              : t("applyDiscount")}
+                          </Button>
+                        </div>
+                      </form>
+                    </div>
+                  )}
                 <div className="mt-4">
                   <BillReceiptPanel
                     billId={bill.id}

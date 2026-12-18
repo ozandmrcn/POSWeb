@@ -12,6 +12,7 @@ import {
   CreditCard,
   LayoutGrid,
   PackageSearch,
+  Percent,
   QrCode,
   ReceiptText,
   Settings2,
@@ -164,6 +165,14 @@ export function LocalSettingsPage() {
             description={t("qrMenusDescription")}
             onToggle={() => toggle("qrMenus")}
             toggleLabel={t("toggleLabel", { app: t("qrMenusLabel") })}
+          />
+          <PreferenceToggle
+            active={settings.discounts}
+            icon={Percent}
+            label={t("discountsLabel")}
+            description={t("discountsDescription")}
+            onToggle={() => toggle("discounts")}
+            toggleLabel={t("toggleLabel", { app: t("discountsLabel") })}
           />
           <PreferenceToggle
             active={settings.receiptActions}

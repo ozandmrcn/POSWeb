@@ -19,11 +19,12 @@ describe("local launcher settings", () => {
   it("parses and serializes only device-local optional app choices", () => {
     expect(
       parseLocalLauncherSettings(
-        "stock=0,qrMenus=1,receiptActions=0,quickAccess=",
+        "stock=0,qrMenus=1,discounts=0,receiptActions=0,quickAccess=",
       ),
     ).toEqual({
       stock: false,
       qrMenus: true,
+      discounts: false,
       receiptActions: false,
       quickAccessApps: [],
       navbarApps: DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps,
@@ -32,17 +33,19 @@ describe("local launcher settings", () => {
       localLauncherCookieString({
         stock: false,
         qrMenus: true,
+        discounts: false,
         receiptActions: false,
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],
       }),
     ).toContain(
-      "pos_launcher_apps=stock=0,qrMenus=1,receiptActions=0,quickAccess=settings",
+      "pos_launcher_apps=stock=0,qrMenus=1,discounts=0,receiptActions=0,quickAccess=settings",
     );
     expect(
       localLauncherCookieString({
         stock: false,
         qrMenus: true,
+        discounts: false,
         receiptActions: false,
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],
@@ -52,6 +55,7 @@ describe("local launcher settings", () => {
       localLauncherCookieString({
         stock: false,
         qrMenus: true,
+        discounts: false,
         receiptActions: false,
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],

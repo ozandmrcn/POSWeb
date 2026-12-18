@@ -366,6 +366,8 @@
     "stockDescription": "Show tracked stock and replenishment needs.",
     "qrMenusLabel": "QR menus",
     "qrMenusDescription": "Show named guest menus published by the business.",
+    "discountsLabel": "Discounts",
+    "discountsDescription": "Show discount controls in the bill workspace.",
     "receiptActionsLabel": "Receipt actions",
     "receiptActionsDescription": "Show print and reprint actions in the bill workspace.",
     "dockTitle": "Navigation quick access",

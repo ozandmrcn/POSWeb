@@ -3,7 +3,7 @@
  * control presentation in the current browser. They never grant access,
  * select a tenant, change a role or alter receipt/business behavior.
  */
-export type OptionalLauncherApp = "stock" | "qrMenus";
+export type OptionalLauncherApp = "stock" | "qrMenus" | "discounts";
 export type LauncherApp =
   | "tables"
   | "bills"
@@ -22,6 +22,7 @@ export type NavbarApp = LauncherApp;
 export interface LocalLauncherSettings {
   stock: boolean;
   qrMenus: boolean;
+  discounts: boolean;
   receiptActions: boolean;
   quickAccessApps: QuickAccessApp[];
   navbarApps: NavbarApp[];
@@ -34,6 +35,7 @@ export const LOCAL_SETTINGS_MAX_AGE = 60 * 60 * 24 * 365;
 export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   stock: true,
   qrMenus: true,
+  discounts: true,
   receiptActions: true,
   quickAccessApps: [
     "tables",
@@ -70,7 +72,12 @@ export function parseLocalLauncherSettings(
         .filter(isLauncherApp) as NavbarApp[];
       continue;
     }
-    if (key === "stock" || key === "qrMenus" || key === "receiptActions") {
+    if (
+      key === "stock" ||
+      key === "qrMenus" ||
+      key === "discounts" ||
+      key === "receiptActions"
+    ) {
       settings[key] = state !== "0";
     }
   }
@@ -80,7 +87,7 @@ export function parseLocalLauncherSettings(
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
+  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},discounts=${settings.discounts ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
 }
 
 function isLauncherApp(value: string): value is LauncherApp {
