@@ -24,6 +24,9 @@ import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useCreateProduct } from "@/features/menu/hooks/use-create-product";
 import { useUpdateProduct } from "@/features/menu/hooks/use-update-product";
 import { useDeleteProduct } from "@/features/menu/hooks/use-delete-product";
+import { useAttachProductBarcode } from "@/features/menu/hooks/use-attach-product-barcode";
+import { useDetachProductBarcode } from "@/features/menu/hooks/use-detach-product-barcode";
+import { ApiError } from "@/lib/api/client";
 import { MoneyInput } from "./money-input";
 import { ProductImageManager } from "./product-image-manager";
 
@@ -47,6 +50,22 @@ type ProductEditor = {
   lowStockThreshold: number | null;
   isActive: boolean;
 };
+
+function hasValidBarcodeShape(value: string): boolean {
+  const code = value.trim();
+  if (/^[A-Za-z0-9]+$/.test(code) && !/^\d+$/.test(code))
+    return code.length <= 64;
+  if (!/^\d+$/.test(code) || ![8, 12, 13].includes(code.length)) return false;
+  const digits = code.split("").map(Number);
+  const check = digits.pop();
+  if (check === undefined) return false;
+  const sum = digits.reduce(
+    (total, digit, index) =>
+      total + digit * (index % 2 === digits.length % 2 ? 3 : 1),
+    0,
+  );
+  return (10 - (sum % 10)) % 10 === check;
+}
 
 function parsePriceLira(input: string): number | null {
   const trimmed = input.trim();
@@ -117,6 +136,8 @@ export function MenuPageContent() {
 
   const [catEditor, setCatEditor] = useState<CategoryEditor | null>(null);
   const [prodEditor, setProdEditor] = useState<ProductEditor | null>(null);
+  const [barcodeDraft, setBarcodeDraft] = useState("");
+  const [barcodeError, setBarcodeError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState({ cat: false, prod: false });
   const [error, setError] = useState<string | null>(null);
@@ -156,6 +177,10 @@ export function MenuPageContent() {
   const { mutateAsync: updateProdMutate, isPending: updateProdPending } =
     useUpdateProduct({ businessId });
   const { mutateAsync: deleteProdMutate } = useDeleteProduct({ businessId });
+  const { mutateAsync: attachBarcodeMutate, isPending: attachBarcodePending } =
+    useAttachProductBarcode({ businessId });
+  const { mutateAsync: detachBarcodeMutate, isPending: detachBarcodePending } =
+    useDetachProductBarcode({ businessId });
 
   const catRows = catListData?.data ?? [];
   const prodRows = prodListData?.data ?? [];
@@ -344,6 +369,35 @@ export function MenuPageContent() {
       setError(
         isAccessReadOnlyError(err) ? t("writeDenied") : t("deleteFailed"),
       );
+    }
+  };
+
+  const handleAttachBarcode = async () => {
+    if (!prodEditor?.id) return;
+    const code = barcodeDraft.trim();
+    if (!code) return;
+    setBarcodeError(hasValidBarcodeShape(code) ? null : t("barcodeFormatHint"));
+    try {
+      await attachBarcodeMutate({ productId: prodEditor.id, code });
+      setBarcodeDraft("");
+      setBarcodeError(null);
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 409) {
+        setBarcodeError(t("barcodeDuplicate"));
+      } else if (err instanceof ApiError && err.status === 400) {
+        setBarcodeError(t("barcodeInvalid"));
+      } else {
+        setBarcodeError(t("barcodeSaveFailed"));
+      }
+    }
+  };
+
+  const handleDetachBarcode = async (code: string) => {
+    if (!prodEditor?.id) return;
+    try {
+      await detachBarcodeMutate({ productId: prodEditor.id, code });
+    } catch {
+      setBarcodeError(t("barcodeSaveFailed"));
     }
   };
 
@@ -811,6 +865,8 @@ export function MenuPageContent() {
                   <th className="p-3 text-left">{t("name")}</th>
                   <th className="p-3 text-left">{t("price")}</th>
                   <th className="p-3 text-left">{t("category")}</th>
+                  <th className="p-3 text-left">{t("barcodes")}</th>
+                  <th className="p-3 text-left">{t("stock")}</th>
                   <th className="p-3 text-left">{t("active")}</th>
                   {canWrite && <th className="p-3 text-right" />}
                 </tr>
@@ -853,13 +909,51 @@ export function MenuPageContent() {
                       </td>
                       <td className="p-3">{catName}</td>
                       <td className="p-3">
+                        <div className="flex max-w-56 flex-wrap gap-1">
+                          {(prod.barcodes ?? []).length > 0 ? (
+                            prod.barcodes.map((code) => (
+                              <span
+                                key={code}
+                                className="rounded-lg bg-muted px-2 py-1 font-mono text-xs"
+                              >
+                                {code}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-3">
+                        {prod.trackStock ? (
+                          <span
+                            className={cn(
+                              "inline-flex rounded-lg px-2 py-1 text-xs font-semibold",
+                              typeof prod.lowStockThreshold === "number" &&
+                                prod.stockQuantity <= prod.lowStockThreshold
+                                ? "bg-amber-500/15 text-amber-700"
+                                : "bg-emerald-500/15 text-emerald-700",
+                            )}
+                          >
+                            {prod.stockQuantity}
+                            {typeof prod.lowStockThreshold === "number" &&
+                              prod.stockQuantity <= prod.lowStockThreshold &&
+                              ` · ${t("lowStock")}`}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">
+                            {t("notTracked")}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-3">
                         {prod.isActive ? t("active") : t("inactive")}
                       </td>
                       {canWrite && (
                         <td className="p-3 text-right gap-2">
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
                               setProdEditor({
                                 id: prod.id,
                                 name: prod.name,
@@ -875,8 +969,10 @@ export function MenuPageContent() {
                                     ? prod.lowStockThreshold
                                     : null,
                                 isActive: prod.isActive ?? true,
-                              })
-                            }
+                              });
+                              setBarcodeDraft("");
+                              setBarcodeError(null);
+                            }}
                             aria-label={t("editProduct", { name: prod.name })}
                             className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
                           >
@@ -987,6 +1083,9 @@ export function MenuPageContent() {
                       ))}
                     </select>
                   </label>
+                  <p className="-mt-2 text-sm text-muted-foreground sm:col-span-2">
+                    {t("vatIncludedHint")}
+                  </p>
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
                     {t("categoryLabel")}
                     <select
@@ -1023,6 +1122,9 @@ export function MenuPageContent() {
                       <option value="true">{t("enabled")}</option>
                     </select>
                   </label>
+                  <p className="-mt-2 text-sm text-muted-foreground sm:col-span-2">
+                    {t("trackStockHint")}
+                  </p>
                   {prodEditor.trackStock && (
                     <>
                       <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
@@ -1059,6 +1161,59 @@ export function MenuPageContent() {
                         />
                       </label>
                     </>
+                  )}
+                  {prodEditor.id && (
+                    <div className="min-w-0 space-y-3 rounded-2xl border bg-muted/20 p-4 sm:col-span-2">
+                      <div>
+                        <h3 className="font-semibold">{t("barcodes")}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {t("barcodeHint")}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {(currentProd?.barcodes ?? []).map((code) => (
+                          <span
+                            key={code}
+                            className="inline-flex items-center gap-2 rounded-xl border bg-background px-3 py-2 font-mono text-sm"
+                          >
+                            {code}
+                            <button
+                              type="button"
+                              className="min-h-8 min-w-8 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                              onClick={() => void handleDetachBarcode(code)}
+                              disabled={detachBarcodePending}
+                              aria-label={t("removeBarcode", { code })}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                          value={barcodeDraft}
+                          onChange={(e) => setBarcodeDraft(e.target.value)}
+                          placeholder={t("barcodePlaceholder")}
+                          className="min-h-12 min-w-0 flex-1 rounded-2xl border bg-background px-4 font-mono text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          maxLength={64}
+                        />
+                        <Button
+                          type="button"
+                          size="lg"
+                          onClick={() => void handleAttachBarcode()}
+                          disabled={
+                            !barcodeDraft.trim() || attachBarcodePending
+                          }
+                        >
+                          {attachBarcodePending ? t("saving") : t("addBarcode")}
+                        </Button>
+                      </div>
+                      {barcodeError && (
+                        <p className="text-sm text-destructive">
+                          {barcodeError}
+                        </p>
+                      )}
+                    </div>
                   )}
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
                     {t("activeLabel")}

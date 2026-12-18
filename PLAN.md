@@ -1539,7 +1539,7 @@ and reaches the action panel for that bill.
     hosted environment, physical printers or fiscal hardware. `AGENTS.md` retained its pre-existing
     user changes and was not staged.
 Menu and stock
-[ ] Web PLAN 13.6 (agent) Product form parity:
+[x] Web PLAN 13.6 (agent) Product form parity:
 VAT: integer `vatRatePercent` 0-100 (backend default 10), labelled as included in the price, with a hint
 to confirm the rate with the accountant (the seeded 10% is a placeholder, not a tax determination).
 Barcodes: attach and detach (OWNER/CASHIER); EAN-8/UPC-A/EAN-13 check-digit and internal alphanumeric
@@ -1549,6 +1549,20 @@ Stock fields: `trackStock` switch (default off, with a sentence that untracked p
 `stockQuantity` and `lowStockThreshold` shown only when tracking is on; low-stock badge on the product.
 Done when: an owner sets VAT, adds two barcodes and enables stock tracking on a product, and the bill
 screen scans one of those barcodes.
+  - Done: product editing now labels VAT-inclusive prices and the accountant-confirmation placeholder,
+    keeps stock tracking opt-in with conditional stock fields, shows tracked quantities and low-stock
+    badges, and manages multiple product barcodes through attach/detach mutations. EAN/UPC/internal-code
+    checks are UX hints only; backend `400` malformed and `409` duplicate responses are translated.
+    The existing bill barcode input consumes the same product `barcodes[]` contract.
+  - Tests: focused menu component suite 5/5; full unit suite 64 files / 509 tests; typecheck, lint with
+    zero warnings, format check, i18n parity and production build passed. The full unit run prints the
+    pre-existing negative-fixture message `tr: missing HomePage.description`; the standalone i18n check
+    was green.
+  - Not verified: completed Playwright run, mandatory viewport/theme matrix, live backend, real scanner,
+    real devices, hosted environment or physical hardware. The prior repository-wide Playwright run
+    remains blocked by unrelated brand-identity touch-target and sign-in redirect failures.
+  - Docs consulted: backend README, PLAN, API conventions, and Phase 15 design on 2026-12-18; web
+    OpenAPI snapshot and backend parity matrix checked on 2026-12-18.
 [ ] Web PLAN 13.7 (agent) Stock app completion (12.4 left it read-focused): adjustment dialog (`DELTA` or
 `COUNT`, required reason, OWNER/CASHIER, one `Idempotency-Key` per intent); `422 STOCK_TRACKING_DISABLED`
 explains that tracking is off and links to the product; movement ledger rows show type (`SALE` /

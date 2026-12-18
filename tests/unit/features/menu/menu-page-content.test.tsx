@@ -320,4 +320,63 @@ describe("MenuPageContent product creation", () => {
       screen.queryByRole("heading", { name: enMessages.MenuPage.addTitle }),
     ).toBeNull();
   });
+
+  it("shows attached barcodes and a low-stock badge in the product row", async () => {
+    session.adoptTokens({ accessToken: "tok-1", expiresIn: 900 });
+
+    server.use(
+      http.get("http://localhost:3000/v1/auth/me", () =>
+        HttpResponse.json({
+          userId: "u-1",
+          name: "Owner",
+          email: "owner@cafe.test",
+          businessId: "biz-1",
+          businessName: "Cafe Mavi",
+          userRole: "OWNER",
+          businessStatus: "ACTIVE",
+        }),
+      ),
+      http.get("http://localhost:3000/v1/categories", () =>
+        HttpResponse.json({
+          data: [],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+      http.get("http://localhost:3000/v1/products", () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: "prod-1",
+              categoryId: null,
+              station: null,
+              name: "Latte",
+              unitPriceKurus: 9500,
+              vatRatePercent: 10,
+              currency: "TRY",
+              isActive: true,
+              barcodes: ["8690123456789", "LATTE-01"],
+              imageUrl: null,
+              trackStock: true,
+              stockQuantity: 2,
+              lowStockThreshold: 5,
+            },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+    );
+
+    const queryClient = createQueryClient();
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <MenuPageContent />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(await screen.findByText("8690123456789")).not.toBeNull();
+    expect(screen.getByText("LATTE-01")).not.toBeNull();
+    expect(screen.getByText(/2 · Low stock/)).not.toBeNull();
+  });
 });
