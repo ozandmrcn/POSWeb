@@ -187,6 +187,7 @@ describe("BillsPageContent payment amount", () => {
         billId: "bill-1",
         method: "CASH",
         amountKurus: 3500,
+        cashSettlement: "RETURN_CHANGE",
         version: 2,
       });
     });
@@ -218,6 +219,32 @@ describe("BillsPageContent payment amount", () => {
         billId: "bill-1",
         method: "CARD",
         amountKurus: 3500,
+        version: 2,
+      });
+    });
+  });
+
+  it("sends KEEP_AS_CREDIT only for an explicitly selected cash payment", async () => {
+    renderPage();
+
+    const settlementSelect = await screen.findByLabelText(
+      enMessages.BillsPage.cashSettlement,
+    );
+    fireEvent.change(settlementSelect, { target: { value: "KEEP_AS_CREDIT" } });
+    fireEvent.change(
+      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
+      { target: { value: "35" } },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
+    );
+
+    await waitFor(() => {
+      expect(mockRecordPaymentMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        method: "CASH",
+        amountKurus: 3500,
+        cashSettlement: "KEEP_AS_CREDIT",
         version: 2,
       });
     });

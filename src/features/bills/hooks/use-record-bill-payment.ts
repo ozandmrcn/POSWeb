@@ -39,10 +39,13 @@ export interface RecordBillPaymentOptions {
   businessId?: string | null;
 }
 
+export type CashSettlement = "RETURN_CHANGE" | "KEEP_AS_CREDIT";
+
 export interface RecordBillPaymentInput {
   billId: string;
   method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
   amountKurus: number;
+  cashSettlement?: CashSettlement;
   terminalReference?: string;
   occurredAt?: string;
   version?: number | string;
@@ -60,6 +63,7 @@ export function recordBillPaymentMutationOptions(
       billId,
       method,
       amountKurus,
+      cashSettlement,
       terminalReference,
       occurredAt,
       version,
@@ -73,6 +77,9 @@ export function recordBillPaymentMutationOptions(
             {
               method,
               amountKurus,
+              ...(method === "CASH" && cashSettlement
+                ? { cashSettlement }
+                : {}),
               terminalReference,
               occurredAt,
             },

@@ -34,7 +34,10 @@ import { useRemoveBillItem } from "../hooks/use-remove-bill-item";
 import { useCancelBill } from "../hooks/use-cancel-bill";
 import { useCloseBill } from "../hooks/use-close-bill";
 import { useMoveBill } from "../hooks/use-move-bill";
-import { useRecordBillPayment } from "../hooks/use-record-bill-payment";
+import {
+  useRecordBillPayment,
+  type CashSettlement,
+} from "../hooks/use-record-bill-payment";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 
@@ -121,6 +124,8 @@ export function BillsPageContent() {
   const [search, setSearch] = useState("");
   const [lineNote, setLineNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
+  const [cashSettlement, setCashSettlement] =
+    useState<CashSettlement>("RETURN_CHANGE");
   const [paymentAmount, setPaymentAmount] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
@@ -221,6 +226,7 @@ export function BillsPageContent() {
         billId: bill.id,
         method: paymentMethod,
         amountKurus,
+        ...(paymentMethod === "CASH" ? { cashSettlement } : {}),
         version: bill.version,
       });
       setPaymentAmount("");
@@ -625,6 +631,29 @@ export function BillsPageContent() {
                           <option value="CARD">{t("card")}</option>
                         </select>
                       </label>
+                      {paymentMethod === "CASH" && (
+                        <label className="block sm:col-span-2">
+                          <span className="text-sm font-medium">
+                            {t("cashSettlement")}
+                          </span>
+                          <select
+                            value={cashSettlement}
+                            onChange={(event) =>
+                              setCashSettlement(
+                                event.target.value as CashSettlement,
+                              )
+                            }
+                            className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="RETURN_CHANGE">
+                              {t("returnChange")}
+                            </option>
+                            <option value="KEEP_AS_CREDIT">
+                              {t("keepAsCredit")}
+                            </option>
+                          </select>
+                        </label>
+                      )}
                     </div>
                     <Button
                       type="button"
