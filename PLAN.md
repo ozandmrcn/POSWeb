@@ -1621,20 +1621,23 @@ queue shrinks, with the `503` state covered by a test.
     the assertion was restored. The mandatory
     viewport matrix, completed Playwright run, live fiscal adapter, real devices, printers and hosted
     environment remain unverified. The backend `13.0` adapter is still unavailable by contract.
-[ ] Web PLAN 13.10 (agent) e-Document invoice UI on the closed bill: request form following the
+[x] Web PLAN 13.10 (agent) e-Document invoice UI on the closed bill: request form following the
 `InvoiceBuyer` schema (do not store or log buyer identity or tax numbers on the client), list and detail with
 `QUEUED`/`SENT`/`ACCEPTED`/`FAILED`, retry for failed requests, `409` states (bill not closed, active or
 accepted request exists), `503 FEATURE_DISABLED` panel until the live integrator exists, polling with
 TanStack Query `refetchInterval` only while `QUEUED`/`SENT` and a sensible backoff.
 Blocked for live use by backend `14.0`.
 Done when: create, status progress, failure, retry and the disabled state are covered with MSW and e2e.
-  - Progress: added the closed-bill e-Document panel with transient buyer form state, server-backed
+  - Completed: added the closed-bill e-Document panel with transient buyer form state, server-backed
     list/detail, localized `QUEUED`/`SENT`/`ACCEPTED`/`FAILED` statuses, 5-second polling only while
     queued or sent, failed-request retry, conflict messages and the `FEATURE_DISABLED` provider
-    state. Existing invoice hooks and MSW tests cover the endpoint states (41 focused tests including
-    bills and invoices). The repository mock backend has no invoice routes yet, so the required e2e
-    flow and UI mutation coverage remain open; this item stays unticked until the mock backend is
-    extended and the e2e flow passes.
+    state. Extended `tests/e2e/mock-backend.mjs` with invoice list/detail/create/retry and disabled
+    provider responses, then added `tests/e2e/invoice-flow.spec.ts` for the browser flow.
+  - Verified: invoice and bill unit tests passed (2 files, 41 tests), lint with zero warnings, format
+    check, typecheck, i18n parity, production build and the invoice e2e passed 4/4 across phone 320,
+    tablet portrait, tablet landscape and desktop against the mock backend. A temporary mutation to
+    expect a missing status made the desktop e2e fail, then the expected `Queued` assertion was restored.
+    Live integrator, real devices, hosted environment and real buyer data handling remain unverified.
 QR menus
 [ ] Web PLAN 13.11 (agent) QR menu management (OWNER writes, CASHIER reads): create, rename and delete named
 menus with a product picker; show the QR image (`qrImageUrl`, falling back to `qrImageDataUrl`), copy the

@@ -57,6 +57,7 @@ const e2eTables = [
 ];
 
 const e2eBills = new Map();
+const e2eInvoiceRequests = new Map();
 const wsClients = new Map();
 
 function pushWsPacket(client, packet) {
@@ -616,6 +617,143 @@ const server = createServer(async (request, response) => {
     };
     e2eBills.set(updated.id, updated);
     sendJson(response, 200, updated);
+    return;
+  }
+
+  const invoiceListMatch = path.match(/^\/v1\/bills\/([^/]+)\/invoices$/);
+  if (invoiceListMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(invoiceListMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    sendJson(response, 200, {
+      data: [...e2eInvoiceRequests.values()].filter(
+        (invoice) => invoice.billId === invoiceListMatch[1],
+      ),
+    });
+    return;
+  }
+
+  const invoiceCreateMatch = path.match(/^\/v1\/bills\/([^/]+)\/invoices$/);
+  if (invoiceCreateMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(invoiceCreateMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (existing.status !== "CLOSED") {
+      sendError(response, 409, "BILL_NOT_CLOSED", "Bill is not closed.");
+      return;
+    }
+    const body = await readJson(request);
+    const buyer = body.buyer ?? {};
+    if (String(buyer.name ?? "").trim() === "Provider disabled") {
+      sendError(
+        response,
+        503,
+        "FEATURE_DISABLED",
+        "The e-document provider is not configured.",
+      );
+      return;
+    }
+    const active = [...e2eInvoiceRequests.values()].find(
+      (invoice) =>
+        invoice.billId === invoiceCreateMatch[1] && invoice.status !== "FAILED",
+    );
+    if (active) {
+      sendError(
+        response,
+        409,
+        "INVOICE_REQUEST_ALREADY_EXISTS",
+        "An active invoice request already exists.",
+      );
+      return;
+    }
+    sequence += 1;
+    const now = new Date().toISOString();
+    const invoice = {
+      id: `invoice-e2e-${sequence}`,
+      billId: invoiceCreateMatch[1],
+      documentType: "E_ARCHIVE",
+      status:
+        String(buyer.name).trim() === "Failed Buyer" ? "FAILED" : "QUEUED",
+      buyer: {
+        name: String(buyer.name).trim(),
+        email: buyer.email ?? null,
+        address: buyer.address ?? null,
+      },
+      providerReference: null,
+      documentUrl: null,
+      issuedAt: null,
+      testMarking: "TEST - MALI DEGERI YOKTUR",
+      errorCode:
+        String(buyer.name).trim() === "Failed Buyer"
+          ? "EDOCUMENT_UNAVAILABLE"
+          : null,
+      errorMessage:
+        String(buyer.name).trim() === "Failed Buyer"
+          ? "Mock provider failed."
+          : null,
+      attempts: 1,
+      createdByUserId: auth.user.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    e2eInvoiceRequests.set(invoice.id, invoice);
+    sendJson(response, 202, invoice);
+    return;
+  }
+
+  const invoiceDetailMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/invoices\/([^/]+)$/,
+  );
+  if (invoiceDetailMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const invoice = e2eInvoiceRequests.get(invoiceDetailMatch[2]);
+    if (!invoice || invoice.billId !== invoiceDetailMatch[1]) {
+      sendError(response, 404, "NOT_FOUND", "Invoice request not found.");
+      return;
+    }
+    sendJson(response, 200, invoice);
+    return;
+  }
+
+  const invoiceRetryMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/invoices\/([^/]+)\/retry$/,
+  );
+  if (invoiceRetryMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const invoice = e2eInvoiceRequests.get(invoiceRetryMatch[2]);
+    if (!invoice || invoice.billId !== invoiceRetryMatch[1]) {
+      sendError(response, 404, "NOT_FOUND", "Invoice request not found.");
+      return;
+    }
+    if (invoice.status !== "FAILED") {
+      sendError(
+        response,
+        409,
+        "INVOICE_NOT_RETRYABLE",
+        "Invoice is not retryable.",
+      );
+      return;
+    }
+    const updated = {
+      ...invoice,
+      status: "QUEUED",
+      attempts: invoice.attempts + 1,
+      errorCode: null,
+      errorMessage: null,
+      updatedAt: new Date().toISOString(),
+    };
+    e2eInvoiceRequests.set(updated.id, updated);
+    sendJson(response, 202, updated);
     return;
   }
 
