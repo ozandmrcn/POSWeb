@@ -431,3 +431,31 @@
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* Keep browser printing explicit and receipt-only; the POS shell is not a receipt. */
+.receipt-print-text {
+  display: none;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print-text,
+  .receipt-print-text * {
+    visibility: visible;
+  }
+
+  .receipt-print-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    margin: 0;
+    white-space: pre-wrap;
+    font-family: monospace;
+    font-size: 10pt;
+    color: #000;
+  }
+}

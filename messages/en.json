@@ -873,6 +873,16 @@
     "barcodeNotFound": "No product was found for this barcode.",
     "barcodeInactive": "This barcode belongs to an inactive product.",
     "barcodeError": "The barcode could not be added.",
+    "receiptEyebrow": "Closed bill",
+    "receiptTitle": "Payment slip",
+    "receiptBody": "Create the immutable non-fiscal snapshot only when you are ready to print it.",
+    "printReceipt": "Print receipt",
+    "printing": "Preparing print…",
+    "reprintReceipt": "Reprint copy",
+    "receiptNumber": "Receipt #{number}",
+    "receiptOriginal": "Original",
+    "receiptCopy": "Copy",
+    "noReceipts": "No receipt has been printed yet.",
     "removeError": "The item could not be removed."
   },
   "TablesPage": {

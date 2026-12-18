@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -24,7 +24,7 @@ import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import type { Bill, BillItem } from "@/lib/api/types";
+import type { Bill, BillItem, Receipt } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useAddBillItem } from "../hooks/use-add-bill-item";
@@ -40,6 +40,9 @@ import {
 } from "../hooks/use-record-bill-payment";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
+import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
+import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
+import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
 
 function itemNote(item: BillItem): string | null {
   const note = item.note as unknown;
@@ -79,6 +82,114 @@ function parseKurus(value: string): number | null {
   const [whole, fraction = ""] = normalized.split(".");
   const amount = Number(`${whole}${fraction.padEnd(2, "0")}`);
   return Number.isSafeInteger(amount) ? amount : null;
+}
+
+function receiptText(receipt: Receipt): string {
+  if (typeof receipt.renderedText === "string") return receipt.renderedText;
+  const snapshot = receipt.snapshot;
+  const lines = [
+    snapshot.legalProfile?.legalName,
+    `#${receipt.receiptNo} · ${snapshot.currency}`,
+    ...(snapshot.lines ?? []).map(
+      (line) =>
+        `${line.productName} ${line.quantity} x ${(line.lineTotalKurus / 100).toFixed(2)}`,
+    ),
+    `TOTAL ${(snapshot.totalKurus / 100).toFixed(2)}`,
+    "MALİ DEĞERİ YOKTUR",
+  ].filter((line): line is string => Boolean(line));
+  return lines.join("\n");
+}
+
+function ClosedBillReceiptPanel({
+  billId,
+  businessId,
+}: {
+  billId: string;
+  businessId: string | null;
+}) {
+  const t = useTranslations("BillsPage");
+  const receipts = useListReceiptsForBill({
+    businessId,
+    billId,
+    columns: 42,
+  });
+  const createReceipt = useCreateReceipt({ businessId });
+  const reprintReceipt = useReprintReceipt({ businessId });
+  const [printReceipt, setPrintReceipt] = useState<Receipt | null>(null);
+
+  useEffect(() => {
+    if (!printReceipt) return;
+    window.print();
+  }, [printReceipt]);
+
+  const handlePrint = async () => {
+    const created = await createReceipt.mutateAsync({
+      billId,
+      kind: "PAYMENT_SLIP",
+    });
+    const refreshed = await receipts.refetch();
+    setPrintReceipt(refreshed.data?.data[0] ?? created);
+  };
+
+  const handleReprint = async (receiptId: string) => {
+    const reprinted = await reprintReceipt.mutateAsync({ receiptId });
+    setPrintReceipt(reprinted);
+  };
+
+  return (
+    <section className="receipt-print-surface rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            {t("receiptEyebrow")}
+          </p>
+          <h2 className="mt-2 text-xl font-semibold">{t("receiptTitle")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("receiptBody")}
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="lg"
+          onClick={() => void handlePrint()}
+          disabled={createReceipt.isPending || receipts.isFetching}
+        >
+          {createReceipt.isPending ? t("printing") : t("printReceipt")}
+        </Button>
+      </div>
+      {receipts.data?.data.map((receipt) => (
+        <div
+          key={receipt.id}
+          className="mt-4 flex flex-col gap-3 rounded-2xl border bg-background p-4 sm:flex-row sm:items-start sm:justify-between"
+        >
+          <div>
+            <p className="font-semibold">
+              {t("receiptNumber", { number: receipt.receiptNo })}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {receipt.printCount > 1 ? t("receiptCopy") : t("receiptOriginal")}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void handleReprint(receipt.id)}
+            disabled={reprintReceipt.isPending}
+          >
+            {t("reprintReceipt")}
+          </Button>
+        </div>
+      ))}
+      {receipts.data?.data.length === 0 && (
+        <p className="mt-4 text-sm text-muted-foreground">{t("noReceipts")}</p>
+      )}
+      {printReceipt && (
+        <pre className="receipt-print-text" aria-hidden="true">
+          {receiptText(printReceipt)}
+        </pre>
+      )}
+    </section>
+  );
 }
 
 export function BillsPageContent() {
@@ -135,6 +246,7 @@ export function BillsPageContent() {
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+  const [closedBill, setClosedBill] = useState<Bill | null>(null);
 
   const tableNameById = useMemo(
     () =>
@@ -293,11 +405,12 @@ export function BillsPageContent() {
     }
     setActionError(null);
     try {
-      await closeBill.mutateAsync({
+      const closed = await closeBill.mutateAsync({
         billId: bill.id,
         paymentMethod,
         version: bill.version,
       });
+      setClosedBill(closed);
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
@@ -400,6 +513,13 @@ export function BillsPageContent() {
       </header>
 
       {actionError && <Banner variant="error" title={actionError} />}
+
+      {closedBill && (
+        <ClosedBillReceiptPanel
+          billId={closedBill.id}
+          businessId={businessId}
+        />
+      )}
 
       {billRows.length === 0 ? (
         <section className="grid min-h-72 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center shadow-sm">

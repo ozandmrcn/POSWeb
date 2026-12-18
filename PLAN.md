@@ -1197,7 +1197,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     capture is intentionally not added because no camera dependency or browser API contract is
     approved in the current stack.
 
-- [ ] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
+- [x] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
   - Goal: after payment, an explicit print produces a Turkish-standard receipt snapshot
     (lines, VAT, discounts, payments, totals, legal profile) that never changes after printing.
   - Roles: CASHIER and OWNER print; WAITER may view; the customer receives the printed slip.
@@ -1212,6 +1212,13 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Acceptance criteria: a receipt printed after closing keeps its content if menu prices
     change later; a reprint is marked as a copy; concurrent receipt creation produces gapless,
     duplicate-free numbers; the receipt carries the business legal profile as of print time.
+  - Verified: after a successful close, the bill workspace shows an explicit payment-slip action
+    that creates the backend snapshot with an idempotency key, reloads the immutable receipt text,
+    and opens the browser print dialog. Existing receipts can be reprinted through the backend
+    reprint endpoint and are labelled as original/copy from `printCount`. The print stylesheet
+    isolates the fixed-width plain-text receipt and preserves Turkish characters; the backend
+    receipt hooks already have MSW coverage for creation, listing and reprint. Physical printer
+    and real browser print-dialog verification remain unverified in this environment.
 
 - [ ] Web PLAN 11.3 Split payments when closing a bill (agent)
   - Goal: a bill may be paid in several parts (for example part cash, part card); every part is
