@@ -406,7 +406,9 @@ const server = createServer(async (request, response) => {
     sequence += 1;
     const bill = {
       id: `bill-e2e-${sequence}`,
-      tableId: body.tableId,
+      billType: body.billType ?? "DINE_IN",
+      tableId: body.tableId ?? null,
+      label: body.label ?? null,
       status: "OPEN",
       paymentMethod: null,
       currency: "TRY",
@@ -430,6 +432,111 @@ const server = createServer(async (request, response) => {
     e2eBills.set(bill.id, bill);
     broadcastBillUpdated(auth.user.businessId, bill, null);
     sendJson(response, 201, bill);
+    return;
+  }
+
+  const billItemMatch = path.match(/^\/v1\/bills\/([^/]+)\/items$/);
+  if (billItemMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billItemMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const item = {
+      id: `item-e2e-${sequence + 1}`,
+      productId: "product-e2e-coffee",
+      productName: body.barcode ? "Barcode coffee" : "Mock coffee",
+      unitPriceKurus: 1000,
+      vatRatePercent: 10,
+      station: "BAR",
+      quantity: Number(body.quantity ?? 1),
+      note: body.note ?? null,
+      lineTotalKurus: Number(body.quantity ?? 1) * 1000,
+    };
+    const totalKurus = existing.items.reduce(
+      (total, line) => total + line.lineTotalKurus,
+      item.lineTotalKurus,
+    );
+    const updated = {
+      ...existing,
+      items: [...existing.items, item],
+      subtotalKurus: totalKurus,
+      totalKurus,
+      remainingTotalKurus: totalKurus - existing.paidTotalKurus,
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billPaymentMatch = path.match(/^\/v1\/bills\/([^/]+)\/payments$/);
+  if (billPaymentMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billPaymentMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const amountKurus = Number(body.amountKurus ?? 0);
+    const payment = {
+      id: `payment-e2e-${sequence + 1}`,
+      method: body.method ?? "CASH",
+      amountKurus,
+      tenderedKurus: amountKurus,
+      changeDueKurus: 0,
+      terminalReference: null,
+      createdByUserId: "user-e2e-1",
+      createdAt: new Date().toISOString(),
+      occurredAt: body.occurredAt ?? null,
+      voidedAt: null,
+      voidReason: null,
+      voidedByUserId: null,
+    };
+    const paidTotalKurus = existing.paidTotalKurus + amountKurus;
+    const updated = {
+      ...existing,
+      payments: [...existing.payments, payment],
+      paidTotalKurus,
+      remainingTotalKurus: Math.max(existing.totalKurus - paidTotalKurus, 0),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billCloseMatch = path.match(/^\/v1\/bills\/([^/]+)\/close$/);
+  if (billCloseMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billCloseMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (existing.remainingTotalKurus > 0) {
+      sendError(
+        response,
+        409,
+        "BILL_NOT_FULLY_PAID",
+        "Bill is not fully paid.",
+      );
+      return;
+    }
+    const updated = {
+      ...existing,
+      status: "CLOSED",
+      closedAt: new Date().toISOString(),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
     return;
   }
 

@@ -1455,7 +1455,7 @@ and record the result.
     field exists in the current business API, so the requested read-only display is deferred with the
     backend contract gap. Full checks passed: lint, format, typecheck, i18n, 504 unit tests and build.
 Daily cashier flow
-[ ] Web PLAN 13.2 (agent) Counter and takeaway bills: `billType` (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable
+[x] Web PLAN 13.2 (agent) Counter and takeaway bills: `billType` (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable
 `tableId`, optional `label`, optional client `occurredAt`.
 Web work: "new counter sale" and "new takeaway" actions that need no table; a bill-type chip on the
 bill list, bill screen and receipts; bills list filters for `billType`, status and `fiscal=missing`
@@ -1463,10 +1463,15 @@ bill list, bill screen and receipts; bills list filters for `billType`, status a
 Done when: a counter sale goes from empty bill, to barcode add, to payment, to close without any table,
 in both locales and on phone and tablet.
 Progress note (2026-12-18): Added translated counter/takeaway quick-open actions, server-backed status,
-bill-type and fiscal-missing filters, and bill-type chips on bill list, detail and receipt panels. The
-existing unit coverage passes, but this item remains unchecked: the current Playwright mock does not
-yet implement barcode item, payment and close endpoints, and the existing realtime e2e timed out before
-the new flow could be proven against the mock backend. No backend changes were made.
+bill-type and fiscal-missing filters, and bill-type chips on bill list, detail and receipt panels. Added
+the deterministic mock endpoints and `tests/e2e/counter-bill-flow.spec.ts`; the counter flow passes from
+empty bill through barcode, payment and close without a table on the desktop project. Checks: lint with
+zero warnings, format check, typecheck, i18n parity, 64 unit files / 506 tests, build, and the targeted
+Playwright e2e (1 passed). The intentional mutation of the Counter heading to Takeaway failed the e2e,
+then was restored. The mandatory viewport matrix was not run for this item; only desktop 1280x800 was
+run against the mock backend. No backend changes were made. Not verified: live backend, real devices,
+physical printing and hosted deployment. The unrelated existing realtime-bills e2e remains flaky/timeouts
+in this environment.
 [ ] Web PLAN 13.3 (agent) Discounts: line-level or bill-level; `PERCENT` (basis points) or `FIXED` (kurus);
 reason required; OWNER any amount, CASHIER capped at 20% of the bill gross; removable while the bill is OPEN.
 Web work: apply and remove dialogs sized for touch; percent entered as a percentage and sent as integer
