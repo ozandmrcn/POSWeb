@@ -58,6 +58,28 @@ const e2eTables = [
 
 const e2eBills = new Map();
 const e2eInvoiceRequests = new Map();
+const e2eQrMenus = new Map();
+const e2eProducts = [
+  {
+    id: "product-e2e-coffee",
+    categoryId: null,
+    station: "BAR",
+    name: "QR coffee",
+    unitPriceKurus: 1000,
+    vatRatePercent: 10,
+    currency: "TRY",
+    isActive: true,
+    barcodes: ["8690000000012"],
+    imageUrl: null,
+    trackStock: false,
+    stockQuantity: 0,
+    lowStockThreshold: null,
+    createdAt: "2026-01-01T09:00:00.000Z",
+    updatedAt: "2026-01-01T09:00:00.000Z",
+  },
+];
+const e2eQrImageDataUrl =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 const wsClients = new Map();
 
 function pushWsPacket(client, packet) {
@@ -377,9 +399,108 @@ const server = createServer(async (request, response) => {
     const auth = requireAuth(request, response);
     if (!auth) return;
     sendJson(response, 200, {
-      data: [],
+      data: e2eProducts,
       meta: { nextCursor: null, hasMore: false },
     });
+    return;
+  }
+
+  if (path === "/v1/qr-menus" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, { data: [...e2eQrMenus.values()] });
+    return;
+  }
+
+  if (path === "/v1/qr-menus" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const name = String(body.name ?? "").trim();
+    if (!name) {
+      sendError(response, 400, "VALIDATION_FAILED", "A menu name is required.");
+      return;
+    }
+    sequence += 1;
+    const id = `qr-menu-e2e-${sequence}`;
+    const now = new Date().toISOString();
+    const menu = {
+      id,
+      name,
+      isActive: true,
+      menuPath: `/qr-menu/${id}`,
+      menuUrl: `http://localhost:3001/qr-menu/${id}`,
+      qrImageUrl: null,
+      qrImageDataUrl: e2eQrImageDataUrl,
+      productIds: Array.isArray(body.productIds) ? body.productIds : [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    e2eQrMenus.set(id, menu);
+    sendJson(response, 201, menu);
+    return;
+  }
+
+  const qrMenuMatch = path.match(/^\/v1\/qr-menus\/([^/]+)$/);
+  if (qrMenuMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const menu = e2eQrMenus.get(qrMenuMatch[1]);
+    if (!menu) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    sendJson(response, 200, menu);
+    return;
+  }
+
+  if (qrMenuMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eQrMenus.get(qrMenuMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const updated = {
+      ...existing,
+      ...(typeof body.name === "string" ? { name: body.name.trim() } : {}),
+      ...(Array.isArray(body.productIds)
+        ? { productIds: body.productIds }
+        : {}),
+      ...(typeof body.isActive === "boolean"
+        ? { isActive: body.isActive }
+        : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    e2eQrMenus.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  if (qrMenuMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (!e2eQrMenus.delete(qrMenuMatch[1])) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  const qrImageMatch = path.match(/^\/v1\/qr-menus\/([^/]+)\/qr$/);
+  if (qrImageMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const menu = e2eQrMenus.get(qrImageMatch[1]);
+    if (!menu) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    sendJson(response, 200, menu);
     return;
   }
 

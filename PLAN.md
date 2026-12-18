@@ -1639,11 +1639,23 @@ Done when: create, status progress, failure, retry and the disabled state are co
     expect a missing status made the desktop e2e fail, then the expected `Queued` assertion was restored.
     Live integrator, real devices, hosted environment and real buyer data handling remain unverified.
 QR menus
-[ ] Web PLAN 13.11 (agent) QR menu management (OWNER writes, CASHIER reads): create, rename and delete named
+[x] Web PLAN 13.11 (agent) QR menu management (OWNER writes, CASHIER reads): create, rename and delete named
 menus with a product picker; show the QR image (`qrImageUrl`, falling back to `qrImageDataUrl`), copy the
 link, download the PNG, and a print-friendly card; delete confirmation; read-only and `503`/storage-disabled
 states.
 Done when: an owner creates a menu with chosen products and gets a scannable QR on phone and tablet.
+  - Completed: replaced the read-only QR menu placeholder with owner create/edit/delete controls,
+    active product selection, backend-returned QR image rendering with inline fallback, public link
+    copy, PNG download and print-card actions. Cashiers can inspect menus while owner/read-only
+    mutations remain hidden or disabled; storage-disabled and save/delete errors are localized.
+    Extended the Playwright mock backend with products and QR menu CRUD/QR responses and added
+    `tests/e2e/qr-menu-management.spec.ts`.
+  - Verified: QR hook tests and the new e2e flow passed across phone 320, tablet portrait, tablet
+    landscape and desktop (4/4) against the mock backend. A temporary missing-image assertion made
+    the desktop e2e fail, then the QR image assertion was restored. Typecheck, lint, format, i18n
+    parity, unit suite and production build passed. Live storage, real QR scanning, real devices and
+    hosted environment remain unverified. Next.js emitted its existing instant-navigation warning
+    for this data-driven route; it did not fail the e2e run.
 [ ] Web PLAN 13.12 (agent) Public live menu, unauthenticated. The backend builds menu links as
 `{PUBLIC_WEB_URL|CORS_ORIGINS[0]}/qr-menu/{id}` with no locale prefix, so the web app must serve that exact path.
 Web work: `/{locale}/qr-menu/{id}` outside the POS and admin shells, no session restore and no guard;

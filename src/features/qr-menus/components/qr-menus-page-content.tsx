@@ -1,17 +1,35 @@
 /*
- * Optional QR menu application (Web PLAN 12.4). The backend always returns
- * inline QR data, while object storage may be disabled; the UI therefore
- * renders menu identity and public paths without assuming a CDN URL exists.
+ * QR menu management workspace (Web PLAN 13.11).
+ *
+ * The backend owns menu identity, public URLs, product validity and image
+ * generation. This component stages only the editor state locally and renders
+ * the returned menu data, including the inline image fallback.
  */
 "use client";
 
-import { QrCode } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  Copy,
+  Download,
+  Pencil,
+  Plus,
+  Printer,
+  QrCode,
+  Trash2,
+} from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useListProducts } from "@/features/menu/hooks/use-list-products";
+import { useCreateQrMenu } from "@/features/qr-menus/hooks/use-create-qr-menu";
+import { useDeleteQrMenu } from "@/features/qr-menus/hooks/use-delete-qr-menu";
 import { useListQrMenus } from "@/features/qr-menus/hooks/use-list-qr-menus";
+import { useUpdateQrMenu } from "@/features/qr-menus/hooks/use-update-qr-menu";
+import type { QrMenu } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useSessionState } from "@/lib/session/use-session-state";
 
@@ -20,6 +38,11 @@ function isFeatureDisabled(error: unknown) {
     error instanceof ApiError &&
     (error.status === 503 || error.code === "FEATURE_DISABLED")
   );
+}
+
+function menuImage(menu: QrMenu): string | null {
+  if (typeof menu.qrImageUrl === "string") return menu.qrImageUrl;
+  return typeof menu.qrImageDataUrl === "string" ? menu.qrImageDataUrl : null;
 }
 
 export function QrMenusPageContent() {
@@ -32,10 +55,39 @@ export function QrMenusPageContent() {
     businessId,
     enabled: sessionState.status === "signed-in" && Boolean(businessId),
   });
+  const products = useListProducts({
+    businessId,
+    enabled: sessionState.status === "signed-in" && Boolean(businessId),
+    isActive: true,
+    limit: 200,
+  });
+  const createMenu = useCreateQrMenu({ businessId });
+  const updateMenu = useUpdateQrMenu({ businessId });
+  const deleteMenu = useDeleteQrMenu({ businessId });
+  const [editing, setEditing] = useState<QrMenu | null>(null);
+  const [name, setName] = useState("");
+  const [productIds, setProductIds] = useState<string[]>([]);
+  const [showEditor, setShowEditor] = useState(false);
+  const [validationError, setValidationError] = useState(false);
+  const [copyState, setCopyState] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  if (me.isLoading || menus.isLoading)
+  const readOnly =
+    me.data?.businessStatus === "CANCELLED" ||
+    me.data?.businessStatus === "EXPIRED";
+  const canWrite = me.data?.userRole === "OWNER" && !readOnly;
+  const items = menus.data?.data ?? [];
+  const availableProducts = products.data?.data ?? [];
+
+  useEffect(() => {
+    if (!copyState) return;
+    const timeout = window.setTimeout(() => setCopyState(null), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [copyState]);
+
+  if (me.isLoading || menus.isLoading || products.isLoading)
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
-  if (isFeatureDisabled(menus.error)) {
+  if (isFeatureDisabled(menus.error) || isFeatureDisabled(products.error))
     return (
       <Banner
         variant="info"
@@ -43,8 +95,7 @@ export function QrMenusPageContent() {
         description={t("featureDisabledBody")}
       />
     );
-  }
-  if (me.isError || menus.isError) {
+  if (me.isError || menus.isError || products.isError)
     return (
       <Banner
         variant="error"
@@ -52,27 +103,96 @@ export function QrMenusPageContent() {
         description={t("errorBody")}
       />
     );
-  }
 
-  const items = menus.data?.data ?? [];
-  const readOnly =
-    me.data?.businessStatus === "CANCELLED" ||
-    me.data?.businessStatus === "EXPIRED";
+  const openCreate = () => {
+    setEditing(null);
+    setName("");
+    setProductIds([]);
+    setValidationError(false);
+    setActionError(null);
+    setShowEditor(true);
+  };
+
+  const openEdit = (menu: QrMenu) => {
+    setEditing(menu);
+    setName(menu.name);
+    setProductIds([...menu.productIds]);
+    setValidationError(false);
+    setActionError(null);
+    setShowEditor(true);
+  };
+
+  const submitEditor = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!name.trim()) {
+      setValidationError(true);
+      return;
+    }
+    setValidationError(false);
+    setActionError(null);
+    try {
+      if (editing)
+        await updateMenu.mutateAsync({
+          qrMenuId: editing.id,
+          input: { name: name.trim(), productIds },
+        });
+      else await createMenu.mutateAsync({ name: name.trim(), productIds });
+      setShowEditor(false);
+    } catch (error) {
+      setActionError(
+        isFeatureDisabled(error) ? t("storageDisabled") : t("saveError"),
+      );
+    }
+  };
+
+  const removeMenu = async (menu: QrMenu) => {
+    if (!window.confirm(t("deleteConfirm", { name: menu.name }))) return;
+    setActionError(null);
+    try {
+      await deleteMenu.mutateAsync({ qrMenuId: menu.id });
+    } catch (error) {
+      setActionError(
+        isFeatureDisabled(error) ? t("storageDisabled") : t("deleteError"),
+      );
+    }
+  };
+
+  const copyLink = async (menu: QrMenu) => {
+    const link =
+      typeof menu.menuUrl === "string" ? menu.menuUrl : menu.menuPath;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopyState(menu.id);
+    } catch {
+      setActionError(t("copyError"));
+    }
+  };
+
   return (
     <main
       data-qr-menus-workspace="true"
       className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 px-4 py-5 pb-8 sm:gap-6 sm:px-6 sm:py-8"
     >
       <header className="rounded-3xl border bg-card/80 p-5 shadow-sm sm:p-7">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-          {t("eyebrow")}
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-          {t("title")}
-        </h1>
-        <p className="mt-3 max-w-prose text-base leading-7 text-muted-foreground">
-          {t("body")}
-        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+              {t("eyebrow")}
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              {t("title")}
+            </h1>
+            <p className="mt-3 max-w-prose text-base leading-7 text-muted-foreground">
+              {t("body")}
+            </p>
+          </div>
+          {canWrite && (
+            <Button size="lg" onClick={openCreate}>
+              <Plus aria-hidden="true" />
+              {t("createAction")}
+            </Button>
+          )}
+        </div>
       </header>
       {readOnly && (
         <Banner
@@ -81,6 +201,88 @@ export function QrMenusPageContent() {
           description={t("readOnlyBody")}
         />
       )}
+      {actionError && <Banner variant="error" title={actionError} />}
+      {copyState && <Banner variant="success" title={t("copied")} />}
+
+      {showEditor && canWrite && (
+        <form
+          onSubmit={(event) => void submitEditor(event)}
+          className="rounded-3xl border bg-card p-5 shadow-sm sm:p-7"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+                {editing ? t("editEyebrow") : t("createEyebrow")}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold">
+                {editing ? t("editTitle") : t("createTitle")}
+              </h2>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setShowEditor(false)}
+            >
+              {t("cancel")}
+            </Button>
+          </div>
+          <label className="mt-5 block">
+            <span className="text-sm font-medium">{t("nameLabel")}</span>
+            <input
+              value={name}
+              maxLength={120}
+              onChange={(event) => setName(event.target.value)}
+              className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+            />
+          </label>
+          <fieldset className="mt-5">
+            <legend className="text-sm font-medium">
+              {t("productsLabel")}
+            </legend>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {availableProducts.map((product) => {
+                const checked = productIds.includes(product.id);
+                return (
+                  <label
+                    key={product.id}
+                    className="flex min-h-12 items-center gap-3 rounded-2xl border bg-background px-3"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setProductIds((current) =>
+                          checked
+                            ? current.filter((id) => id !== product.id)
+                            : [...current, product.id],
+                        )
+                      }
+                      className="size-5"
+                    />
+                    <span className="min-w-0 truncate">{product.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+          {validationError && (
+            <p className="mt-3 text-sm text-destructive">
+              {t("validationError")}
+            </p>
+          )}
+          <Button
+            type="submit"
+            size="lg"
+            className="mt-5"
+            disabled={createMenu.isPending || updateMenu.isPending}
+          >
+            {createMenu.isPending || updateMenu.isPending
+              ? t("saving")
+              : t("save")}
+          </Button>
+        </form>
+      )}
+
       {items.length === 0 ? (
         <EmptyState
           icon={QrCode}
@@ -92,42 +294,107 @@ export function QrMenusPageContent() {
           aria-label={t("listLabel")}
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {items.map((menu) => (
-            <article
-              key={menu.id}
-              className="rounded-3xl border bg-card p-5 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="truncate text-xl font-semibold">
-                    {menu.name}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {menu.isActive ? t("active") : t("inactive")}
-                  </p>
-                </div>
-                <QrCode
-                  aria-hidden="true"
-                  className="size-6 shrink-0 text-primary"
-                />
-              </div>
-              <a
-                href={
-                  typeof menu.menuUrl === "string"
-                    ? menu.menuUrl
-                    : menu.menuPath
-                }
-                target="_blank"
-                rel="noreferrer"
-                className="mt-5 block truncate text-base font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          {items.map((menu) => {
+            const image = menuImage(menu);
+            return (
+              <article
+                key={menu.id}
+                className="qr-menu-print-card rounded-3xl border bg-card p-5 shadow-sm"
               >
-                {menu.menuPath}
-              </a>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {t("productCount", { count: menu.productIds.length })}
-              </p>
-            </article>
-          ))}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="truncate text-xl font-semibold">
+                      {menu.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {menu.isActive ? t("active") : t("inactive")}
+                    </p>
+                  </div>
+                  <QrCode
+                    aria-hidden="true"
+                    className="size-6 shrink-0 text-primary"
+                  />
+                </div>
+                {image ? (
+                  <Image
+                    src={image}
+                    alt={t("qrAlt", { name: menu.name })}
+                    width={160}
+                    height={160}
+                    unoptimized
+                    className="mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white object-contain p-2"
+                  />
+                ) : (
+                  <p className="mt-4 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+                    {t("noImage")}
+                  </p>
+                )}
+                <a
+                  href={
+                    typeof menu.menuUrl === "string"
+                      ? menu.menuUrl
+                      : menu.menuPath
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 block truncate text-base font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {menu.menuPath}
+                </a>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {t("productCount", { count: menu.productIds.length })}
+                </p>
+                <div className="mt-4 grid grid-cols-2 gap-2 print:hidden">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void copyLink(menu)}
+                  >
+                    <Copy aria-hidden="true" />
+                    {copyState === menu.id ? t("copiedShort") : t("copyLink")}
+                  </Button>
+                  {image && (
+                    <a
+                      href={image}
+                      download={`${menu.name}.png`}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-sm font-medium"
+                    >
+                      <Download aria-hidden="true" />
+                      {t("download")}
+                    </a>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => window.print()}
+                  >
+                    <Printer aria-hidden="true" />
+                    {t("print")}
+                  </Button>
+                  {canWrite && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => openEdit(menu)}
+                    >
+                      <Pencil aria-hidden="true" />
+                      {t("edit")}
+                    </Button>
+                  )}
+                  {canWrite && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void removeMenu(menu)}
+                    >
+                      <Trash2 aria-hidden="true" />
+                      {t("delete")}
+                    </Button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </section>
       )}
     </main>
