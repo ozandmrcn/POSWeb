@@ -316,3 +316,18 @@ Notes:
 - **Rejected alternative:** `noindex`, which would limit the menu to scans and direct links.
 - **Revisit if:** the owner requests private campaign menus, a menu contains sensitive business data,
   or customer search behavior shows that indexing harms the product.
+
+## D18 - Camera barcode scanning (owner decision, 2026-12-18)
+
+- **Decision:** Use `@zxing/browser` for camera barcode scanning. Keep manual entry and
+  keyboard-wedge/Bluetooth scanner input as the fallback, and lazy-load the camera decoder.
+- **Reason:** The browser `BarcodeDetector` API is not consistently available across the POS browser
+  targets, while ZXing provides webcam decoding for multi-format 1D/2D barcodes without changing the
+  backend contract.
+- **Safety requirements:** Request camera permission only after an explicit user action, show clear
+  permission/no-camera/error states, stop every `MediaStreamTrack` when the dialog closes, and never
+  store camera frames or images.
+- **Rejected alternative:** Relying only on native `BarcodeDetector`, because its browser support is
+  limited and would make camera scanning unavailable on supported POS devices.
+- **Revisit if:** the web POS becomes a dedicated native app or browser support becomes reliable across
+  all supported tablet and desktop targets.

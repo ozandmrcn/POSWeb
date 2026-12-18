@@ -1410,8 +1410,8 @@ Tests: MSW/RTL unit tests, an e2e spec on the mock backend (extend `tests/e2e/mo
 mutation check per item. The notes list "Not verified" honestly (live backend, real devices, printers).
 No new npm package without owner approval (see the decisions below).
 Owner decisions needed (record in `docs/DECISIONS.md`)
-D14 Camera barcode scanning: (a) the browser `BarcodeDetector` API with manual/Bluetooth-scanner
-fallback and no new package (not available in every browser), or (b) a scanner library (needs approval).
+D18 Camera barcode scanning: use `@zxing/browser` with manual/Bluetooth-scanner fallback and no stored
+camera frames. Lazy-load the decoder and stop camera tracks when the dialog closes.
 D15 Charts for reports: (a) lightweight CSS/SVG bars and lines, no package, or (b) a lazy-loaded chart library.
 D16 Public QR menu: indexable or `noindex`, and the default locale a customer sees on first scan.
 D17 (backend question, not web work) Receipts carry a per-business legal profile snapshot, but the backend
@@ -1718,8 +1718,8 @@ Progress (2026-12-18): Added the device-local `barcodeEnabled` preference to Set
 updates through the existing local-settings event, and hides the barcode entry form in Bills immediately when
 off; English/Turkish copy and unit coverage were added. Commit: `e3ecbbe`. Targeted checks passed (15 tests,
 format, lint, typecheck, i18n parity and build); mutation check made the barcode-hidden test fail before the
-assertion was restored. The camera approach remains blocked until the owner records the D14 Barcode scanning
-choice (native `BarcodeDetector` plus fallback versus a new library), so this PLAN item stays open.
+assertion was restored. The camera approach is now recorded in D18: use `@zxing/browser` with
+manual/Bluetooth fallback. Camera implementation remains open for the next step.
 Report (2026-12-18): Added the public health hook, realtime connection-status store, shared dashboard/settings
 system-status panel, localized status copy, mock API coverage, and unit/e2e tests. The dashboard no longer shows
 the preview connection state; the Settings route shows the sanitized API origin and last check. `instant = false`
@@ -1733,7 +1733,7 @@ and English settings; both theme variants and real devices were not separately r
 backend, literal backend-process shutdown, real devices, physical printers, or production hosting. The offline
 path is covered by aborting `/v1/health` in the browser against the mock backend. Backend health and `/ws` contracts
 matched the consulted backend controller/README and web OpenAPI snapshot; no backend gap was found.
-[ ] Web PLAN 13.15 (agent, needs D14) Camera barcode scanning on the bill screen per D14: a camera button next
+[ ] Web PLAN 13.15 (agent, needs D18) Camera barcode scanning on the bill screen per D18: a camera button next
 to the barcode field, permission and no-camera states, tracks stopped when the dialog closes, no image
 stored, keyboard-wedge and manual entry remain. Done when: the chosen approach adds a known product on a phone.
 Hosted backend and closing
