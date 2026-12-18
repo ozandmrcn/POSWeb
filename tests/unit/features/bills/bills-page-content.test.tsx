@@ -4,8 +4,8 @@
  * - For CASH payments, the entered amount is sent directly. The backend caps
  *   the applied amount to the remaining balance and returns the excess as
  *   `changeDueKurus`.
- * - The bill's server-returned `changeDueKurus` is always shown as cashier
- *   guidance; it is never used for balance calculations.
+ * - The bill's server-returned `unappliedPaymentKurus` is shown as change due
+ *   only while a positive credit remains; it is never used for calculations.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -247,12 +247,12 @@ describe("BillsPageContent payment amount", () => {
         billId: "bill-1",
         method: "CASH",
         amountKurus: 3500,
-        cashSettlement: "RETURN_CHANGE",
+        cashSettlement: "KEEP_AS_CREDIT",
         version: 2,
       });
     });
     expect(
-      await screen.findByText(enMessages.BillsPage.changeDue),
+      await screen.findByText(enMessages.BillsPage.unappliedPayment),
     ).toBeTruthy();
     expect(screen.getByText(/5[.,]00/)).toBeTruthy();
   });

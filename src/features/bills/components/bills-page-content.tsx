@@ -376,7 +376,7 @@ export function BillsPageContent() {
         method: paymentMethod,
         amountKurus,
         ...(paymentMethod === "CASH"
-          ? { cashSettlement: "RETURN_CHANGE" as const }
+          ? { cashSettlement: "KEEP_AS_CREDIT" as const }
           : {}),
         version: bill.version,
       });
@@ -470,7 +470,9 @@ export function BillsPageContent() {
   }
 
   const bill = selectedBill.data;
-  const changeDueKurus = bill ? numericValue(bill.changeDueKurus) : null;
+  const unappliedPaymentKurus = bill
+    ? numericValue(bill.unappliedPaymentKurus)
+    : null;
   const canManageBill =
     (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
@@ -750,12 +752,15 @@ export function BillsPageContent() {
                       {formatMoney(remainingAmount(bill) ?? NaN, bill.currency)}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-status-free/15 px-3 py-2 text-base font-semibold text-status-free">
-                    <span>{t("changeDue")}</span>
-                    <span>
-                      {formatMoney(changeDueKurus ?? 0, bill.currency)}
-                    </span>
-                  </div>
+                  {unappliedPaymentKurus !== null &&
+                    unappliedPaymentKurus > 0 && (
+                      <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-status-free/15 px-3 py-2 text-base font-semibold text-status-free">
+                        <span>{t("unappliedPayment")}</span>
+                        <span>
+                          {formatMoney(unappliedPaymentKurus, bill.currency)}
+                        </span>
+                      </div>
+                    )}
                   <div className="mt-2 flex items-center justify-between gap-3 text-xl font-semibold">
                     <span>{t("total")}</span>
                     <span>{formatMoney(bill.totalKurus, bill.currency)}</span>
