@@ -24,7 +24,7 @@ import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import type { Bill, BillItem, Receipt } from "@/lib/api/types";
+import type { Bill, BillItem, FiscalRecord, Receipt } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useAddBillItem } from "../hooks/use-add-bill-item";
@@ -44,6 +44,8 @@ import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
 import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
+import { useBuildFiscalDocument } from "@/features/receipts/hooks/use-build-fiscal-document";
+import { useRecordFiscalResult } from "@/features/receipts/hooks/use-record-fiscal-result";
 import {
   LOCAL_SETTINGS_EVENT,
   readLocalLauncherSettings,
@@ -385,6 +387,285 @@ function BillReceiptPanel({
         </pre>
       )}
     </section>
+  );
+}
+
+function FiscalRecordsPanel({
+  bill,
+  businessId,
+  canManage,
+  onRefresh,
+}: {
+  bill: Bill;
+  businessId: string | null;
+  canManage: boolean;
+  onRefresh: () => Promise<unknown>;
+}) {
+  const t = useTranslations("BillsPage");
+  const buildFiscalDocument = useBuildFiscalDocument({ businessId });
+  const recordFiscalResult = useRecordFiscalResult({ businessId });
+  const [status, setStatus] = useState<"OK" | "FAILED">("OK");
+  const [vendorKey, setVendorKey] = useState("");
+  const [deviceSerial, setDeviceSerial] = useState("");
+  const [fiscalReceiptNo, setFiscalReceiptNo] = useState("");
+  const [zNo, setZNo] = useState("");
+  const [errorCode, setErrorCode] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [issuedAt, setIssuedAt] = useState(() =>
+    new Date().toISOString().slice(0, 16),
+  );
+  const [validationError, setValidationError] = useState(false);
+  const [deviceUnavailable, setDeviceUnavailable] = useState(false);
+  const records = bill.fiscalRecords ?? [];
+
+  const handleBuildFiscalDocument = async () => {
+    setDeviceUnavailable(false);
+    try {
+      await buildFiscalDocument.mutateAsync({ billId: bill.id });
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "FEATURE_DISABLED") {
+        setDeviceUnavailable(true);
+      }
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const commonValid =
+      vendorKey.trim().length > 0 &&
+      deviceSerial.trim().length > 0 &&
+      issuedAt.length > 0;
+    const statusValid =
+      status === "OK"
+        ? fiscalReceiptNo.trim().length > 0 && zNo.trim().length > 0
+        : errorCode.trim().length > 0;
+    if (!commonValid || !statusValid) {
+      setValidationError(true);
+      return;
+    }
+    setValidationError(false);
+    await recordFiscalResult.mutateAsync({
+      billId: bill.id,
+      vendorKey: vendorKey.trim(),
+      deviceSerial: deviceSerial.trim(),
+      status,
+      issuedAt: new Date(issuedAt).toISOString(),
+      fiscalReceiptNo: status === "OK" ? fiscalReceiptNo.trim() : null,
+      zNo: status === "OK" ? zNo.trim() : null,
+      errorCode: status === "FAILED" ? errorCode.trim() : null,
+      errorMessage: status === "FAILED" ? errorMessage.trim() || null : null,
+    });
+    await onRefresh();
+    setErrorCode("");
+    setErrorMessage("");
+  };
+
+  return (
+    <section className="rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            {t("fiscalEyebrow")}
+          </p>
+          <h2 className="mt-2 text-xl font-semibold">{t("fiscalTitle")}</h2>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+            {t("fiscalBody")}
+          </p>
+        </div>
+        {canManage && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void handleBuildFiscalDocument()}
+            disabled={buildFiscalDocument.isPending}
+          >
+            {buildFiscalDocument.isPending
+              ? t("fiscalChecking")
+              : t("fiscalCheckDevice")}
+          </Button>
+        )}
+      </div>
+
+      {deviceUnavailable && (
+        <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm">
+          <p className="font-semibold">{t("fiscalDeviceUnavailable")}</p>
+          <p className="mt-1 text-muted-foreground">
+            {t("fiscalDeviceUnavailableBody")}
+          </p>
+        </div>
+      )}
+
+      <div className="mt-4 grid gap-3">
+        {records.length === 0 ? (
+          <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+            {t("fiscalNoRecords")}
+          </p>
+        ) : (
+          records.map((record) => (
+            <FiscalRecordRow key={record.id} record={record} />
+          ))
+        )}
+      </div>
+
+      {canManage && (
+        <form
+          className="mt-5 grid gap-3 border-t pt-5"
+          onSubmit={(event) => void handleSubmit(event)}
+        >
+          <h3 className="font-semibold">{t("fiscalRecordTitle")}</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-medium">{t("fiscalVendor")}</span>
+              <input
+                value={vendorKey}
+                onChange={(event) => setVendorKey(event.target.value)}
+                maxLength={64}
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">
+                {t("fiscalDeviceSerial")}
+              </span>
+              <input
+                value={deviceSerial}
+                onChange={(event) => setDeviceSerial(event.target.value)}
+                maxLength={64}
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t("fiscalStatus")}</span>
+              <select
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as "OK" | "FAILED")
+                }
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              >
+                <option value="OK">{t("fiscalStatusOk")}</option>
+                <option value="FAILED">{t("fiscalStatusFailed")}</option>
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t("fiscalIssuedAt")}</span>
+              <input
+                type="datetime-local"
+                value={issuedAt}
+                onChange={(event) => setIssuedAt(event.target.value)}
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+            {status === "OK" ? (
+              <>
+                <label className="block">
+                  <span className="text-sm font-medium">
+                    {t("fiscalReceiptNo")}
+                  </span>
+                  <input
+                    value={fiscalReceiptNo}
+                    onChange={(event) => setFiscalReceiptNo(event.target.value)}
+                    maxLength={64}
+                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-sm font-medium">{t("fiscalZNo")}</span>
+                  <input
+                    value={zNo}
+                    onChange={(event) => setZNo(event.target.value)}
+                    maxLength={64}
+                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+                  />
+                </label>
+              </>
+            ) : (
+              <>
+                <label className="block">
+                  <span className="text-sm font-medium">
+                    {t("fiscalErrorCode")}
+                  </span>
+                  <input
+                    value={errorCode}
+                    onChange={(event) => setErrorCode(event.target.value)}
+                    maxLength={64}
+                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="text-sm font-medium">
+                    {t("fiscalErrorMessage")}
+                  </span>
+                  <input
+                    value={errorMessage}
+                    onChange={(event) => setErrorMessage(event.target.value)}
+                    maxLength={250}
+                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+                  />
+                </label>
+              </>
+            )}
+          </div>
+          {validationError && (
+            <p className="text-sm text-destructive">
+              {t("fiscalValidationError")}
+            </p>
+          )}
+          {recordFiscalResult.isError && (
+            <p className="text-sm text-destructive">{t("fiscalRecordError")}</p>
+          )}
+          <Button
+            type="submit"
+            size="lg"
+            disabled={recordFiscalResult.isPending}
+          >
+            {recordFiscalResult.isPending
+              ? t("fiscalRecording")
+              : t("fiscalRecordAction")}
+          </Button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function FiscalRecordRow({ record }: { record: FiscalRecord }) {
+  const t = useTranslations("BillsPage");
+  const displayOptional = (value: unknown) =>
+    typeof value === "string" && value.length > 0 ? value : "—";
+  return (
+    <div className="rounded-2xl border bg-background p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold">
+          {record.status === "OK"
+            ? t("fiscalStatusOk")
+            : t("fiscalStatusFailed")}
+        </p>
+        <time
+          className="text-sm text-muted-foreground"
+          dateTime={record.issuedAt}
+        >
+          {new Date(record.issuedAt).toLocaleString()}
+        </time>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {t("fiscalDeviceSummary", {
+          vendor: record.vendorKey,
+          serial: record.deviceSerial,
+        })}
+      </p>
+      <p className="mt-1 text-sm">
+        {record.status === "OK"
+          ? t("fiscalNumbers", {
+              receipt: displayOptional(record.fiscalReceiptNo),
+              z: displayOptional(record.zNo),
+            })
+          : t("fiscalFailure", {
+              code: displayOptional(record.errorCode),
+              message: displayOptional(record.errorMessage),
+            })}
+      </p>
+    </div>
   );
 }
 
@@ -986,6 +1267,14 @@ export function BillsPageContent() {
           showReceiptActions={showReceiptActions}
         />
       )}
+      {closedBill && (
+        <FiscalRecordsPanel
+          bill={closedBill}
+          businessId={businessId}
+          canManage={canManageBill}
+          onRefresh={() => selectedBill.refetch()}
+        />
+      )}
 
       {billRows.length === 0 ? (
         <section className="grid min-h-72 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center shadow-sm">
@@ -1506,6 +1795,16 @@ export function BillsPageContent() {
                       kind="BILL_SUMMARY"
                       canPrint={canManageBill}
                       showReceiptActions={showReceiptActions}
+                    />
+                  </div>
+                )}
+                {!billIsOpen && (
+                  <div className="mt-4">
+                    <FiscalRecordsPanel
+                      bill={bill}
+                      businessId={businessId}
+                      canManage={canManageBill}
+                      onRefresh={() => selectedBill.refetch()}
                     />
                   </div>
                 )}

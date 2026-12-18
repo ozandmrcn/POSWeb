@@ -1601,7 +1601,7 @@ and reprinted as copies, with the print stylesheet unchanged for Turkish charact
     tables and bills; a temporary `COUNTER` bill attempt was rejected by `403 ACCESS_READ_ONLY`, so no
     bill or receipt data was created and the receipt body could not be reached. The live API was
     `https://ozan-pos-server.tail11c2da.ts.net` and `/v1/health` returned `200`.
-[ ] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
+[x] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
 (`OK`/`FAILED`, append-only); a form to record a client or bridge-printed result with an `Idempotency-Key`;
 `POST /v1/bills/{id}/fiscal` answers `503` until the ÖKC adapter exists, so show a "fiscal device not
 connected yet" state instead of an error; a "fiscal missing" work queue from the bills filter. Wording says
@@ -1609,6 +1609,18 @@ connected yet" state instead of an error; a "fiscal missing" work queue from the
 Blocked for real hardware by backend `13.0`; the UI is built and tested against mocks and the `503` state.
 Done when: a cashier records an OK and a FAILED result, sees the append-only history, and the missing
 queue shrinks, with the `503` state covered by a test.
+  - Completed against the current backend contract: the closed-bill workspace now shows the server's
+    `BillDto.fiscalRecords[]` append-only history, records OK and FAILED bridge/client results with the
+    existing idempotent mutation hook, and renders the `FEATURE_DISABLED` 503 response as a designed
+    "fiscal device not connected yet" state. The OpenAPI snapshot has no separate GET fiscal-records
+    route despite the older plan wording, so no endpoint was invented; refreshing the bill reloads the
+    authoritative list. Added English/Turkish labels and responsive touch-sized controls.
+  - Verified: focused receipt and bill component/hook tests passed (2 files, 47 tests), lint with zero
+    warnings, format check, typecheck, i18n parity and production build. A temporary mutation of the
+    expected `FEATURE_DISABLED` error code made the fiscal hook test fail (34 passed, 1 failed), then
+    the assertion was restored. The mandatory
+    viewport matrix, completed Playwright run, live fiscal adapter, real devices, printers and hosted
+    environment remain unverified. The backend `13.0` adapter is still unavailable by contract.
 [ ] Web PLAN 13.10 (agent) e-Document invoice UI on the closed bill: request form following the
 `InvoiceBuyer` schema (do not store or log buyer identity or tax numbers on the client), list and detail with
 `QUEUED`/`SENT`/`ACCEPTED`/`FAILED`, retry for failed requests, `409` states (bill not closed, active or
