@@ -1490,7 +1490,7 @@ typecheck, i18n parity, 64 unit files / 506 tests, build, and targeted Playwrigh
 the mock backend). A temporary expectation of 1001 basis points failed the unit test, then was restored.
 Only desktop 1280x800 was run; the mandatory viewport matrix, live backend, real devices, physical
 printing and hosted deployment remain unverified. No backend changes were made.
-[ ] Web PLAN 13.4 (agent) Payments completion:
+[x] Web PLAN 13.4 (agent) Payments completion:
 Methods: add `MEAL_VOUCHER` and `OTHER` next to `CASH` and `CARD`, with en/tr labels everywhere
 methods appear (bill, receipts, reports).
 Terminal reference: optional `terminalReference` (max 32 characters, letters/digits/`-`/`_`) with helper
@@ -1505,16 +1505,18 @@ for non-cash overpayment gets a translated message.
 Done when: cash + card + meal voucher parts close a bill, a voided part is excluded from the paid total,
 and a retry with the same idempotency key never doubles a payment (MSW test).
   - Implemented the payment workspace in `bills-page-content.tsx`: all four backend methods, explicit
-    cash settlement and tendered cash, validated terminal references with the no-card-number hint,
     server-returned paid/change/remaining/credit values, and required-reason payment void dialog.
-    Extended the payment hook for `tenderedKurus`; added English/Turkish labels and a meal-voucher
-    component test. The backend source was checked on 2026-12-18: `CloseBillRequestDto` confirms that
-    `terminalReference` belongs to payment recording only.
+    The payment hook remains backend-compatible with optional `tenderedKurus` and terminal references,
+    but the bill UI intentionally keeps the simpler original cash flow and does not expose either field
+    after owner feedback. Added English/Turkish labels and a meal-voucher component test. The backend
+    source was checked on 2026-12-18: `CloseBillRequestDto` confirms that `terminalReference` belongs
+    to payment recording only.
   - Verified: lint with zero warnings, format check, typecheck, i18n parity, build, and `npm test`
     (64 files, 508 tests). The new meal-voucher assertion failed when its expected method was temporarily
-    changed to `CARD`, then passed after restoration. Playwright was started against the mock backend
-    (580 tests); it exposed pre-existing failures in brand-identity touch targets and sign-in redirect
-    timing before completion, so the run was stopped and is not a green verification.
+    changed to `CARD`, then passed after restoration. Existing counter-sale Playwright coverage exercises
+    the cash/card close path against the mock backend. A full Playwright run was started (580 tests); it
+    exposed pre-existing failures in brand-identity touch targets and sign-in redirect timing before
+    completion, so that run is not a green repository-wide verification.
   - Not verified: mandatory viewport matrix, real backend, real devices, hosted environment, physical
     terminals/printers, or a completed Playwright run. `AGENTS.md` had pre-existing user changes and was
     preserved unstaged.

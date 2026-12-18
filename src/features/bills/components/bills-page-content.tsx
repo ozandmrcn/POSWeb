@@ -44,7 +44,10 @@ import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
 import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
-import { readLocalLauncherSettings } from "@/features/settings/local-settings";
+import {
+  LOCAL_SETTINGS_EVENT,
+  readLocalLauncherSettings,
+} from "@/features/settings/local-settings";
 
 function itemNote(item: BillItem): string | null {
   const note = item.note as unknown;
@@ -440,11 +443,6 @@ export function BillsPageContent() {
     "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER"
   >("CASH");
   const [paymentAmount, setPaymentAmount] = useState("");
-  const [cashSettlement, setCashSettlement] = useState<
-    "RETURN_CHANGE" | "KEEP_AS_CREDIT"
-  >("KEEP_AS_CREDIT");
-  const [cashTendered, setCashTendered] = useState("");
-  const [terminalReference, setTerminalReference] = useState("");
   const [voidPaymentId, setVoidPaymentId] = useState<string | null>(null);
   const [voidReason, setVoidReason] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
@@ -458,11 +456,17 @@ export function BillsPageContent() {
   const removeDiscount = useRemoveBillDiscount({ businessId });
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setShowReceiptActions(readLocalLauncherSettings().receiptActions);
-      setDiscountsEnabled(readLocalLauncherSettings().discounts);
-    });
-    return () => window.cancelAnimationFrame(frame);
+    const applyLocalSettings = () => {
+      const settings = readLocalLauncherSettings();
+      setShowReceiptActions(settings.receiptActions);
+      setDiscountsEnabled(settings.discounts);
+    };
+    const frame = window.requestAnimationFrame(applyLocalSettings);
+    window.addEventListener(LOCAL_SETTINGS_EVENT, applyLocalSettings);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(LOCAL_SETTINGS_EVENT, applyLocalSettings);
+    };
   }, []);
 
   const tableNameById = useMemo(
@@ -688,29 +692,6 @@ export function BillsPageContent() {
       setActionError(t("paymentAmountError"));
       return;
     }
-    const reference = terminalReference.trim();
-    if (reference && !/^[A-Za-z0-9_-]{1,32}$/.test(reference)) {
-      setActionError(t("terminalReferenceError"));
-      return;
-    }
-    const parsedTenderedKurus =
-      paymentMethod === "CASH" && cashTendered.trim().length > 0
-        ? parseKurus(cashTendered)
-        : undefined;
-    if (cashTendered.trim().length > 0 && parsedTenderedKurus === null) {
-      setActionError(t("cashTenderedError"));
-      return;
-    }
-    const tenderedKurus =
-      parsedTenderedKurus === null ? undefined : parsedTenderedKurus;
-    if (
-      paymentMethod === "CASH" &&
-      tenderedKurus !== undefined &&
-      tenderedKurus < amountKurus
-    ) {
-      setActionError(t("cashTenderedTooLow"));
-      return;
-    }
     setActionError(null);
     try {
       await recordPayment.mutateAsync({
@@ -718,17 +699,11 @@ export function BillsPageContent() {
         method: paymentMethod,
         amountKurus,
         ...(paymentMethod === "CASH"
-          ? {
-              cashSettlement,
-              ...(tenderedKurus !== undefined ? { tenderedKurus } : {}),
-            }
+          ? { cashSettlement: "KEEP_AS_CREDIT" as const }
           : {}),
-        ...(reference ? { terminalReference: reference } : {}),
         version: bill.version,
       });
       setPaymentAmount("");
-      setCashTendered("");
-      setTerminalReference("");
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
@@ -962,7 +937,7 @@ export function BillsPageContent() {
 
       {actionError && <Banner variant="error" title={actionError} />}
 
-      {closedBill && (
+      {closedBill && showReceiptActions && (
         <BillReceiptPanel
           billId={closedBill.id}
           businessId={businessId}
@@ -1440,16 +1415,18 @@ export function BillsPageContent() {
                       </form>
                     </div>
                   )}
-                <div className="mt-4">
-                  <BillReceiptPanel
-                    billId={bill.id}
-                    businessId={businessId}
-                    billType={bill.billType}
-                    kind="BILL_SUMMARY"
-                    canPrint={canManageBill}
-                    showReceiptActions={showReceiptActions}
-                  />
-                </div>
+                {showReceiptActions && (
+                  <div className="mt-4">
+                    <BillReceiptPanel
+                      billId={bill.id}
+                      businessId={businessId}
+                      billType={bill.billType}
+                      kind="BILL_SUMMARY"
+                      canPrint={canManageBill}
+                      showReceiptActions={showReceiptActions}
+                    />
+                  </div>
+                )}
                 {bill.payments.length > 0 && (
                   <div className="mt-4 rounded-2xl border bg-background p-4">
                     <h3 className="text-base font-semibold">
@@ -1598,62 +1575,6 @@ export function BillsPageContent() {
                         </select>
                       </label>
                     </div>
-                    {paymentMethod === "CASH" && (
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t("cashTendered")}
-                          </span>
-                          <input
-                            value={cashTendered}
-                            onChange={(event) =>
-                              setCashTendered(event.target.value)
-                            }
-                            inputMode="decimal"
-                            placeholder={paymentAmount || undefined}
-                            className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          />
-                        </label>
-                        <label className="block">
-                          <span className="text-sm font-medium">
-                            {t("cashSettlement")}
-                          </span>
-                          <select
-                            value={cashSettlement}
-                            onChange={(event) =>
-                              setCashSettlement(
-                                event.target.value as
-                                  "RETURN_CHANGE" | "KEEP_AS_CREDIT",
-                              )
-                            }
-                            className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <option value="RETURN_CHANGE">
-                              {t("returnChange")}
-                            </option>
-                            <option value="KEEP_AS_CREDIT">
-                              {t("keepAsCredit")}
-                            </option>
-                          </select>
-                        </label>
-                      </div>
-                    )}
-                    <label className="block">
-                      <span className="text-sm font-medium">
-                        {t("terminalReference")}
-                      </span>
-                      <input
-                        value={terminalReference}
-                        maxLength={32}
-                        onChange={(event) =>
-                          setTerminalReference(event.target.value)
-                        }
-                        className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      />
-                      <span className="mt-1 block text-sm text-muted-foreground">
-                        {t("terminalReferenceHint")}
-                      </span>
-                    </label>
                     <Button
                       type="button"
                       size="lg"

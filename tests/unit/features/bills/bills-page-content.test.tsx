@@ -266,9 +266,20 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  document.cookie = "pos_launcher_apps=; Max-Age=0; Path=/";
 });
 
 describe("BillsPageContent payment amount", () => {
+  it("hides the bill summary when receipt actions are disabled locally", async () => {
+    document.cookie =
+      "pos_launcher_apps=receiptActions=0; Max-Age=3600; Path=/";
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.queryByText(enMessages.BillsPage.receiptTitle)).toBeNull();
+    });
+  });
+
   it("applies a percentage discount with integer basis points", async () => {
     renderPage();
 
