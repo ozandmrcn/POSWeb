@@ -2853,6 +2853,11 @@ export interface components {
        */
       changeDueKurus: Record<string, never> | null;
       /**
+       * @description Cash excess created by this payment and not yet applied to a later item; never revenue
+       * @example 9000
+       */
+      unappliedPaymentKurus: number;
+      /**
        * @description Optional short terminal reference (never a card number)
        * @example AUTH1234
        */
@@ -2989,17 +2994,22 @@ export interface components {
       /** @description Recorded payment parts (10.4), including voided ones (marked); voided parts never count toward paid totals */
       payments: components["schemas"]["BillPaymentDto"][];
       /**
-       * @description Sum of non-voided payment amounts applied, in kuruş
+       * @description Applied non-voided payments plus cash credit already consumed by later items, in kurus
        * @example 10000
        */
       paidTotalKurus: number;
       /**
-       * @description Sum of cash change over non-voided cash payments, in kuruş; change is not revenue
+       * @description Sum of change recorded on non-voided payment records, in kurus; never part of bill balance
        * @example 2900
        */
       changeDueKurus: number;
       /**
-       * @description Amount still to pay: subtotalKurus - discountTotalKurus - paidTotalKurus
+       * @description Unreturned cash overpayment available to offset later bill items; server-computed and never revenue
+       * @example 9000
+       */
+      unappliedPaymentKurus: number;
+      /**
+       * @description Math.max(totalKurus - paidTotalKurus - unappliedPaymentKurus, 0)
        * @example 17100
        */
       remainingTotalKurus: number;
@@ -3122,10 +3132,16 @@ export interface components {
        */
       method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
       /**
-       * @description Amount applied to the bill, in kurus
+       * @description Payment amount in kurus; for CASH without tenderedKurus, this is the cash handed over
        * @example 10000
        */
       amountKurus: number;
+      /**
+       * @description For CASH only: RETURN_CHANGE records excess as returned change; KEEP_AS_CREDIT retains it for later items. If omitted, legacy behavior applies: explicit tenderedKurus returns change, otherwise excess becomes credit.
+       * @example RETURN_CHANGE
+       * @enum {string}
+       */
+      cashSettlement?: "RETURN_CHANGE" | "KEEP_AS_CREDIT";
       /**
        * @description Cash handed over, in kurus; CASH payments only
        * @example 20000

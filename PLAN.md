@@ -1316,8 +1316,14 @@ the backend:
 
 ### Phase 12 follow-up items
 
-- [ ] Web PLAN 12.1 Refresh the OpenAPI snapshot from the current running backend, regenerate typed
+- [x] Web PLAN 12.1 Refresh the OpenAPI snapshot from the current running backend, regenerate typed
   API types, and publish a method-level endpoint coverage report before feature work.
+  - Fetched `docs/openapi.json` from the running backend monolith on 2026-12-18 at backend commit
+    `4b01dcb`, regenerated `src/lib/api/schema.d.ts` with `npm run api:types`, and recorded the
+    snapshot provenance in `docs/openapi.README.md`.
+  - Added `docs/API-ENDPOINT-COVERAGE.md`: 114 OpenAPI methods are inventoried, 101 are referenced
+    by the current web source, and 13 are backend-only. The report is an inventory, not a claim
+    that every referenced endpoint has complete UI and test coverage.
 - [ ] Web PLAN 12.2 Implement role-aware login intent, `me`-based routing, business chooser behavior
   and the owner/cashier/waiter access matrix.
 - [ ] Web PLAN 12.3 Implement the cashier/waiter staff workspace and role-aware dashboard launcher.

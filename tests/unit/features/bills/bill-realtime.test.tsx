@@ -61,6 +61,7 @@ function makeBill(overrides: Partial<Bill> = {}): Bill {
     cancelledAt: null,
     cancellationReason: null,
     cancelledByUserId: null,
+    unappliedPaymentKurus: 0,
     ...overrides,
   };
 }

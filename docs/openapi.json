@@ -6131,6 +6131,11 @@
             "example": 10000,
             "description": "Tendered minus applied for cash payments with a tendered amount; not revenue"
           },
+          "unappliedPaymentKurus": {
+            "type": "number",
+            "example": 9000,
+            "description": "Cash excess created by this payment and not yet applied to a later item; never revenue"
+          },
           "terminalReference": {
             "type": "object",
             "nullable": true,
@@ -6174,6 +6179,7 @@
           "amountKurus",
           "tenderedKurus",
           "changeDueKurus",
+          "unappliedPaymentKurus",
           "terminalReference",
           "createdByUserId",
           "createdAt",
@@ -6325,17 +6331,22 @@
           "paidTotalKurus": {
             "type": "number",
             "example": 10000,
-            "description": "Sum of non-voided payment amounts applied, in kuruş"
+            "description": "Applied non-voided payments plus cash credit already consumed by later items, in kurus"
           },
           "changeDueKurus": {
             "type": "number",
             "example": 2900,
-            "description": "Sum of cash change over non-voided cash payments, in kuruş; change is not revenue"
+            "description": "Sum of change recorded on non-voided payment records, in kurus; never part of bill balance"
+          },
+          "unappliedPaymentKurus": {
+            "type": "number",
+            "example": 9000,
+            "description": "Unreturned cash overpayment available to offset later bill items; server-computed and never revenue"
           },
           "remainingTotalKurus": {
             "type": "number",
             "example": 17100,
-            "description": "Amount still to pay: subtotalKurus - discountTotalKurus - paidTotalKurus"
+            "description": "Math.max(totalKurus - paidTotalKurus - unappliedPaymentKurus, 0)"
           },
           "totalKurus": {
             "type": "number",
@@ -6415,6 +6426,7 @@
           "payments",
           "paidTotalKurus",
           "changeDueKurus",
+          "unappliedPaymentKurus",
           "remainingTotalKurus",
           "totalKurus",
           "label",
@@ -6549,7 +6561,13 @@
             "type": "number",
             "minimum": 1,
             "example": 10000,
-            "description": "Amount applied to the bill, in kurus"
+            "description": "Payment amount in kurus; for CASH without tenderedKurus, this is the cash handed over"
+          },
+          "cashSettlement": {
+            "type": "string",
+            "enum": ["RETURN_CHANGE", "KEEP_AS_CREDIT"],
+            "example": "RETURN_CHANGE",
+            "description": "For CASH only: RETURN_CHANGE records excess as returned change; KEEP_AS_CREDIT retains it for later items. If omitted, legacy behavior applies: explicit tenderedKurus returns change, otherwise excess becomes credit."
           },
           "tenderedKurus": {
             "type": "number",
