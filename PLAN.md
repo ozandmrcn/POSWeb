@@ -1520,12 +1520,24 @@ and a retry with the same idempotency key never doubles a payment (MSW test).
   - Not verified: mandatory viewport matrix, real backend, real devices, hosted environment, physical
     terminals/printers, or a completed Playwright run. `AGENTS.md` had pre-existing user changes and was
     preserved unstaged.
-[ ] Web PLAN 13.5 (agent) Closed-bill history and detail: list closed and cancelled bills (status, type,
+[x] Web PLAN 13.5 (agent) Closed-bill history and detail: list closed and cancelled bills (status, type,
 fiscal-missing filters, cursor pagination) and a read-only detail with items and notes, discounts,
 payments (including voided), `vatBreakdown[]` per rate group (gross, VAT, net), subtotal and totals as
 returned. This screen is the hub for receipts, fiscal records and invoices (13.8-13.10).
 Done when: an owner or cashier finds yesterday's bill, sees every server-returned number unchanged,
 and reaches the action panel for that bill.
+  - Implemented in `bills-page-content.tsx`: closed/cancelled records remain selectable in the
+    cursor-paginated list, fiscal-missing and bill-type filters remain available, and the selected
+    history workspace is read-only. Product search, barcode entry, item removal, discount, payment,
+    move and cancel controls are hidden or disabled for non-open bills; the detail still renders the
+    backend item/discount/payment/totals/VAT data and receipt action panel when locally enabled.
+  - Verified: lint with zero warnings, format check, typecheck, i18n parity, build, and `npm test`
+    (64 files, 509 tests). The focused bills component suite passed 12/12 after the pagination and
+    read-only changes. A full Playwright run was not repeated because the previous repository-wide run
+    already exposed unrelated brand-identity touch-target and sign-in redirect failures.
+  - Not verified: mandatory viewport matrix, completed Playwright run, real backend, real devices,
+    hosted environment, physical printers or fiscal hardware. `AGENTS.md` retained its pre-existing
+    user changes and was not staged.
 Menu and stock
 [ ] Web PLAN 13.6 (agent) Product form parity:
 VAT: integer `vatRatePercent` 0-100 (backend default 10), labelled as included in the price, with a hint

@@ -162,6 +162,15 @@ function billTypeLabel(
   return translate("dineIn");
 }
 
+function billStatusLabel(
+  status: BillStatus,
+  translate: (key: "statusOpen" | "statusClosed" | "statusCancelled") => string,
+): string {
+  if (status === "CLOSED") return translate("statusClosed");
+  if (status === "CANCELLED") return translate("statusCancelled");
+  return translate("statusOpen");
+}
+
 function receiptText(
   receipt: Receipt,
   locale: string,
@@ -400,6 +409,8 @@ export function BillsPageContent() {
   const [discountValue, setDiscountValue] = useState("");
   const [discountReason, setDiscountReason] = useState("");
   const [discountItemId, setDiscountItemId] = useState("");
+  const [billCursor, setBillCursor] = useState<string | undefined>(undefined);
+  const [loadedBills, setLoadedBills] = useState<Bill[]>([]);
   const bills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
@@ -407,6 +418,7 @@ export function BillsPageContent() {
     billType: billTypeFilter === "ALL" ? undefined : billTypeFilter,
     fiscal: fiscalFilter === "ALL" ? undefined : fiscalFilter,
     limit: 100,
+    cursor: billCursor,
   });
   const products = useListProducts({
     businessId,
@@ -420,7 +432,26 @@ export function BillsPageContent() {
     isActive: true,
     limit: 100,
   });
-  const billRows = bills.data?.data ?? [];
+  useEffect(() => {
+    if (!bills.data) return;
+    // Cursor pages arrive from the server; this state keeps already loaded pages visible.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoadedBills((current) => {
+      if (!billCursor) {
+        const samePage =
+          current.length === bills.data.data.length &&
+          current.every(
+            (bill, index) => bill.id === bills.data?.data[index]?.id,
+          );
+        return samePage ? current : bills.data.data;
+      }
+      const known = new Set(current.map((bill) => bill.id));
+      const newBills = bills.data.data.filter((bill) => !known.has(bill.id));
+      return newBills.length === 0 ? current : [...current, ...newBills];
+    });
+  }, [billCursor, bills.data]);
+
+  const billRows = loadedBills;
   const requestedBillId = searchParams.get("billId");
   const selectedBillId = billRows.some((bill) => bill.id === requestedBillId)
     ? requestedBillId
@@ -507,6 +538,11 @@ export function BillsPageContent() {
     next.set("billId", billId);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     setActionError(null);
+  };
+
+  const resetBillHistory = () => {
+    setBillCursor(undefined);
+    setLoadedBills([]);
   };
 
   const handleOpenQuickBill = async (billType: "COUNTER" | "TAKEAWAY") => {
@@ -894,9 +930,10 @@ export function BillsPageContent() {
           <span className="text-sm font-medium">{t("statusFilter")}</span>
           <select
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as BillStatus | "ALL")
-            }
+            onChange={(event) => {
+              resetBillHistory();
+              setStatusFilter(event.target.value as BillStatus | "ALL");
+            }}
             className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="OPEN">{t("statusOpen")}</option>
@@ -909,9 +946,10 @@ export function BillsPageContent() {
           <span className="text-sm font-medium">{t("billTypeFilter")}</span>
           <select
             value={billTypeFilter}
-            onChange={(event) =>
-              setBillTypeFilter(event.target.value as BillType | "ALL")
-            }
+            onChange={(event) => {
+              resetBillHistory();
+              setBillTypeFilter(event.target.value as BillType | "ALL");
+            }}
             className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="ALL">{t("billTypeAll")}</option>
@@ -924,9 +962,10 @@ export function BillsPageContent() {
           <span className="text-sm font-medium">{t("fiscalFilter")}</span>
           <select
             value={fiscalFilter}
-            onChange={(event) =>
-              setFiscalFilter(event.target.value as "ALL" | "missing")
-            }
+            onChange={(event) => {
+              resetBillHistory();
+              setFiscalFilter(event.target.value as "ALL" | "missing");
+            }}
             className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <option value="ALL">{t("fiscalAll")}</option>
@@ -1009,101 +1048,141 @@ export function BillsPageContent() {
                 );
               })}
             </div>
+            {bills.data?.meta?.hasMore && (
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-3 w-full"
+                onClick={() =>
+                  setBillCursor(bills.data?.meta?.nextCursor ?? undefined)
+                }
+                disabled={bills.isFetching || !bills.data?.meta?.nextCursor}
+              >
+                {bills.isFetching ? t("loadingMore") : t("loadMore")}
+              </Button>
+            )}
           </section>
 
           <section className="min-w-0 rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold">{t("menuTitle")}</h2>
-                <p className="text-sm text-muted-foreground">{t("menuBody")}</p>
-              </div>
-              <Utensils aria-hidden="true" className="size-5 text-primary" />
-            </div>
-            <label className="relative block">
-              <span className="sr-only">{t("searchLabel")}</span>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-              />
-              <input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t("searchPlaceholder")}
-                className="min-h-12 w-full rounded-2xl border bg-background pl-11 pr-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-            <form onSubmit={handleAddBarcode} className="mt-3 flex gap-2">
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">{t("barcodeLabel")}</span>
-                <input
-                  value={barcodeInput}
-                  onChange={(event) => setBarcodeInput(event.target.value)}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder={t("barcodePlaceholder")}
-                  aria-label={t("barcodeLabel")}
-                  className="min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </label>
-              <Button
-                type="submit"
-                disabled={!bill || addItem.isPending}
-                className="min-h-12 shrink-0 rounded-2xl px-4"
-              >
-                {t("addBarcode")}
-              </Button>
-            </form>
-            <label className="mt-3 block">
-              <span className="text-sm font-medium">{t("noteLabel")}</span>
-              <input
-                value={lineNote}
-                maxLength={120}
-                onChange={(event) => setLineNote(event.target.value)}
-                placeholder={t("notePlaceholder")}
-                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </label>
-            <div className="mt-4 grid max-h-[32rem] gap-2 overflow-y-auto pr-1">
-              {visibleProducts.map((product) => (
-                <button
-                  key={product.id}
-                  type="button"
-                  onClick={() => void handleAddItem(product.id)}
-                  disabled={!bill || addItem.isPending}
-                  className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border bg-background p-3 text-left transition-colors hover:bg-muted disabled:cursor-wait disabled:opacity-60"
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <ProductImage
-                      src={
-                        typeof product.imageUrl === "string"
-                          ? product.imageUrl
-                          : null
-                      }
-                      alt={product.name}
-                      sizes="56px"
-                      className="w-14 shrink-0"
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">
-                        {product.name}
-                      </span>
-                      <span className="mt-1 block text-sm text-muted-foreground">
-                        {formatMoney(product.unitPriceKurus, product.currency)}
-                      </span>
-                    </span>
-                  </span>
-                  <Plus
+            {billIsOpen ? (
+              <>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-semibold">{t("menuTitle")}</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {t("menuBody")}
+                    </p>
+                  </div>
+                  <Utensils
                     aria-hidden="true"
-                    className="size-5 shrink-0 text-primary"
+                    className="size-5 text-primary"
                   />
-                </button>
-              ))}
-              {visibleProducts.length === 0 && (
-                <p className="rounded-2xl border border-dashed p-5 text-center text-base text-muted-foreground">
-                  {t("noProducts")}
-                </p>
-              )}
-            </div>
+                </div>
+                <label className="relative block">
+                  <span className="sr-only">{t("searchLabel")}</span>
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <input
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t("searchPlaceholder")}
+                    className="min-h-12 w-full rounded-2xl border bg-background pl-11 pr-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </label>
+                <form onSubmit={handleAddBarcode} className="mt-3 flex gap-2">
+                  <label className="min-w-0 flex-1">
+                    <span className="sr-only">{t("barcodeLabel")}</span>
+                    <input
+                      value={barcodeInput}
+                      onChange={(event) => setBarcodeInput(event.target.value)}
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder={t("barcodePlaceholder")}
+                      aria-label={t("barcodeLabel")}
+                      className="min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    />
+                  </label>
+                  <Button
+                    type="submit"
+                    disabled={!bill || addItem.isPending}
+                    className="min-h-12 shrink-0 rounded-2xl px-4"
+                  >
+                    {t("addBarcode")}
+                  </Button>
+                </form>
+                <label className="mt-3 block">
+                  <span className="text-sm font-medium">{t("noteLabel")}</span>
+                  <input
+                    value={lineNote}
+                    maxLength={120}
+                    onChange={(event) => setLineNote(event.target.value)}
+                    placeholder={t("notePlaceholder")}
+                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </label>
+                <div className="mt-4 grid max-h-[32rem] gap-2 overflow-y-auto pr-1">
+                  {visibleProducts.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      onClick={() => void handleAddItem(product.id)}
+                      disabled={!bill || addItem.isPending}
+                      className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border bg-background p-3 text-left transition-colors hover:bg-muted disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <ProductImage
+                          src={
+                            typeof product.imageUrl === "string"
+                              ? product.imageUrl
+                              : null
+                          }
+                          alt={product.name}
+                          sizes="56px"
+                          className="w-14 shrink-0"
+                        />
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">
+                            {product.name}
+                          </span>
+                          <span className="mt-1 block text-sm text-muted-foreground">
+                            {formatMoney(
+                              product.unitPriceKurus,
+                              product.currency,
+                            )}
+                          </span>
+                        </span>
+                      </span>
+                      <Plus
+                        aria-hidden="true"
+                        className="size-5 shrink-0 text-primary"
+                      />
+                    </button>
+                  ))}
+                  {visibleProducts.length === 0 && (
+                    <p className="rounded-2xl border border-dashed p-5 text-center text-base text-muted-foreground">
+                      {t("noProducts")}
+                    </p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="grid min-h-72 place-items-center text-center">
+                <div>
+                  <ReceiptText
+                    className="mx-auto size-10 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <h2 className="mt-4 text-xl font-semibold">
+                    {t("historyWorkspaceTitle")}
+                  </h2>
+                  <p className="mt-2 text-base text-muted-foreground">
+                    {t("historyWorkspaceBody")}
+                  </p>
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="min-w-0 rounded-3xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
@@ -1136,7 +1215,7 @@ export function BillsPageContent() {
                   </div>
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                     <CircleAlert aria-hidden="true" className="size-3.5" />
-                    {t("open")}
+                    {billStatusLabel(bill.status, (key) => t(key))}
                   </span>
                 </div>
                 <div className="mt-5 grid gap-2">
@@ -1170,22 +1249,25 @@ export function BillsPageContent() {
                           <span className="font-semibold">
                             {formatMoney(group.lineTotalKurus, bill.currency)}
                           </span>
-                          <button
-                            type="button"
-                            aria-label={t("removeItem", {
-                              name: group.productName,
-                            })}
-                            onClick={() =>
-                              void handleRemoveItem(
-                                group.sourceItems[group.sourceItems.length - 1]
-                                  .id,
-                              )
-                            }
-                            disabled={removeItem.isPending}
-                            className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-                          >
-                            <Trash2 aria-hidden="true" className="size-4" />
-                          </button>
+                          {billIsOpen && (
+                            <button
+                              type="button"
+                              aria-label={t("removeItem", {
+                                name: group.productName,
+                              })}
+                              onClick={() =>
+                                void handleRemoveItem(
+                                  group.sourceItems[
+                                    group.sourceItems.length - 1
+                                  ].id,
+                                )
+                              }
+                              disabled={removeItem.isPending}
+                              className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                            >
+                              <Trash2 aria-hidden="true" className="size-4" />
+                            </button>
+                          )}
                         </div>
                       </div>
                     </article>
