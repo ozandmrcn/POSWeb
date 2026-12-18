@@ -1175,7 +1175,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
 - Offline support will be built in the mobile app with a local queue that syncs when online.
   The web client does not need offline. The backend only needs replay-safe (idempotent) APIs.
 
-- [ ] Web PLAN 11.1 Barcode scanning (product lookup / add to bill) (agent)
+- [x] Web PLAN 11.1 Barcode scanning (product lookup / add to bill) (agent)
   - Goal: a waiter or cashier scans a product barcode (camera or Bluetooth scanner) and adds
     the matching product to an open bill, with the usual line snapshot, VAT and note.
   - Roles: WAITER and CASHIER scan and add; OWNER manages product barcodes.
@@ -1189,6 +1189,13 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Acceptance criteria: scanning a known active code adds the correct line to an open bill on
     phone and tablet; an unknown or inactive code returns a stable translated error; the same
     flow works without a table for counter sales.
+  - Verified: the bill workspace now exposes a mobile-friendly barcode field and submit action.
+    Keyboard-wedge USB/Bluetooth scanners can finish the field with Enter, while manual entry
+    remains available as the fallback. The existing bill mutation sends `barcode`, `quantity`,
+    the current bill version and idempotency headers; `NOT_FOUND` and `PRODUCT_INACTIVE` are
+    localized. Unit coverage verifies add-by-barcode and both stable error mappings. Camera
+    capture is intentionally not added because no camera dependency or browser API contract is
+    approved in the current stack.
 
 - [ ] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
   - Goal: after payment, an explicit print produces a Turkish-standard receipt snapshot

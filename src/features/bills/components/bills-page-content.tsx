@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -52,6 +52,10 @@ function isVersionConflict(error: unknown): boolean {
 
 function isAccessReadOnlyError(error: unknown): boolean {
   return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
+}
+
+function barcodeErrorCode(error: unknown): string | null {
+  return error instanceof ApiError ? error.code : null;
 }
 
 function numericValue(value: unknown): number | null {
@@ -122,6 +126,7 @@ export function BillsPageContent() {
   const cancelBill = useCancelBill({ businessId });
   const moveBill = useMoveBill({ businessId });
   const [search, setSearch] = useState("");
+  const [barcodeInput, setBarcodeInput] = useState("");
   const [lineNote, setLineNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
   const [cashSettlement, setCashSettlement] =
@@ -181,6 +186,43 @@ export function BillsPageContent() {
         setActionError(t("writeDenied"));
       } else {
         setActionError(t("addError"));
+      }
+    }
+  };
+
+  const handleAddBarcode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const bill = selectedBill.data;
+    const barcode = barcodeInput.trim();
+    if (!bill || addItem.isPending) return;
+    if (!barcode) {
+      setActionError(t("barcodeRequired"));
+      return;
+    }
+    setActionError(null);
+    try {
+      await addItem.mutateAsync({
+        billId: bill.id,
+        barcode,
+        quantity: 1,
+        note: lineNote.trim() || undefined,
+        version: bill.version,
+      });
+      setBarcodeInput("");
+      setLineNote("");
+    } catch (error) {
+      const code = barcodeErrorCode(error);
+      if (isVersionConflict(error)) {
+        await selectedBill.refetch();
+        setActionError(t("versionConflict"));
+      } else if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
+      } else if (code === "PRODUCT_INACTIVE") {
+        setActionError(t("barcodeInactive"));
+      } else if (code === "NOT_FOUND") {
+        setActionError(t("barcodeNotFound"));
+      } else {
+        setActionError(t("barcodeError"));
       }
     }
   };
@@ -441,6 +483,27 @@ export function BillsPageContent() {
                 className="min-h-12 w-full rounded-2xl border bg-background pl-11 pr-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </label>
+            <form onSubmit={handleAddBarcode} className="mt-3 flex gap-2">
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">{t("barcodeLabel")}</span>
+                <input
+                  value={barcodeInput}
+                  onChange={(event) => setBarcodeInput(event.target.value)}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={t("barcodePlaceholder")}
+                  aria-label={t("barcodeLabel")}
+                  className="min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </label>
+              <Button
+                type="submit"
+                disabled={!bill || addItem.isPending}
+                className="min-h-12 shrink-0 rounded-2xl px-4"
+              >
+                {t("addBarcode")}
+              </Button>
+            </form>
             <label className="mt-3 block">
               <span className="text-sm font-medium">{t("noteLabel")}</span>
               <input

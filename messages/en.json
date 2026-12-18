@@ -820,6 +820,9 @@
     "menuBody": "Tap a product to add one line.",
     "searchLabel": "Search menu",
     "searchPlaceholder": "Search products",
+    "barcodeLabel": "Product barcode",
+    "barcodePlaceholder": "Scan barcode and press Enter",
+    "addBarcode": "Add barcode",
     "noteLabel": "Note for next item",
     "notePlaceholder": "For example: no sugar",
     "noProducts": "No matching products.",
@@ -866,6 +869,10 @@
     "writeDenied": "You are not allowed to make changes in this workspace.",
     "versionConflict": "This order changed elsewhere. The latest version is shown; review it before continuing.",
     "addError": "The item could not be added.",
+    "barcodeRequired": "Scan or enter a product barcode.",
+    "barcodeNotFound": "No product was found for this barcode.",
+    "barcodeInactive": "This barcode belongs to an inactive product.",
+    "barcodeError": "The barcode could not be added.",
     "removeError": "The item could not be removed."
   },
   "TablesPage": {

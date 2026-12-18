@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enMessages from "../../../../messages/en.json";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { BillsPageContent } from "@/features/bills/components/bills-page-content";
+import { ApiError } from "@/lib/api/client";
 
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -39,6 +40,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
   changeDueKurus: 500,
   unappliedPaymentKurus: 500,
 }));
+const mockAddItemMutate = vi.fn(async () => ({}));
 const mockCloseBillMutate = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
@@ -124,7 +126,10 @@ vi.mock("@/features/bills/hooks/use-open-bill", () => ({
   useOpenBill: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 vi.mock("@/features/bills/hooks/use-add-bill-item", () => ({
-  useAddBillItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useAddBillItem: () => ({
+    mutateAsync: mockAddItemMutate,
+    isPending: false,
+  }),
 }));
 vi.mock("@/features/bills/hooks/use-remove-bill-item", () => ({
   useRemoveBillItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -161,6 +166,7 @@ function renderPage() {
 
 beforeEach(() => {
   mockRecordPaymentMutate.mockClear();
+  mockAddItemMutate.mockClear();
   mockCloseBillMutate.mockClear();
 });
 
@@ -169,6 +175,60 @@ afterEach(() => {
 });
 
 describe("BillsPageContent payment amount", () => {
+  it("adds a scanned barcode as a bill item", async () => {
+    renderPage();
+
+    const barcodeInput = screen.getByLabelText(
+      enMessages.BillsPage.barcodeLabel,
+    );
+    fireEvent.change(barcodeInput, { target: { value: "8690000000012" } });
+    fireEvent.submit(barcodeInput.closest("form") as HTMLFormElement);
+
+    await waitFor(() => {
+      expect(mockAddItemMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        barcode: "8690000000012",
+        quantity: 1,
+        version: 2,
+      });
+    });
+  });
+
+  it("localizes inactive and unknown barcode errors", async () => {
+    mockAddItemMutate.mockRejectedValueOnce(
+      new ApiError({
+        status: 409,
+        code: "PRODUCT_INACTIVE",
+        message: "Product is inactive.",
+      }),
+    );
+    renderPage();
+    const barcodeInput = screen.getByLabelText(
+      enMessages.BillsPage.barcodeLabel,
+    );
+    fireEvent.change(barcodeInput, { target: { value: "8690000000012" } });
+    fireEvent.submit(barcodeInput.closest("form") as HTMLFormElement);
+    expect(
+      await screen.findByText(enMessages.BillsPage.barcodeInactive),
+    ).toBeTruthy();
+
+    cleanup();
+    mockAddItemMutate.mockRejectedValueOnce(
+      new ApiError({ status: 404, code: "NOT_FOUND", message: "Not found." }),
+    );
+    renderPage();
+    const secondBarcodeInput = screen.getByLabelText(
+      enMessages.BillsPage.barcodeLabel,
+    );
+    fireEvent.change(secondBarcodeInput, {
+      target: { value: "8690000000013" },
+    });
+    fireEvent.submit(secondBarcodeInput.closest("form") as HTMLFormElement);
+    expect(
+      await screen.findByText(enMessages.BillsPage.barcodeNotFound),
+    ).toBeTruthy();
+  });
+
   it("sends an excess CASH amount directly for backend change calculation", async () => {
     renderPage();
 

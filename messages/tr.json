@@ -820,6 +820,9 @@
     "menuBody": "Bir satır eklemek için ürüne dokunun.",
     "searchLabel": "Menüde ara",
     "searchPlaceholder": "Ürün ara",
+    "barcodeLabel": "Ürün barkodu",
+    "barcodePlaceholder": "Barkodu okutun ve Enter'a basın",
+    "addBarcode": "Barkod ekle",
     "noteLabel": "Sonraki ürün notu",
     "notePlaceholder": "Örneğin: şekersiz",
     "noProducts": "Eşleşen ürün yok.",
@@ -866,6 +869,10 @@
     "writeDenied": "Bu çalışma alanında değişiklik yapmaya izniniz yok.",
     "versionConflict": "Bu sipariş başka bir ekranda değişti. En güncel sürüm gösterildi; devam etmeden kontrol edin.",
     "addError": "Ürün eklenemedi.",
+    "barcodeRequired": "Bir ürün barkodu okutun veya girin.",
+    "barcodeNotFound": "Bu barkoda ait ürün bulunamadı.",
+    "barcodeInactive": "Bu barkod pasif bir ürüne ait.",
+    "barcodeError": "Barkodlu ürün eklenemedi.",
     "removeError": "Ürün kaldırılamadı."
   },
   "TablesPage": {
