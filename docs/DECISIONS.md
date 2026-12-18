@@ -295,6 +295,18 @@ Notes:
 - **Revisit if:** the owner supplies a formal brand guide, a dedicated tablet/native product replaces
   the web POS, or real user research shows that a workspace model harms counter speed.
 
+## D15 - Reports chart implementation (owner decision, 2026-12-18)
+
+- **Decision:** Use lightweight CSS bars for the reports workspace. Do not add a chart package or
+  create a new runtime dependency.
+- **Reason:** Reports only need a small number of server-backed comparisons, so CSS bars keep the
+  initial POS bundle small, work on touch tablets, and let the existing responsive layout show the
+  same values as the accessible lists without introducing another chart abstraction.
+- **Rejected alternative:** A lazy-loaded chart library, which would add dependency and bundle
+  maintenance for a surface that does not currently need axes, zooming or interaction-heavy charts.
+- **Revisit if:** Reports gain time-series navigation, tooltips, zooming, or other chart interactions
+  that CSS bars cannot represent accessibly.
+
 ## D16 - Public QR menu indexing (owner decision, 2026-12-18)
 
 - **Decision:** Public QR menu pages are indexable. Owners may share the stable QR link directly with

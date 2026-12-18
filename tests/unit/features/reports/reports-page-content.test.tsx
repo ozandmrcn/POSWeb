@@ -50,6 +50,7 @@ describe("ReportsPageContent", () => {
     cleanup();
     server.resetHandlers();
     vi.resetAllMocks();
+    vi.useRealTimers();
   });
 
   afterAll(() => {
@@ -94,6 +95,34 @@ describe("ReportsPageContent", () => {
       // Total revenue card shows the amount
       const revenueElements = screen.getAllByText(/1,140\.00/);
       expect(revenueElements.length).toBeGreaterThanOrEqual(1);
+      expect(
+        screen.getByRole("region", { name: "Bill type chart" }),
+      ).not.toBeNull();
+    });
+
+    it("starts on the business date instead of the browser UTC date", () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-01-05T22:30:00.000Z"));
+      mockDaily.mockReturnValue({
+        data: undefined,
+        isLoading: true,
+        isError: false,
+      } as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      expect(mockDaily).toHaveBeenCalledWith("2026-01-06");
     });
 
     it("renders loading skeleton while fetching", async () => {
@@ -173,6 +202,18 @@ describe("ReportsPageContent", () => {
               vatKurus: 1554,
               discountKurus: 0,
             },
+            {
+              method: "MEAL_VOUCHER",
+              totalKurus: 50000,
+              vatKurus: 454,
+              discountKurus: 0,
+            },
+            {
+              method: "OTHER",
+              totalKurus: 21000,
+              vatKurus: 200,
+              discountKurus: 0,
+            },
           ],
           billTypeTotals: [
             { billType: "DINE_IN", count: 24 },
@@ -200,6 +241,48 @@ describe("ReportsPageContent", () => {
       );
       expect(screen.getByText(/Range 2026-01-01/)).not.toBeNull();
       expect(screen.getByText("36")).not.toBeNull();
+      expect(screen.getAllByText("Meal voucher").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Other").length).toBeGreaterThan(0);
+      expect(
+        screen.getByRole("region", { name: "Payment method chart" }),
+      ).not.toBeNull();
+    });
+
+    it("does not query ranges longer than the inclusive 366-day limit", () => {
+      mockDaily.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetDailyReport>);
+      mockRange.mockReturnValue({
+        data: undefined,
+        isLoading: false,
+        isError: false,
+      } as ReturnType<typeof useGetRangeReport>);
+
+      render(
+        <NextIntlClientProvider locale="en" messages={enMessages}>
+          <QueryClientProvider client={createQueryClient()}>
+            <ReportsPageContent />
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+
+      fireEvent.click(screen.getByRole("tab", { name: /^Range$/ }));
+      fireEvent.change(screen.getByLabelText("From"), {
+        target: { value: "2026-01-01" },
+      });
+      fireEvent.change(screen.getByLabelText("To"), {
+        target: { value: "2027-01-02" },
+      });
+
+      expect(
+        screen.getByText("Choose a range of 366 calendar days or fewer."),
+      ).not.toBeNull();
+      expect(mockRange).toHaveBeenLastCalledWith(
+        { from: "2026-01-01", to: "2027-01-02" },
+        { enabled: false },
+      );
     });
   });
 

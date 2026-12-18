@@ -23,11 +23,32 @@ import { useGetDailyReport } from "../hooks/use-get-daily-report";
 import { useGetRangeReport } from "../hooks/use-get-range-report";
 import type { DailyReportRange } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
+import {
+  formatBusinessDate,
+  inclusiveDateDistance,
+} from "@/lib/dates/business-date";
 
 type ReportView = "daily" | "range";
+type CsvValue = string | number;
+type ChartItem = { label: string; value: number };
 
-function todayDate(): string {
-  return new Date().toISOString().slice(0, 10);
+function escapeCsv(value: CsvValue): string {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function downloadCsv(fileName: string, rows: CsvValue[][]): void {
+  const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\r\n");
+  const blob = new Blob([`\uFEFF${csv}`], {
+    type: "text/csv;charset=utf-8",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 function billTypeIcon(billType: string): string {
@@ -43,20 +64,80 @@ function billTypeIcon(billType: string): string {
   }
 }
 
+function ReportBarChart({
+  title,
+  items,
+  formatValue,
+}: {
+  title: string;
+  items: ChartItem[];
+  formatValue: (value: number) => string;
+}) {
+  const maximum = Math.max(...items.map((item) => item.value), 0);
+
+  return (
+    <section
+      className="mt-6 hidden rounded-2xl border bg-secondary/40 p-4 md:block"
+      aria-label={title}
+      data-report-chart="true"
+    >
+      <h4 className="text-sm font-semibold">{title}</h4>
+      <div className="mt-4 grid gap-3">
+        {items.map((item) => {
+          const width = maximum > 0 ? (item.value / maximum) * 100 : 0;
+          return (
+            <div key={item.label} className="grid gap-1.5">
+              <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate">{item.label}</span>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {formatValue(item.value)}
+                </span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-background">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+                  style={{ width: `${width}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 export function ReportsPageContent() {
   const t = useTranslations("ReportsPage");
   const locale = useLocale();
   const [view, setView] = useState<ReportView>("daily");
 
-  const [dailyDate, setDailyDate] = useState(todayDate());
+  const [dailyDate, setDailyDate] = useState(() => formatBusinessDate());
   const [rangeFrom, setRangeFrom] = useState<string | null>(null);
   const [rangeTo, setRangeTo] = useState<string | null>(null);
 
+  const rangeDayCount =
+    rangeFrom && rangeTo ? inclusiveDateDistance(rangeFrom, rangeTo) : null;
+  const rangeIsComplete = Boolean(rangeFrom && rangeTo);
+  const rangeError = !rangeIsComplete
+    ? rangeFrom || rangeTo
+      ? "rangeIncomplete"
+      : null
+    : rangeDayCount === null
+      ? "rangeInvalidOrder"
+      : rangeDayCount > 366
+        ? "rangeTooLong"
+        : null;
+  const rangeIsValid = rangeError === null && rangeIsComplete;
+
   const daily = useGetDailyReport(dailyDate);
-  const range = useGetRangeReport({
-    from: rangeFrom ?? undefined,
-    to: rangeTo ?? undefined,
-  });
+  const range = useGetRangeReport(
+    {
+      from: rangeFrom ?? undefined,
+      to: rangeTo ?? undefined,
+    },
+    { enabled: rangeIsValid },
+  );
 
   const dailyData = daily.data;
   const rangeData = range.data as DailyReportRange | undefined;
@@ -68,6 +149,65 @@ export function ReportsPageContent() {
 
   const dailyHasData = showDaily && Boolean(dailyData);
   const rangeHasData = showRange && Boolean(rangeData);
+
+  function exportDailyReport(): void {
+    if (!dailyData) return;
+
+    downloadCsv(`daily-report-${dailyData.date}.csv`, [
+      [t("csv.reportType"), t("csv.daily")],
+      [t("csv.date"), dailyData.date],
+      [t("csv.currency"), dailyData.currency],
+      [t("csv.totalRevenueKurus"), dailyData.totalKurus],
+      [t("csv.billsClosed"), dailyData.billCount],
+      [],
+      [t("csv.billType"), t("csv.count")],
+      ...dailyData.billTypeCounts.map((billType) => [
+        t(`billTypes.${billType.billType.toLowerCase()}`),
+        billType.count,
+      ]),
+      [],
+      [t("csv.product"), t("csv.unitsSold"), t("csv.totalKurus")],
+      ...dailyData.products.map((product) => [
+        product.productName,
+        product.quantity,
+        product.totalKurus,
+      ]),
+    ]);
+  }
+
+  function exportRangeReport(): void {
+    if (!rangeData) return;
+
+    downloadCsv(`range-report-${rangeData.from}-${rangeData.to}.csv`, [
+      [t("csv.reportType"), t("csv.range")],
+      [t("csv.from"), rangeData.from],
+      [t("csv.to"), rangeData.to],
+      [t("csv.currency"), currency],
+      [t("csv.grandTotalKurus"), rangeData.grandTotalKurus],
+      [t("csv.billsClosed"), rangeData.grandBillCount],
+      [t("csv.totalVatKurus"), rangeData.totalVatKurus],
+      [t("csv.totalDiscountKurus"), rangeData.totalDiscountKurus],
+      [],
+      [
+        t("csv.paymentMethod"),
+        t("csv.totalKurus"),
+        t("csv.vatKurus"),
+        t("csv.discountKurus"),
+      ],
+      ...rangeData.paymentMethodTotals.map((paymentMethod) => [
+        t(`paymentMethods.${paymentMethod.method.toLowerCase()}`),
+        paymentMethod.totalKurus,
+        paymentMethod.vatKurus,
+        paymentMethod.discountKurus,
+      ]),
+      [],
+      [t("csv.billType"), t("csv.count")],
+      ...rangeData.billTypeTotals.map((billType) => [
+        t(`billTypes.${billType.billType.toLowerCase()}`),
+        billType.count,
+      ]),
+    ]);
+  }
 
   if (loading && !dailyHasData && !rangeHasData) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -101,6 +241,14 @@ export function ReportsPageContent() {
         <p className="mt-3 max-w-prose text-base leading-7 text-muted-foreground">
           {t("body")}
         </p>
+        <div className="mt-5 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+          <p className="rounded-2xl border bg-background/60 px-3 py-2">
+            {t("businessDateNote")}
+          </p>
+          <p className="rounded-2xl border bg-background/60 px-3 py-2">
+            {t("excludedRecordsNote")}
+          </p>
+        </div>
       </header>
 
       {/* View selector */}
@@ -179,7 +327,7 @@ export function ReportsPageContent() {
                 />
                 <button
                   type="button"
-                  onClick={() => setDailyDate(todayDate())}
+                  onClick={() => setDailyDate(formatBusinessDate())}
                   className="touch-target-primary inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98]"
                 >
                   {t("today")}
@@ -198,11 +346,20 @@ export function ReportsPageContent() {
                       {t("dateCurrency", { currency })}
                     </p>
                   </div>
-                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                    <span aria-hidden="true" className="size-7">
-                      📊
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={exportDailyReport}
+                      className="touch-target inline-flex items-center justify-center rounded-xl border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {t("exportCsv")}
+                    </button>
+                    <span className="hidden size-14 place-items-center rounded-2xl bg-primary/10 text-primary sm:grid">
+                      <span aria-hidden="true" className="size-7">
+                        📊
+                      </span>
                     </span>
-                  </span>
+                  </div>
                 </div>
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -272,6 +429,17 @@ export function ReportsPageContent() {
                     )}
                   </div>
                 </div>
+
+                {dailyData.billTypeCounts.length > 0 && (
+                  <ReportBarChart
+                    title={t("dailyChartTitle")}
+                    items={dailyData.billTypeCounts.map((billType) => ({
+                      label: `${billTypeIcon(billType.billType)} ${t(`billTypes.${billType.billType.toLowerCase()}`)}`,
+                      value: billType.count,
+                    }))}
+                    formatValue={(value) => String(value)}
+                  />
+                )}
 
                 {/* Product sales */}
                 <div className="mt-6">
@@ -364,6 +532,8 @@ export function ReportsPageContent() {
                     value={rangeFrom ?? ""}
                     onChange={(e) => setRangeFrom(e.target.value || null)}
                     min="2020-01-01"
+                    aria-invalid={Boolean(rangeError)}
+                    aria-describedby="range-validation"
                     className="min-w-0 h-12 w-full rounded-xl border bg-background px-3 py-2 text-base text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                   />
                 </div>
@@ -380,13 +550,23 @@ export function ReportsPageContent() {
                     value={rangeTo ?? ""}
                     onChange={(e) => setRangeTo(e.target.value || null)}
                     min="2020-01-01"
+                    aria-invalid={Boolean(rangeError)}
+                    aria-describedby="range-validation"
                     className="min-w-0 h-12 w-full rounded-xl border bg-background px-3 py-2 text-base text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                   />
                 </div>
               </div>
-              <div className="mt-5 rounded-2xl bg-secondary/60 px-3 py-2">
+              <div
+                id="range-validation"
+                aria-live="polite"
+                className={`mt-5 rounded-2xl px-3 py-2 ${rangeError ? "border border-destructive/40 bg-destructive/10 text-destructive" : "bg-secondary/60"}`}
+              >
                 <span className="text-sm text-muted-foreground">
-                  {t("maxDays")}
+                  {rangeError
+                    ? t(rangeError)
+                    : rangeDayCount
+                      ? `${t("maxDays")} · ${t("selectedDays", { count: rangeDayCount })}`
+                      : t("maxDays")}
                 </span>
               </div>
             </div>
@@ -407,11 +587,20 @@ export function ReportsPageContent() {
                       {t("dateCurrency", { currency })}
                     </p>
                   </div>
-                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
-                    <span aria-hidden="true" className="size-7">
-                      📈
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={exportRangeReport}
+                      className="touch-target inline-flex items-center justify-center rounded-xl border px-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    >
+                      {t("exportCsv")}
+                    </button>
+                    <span className="hidden size-14 place-items-center rounded-2xl bg-primary/10 text-primary sm:grid">
+                      <span aria-hidden="true" className="size-7">
+                        📈
+                      </span>
                     </span>
-                  </span>
+                  </div>
                 </div>
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -492,6 +681,23 @@ export function ReportsPageContent() {
                     )}
                   </div>
                 </div>
+
+                {rangeData.paymentMethodTotals.length > 0 && (
+                  <ReportBarChart
+                    title={t("rangeChartTitle")}
+                    items={rangeData.paymentMethodTotals.map(
+                      (paymentMethod) => ({
+                        label: t(
+                          `paymentMethods.${paymentMethod.method.toLowerCase()}`,
+                        ),
+                        value: paymentMethod.totalKurus,
+                      }),
+                    )}
+                    formatValue={(value) =>
+                      formatMoney(value, currency, locale)
+                    }
+                  />
+                )}
 
                 {/* Bill types */}
                 <div className="mt-6">

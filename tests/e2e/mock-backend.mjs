@@ -393,6 +393,92 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/reports/daily" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const date = url.searchParams.get("date");
+    if (!date) {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "A report date is required.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      date,
+      currency: "TRY",
+      totalKurus: 114000,
+      billCount: 12,
+      billTypeCounts: [
+        { billType: "DINE_IN", count: 8 },
+        { billType: "TAKEAWAY", count: 3 },
+        { billType: "COUNTER", count: 1 },
+      ],
+      products: [
+        {
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          quantity: 12,
+          totalKurus: 114000,
+        },
+      ],
+    });
+    return;
+  }
+
+  if (path === "/v1/reports/range" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const from = url.searchParams.get("from");
+    const to = url.searchParams.get("to");
+    if (!from || !to) {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "A report range is required.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      from,
+      to,
+      grandTotalKurus: 342000,
+      grandBillCount: 36,
+      totalVatKurus: 3109,
+      totalDiscountKurus: 200,
+      paymentMethodTotals: [
+        {
+          method: "CASH",
+          totalKurus: 171000,
+          vatKurus: 1555,
+          discountKurus: 100,
+        },
+        {
+          method: "CARD",
+          totalKurus: 100000,
+          vatKurus: 900,
+          discountKurus: 50,
+        },
+        {
+          method: "MEAL_VOUCHER",
+          totalKurus: 50000,
+          vatKurus: 454,
+          discountKurus: 50,
+        },
+        { method: "OTHER", totalKurus: 21000, vatKurus: 200, discountKurus: 0 },
+      ],
+      billTypeTotals: [
+        { billType: "DINE_IN", count: 24 },
+        { billType: "TAKEAWAY", count: 9 },
+        { billType: "COUNTER", count: 3 },
+      ],
+    });
+    return;
+  }
+
   if (path === "/v1/businesses" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
