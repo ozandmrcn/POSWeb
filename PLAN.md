@@ -1761,6 +1761,9 @@ work on the hosted preview (this also completes 10.5), with unverified parts lis
 [ ] Web PLAN 13.17 (agent) Close the phase: extend the 10.5 smoke list with counter sale, discount, split payment,
 kitchen ticket, QR menu scan and stock adjustment; refresh `docs/API-ENDPOINT-COVERAGE.md`, the parity
 matrix, README status and PLAN "Unverified or open".
+Blocker (2026-12-19): This phase-close item depends on human PLAN 13.16. The hosted backend/Vercel origin,
+CORS, payment return and live smoke flow are not configured or verified in this web-only checkout, so the
+agent must not claim phase closure or mark this item complete yet.
 Done when: every Phase 13 item is ticked or explicitly postponed by the owner, and CI is green.
 Done when: every backend feature in the README has a working, tested, translated screen or a documented
 reason it does not (hardware or integrator blocked: fiscal `13.0`, invoices `14.0`).
