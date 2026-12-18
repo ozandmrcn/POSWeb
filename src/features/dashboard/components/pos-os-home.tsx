@@ -37,6 +37,7 @@ type AppDefinition = {
     | "menu"
     | "reports"
     | "staff"
+    | "staffWorkspace"
     | "profile"
     | "subscription";
   href:
@@ -45,6 +46,7 @@ type AppDefinition = {
     | "/menu"
     | "/reports"
     | "/staff"
+    | "/staff-workspace"
     | "/profile"
     | "/subscription";
   icon: LucideIcon;
@@ -81,6 +83,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/staff",
     icon: UsersRound,
     tone: "bg-accent text-accent-foreground",
+  },
+  {
+    key: "staffWorkspace",
+    href: "/staff-workspace",
+    icon: LayoutGrid,
+    tone: "bg-primary/15 text-primary",
   },
   {
     key: "profile",
@@ -145,6 +153,9 @@ export function PosOsHome() {
   const role = me.data?.userRole;
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
+    if (app.key === "staffWorkspace") {
+      return role === "CASHIER" || role === "WAITER";
+    }
     if (app.key === "staff" || app.key === "subscription") {
       return role === "OWNER";
     }

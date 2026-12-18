@@ -29,6 +29,15 @@ describe("POS role routes", () => {
     expect(roleCanAccessPath("WAITER", "OWNER_OR_CASHIER")).toBe(false);
   });
 
+  it("keeps the staff work center available only to cashier and waiter roles", () => {
+    expect(requiredRoleForPath("/staff-workspace")).toBe("STAFF");
+    expect(requiredRoleForPath("/staff-workspace/profile")).toBe("STAFF");
+    expect(roleCanAccessPath("CASHIER", "STAFF")).toBe(true);
+    expect(roleCanAccessPath("WAITER", "STAFF")).toBe(true);
+    expect(roleCanAccessPath("OWNER", "STAFF")).toBe(false);
+    expect(roleCanAccessPath(null, "STAFF")).toBe(false);
+  });
+
   it("keeps the payment return route reachable for pending businesses", () => {
     expect(isBillingPath("/payment")).toBe(true);
     expect(isBillingPath("/payment/return")).toBe(true);

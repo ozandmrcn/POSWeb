@@ -267,6 +267,28 @@
       }
     }
   },
+  "StaffWorkspace": {
+    "loading": "Opening your work center",
+    "errorTitle": "Work center unavailable",
+    "errorBody": "Your staff profile could not be loaded. Try again in a moment.",
+    "eyebrow": "Staff work center",
+    "title": "Ready for service",
+    "welcome": "Welcome, {name}. Choose the workspace you need next.",
+    "roles": {
+      "cashier": "Cashier",
+      "waiter": "Waiter"
+    },
+    "readOnlyTitle": "Read-only access",
+    "readOnlyBody": "This business is not currently active. Read actions remain available; the backend controls which writes are allowed.",
+    "actionsEyebrow": "Frequent tools",
+    "actionsTitle": "Start the next task",
+    "actions": {
+      "tables": "Open tables",
+      "bills": "Work with bills",
+      "menu": "Browse the menu"
+    },
+    "honesty": "Your role and business access come from the server. Shift assignments, attendance and sales totals are not shown until the backend provides those resources."
+  },
   "AdminShell": {
     "skipToContent": "Skip to content",
     "title": "Admin panel",

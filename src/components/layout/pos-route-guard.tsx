@@ -34,11 +34,16 @@ export function getPosAccessState(
   return "FULL";
 }
 
-export type PosRoleRequirement = "OWNER" | "OWNER_OR_CASHIER";
+export type PosRoleRequirement = "OWNER" | "OWNER_OR_CASHIER" | "STAFF";
 
 export function requiredRoleForPath(
   pathname: string,
 ): PosRoleRequirement | null {
+  if (
+    pathname === "/staff-workspace" ||
+    pathname.startsWith("/staff-workspace/")
+  )
+    return "STAFF";
   if (pathname === "/staff" || pathname.startsWith("/staff/")) return "OWNER";
   if (pathname === "/subscription" || pathname.startsWith("/subscription/")) {
     return "OWNER";
@@ -55,6 +60,7 @@ export function roleCanAccessPath(
 ): boolean {
   if (!requirement) return true;
   if (requirement === "OWNER") return role === "OWNER";
+  if (requirement === "STAFF") return role === "CASHIER" || role === "WAITER";
   return role === "OWNER" || role === "CASHIER";
 }
 

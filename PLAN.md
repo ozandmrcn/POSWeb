@@ -1339,7 +1339,21 @@ the backend:
   - Verified: `npm run format:check`, `npm run lint -- --max-warnings=0`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (62 files / 499 tests), `npm run build`, and
     `npx playwright test tests/e2e/auth.spec.ts --workers=1`.
-- [ ] Web PLAN 12.3 Implement the cashier/waiter staff workspace and role-aware dashboard launcher.
+- [x] Web PLAN 12.3 Implement the cashier/waiter staff workspace and role-aware dashboard launcher.
+  - Added the backend-role-protected `/staff-workspace` route for CASHIER and WAITER accounts.
+    The workspace reads `/v1/auth/me` and `/v1/staff/profile` through the existing hooks, shows
+    only server-owned identity/business context, provides touch-friendly links to Tables, Bills and
+    Menu, and handles loading, profile errors and non-ACTIVE read-only access without inventing
+    shifts, assignments, attendance or sales totals.
+  - The dashboard launcher now exposes a translated My Work application only for CASHIER/WAITER;
+    OWNER-only Staff and Subscription plus the existing Reports restriction remain backend-role
+    filtered. The route guard rejects owners and claim-less users from the staff workspace.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run typecheck`, `npm run i18n:check`,
+    `npm test -- --run` (62 files / 500 tests), `npm run build`, and focused route/launcher tests
+    (9/9). The build includes `/en/staff-workspace` and `/tr/staff-workspace`.
+  - Not verified: an authenticated cashier/waiter browser run against a live backend and real-device
+    visual inspection; the local e2e mock currently has owner-oriented session fixtures. No shift or
+    business-settings UI was added because the backend does not expose those contracts.
 - [ ] Web PLAN 12.4 Expose Stock and QR Menus as optional dashboard applications and complete their
   loading, empty, read-only and feature-disabled states.
 - [ ] Web PLAN 12.5 Add the Settings route only after the backend approves and implements the business

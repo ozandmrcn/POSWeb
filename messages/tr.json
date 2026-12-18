@@ -267,6 +267,28 @@
       }
     }
   },
+  "StaffWorkspace": {
+    "loading": "Çalışma merkeziniz açılıyor",
+    "errorTitle": "Çalışma merkezi kullanılamıyor",
+    "errorBody": "Personel profiliniz yüklenemedi. Biraz sonra tekrar deneyin.",
+    "eyebrow": "Personel çalışma merkezi",
+    "title": "Servise hazırsınız",
+    "welcome": "Hoş geldiniz, {name}. Sıradaki görev için bir çalışma alanı seçin.",
+    "roles": {
+      "cashier": "Kasiyer",
+      "waiter": "Garson"
+    },
+    "readOnlyTitle": "Salt okunur erişim",
+    "readOnlyBody": "Bu işletme şu anda aktif değil. Okuma işlemleri kullanılabilir; yazma yetkilerini backend belirler.",
+    "actionsEyebrow": "Sık kullanılan araçlar",
+    "actionsTitle": "Sıradaki görevi başlatın",
+    "actions": {
+      "tables": "Masaları aç",
+      "bills": "Hesaplarla çalış",
+      "menu": "Menüye göz at"
+    },
+    "honesty": "Rolünüz ve işletme erişiminiz sunucudan gelir. Backend bu kaynakları sağlamadan vardiya atamaları, devam durumu ve satış toplamları gösterilmez."
+  },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",
     "title": "Yönetim paneli",

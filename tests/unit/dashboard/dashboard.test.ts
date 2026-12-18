@@ -25,6 +25,8 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('data-pos-os-home="true"');
     expect(launcher).toContain('t("systemTitle")');
     expect(launcher).toContain('t("launcherTitle")');
+    expect(launcher).toContain('key: "staffWorkspace"');
+    expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 
