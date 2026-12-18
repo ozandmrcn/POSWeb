@@ -102,7 +102,30 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
       changeDueKurus: 500,
       unappliedPaymentKurus: 500,
       version: 2,
-      items: [],
+      items: [
+        {
+          id: "item-tea-1",
+          productId: "product-tea",
+          productName: "Tea",
+          unitPriceKurus: 1500,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1500,
+        },
+        {
+          id: "item-tea-2",
+          productId: "product-tea",
+          productName: "Tea",
+          unitPriceKurus: 1500,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1500,
+        },
+      ],
       payments: [
         {
           id: "payment-cash",
@@ -235,6 +258,13 @@ describe("BillsPageContent payment amount", () => {
     expect(
       screen.getByRole("button", { name: enMessages.BillsPage.printReceipt }),
     ).toBeTruthy();
+  });
+
+  it("groups identical bill lines into one compact quantity row", async () => {
+    renderPage();
+
+    expect(await screen.findByText(/2 ×/)).toBeTruthy();
+    expect(screen.getAllByText("Tea").length).toBeGreaterThan(0);
   });
 
   it("does not print when a payment is recorded", async () => {

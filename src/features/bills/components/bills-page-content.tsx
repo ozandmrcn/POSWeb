@@ -46,6 +46,47 @@ function itemNote(item: BillItem): string | null {
   return typeof note === "string" && note.length > 0 ? note : null;
 }
 
+interface BillItemGroup {
+  key: string;
+  sourceItems: BillItem[];
+  productName: string;
+  unitPriceKurus: number;
+  quantity: number;
+  lineTotalKurus: number;
+  note: string | null;
+  imageUrl: string | null;
+}
+
+function groupBillItems(
+  items: BillItem[],
+  imageByProductId: Map<string, string | null>,
+): BillItemGroup[] {
+  const groups = new Map<string, BillItemGroup>();
+  for (const item of items) {
+    const productId = item.productId as unknown as string | null;
+    const note = itemNote(item);
+    const key = `${productId ?? item.productName}|${item.unitPriceKurus}|${note ?? ""}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.sourceItems.push(item);
+      existing.quantity += item.quantity;
+      existing.lineTotalKurus += item.lineTotalKurus;
+      continue;
+    }
+    groups.set(key, {
+      key,
+      sourceItems: [item],
+      productName: item.productName,
+      unitPriceKurus: item.unitPriceKurus,
+      quantity: item.quantity,
+      lineTotalKurus: item.lineTotalKurus,
+      note,
+      imageUrl: productId ? (imageByProductId.get(productId) ?? null) : null,
+    });
+  }
+  return [...groups.values()];
+}
+
 function isVersionConflict(error: unknown): boolean {
   return error instanceof ApiError && error.code === "VERSION_CONFLICT";
 }
@@ -370,6 +411,17 @@ export function BillsPageContent() {
     );
   }, [locale, products.data?.data, search]);
 
+  const productImageById = useMemo(
+    () =>
+      new Map(
+        (products.data?.data ?? []).map((product) => [
+          product.id,
+          typeof product.imageUrl === "string" ? product.imageUrl : null,
+        ]),
+      ),
+    [products.data?.data],
+  );
+
   const formatMoney = (amountKurus: number, currency: string) =>
     numericValue(amountKurus) === null
       ? t("amountUnavailable")
@@ -570,6 +622,11 @@ export function BillsPageContent() {
     bills.isLoading ||
     products.isLoading ||
     tables.isLoading;
+  const bill = selectedBill.data;
+  const groupedBillItems = useMemo(
+    () => groupBillItems(bill?.items ?? [], productImageById),
+    [bill?.items, productImageById],
+  );
 
   if (loading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -581,7 +638,6 @@ export function BillsPageContent() {
     );
   }
 
-  const bill = selectedBill.data;
   const unappliedPaymentKurus = bill
     ? numericValue(bill.unappliedPaymentKurus)
     : null;
@@ -814,36 +870,47 @@ export function BillsPageContent() {
                   </span>
                 </div>
                 <div className="mt-5 grid gap-2">
-                  {bill.items.map((item) => (
+                  {groupedBillItems.map((group) => (
                     <article
-                      key={item.id}
-                      className="rounded-2xl border bg-background p-3"
+                      key={group.key}
+                      className="rounded-2xl border bg-background p-2.5 sm:p-3"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
+                      <div className="flex items-center gap-3">
+                        <ProductImage
+                          src={group.imageUrl}
+                          alt={group.productName}
+                          sizes="48px"
+                          className="size-12 shrink-0 rounded-xl"
+                        />
+                        <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold">
-                            {item.productName}
+                            {group.productName}
                           </p>
                           <p className="mt-1 text-sm text-muted-foreground">
-                            {item.quantity} ×{" "}
-                            {formatMoney(item.unitPriceKurus, bill.currency)}
+                            {group.quantity} ×{" "}
+                            {formatMoney(group.unitPriceKurus, bill.currency)}
                           </p>
-                          {itemNote(item) && (
+                          {group.note && (
                             <p className="mt-2 text-sm text-muted-foreground">
-                              {itemNote(item)}
+                              {group.note}
                             </p>
                           )}
                         </div>
-                        <div className="flex shrink-0 flex-col items-end gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                           <span className="font-semibold">
-                            {formatMoney(item.lineTotalKurus, bill.currency)}
+                            {formatMoney(group.lineTotalKurus, bill.currency)}
                           </span>
                           <button
                             type="button"
                             aria-label={t("removeItem", {
-                              name: item.productName,
+                              name: group.productName,
                             })}
-                            onClick={() => void handleRemoveItem(item.id)}
+                            onClick={() =>
+                              void handleRemoveItem(
+                                group.sourceItems[group.sourceItems.length - 1]
+                                  .id,
+                              )
+                            }
                             disabled={removeItem.isPending}
                             className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                           >
