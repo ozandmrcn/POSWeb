@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   ImageOff,
@@ -69,6 +69,7 @@ export function ProductImageManager({
   const [showDefaultPicker, setShowDefaultPicker] = useState(false);
   const [selectedDefaultImage, setSelectedDefaultImage] =
     useState<DefaultProductImage | null>(null);
+  const selectedDefaultPreviewRef = useRef<HTMLDivElement>(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [showGeneratePreview, setShowGeneratePreview] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -84,6 +85,16 @@ export function ProductImageManager({
 
   const { data: defaultImagesData, isLoading: defaultImagesLoading } =
     useListDefaultProductImages({ businessId, enabled: showDefaultPicker });
+
+  useEffect(() => {
+    if (!selectedDefaultImage) return;
+    selectedDefaultPreviewRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "nearest",
+    });
+  }, [selectedDefaultImage]);
 
   function handleUploadError(err: unknown): string {
     const apiErr = err as { status?: number; code?: string };
@@ -297,7 +308,10 @@ export function ProductImageManager({
                         })}
                       </div>
                       {selectedDefaultImage && (
-                        <div className="grid gap-4 rounded-2xl border bg-background p-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center">
+                        <div
+                          ref={selectedDefaultPreviewRef}
+                          className="grid gap-4 rounded-2xl border bg-background p-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"
+                        >
                           <ProductImage
                             src={selectedDefaultImage.imageUrl}
                             alt={selectedDefaultImage.nameEn}
