@@ -1733,9 +1733,20 @@ and English settings; both theme variants and real devices were not separately r
 backend, literal backend-process shutdown, real devices, physical printers, or production hosting. The offline
 path is covered by aborting `/v1/health` in the browser against the mock backend. Backend health and `/ws` contracts
 matched the consulted backend controller/README and web OpenAPI snapshot; no backend gap was found.
-[ ] Web PLAN 13.15 (agent, needs D18) Camera barcode scanning on the bill screen per D18: a camera button next
+[x] Web PLAN 13.15 (agent, needs D18) Camera barcode scanning on the bill screen per D18: a camera button next
 to the barcode field, permission and no-camera states, tracks stopped when the dialog closes, no image
 stored, keyboard-wedge and manual entry remain. Done when: the chosen approach adds a known product on a phone.
+Report (2026-12-18): Added the lazy-loaded `@zxing/browser` scanner modal and camera button to Bills. It only
+requests camera access after the explicit button action, reports permission/no-camera/startup/error states,
+stops ZXing controls and every `MediaStreamTrack` on close/unmount, and sends only the detected text through
+the existing barcode bill-item mutation. Manual and Bluetooth input remain unchanged. Added localized copy,
+unit coverage for missing camera and cleanup, and the counter-sale E2E now opens/closes the scanner before its
+existing barcode flow. Commit: pending. Checks: format, lint with `--max-warnings=0`, typecheck, i18n parity,
+69 unit files / 523 tests, production build, and counter-sale Playwright E2E 4/4 against the mock backend.
+Mutation check: changing the cleanup assertion to expect tracks not to stop failed the focused scanner test;
+the assertion was restored. E2E viewports: phone 320, tablet portrait 768, tablet landscape 1024 and desktop
+1280. Not verified: real phone/tablet cameras, browser permission UX on real devices, hosted/live backend,
+physical scanners or printers. No image/frame is stored by the implementation. Commit: `3d6ccea`.
 Hosted backend and closing
 [ ] Web PLAN 13.16 (human, then agent) Wire the hosted backend. The production backend host is
 `https://ozan-pos-server.tail11c2da.ts.net` (Tailscale Funnel). This plan has not verified that server.
