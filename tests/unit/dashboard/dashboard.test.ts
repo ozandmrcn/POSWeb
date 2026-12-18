@@ -29,6 +29,9 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
     expect(launcher).toContain('app.key === "stock" || app.key === "qrMenus"');
     expect(launcher).toContain('key: "settings"');
+    expect(launcher).toContain("QuickAccessDialog");
+    expect(launcher).toContain('t("quickAccessButton")');
+    expect(launcher).toContain("saveLocalLauncherSettings");
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 

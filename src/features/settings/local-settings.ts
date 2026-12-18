@@ -4,11 +4,19 @@
  * select a tenant, change a role or alter receipt/business behavior.
  */
 export type OptionalLauncherApp = "stock" | "qrMenus";
+export type QuickAccessApp =
+  | "staff"
+  | "staffWorkspace"
+  | "stock"
+  | "qrMenus"
+  | "subscription"
+  | "settings";
 
 export interface LocalLauncherSettings {
   stock: boolean;
   qrMenus: boolean;
   receiptActions: boolean;
+  quickAccessApps: QuickAccessApp[];
 }
 
 export const LOCAL_SETTINGS_COOKIE = "pos_launcher_apps";
@@ -18,6 +26,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   stock: true,
   qrMenus: true,
   receiptActions: true,
+  quickAccessApps: [],
 };
 
 export function parseLocalLauncherSettings(
@@ -28,6 +37,12 @@ export function parseLocalLauncherSettings(
 
   for (const entry of value.split(",")) {
     const [key, state] = entry.split("=");
+    if (key === "quickAccess") {
+      settings.quickAccessApps = (state ?? "")
+        .split("|")
+        .filter(isQuickAccessApp) as QuickAccessApp[];
+      continue;
+    }
     if (key === "stock" || key === "qrMenus" || key === "receiptActions") {
       settings[key] = state !== "0";
     }
@@ -38,13 +53,30 @@ export function parseLocalLauncherSettings(
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"}`;
+  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")}`;
+}
+
+function isQuickAccessApp(value: string): value is QuickAccessApp {
+  return [
+    "staff",
+    "staffWorkspace",
+    "stock",
+    "qrMenus",
+    "subscription",
+    "settings",
+  ].includes(value as QuickAccessApp);
 }
 
 export function localLauncherCookieString(
   settings: LocalLauncherSettings,
 ): string {
   return `${LOCAL_SETTINGS_COOKIE}=${localLauncherCookieValue(settings)}; Path=/; Max-Age=${LOCAL_SETTINGS_MAX_AGE}; SameSite=Lax`;
+}
+
+export function saveLocalLauncherSettings(
+  settings: LocalLauncherSettings,
+): void {
+  document.cookie = localLauncherCookieString(settings);
 }
 
 export function readLocalLauncherSettings(): LocalLauncherSettings {

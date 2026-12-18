@@ -5,20 +5,44 @@
  */
 "use client";
 
-import { Check, PackageSearch, QrCode, ReceiptText } from "lucide-react";
+import {
+  Check,
+  CreditCard,
+  LayoutGrid,
+  PackageSearch,
+  QrCode,
+  ReceiptText,
+  Settings2,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
-  localLauncherCookieString,
   readLocalLauncherSettings,
+  saveLocalLauncherSettings,
   type LocalLauncherSettings,
   type OptionalLauncherApp,
+  type QuickAccessApp,
 } from "@/features/settings/local-settings";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { useSessionState } from "@/lib/session/use-session-state";
+
+const QUICK_ACCESS_OPTIONS: Array<{ key: QuickAccessApp; icon: LucideIcon }> = [
+  { key: "staff", icon: UsersRound },
+  { key: "staffWorkspace", icon: LayoutGrid },
+  { key: "stock", icon: PackageSearch },
+  { key: "qrMenus", icon: QrCode },
+  { key: "subscription", icon: CreditCard },
+  { key: "settings", icon: Settings2 },
+];
 
 export function LocalSettingsPage() {
   const t = useTranslations("LocalSettings");
+  const sessionState = useSessionState();
+  const me = useMe({ enabled: sessionState.status === "signed-in" });
   const [settings, setSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
@@ -32,7 +56,26 @@ export function LocalSettingsPage() {
 
   function toggle(app: OptionalLauncherApp) {
     const next = { ...settings, [app]: !settings[app] };
-    document.cookie = localLauncherCookieString(next);
+    saveLocalLauncherSettings(next);
+    setSettings(next);
+  }
+
+  function canUseQuickAccess(key: QuickAccessApp) {
+    const role = me.data?.userRole;
+    if (key === "staff" || key === "subscription") return role === "OWNER";
+    if (key === "staffWorkspace")
+      return role === "CASHIER" || role === "WAITER";
+    if (key === "stock" || key === "qrMenus")
+      return role === "OWNER" || role === "CASHIER";
+    return key === "settings";
+  }
+
+  function toggleQuickAccess(app: QuickAccessApp) {
+    const nextApps = settings.quickAccessApps.includes(app)
+      ? settings.quickAccessApps.filter((item) => item !== app)
+      : [...settings.quickAccessApps, app];
+    const next = { ...settings, quickAccessApps: nextApps };
+    saveLocalLauncherSettings(next);
     setSettings(next);
   }
 
@@ -95,7 +138,7 @@ export function LocalSettingsPage() {
                 ...settings,
                 receiptActions: !settings.receiptActions,
               };
-              document.cookie = localLauncherCookieString(next);
+              saveLocalLauncherSettings(next);
               setSettings(next);
             }}
             toggleLabel={t("toggleLabel", {
@@ -103,6 +146,35 @@ export function LocalSettingsPage() {
             })}
           />
         </div>
+      </section>
+
+      <section aria-labelledby="dock-settings-title" className="space-y-4">
+        <div>
+          <h2 id="dock-settings-title" className="text-2xl font-semibold">
+            {t("dockTitle")}
+          </h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("dockBody")}
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {QUICK_ACCESS_OPTIONS.filter(({ key }) => canUseQuickAccess(key)).map(
+            ({ key, icon: Icon }) => (
+              <PreferenceToggle
+                key={key}
+                active={settings.quickAccessApps.includes(key)}
+                icon={Icon}
+                label={t(`quickAccess.${key}.label`)}
+                description={t(`quickAccess.${key}.description`)}
+                onToggle={() => toggleQuickAccess(key)}
+                toggleLabel={t("toggleLabel", {
+                  app: t(`quickAccess.${key}.label`),
+                })}
+              />
+            ),
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">{t("dockCoreNote")}</p>
       </section>
 
       <p className="text-sm text-muted-foreground">{t("authorityNote")}</p>
@@ -119,7 +191,7 @@ function PreferenceToggle({
   toggleLabel,
 }: {
   active: boolean;
-  icon: typeof PackageSearch;
+  icon: LucideIcon;
   label: string;
   description: string;
   onToggle: () => void;

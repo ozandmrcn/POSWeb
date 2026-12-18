@@ -9,6 +9,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -18,14 +19,33 @@ import {
   ReceiptText,
   UserRound,
   UtensilsCrossed,
+  PackageSearch,
+  QrCode,
+  Settings2,
+  UserRound as StaffWorkspaceIcon,
+  UsersRound,
+  CreditCard,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
+import {
+  DEFAULT_LOCAL_LAUNCHER_SETTINGS,
+  readLocalLauncherSettings,
+  type LocalLauncherSettings,
+  type QuickAccessApp,
+} from "@/features/settings/local-settings";
 
 type NavItem = {
-  key: "dashboard" | "tables" | "bills" | "menu" | "reports" | "profile";
+  key:
+    | "dashboard"
+    | "tables"
+    | "bills"
+    | "menu"
+    | "reports"
+    | "profile"
+    | QuickAccessApp;
   href: string;
   icon: LucideIcon;
 };
@@ -37,6 +57,15 @@ const DOCK_ITEMS: NavItem[] = [
   { key: "menu", href: "/menu", icon: UtensilsCrossed },
   { key: "reports", href: "/reports", icon: ChartNoAxesCombined },
   { key: "profile", href: "/profile", icon: UserRound },
+];
+
+const OPTIONAL_DOCK_ITEMS: NavItem[] = [
+  { key: "staff", href: "/staff", icon: UsersRound },
+  { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
+  { key: "stock", href: "/stock", icon: PackageSearch },
+  { key: "qrMenus", href: "/qr-menus", icon: QrCode },
+  { key: "subscription", href: "/subscription", icon: CreditCard },
+  { key: "settings", href: "/settings", icon: Settings2 },
 ];
 
 const focusClassName =
@@ -62,9 +91,34 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const sessionState = useSessionState();
   const me = useMe({ enabled: sessionState.status === "signed-in" });
-  const visibleDockItems = DOCK_ITEMS.filter(
+  const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
+    DEFAULT_LOCAL_LAUNCHER_SETTINGS,
+  );
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setLocalSettings(readLocalLauncherSettings());
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  const coreDockItems = DOCK_ITEMS.filter(
     (item) => item.key !== "reports" || me.data?.userRole !== "WAITER",
   );
+  const optionalDockItems = OPTIONAL_DOCK_ITEMS.filter((item) => {
+    if (!localSettings.quickAccessApps.includes(item.key as QuickAccessApp)) {
+      return false;
+    }
+    const role = me.data?.userRole;
+    if (item.key === "staff" || item.key === "subscription")
+      return role === "OWNER";
+    if (item.key === "staffWorkspace")
+      return role === "CASHIER" || role === "WAITER";
+    if (item.key === "stock" || item.key === "qrMenus")
+      return role === "OWNER" || role === "CASHIER";
+    return item.key === "settings";
+  }).slice(0, 2);
+  const visibleDockItems = [...coreDockItems, ...optionalDockItems];
 
   return (
     <div className="pos-os-wallpaper flex h-dvh flex-col overflow-hidden">

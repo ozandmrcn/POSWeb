@@ -132,6 +132,10 @@
       "staff": "Personel",
       "profile": "Profil",
       "subscription": "Abonelik",
+      "settings": "Ayarlar",
+      "staffWorkspace": "Çalışma merkezim",
+      "stock": "Stok",
+      "qrMenus": "QR menüler",
       "workspace": "Çalışma alanları"
     },
     "demoAction": "Birincil işlem örneği"
@@ -233,8 +237,16 @@
     "offline": "Çevrimdışı",
     "modeLabel": "Ortam",
     "previewMode": "Önizleme modu",
-    "recentTitle": "Son uygulamalar",
-    "recentBody": "En sık kullandığınız çalışma alanlarına dönün.",
+    "recentTitle": "Hızlı erişim",
+    "recentBody": "Sık kullanmak istediğiniz araçları seçin.",
+    "quickAccessTitle": "Hızlı erişim",
+    "quickAccessEyebrow": "Kişisel kısayollar",
+    "quickAccessBody": "İsteğe bağlı araçları dashboard’a ve navbar’a ekleyin.",
+    "quickAccessButton": "Hızlı erişimi düzenle",
+    "selected": "Eklendi",
+    "add": "Ekle",
+    "close": "Kapat",
+    "quickAccessLimit": "Küçük ekranlarda kullanılabilirliği korumak için navbar’da en fazla iki isteğe bağlı araç görünür.",
     "dockLabel": "Uygulama dock'u",
     "homeLabel": "Ana ekran",
     "apps": {
@@ -354,6 +366,32 @@
     "qrMenusDescription": "İşletmenin yayınladığı adlandırılmış misafir menülerini gösterin.",
     "receiptActionsLabel": "Fiş işlemleri",
     "receiptActionsDescription": "Hesap çalışma alanında yazdırma ve yeniden yazdırma işlemlerini gösterin.",
+    "dockTitle": "Navbar hızlı erişimi",
+    "dockBody": "Navbar’da görmek istediğiniz isteğe bağlı araçları seçin. Temel POS hedefleri sabit kalır.",
+    "dockCoreNote": "Panel, Masalar, Hesaplar, Menü ve Profil temel hedeflerdir; kaldırılamaz. İsteğe bağlı araçlar yine rolünüze göre filtrelenir.",
+    "quickAccess": {
+      "staff": {
+        "label": "Personel",
+        "description": "Sahibin personel merkezini açın."
+      },
+      "staffWorkspace": {
+        "label": "Çalışma merkezim",
+        "description": "Kasiyer/garson çalışma merkezini açın."
+      },
+      "stock": { "label": "Stok", "description": "Stok takibini açın." },
+      "qrMenus": {
+        "label": "QR menüler",
+        "description": "Adlandırılmış misafir menülerini açın."
+      },
+      "subscription": {
+        "label": "Abonelik",
+        "description": "İşletme erişimi ve ödemeyi açın."
+      },
+      "settings": {
+        "label": "Ayarlar",
+        "description": "Bu cihazın çalışma alanı ayarlarını açın."
+      }
+    },
     "toggleLabel": "{app} uygulamasını aç/kapat",
     "authorityNote": "Tercihleri sıfırlamak için bu sitenin cookie’lerini temizleyin. Bir uygulamayı gizlemek backend erişimini veya sunucu verisini değiştirmez."
   },

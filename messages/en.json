@@ -132,6 +132,10 @@
       "staff": "Staff",
       "profile": "Profile",
       "subscription": "Subscription",
+      "settings": "Settings",
+      "staffWorkspace": "My work",
+      "stock": "Stock",
+      "qrMenus": "QR menus",
       "workspace": "Workspaces"
     },
     "demoAction": "Demo primary action"
@@ -233,8 +237,16 @@
     "offline": "Offline",
     "modeLabel": "Environment",
     "previewMode": "Preview mode",
-    "recentTitle": "Recent apps",
-    "recentBody": "Jump back into your most-used workspaces.",
+    "recentTitle": "Quick access",
+    "recentBody": "Choose the tools you want close at hand.",
+    "quickAccessTitle": "Quick access",
+    "quickAccessEyebrow": "Personal shortcuts",
+    "quickAccessBody": "Add optional tools to the dashboard and your navigation dock.",
+    "quickAccessButton": "Customize quick access",
+    "selected": "Added",
+    "add": "Add",
+    "close": "Close",
+    "quickAccessLimit": "Up to two optional tools can appear in the dock so it stays usable on small screens.",
     "dockLabel": "Application dock",
     "homeLabel": "Home",
     "apps": {
@@ -354,6 +366,29 @@
     "qrMenusDescription": "Show named guest menus published by the business.",
     "receiptActionsLabel": "Receipt actions",
     "receiptActionsDescription": "Show print and reprint actions in the bill workspace.",
+    "dockTitle": "Navigation quick access",
+    "dockBody": "Choose optional tools for the bottom navigation. Core POS destinations stay fixed.",
+    "dockCoreNote": "Home, Tables, Bills, Menu and Profile are core destinations and cannot be removed. Your role still controls which optional tools are available.",
+    "quickAccess": {
+      "staff": { "label": "Staff", "description": "Open the owner staff hub." },
+      "staffWorkspace": {
+        "label": "My work",
+        "description": "Open the cashier/waiter work center."
+      },
+      "stock": { "label": "Stock", "description": "Open stock watch." },
+      "qrMenus": {
+        "label": "QR menus",
+        "description": "Open named guest menus."
+      },
+      "subscription": {
+        "label": "Subscription",
+        "description": "Open business access and billing."
+      },
+      "settings": {
+        "label": "Settings",
+        "description": "Open this device's workspace settings."
+      }
+    },
     "toggleLabel": "Toggle {app} application",
     "authorityNote": "To reset these preferences, clear this site’s cookies. Hiding an application never removes backend access or changes server data."
   },

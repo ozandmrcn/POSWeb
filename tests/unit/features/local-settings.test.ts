@@ -19,19 +19,24 @@ describe("local launcher settings", () => {
       stock: false,
       qrMenus: true,
       receiptActions: false,
+      quickAccessApps: [],
     });
     expect(
       localLauncherCookieString({
         stock: false,
         qrMenus: true,
         receiptActions: false,
+        quickAccessApps: ["settings"],
       }),
-    ).toContain("pos_launcher_apps=stock=0,qrMenus=1,receiptActions=0");
+    ).toContain(
+      "pos_launcher_apps=stock=0,qrMenus=1,receiptActions=0,quickAccess=settings",
+    );
     expect(
       localLauncherCookieString({
         stock: false,
         qrMenus: true,
         receiptActions: false,
+        quickAccessApps: ["settings"],
       }),
     ).toContain("SameSite=Lax");
   });

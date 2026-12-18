@@ -34,7 +34,9 @@ import { useSessionState } from "@/lib/session/use-session-state";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
+  saveLocalLauncherSettings,
   type LocalLauncherSettings,
+  type QuickAccessApp,
 } from "@/features/settings/local-settings";
 
 type AppDefinition = {
@@ -154,11 +156,17 @@ export function PosOsHome() {
   const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
+  const [quickAccessApps, setQuickAccessApps] = useState<QuickAccessApp[]>(
+    DEFAULT_LOCAL_LAUNCHER_SETTINGS.quickAccessApps,
+  );
+  const [quickAccessOpen, setQuickAccessOpen] = useState(false);
 
   useEffect(() => {
     const update = () => setNow(new Date());
     const settingsFrame = window.requestAnimationFrame(() => {
-      setLocalSettings(readLocalLauncherSettings());
+      const next = readLocalLauncherSettings();
+      setLocalSettings(next);
+      setQuickAccessApps(next.quickAccessApps);
     });
     const firstUpdate = window.setTimeout(update, 0);
     const timer = window.setInterval(update, 30_000);
@@ -189,6 +197,14 @@ export function PosOsHome() {
       }).format(now)
     : t("loadingTime");
   const role = me.data?.userRole;
+  const canUseQuickAccess = (key: QuickAccessApp) => {
+    if (key === "staff" || key === "subscription") return role === "OWNER";
+    if (key === "staffWorkspace")
+      return role === "CASHIER" || role === "WAITER";
+    if (key === "stock" || key === "qrMenus")
+      return role === "OWNER" || role === "CASHIER";
+    return key === "settings";
+  };
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
     if (app.key === "staffWorkspace") {
@@ -203,6 +219,32 @@ export function PosOsHome() {
     if (app.key === "reports") return role !== "WAITER";
     return true;
   });
+  const quickAccessCandidates = APP_DEFINITIONS.filter(
+    (app): app is AppDefinition & { key: QuickAccessApp } =>
+      [
+        "staff",
+        "staffWorkspace",
+        "stock",
+        "qrMenus",
+        "subscription",
+        "settings",
+      ].includes(app.key) && canUseQuickAccess(app.key as QuickAccessApp),
+  );
+  const allowedQuickAccessApps = quickAccessApps.filter((key) =>
+    quickAccessCandidates.some((app) => app.key === key),
+  );
+  const recentKeys: AppDefinition["key"][] =
+    allowedQuickAccessApps.length > 0 ? allowedQuickAccessApps : DOCK_KEYS;
+
+  function toggleQuickAccess(key: QuickAccessApp) {
+    const nextApps = quickAccessApps.includes(key)
+      ? quickAccessApps.filter((item) => item !== key)
+      : [...quickAccessApps, key];
+    const nextSettings = { ...localSettings, quickAccessApps: nextApps };
+    saveLocalLauncherSettings(nextSettings);
+    setLocalSettings(nextSettings);
+    setQuickAccessApps(nextApps);
+  }
 
   function renderAppCard(
     { key, href, icon: Icon, tone }: AppDefinition,
@@ -433,22 +475,24 @@ export function PosOsHome() {
             >
               <div className="flex items-center justify-between gap-3">
                 <h2 id="recent-title" className="text-xl font-semibold">
-                  {t("recentTitle")}
+                  {t("quickAccessTitle")}
                 </h2>
-                <Link
-                  href="/settings"
-                  aria-label={t("settingsLink")}
-                  title={t("settingsLink")}
+                <button
+                  type="button"
+                  onClick={() => setQuickAccessOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-label={t("quickAccessButton")}
+                  title={t("quickAccessButton")}
                   className="grid size-11 place-items-center rounded-2xl text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Settings2 aria-hidden="true" className="size-5" />
-                </Link>
+                </button>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t("recentBody")}
               </p>
               <div className="mt-5 space-y-2">
-                {DOCK_KEYS.map((key) => {
+                {recentKeys.map((key) => {
                   const app = APP_DEFINITIONS.find((item) => item.key === key);
                   if (!app) return null;
                   const Icon = app.icon;
@@ -481,6 +525,101 @@ export function PosOsHome() {
           </aside>
         </div>
       </div>
+      {quickAccessOpen && (
+        <QuickAccessDialog
+          apps={quickAccessCandidates}
+          selected={quickAccessApps}
+          onToggle={toggleQuickAccess}
+          onClose={() => setQuickAccessOpen(false)}
+          t={t}
+        />
+      )}
     </main>
+  );
+}
+
+function QuickAccessDialog({
+  apps,
+  selected,
+  onToggle,
+  onClose,
+  t,
+}: {
+  apps: Array<AppDefinition & { key: QuickAccessApp }>;
+  selected: QuickAccessApp[];
+  onToggle: (key: QuickAccessApp) => void;
+  onClose: () => void;
+  t: ReturnType<typeof useTranslations<"DashboardOS">>;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quick-access-dialog-title"
+        className="w-full max-w-lg rounded-3xl border bg-card p-5 text-card-foreground shadow-2xl sm:p-7"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
+              {t("quickAccessEyebrow")}
+            </p>
+            <h2
+              id="quick-access-dialog-title"
+              className="mt-2 text-2xl font-semibold"
+            >
+              {t("quickAccessTitle")}
+            </h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              {t("quickAccessBody")}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="touch-target rounded-2xl border px-3 text-base font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            {t("close")}
+          </button>
+        </div>
+        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          {apps.map(({ key, icon: Icon }) => {
+            const active = selected.includes(key);
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onToggle(key)}
+                className={cn(
+                  "flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  active && "border-primary bg-primary/10",
+                )}
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-primary"
+                />
+                <span className="min-w-0 flex-1 truncate text-base font-medium">
+                  {t(`apps.${key}.title`)}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {active ? t("selected") : t("add")}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-5 text-sm text-muted-foreground">
+          {t("quickAccessLimit")}
+        </p>
+      </section>
+    </div>
   );
 }
