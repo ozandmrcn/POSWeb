@@ -1125,6 +1125,20 @@ never shipped to POS users.
   design-reference production constraint from item 9.6.
 - [ ] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
   optimization, lazy loading for admin and charts.
+  - In progress: the marketing hero now uses Next.js `Image` `preload` for the above-the-fold
+    LCP asset. Admin business list/detail workspaces use `next/dynamic` so their data-heavy client
+    modules are loaded as route-specific chunks instead of entering the shared shell. The reports
+    screen currently has no chart dependency; it uses lightweight server-backed lists and cards,
+    so there is no chart bundle to defer yet.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm run build`, targeted performance/brand unit tests (7 passed), and
+    `npx playwright test tests/e2e/marketing-brand.spec.ts tests/e2e/admin-businesses.spec.ts
+    --workers=1` (80 passed across phone, tablet portrait, tablet landscape and desktop in both
+    locales). The production build emitted the expected route-specific chunks; the largest emitted
+    JavaScript chunk was 229,413 bytes before transfer compression.
+  - Remaining: Lighthouse mobile measurements for marketing and the POS shell were not run because
+    the Lighthouse CLI is not installed and adding a dependency requires owner approval. This item
+    remains unchecked until those measurements and any resulting budget decisions are recorded.
 - [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
 - [ ] 10.4 (human) Production domain, Vercel production environment variables, backend `CORS_ORIGINS`,
   `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.

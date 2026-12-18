@@ -5,8 +5,20 @@
  * Awaits the route `businessId` param and renders the guarded detail view.
  */
 import { QueryProvider } from "@/components/providers/query-provider";
-import { AdminBusinessDetailContent } from "@/features/admin/components/admin-business-detail-content";
 import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
+import dynamic from "next/dynamic";
+
+const AdminBusinessDetailContent = dynamic(
+  () =>
+    import("@/features/admin/components/admin-business-detail-content").then(
+      (module) => module.AdminBusinessDetailContent,
+    ),
+  {
+    loading: () => (
+      <div aria-hidden="true" className="min-h-64 animate-pulse" />
+    ),
+  },
+);
 
 export default async function AdminBusinessDetailPage({
   params,

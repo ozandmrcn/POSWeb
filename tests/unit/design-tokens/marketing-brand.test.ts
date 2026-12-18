@@ -17,6 +17,7 @@ describe("marketing brand application (2.6)", () => {
     expect(home).toContain("rounded-3xl");
     expect(home).toContain("/brand/empty-cup.svg");
     expect(home).toContain("heroImageAlt");
+    expect(home).toContain("preload");
     expect(home).toContain("bg-card");
     expect(home).toContain("bg-accent");
     expect(home).toContain("bg-primary");

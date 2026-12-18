@@ -6,8 +6,20 @@
  * to the admin surface and guards access with `AdminRouteGuard`.
  */
 import { QueryProvider } from "@/components/providers/query-provider";
-import { AdminBusinessesPageContent } from "@/features/admin/components/admin-businesses-page-content";
+import dynamic from "next/dynamic";
 import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
+
+const AdminBusinessesPageContent = dynamic(
+  () =>
+    import("@/features/admin/components/admin-businesses-page-content").then(
+      (module) => module.AdminBusinessesPageContent,
+    ),
+  {
+    loading: () => (
+      <div aria-hidden="true" className="min-h-64 animate-pulse" />
+    ),
+  },
+);
 
 export default function AdminBusinessesPage() {
   return (
