@@ -118,6 +118,7 @@
     "systemLabel": "POS işletim sistemi",
     "systemOnline": "Sistem çevrimiçi",
     "sessionLink": "Oturum merkezini aç",
+    "settingsLink": "Yerel ayarları aç",
     "workspaceMode": "Operasyon çalışma alanı",
     "workspaceHint": "Servise hazır",
     "passwordTitle": "Parolayı değiştir",
@@ -334,6 +335,21 @@
     "active": "Yayında",
     "inactive": "Yayında değil",
     "productCount": "{count, plural, one {# ürün} other {# ürün}}"
+  },
+  "LocalSettings": {
+    "eyebrow": "Bu cihaz",
+    "title": "Çalışma alanı ayarları",
+    "body": "Bu tarayıcıda dashboard’da hangi isteğe bağlı uygulamaların görüneceğini seçin.",
+    "localOnlyTitle": "Yalnızca bu cihazda kaydedilir",
+    "localOnlyBody": "Bu tercihler tarayıcı cookie’sinde tutulur. Roller, erişim, işletme ayarları veya fiş davranışı değişmez.",
+    "launcherTitle": "Dashboard uygulamaları",
+    "launcherBody": "Bir uygulamayı kullanıp kullanamayacağını yine backend rolünüz belirler.",
+    "stockLabel": "Stok",
+    "stockDescription": "Takipli stokları ve takviye ihtiyaçlarını gösterin.",
+    "qrMenusLabel": "QR menüler",
+    "qrMenusDescription": "İşletmenin yayınladığı adlandırılmış misafir menülerini gösterin.",
+    "toggleLabel": "{app} uygulamasını aç/kapat",
+    "authorityNote": "Tercihleri sıfırlamak için bu sitenin cookie’lerini temizleyin. Bir uygulamayı gizlemek backend erişimini veya sunucu verisini değiştirmez."
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",

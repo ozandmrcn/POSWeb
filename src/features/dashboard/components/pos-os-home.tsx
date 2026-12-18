@@ -31,6 +31,11 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
+import {
+  DEFAULT_LOCAL_LAUNCHER_SETTINGS,
+  readLocalLauncherSettings,
+  type LocalLauncherSettings,
+} from "@/features/settings/local-settings";
 
 type AppDefinition = {
   key:
@@ -138,9 +143,15 @@ export function PosOsHome() {
   const [online, setOnline] = useState(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
   );
+  const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
+    DEFAULT_LOCAL_LAUNCHER_SETTINGS,
+  );
 
   useEffect(() => {
     const update = () => setNow(new Date());
+    const settingsFrame = window.requestAnimationFrame(() => {
+      setLocalSettings(readLocalLauncherSettings());
+    });
     const firstUpdate = window.setTimeout(update, 0);
     const timer = window.setInterval(update, 30_000);
     const onlineListener = () => setOnline(true);
@@ -150,6 +161,7 @@ export function PosOsHome() {
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(firstUpdate);
+      window.cancelAnimationFrame(settingsFrame);
       window.removeEventListener("online", onlineListener);
       window.removeEventListener("offline", offlineListener);
     };
@@ -175,7 +187,7 @@ export function PosOsHome() {
       return role === "CASHIER" || role === "WAITER";
     }
     if (app.key === "stock" || app.key === "qrMenus") {
-      return role === "OWNER" || role === "CASHIER";
+      return (role === "OWNER" || role === "CASHIER") && localSettings[app.key];
     }
     if (app.key === "staff" || app.key === "subscription") {
       return role === "OWNER";
@@ -415,10 +427,14 @@ export function PosOsHome() {
                 <h2 id="recent-title" className="text-xl font-semibold">
                   {t("recentTitle")}
                 </h2>
-                <Settings2
-                  aria-hidden="true"
-                  className="size-5 text-muted-foreground"
-                />
+                <Link
+                  href="/settings"
+                  aria-label={t("settingsLink")}
+                  title={t("settingsLink")}
+                  className="grid size-11 place-items-center rounded-2xl text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  <Settings2 aria-hidden="true" className="size-5" />
+                </Link>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t("recentBody")}

@@ -118,6 +118,7 @@
     "systemLabel": "POS operating system",
     "systemOnline": "System online",
     "sessionLink": "Open session center",
+    "settingsLink": "Open local settings",
     "workspaceMode": "Operations workspace",
     "workspaceHint": "Ready for service",
     "passwordTitle": "Change password",
@@ -334,6 +335,21 @@
     "active": "Published",
     "inactive": "Unpublished",
     "productCount": "{count, plural, one {# product} other {# products}}"
+  },
+  "LocalSettings": {
+    "eyebrow": "This device",
+    "title": "Workspace settings",
+    "body": "Choose which optional applications appear in your dashboard on this browser.",
+    "localOnlyTitle": "Saved only on this device",
+    "localOnlyBody": "These preferences are stored in a browser cookie. They do not change roles, access, business settings or receipt behavior.",
+    "launcherTitle": "Dashboard applications",
+    "launcherBody": "The backend still decides whether your role can use an application.",
+    "stockLabel": "Stock",
+    "stockDescription": "Show tracked stock and replenishment needs.",
+    "qrMenusLabel": "QR menus",
+    "qrMenusDescription": "Show named guest menus published by the business.",
+    "toggleLabel": "Toggle {app} application",
+    "authorityNote": "To reset these preferences, clear this site’s cookies. Hiding an application never removes backend access or changes server data."
   },
   "AdminShell": {
     "skipToContent": "Skip to content",
