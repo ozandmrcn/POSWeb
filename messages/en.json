@@ -797,6 +797,9 @@
     },
     "guard": {
       "loading": "Checking your workspace…",
+      "errorTitle": "Workspace could not be checked",
+      "errorBody": "The browser could not reach the POS API. Check the network and backend CORS settings, then try again.",
+      "retry": "Try again",
       "readOnlyTitle": "Read-only workspace",
       "readOnlyBody": "This business subscription is not currently active. You can review existing data, but write actions are disabled until access is restored."
     },

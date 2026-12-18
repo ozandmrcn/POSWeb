@@ -86,6 +86,27 @@ function GuardLoading() {
   return <PosOsLoader label={t("loading")} />;
 }
 
+function GuardError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("Auth.guard");
+  return (
+    <main className="grid min-h-dvh place-items-center bg-background px-6 text-foreground">
+      <section className="w-full max-w-md rounded-3xl border bg-card p-6 text-center shadow-sm sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-destructive">
+          {t("errorTitle")}
+        </p>
+        <p className="mt-3 text-base text-muted-foreground">{t("errorBody")}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-6 min-h-12 rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {t("retry")}
+        </button>
+      </section>
+    </main>
+  );
+}
+
 export function PosRouteGuard({ children }: { children: ReactNode }) {
   const t = useTranslations("Auth.guard");
   const sessionState = useSessionState();
@@ -140,12 +161,8 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     signedIn,
   ]);
 
-  if (
-    sessionState.status !== "signed-in" ||
-    me.isLoading ||
-    me.isError ||
-    !me.data
-  ) {
+  if (sessionState.status !== "signed-in" || me.isLoading || !me.data) {
+    if (me.isError) return <GuardError onRetry={() => void me.refetch()} />;
     return <GuardLoading />;
   }
 

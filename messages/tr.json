@@ -800,6 +800,9 @@
     },
     "guard": {
       "loading": "Çalışma alanınız kontrol ediliyor…",
+      "errorTitle": "Çalışma alanı kontrol edilemedi",
+      "errorBody": "Tarayıcı POS API’ye ulaşamadı. Ağ bağlantısını ve backend CORS ayarlarını kontrol edip tekrar deneyin.",
+      "retry": "Tekrar dene",
       "readOnlyTitle": "Salt okunur çalışma alanı",
       "readOnlyBody": "Bu işletmenin aboneliği şu anda aktif değil. Mevcut verileri inceleyebilirsiniz; erişim geri gelene kadar yazma işlemleri kapalıdır."
     },
