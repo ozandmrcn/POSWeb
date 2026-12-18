@@ -4,8 +4,8 @@
  * - For CASH payments, the entered amount is sent directly. The backend caps
  *   the applied amount to the remaining balance and returns the excess as
  *   `changeDueKurus`.
- * - The bill's server-returned `unappliedPaymentKurus` is shown as available
- *   payment credit; `changeDueKurus` is never used for balance calculations.
+ * - The bill's server-returned `changeDueKurus` is always shown as cashier
+ *   guidance; it is never used for balance calculations.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -97,8 +97,8 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
       currency: "TRY",
       totalKurus: 3000,
       paidTotalKurus: 0,
-      remainingTotalKurus: 3000,
-      changeDueKurus: 0,
+      remainingTotalKurus: 0,
+      changeDueKurus: 500,
       unappliedPaymentKurus: 500,
       version: 2,
       items: [],
@@ -252,7 +252,7 @@ describe("BillsPageContent payment amount", () => {
       });
     });
     expect(
-      await screen.findByText(enMessages.BillsPage.unappliedPayment),
+      await screen.findByText(enMessages.BillsPage.changeDue),
     ).toBeTruthy();
     expect(screen.getByText(/5[.,]00/)).toBeTruthy();
   });
@@ -284,40 +284,15 @@ describe("BillsPageContent payment amount", () => {
     });
   });
 
-  it("sends KEEP_AS_CREDIT only for an explicitly selected cash payment", async () => {
-    renderPage();
-
-    const settlementSelect = await screen.findByLabelText(
-      enMessages.BillsPage.cashSettlement,
-    );
-    fireEvent.change(settlementSelect, { target: { value: "KEEP_AS_CREDIT" } });
-    fireEvent.change(
-      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
-      { target: { value: "35" } },
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
-    );
-
-    await waitFor(() => {
-      expect(mockRecordPaymentMutate).toHaveBeenCalledWith({
-        billId: "bill-1",
-        method: "CASH",
-        amountKurus: 3500,
-        cashSettlement: "KEEP_AS_CREDIT",
-        version: 2,
-      });
-    });
-  });
-
-  it("blocks close while unused payment credit remains", async () => {
+  it("allows close when the server says no balance remains", async () => {
     renderPage();
 
     const closeButton = await screen.findByRole("button", {
       name: enMessages.BillsPage.closeBill,
     });
 
-    expect(closeButton.hasAttribute("disabled")).toBe(true);
-    expect(mockCloseBillMutate).not.toHaveBeenCalled();
+    expect(closeButton.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(closeButton);
+    await waitFor(() => expect(mockCloseBillMutate).toHaveBeenCalled());
   });
 });

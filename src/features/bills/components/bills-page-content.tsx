@@ -34,10 +34,7 @@ import { useRemoveBillItem } from "../hooks/use-remove-bill-item";
 import { useCancelBill } from "../hooks/use-cancel-bill";
 import { useCloseBill } from "../hooks/use-close-bill";
 import { useMoveBill } from "../hooks/use-move-bill";
-import {
-  useRecordBillPayment,
-  type CashSettlement,
-} from "../hooks/use-record-bill-payment";
+import { useRecordBillPayment } from "../hooks/use-record-bill-payment";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
@@ -240,8 +237,6 @@ export function BillsPageContent() {
   const [barcodeInput, setBarcodeInput] = useState("");
   const [lineNote, setLineNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"CASH" | "CARD">("CASH");
-  const [cashSettlement, setCashSettlement] =
-    useState<CashSettlement>("RETURN_CHANGE");
   const [paymentAmount, setPaymentAmount] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
@@ -380,7 +375,9 @@ export function BillsPageContent() {
         billId: bill.id,
         method: paymentMethod,
         amountKurus,
-        ...(paymentMethod === "CASH" ? { cashSettlement } : {}),
+        ...(paymentMethod === "CASH"
+          ? { cashSettlement: "RETURN_CHANGE" as const }
+          : {}),
         version: bill.version,
       });
       setPaymentAmount("");
@@ -394,12 +391,8 @@ export function BillsPageContent() {
   const handleClose = async () => {
     const bill = selectedBill.data;
     if (!bill) return;
-    const unappliedPaymentKurus = numericValue(bill.unappliedPaymentKurus);
-    if (unappliedPaymentKurus !== null && unappliedPaymentKurus > 0) {
-      setActionError(t("closeUnappliedPayment"));
-      return;
-    }
-    if (remainingAmount(bill) !== 0) {
+    const remaining = remainingAmount(bill);
+    if (remaining === null || remaining > 0) {
       setActionError(t("closeNotReady"));
       return;
     }
@@ -477,9 +470,7 @@ export function BillsPageContent() {
   }
 
   const bill = selectedBill.data;
-  const unappliedPaymentKurus = bill
-    ? numericValue(bill.unappliedPaymentKurus)
-    : null;
+  const changeDueKurus = bill ? numericValue(bill.changeDueKurus) : null;
   const canManageBill =
     (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
@@ -759,15 +750,12 @@ export function BillsPageContent() {
                       {formatMoney(remainingAmount(bill) ?? NaN, bill.currency)}
                     </span>
                   </div>
-                  {unappliedPaymentKurus !== null &&
-                    unappliedPaymentKurus > 0 && (
-                      <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-status-free/15 px-3 py-2 text-base font-semibold text-status-free">
-                        <span>{t("unappliedPayment")}</span>
-                        <span>
-                          {formatMoney(unappliedPaymentKurus, bill.currency)}
-                        </span>
-                      </div>
-                    )}
+                  <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-status-free/15 px-3 py-2 text-base font-semibold text-status-free">
+                    <span>{t("changeDue")}</span>
+                    <span>
+                      {formatMoney(changeDueKurus ?? 0, bill.currency)}
+                    </span>
+                  </div>
                   <div className="mt-2 flex items-center justify-between gap-3 text-xl font-semibold">
                     <span>{t("total")}</span>
                     <span>{formatMoney(bill.totalKurus, bill.currency)}</span>
@@ -814,29 +802,6 @@ export function BillsPageContent() {
                           <option value="CARD">{t("card")}</option>
                         </select>
                       </label>
-                      {paymentMethod === "CASH" && (
-                        <label className="block sm:col-span-2">
-                          <span className="text-sm font-medium">
-                            {t("cashSettlement")}
-                          </span>
-                          <select
-                            value={cashSettlement}
-                            onChange={(event) =>
-                              setCashSettlement(
-                                event.target.value as CashSettlement,
-                              )
-                            }
-                            className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <option value="RETURN_CHANGE">
-                              {t("returnChange")}
-                            </option>
-                            <option value="KEEP_AS_CREDIT">
-                              {t("keepAsCredit")}
-                            </option>
-                          </select>
-                        </label>
-                      )}
                     </div>
                     <Button
                       type="button"
@@ -855,9 +820,8 @@ export function BillsPageContent() {
                       onClick={() => void handleClose()}
                       disabled={
                         closeBill.isPending ||
-                        remainingAmount(bill) !== 0 ||
-                        (unappliedPaymentKurus !== null &&
-                          unappliedPaymentKurus > 0)
+                        remainingAmount(bill) === null ||
+                        remainingAmount(bill)! > 0
                       }
                     >
                       {closeBill.isPending ? t("closing") : t("closeBill")}
