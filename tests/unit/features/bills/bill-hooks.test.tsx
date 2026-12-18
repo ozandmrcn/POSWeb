@@ -228,6 +228,7 @@ describe("bill mutation hooks", () => {
 
   it("useAddBillItem adds a line and returns the updated bill", async () => {
     const manager = signedInManager();
+    const queryClient = createQueryClient();
     const { result } = renderHook(
       () =>
         useAddBillItem({
@@ -235,7 +236,7 @@ describe("bill mutation hooks", () => {
           manager,
           businessId: BUSINESS_ID,
         }),
-      { wrapper: makeWrapper() },
+      { wrapper: makeWrapper(queryClient) },
     );
 
     let data: unknown;
@@ -254,6 +255,9 @@ describe("bill mutation hooks", () => {
       totalKurus: 28500,
     });
     expect((data as Bill).items).toHaveLength(2);
+    expect(
+      queryClient.getQueryData(billKeys.detail(BUSINESS_ID, BILL_ID)),
+    ).toBe(data);
   });
 
   it("useRemoveBillItem removes a line and resolves undefined", async () => {
@@ -427,6 +431,7 @@ describe("bill mutation hooks", () => {
 
   it("useRecordBillPayment records a payment part", async () => {
     const manager = signedInManager();
+    const queryClient = createQueryClient();
     const { result } = renderHook(
       () =>
         useRecordBillPayment({
@@ -434,7 +439,7 @@ describe("bill mutation hooks", () => {
           manager,
           businessId: BUSINESS_ID,
         }),
-      { wrapper: makeWrapper() },
+      { wrapper: makeWrapper(queryClient) },
     );
 
     let data: unknown;
@@ -452,6 +457,9 @@ describe("bill mutation hooks", () => {
       paidTotalKurus: 5000,
       remainingTotalKurus: 14000,
     });
+    expect(
+      queryClient.getQueryData(billKeys.detail(BUSINESS_ID, BILL_ID)),
+    ).toBe(data);
   });
 
   it("useVoidBillPayment voids a payment", async () => {

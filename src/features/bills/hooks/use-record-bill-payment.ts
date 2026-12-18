@@ -88,7 +88,14 @@ export function useRecordBillPayment(options: RecordBillPaymentOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...recordBillPaymentMutationOptions(options),
-    onSuccess: async (_data, variables) => {
+    onSuccess: async (data, variables) => {
+      // Payments change the derived balance and available cash credit. Use
+      // the server's returned bill immediately; never reconstruct those
+      // values from the entered tender in the client.
+      queryClient.setQueryData(
+        billKeys.detail(options.businessId ?? null, variables.billId),
+        data,
+      );
       await queryClient.invalidateQueries({
         queryKey: billKeys.all(options.businessId ?? null),
       });
