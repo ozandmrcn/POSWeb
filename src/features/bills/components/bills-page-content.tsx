@@ -31,6 +31,8 @@ import { useAddBillItem } from "../hooks/use-add-bill-item";
 import { useGetBill } from "../hooks/use-get-bill";
 import { useListBills } from "../hooks/use-list-bills";
 import { useOpenBill } from "../hooks/use-open-bill";
+import { useApplyBillDiscount } from "../hooks/use-apply-bill-discount";
+import { useRemoveBillDiscount } from "../hooks/use-remove-bill-discount";
 import { useRemoveBillItem } from "../hooks/use-remove-bill-item";
 import { useCancelBill } from "../hooks/use-cancel-bill";
 import { useCloseBill } from "../hooks/use-close-bill";
@@ -122,6 +124,16 @@ function parseKurus(value: string): number | null {
   const [whole, fraction = ""] = normalized.split(".");
   const amount = Number(`${whole}${fraction.padEnd(2, "0")}`);
   return Number.isSafeInteger(amount) ? amount : null;
+}
+
+function parsePercentBasisPoints(value: string): number | null {
+  const normalized = value.trim().replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  const [whole, fraction = ""] = normalized.split(".");
+  const basisPoints = Number(`${whole}${fraction.padEnd(2, "0")}`);
+  return Number.isSafeInteger(basisPoints) && basisPoints > 0
+    ? basisPoints
+    : null;
 }
 
 function paymentMethodLabel(
@@ -377,6 +389,13 @@ export function BillsPageContent() {
   const [statusFilter, setStatusFilter] = useState<BillStatus | "ALL">("OPEN");
   const [billTypeFilter, setBillTypeFilter] = useState<BillType | "ALL">("ALL");
   const [fiscalFilter, setFiscalFilter] = useState<"ALL" | "missing">("ALL");
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const [discountKind, setDiscountKind] = useState<"PERCENT" | "FIXED">(
+    "PERCENT",
+  );
+  const [discountValue, setDiscountValue] = useState("");
+  const [discountReason, setDiscountReason] = useState("");
+  const [discountItemId, setDiscountItemId] = useState("");
   const bills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
@@ -423,6 +442,8 @@ export function BillsPageContent() {
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
   const [showReceiptActions, setShowReceiptActions] = useState(true);
   const openBill = useOpenBill({ businessId });
+  const applyDiscount = useApplyBillDiscount({ businessId });
+  const removeDiscount = useRemoveBillDiscount({ businessId });
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -511,6 +532,74 @@ export function BillsPageContent() {
       } else {
         setActionError(t("addError"));
       }
+    }
+  };
+
+  const handleApplyDiscount = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!bill || applyDiscount.isPending) return;
+    const reason = discountReason.trim();
+    if (reason.length < 1 || reason.length > 500) {
+      setActionError(t("discountReasonError"));
+      return;
+    }
+    const value =
+      discountKind === "PERCENT"
+        ? parsePercentBasisPoints(discountValue)
+        : parseKurus(discountValue);
+    if (value === null || value < 1) {
+      setActionError(
+        discountKind === "PERCENT"
+          ? t("discountPercentError")
+          : t("discountAmountError"),
+      );
+      return;
+    }
+    setActionError(null);
+    try {
+      await applyDiscount.mutateAsync({
+        billId: bill.id,
+        ...(discountItemId ? { billItemId: discountItemId } : {}),
+        ...(discountKind === "PERCENT"
+          ? { percentBasisPoints: value }
+          : { amountKurus: value }),
+        reason,
+        version: bill.version,
+      });
+      setDiscountOpen(false);
+      setDiscountValue("");
+      setDiscountReason("");
+      setDiscountItemId("");
+    } catch (error) {
+      if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
+      else if (
+        error instanceof ApiError &&
+        error.code === "DISCOUNT_LIMIT_EXCEEDED"
+      )
+        setActionError(t("discountLimitError"));
+      else if (
+        error instanceof ApiError &&
+        error.code === "DISCOUNT_NOT_ALLOWED"
+      )
+        setActionError(t("discountNotAllowedError"));
+      else setActionError(t("discountError"));
+    }
+  };
+
+  const handleRemoveDiscount = async (discountId: string) => {
+    if (!bill || removeDiscount.isPending) return;
+    setActionError(null);
+    try {
+      await removeDiscount.mutateAsync({
+        billId: bill.id,
+        discountId,
+        version: bill.version,
+      });
+    } catch (error) {
+      if (isVersionConflict(error)) await refreshAfterConflict();
+      else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
+      else setActionError(t("discountRemoveError"));
     }
   };
 
@@ -676,10 +765,8 @@ export function BillsPageContent() {
     products.isLoading ||
     tables.isLoading;
   const bill = selectedBill.data;
-  const groupedBillItems = useMemo(
-    () => groupBillItems(bill?.items ?? [], productImageById),
-    [bill?.items, productImageById],
-  );
+  const discounts = bill?.discounts ?? [];
+  const groupedBillItems = groupBillItems(bill?.items ?? [], productImageById);
 
   if (loading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -1058,6 +1145,14 @@ export function BillsPageContent() {
                   )}
                 </div>
                 <div className="mt-5 rounded-2xl bg-primary/10 p-4">
+                  {bill.discountTotalKurus > 0 && (
+                    <div className="flex items-center justify-between gap-3 text-base text-muted-foreground">
+                      <span>{t("discountTotal")}</span>
+                      <span>
+                        -{formatMoney(bill.discountTotalKurus, bill.currency)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-3 text-base text-muted-foreground">
                     <span>{t("remaining")}</span>
                     <span>
@@ -1081,6 +1176,178 @@ export function BillsPageContent() {
                     {t("serverTotal", { version: bill.version })}
                   </p>
                 </div>
+                {billIsOpen && canManageBill && (
+                  <section className="mt-4 rounded-2xl border bg-background p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-base font-semibold">
+                          {t("discountsTitle")}
+                        </h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {t("discountsBody")}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setDiscountOpen(true)}
+                      >
+                        {t("addDiscount")}
+                      </Button>
+                    </div>
+                    <div className="mt-3 grid gap-2">
+                      {discounts.map((discount) => (
+                        <div
+                          key={discount.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold">
+                              -
+                              {formatMoney(
+                                discount.appliedAmountKurus,
+                                bill.currency,
+                              )}
+                            </p>
+                            <p className="truncate text-sm text-muted-foreground">
+                              {discount.reason}
+                            </p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() =>
+                              void handleRemoveDiscount(discount.id)
+                            }
+                            disabled={removeDiscount.isPending}
+                          >
+                            {t("removeDiscount")}
+                          </Button>
+                        </div>
+                      ))}
+                      {discounts.length === 0 && (
+                        <p className="text-sm text-muted-foreground">
+                          {t("noDiscounts")}
+                        </p>
+                      )}
+                    </div>
+                  </section>
+                )}
+                {discountOpen && billIsOpen && canManageBill && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
+                    role="presentation"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget)
+                        setDiscountOpen(false);
+                    }}
+                  >
+                    <form
+                      onSubmit={handleApplyDiscount}
+                      className="w-full max-w-lg rounded-3xl border bg-card p-5 shadow-2xl sm:p-6"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="discount-dialog-title"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3
+                            id="discount-dialog-title"
+                            className="text-xl font-semibold"
+                          >
+                            {t("addDiscount")}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {t("discountDialogBody")}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => setDiscountOpen(false)}
+                        >
+                          {t("cancel")}
+                        </Button>
+                      </div>
+                      <div className="mt-5 grid gap-4">
+                        <label className="block">
+                          <span className="text-sm font-medium">
+                            {t("discountScope")}
+                          </span>
+                          <select
+                            value={discountItemId}
+                            onChange={(event) =>
+                              setDiscountItemId(event.target.value)
+                            }
+                            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="">{t("wholeBill")}</option>
+                            {bill.items.map((item) => (
+                              <option key={item.id} value={item.id}>
+                                {item.productName}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="text-sm font-medium">
+                            {t("discountKind")}
+                          </span>
+                          <select
+                            value={discountKind}
+                            onChange={(event) =>
+                              setDiscountKind(
+                                event.target.value as "PERCENT" | "FIXED",
+                              )
+                            }
+                            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="PERCENT">{t("percent")}</option>
+                            <option value="FIXED">{t("fixedAmount")}</option>
+                          </select>
+                        </label>
+                        <label className="block">
+                          <span className="text-sm font-medium">
+                            {t("discountValue")}
+                          </span>
+                          <input
+                            value={discountValue}
+                            onChange={(event) =>
+                              setDiscountValue(event.target.value)
+                            }
+                            inputMode="decimal"
+                            placeholder={
+                              discountKind === "PERCENT" ? "10" : "5.00"
+                            }
+                            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="text-sm font-medium">
+                            {t("discountReason")}
+                          </span>
+                          <textarea
+                            value={discountReason}
+                            maxLength={500}
+                            onChange={(event) =>
+                              setDiscountReason(event.target.value)
+                            }
+                            className="mt-1 min-h-24 w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          />
+                        </label>
+                        <Button
+                          type="submit"
+                          size="lg"
+                          disabled={applyDiscount.isPending}
+                        >
+                          {applyDiscount.isPending
+                            ? t("applyingDiscount")
+                            : t("applyDiscount")}
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
+                )}
                 <div className="mt-4">
                   <BillReceiptPanel
                     billId={bill.id}

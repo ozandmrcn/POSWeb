@@ -1472,13 +1472,24 @@ then was restored. The mandatory viewport matrix was not run for this item; only
 run against the mock backend. No backend changes were made. Not verified: live backend, real devices,
 physical printing and hosted deployment. The unrelated existing realtime-bills e2e remains flaky/timeouts
 in this environment.
-[ ] Web PLAN 13.3 (agent) Discounts: line-level or bill-level; `PERCENT` (basis points) or `FIXED` (kurus);
+[x] Web PLAN 13.3 (agent) Discounts: line-level or bill-level; `PERCENT` (basis points) or `FIXED` (kurus);
 reason required; OWNER any amount, CASHIER capped at 20% of the bill gross; removable while the bill is OPEN.
 Web work: apply and remove dialogs sized for touch; percent entered as a percentage and sent as integer
 basis points without float errors; fixed amount through `MoneyInput`; show discount rows and
 `discountTotalKurus` from the server; WAITER does not see discount actions; map the cap-exceeded error to
 a clear translated message (the backend stays the authority, so do not enforce the 20% as truth).
 Done when: line and bill discounts apply, remove and change the server total correctly, with unit and e2e coverage.
+Progress note (2026-12-18): Added the responsive discount sheet to the bill workspace. OWNER/CASHIER
+users can select the whole bill or a line, choose percentage or fixed amount, enter a required reason,
+see server-returned discount rows and total discount, and remove active discounts. WAITER does not see
+the controls. Percent input is converted exactly to integer basis points; fixed input is parsed to
+integer kurus. Backend error codes for cashier limits, invalid discounts, conflicts and read-only state
+are translated. Added component coverage (10 tests), extended the deterministic mock backend and the
+counter flow to apply/remove/reapply a discount before payment. Checks: lint with zero warnings, format,
+typecheck, i18n parity, 64 unit files / 506 tests, build, and targeted Playwright e2e (1 passed against
+the mock backend). A temporary expectation of 1001 basis points failed the unit test, then was restored.
+Only desktop 1280x800 was run; the mandatory viewport matrix, live backend, real devices, physical
+printing and hosted deployment remain unverified. No backend changes were made.
 [ ] Web PLAN 13.4 (agent) Payments completion:
 Methods: add `MEAL_VOUCHER` and `OTHER` next to `CASH` and `CARD`, with en/tr labels everywhere
 methods appear (bill, receipts, reports).

@@ -43,6 +43,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
 const mockAddItemMutate = vi.fn(async () => ({}));
 const mockCloseBillMutate = vi.fn();
 const mockOpenBillMutate = vi.fn(async () => ({ id: "bill-2" }));
+const mockApplyDiscountMutate = vi.fn(async () => ({}));
 const mockWindowPrint = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
@@ -196,6 +197,15 @@ vi.mock("@/features/bills/hooks/use-open-bill", () => ({
     isPending: false,
   }),
 }));
+vi.mock("@/features/bills/hooks/use-apply-bill-discount", () => ({
+  useApplyBillDiscount: () => ({
+    mutateAsync: mockApplyDiscountMutate,
+    isPending: false,
+  }),
+}));
+vi.mock("@/features/bills/hooks/use-remove-bill-discount", () => ({
+  useRemoveBillDiscount: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("@/features/bills/hooks/use-add-bill-item", () => ({
   useAddBillItem: () => ({
     mutateAsync: mockAddItemMutate,
@@ -244,6 +254,7 @@ beforeEach(() => {
   mockAddItemMutate.mockClear();
   mockCloseBillMutate.mockClear();
   mockOpenBillMutate.mockClear();
+  mockApplyDiscountMutate.mockClear();
   mockWindowPrint.mockClear();
 });
 
@@ -252,6 +263,38 @@ afterEach(() => {
 });
 
 describe("BillsPageContent payment amount", () => {
+  it("applies a percentage discount with integer basis points", async () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.addDiscount }),
+    );
+    fireEvent.change(
+      screen.getByLabelText(enMessages.BillsPage.discountValue),
+      {
+        target: { value: "10" },
+      },
+    );
+    fireEvent.change(
+      screen.getByLabelText(enMessages.BillsPage.discountReason),
+      {
+        target: { value: "Loyalty" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.applyDiscount }),
+    );
+
+    await waitFor(() => {
+      expect(mockApplyDiscountMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        percentBasisPoints: 1000,
+        reason: "Loyalty",
+        version: 2,
+      });
+    });
+  });
+
   it("opens a counter bill without a table", async () => {
     renderPage();
 

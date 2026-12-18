@@ -511,6 +511,85 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  const billDiscountMatch = path.match(/^\/v1\/bills\/([^/]+)\/discounts$/);
+  if (billDiscountMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billDiscountMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const appliedAmountKurus = body.percentBasisPoints
+      ? Math.floor(
+          (existing.totalKurus * Number(body.percentBasisPoints)) / 10000,
+        )
+      : Number(body.amountKurus ?? 0);
+    const discount = {
+      id: `discount-e2e-${sequence + 1}`,
+      billItemId: body.billItemId ?? null,
+      kind: body.percentBasisPoints ? "PERCENT" : "FIXED",
+      percentBasisPoints: body.percentBasisPoints ?? null,
+      fixedAmountKurus: body.amountKurus ?? null,
+      appliedAmountKurus,
+      reason: body.reason,
+      createdByUserId: "user-e2e-owner",
+      createdAt: new Date().toISOString(),
+    };
+    const discountTotalKurus = existing.discountTotalKurus + appliedAmountKurus;
+    const updated = {
+      ...existing,
+      discounts: [...existing.discounts, discount],
+      discountTotalKurus,
+      totalKurus: Math.max(existing.subtotalKurus - discountTotalKurus, 0),
+      remainingTotalKurus: Math.max(
+        existing.subtotalKurus - discountTotalKurus - existing.paidTotalKurus,
+        0,
+      ),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billDiscountRemoveMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/discounts\/([^/]+)$/,
+  );
+  if (billDiscountRemoveMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billDiscountRemoveMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const removed = existing.discounts.find(
+      (discount) => discount.id === billDiscountRemoveMatch[2],
+    );
+    const discountTotalKurus = Math.max(
+      existing.discountTotalKurus - (removed?.appliedAmountKurus ?? 0),
+      0,
+    );
+    const updated = {
+      ...existing,
+      discounts: existing.discounts.filter(
+        (discount) => discount.id !== billDiscountRemoveMatch[2],
+      ),
+      discountTotalKurus,
+      totalKurus: Math.max(existing.subtotalKurus - discountTotalKurus, 0),
+      remainingTotalKurus: Math.max(
+        existing.subtotalKurus - discountTotalKurus - existing.paidTotalKurus,
+        0,
+      ),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
   const billCloseMatch = path.match(/^\/v1\/bills\/([^/]+)\/close$/);
   if (billCloseMatch && request.method === "POST") {
     const auth = requireAuth(request, response);

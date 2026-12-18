@@ -33,7 +33,25 @@ test("counter sale goes from barcode to payment and close without a table", asyn
   await barcode.press("Enter");
   await expect(page.getByText("Barcode coffee")).toBeVisible();
 
-  await page.getByLabel("Payment amount").fill("10");
+  const addTenPercentDiscount = async () => {
+    await page.getByRole("button", { name: "Add discount" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Value").fill("10");
+    await dialog.getByLabel("Reason").fill("Loyalty");
+    await dialog.getByRole("button", { name: "Apply discount" }).click();
+    await expect(
+      page.getByRole("paragraph").filter({ hasText: "Loyalty" }),
+    ).toBeVisible();
+  };
+
+  await addTenPercentDiscount();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(
+    page.getByRole("paragraph").filter({ hasText: "Loyalty" }),
+  ).toHaveCount(0);
+  await addTenPercentDiscount();
+
+  await page.getByLabel("Payment amount").fill("9");
   await page.getByRole("button", { name: "Take payment" }).click();
   await expect(page.getByText("Remaining").first().locator("..")).toContainText(
     "0.00",
