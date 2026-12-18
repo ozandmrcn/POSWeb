@@ -292,6 +292,23 @@ describe("BillsPageContent payment amount", () => {
     });
   });
 
+  it("opens the camera scanner and explains when no camera is available", async () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.cameraOpen }),
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        name: enMessages.BillsPage.cameraTitle,
+      }),
+    ).toBeTruthy();
+    expect(
+      await screen.findByText(enMessages.BillsPage.cameraNoCamera),
+    ).toBeTruthy();
+  });
+
   it("applies a percentage discount with integer basis points", async () => {
     renderPage();
 

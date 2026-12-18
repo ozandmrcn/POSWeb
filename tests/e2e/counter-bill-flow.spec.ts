@@ -28,6 +28,14 @@ test("counter sale goes from barcode to payment and close without a table", asyn
   expect((await openResponse).status()).toBe(201);
 
   await expect(page.getByRole("heading", { name: "Counter" })).toBeVisible();
+  await page.getByRole("button", { name: "Open camera scanner" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Scan a barcode" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Close camera scanner" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Scan a barcode" }),
+  ).toHaveCount(0);
   const barcode = page.getByLabel("Product barcode");
   await barcode.fill("8690000000012");
   await barcode.press("Enter");

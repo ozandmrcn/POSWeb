@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Check,
+  Camera,
   CircleAlert,
   Plus,
   ReceiptText,
@@ -21,6 +22,7 @@ import {
 } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
@@ -1047,6 +1049,7 @@ export function BillsPageContent() {
   const moveBill = useMoveBill({ businessId });
   const [search, setSearch] = useState("");
   const [barcodeInput, setBarcodeInput] = useState("");
+  const [cameraScannerOpen, setCameraScannerOpen] = useState(false);
   const [lineNote, setLineNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<
     "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER"
@@ -1236,10 +1239,9 @@ export function BillsPageContent() {
     }
   };
 
-  const handleAddBarcode = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const addBarcode = async (barcodeValue: string) => {
     const bill = selectedBill.data;
-    const barcode = barcodeInput.trim();
+    const barcode = barcodeValue.trim();
     if (!bill || addItem.isPending) return;
     if (!barcode) {
       setActionError(t("barcodeRequired"));
@@ -1271,6 +1273,11 @@ export function BillsPageContent() {
         setActionError(t("barcodeError"));
       }
     }
+  };
+
+  const handleAddBarcode = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await addBarcode(barcodeInput);
   };
 
   const handleRemoveItem = async (itemId: string) => {
@@ -1703,6 +1710,17 @@ export function BillsPageContent() {
                         className="min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                     </label>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setCameraScannerOpen(true)}
+                      disabled={!bill || addItem.isPending}
+                      aria-label={t("cameraOpen")}
+                      title={t("cameraOpen")}
+                      className="min-h-12 min-w-12 shrink-0 rounded-2xl px-3"
+                    >
+                      <Camera aria-hidden="true" className="size-5" />
+                    </Button>
                     <Button
                       type="submit"
                       disabled={!bill || addItem.isPending}
@@ -2377,6 +2395,14 @@ export function BillsPageContent() {
           </section>
         </div>
       )}
+      <CameraBarcodeScanner
+        open={cameraScannerOpen}
+        onClose={() => setCameraScannerOpen(false)}
+        onDetected={(barcode) => {
+          setBarcodeInput(barcode);
+          void addBarcode(barcode);
+        }}
+      />
     </main>
   );
 }
