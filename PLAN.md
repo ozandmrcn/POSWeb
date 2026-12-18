@@ -1589,6 +1589,13 @@ question); receipt history per bill (`GET .../receipts`) with `receiptNo`, type,
 show the backend's non-fiscal wording exactly, never custom tax wording.
 Done when: kitchen ticket, bill summary and payment slip can each be created once (idempotent), listed
 and reprinted as copies, with the print stylesheet unchanged for Turkish characters.
+  - Blocked: the live configured API responded `200` from `/v1/health`, but an unauthenticated
+    `POST /v1/receipts/bills/{billId}/receipts` probe with `KITCHEN_TICKET` correctly stopped at `401`.
+    The backend source (`apps/order/prisma/schema.prisma` `ReceiptKind` enum), its receipt migration,
+    and the web OpenAPI snapshot define only `BILL_SUMMARY` and `PAYMENT_SLIP`; kitchen tickets are a
+    separate `kitchen.ticket` WebSocket flow. No receipt UI change was made until the owner decides
+    whether to extend the backend receipt contract or reinterpret this item as the WebSocket ticket.
+    A valid backend account/token is also required for an authenticated live contract probe.
 [ ] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
 (`OK`/`FAILED`, append-only); a form to record a client or bridge-printed result with an `Idempotency-Key`;
 `POST /v1/bills/{id}/fiscal` answers `503` until the ÖKC adapter exists, so show a "fiscal device not
