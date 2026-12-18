@@ -24,7 +24,13 @@ import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import type { Bill, BillItem, FiscalRecord, Receipt } from "@/lib/api/types";
+import type {
+  Bill,
+  BillItem,
+  FiscalRecord,
+  InvoiceRequest,
+  Receipt,
+} from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useAddBillItem } from "../hooks/use-add-bill-item";
@@ -46,6 +52,10 @@ import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-recei
 import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
 import { useBuildFiscalDocument } from "@/features/receipts/hooks/use-build-fiscal-document";
 import { useRecordFiscalResult } from "@/features/receipts/hooks/use-record-fiscal-result";
+import { useCreateInvoiceRequest } from "@/features/invoices/hooks/use-create-invoice-request";
+import { useGetInvoiceRequest } from "@/features/invoices/hooks/use-get-invoice-request";
+import { useListInvoiceRequests } from "@/features/invoices/hooks/use-list-invoice-requests";
+import { useRetryInvoiceRequest } from "@/features/invoices/hooks/use-retry-invoice-request";
 import {
   LOCAL_SETTINGS_EVENT,
   readLocalLauncherSettings,
@@ -669,6 +679,293 @@ function FiscalRecordRow({ record }: { record: FiscalRecord }) {
   );
 }
 
+function invoiceStatusLabel(
+  status: InvoiceRequest["status"],
+  translate: (key: "queued" | "sent" | "accepted" | "failed") => string,
+): string {
+  if (status === "QUEUED") return translate("queued");
+  if (status === "SENT") return translate("sent");
+  if (status === "ACCEPTED") return translate("accepted");
+  return translate("failed");
+}
+
+function InvoicePanel({
+  billId,
+  businessId,
+  canManage,
+  onRefresh,
+}: {
+  billId: string;
+  businessId: string | null;
+  canManage: boolean;
+  onRefresh: () => Promise<unknown>;
+}) {
+  const t = useTranslations("BillsPage");
+  const invoiceRequests = useListInvoiceRequests({ businessId, billId });
+  const createInvoice = useCreateInvoiceRequest({ businessId });
+  const retryInvoice = useRetryInvoiceRequest({ businessId });
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
+    null,
+  );
+  const [buyerName, setBuyerName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [buyerAddress, setBuyerAddress] = useState("");
+  const [validationError, setValidationError] = useState(false);
+  const [providerUnavailable, setProviderUnavailable] = useState(false);
+  const selectedInvoice = useGetInvoiceRequest({
+    businessId,
+    billId,
+    invoiceId: selectedInvoiceId ?? undefined,
+  });
+  const requests = invoiceRequests.data?.data ?? [];
+  const detail =
+    selectedInvoice.data ??
+    requests.find((item) => item.id === selectedInvoiceId);
+
+  const invoiceError = (error: unknown): string => {
+    if (error instanceof ApiError && error.code === "FEATURE_DISABLED") {
+      return t("invoiceProviderUnavailable");
+    }
+    if (
+      error instanceof ApiError &&
+      error.code === "INVOICE_REQUEST_ALREADY_EXISTS"
+    ) {
+      return t("invoiceAlreadyExists");
+    }
+    if (error instanceof ApiError && error.code === "INVOICE_NOT_RETRYABLE") {
+      return t("invoiceNotRetryable");
+    }
+    if (error instanceof ApiError && error.code === "BILL_NOT_CLOSED") {
+      return t("invoiceBillNotClosed");
+    }
+    return t("invoiceError");
+  };
+
+  const handleCreate = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (buyerName.trim().length === 0) {
+      setValidationError(true);
+      return;
+    }
+    setValidationError(false);
+    setProviderUnavailable(false);
+    try {
+      const created = await createInvoice.mutateAsync({
+        billId,
+        body: {
+          buyer: {
+            name: buyerName.trim(),
+            email: buyerEmail.trim() || undefined,
+            address: buyerAddress.trim() || undefined,
+          },
+          documentType: "E_ARCHIVE",
+        },
+      });
+      setBuyerName("");
+      setBuyerEmail("");
+      setBuyerAddress("");
+      setSelectedInvoiceId(created.id);
+      await onRefresh();
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "FEATURE_DISABLED") {
+        setProviderUnavailable(true);
+      }
+      // The localized mutation error below is rendered from the mutation state.
+    }
+  };
+
+  const handleRetry = async (invoiceId: string) => {
+    setProviderUnavailable(false);
+    try {
+      await retryInvoice.mutateAsync({ billId, invoiceId });
+      await onRefresh();
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "FEATURE_DISABLED") {
+        setProviderUnavailable(true);
+      }
+      // The localized mutation error below is rendered from the mutation state.
+    }
+  };
+
+  const mutationError = createInvoice.error ?? retryInvoice.error;
+
+  return (
+    <section className="rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+          {t("invoiceEyebrow")}
+        </p>
+        <h2 className="mt-2 text-xl font-semibold">{t("invoiceTitle")}</h2>
+        <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+          {t("invoiceBody")}
+        </p>
+      </div>
+
+      {providerUnavailable && (
+        <div className="mt-4 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm">
+          <p className="font-semibold">{t("invoiceProviderUnavailable")}</p>
+          <p className="mt-1 text-muted-foreground">
+            {t("invoiceProviderUnavailableBody")}
+          </p>
+        </div>
+      )}
+
+      {mutationError && !providerUnavailable && (
+        <p className="mt-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          {invoiceError(mutationError)}
+        </p>
+      )}
+
+      <div className="mt-4 grid gap-3">
+        {requests.length === 0 ? (
+          <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+            {t("invoiceNoRequests")}
+          </p>
+        ) : (
+          requests.map((request) => (
+            <button
+              key={request.id}
+              type="button"
+              onClick={() => setSelectedInvoiceId(request.id)}
+              className={`min-h-16 rounded-2xl border p-4 text-left transition-colors ${selectedInvoiceId === request.id ? "border-primary bg-primary/10" : "bg-background hover:bg-muted"}`}
+            >
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">
+                  {invoiceStatusLabel(request.status, (key) =>
+                    t(`invoiceStatus.${key}`),
+                  )}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {new Date(request.updatedAt).toLocaleString()}
+                </span>
+              </span>
+              <span className="mt-1 block text-sm text-muted-foreground">
+                {request.buyer.name} ·{" "}
+                {t("invoiceAttempts", { count: request.attempts })}
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+
+      {detail && (
+        <div className="mt-4 rounded-2xl border bg-background p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-semibold">{t("invoiceDetail")}</h3>
+            {canManage && detail.status === "FAILED" && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void handleRetry(detail.id)}
+                disabled={retryInvoice.isPending}
+              >
+                {retryInvoice.isPending
+                  ? t("invoiceRetrying")
+                  : t("invoiceRetry")}
+              </Button>
+            )}
+          </div>
+          <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div>
+              <dt className="text-muted-foreground">{t("invoiceBuyer")}</dt>
+              <dd>{detail.buyer.name}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                {t("invoiceDocumentType")}
+              </dt>
+              <dd>{detail.documentType}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                {t("invoiceProviderReference")}
+              </dt>
+              <dd>
+                {typeof detail.providerReference === "string"
+                  ? detail.providerReference
+                  : "—"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">
+                {t("invoiceErrorDetail")}
+              </dt>
+              <dd>
+                {typeof detail.errorMessage === "string"
+                  ? detail.errorMessage
+                  : "—"}
+              </dd>
+            </div>
+          </dl>
+          {typeof detail.documentUrl === "string" && (
+            <a
+              className="mt-3 inline-flex min-h-11 items-center text-primary underline"
+              href={detail.documentUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("invoiceOpenDocument")}
+            </a>
+          )}
+        </div>
+      )}
+
+      {canManage && (
+        <form
+          className="mt-5 grid gap-3 border-t pt-5"
+          onSubmit={(event) => void handleCreate(event)}
+        >
+          <h3 className="font-semibold">{t("invoiceRequestTitle")}</h3>
+          <label className="block">
+            <span className="text-sm font-medium">{t("invoiceBuyerName")}</span>
+            <input
+              value={buyerName}
+              onChange={(event) => setBuyerName(event.target.value)}
+              maxLength={200}
+              className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+            />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-medium">
+                {t("invoiceBuyerEmail")}
+              </span>
+              <input
+                type="email"
+                value={buyerEmail}
+                onChange={(event) => setBuyerEmail(event.target.value)}
+                maxLength={254}
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">
+                {t("invoiceBuyerAddress")}
+              </span>
+              <input
+                value={buyerAddress}
+                onChange={(event) => setBuyerAddress(event.target.value)}
+                maxLength={500}
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+          </div>
+          {validationError && (
+            <p className="text-sm text-destructive">
+              {t("invoiceValidationError")}
+            </p>
+          )}
+          <Button type="submit" size="lg" disabled={createInvoice.isPending}>
+            {createInvoice.isPending
+              ? t("invoiceSubmitting")
+              : t("invoiceRequestAction")}
+          </Button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function BillsPageContent() {
   const t = useTranslations("BillsPage");
   const locale = useLocale();
@@ -1275,6 +1572,14 @@ export function BillsPageContent() {
           onRefresh={() => selectedBill.refetch()}
         />
       )}
+      {closedBill && (
+        <InvoicePanel
+          billId={closedBill.id}
+          businessId={businessId}
+          canManage={canManageBill}
+          onRefresh={() => selectedBill.refetch()}
+        />
+      )}
 
       {billRows.length === 0 ? (
         <section className="grid min-h-72 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center shadow-sm">
@@ -1802,6 +2107,16 @@ export function BillsPageContent() {
                   <div className="mt-4">
                     <FiscalRecordsPanel
                       bill={bill}
+                      businessId={businessId}
+                      canManage={canManageBill}
+                      onRefresh={() => selectedBill.refetch()}
+                    />
+                  </div>
+                )}
+                {!billIsOpen && (
+                  <div className="mt-4">
+                    <InvoicePanel
+                      billId={bill.id}
                       businessId={businessId}
                       canManage={canManageBill}
                       onRefresh={() => selectedBill.refetch()}

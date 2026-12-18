@@ -1628,6 +1628,13 @@ accepted request exists), `503 FEATURE_DISABLED` panel until the live integrator
 TanStack Query `refetchInterval` only while `QUEUED`/`SENT` and a sensible backoff.
 Blocked for live use by backend `14.0`.
 Done when: create, status progress, failure, retry and the disabled state are covered with MSW and e2e.
+  - Progress: added the closed-bill e-Document panel with transient buyer form state, server-backed
+    list/detail, localized `QUEUED`/`SENT`/`ACCEPTED`/`FAILED` statuses, 5-second polling only while
+    queued or sent, failed-request retry, conflict messages and the `FEATURE_DISABLED` provider
+    state. Existing invoice hooks and MSW tests cover the endpoint states (41 focused tests including
+    bills and invoices). The repository mock backend has no invoice routes yet, so the required e2e
+    flow and UI mutation coverage remain open; this item stays unticked until the mock backend is
+    extended and the e2e flow passes.
 QR menus
 [ ] Web PLAN 13.11 (agent) QR menu management (OWNER writes, CASHIER reads): create, rename and delete named
 menus with a product picker; show the QR image (`qrImageUrl`, falling back to `qrImageDataUrl`), copy the
