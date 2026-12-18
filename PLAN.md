@@ -1710,10 +1710,23 @@ business date.
     `docs/POS-OPERATING-SYSTEM-DESIGN.md`, `docs/openapi.json`, `docs/API-ENDPOINT-COVERAGE.md`,
     `docs/BACKEND-PARITY-MATRIX.md`, backend `apps/report/src/report.service.ts`,
     `libs/contracts/src/report/report.dto.ts`, and `apps/identity` business timezone/status sources.
-[ ] Web PLAN 13.14 (agent) Real system status: a `GET /v1/health` hook; replace the launcher's preview
+[x] Web PLAN 13.14 (agent) Real system status: a `GET /v1/health` hook; replace the launcher's preview
 connection state with real backend reachability and the realtime socket state; the Settings route shows the
 API origin (never secrets) and the last check; anything still preview stays visibly labelled.
 Done when: stopping the mock backend turns the indicator to offline in both locales.
+Report (2026-12-18): Added the public health hook, realtime connection-status store, shared dashboard/settings
+system-status panel, localized status copy, mock API coverage, and unit/e2e tests. The dashboard no longer shows
+the preview connection state; the Settings route shows the sanitized API origin and last check. `instant = false`
+was added to the Settings page to avoid the Next 16 instant-navigation warning. Commit: `581e7ae`.
+Checks: format check passed; lint passed with `--max-warnings=0`; typecheck passed; i18n parity passed; 68 unit
+files and 519 tests passed; production build passed; system-status Playwright e2e passed 4/4 against the mock
+backend (phone 320, tablet portrait 768, tablet landscape 1024, desktop 1280). Mutation check: changing the
+healthy-panel expectation to `Backend unreachable` caused the focused test to fail (1 failed, 1 passed), then the
+mutation was restored and the focused test passed 2/2. Localized e2e assertions covered Turkish dashboard/settings
+and English settings; both theme variants and real devices were not separately run. Not verified: hosted/live
+backend, literal backend-process shutdown, real devices, physical printers, or production hosting. The offline
+path is covered by aborting `/v1/health` in the browser against the mock backend. Backend health and `/ws` contracts
+matched the consulted backend controller/README and web OpenAPI snapshot; no backend gap was found.
 [ ] Web PLAN 13.15 (agent, needs D14) Camera barcode scanning on the bill screen per D14: a camera button next
 to the barcode field, permission and no-camera states, tracks stopped when the dialog closes, no image
 stored, keyboard-wedge and manual entry remain. Done when: the chosen approach adds a known product on a phone.
