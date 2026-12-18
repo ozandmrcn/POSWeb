@@ -1150,6 +1150,8 @@ never shipped to POS users.
   `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
 - [ ] 10.5 End-to-end smoke on the hosted preview against the backend: register, create business,
   pay in the iyzico sandbox, create a product, open and close a bill, view the report.
+  - Deferred by owner until the production domain, hosted preview and backend environment are ready
+    (10.4). No hosted smoke result is claimed from local mocks.
 - [ ] 10.6 README and architecture notes for the web repo.
 - Done when: the demo flow works on a real phone and a real tablet against the hosted stack, CI is
   green, and unverified items are listed honestly.
