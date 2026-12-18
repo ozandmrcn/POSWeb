@@ -1563,13 +1563,24 @@ screen scans one of those barcodes.
     remains blocked by unrelated brand-identity touch-target and sign-in redirect failures.
   - Docs consulted: backend README, PLAN, API conventions, and Phase 15 design on 2026-12-18; web
     OpenAPI snapshot and backend parity matrix checked on 2026-12-18.
-[ ] Web PLAN 13.7 (agent) Stock app completion (12.4 left it read-focused): adjustment dialog (`DELTA` or
+[x] Web PLAN 13.7 (agent) Stock app completion (12.4 left it read-focused): adjustment dialog (`DELTA` or
 `COUNT`, required reason, OWNER/CASHIER, one `Idempotency-Key` per intent); `422 STOCK_TRACKING_DISABLED`
 explains that tracking is off and links to the product; movement ledger rows show type (`SALE` /
 `ADJUSTMENT`) and reason with cursor pagination; low-stock rows link to the product; read-only state disables
 adjustments.
 Done when: a count and a delta adjustment change the displayed quantity from the server response and the
 ledger shows both, in en and tr.
+  - Done: the stock workspace now loads tracked products, opens a responsive adjustment dialog for
+    `DELTA` and `COUNT`, requires a reason, uses the mutation hook's replay-safe idempotency key, and
+    renders the returned server quantity immediately. Low-stock products open the same editor, read-only
+    businesses cannot adjust, and the movement ledger localizes SALE/ADJUSTMENT types with cursor loading.
+  - Tests: stock component 1/1 and full unit suite 65 files / 511 tests passed; typecheck, lint with zero
+    warnings, build and i18n parity passed. Format check was rerun after formatting the parity matrix.
+  - Not verified: completed Playwright run, mandatory viewport/theme matrix, live backend, real devices,
+    hosted environment or physical hardware. The prior repository-wide Playwright run remains blocked by
+    unrelated brand-identity touch-target and sign-in redirect failures.
+  - Docs consulted: backend README, API conventions, Phase 15 design, web OpenAPI snapshot and parity
+    matrix on 2026-12-18.
 Receipts, fiscal records and invoices
 [ ] Web PLAN 13.8 (agent) Receipts completion: `KITCHEN_TICKET` print from an open bill (the backend lists
 OWNER/CASHIER for creating receipts; if waiters should send to the kitchen, raise it as a backend
