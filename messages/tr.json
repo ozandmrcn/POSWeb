@@ -455,6 +455,8 @@
     "discountsDescription": "Hesap çalışma alanındaki indirim kontrollerini gösterin.",
     "receiptActionsLabel": "Fiş işlemleri",
     "receiptActionsDescription": "Hesap çalışma alanında yazdırma ve yeniden yazdırma işlemlerini gösterin.",
+    "barcodeLabel": "Barkod girişi",
+    "barcodeDescription": "Hesap çalışma alanında barkod okutma ve giriş kontrolünü gösterin.",
     "dockTitle": "Navbar hızlı erişimi",
     "dockBody": "Navbar’da görmek istediğiniz isteğe bağlı araçları seçin. Temel POS hedefleri sabit kalır.",
     "dockCoreNote": "Panel, Masalar, Hesaplar, Menü ve Profil temel hedeflerdir; kaldırılamaz. İsteğe bağlı araçlar yine rolünüze göre filtrelenir.",

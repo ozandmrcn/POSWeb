@@ -7,6 +7,7 @@
 
 import {
   Armchair,
+  Barcode,
   ChartNoAxesCombined,
   Check,
   CreditCard,
@@ -193,6 +194,14 @@ export function LocalSettingsPage() {
             toggleLabel={t("toggleLabel", {
               app: t("receiptActionsLabel"),
             })}
+          />
+          <PreferenceToggle
+            active={settings.barcodeEnabled}
+            icon={Barcode}
+            label={t("barcodeLabel")}
+            description={t("barcodeDescription")}
+            onToggle={() => toggle("barcodeEnabled")}
+            toggleLabel={t("toggleLabel", { app: t("barcodeLabel") })}
           />
         </div>
       </section>

@@ -1060,6 +1060,7 @@ export function BillsPageContent() {
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
   const [showReceiptActions, setShowReceiptActions] = useState(true);
   const [discountsEnabled, setDiscountsEnabled] = useState(true);
+  const [barcodeEnabled, setBarcodeEnabled] = useState(true);
   const openBill = useOpenBill({ businessId });
   const applyDiscount = useApplyBillDiscount({ businessId });
   const removeDiscount = useRemoveBillDiscount({ businessId });
@@ -1069,6 +1070,7 @@ export function BillsPageContent() {
       const settings = readLocalLauncherSettings();
       setShowReceiptActions(settings.receiptActions);
       setDiscountsEnabled(settings.discounts);
+      setBarcodeEnabled(settings.barcodeEnabled);
     };
     const frame = window.requestAnimationFrame(applyLocalSettings);
     window.addEventListener(LOCAL_SETTINGS_EVENT, applyLocalSettings);
@@ -1685,27 +1687,31 @@ export function BillsPageContent() {
                     className="min-h-12 w-full rounded-2xl border bg-background pl-11 pr-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </label>
-                <form onSubmit={handleAddBarcode} className="mt-3 flex gap-2">
-                  <label className="min-w-0 flex-1">
-                    <span className="sr-only">{t("barcodeLabel")}</span>
-                    <input
-                      value={barcodeInput}
-                      onChange={(event) => setBarcodeInput(event.target.value)}
-                      inputMode="numeric"
-                      autoComplete="off"
-                      placeholder={t("barcodePlaceholder")}
-                      aria-label={t("barcodeLabel")}
-                      className="min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                  </label>
-                  <Button
-                    type="submit"
-                    disabled={!bill || addItem.isPending}
-                    className="min-h-12 shrink-0 rounded-2xl px-4"
-                  >
-                    {t("addBarcode")}
-                  </Button>
-                </form>
+                {barcodeEnabled && (
+                  <form onSubmit={handleAddBarcode} className="mt-3 flex gap-2">
+                    <label className="min-w-0 flex-1">
+                      <span className="sr-only">{t("barcodeLabel")}</span>
+                      <input
+                        value={barcodeInput}
+                        onChange={(event) =>
+                          setBarcodeInput(event.target.value)
+                        }
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder={t("barcodePlaceholder")}
+                        aria-label={t("barcodeLabel")}
+                        className="min-h-12 w-full rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                    </label>
+                    <Button
+                      type="submit"
+                      disabled={!bill || addItem.isPending}
+                      className="min-h-12 shrink-0 rounded-2xl px-4"
+                    >
+                      {t("addBarcode")}
+                    </Button>
+                  </form>
+                )}
                 <label className="mt-3 block">
                   <span className="text-sm font-medium">{t("noteLabel")}</span>
                   <input

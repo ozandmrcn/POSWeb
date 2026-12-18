@@ -280,6 +280,18 @@ describe("BillsPageContent payment amount", () => {
     });
   });
 
+  it("hides barcode entry when it is disabled locally", async () => {
+    document.cookie =
+      "pos_launcher_apps=barcodeEnabled=0; Max-Age=3600; Path=/";
+    renderPage();
+
+    await waitFor(() => {
+      expect(
+        screen.queryByLabelText(enMessages.BillsPage.barcodeLabel),
+      ).toBeNull();
+    });
+  });
+
   it("applies a percentage discount with integer basis points", async () => {
     renderPage();
 
