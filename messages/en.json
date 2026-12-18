@@ -273,6 +273,10 @@
       "qrMenus": {
         "title": "QR menus",
         "description": "Review the menus shared with guests."
+      },
+      "settings": {
+        "title": "Settings",
+        "description": "Customize this device's workspace."
       }
     }
   },
@@ -348,6 +352,8 @@
     "stockDescription": "Show tracked stock and replenishment needs.",
     "qrMenusLabel": "QR menus",
     "qrMenusDescription": "Show named guest menus published by the business.",
+    "receiptActionsLabel": "Receipt actions",
+    "receiptActionsDescription": "Show print and reprint actions in the bill workspace.",
     "toggleLabel": "Toggle {app} application",
     "authorityNote": "To reset these preferences, clear this site’s cookies. Hiding an application never removes backend access or changes server data."
   },

@@ -40,6 +40,7 @@ import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
 import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
+import { readLocalLauncherSettings } from "@/features/settings/local-settings";
 
 function itemNote(item: BillItem): string | null {
   const note = item.note as unknown;
@@ -225,11 +226,13 @@ function BillReceiptPanel({
   businessId,
   kind,
   canPrint,
+  showReceiptActions,
 }: {
   billId: string;
   businessId: string | null;
   kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
   canPrint: boolean;
+  showReceiptActions: boolean;
 }) {
   const t = useTranslations("BillsPage");
   const locale = useLocale();
@@ -275,7 +278,7 @@ function BillReceiptPanel({
             {t(kind === "BILL_SUMMARY" ? "summaryBody" : "receiptBody")}
           </p>
         </div>
-        {canPrint && (
+        {canPrint && showReceiptActions && (
           <Button
             type="button"
             size="lg"
@@ -299,7 +302,7 @@ function BillReceiptPanel({
               {receipt.printCount > 1 ? t("receiptCopy") : t("receiptOriginal")}
             </p>
           </div>
-          {canPrint && (
+          {canPrint && showReceiptActions && (
             <Button
               type="button"
               variant="outline"
@@ -395,6 +398,14 @@ export function BillsPageContent() {
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
+  const [showReceiptActions, setShowReceiptActions] = useState(true);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setShowReceiptActions(readLocalLauncherSettings().receiptActions);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   const tableNameById = useMemo(
     () =>
@@ -681,6 +692,7 @@ export function BillsPageContent() {
           businessId={businessId}
           kind="PAYMENT_SLIP"
           canPrint={canManageBill}
+          showReceiptActions={showReceiptActions}
         />
       )}
 
@@ -956,6 +968,7 @@ export function BillsPageContent() {
                     businessId={businessId}
                     kind="BILL_SUMMARY"
                     canPrint={canManageBill}
+                    showReceiptActions={showReceiptActions}
                   />
                 </div>
                 {bill.payments.length > 0 && (

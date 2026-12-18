@@ -5,7 +5,11 @@
  */
 export type OptionalLauncherApp = "stock" | "qrMenus";
 
-export type LocalLauncherSettings = Record<OptionalLauncherApp, boolean>;
+export interface LocalLauncherSettings {
+  stock: boolean;
+  qrMenus: boolean;
+  receiptActions: boolean;
+}
 
 export const LOCAL_SETTINGS_COOKIE = "pos_launcher_apps";
 export const LOCAL_SETTINGS_MAX_AGE = 60 * 60 * 24 * 365;
@@ -13,6 +17,7 @@ export const LOCAL_SETTINGS_MAX_AGE = 60 * 60 * 24 * 365;
 export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   stock: true,
   qrMenus: true,
+  receiptActions: true,
 };
 
 export function parseLocalLauncherSettings(
@@ -23,7 +28,7 @@ export function parseLocalLauncherSettings(
 
   for (const entry of value.split(",")) {
     const [key, state] = entry.split("=");
-    if (key === "stock" || key === "qrMenus") {
+    if (key === "stock" || key === "qrMenus" || key === "receiptActions") {
       settings[key] = state !== "0";
     }
   }
@@ -33,7 +38,7 @@ export function parseLocalLauncherSettings(
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"}`;
+  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"}`;
 }
 
 export function localLauncherCookieString(

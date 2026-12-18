@@ -273,6 +273,10 @@
       "qrMenus": {
         "title": "QR menüler",
         "description": "Misafirlerle paylaşılan menüleri inceleyin."
+      },
+      "settings": {
+        "title": "Ayarlar",
+        "description": "Bu cihazın çalışma alanını özelleştirin."
       }
     }
   },
@@ -348,6 +352,8 @@
     "stockDescription": "Takipli stokları ve takviye ihtiyaçlarını gösterin.",
     "qrMenusLabel": "QR menüler",
     "qrMenusDescription": "İşletmenin yayınladığı adlandırılmış misafir menülerini gösterin.",
+    "receiptActionsLabel": "Fiş işlemleri",
+    "receiptActionsDescription": "Hesap çalışma alanında yazdırma ve yeniden yazdırma işlemlerini gösterin.",
     "toggleLabel": "{app} uygulamasını aç/kapat",
     "authorityNote": "Tercihleri sıfırlamak için bu sitenin cookie’lerini temizleyin. Bir uygulamayı gizlemek backend erişimini veya sunucu verisini değiştirmez."
   },

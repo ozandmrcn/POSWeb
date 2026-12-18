@@ -13,15 +13,26 @@ describe("local launcher settings", () => {
   });
 
   it("parses and serializes only device-local optional app choices", () => {
-    expect(parseLocalLauncherSettings("stock=0,qrMenus=1")).toEqual({
+    expect(
+      parseLocalLauncherSettings("stock=0,qrMenus=1,receiptActions=0"),
+    ).toEqual({
       stock: false,
       qrMenus: true,
+      receiptActions: false,
     });
     expect(
-      localLauncherCookieString({ stock: false, qrMenus: true }),
-    ).toContain("pos_launcher_apps=stock=0,qrMenus=1");
+      localLauncherCookieString({
+        stock: false,
+        qrMenus: true,
+        receiptActions: false,
+      }),
+    ).toContain("pos_launcher_apps=stock=0,qrMenus=1,receiptActions=0");
     expect(
-      localLauncherCookieString({ stock: false, qrMenus: true }),
+      localLauncherCookieString({
+        stock: false,
+        qrMenus: true,
+        receiptActions: false,
+      }),
     ).toContain("SameSite=Lax");
   });
 });

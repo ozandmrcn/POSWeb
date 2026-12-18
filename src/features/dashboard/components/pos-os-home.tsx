@@ -48,7 +48,8 @@ type AppDefinition = {
     | "stock"
     | "qrMenus"
     | "profile"
-    | "subscription";
+    | "subscription"
+    | "settings";
   href:
     | "/tables"
     | "/bills"
@@ -59,7 +60,8 @@ type AppDefinition = {
     | "/stock"
     | "/qr-menus"
     | "/profile"
-    | "/subscription";
+    | "/subscription"
+    | "/settings";
   icon: LucideIcon;
   tone: string;
 };
@@ -123,6 +125,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     key: "subscription",
     href: "/subscription",
     icon: CreditCard,
+    tone: "bg-primary/15 text-primary",
+  },
+  {
+    key: "settings",
+    href: "/settings",
+    icon: Settings2,
     tone: "bg-primary/15 text-primary",
   },
 ];

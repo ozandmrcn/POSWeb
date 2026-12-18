@@ -1372,13 +1372,14 @@ the backend:
     full viewport matrix; the local e2e mock has owner-oriented session fixtures and no optional-app
     fixture state. QR CRUD and stock adjustment controls remain outside this read-focused item.
 - [x] Web PLAN 12.5 Add the local Settings route for device-only launcher preferences.
-  - Implemented `/settings` with a cookie-backed, browser-local preference for showing Stock and QR
-    Menus on the dashboard. The settings screen states clearly that the cookie does not change role,
-    tenant, subscription, backend access, business settings or receipt behavior; backend role filters
-    remain authoritative on every route.
+  - Implemented `/settings` as a dashboard application with cookie-backed, browser-local preferences
+    for Stock and QR Menus visibility plus Bill workspace receipt print/reprint action visibility.
+    The settings screen states clearly that the cookie does not change role, tenant, subscription,
+    backend access, business settings or server receipt behavior; backend role filters remain
+    authoritative on every route.
   - Added the `pos_launcher_apps` cookie with a one-year lifetime and `SameSite=Lax`, plus parsing
-    and serialization tests. No token, tenant id or server data is stored in it. The dashboard reads
-    the preference after mount and keeps both optional applications visible by default.
+    and serialization tests. No token, tenant id or server data is stored in it. The dashboard and
+    Bills workspace read the preference after mount and keep all optional features visible by default.
   - Verified locally with the existing suite plus local-settings tests. Persistent business settings
     and receipt policy remain intentionally out of scope until the backend contract exists.
 

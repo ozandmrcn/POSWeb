@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { Check, PackageSearch, QrCode } from "lucide-react";
+import { Check, PackageSearch, QrCode, ReceiptText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
@@ -84,6 +84,23 @@ export function LocalSettingsPage() {
             description={t("qrMenusDescription")}
             onToggle={() => toggle("qrMenus")}
             toggleLabel={t("toggleLabel", { app: t("qrMenusLabel") })}
+          />
+          <PreferenceToggle
+            active={settings.receiptActions}
+            icon={ReceiptText}
+            label={t("receiptActionsLabel")}
+            description={t("receiptActionsDescription")}
+            onToggle={() => {
+              const next = {
+                ...settings,
+                receiptActions: !settings.receiptActions,
+              };
+              document.cookie = localLauncherCookieString(next);
+              setSettings(next);
+            }}
+            toggleLabel={t("toggleLabel", {
+              app: t("receiptActionsLabel"),
+            })}
           />
         </div>
       </section>
