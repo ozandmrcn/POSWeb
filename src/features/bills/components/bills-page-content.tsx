@@ -91,18 +91,86 @@ function paymentMethodLabel(
   return translate("other");
 }
 
-function receiptText(receipt: Receipt): string {
-  if (typeof receipt.renderedText === "string") return receipt.renderedText;
+function receiptText(
+  receipt: Receipt,
+  locale: string,
+  labels: {
+    billSummary: string;
+    paymentSlip: string;
+    receiptNumber: string;
+    date: string;
+    items: string;
+    subtotal: string;
+    discount: string;
+    paid: string;
+    changeDue: string;
+    total: string;
+    cash: string;
+    card: string;
+    mealVoucher: string;
+    other: string;
+    nonFiscal: string;
+  },
+): string {
   const snapshot = receipt.snapshot;
+  const width = 42;
+  const divider = "-".repeat(width);
+  const amount = (value: number) =>
+    new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value / 100);
+  const truncate = (value: string, max: number) =>
+    value.length > max ? `${value.slice(0, max - 1)}…` : value;
+  const row = (label: string, value: string) =>
+    `${truncate(label, width - value.length - 1).padEnd(width - value.length)}${value}`;
+  const method = (
+    value: NonNullable<Receipt["snapshot"]["payments"]>[number]["method"],
+  ) => {
+    if (value === "CASH") return labels.cash;
+    if (value === "CARD") return labels.card;
+    if (value === "MEAL_VOUCHER") return labels.mealVoucher;
+    return labels.other;
+  };
+  const line = (item: NonNullable<Receipt["snapshot"]["lines"]>[number]) => {
+    const name = truncate(item.productName, 14).padEnd(14);
+    const quantity = String(item.quantity).padStart(4);
+    const unit = amount(item.unitPriceKurus).padStart(10);
+    const total = amount(item.lineTotalKurus).padStart(10);
+    return `${name} ${quantity} ${unit} ${total}`;
+  };
+  const kind =
+    receipt.kind === "BILL_SUMMARY" ? labels.billSummary : labels.paymentSlip;
   const lines = [
-    snapshot.legalProfile?.legalName,
-    `#${receipt.receiptNo} · ${snapshot.currency}`,
-    ...(snapshot.lines ?? []).map(
-      (line) =>
-        `${line.productName} ${line.quantity} x ${(line.lineTotalKurus / 100).toFixed(2)}`,
-    ),
-    `TOTAL ${(snapshot.totalKurus / 100).toFixed(2)}`,
-    "MALİ DEĞERİ YOKTUR",
+    "=".repeat(width),
+    typeof snapshot.legalProfile?.legalName === "string"
+      ? snapshot.legalProfile.legalName
+      : null,
+    row(labels.receiptNumber, String(receipt.receiptNo)),
+    row(labels.date, new Date(snapshot.printedAt).toLocaleString(locale)),
+    row(kind, snapshot.currency),
+    divider,
+    labels.items,
+    divider,
+    ...(snapshot.lines ?? []).map(line),
+    divider,
+    row(labels.subtotal, amount(snapshot.subtotalKurus)),
+    row(labels.discount, `-${amount(snapshot.discountTotalKurus)}`),
+    row(labels.paid, amount(snapshot.paidTotalKurus)),
+    ...(snapshot.changeDueKurus > 0
+      ? [row(labels.changeDue, amount(snapshot.changeDueKurus))]
+      : []),
+    "=".repeat(width),
+    row(labels.total, amount(snapshot.totalKurus)),
+    divider,
+    ...(snapshot.payments ?? [])
+      .filter((payment) => payment.voidedAt === null)
+      .map((payment) =>
+        row(method(payment.method), amount(payment.amountKurus)),
+      ),
+    "=".repeat(width),
+    labels.nonFiscal,
+    "=".repeat(width),
   ].filter((line): line is string => Boolean(line));
   return lines.join("\n");
 }
@@ -119,6 +187,7 @@ function BillReceiptPanel({
   canPrint: boolean;
 }) {
   const t = useTranslations("BillsPage");
+  const locale = useLocale();
   const receipts = useListReceiptsForBill({
     businessId,
     billId,
@@ -202,7 +271,23 @@ function BillReceiptPanel({
       )}
       {printReceipt && (
         <pre className="receipt-print-text" aria-hidden="true">
-          {receiptText(printReceipt)}
+          {receiptText(printReceipt, locale, {
+            billSummary: t("summaryTitle"),
+            paymentSlip: t("receiptTitle"),
+            receiptNumber: t("receiptNumberLabel"),
+            date: t("receiptDate"),
+            items: t("receiptItems"),
+            subtotal: t("receiptSubtotal"),
+            discount: t("receiptDiscount"),
+            paid: t("receiptPaid"),
+            changeDue: t("receiptChangeDue"),
+            total: t("receiptTotal"),
+            cash: t("cash"),
+            card: t("card"),
+            mealVoucher: t("mealVoucher"),
+            other: t("other"),
+            nonFiscal: t("receiptNonFiscal"),
+          })}
         </pre>
       )}
     </section>
