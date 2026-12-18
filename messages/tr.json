@@ -855,6 +855,7 @@
     "paymentAmountError": "Geçerli bir ödeme tutarı girin.",
     "paymentError": "Ödeme kaydedilemedi.",
     "closeNotReady": "Hesap kapanmadan önce tamamen ödenmelidir.",
+    "closeUnappliedPayment": "Kapatmadan önce kullanılmamış ödeme/para üstü kredisi kullanılmalı veya sonuçlandırılmalıdır.",
     "closeError": "Hesap kapatılamadı.",
     "moveError": "Hesap taşınamadı.",
     "cancelReasonError": "1 ile 500 karakter arasında bir iptal nedeni girin.",

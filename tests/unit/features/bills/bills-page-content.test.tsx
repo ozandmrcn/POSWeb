@@ -39,6 +39,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
   changeDueKurus: 500,
   unappliedPaymentKurus: 500,
 }));
+const mockCloseBillMutate = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => ({ status: "signed-in", expiresAt: 9999999999 }),
@@ -135,7 +136,10 @@ vi.mock("@/features/bills/hooks/use-record-bill-payment", () => ({
   }),
 }));
 vi.mock("@/features/bills/hooks/use-close-bill", () => ({
-  useCloseBill: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCloseBill: () => ({
+    mutateAsync: mockCloseBillMutate,
+    isPending: false,
+  }),
 }));
 vi.mock("@/features/bills/hooks/use-cancel-bill", () => ({
   useCancelBill: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -157,6 +161,7 @@ function renderPage() {
 
 beforeEach(() => {
   mockRecordPaymentMutate.mockClear();
+  mockCloseBillMutate.mockClear();
 });
 
 afterEach(() => {
@@ -216,5 +221,16 @@ describe("BillsPageContent payment amount", () => {
         version: 2,
       });
     });
+  });
+
+  it("blocks close while unused payment credit remains", async () => {
+    renderPage();
+
+    const closeButton = await screen.findByRole("button", {
+      name: enMessages.BillsPage.closeBill,
+    });
+
+    expect(closeButton.hasAttribute("disabled")).toBe(true);
+    expect(mockCloseBillMutate).not.toHaveBeenCalled();
   });
 });

@@ -855,6 +855,7 @@
     "paymentAmountError": "Enter a valid payment amount.",
     "paymentError": "The payment could not be recorded.",
     "closeNotReady": "The bill must be fully paid before it can close.",
+    "closeUnappliedPayment": "Unused payment credit remains. Use or settle the change before closing the bill.",
     "closeError": "The bill could not be closed.",
     "moveError": "The bill could not be moved.",
     "cancelReasonError": "Enter a cancellation reason between 1 and 500 characters.",

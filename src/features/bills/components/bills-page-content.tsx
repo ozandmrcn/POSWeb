@@ -234,6 +234,11 @@ export function BillsPageContent() {
   const handleClose = async () => {
     const bill = selectedBill.data;
     if (!bill) return;
+    const unappliedPaymentKurus = numericValue(bill.unappliedPaymentKurus);
+    if (unappliedPaymentKurus !== null && unappliedPaymentKurus > 0) {
+      setActionError(t("closeUnappliedPayment"));
+      return;
+    }
     if (remainingAmount(bill) !== 0) {
       setActionError(t("closeNotReady"));
       return;
@@ -637,7 +642,10 @@ export function BillsPageContent() {
                       variant="outline"
                       onClick={() => void handleClose()}
                       disabled={
-                        closeBill.isPending || remainingAmount(bill) !== 0
+                        closeBill.isPending ||
+                        remainingAmount(bill) !== 0 ||
+                        (unappliedPaymentKurus !== null &&
+                          unappliedPaymentKurus > 0)
                       }
                     >
                       {closeBill.isPending ? t("closing") : t("closeBill")}
