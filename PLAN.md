@@ -1151,8 +1151,11 @@ never shipped to POS users.
   - Decision: do not add Sentry, PostHog, Google Analytics, or another hosted monitoring/analytics
     service. This keeps the project free of service fees and avoids collecting user behavior data.
     Revisit only when the owner explicitly approves a provider, budget and data-collection scope.
-- [ ] 10.4 (human) Production domain, Vercel production environment variables, backend `CORS_ORIGINS`,
-  `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
+- [ ] 10.4 (human, postponed) Production domain, Vercel production environment variables, backend
+  `CORS_ORIGINS`, `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
+  - Postponed until the deployment owner provides the production domain and hosted environment
+    access/details. Revisit before the hosted end-to-end smoke test in 10.5; no local code change
+    can complete this deployment-owned work.
 - [ ] 10.5 End-to-end smoke on the hosted preview against the backend: register, create business,
   pay in the iyzico sandbox, create a product, open and close a bill, view the report.
   - Deferred by owner until the production domain, hosted preview and backend environment are ready
