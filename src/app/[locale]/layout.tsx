@@ -43,6 +43,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${t("siteName")}`,
     },
     description: t("description"),
+    icons: {
+      icon: "/icon.svg",
+    },
     openGraph: {
       title: t("title"),
       description: t("description"),

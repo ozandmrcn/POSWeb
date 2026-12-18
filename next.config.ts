@@ -9,6 +9,15 @@ import createNextIntlPlugin from "next-intl/plugin";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Next 16 blocks HMR/font requests when the dev server is opened from a
+  // phone over the LAN. Override this comma-separated list when the machine's
+  // local interface addresses change; production does not use these origins.
+  allowedDevOrigins: (
+    process.env.NEXT_ALLOWED_DEV_ORIGINS ?? "192.168.1.102,169.254.83.107"
+  )
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   images: {
     remotePatterns: [
       {
