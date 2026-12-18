@@ -1212,13 +1212,16 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Acceptance criteria: a receipt printed after closing keeps its content if menu prices
     change later; a reprint is marked as a copy; concurrent receipt creation produces gapless,
     duplicate-free numbers; the receipt carries the business legal profile as of print time.
-  - Verified: after a successful close, the bill workspace shows an explicit payment-slip action
-    that creates the backend snapshot with an idempotency key, reloads the immutable receipt text,
-    and opens the browser print dialog. Existing receipts can be reprinted through the backend
-    reprint endpoint and are labelled as original/copy from `printCount`. The print stylesheet
-    isolates the fixed-width plain-text receipt and preserves Turkish characters; the backend
-    receipt hooks already have MSW coverage for creation, listing and reprint. Physical printer
-    and real browser print-dialog verification remain unverified in this environment.
+  - Verified: the open bill's current-order panel now offers an explicit `BILL_SUMMARY` print
+    action before close; after close the panel uses `PAYMENT_SLIP`. Both create the backend
+    snapshot with an idempotency key, reload immutable receipt text, and open the browser print
+    dialog. Existing receipts can be reprinted through the backend reprint endpoint and are
+    labelled as original/copy from `printCount`. The print stylesheet isolates the fixed-width
+    plain-text receipt and preserves Turkish characters; the backend receipt hooks already have
+    MSW coverage for creation, listing and reprint. A business-level setting to hide/disable
+    receipt printing is not present in the current backend contract, so it remains a backend
+    follow-up rather than a client-only toggle. Physical printer and real browser print-dialog
+    verification remain unverified in this environment.
 
 - [ ] Web PLAN 11.3 Split payments when closing a bill (agent)
   - Goal: a bill may be paid in several parts (for example part cash, part card); every part is

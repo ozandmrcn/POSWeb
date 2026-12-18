@@ -97,12 +97,16 @@ function receiptText(receipt: Receipt): string {
   return lines.join("\n");
 }
 
-function ClosedBillReceiptPanel({
+function BillReceiptPanel({
   billId,
   businessId,
+  kind,
+  canPrint,
 }: {
   billId: string;
   businessId: string | null;
+  kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
+  canPrint: boolean;
 }) {
   const t = useTranslations("BillsPage");
   const receipts = useListReceiptsForBill({
@@ -122,7 +126,7 @@ function ClosedBillReceiptPanel({
   const handlePrint = async () => {
     const created = await createReceipt.mutateAsync({
       billId,
-      kind: "PAYMENT_SLIP",
+      kind,
     });
     const refreshed = await receipts.refetch();
     setPrintReceipt(refreshed.data?.data[0] ?? created);
@@ -138,21 +142,25 @@ function ClosedBillReceiptPanel({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-            {t("receiptEyebrow")}
+            {t(kind === "BILL_SUMMARY" ? "summaryEyebrow" : "receiptEyebrow")}
           </p>
-          <h2 className="mt-2 text-xl font-semibold">{t("receiptTitle")}</h2>
+          <h2 className="mt-2 text-xl font-semibold">
+            {t(kind === "BILL_SUMMARY" ? "summaryTitle" : "receiptTitle")}
+          </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {t("receiptBody")}
+            {t(kind === "BILL_SUMMARY" ? "summaryBody" : "receiptBody")}
           </p>
         </div>
-        <Button
-          type="button"
-          size="lg"
-          onClick={() => void handlePrint()}
-          disabled={createReceipt.isPending || receipts.isFetching}
-        >
-          {createReceipt.isPending ? t("printing") : t("printReceipt")}
-        </Button>
+        {canPrint && (
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => void handlePrint()}
+            disabled={createReceipt.isPending || receipts.isFetching}
+          >
+            {createReceipt.isPending ? t("printing") : t("printReceipt")}
+          </Button>
+        )}
       </div>
       {receipts.data?.data.map((receipt) => (
         <div
@@ -167,14 +175,16 @@ function ClosedBillReceiptPanel({
               {receipt.printCount > 1 ? t("receiptCopy") : t("receiptOriginal")}
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void handleReprint(receipt.id)}
-            disabled={reprintReceipt.isPending}
-          >
-            {t("reprintReceipt")}
-          </Button>
+          {canPrint && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void handleReprint(receipt.id)}
+              disabled={reprintReceipt.isPending}
+            >
+              {t("reprintReceipt")}
+            </Button>
+          )}
         </div>
       ))}
       {receipts.data?.data.length === 0 && (
@@ -508,9 +518,11 @@ export function BillsPageContent() {
       {actionError && <Banner variant="error" title={actionError} />}
 
       {closedBill && (
-        <ClosedBillReceiptPanel
+        <BillReceiptPanel
           billId={closedBill.id}
           businessId={businessId}
+          kind="PAYMENT_SLIP"
+          canPrint={canManageBill}
         />
       )}
 
@@ -768,6 +780,14 @@ export function BillsPageContent() {
                   <p className="mt-2 text-sm text-muted-foreground">
                     {t("serverTotal", { version: bill.version })}
                   </p>
+                </div>
+                <div className="mt-4">
+                  <BillReceiptPanel
+                    billId={bill.id}
+                    businessId={businessId}
+                    kind="BILL_SUMMARY"
+                    canPrint={canManageBill}
+                  />
                 </div>
                 {canManageBill && (
                   <div className="mt-4 grid gap-3 rounded-2xl border bg-background p-4">

@@ -114,6 +114,20 @@ vi.mock("@/features/tables/hooks/use-list-tables", () => ({
   useListTables: () => ({ data: { data: [] } }),
 }));
 
+vi.mock("@/features/receipts/hooks/use-list-receipts-for-bill", () => ({
+  useListReceiptsForBill: () => ({
+    data: { data: [] },
+    isFetching: false,
+    refetch: vi.fn(async () => ({ data: { data: [] } })),
+  }),
+}));
+vi.mock("@/features/receipts/hooks/use-create-receipt", () => ({
+  useCreateReceipt: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+vi.mock("@/features/receipts/hooks/use-reprint-receipt", () => ({
+  useReprintReceipt: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+
 vi.mock("@/features/menu/hooks/use-list-products", () => ({
   useListProducts: () => ({ data: { data: [] } }),
 }));
@@ -175,6 +189,19 @@ afterEach(() => {
 });
 
 describe("BillsPageContent payment amount", () => {
+  it("shows the pre-close order summary receipt action", async () => {
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", {
+        name: enMessages.BillsPage.summaryTitle,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: enMessages.BillsPage.printReceipt }),
+    ).toBeTruthy();
+  });
+
   it("adds a scanned barcode as a bill item", async () => {
     renderPage();
 
