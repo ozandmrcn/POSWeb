@@ -1142,7 +1142,10 @@ never shipped to POS users.
     `/en/dashboard` guard/shell surface scored 0.73 (FCP 2.6 s, LCP 6.0 s, TBT 150 ms, CLS 0).
     The dashboard route score includes its session guard because a real authenticated token is not
     stored or injected for measurement. Source maps emitted non-fatal column-bound warnings.
-- [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
+- [x] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
+  - Decision: do not add Sentry, PostHog, Google Analytics, or another hosted monitoring/analytics
+    service. This keeps the project free of service fees and avoids collecting user behavior data.
+    Revisit only when the owner explicitly approves a provider, budget and data-collection scope.
 - [ ] 10.4 (human) Production domain, Vercel production environment variables, backend `CORS_ORIGINS`,
   `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
 - [ ] 10.5 End-to-end smoke on the hosted preview against the backend: register, create business,
