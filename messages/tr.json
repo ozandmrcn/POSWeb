@@ -294,6 +294,26 @@
       }
     }
   },
+  "SystemStatus": {
+    "eyebrow": "Canlı servisler",
+    "title": "Sistem durumu",
+    "checking": "Bağlantı kontrol ediliyor…",
+    "ready": "Backend erişilebilir",
+    "unavailable": "Backend kullanılamıyor",
+    "backend": "Backend API",
+    "online": "Çevrimiçi",
+    "offline": "Çevrimdışı",
+    "realtime": "Gerçek zamanlı güncellemeler",
+    "realtimeConnected": "Bağlı",
+    "realtimeConnecting": "Bağlanıyor",
+    "realtimeError": "Yeniden bağlanma gerekli",
+    "realtimeDisconnected": "Bağlı değil",
+    "apiOrigin": "API adresi",
+    "lastCheck": "Son kontrol",
+    "never": "Henüz kontrol edilmedi",
+    "retry": "Tekrar kontrol et",
+    "browser": "Tarayıcı ağı: {status}"
+  },
   "StaffWorkspace": {
     "loading": "Çalışma merkeziniz açılıyor",
     "errorTitle": "Çalışma merkezi kullanılamıyor",

@@ -228,6 +228,11 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/health" && request.method === "GET") {
+    sendJson(response, 200, { status: "ok" });
+    return;
+  }
+
   if (path === "/v1/billing/plans" && request.method === "GET") {
     // Out of 3.3 scope; an empty list keeps the pricing page quiet.
     sendJson(response, 200, []);

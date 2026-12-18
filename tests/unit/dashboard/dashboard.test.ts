@@ -23,7 +23,7 @@ describe("POS operating-system dashboard", () => {
   test("keeps the command-center workspace sections and delegates dock to AppShell", () => {
     expect(page).toContain("<PosOsHome />");
     expect(launcher).toContain('data-pos-os-home="true"');
-    expect(launcher).toContain('t("systemTitle")');
+    expect(launcher).toContain("SystemStatusPanel");
     expect(launcher).toContain('t("launcherTitle")');
     expect(launcher).toContain('key: "staffWorkspace"');
     expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');

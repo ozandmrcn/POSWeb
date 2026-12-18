@@ -294,6 +294,26 @@
       }
     }
   },
+  "SystemStatus": {
+    "eyebrow": "Live services",
+    "title": "System status",
+    "checking": "Checking connection…",
+    "ready": "Backend reachable",
+    "unavailable": "Backend unavailable",
+    "backend": "Backend API",
+    "online": "Online",
+    "offline": "Offline",
+    "realtime": "Realtime updates",
+    "realtimeConnected": "Connected",
+    "realtimeConnecting": "Connecting",
+    "realtimeError": "Reconnect needed",
+    "realtimeDisconnected": "Not connected",
+    "apiOrigin": "API origin",
+    "lastCheck": "Last check",
+    "never": "Not checked yet",
+    "retry": "Check again",
+    "browser": "Browser network: {status}"
+  },
   "StaffWorkspace": {
     "loading": "Opening your work center",
     "errorTitle": "Work center unavailable",

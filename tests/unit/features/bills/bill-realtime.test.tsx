@@ -19,6 +19,7 @@ import {
   type RealtimeSocket,
   type SocketFactory,
 } from "@/features/bills/realtime";
+import { getRealtimeStatus } from "@/features/bills/realtime-status";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
 
@@ -298,6 +299,11 @@ describe("useBillRealtime", () => {
     expect(capturedUrl).not.toContain("token=");
     expect(capturedToken).toBe("token-1");
     expect(activeSocket).not.toBeNull();
+    expect(getRealtimeStatus()).toBe("connecting");
+    act(() => {
+      activeSocket!.emitEvent("connect");
+    });
+    expect(getRealtimeStatus()).toBe("connected");
 
     const updated = makeBill({ id: "bill-9", version: 3, totalKurus: 15000 });
     act(() => {
@@ -334,5 +340,6 @@ describe("useBillRealtime", () => {
 
     unmount();
     expect(activeSocket!.disconnectCalls).toBe(callsAfterFailedRefresh);
+    expect(getRealtimeStatus()).toBe("disconnected");
   });
 });

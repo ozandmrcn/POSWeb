@@ -36,6 +36,7 @@ import {
 } from "@/features/settings/local-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
 
 const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "tables", icon: Armchair },
@@ -139,6 +140,8 @@ export function LocalSettingsPage() {
         title={t("localOnlyTitle")}
         description={t("localOnlyBody")}
       />
+
+      <SystemStatusPanel />
 
       <section aria-labelledby="launcher-settings-title" className="space-y-4">
         <div>

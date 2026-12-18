@@ -21,8 +21,6 @@ import {
   ReceiptText,
   Settings2,
   SlidersHorizontal,
-  Signal,
-  SignalZero,
   UserRound,
   UsersRound,
   UtensilsCrossed,
@@ -33,6 +31,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -145,9 +144,6 @@ export function PosOsHome() {
   const sessionState = useSessionState();
   const me = useMe({ enabled: sessionState.status === "signed-in" });
   const [now, setNow] = useState<Date | null>(null);
-  const [online, setOnline] = useState(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
   const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
@@ -165,16 +161,10 @@ export function PosOsHome() {
     });
     const firstUpdate = window.setTimeout(update, 0);
     const timer = window.setInterval(update, 30_000);
-    const onlineListener = () => setOnline(true);
-    const offlineListener = () => setOnline(false);
-    window.addEventListener("online", onlineListener);
-    window.addEventListener("offline", offlineListener);
     return () => {
       window.clearInterval(timer);
       window.clearTimeout(firstUpdate);
       window.cancelAnimationFrame(settingsFrame);
-      window.removeEventListener("online", onlineListener);
-      window.removeEventListener("offline", offlineListener);
     };
   }, []);
 
@@ -346,19 +336,9 @@ export function PosOsHome() {
               <ThemeSwitcher />
             </div>
           </div>
-          <div className="flex w-full items-center justify-between gap-2 md:hidden">
-            <div className="flex min-w-0 items-center gap-2 rounded-2xl border bg-card/70 px-3 py-2 text-sm">
-              <span
-                className={cn(
-                  "size-2.5 shrink-0 rounded-full",
-                  online ? "bg-status-free" : "bg-status-error",
-                )}
-              />
-              <span className="truncate font-medium">
-                {online ? t("systemReady") : t("systemOffline")}
-              </span>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
+          <div className="flex w-full flex-col gap-3 md:hidden">
+            <SystemStatusPanel compact />
+            <div className="flex shrink-0 items-center justify-end gap-2">
               <Link
                 href="/signed-in"
                 aria-label={t("sessionLink")}
@@ -408,67 +388,7 @@ export function PosOsHome() {
           </section>
 
           <aside className="pos-os-scrollbar hidden min-w-0 gap-4 md:grid-cols-2 md:grid lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
-            <section
-              aria-labelledby="system-status-title"
-              className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
-                    {t("systemEyebrow")}
-                  </p>
-                  <h2
-                    id="system-status-title"
-                    className="mt-1 text-xl font-semibold"
-                  >
-                    {t("systemTitle")}
-                  </h2>
-                </div>
-                <span
-                  className={cn(
-                    "grid size-10 place-items-center rounded-2xl",
-                    online
-                      ? "bg-status-free/10 text-status-free"
-                      : "bg-status-error/10 text-status-error",
-                  )}
-                >
-                  {online ? (
-                    <Signal aria-hidden="true" className="size-5" />
-                  ) : (
-                    <SignalZero aria-hidden="true" className="size-5" />
-                  )}
-                </span>
-              </div>
-              <div className="mt-6 flex items-center gap-3 rounded-2xl bg-accent/70 p-3">
-                <span
-                  className={cn(
-                    "size-3 rounded-full",
-                    online
-                      ? "bg-status-free shadow-[0_0_0_0.25rem] shadow-status-free/15"
-                      : "bg-status-error",
-                  )}
-                />
-                <span className="text-base font-medium">
-                  {online ? t("systemReady") : t("systemOffline")}
-                </span>
-              </div>
-              <dl className="mt-5 grid grid-cols-2 gap-4">
-                <div>
-                  <dt className="text-sm text-muted-foreground">
-                    {t("connectionLabel")}
-                  </dt>
-                  <dd className="mt-1 font-medium">
-                    {online ? t("connected") : t("offline")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-muted-foreground">
-                    {t("modeLabel")}
-                  </dt>
-                  <dd className="mt-1 font-medium">{t("previewMode")}</dd>
-                </div>
-              </dl>
-            </section>
+            <SystemStatusPanel />
             <section
               aria-labelledby="recent-title"
               className="min-w-0 rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"

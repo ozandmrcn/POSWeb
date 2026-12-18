@@ -38,6 +38,8 @@ const barcodeProducts: Record<
 const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
 
 export const handlers = [
+  http.get(`${API_BASE}/v1/health`, () => HttpResponse.json({ status: "ok" })),
+
   /*
    * Auth endpoints for the 3.1b hook tests (plan 3.3). The backend-direct
    * register and me calls are mocked at the backend origin; login/logout
