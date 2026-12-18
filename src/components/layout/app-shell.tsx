@@ -60,6 +60,7 @@ const DOCK_ITEMS: NavItem[] = [
 ];
 
 const NAVBAR_APP_ITEMS: NavItem[] = [
+  ...DOCK_ITEMS.filter((item) => item.key !== "dashboard"),
   { key: "staff", href: "/staff", icon: UsersRound },
   { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
   { key: "stock", href: "/stock", icon: PackageSearch },

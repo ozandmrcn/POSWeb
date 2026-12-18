@@ -610,7 +610,6 @@ function QuickAccessDialog({
             return (
               <div
                 key={key}
-                draggable={active}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={(event) => {
                   const source = event.dataTransfer.getData(
@@ -635,21 +634,23 @@ function QuickAccessDialog({
                 >
                   <GripVertical aria-hidden="true" className="size-5" />
                 </button>
-                <Icon
-                  aria-hidden="true"
-                  className="size-5 shrink-0 text-primary"
-                />
                 <button
                   type="button"
                   aria-pressed={active}
                   onClick={() => onToggle(key)}
-                  className="min-w-0 flex-1 truncate text-left text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {t(`apps.${key}.title`)}
+                  <Icon
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-primary"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-base font-medium">
+                    {t(`apps.${key}.title`)}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {active ? t("selected") : t("add")}
+                  </span>
                 </button>
-                <span className="text-sm text-muted-foreground">
-                  {active ? t("selected") : t("add")}
-                </span>
               </div>
             );
           })}
