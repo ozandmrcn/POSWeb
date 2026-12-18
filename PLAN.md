@@ -1714,6 +1714,12 @@ business date.
 connection state with real backend reachability and the realtime socket state; the Settings route shows the
 API origin (never secrets) and the last check; anything still preview stays visibly labelled.
 Done when: stopping the mock backend turns the indicator to offline in both locales.
+Progress (2026-12-18): Added the device-local `barcodeEnabled` preference to Settings. It defaults to on,
+updates through the existing local-settings event, and hides the barcode entry form in Bills immediately when
+off; English/Turkish copy and unit coverage were added. Commit: `e3ecbbe`. Targeted checks passed (15 tests,
+format, lint, typecheck, i18n parity and build); mutation check made the barcode-hidden test fail before the
+assertion was restored. The camera approach remains blocked until the owner records the D14 Barcode scanning
+choice (native `BarcodeDetector` plus fallback versus a new library), so this PLAN item stays open.
 Report (2026-12-18): Added the public health hook, realtime connection-status store, shared dashboard/settings
 system-status panel, localized status copy, mock API coverage, and unit/e2e tests. The dashboard no longer shows
 the preview connection state; the Settings route shows the sanitized API origin and last check. `instant = false`
