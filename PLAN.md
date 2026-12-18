@@ -1293,3 +1293,33 @@ the backend:
   answer 404 until they are.
 - The contact form destination and final marketing/legal copy need owner input.
 
+## Phase 12: Role-aware POS workspaces and business settings
+
+- [x] Web PLAN 12.0 (decision) Audit the current backend contract and record the role-aware login,
+  staff workspace, dashboard application map, settings dependency and API coverage plan in
+  `docs/ROLE-AWARE-POS-ROADMAP.md`.
+  - Confirmed from the current backend README, PLAN, AGENTS, API conventions, gateway controllers,
+    Postman collection and the web OpenAPI snapshot: staff use the same `/v1/auth/login` as owners;
+    `GET /v1/auth/me` and the active membership decide the role and business; staff invite redemption
+    creates the account before normal login; `/staff` is owner-only management; and
+    `/v1/staff/profile` is staff self-service.
+  - Recorded the proposed role-intent login UX, separate staff workspace, role-aware launcher,
+    stable core dock, optional Stock/QR applications, nested receipt/invoice placement and the
+    missing backend business-settings contract for app visibility and receipt policy.
+  - Recorded the required pre-implementation OpenAPI refresh: the web snapshot is dated 2026-12-17
+    at backend commit `11a7401`, while the current backend checkout is at `4b01dcb`.
+  - This item changes documentation only. No backend contract, role authority, receipt behavior or
+    persistent setting was invented or changed.
+
+### Phase 12 follow-up items
+
+- [ ] Web PLAN 12.1 Refresh the OpenAPI snapshot from the current running backend, regenerate typed
+  API types, and publish a method-level endpoint coverage report before feature work.
+- [ ] Web PLAN 12.2 Implement role-aware login intent, `me`-based routing, business chooser behavior
+  and the owner/cashier/waiter access matrix.
+- [ ] Web PLAN 12.3 Implement the cashier/waiter staff workspace and role-aware dashboard launcher.
+- [ ] Web PLAN 12.4 Expose Stock and QR Menus as optional dashboard applications and complete their
+  loading, empty, read-only and feature-disabled states.
+- [ ] Web PLAN 12.5 Add the Settings route only after the backend approves and implements the business
+  settings contract, including the receipt policy semantics.
+
