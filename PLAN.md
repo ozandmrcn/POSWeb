@@ -674,9 +674,11 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   - `bills` (`src/features/bills/hooks/`): `POST /v1/bills` supports `billType`
     (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable `tableId`, `label`, `occurredAt`; `GET /v1/bills`
     list key and query params support `billType` and `fiscal` (`missing`); `POST /v1/bills/{id}/items`
-    supports `barcode` instead of `productId`; `POST /v1/bills/{id}/payments` and `/close` support
-    `occurredAt` and `terminalReference`; `Bill` carries `vatBreakdown`, `subtotalKurus`,
-    `discountTotalKurus`, `remainingTotalKurus`.
+    supports `barcode` instead of `productId`; `POST /v1/bills/{id}/payments` supports
+    `cashSettlement` (`RETURN_CHANGE`/`KEEP_AS_CREDIT`), optional `tenderedKurus`, `occurredAt`
+    and `terminalReference`; `/close` supports `occurredAt` and `terminalReference`; `Bill` carries
+    `vatBreakdown`, `subtotalKurus`, `discountTotalKurus`, `paidTotalKurus`, `changeDueKurus`,
+    `unappliedPaymentKurus` and `remainingTotalKurus`.
   - `reports` (`src/features/reports/hooks/`): `useGetDailyReport` updated for `billTypeCounts[]`,
     `totalVatKurus`, `totalDiscountKurus`, `paymentMethodTotals[]`, plus new `useGetRangeReport`
     for `GET /v1/reports/range?from=YYYY-MM-DD&to=YYYY-MM-DD` (inclusive, max 366 days,
@@ -1180,9 +1182,10 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Web-side work: camera/scanner input on the bill screen, barcode entry fallback, an
     "add by barcode" action through the bill hook, localized not-found/inactive-product
     messages, verified at the mandatory viewports in `en` and `tr`.
-  - Backend must provide: tenant-scoped product barcodes, `GET /v1/products/by-barcode/{code}`,
-    bill item add accepting `barcode` instead of `productId`, inactive-product rejection with a
-    stable code, bill types (DINE_IN/TAKEAWAY/COUNTER) with a nullable table for counter sales.
+  - Backend provides: tenant-scoped product barcodes, `GET /v1/products/by-barcode/{code}`,
+    bill item add accepting `barcode` instead of `productId`, `PRODUCT_INACTIVE` for inactive
+    products, `404` for unknown/foreign codes, and bill types (DINE_IN/TAKEAWAY/COUNTER) with a
+    nullable table for counter sales. Barcode lookup also returns the product `isActive` state.
   - Acceptance criteria: scanning a known active code adds the correct line to an open bill on
     phone and tablet; an unknown or inactive code returns a stable translated error; the same
     flow works without a table for counter sales.
@@ -1234,7 +1237,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Acceptance criteria: paying a bill prints nothing; an explicit button click is required to
     print; reprint is marked as a copy; flow verified on phone and tablet in both orientations.
 
-### Backend status against POSBackend (checked 2026-12-17, read-only)
+### Backend status against POSBackend (checked 2026-12-18, read-only)
 
 The backend was re-checked read-only against `C:\Users\ozanp\Desktop\POSBackend\README.md`.
 Phases 0-13 (`13.1`-`13.5`), `14.1`-`14.2`, and `15.2`-`15.3` are now implemented and verified in
@@ -1249,8 +1252,8 @@ the backend:
 3. Split payments & range reports: `bill_payments`, `POST /v1/bills/{id}/payments`, void, close with
    `remainingTotalKurus = 0`, `GET /v1/reports/daily`, and `GET /v1/reports/range` are implemented.
 4. Stock tracking (`15.2`), Named QR menus (`15.3`), and e-Document invoice queue (`14.1`-`14.2`,
-   returning `503` until `14.0` integrator): all implemented in the backend; hook items `3.1j`-`3.1o`
-   cover syncing `docs/openapi.json` and adding/updating the web hooks once merged.
+   returning `503` until `14.0` integrator): all implemented in the backend. The corresponding web
+   contract sync and hooks (`3.1j`-`3.1o`) are present; live backend integration remains unverified.
 
 ## Unverified or open (carry forward)
 - Real iyzico webhook delivery and V3 signature (backend Phase B), real SMTP delivery, real Cloudflare

@@ -68,7 +68,11 @@ payment state.
   safe proxying (see Authentication).
 - Payments are only for the SaaS subscription, via the backend's iyzico **sandbox** Checkout Form.
   Never collect card data in our own fields. Never build live charging.
-- Out of scope: cafe-customer payments, fiscal receipts, cash registers, inventory, printers.
+- Out of scope: cafe-customer payment processing, live card charging, physical cash-register
+  integrations, printer drivers and warehouse/inventory automation. The web client may expose the
+  backend's optional stock-tracking ledger, immutable receipt snapshots, fiscal-result recording,
+  and client-triggered/browser or bridge printing contracts; it never owns those business rules or
+  controls physical hardware.
 - Optional backend providers (image storage, mail, AI image generation) may be disabled and answer
   `503 FEATURE_DISABLED`. The UI must degrade gracefully: hide or disable that feature with a clear
   message, never break the rest of the screen.
