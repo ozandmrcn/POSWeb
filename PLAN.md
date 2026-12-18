@@ -1152,7 +1152,15 @@ never shipped to POS users.
   pay in the iyzico sandbox, create a product, open and close a bill, view the report.
   - Deferred by owner until the production domain, hosted preview and backend environment are ready
     (10.4). No hosted smoke result is claimed from local mocks.
-- [ ] 10.6 README and architecture notes for the web repo.
+- [x] 10.6 README and architecture notes for the web repo.
+  - Replaced the create-next-app README with the actual POSWeb setup guide, commands, route
+    surfaces, backend/API rules, authentication boundaries, localization, responsive requirements,
+    CI/deployment notes and honest project status. Added `docs/ARCHITECTURE.md` covering request
+    flow, feature ownership, user/admin sessions, bill concurrency, money semantics, accessibility
+    and verification boundaries.
+  - Verified `npm run format:check` and `git diff --check`. The README intentionally documents
+    hosted production smoke and domain configuration as deferred rather than claiming they were
+    completed locally.
 - Done when: the demo flow works on a real phone and a real tablet against the hosted stack, CI is
   green, and unverified items are listed honestly.
 
