@@ -404,6 +404,21 @@
     "qrAlt": "{name} için QR kodu",
     "noImage": "Backend QR görseli döndürmedi."
   },
+  "PublicQrMenuPage": {
+    "loading": "Menü yükleniyor…",
+    "eyebrow": "Canlı menü",
+    "uncategorized": "Diğer ürünler",
+    "empty": "Bu menüde henüz aktif ürün yok.",
+    "footer": "Menü içeriği ve fiyatlar işletme tarafından sağlanır.",
+    "notFoundTitle": "Menü bulunamadı",
+    "notFoundBody": "Bu QR menüsü mevcut değil veya artık yayınlanmıyor.",
+    "rateLimitedTitle": "Lütfen biraz sonra tekrar deneyin",
+    "rateLimitedBody": "Çok fazla istek gönderildi. Yaklaşık {seconds} saniye sonra tekrar deneyin.",
+    "errorTitle": "Menü kullanılamıyor",
+    "errorBody": "Canlı menü yüklenemedi. Lütfen daha sonra tekrar deneyin.",
+    "metadataTitle": "Canlı QR menüsü",
+    "metadataDescription": "Güncel menüyü ve fiyatları görüntüleyin."
+  },
   "LocalSettings": {
     "eyebrow": "Bu cihaz",
     "title": "Çalışma alanı ayarları",

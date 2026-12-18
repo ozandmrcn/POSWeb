@@ -80,6 +80,23 @@ const e2eProducts = [
 ];
 const e2eQrImageDataUrl =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const e2ePublicQrMenu = {
+  id: "public-1",
+  name: "Guest menu",
+  categories: [{ id: "category-hot", name: "Hot drinks" }],
+  items: [
+    {
+      id: "public-coffee",
+      categoryId: "category-hot",
+      categoryName: "Hot drinks",
+      name: "Live coffee",
+      unitPriceKurus: 1250,
+      vatRatePercent: 10,
+      currency: "TRY",
+      imageUrl: null,
+    },
+  ],
+};
 const wsClients = new Map();
 
 function pushWsPacket(client, packet) {
@@ -214,6 +231,28 @@ const server = createServer(async (request, response) => {
   if (path === "/v1/billing/plans" && request.method === "GET") {
     // Out of 3.3 scope; an empty list keeps the pricing page quiet.
     sendJson(response, 200, []);
+    return;
+  }
+
+  const publicQrMatch = path.match(/^\/v1\/public\/qr-menus\/([^/]+)$/);
+  if (publicQrMatch && request.method === "GET") {
+    if (publicQrMatch[1] === "rate-limited") {
+      sendError(response, 429, "RATE_LIMITED", "Too many requests.", {
+        "Retry-After": "30",
+      });
+      return;
+    }
+    if (publicQrMatch[1] !== e2ePublicQrMenu.id) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    const etag = '"public-qr-v1"';
+    if (request.headers["if-none-match"] === etag) {
+      response.writeHead(304, { ETag: etag });
+      response.end();
+      return;
+    }
+    sendJson(response, 200, e2ePublicQrMenu, { ETag: etag });
     return;
   }
 

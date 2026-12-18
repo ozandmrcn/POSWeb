@@ -294,3 +294,13 @@ Notes:
   the referenced competitor's branding and layout.
 - **Revisit if:** the owner supplies a formal brand guide, a dedicated tablet/native product replaces
   the web POS, or real user research shows that a workspace model harms counter speed.
+
+## D16 - Public QR menu indexing (owner decision, 2026-12-18)
+
+- **Decision:** Public QR menu pages are indexable. Owners may share the stable QR link directly with
+  customers, and the page must not opt out of search indexing.
+- **Reason:** The menu is a customer-facing publication, and discoverability is useful when an owner
+  shares the link outside the physical QR code.
+- **Rejected alternative:** `noindex`, which would limit the menu to scans and direct links.
+- **Revisit if:** the owner requests private campaign menus, a menu contains sensitive business data,
+  or customer search behavior shows that indexing harms the product.

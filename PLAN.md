@@ -1656,7 +1656,7 @@ Done when: an owner creates a menu with chosen products and gets a scannable QR 
     parity, unit suite and production build passed. Live storage, real QR scanning, real devices and
     hosted environment remain unverified. Next.js emitted its existing instant-navigation warning
     for this data-driven route; it did not fail the e2e run.
-[ ] Web PLAN 13.12 (agent) Public live menu, unauthenticated. The backend builds menu links as
+[x] Web PLAN 13.12 (agent) Public live menu, unauthenticated. The backend builds menu links as
 `{PUBLIC_WEB_URL|CORS_ORIGINS[0]}/qr-menu/{id}` with no locale prefix, so the web app must serve that exact path.
 Web work: `/{locale}/qr-menu/{id}` outside the POS and admin shells, no session restore and no guard;
 `GET /v1/public/qr-menus/{id}` showing live active categories and products with `Money` and product
@@ -1669,6 +1669,16 @@ owners print any QR code.
 Done when: scanning the link on a phone shows the live menu in both locales, and a price change in the
 POS appears on the next load.
 Out of scope: customer ordering through the QR menu (backend `15.4` is paused).
+  - Completed: added the unauthenticated `/[locale]/qr-menu/[qrMenuId]` route outside the POS
+    shell, with no session restore or guard. It renders live categories, server prices/currency,
+    image placeholders, locale links, 404 and 429 states, and indexable metadata per recorded D16.
+    Locale-less `/qr-menu/{id}` links are redirected by the locale proxy while preserving the id.
+    The mock backend now covers the public endpoint with `ETag`/`304`, 404 and 429 responses.
+  - Verified: public QR e2e passed 8/8 across phone 320, tablet portrait, tablet landscape and
+    desktop, including the locale-less redirect, English/Turkish route rendering and 404 state.
+    A temporary wrong not-found heading made the desktop test fail, then it was restored. Full unit
+    tests passed 65 files / 511 tests; lint, format, typecheck, i18n parity and build passed. Live
+    public backend, real ETag caching, real devices and hosted indexing remain unverified.
 Reports, scanning, health
 [ ] Web PLAN 13.13 (agent) Reports completion: charts per D15 (8.1 promised them for tablet/desktop; 10.2
 found none); the default date uses the business timezone, not the browser's; `MEAL_VOUCHER`/`OTHER` appear in
