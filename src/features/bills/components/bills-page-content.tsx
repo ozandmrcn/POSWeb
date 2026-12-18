@@ -99,7 +99,10 @@ function receiptText(
     paymentSlip: string;
     receiptNumber: string;
     date: string;
-    items: string;
+    itemName: string;
+    itemQuantity: string;
+    itemUnitPrice: string;
+    itemTotal: string;
     subtotal: string;
     discount: string;
     paid: string;
@@ -139,6 +142,7 @@ function receiptText(
     const total = amount(item.lineTotalKurus).padStart(10);
     return `${name} ${quantity} ${unit} ${total}`;
   };
+  const tableHeader = `${labels.itemName.padEnd(14)} ${labels.itemQuantity.padStart(4)} ${labels.itemUnitPrice.padStart(10)} ${labels.itemTotal.padStart(10)}`;
   const kind =
     receipt.kind === "BILL_SUMMARY" ? labels.billSummary : labels.paymentSlip;
   const lines = [
@@ -150,7 +154,7 @@ function receiptText(
     row(labels.date, new Date(snapshot.printedAt).toLocaleString(locale)),
     row(kind, snapshot.currency),
     divider,
-    labels.items,
+    tableHeader,
     divider,
     ...(snapshot.lines ?? []).map(line),
     divider,
@@ -276,7 +280,10 @@ function BillReceiptPanel({
             paymentSlip: t("receiptTitle"),
             receiptNumber: t("receiptNumberLabel"),
             date: t("receiptDate"),
-            items: t("receiptItems"),
+            itemName: t("receiptItemName"),
+            itemQuantity: t("receiptItemQuantity"),
+            itemUnitPrice: t("receiptItemUnitPrice"),
+            itemTotal: t("receiptItemTotal"),
             subtotal: t("receiptSubtotal"),
             discount: t("receiptDiscount"),
             paid: t("receiptPaid"),

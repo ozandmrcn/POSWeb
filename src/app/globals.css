@@ -453,9 +453,13 @@
     left: 0;
     display: block;
     margin: 0;
-    white-space: pre-wrap;
-    font-family: monospace;
+    width: max-content;
+    min-width: 42ch;
+    white-space: pre;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 10pt;
+    line-height: 1.35;
     color: #000;
   }
 }
