@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getPosAccessState,
   isBillingPath,
+  roleCanAccessPath,
   requiredRoleForPath,
 } from "@/components/layout/pos-route-guard";
 
@@ -22,7 +23,10 @@ describe("POS role routes", () => {
     expect(requiredRoleForPath("/staff")).toBe("OWNER");
     expect(requiredRoleForPath("/subscription")).toBe("OWNER");
     expect(requiredRoleForPath("/tables")).toBeNull();
-    expect(requiredRoleForPath("/reports/daily")).toBeNull();
+    expect(requiredRoleForPath("/reports/daily")).toBe("OWNER_OR_CASHIER");
+    expect(roleCanAccessPath("OWNER", "OWNER_OR_CASHIER")).toBe(true);
+    expect(roleCanAccessPath("CASHIER", "OWNER_OR_CASHIER")).toBe(true);
+    expect(roleCanAccessPath("WAITER", "OWNER_OR_CASHIER")).toBe(false);
   });
 
   it("keeps the payment return route reachable for pending businesses", () => {

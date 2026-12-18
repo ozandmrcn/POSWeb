@@ -1324,8 +1324,21 @@ the backend:
   - Added `docs/API-ENDPOINT-COVERAGE.md`: 114 OpenAPI methods are inventoried, 101 are referenced
     by the current web source, and 13 are backend-only. The report is an inventory, not a claim
     that every referenced endpoint has complete UI and test coverage.
-- [ ] Web PLAN 12.2 Implement role-aware login intent, `me`-based routing, business chooser behavior
+- [x] Web PLAN 12.2 Implement role-aware login intent, `me`-based routing, business chooser behavior
   and the owner/cashier/waiter access matrix.
+  - Added a translated owner/staff login-intent selector that is local UX only and is never sent as
+    role authority. Login now fetches backend-owned `GET /v1/auth/me` context after authentication:
+    claim-less and multi-membership accounts enter the explicit business workspace, while a single
+    active membership enters the POS dashboard.
+  - Centralized role route rules: OWNER-only Staff and Subscription, OWNER/CASHIER Reports, and
+    backend-authoritative role filtering for the POS dock and dashboard launcher. Existing business
+    switching still adopts the returned tokens and resets tenant query state.
+  - Added unit coverage for post-login routing and the role/access matrix. Full auth component tests
+    passed in both translated message sets, and auth e2e passed 42 cases across English/Turkish
+    phone, tablet portrait, tablet landscape and desktop projects (6 expected skips).
+  - Verified: `npm run format:check`, `npm run lint -- --max-warnings=0`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (62 files / 499 tests), `npm run build`, and
+    `npx playwright test tests/e2e/auth.spec.ts --workers=1`.
 - [ ] Web PLAN 12.3 Implement the cashier/waiter staff workspace and role-aware dashboard launcher.
 - [ ] Web PLAN 12.4 Expose Stock and QR Menus as optional dashboard applications and complete their
   loading, empty, read-only and feature-disabled states.

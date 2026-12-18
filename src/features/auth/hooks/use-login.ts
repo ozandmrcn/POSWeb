@@ -59,8 +59,9 @@ export function useLogin(options: LoginOptions = {}) {
   return useMutation({
     ...loginMutationOptions(options),
     onSuccess: async () => {
-      // A new identity must never read the previous user's cached server
-      // data: drop every tenant-scoped entry before screens refetch.
+      // A new identity must never read the previous user's cached server data.
+      // Remove it before the post-login `me` request decides where to route.
+      queryClient.removeQueries({ queryKey: ["business"] });
       await queryClient.invalidateQueries({ queryKey: ["business"] });
     },
   });

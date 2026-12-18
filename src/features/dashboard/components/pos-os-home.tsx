@@ -27,6 +27,8 @@ import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { useSessionState } from "@/lib/session/use-session-state";
 
 type AppDefinition = {
   key:
@@ -104,6 +106,8 @@ const DOCK_KEYS: AppDefinition["key"][] = [
 export function PosOsHome() {
   const t = useTranslations("DashboardOS");
   const locale = useLocale();
+  const sessionState = useSessionState();
+  const me = useMe({ enabled: sessionState.status === "signed-in" });
   const [now, setNow] = useState<Date | null>(null);
   const [online, setOnline] = useState(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
@@ -138,7 +142,15 @@ export function PosOsHome() {
         month: "long",
       }).format(now)
     : t("loadingTime");
-  const visibleApps = APP_DEFINITIONS.filter((app) => app.key !== "profile");
+  const role = me.data?.userRole;
+  const visibleApps = APP_DEFINITIONS.filter((app) => {
+    if (app.key === "profile") return false;
+    if (app.key === "staff" || app.key === "subscription") {
+      return role === "OWNER";
+    }
+    if (app.key === "reports") return role !== "WAITER";
+    return true;
+  });
 
   function renderAppCard(
     { key, href, icon: Icon, tone }: AppDefinition,

@@ -598,7 +598,13 @@
       "noAccount": "New to POSWeb?",
       "registerLink": "Create an account",
       "forgotPasswordLink": "Forgot your password?",
-      "accountCreated": "Account created. Please sign in."
+      "accountCreated": "Account created. Please sign in.",
+      "intentLabel": "What brings you here?",
+      "intent": {
+        "owner": "I manage a business",
+        "staff": "I work at a business"
+      },
+      "intentHint": "This helps shape the next screen. Your access always comes from your account and active business."
     },
     "register": {
       "title": "Create account",

@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { useSessionState } from "@/lib/session/use-session-state";
 
 type NavItem = {
   key: "dashboard" | "tables" | "bills" | "menu" | "reports" | "profile";
@@ -58,6 +60,11 @@ export function StickyActionBar({ children }: { children: ReactNode }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useTranslations("AppShell");
   const pathname = usePathname();
+  const sessionState = useSessionState();
+  const me = useMe({ enabled: sessionState.status === "signed-in" });
+  const visibleDockItems = DOCK_ITEMS.filter(
+    (item) => item.key !== "reports" || me.data?.userRole !== "WAITER",
+  );
 
   return (
     <div className="pos-os-wallpaper flex h-dvh flex-col overflow-hidden">
@@ -82,7 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           data-os-dock="true"
           className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-1 rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2"
         >
-          {DOCK_ITEMS.map((item) => {
+          {visibleDockItems.map((item) => {
             const Icon = item.icon;
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);

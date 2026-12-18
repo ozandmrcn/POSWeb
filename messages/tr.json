@@ -598,7 +598,13 @@
       "noAccount": "POSWeb'e yeni misiniz?",
       "registerLink": "Hesap oluşturun",
       "forgotPasswordLink": "Parolanızı mı unuttunuz?",
-      "accountCreated": "Hesap oluşturuldu. Lütfen giriş yapın."
+      "accountCreated": "Hesap oluşturuldu. Lütfen giriş yapın.",
+      "intentLabel": "Burada ne yapmak istiyorsunuz?",
+      "intent": {
+        "owner": "Bir işletmeyi yönetiyorum",
+        "staff": "Bir işletmede çalışıyorum"
+      },
+      "intentHint": "Bu seçim sonraki ekranı şekillendirmeye yardımcı olur. Erişiminiz her zaman hesabınız ve aktif işletmeniz tarafından belirlenir."
     },
     "register": {
       "title": "Hesap oluştur",

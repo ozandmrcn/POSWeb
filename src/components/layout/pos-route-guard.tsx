@@ -34,12 +34,28 @@ export function getPosAccessState(
   return "FULL";
 }
 
-export function requiredRoleForPath(pathname: string): "OWNER" | null {
+export type PosRoleRequirement = "OWNER" | "OWNER_OR_CASHIER";
+
+export function requiredRoleForPath(
+  pathname: string,
+): PosRoleRequirement | null {
   if (pathname === "/staff" || pathname.startsWith("/staff/")) return "OWNER";
   if (pathname === "/subscription" || pathname.startsWith("/subscription/")) {
     return "OWNER";
   }
+  if (pathname === "/reports" || pathname.startsWith("/reports/")) {
+    return "OWNER_OR_CASHIER";
+  }
   return null;
+}
+
+export function roleCanAccessPath(
+  role: MeResponse["userRole"],
+  requirement: PosRoleRequirement | null,
+): boolean {
+  if (!requirement) return true;
+  if (requirement === "OWNER") return role === "OWNER";
+  return role === "OWNER" || role === "CASHIER";
 }
 
 function isWorkspaceSetupPath(pathname: string) {
@@ -96,7 +112,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     if (!me.data.businessId) return;
 
     const requiredRole = requiredRoleForPath(pathname);
-    if (requiredRole && me.data.userRole !== requiredRole) {
+    if (!roleCanAccessPath(me.data.userRole, requiredRole)) {
       router.replace("/dashboard");
       return;
     }
@@ -132,7 +148,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
   }
 
   const requiredRole = requiredRoleForPath(pathname);
-  if (requiredRole && me.data.userRole !== requiredRole)
+  if (!roleCanAccessPath(me.data.userRole, requiredRole))
     return <GuardLoading />;
 
   const access = me.data.businessId

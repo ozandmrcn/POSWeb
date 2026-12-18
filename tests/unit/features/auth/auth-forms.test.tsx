@@ -238,6 +238,21 @@ describe("LoginForm password visibility and pending state", () => {
           businesses: [],
         });
       }),
+      http.get(`${API_BASE}/v1/auth/me`, () =>
+        HttpResponse.json({
+          userId: "user-1",
+          userName: "Test Owner",
+          userEmail: "owner@example.test",
+          userRole: null,
+          businessId: null,
+          businessName: null,
+          businessStatus: null,
+          accessEndsAt: null,
+          activeSessionId: "session-1",
+          avatarUrl: null,
+          defaultAvatarId: null,
+        }),
+      ),
     );
     renderForm(<LoginForm />);
     await fill(screen.getByLabelText("Email"), "owner@example.test");
