@@ -81,6 +81,16 @@ function parseKurus(value: string): number | null {
   return Number.isSafeInteger(amount) ? amount : null;
 }
 
+function paymentMethodLabel(
+  method: Bill["payments"][number]["method"],
+  translate: (key: "cash" | "card" | "mealVoucher" | "other") => string,
+): string {
+  if (method === "CASH") return translate("cash");
+  if (method === "CARD") return translate("card");
+  if (method === "MEAL_VOUCHER") return translate("mealVoucher");
+  return translate("other");
+}
+
 function receiptText(receipt: Receipt): string {
   if (typeof receipt.renderedText === "string") return receipt.renderedText;
   const snapshot = receipt.snapshot;
@@ -789,6 +799,33 @@ export function BillsPageContent() {
                     canPrint={canManageBill}
                   />
                 </div>
+                {bill.payments.length > 0 && (
+                  <div className="mt-4 rounded-2xl border bg-background p-4">
+                    <h3 className="text-base font-semibold">
+                      {t("paymentParts")}
+                    </h3>
+                    <div className="mt-3 grid gap-2">
+                      {bill.payments.map((payment, index) => (
+                        <div
+                          key={payment.id}
+                          className="flex items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2 text-sm"
+                        >
+                          <span className="min-w-0 truncate">
+                            {t("paymentPart", { number: index + 1 })} ·{" "}
+                            {paymentMethodLabel(payment.method, (key) =>
+                              t(key),
+                            )}
+                            {payment.voidedAt !== null &&
+                              ` · ${t("voidedPayment")}`}
+                          </span>
+                          <span className="shrink-0 font-semibold">
+                            {formatMoney(payment.amountKurus, bill.currency)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {canManageBill && (
                   <div className="mt-4 grid gap-3 rounded-2xl border bg-background p-4">
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">

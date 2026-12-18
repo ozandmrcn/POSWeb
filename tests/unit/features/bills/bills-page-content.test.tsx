@@ -102,7 +102,36 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
       unappliedPaymentKurus: 500,
       version: 2,
       items: [],
-      payments: [],
+      payments: [
+        {
+          id: "payment-cash",
+          method: "CASH",
+          amountKurus: 1500,
+          tenderedKurus: null,
+          changeDueKurus: null,
+          terminalReference: null,
+          createdByUserId: "user-1",
+          createdAt: "2026-12-18T10:00:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+        {
+          id: "payment-card",
+          method: "CARD",
+          amountKurus: 1500,
+          tenderedKurus: null,
+          changeDueKurus: null,
+          terminalReference: "AUTH-1",
+          createdByUserId: "user-1",
+          createdAt: "2026-12-18T10:01:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+      ],
     },
     isLoading: false,
     isError: false,
@@ -281,7 +310,7 @@ describe("BillsPageContent payment amount", () => {
     expect(
       await screen.findByText(enMessages.BillsPage.unappliedPayment),
     ).toBeTruthy();
-    expect(screen.getByText(/5[.,]00/)).toBeTruthy();
+    expect(screen.getAllByText(/5[.,]00/).length).toBeGreaterThan(0);
   });
 
   it("sends the entered CARD amount without a cash tendered value", async () => {

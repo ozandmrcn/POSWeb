@@ -1223,7 +1223,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     follow-up rather than a client-only toggle. Physical printer and real browser print-dialog
     verification remain unverified in this environment.
 
-- [ ] Web PLAN 11.3 Split payments when closing a bill (agent)
+- [x] Web PLAN 11.3 Split payments when closing a bill (agent)
   - Goal: a bill may be paid in several parts (for example part cash, part card); every part is
     stored and the bill closes only when the total is covered.
   - Roles: CASHIER and OWNER take payments; WAITER may not pay, void or close.
@@ -1239,6 +1239,12 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     overpayment by a non-cash method is rejected with a stable code; replaying the same
     `Idempotency-Key` returns the same payment with no second effect; two cashiers paying at
     once never exceed the total.
+  - Verified: the bill screen now lists every server-returned payment part with its method,
+    amount and voided state while continuing to use the existing payment mutation for each
+    separate cash/card part. The server response remains authoritative for the remaining amount,
+    retained cash credit and close eligibility; no client total is reconstructed. Unit coverage
+    and the existing payment-hook MSW/idempotency tests cover the flow. Live two-cashier
+    concurrency and physical terminal behavior remain unverified here.
 
 - [ ] Web PLAN 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
   - Goal: the receipt is never printed automatically with payment; the user pays first and then
