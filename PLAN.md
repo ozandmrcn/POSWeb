@@ -1387,3 +1387,195 @@ the backend:
     route independently controls all navbar applications. Each list supports selection and drag ordering;
     role filtering remains backend-derived and both lists are stored independently in the device cookie.
 
+Phase 13: Backend parity (a UI for every backend feature)
+Why: the backend README (checked 2026-12-18) lists these as implemented: bill types, discounts, split
+payments, product VAT and barcodes, stock tracking, named QR menus and the public menu, receipts
+(including kitchen tickets), fiscal records, the e-Document invoice queue, and range reports. Hooks for
+almost every endpoint exist (3.1b-3.1o), but PLAN.md shows screens for only part of them. This phase
+closes that gap and fixes drifted or stale pieces.
+How this was written: from PLAN.md and the two READMEs, not from the source code. So every item starts
+with a short audit of what already exists and only builds the real gap. If something is already done,
+record that and tick the item without rebuilding it.
+Rules for every item (not repeated below):
+Reuse the existing hook from Phase 3; add a hook only when the endpoint has none (D7).
+The backend is the authority. The client never computes totals, VAT, stock, role limits or payment
+state as truth; it only shows what the server returns. Client-side checks are UX hints only.
+Both locales (Turkish is about 40% longer), the full viewport matrix, 44/48 px targets, no overflow at 320 px.
+Role and access: OWNER/CASHIER/WAITER gating from `me`, `READ_ONLY` disables writes with the banner,
+`403 ACCESS_READ_ONLY` and `503 FEATURE_DISABLED` handled with designed states. Confirm the exact role
+matrix against Swagger/the OpenAPI snapshot; do not guess.
+Money is integer kurus. Mutations send `Idempotency-Key` per user intent (a retry reuses it) and
+`If-Match` where the backend asks for it.
+Tests: MSW/RTL unit tests, an e2e spec on the mock backend (extend `tests/e2e/mock-backend.mjs`), one
+mutation check per item. The notes list "Not verified" honestly (live backend, real devices, printers).
+No new npm package without owner approval (see the decisions below).
+Owner decisions needed (record in `docs/DECISIONS.md`)
+D14 Camera barcode scanning: (a) the browser `BarcodeDetector` API with manual/Bluetooth-scanner
+fallback and no new package (not available in every browser), or (b) a scanner library (needs approval).
+D15 Charts for reports: (a) lightweight CSS/SVG bars and lines, no package, or (b) a lazy-loaded chart library.
+D16 Public QR menu: indexable or `noindex`, and the default locale a customer sees on first scan.
+D17 (backend question, not web work) Receipts carry a per-business legal profile snapshot, but the backend
+README lists no endpoint for the owner to edit it, and no business setting to hide receipt printing.
+Ask the backend owner whether these are planned.
+Fixes first
+[x] Web PLAN 13.0 (agent) Parity audit: if the backend commit moved past `4b01dcb`, refresh
+`docs/openapi.json` and regenerate types (as in 12.1). Create `docs/BACKEND-PARITY-MATRIX.md`: one row per
+backend feature, columns hook / screen / role gating / error states / en+tr / unit test / e2e. Mark each
+Phase 13 item below as a confirmed gap or remove it.
+Done when: the matrix exists, is checked against the real source, and `docs/API-ENDPOINT-COVERAGE.md`
+says which referenced endpoints have a complete UI.
+  - Completed the feature-level audit in `docs/BACKEND-PARITY-MATRIX.md` against backend commit
+    `4b01dcb`, the OpenAPI snapshot, the current hooks/screens and automated tests. The backend commit
+    had not moved, so no snapshot or generated-type refresh was required. Method-level coverage now
+    links to the matrix; Phase 13.2 is the next implementation item.
+[x] Web PLAN 13.1 (agent) Drift and stale-code fixes:
+Table `seats`: the generated type was `Record<string, never>` because the backend schema said
+`type: object`. Re-check against the latest snapshot, remove the casts if fixed, otherwise report it
+to the backend owner.
+Close flow: 5.3 describes closing "with the selected method". The backend rule is now: close when
+`remainingTotalKurus <= 0`; positive unapplied credit is settled as returned cash and the response shows
+`unappliedPaymentKurus: 0`; the legacy `paymentMethod` only applies to a bill with no payment parts.
+Align the UI and copy with that.
+Receipt types: 3.1n lists `BILL_SUMMARY`/`PAYMENT_SLIP` only; the backend also has `KITCHEN_TICKET`.
+Error codes: compare every code in the latest snapshot and `docs/API-CONVENTIONS.md` with the
+mapped codes and the en/tr messages (for example `IDEMPOTENCY_KEY_REUSED`, `PRODUCT_INACTIVE`,
+`STOCK_TRACKING_DISABLED`, `PAYMENT_EXCEEDS_REMAINING`, `BILL_NOT_FULLY_PAID`, `IMAGE_*`).
+Business `timezone` (IANA, default `Europe/Istanbul`) is shown read-only in the business views.
+Status text: README "Project status", PLAN "Unverified or open" and the Phase 11 backend-status block
+overlap and partly contradict each other; refresh them. Several 3.1k-6.x notes mention a failing build;
+confirm the full pre-commit list (lint, format, typecheck, i18n, test, build) passes on current main
+and record the result.
+  - Completed against backend commit `4b01dcb`: the generated `seats` schema is still `object` in the
+    OpenAPI snapshot, so the existing narrow runtime cast remains and the schema defect is reported,
+    not guessed around in the client. The close hook now omits legacy `paymentMethod` when recorded
+    payments already settle the bill, while the UI still allows the server-owned `remainingTotalKurus`
+    zero rule. The web error-code union now includes fiscal and invoice conflict codes. The backend
+    source and contract currently expose only `BILL_SUMMARY` and `PAYMENT_SLIP`; the README/old PLAN
+    mention of `KITCHEN_TICKET` is a backend documentation drift, not a web enum to invent. No timezone
+    field exists in the current business API, so the requested read-only display is deferred with the
+    backend contract gap. Full checks passed: lint, format, typecheck, i18n, 504 unit tests and build.
+Daily cashier flow
+[ ] Web PLAN 13.2 (agent) Counter and takeaway bills: `billType` (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable
+`tableId`, optional `label`, optional client `occurredAt`.
+Web work: "new counter sale" and "new takeaway" actions that need no table; a bill-type chip on the
+bill list, bill screen and receipts; bills list filters for `billType`, status and `fiscal=missing`
+(the hook already supports them).
+Done when: a counter sale goes from empty bill, to barcode add, to payment, to close without any table,
+in both locales and on phone and tablet.
+[ ] Web PLAN 13.3 (agent) Discounts: line-level or bill-level; `PERCENT` (basis points) or `FIXED` (kurus);
+reason required; OWNER any amount, CASHIER capped at 20% of the bill gross; removable while the bill is OPEN.
+Web work: apply and remove dialogs sized for touch; percent entered as a percentage and sent as integer
+basis points without float errors; fixed amount through `MoneyInput`; show discount rows and
+`discountTotalKurus` from the server; WAITER does not see discount actions; map the cap-exceeded error to
+a clear translated message (the backend stays the authority, so do not enforce the 20% as truth).
+Done when: line and bill discounts apply, remove and change the server total correctly, with unit and e2e coverage.
+[ ] Web PLAN 13.4 (agent) Payments completion:
+Methods: add `MEAL_VOUCHER` and `OTHER` next to `CASH` and `CARD`, with en/tr labels everywhere
+methods appear (bill, receipts, reports).
+Terminal reference: optional `terminalReference` (max 32 characters, letters/digits/`-`/`_`) with helper
+text that a card number must never be entered.
+Void: payment void dialog with a required reason (confirm which roles may void from the schema), voided
+parts stay visible and marked.
+Cash: explicit `RETURN_CHANGE` / `KEEP_AS_CREDIT` choice with `tenderedKurus`; show `changeDueKurus`,
+`unappliedPaymentKurus` and `remainingTotalKurus` separately and exactly as returned.
+Close: optionally send `occurredAt` and `terminalReference`; `PAYMENT_EXCEEDS_REMAINING` for non-cash
+overpayment gets a translated message.
+Done when: cash + card + meal voucher parts close a bill, a voided part is excluded from the paid total,
+and a retry with the same idempotency key never doubles a payment (MSW test).
+[ ] Web PLAN 13.5 (agent) Closed-bill history and detail: list closed and cancelled bills (status, type,
+fiscal-missing filters, cursor pagination) and a read-only detail with items and notes, discounts,
+payments (including voided), `vatBreakdown[]` per rate group (gross, VAT, net), subtotal and totals as
+returned. This screen is the hub for receipts, fiscal records and invoices (13.8-13.10).
+Done when: an owner or cashier finds yesterday's bill, sees every server-returned number unchanged,
+and reaches the action panel for that bill.
+Menu and stock
+[ ] Web PLAN 13.6 (agent) Product form parity:
+VAT: integer `vatRatePercent` 0-100 (backend default 10), labelled as included in the price, with a hint
+to confirm the rate with the accountant (the seeded 10% is a placeholder, not a tax determination).
+Barcodes: attach and detach (OWNER/CASHIER); EAN-8/UPC-A/EAN-13 check-digit and internal alphanumeric
+codes validated as a UX hint only; show the codes on the product row; map `409` duplicate within the
+business and `400` malformed GTIN; the barcode list comes from the product response `barcodes[]`.
+Stock fields: `trackStock` switch (default off, with a sentence that untracked products sell freely),
+`stockQuantity` and `lowStockThreshold` shown only when tracking is on; low-stock badge on the product.
+Done when: an owner sets VAT, adds two barcodes and enables stock tracking on a product, and the bill
+screen scans one of those barcodes.
+[ ] Web PLAN 13.7 (agent) Stock app completion (12.4 left it read-focused): adjustment dialog (`DELTA` or
+`COUNT`, required reason, OWNER/CASHIER, one `Idempotency-Key` per intent); `422 STOCK_TRACKING_DISABLED`
+explains that tracking is off and links to the product; movement ledger rows show type (`SALE` /
+`ADJUSTMENT`) and reason with cursor pagination; low-stock rows link to the product; read-only state disables
+adjustments.
+Done when: a count and a delta adjustment change the displayed quantity from the server response and the
+ledger shows both, in en and tr.
+Receipts, fiscal records and invoices
+[ ] Web PLAN 13.8 (agent) Receipts completion: `KITCHEN_TICKET` print from an open bill (the backend lists
+OWNER/CASHIER for creating receipts; if waiters should send to the kitchen, raise it as a backend
+question); receipt history per bill (`GET .../receipts`) with `receiptNo`, type, original/copy from
+`printCount`; reprint stays an explicit action; 32/42 column choice kept device-local like 12.5;
+show the backend's non-fiscal wording exactly, never custom tax wording.
+Done when: kitchen ticket, bill summary and payment slip can each be created once (idempotent), listed
+and reprinted as copies, with the print stylesheet unchanged for Turkish characters.
+[ ] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
+(`OK`/`FAILED`, append-only); a form to record a client or bridge-printed result with an `Idempotency-Key`;
+`POST /v1/bills/{id}/fiscal` answers `503` until the ÖKC adapter exists, so show a "fiscal device not
+connected yet" state instead of an error; a "fiscal missing" work queue from the bills filter. Wording says
+"recorded result", never a tax statement.
+Blocked for real hardware by backend `13.0`; the UI is built and tested against mocks and the `503` state.
+Done when: a cashier records an OK and a FAILED result, sees the append-only history, and the missing
+queue shrinks, with the `503` state covered by a test.
+[ ] Web PLAN 13.10 (agent) e-Document invoice UI on the closed bill: request form following the
+`InvoiceBuyer` schema (do not store or log buyer identity or tax numbers on the client), list and detail with
+`QUEUED`/`SENT`/`ACCEPTED`/`FAILED`, retry for failed requests, `409` states (bill not closed, active or
+accepted request exists), `503 FEATURE_DISABLED` panel until the live integrator exists, polling with
+TanStack Query `refetchInterval` only while `QUEUED`/`SENT` and a sensible backoff.
+Blocked for live use by backend `14.0`.
+Done when: create, status progress, failure, retry and the disabled state are covered with MSW and e2e.
+QR menus
+[ ] Web PLAN 13.11 (agent) QR menu management (OWNER writes, CASHIER reads): create, rename and delete named
+menus with a product picker; show the QR image (`qrImageUrl`, falling back to `qrImageDataUrl`), copy the
+link, download the PNG, and a print-friendly card; delete confirmation; read-only and `503`/storage-disabled
+states.
+Done when: an owner creates a menu with chosen products and gets a scannable QR on phone and tablet.
+[ ] Web PLAN 13.12 (agent) Public live menu, unauthenticated. The backend builds menu links as
+`{PUBLIC_WEB_URL|CORS_ORIGINS[0]}/qr-menu/{id}` with no locale prefix, so the web app must serve that exact path.
+Web work: `/{locale}/qr-menu/{id}` outside the POS and admin shells, no session restore and no guard;
+`GET /v1/public/qr-menus/{id}` showing live active categories and products with `Money` and product
+images with placeholders; conditional revalidation with `ETag`/`If-None-Match` (`304`); designed `404`
+and `429` states; locale switch; mobile-first, because customers scan it on phones; indexing per D16.
+The unprefixed `/qr-menu/{id}` must redirect to a locale and keep the id. QR codes are printed once, so pin
+that redirect with a test and never change the path.
+Hosted note: the backend `PUBLIC_WEB_URL` (or first `CORS_ORIGINS`) must be the final web origin before
+owners print any QR code.
+Done when: scanning the link on a phone shows the live menu in both locales, and a price change in the
+POS appears on the next load.
+Out of scope: customer ordering through the QR menu (backend `15.4` is paused).
+Reports, scanning, health
+[ ] Web PLAN 13.13 (agent) Reports completion: charts per D15 (8.1 promised them for tablet/desktop; 10.2
+found none); the default date uses the business timezone, not the browser's; `MEAL_VOUCHER`/`OTHER` appear in
+the payment breakdown; the range picker enforces the inclusive 366-day maximum; a note that cancelled bills
+and voided payment parts never count; optional CSV export of the displayed server numbers with no new package.
+Done when: charts and tables show the same server numbers, and a day near midnight lands on the correct
+business date.
+[ ] Web PLAN 13.14 (agent) Real system status: a `GET /v1/health` hook; replace the launcher's preview
+connection state with real backend reachability and the realtime socket state; the Settings route shows the
+API origin (never secrets) and the last check; anything still preview stays visibly labelled.
+Done when: stopping the mock backend turns the indicator to offline in both locales.
+[ ] Web PLAN 13.15 (agent, needs D14) Camera barcode scanning on the bill screen per D14: a camera button next
+to the barcode field, permission and no-camera states, tracks stopped when the dialog closes, no image
+stored, keyboard-wedge and manual entry remain. Done when: the chosen approach adds a known product on a phone.
+Hosted backend and closing
+[ ] Web PLAN 13.16 (human, then agent) Wire the hosted backend. The production backend host is
+`https://ozan-pos-server.tail11c2da.ts.net` (Tailscale Funnel). This plan has not verified that server.
+Vercel: `NEXT_PUBLIC_API_URL` set to that origin, without `/v1`, for preview and production.
+Backend `.env`: `CORS_ORIGINS` includes `https://posweb-indol.vercel.app` and every preview origin;
+`WEB_URL` points to the payment return page; `TRUST_PROXY=1`; `PUBLIC_WEB_URL` as in 13.12.
+Verify, and record: the `/payment?status=` redirect keeps its query string through the locale redirect;
+the Socket.IO `/ws` connection works through Funnel; the client-IP risk in `docs/DECISIONS.md` (the Next.js
+route handlers call the backend from Vercel, so rate limits may count all users together).
+Done when: register, create business, sandbox payment, create product, open and close a bill, and the report
+work on the hosted preview (this also completes 10.5), with unverified parts listed.
+[ ] Web PLAN 13.17 (agent) Close the phase: extend the 10.5 smoke list with counter sale, discount, split payment,
+kitchen ticket, QR menu scan and stock adjustment; refresh `docs/API-ENDPOINT-COVERAGE.md`, the parity
+matrix, README status and PLAN "Unverified or open".
+Done when: every Phase 13 item is ticked or explicitly postponed by the owner, and CI is green.
+Done when: every backend feature in the README has a working, tested, translated screen or a documented
+reason it does not (hardware or integrator blocked: fiscal `13.0`, invoices `14.0`).

@@ -10,6 +10,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
 import { createApiClient, type ApiClient } from "@/lib/api/client";
 import type { Bill } from "@/lib/api/types";
 import { billKeys } from "@/features/bills/keys";
@@ -371,6 +372,36 @@ describe("bill mutation hooks", () => {
       paymentMethod: "CASH",
       remainingTotalKurus: 0,
     });
+  });
+
+  it("omits the legacy payment method when recorded payments already settle the bill", async () => {
+    let requestBody: Record<string, unknown> | null = null;
+    server.use(
+      http.post(`${API_BASE}/v1/bills/:billId/close`, async ({ request }) => {
+        requestBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          id: BILL_ID,
+          status: "CLOSED",
+          remainingTotalKurus: 0,
+        });
+      }),
+    );
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useCloseBill({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await act(async () => {
+      await result.current.mutateAsync({ billId: BILL_ID });
+    });
+
+    expect(requestBody).toEqual({});
   });
 
   it("useApplyBillDiscount applies a discount", async () => {

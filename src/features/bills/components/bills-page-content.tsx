@@ -575,7 +575,7 @@ export function BillsPageContent() {
     try {
       const closed = await closeBill.mutateAsync({
         billId: bill.id,
-        paymentMethod,
+        ...(bill.payments.length === 0 ? { paymentMethod } : {}),
         version: bill.version,
       });
       setClosedBill(closed);
