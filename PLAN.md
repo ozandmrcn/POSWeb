@@ -2082,7 +2082,7 @@ e-documents on closed bills, defaulting to hidden.
     the dashboard quick-access panel is not shown on phones. The dashboard dialog now stays within
     the viewport, scrolls internally when needed, keeps the close action unwrapped, and gives tablet
     touch rows a reliable manipulation surface.
-  - Commit: pending.
+  - Commit: c1d2989.
   - Checks: mutation changed the mobile settings visibility assertion and made the focused tests
     fail (1 failed / 5 passed), then it was restored. `npm run lint -- --max-warnings=0`,
     `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
