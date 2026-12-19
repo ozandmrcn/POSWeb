@@ -521,7 +521,7 @@ function QuickAccessDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-access-dialog-title"
-        className="w-full max-w-lg min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border bg-card p-5 text-card-foreground shadow-2xl sm:p-7"
+        className="w-full max-w-3xl min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border bg-card p-5 text-card-foreground shadow-2xl sm:p-7"
       >
         <div className="flex min-w-0 items-start justify-between gap-4">
           <div className="min-w-0">
@@ -607,7 +607,7 @@ function QuickAccessDialog({
                   <span className="min-w-0 flex-1 truncate text-base font-medium">
                     {t(`apps.${key}.title`)}
                   </span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="whitespace-nowrap text-sm text-muted-foreground">
                     {active ? t("selected") : t("add")}
                   </span>
                 </button>
