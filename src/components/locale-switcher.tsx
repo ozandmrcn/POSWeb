@@ -34,7 +34,7 @@ function Switcher({ shortLabels = false }: LocaleSwitcherProps) {
               hrefLang={locale}
               aria-current={locale === activeLocale ? "page" : undefined}
               aria-label={t(`languages.${locale}`)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+              className={`inline-flex items-center justify-center rounded-full font-medium transition-colors hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground ${shortLabels ? "min-h-9 min-w-9 px-2 py-1.5 text-xs" : "min-h-11 min-w-11 px-3 py-1.5 text-sm"}`}
             >
               {shortLabels ? locale.toUpperCase() : t(`languages.${locale}`)}
             </Link>
