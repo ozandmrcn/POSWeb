@@ -32,27 +32,10 @@ describe("POS operating-system dashboard", () => {
       'role === "OWNER" || role === "CASHIER" || role === "WAITER"',
     );
     expect(launcher).toContain('key: "settings"');
-    expect(launcher).toContain("QuickAccessDialog");
-    expect(launcher).toContain('t("quickAccessButton")');
-    expect(launcher).toContain("saveLocalLauncherSettings");
-    expect(launcher).toContain("moveQuickAccess");
-    expect(launcher).toContain("moveQuickAccessByOffset");
-    expect(launcher).toContain('if (key === "settings") return;');
-    expect(launcher).toContain(
-      'if (app === "settings" || target === "settings") return;',
-    );
-    expect(launcher).toContain('const pinned = key === "settings";');
-    expect(launcher).toContain('t("moveUp"');
-    expect(launcher).toContain('t("moveDown"');
-    expect(launcher).toContain('t("quickAccessEmpty")');
-    expect(launcher).toContain("max-h-[calc(100dvh-2rem)] overflow-y-auto");
-    expect(launcher).toContain("shrink-0 whitespace-nowrap");
-    expect(launcher).toContain('className="mt-6 grid gap-2 lg:grid-cols-2"');
-    expect(launcher).toContain("max-w-3xl min-w-0 max-h-[calc(100dvh-2rem)]");
-    expect(launcher).toContain(
-      "whitespace-nowrap text-sm text-muted-foreground",
-    );
-    expect(launcher).toContain("active:bg-primary/25 active:text-primary");
+    expect(launcher).toContain('t("notificationsTitle")');
+    expect(launcher).toContain("notifications.${item}.title");
+    expect(launcher).not.toContain("QuickAccessDialog");
+    expect(launcher).not.toContain("quickAccess");
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 
@@ -90,7 +73,7 @@ describe("POS operating-system dashboard", () => {
   test("lets the portrait launcher fill its available workspace", () => {
     expect(launcher).toContain("flex min-h-full w-full");
     expect(launcher).toContain(
-      "grid grid-cols-2 auto-rows-max gap-3 overscroll-contain md:hidden",
+      "grid grid-cols-2 auto-rows-max gap-3 md:hidden",
     );
     expect(launcher).toContain("visibleApps.map((app, index)");
     expect(launcher).not.toContain("mobileAppPages");

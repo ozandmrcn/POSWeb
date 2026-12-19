@@ -239,20 +239,30 @@
     "offline": "Çevrimdışı",
     "modeLabel": "Ortam",
     "previewMode": "Önizleme modu",
-    "recentTitle": "Hızlı erişim",
-    "recentBody": "Sık kullanmak istediğiniz araçları seçin.",
-    "quickAccessTitle": "Hızlı erişim",
-    "quickAccessEyebrow": "Kişisel kısayollar",
-    "quickAccessBody": "Bu dashboard panelinde gösterilecek uygulamaları seçip sıralayın. Navbar’dan bağımsızdır.",
-    "quickAccessButton": "Hızlı erişimi düzenle",
+    "unknownUser": "Oturum açan kullanıcı",
+    "unknownBusiness": "Aktif işletme",
+    "notificationsEyebrow": "Vardiya farkındalığı",
+    "notificationsTitle": "Bildirimler",
     "selected": "Eklendi",
     "add": "Ekle",
     "close": "Kapat",
     "dragLabel": "{app} uygulamasını sıralamak için sürükle",
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
-    "quickAccessLimit": "Eklenen uygulamalar seçtiğiniz sırada görünür.",
-    "quickAccessEmpty": "Hiç uygulama seçilmedi. Burada göstermek için yukarıdan bir uygulama ekleyin.",
+    "notifications": {
+      "one": {
+        "title": "Bildirimler hazır",
+        "body": "Yeni servis güncellemeleri burada görünecek."
+      },
+      "two": {
+        "title": "Akışta kalın",
+        "body": "İstekler ve operasyon uyarıları bu alanda toplanacak."
+      },
+      "three": {
+        "title": "Backend bağlantısı hazır",
+        "body": "Akış uygulandığında bu yer tutucular canlı verilerle değişecek."
+      }
+    },
     "dockLabel": "Uygulama dock'u",
     "homeLabel": "Ana ekran",
     "apps": {
@@ -314,6 +324,8 @@
     "online": "Çevrimiçi",
     "offline": "Çevrimdışı",
     "realtime": "Gerçek zamanlı güncellemeler",
+    "internet": "İnternet",
+    "server": "Sunucu",
     "realtimeConnected": "Aktif",
     "realtimeConnecting": "Bağlanıyor",
     "realtimeError": "Yeniden bağlanma gerekli",

@@ -23,7 +23,6 @@ export type LauncherApp =
   | "profile"
   | "subscription"
   | "settings";
-export type QuickAccessApp = LauncherApp;
 export type NavbarApp = LauncherApp;
 
 export interface LocalLauncherSettings {
@@ -34,7 +33,6 @@ export interface LocalLauncherSettings {
   barcodeEnabled: boolean;
   requestSound: boolean;
   fiscalDocuments: boolean;
-  quickAccessApps: QuickAccessApp[];
   navbarApps: NavbarApp[];
 }
 
@@ -50,19 +48,6 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   barcodeEnabled: true,
   requestSound: true,
   fiscalDocuments: false,
-  quickAccessApps: [
-    "tables",
-    "bills",
-    "menu",
-    "reports",
-    "staff",
-    "staffWorkspace",
-    "requests",
-    "stock",
-    "qrMenus",
-    "subscription",
-    "settings",
-  ],
   navbarApps: [
     "tables",
     "bills",
@@ -85,7 +70,6 @@ export function normalizeLocalLauncherSettings(
 
   return {
     ...settings,
-    quickAccessApps: pinSettingsLast(settings.quickAccessApps),
     navbarApps: pinSettingsLast(
       settings.navbarApps.includes("requests")
         ? settings.navbarApps
@@ -102,12 +86,6 @@ export function parseLocalLauncherSettings(
 
   for (const entry of value.split(",")) {
     const [key, state] = entry.split("=");
-    if (key === "quickAccess") {
-      settings.quickAccessApps = (state ?? "")
-        .split("|")
-        .filter(isQuickAccessApp) as QuickAccessApp[];
-      continue;
-    }
     if (key === "navbar") {
       const parsed = (state ?? "")
         .split("|")
@@ -136,7 +114,7 @@ export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
   const normalized = normalizeLocalLauncherSettings(settings);
-  return `stock=${normalized.stock ? "1" : "0"},qrMenus=${normalized.qrMenus ? "1" : "0"},discounts=${normalized.discounts ? "1" : "0"},receiptActions=${normalized.receiptActions ? "1" : "0"},barcodeEnabled=${normalized.barcodeEnabled ? "1" : "0"},requestSound=${normalized.requestSound ? "1" : "0"},fiscalDocuments=${normalized.fiscalDocuments ? "1" : "0"},quickAccess=${normalized.quickAccessApps.join("|")},navbar=${normalized.navbarApps.join("|")}`;
+  return `stock=${normalized.stock ? "1" : "0"},qrMenus=${normalized.qrMenus ? "1" : "0"},discounts=${normalized.discounts ? "1" : "0"},receiptActions=${normalized.receiptActions ? "1" : "0"},barcodeEnabled=${normalized.barcodeEnabled ? "1" : "0"},requestSound=${normalized.requestSound ? "1" : "0"},fiscalDocuments=${normalized.fiscalDocuments ? "1" : "0"},navbar=${normalized.navbarApps.join("|")}`;
 }
 
 function isLauncherApp(value: string): value is LauncherApp {
@@ -153,11 +131,7 @@ function isLauncherApp(value: string): value is LauncherApp {
     "profile",
     "subscription",
     "settings",
-  ].includes(value as QuickAccessApp);
-}
-
-function isQuickAccessApp(value: string): value is QuickAccessApp {
-  return isLauncherApp(value);
+  ].includes(value as LauncherApp);
 }
 
 export function localLauncherCookieString(

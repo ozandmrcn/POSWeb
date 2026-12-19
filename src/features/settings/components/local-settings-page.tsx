@@ -89,16 +89,13 @@ export function LocalSettingsPage() {
     return true;
   }
 
-  function updateList(
-    list: "quickAccessApps" | "navbarApps",
-    apps: LauncherApp[],
-  ) {
+  function updateList(list: "navbarApps", apps: LauncherApp[]) {
     const next = { ...settings, [list]: apps };
     saveLocalLauncherSettings(next);
     setSettings(next);
   }
 
-  function toggleApp(list: "quickAccessApps" | "navbarApps", app: LauncherApp) {
+  function toggleApp(list: "navbarApps", app: LauncherApp) {
     if (app === "settings") return;
     const current = settings[list];
     updateList(
@@ -109,11 +106,7 @@ export function LocalSettingsPage() {
     );
   }
 
-  function moveApp(
-    list: "quickAccessApps" | "navbarApps",
-    app: LauncherApp,
-    target: LauncherApp,
-  ) {
+  function moveApp(list: "navbarApps", app: LauncherApp, target: LauncherApp) {
     if (app === "settings" || target === "settings") return;
     const current = settings[list];
     const from = current.indexOf(app);
@@ -126,7 +119,7 @@ export function LocalSettingsPage() {
   }
 
   function moveAppByOffset(
-    list: "quickAccessApps" | "navbarApps",
+    list: "navbarApps",
     app: LauncherApp,
     offset: -1 | 1,
   ) {
@@ -262,29 +255,6 @@ export function LocalSettingsPage() {
         />
       </section>
 
-      <section
-        aria-labelledby="quick-settings-title"
-        className="hidden space-y-4 md:block"
-      >
-        <div>
-          <h2 id="quick-settings-title" className="text-2xl font-semibold">
-            {t("quickAccessSettingsTitle")}
-          </h2>
-          <p className="mt-1 text-base text-muted-foreground">
-            {t("quickAccessSettingsBody")}
-          </p>
-        </div>
-        <LauncherOptionList
-          items={LAUNCHER_OPTIONS.filter(({ key }) => canUseApp(key))}
-          selected={settings.quickAccessApps}
-          list="quickAccessApps"
-          t={t}
-          onToggle={toggleApp}
-          onMove={moveApp}
-          onMoveByOffset={moveAppByOffset}
-        />
-      </section>
-
       <p className="text-sm text-muted-foreground">{t("authorityNote")}</p>
     </main>
   );
@@ -301,16 +271,12 @@ function LauncherOptionList({
 }: {
   items: Array<{ key: LauncherApp; icon: LucideIcon }>;
   selected: LauncherApp[];
-  list: "quickAccessApps" | "navbarApps";
+  list: "navbarApps";
   t: ReturnType<typeof useTranslations<"LocalSettings">>;
-  onToggle: (list: "quickAccessApps" | "navbarApps", app: LauncherApp) => void;
-  onMove: (
-    list: "quickAccessApps" | "navbarApps",
-    app: LauncherApp,
-    target: LauncherApp,
-  ) => void;
+  onToggle: (list: "navbarApps", app: LauncherApp) => void;
+  onMove: (list: "navbarApps", app: LauncherApp, target: LauncherApp) => void;
   onMoveByOffset: (
-    list: "quickAccessApps" | "navbarApps",
+    list: "navbarApps",
     app: LauncherApp,
     offset: -1 | 1,
   ) => void;

@@ -52,10 +52,10 @@ describe("SystemStatusPanel", () => {
 
     renderPanel();
 
-    expect(screen.getByText("Server active")).not.toBeNull();
+    expect(screen.getByText("Server")).not.toBeNull();
     expect(screen.getByText("Ayşe Yılmaz")).not.toBeNull();
     expect(screen.getByText("Cafe Mavi")).not.toBeNull();
-    expect(screen.getByText("Active")).not.toBeNull();
+    expect(screen.getAllByText("Realtime updates").length).toBeGreaterThan(0);
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),
     ).toBe("online");
@@ -77,7 +77,7 @@ describe("SystemStatusPanel", () => {
 
     expect(screen.getByText("Connected user")).not.toBeNull();
     expect(screen.getByText("Active business")).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Sync" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Sync" })).toBeNull();
   });
 
   it("shows the backend as unavailable after a failed health check", () => {
@@ -94,8 +94,7 @@ describe("SystemStatusPanel", () => {
 
     renderPanel();
 
-    expect(screen.getByText("Server unavailable")).not.toBeNull();
-    expect(screen.getByText("Not connected")).not.toBeNull();
+    expect(screen.getByTestId("system-status-state")).not.toBeNull();
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),
     ).toBe("offline");

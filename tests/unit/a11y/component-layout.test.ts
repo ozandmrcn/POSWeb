@@ -45,14 +45,14 @@ describe("layout shells keep content inside the 320px floor", () => {
     expect(source).toContain("min-w-0 break-words");
   });
 
-  test("reordering exposes touch-friendly directional controls", () => {
+  test("dashboard status and navbar settings expose touch-friendly controls", () => {
     const dashboard = read("src/features/dashboard/components/pos-os-home.tsx");
     const settings = read(
       "src/features/settings/components/local-settings-page.tsx",
     );
-    expect(dashboard).toContain("onMoveByOffset");
+    expect(dashboard).toContain("SystemStatusPanel");
+    expect(dashboard).toContain("notifications-title");
     expect(settings).toContain("onMoveByOffset");
-    expect(dashboard).toContain("size-11 place-items-center");
     expect(settings).toContain("size-11 place-items-center");
   });
 

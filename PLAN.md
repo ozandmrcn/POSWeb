@@ -2194,3 +2194,25 @@ e-documents on closed bills, defaulting to hidden.
     `git diff --check` passed. No backend file was changed.
   - Viewports/locales: no browser viewport was rerun; live backend behavior after deployment remains
     unverified.
+
+[x] Web PLAN 15.4af (agent) Redesign the dashboard command center and remove duplicate quick access.
+  - Done: removed the dashboard quick-access panel, dialog and Settings configuration list; retained
+    the persistent navigation dock. Reworked the right rail into compact Internet/backend/WebSocket
+    indicators and a localized notification placeholder surface. Moved the signed-in user and active
+    business context into the dashboard header, and removed the sync/last-update controls from the
+    service status card. Updated the POS operating-system design brief and localized messages.
+  - Files: `src/features/dashboard/components/pos-os-home.tsx`,
+    `src/features/health/components/system-status-panel.tsx`,
+    `src/features/settings/components/local-settings-page.tsx`,
+    `src/features/settings/local-settings.ts`, `messages/en.json`, `messages/tr.json`, tests and
+    `docs/POS-OPERATING-SYSTEM-DESIGN.md`. Commit: pending.
+  - Checks: mutation probe deliberately restored `QuickAccessDialog` in the dashboard test and made
+    1 test fail; restored assertion then passed. `npm run lint -- --max-warnings=0` passed after the
+    final cleanup, `npm run format:check` passed, `npm run i18n:check` passed, focused dashboard,
+    settings and status tests passed (14/14), and the full unit suite passed (74 files / 550 tests)
+    after updating the layout guard for the removed feature. Typecheck/build remain blocked by the
+    pre-existing `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was available in this run; mandatory
+    viewport matrix, both locales in a browser, both themes, 200% zoom and real devices remain
+    unverified. Notification content is intentionally placeholder-only; no request API was added.

@@ -12,15 +12,15 @@ const source = readFileSync(
 );
 
 describe("local launcher settings", () => {
-  test("hides dashboard quick access configuration on phones", () => {
-    expect(source).toContain('className="hidden space-y-4 md:block"');
+  test("does not expose dashboard quick access configuration", () => {
+    expect(source).not.toContain("quickAccessSettingsTitle");
+    expect(source).not.toContain("quickAccessApps");
     expect(source).toContain("active:bg-primary/25 active:text-primary");
   });
 
-  test("shows navbar settings before quick access without listing Settings itself", () => {
-    expect(source.indexOf('id="navbar-settings-title"')).toBeLessThan(
-      source.indexOf('id="quick-settings-title"'),
-    );
+  test("shows navbar settings without listing Settings itself", () => {
+    expect(source).toContain('id="navbar-settings-title"');
+    expect(source).not.toContain('id="quick-settings-title"');
     expect(source).not.toContain('{ key: "settings", icon: Settings2 }');
   });
 });

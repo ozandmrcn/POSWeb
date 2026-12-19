@@ -8,8 +8,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { RefreshCw, Signal, SignalZero } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Radio, Server, Wifi } from "lucide-react";
 import { useHealthCheck } from "../hooks/use-health-check";
 import { useRealtimeStatus } from "@/features/bills/realtime-status";
 import { useMe } from "@/features/auth/hooks/use-me";
@@ -19,7 +19,6 @@ type HealthState = "checking" | "online" | "offline";
 
 export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("SystemStatus");
-  const locale = useLocale();
   const health = useHealthCheck();
   const realtimeStatus = useRealtimeStatus();
   const me = useMe();
@@ -44,21 +43,6 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
       ? "online"
       : "offline";
   const systemOnline = backendState === "online" && browserOnline;
-  const lastCheckedAt = Math.max(health.dataUpdatedAt, health.errorUpdatedAt);
-  const checkedLabel = lastCheckedAt
-    ? new Intl.DateTimeFormat(locale, {
-        dateStyle: "short",
-        timeStyle: "short",
-      }).format(lastCheckedAt)
-    : t("never");
-  const realtimeLabel =
-    realtimeStatus === "connected"
-      ? t("realtimeConnected")
-      : realtimeStatus === "connecting"
-        ? t("realtimeConnecting")
-        : realtimeStatus === "error"
-          ? t("realtimeError")
-          : t("realtimeDisconnected");
   const connectedUserName =
     typeof me.data?.userName === "string" ? me.data.userName : null;
   const activeBusinessName =
@@ -87,46 +71,32 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
             {t("title")}
           </h2>
         </div>
-        <span
-          className={cn(
-            "grid size-10 place-items-center rounded-2xl",
-            systemOnline
-              ? "bg-status-free/10 text-status-free"
-              : "bg-status-error/10 text-status-error",
-          )}
-        >
-          {systemOnline ? (
-            <Signal aria-hidden="true" className="size-5" />
-          ) : (
-            <SignalZero aria-hidden="true" className="size-5" />
-          )}
+        <span className="grid size-10 place-items-center rounded-2xl bg-status-free/10 text-status-free">
+          <Radio aria-hidden="true" className="size-5" />
         </span>
       </div>
 
       <div
         aria-live="polite"
         data-testid="system-status-state"
-        data-state={
-          backendState === "online" && browserOnline ? "online" : "offline"
-        }
-        className={cn(
-          "mt-5 flex items-center gap-3 rounded-2xl p-3",
-          systemOnline ? "bg-accent/70" : "bg-status-error/10",
-        )}
+        data-state={systemOnline ? "online" : "offline"}
+        className="mt-5 grid grid-cols-3 gap-2"
       >
-        <span
-          className={cn(
-            "size-3 shrink-0 rounded-full",
-            systemOnline ? "bg-status-free" : "bg-status-error",
-          )}
+        <StatusSignal
+          icon={Wifi}
+          label={t("internet")}
+          active={browserOnline}
         />
-        <span className="text-base font-medium">
-          {backendState === "checking"
-            ? t("checking")
-            : systemOnline
-              ? t("ready")
-              : t("unavailable")}
-        </span>
+        <StatusSignal
+          icon={Server}
+          label={t("server")}
+          active={backendState === "online"}
+        />
+        <StatusSignal
+          icon={Radio}
+          label={t("realtime")}
+          active={realtimeStatus === "connected"}
+        />
       </div>
 
       <>
@@ -140,10 +110,6 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">{t("realtime")}</dt>
-            <dd className="mt-1 font-medium">{realtimeLabel}</dd>
-          </div>
-          <div>
             <dt className="text-sm text-muted-foreground">
               {t("activeBusiness")}
             </dt>
@@ -154,31 +120,41 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
               {activeBusinessName ?? t("unknown")}
             </dd>
           </div>
-          <div>
-            <dt className="text-sm text-muted-foreground">
-              {t("lastUpdated")}
-            </dt>
-            <dd className="mt-1 font-medium">{checkedLabel}</dd>
-          </div>
         </dl>
-
-        <button
-          type="button"
-          onClick={() => void health.refetch()}
-          disabled={health.isFetching}
-          className="touch-target mt-5 inline-flex items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60"
-        >
-          <RefreshCw
-            aria-hidden="true"
-            className={cn("size-4", health.isFetching && "animate-spin")}
-          />
-          {t("sync")}
-        </button>
       </>
 
       <p className="sr-only">
         {t("browser", { status: browserOnline ? t("online") : t("offline") })}
       </p>
     </section>
+  );
+}
+
+function StatusSignal({
+  icon: Icon,
+  label,
+  active,
+}: {
+  icon: typeof Wifi;
+  label: string;
+  active: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-2 rounded-2xl border bg-background/60 p-2">
+      <span
+        className={cn(
+          "size-2 shrink-0 rounded-full",
+          active ? "bg-status-free" : "bg-status-error",
+        )}
+      />
+      <Icon
+        aria-hidden="true"
+        className={cn(
+          "size-4 shrink-0",
+          active ? "text-status-free" : "text-status-error",
+        )}
+      />
+      <span className="truncate text-xs font-semibold">{label}</span>
+    </div>
   );
 }
