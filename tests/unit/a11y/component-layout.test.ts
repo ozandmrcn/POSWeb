@@ -35,6 +35,14 @@ describe("layout shells keep content inside the 320px floor", () => {
     const source = read("src/components/layout/app-shell.tsx");
     expect(source).toContain("min-w-0");
     expect(source).toContain("pb-safe");
+    expect(source).toContain("overflow-x-hidden overflow-y-auto");
+  });
+
+  test("alerts let long status copy wrap inside the available width", () => {
+    const source = read("src/components/ui/alert.tsx");
+    expect(source).toContain("min-w-0 max-w-full");
+    expect(source).toContain("grid-cols-[auto_minmax(0,1fr)]");
+    expect(source).toContain("min-w-0 break-words");
   });
 
   test("admin chip nav scrolls inside its own container", () => {

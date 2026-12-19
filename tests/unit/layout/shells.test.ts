@@ -86,7 +86,9 @@ describe("app shell", () => {
 
   test("keeps the OS viewport fixed and delegates scrolling to the workspace", () => {
     expect(appShell).toContain("h-dvh flex-col overflow-hidden");
-    expect(appShell).toContain("min-h-0 min-w-0 flex-1 overflow-y-auto");
+    expect(appShell).toContain(
+      "min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto",
+    );
   });
 
   test("provides a sticky safe-area action bar for page actions", () => {

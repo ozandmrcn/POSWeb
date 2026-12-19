@@ -21,22 +21,22 @@ test("dashboard and settings show real backend and realtime status", async ({
   await page.goto("/tr/dashboard");
   const visibleStatus = page.locator('[data-system-status="true"]:visible');
   await expect(visibleStatus).toHaveCount(1);
-  await expect(visibleStatus.getByText("Backend erişilebilir")).toBeVisible();
+  await expect(visibleStatus.getByText("Sunucu aktif")).toBeVisible();
   await expect(page.getByText("Preview mode")).toHaveCount(0);
 
   await page.goto("/tr/settings");
-  await expect(page.getByText("API adresi")).toBeVisible();
-  await expect(page.getByText("Son kontrol")).toBeVisible();
+  await expect(page.getByText("Aktif işletme")).toBeVisible();
+  await expect(page.getByText("Son güncelleme")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Tekrar kontrol et" }),
+    page.getByRole("button", { name: "Güncelle ve senkronize et" }),
   ).toBeVisible();
 
   await page.route("**/v1/health", (route) => route.abort());
-  await page.getByRole("button", { name: "Tekrar kontrol et" }).click();
-  await expect(page.getByText("Backend kullanılamıyor")).toBeVisible();
+  await page.getByRole("button", { name: "Güncelle ve senkronize et" }).click();
+  await expect(page.getByText("Sunucu kullanılamıyor")).toBeVisible();
   await page.unroute("**/v1/health");
 
   await page.goto("/en/settings");
-  await expect(page.getByText("API origin")).toBeVisible();
-  await expect(page.getByText("Last check")).toBeVisible();
+  await expect(page.getByText("Active business")).toBeVisible();
+  await expect(page.getByText("Last update")).toBeVisible();
 });

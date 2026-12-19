@@ -1933,3 +1933,19 @@ e-documents on closed bills, defaulting to hidden.
   - Commit: pending.
   - Checks: `npm run i18n:check` and the focused system-status test passed after the copy update.
   - Viewports/locales: no new browser viewport was run for this copy-only refinement.
+
+[x] Web PLAN 15.4l (agent) Prevent dashboard horizontal overflow on narrow POS screens.
+  - Done: allowed Alert titles/descriptions to shrink and wrap inside the available grid column,
+    and made the authenticated shell clip only accidental horizontal overflow while preserving
+    vertical scrolling. Updated the system-status e2e labels to the current copy.
+  - Commit: pending.
+  - Checks: mutation changed the overflow assertion to require an incorrect horizontal-scroll class
+    and made the focused layout test fail (1 failed / 11 passed), then it was restored. `npm run lint
+    -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused
+    layout and system-status tests (2 files / 14 tests), `npm test -- --run` (71 files / 538 tests)
+    and `npm run build` passed. The full test output includes the repository's intentional negative
+    translation fixture message; the suite passed. The system-status Playwright test was attempted
+    with one worker but stopped at the existing login redirect timeout before dashboard.
+  - Viewports/locales: no authenticated browser viewport was reached in this run; the mandatory
+    viewport matrix, both locales in browser, both themes, 200% zoom and real devices remain
+    unverified.
