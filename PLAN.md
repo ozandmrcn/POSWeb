@@ -2183,3 +2183,14 @@ e-documents on closed bills, defaulting to hidden.
     `git diff --check` passed. No backend or API change was needed.
   - Viewports/locales: no authenticated browser viewport was rerun; the earlier dock e2e remains
     blocked before rendering by the existing mock login timeout at `/tr/signed-in`.
+
+[x] Web PLAN 15.4ae (agent) Fix the Requests page 400 caused by the live queue page size.
+  - Done: reduced the table-request list query from `limit=100` to the documented/default-compatible
+    `limit=50`. Tables and bills keep their existing page sizes. This is a web compatibility fix;
+    the backend source accepts `PENDING`, while the committed web OpenAPI snapshot predates the
+    table-request endpoint and cannot validate the deployed backend build.
+  - Commit: 023d9fa.
+  - Checks: request hook tests (1 file / 2 tests), format check, lint with zero warnings and
+    `git diff --check` passed. No backend file was changed.
+  - Viewports/locales: no browser viewport was rerun; live backend behavior after deployment remains
+    unverified.
