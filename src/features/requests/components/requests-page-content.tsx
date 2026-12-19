@@ -93,7 +93,9 @@ export function RequestsPageContent() {
     enabled: signedIn && Boolean(businessId),
     status: status === "ALL" ? undefined : status,
     type: type === "ALL" ? undefined : type,
-    limit: 100,
+    // Keep the request queue compatible with older deployed backend builds;
+    // the current contract allows more, but 50 is the documented default.
+    limit: 50,
   });
   const createRequest = useCreateTableRequest({ businessId });
   const accept = useAcceptTableRequest({ businessId });
