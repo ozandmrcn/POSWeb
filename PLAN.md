@@ -2173,3 +2173,13 @@ e-documents on closed bills, defaulting to hidden.
     dock assertion because the existing mock login timed out waiting for `/tr/signed-in`.
   - Viewports/locales: no authenticated dock viewport reached in e2e due to the login timeout; the
     mandatory matrix, both locales, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ad (agent) Size the large-screen POS dock to its contents.
+  - Done: changed the tablet/desktop dock from full-width expansion to `w-fit max-w-full`, so it
+    grows only as much as its visible application buttons require while remaining centered and
+    scrollbar-free.
+  - Commit: a9c79a4.
+  - Checks: focused shell tests (1 file / 16 tests), format check, lint with zero warnings and
+    `git diff --check` passed. No backend or API change was needed.
+  - Viewports/locales: no authenticated browser viewport was rerun; the earlier dock e2e remains
+    blocked before rendering by the existing mock login timeout at `/tr/signed-in`.
