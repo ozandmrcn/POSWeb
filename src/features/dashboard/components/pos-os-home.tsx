@@ -620,7 +620,7 @@ function QuickAccessDialog({
                       })}
                       onClick={() => onMoveByOffset(key, -1)}
                       disabled={selectedIndex <= 0}
-                      className="grid size-11 place-items-center rounded-xl border text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+                      className="grid size-11 place-items-center rounded-xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                     >
                       <ArrowUp aria-hidden="true" className="size-5" />
                     </button>
@@ -631,7 +631,7 @@ function QuickAccessDialog({
                       })}
                       onClick={() => onMoveByOffset(key, 1)}
                       disabled={selectedIndex === selected.length - 1}
-                      className="grid size-11 place-items-center rounded-xl border text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+                      className="grid size-11 place-items-center rounded-xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                     >
                       <ArrowDown aria-hidden="true" className="size-5" />
                     </button>

@@ -14,5 +14,6 @@ const source = readFileSync(
 describe("local launcher settings", () => {
   test("hides dashboard quick access configuration on phones", () => {
     expect(source).toContain('className="hidden space-y-4 md:block"');
+    expect(source).toContain("active:bg-primary/25 active:text-primary");
   });
 });

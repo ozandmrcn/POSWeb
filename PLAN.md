@@ -2115,3 +2115,15 @@ e-documents on closed bills, defaulting to hidden.
     intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no live desktop/browser session was run; mandatory viewport matrix, both
     locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4y (agent) Make quick-access reorder buttons visibly interactive.
+  - Done: added semantic background and text color changes for hover, press and keyboard focus to
+    dashboard and settings up/down buttons; disabled buttons keep a neutral background and opacity.
+  - Commit: pending.
+  - Checks: mutation changed the active-state assertion and made the focused dashboard/settings
+    tests fail (1 failed / 5 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format`, `npm run typecheck`, focused tests (2 files / 6 tests), `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live pointer/touch session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.

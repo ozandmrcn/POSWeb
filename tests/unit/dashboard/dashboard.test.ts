@@ -47,6 +47,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain(
       "whitespace-nowrap text-sm text-muted-foreground",
     );
+    expect(launcher).toContain("active:bg-primary/25 active:text-primary");
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 
