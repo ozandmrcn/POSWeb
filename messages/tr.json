@@ -580,6 +580,34 @@
       "design": "Tasarım referansları"
     }
   },
+  "AdminOverview": {
+    "eyebrow": "Operasyon özeti",
+    "title": "Yönetim kontrol merkezi",
+    "description": "Bu sayfada bilinen işletmeleri izleyin ve ilgilenilmesi gereken çalışma alanına doğrudan geçin.",
+    "viewBusinesses": "İşletmeleri aç",
+    "loading": "Yönetim özeti yükleniyor",
+    "errorTitle": "Yönetim özeti yüklenemedi.",
+    "retry": "Tekrar dene",
+    "emptyTitle": "Henüz işletme yok",
+    "emptyDescription": "Backend bu yönetici için herhangi bir işletme döndürmedi.",
+    "metricsTitle": "İşletme metrikleri",
+    "metrics": {
+      "businesses": "Yüklenen işletmeler",
+      "loadedWithMore": "Daha fazla işletme var",
+      "loadedComplete": "Sonuç kümesinin tamamı",
+      "active": "Aktif işletmeler",
+      "attention": "İlgi gerekenler",
+      "attentionDetail": "Aktif dışındaki yüklenen işletmeler",
+      "members": "Yüklenen üyeler",
+      "membersDetail": "Yüklenen işletmeler genelinde"
+    },
+    "statusTitle": "İşletme durumu",
+    "statusDescription": "Sayılar backend tarafından döndürülen işletmelerden türetilir.",
+    "attentionTitle": "İlgi kuyruğu",
+    "attentionDescription": "Yaşam döngüsünü, üyeleri veya abonelik geçmişini incelemek için işletmeyi açın.",
+    "attentionEmpty": "Yüklenen işletmeler arasında ilgi gerektiren yok.",
+    "paginationNote": "Bu özet ilk işletme sayfasını gösterir. Daha fazlası için İşletmeler ekranını açın."
+  },
   "AdminBusinesses": {
     "guard": {
       "checkingSession": "Yönetici oturumu kontrol ediliyor"

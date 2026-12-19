@@ -577,6 +577,34 @@
       "design": "Design references"
     }
   },
+  "AdminOverview": {
+    "eyebrow": "Operations overview",
+    "title": "Admin command center",
+    "description": "Monitor the businesses known to this page and move directly to the workspace that needs attention.",
+    "viewBusinesses": "Open businesses",
+    "loading": "Loading admin overview",
+    "errorTitle": "Could not load the admin overview.",
+    "retry": "Try again",
+    "emptyTitle": "No businesses yet",
+    "emptyDescription": "The backend returned no businesses for this administrator.",
+    "metricsTitle": "Business metrics",
+    "metrics": {
+      "businesses": "Businesses loaded",
+      "loadedWithMore": "More businesses are available",
+      "loadedComplete": "Complete result set",
+      "active": "Active businesses",
+      "attention": "Needs attention",
+      "attentionDetail": "Loaded businesses outside Active",
+      "members": "Members loaded",
+      "membersDetail": "Across loaded businesses"
+    },
+    "statusTitle": "Business status",
+    "statusDescription": "Counts are derived from the businesses currently returned by the backend.",
+    "attentionTitle": "Attention queue",
+    "attentionDescription": "Open a business to review its lifecycle, members or subscription history.",
+    "attentionEmpty": "No loaded businesses need attention.",
+    "paginationNote": "This overview reflects the first business page. Open Businesses to load more."
+  },
   "AdminBusinesses": {
     "guard": {
       "checkingSession": "Checking administrator session"

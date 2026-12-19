@@ -11,7 +11,13 @@
  *   roster, and 404 handling.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import {
@@ -33,6 +39,7 @@ import {
 import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
 import { AdminBusinessesPageContent } from "@/features/admin/components/admin-businesses-page-content";
 import { AdminBusinessDetailContent } from "@/features/admin/components/admin-business-detail-content";
+import { AdminOverviewPageContent } from "@/features/admin/components/admin-overview-page-content";
 import { server } from "../../api/server";
 
 beforeAll(() => {
@@ -40,6 +47,7 @@ beforeAll(() => {
 });
 
 afterEach(() => {
+  cleanup();
   server.resetHandlers();
 });
 
@@ -166,6 +174,43 @@ describe("AdminBusinessesPageContent", () => {
         screen.getByRole("button", { name: "Daha fazla yükle" }),
       ).toBeTruthy();
     });
+  });
+});
+
+describe("AdminOverviewPageContent", () => {
+  it("renders loaded business metrics and an attention queue", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+
+    renderWithProviders(
+      <AdminOverviewPageContent client={client} manager={manager} />,
+      "en",
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Businesses loaded")).toBeTruthy();
+    });
+    expect(screen.getByText("Businesses loaded")).toBeTruthy();
+    expect(screen.getByText("Attention queue")).toBeTruthy();
+    expect(screen.getAllByText("Roast House").length).toBeGreaterThan(0);
+  });
+
+  it("renders the Turkish overview and explains cursor pagination", async () => {
+    const manager = makeAuthedManager();
+    const client = createAuthenticatedClient(manager);
+
+    renderWithProviders(
+      <AdminOverviewPageContent client={client} manager={manager} />,
+      "tr",
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Daha fazla işletme var")).toBeTruthy();
+    });
+    expect(screen.getByText("Daha fazla işletme var")).toBeTruthy();
+    expect(
+      screen.getByText(/Bu özet ilk işletme sayfasını gösterir/),
+    ).toBeTruthy();
   });
 });
 
