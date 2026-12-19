@@ -1980,3 +1980,17 @@ e-documents on closed bills, defaulting to hidden.
     the suite passed.
   - Viewports/locales: no real mobile browser viewport was run in this task. Full mandatory viewport
     matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4o (agent) Fix QR menu card printing returning a blank PDF.
+  - Done: added per-card print selection, waits for the selected QR image to finish loading, hides
+    controls and other cards during print, and restores the normal UI on `afterprint`. The print
+    stylesheet now explicitly makes the selected QR card visible instead of applying the receipt-only
+    visibility rule to every page element.
+  - Commit: pending.
+  - Checks: mutation changed the print stylesheet selector assertion and made the focused QR print
+    test fail (1 failed / 0 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR print test (1/1),
+    `npm test -- --run` (72 files / 542 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no browser print dialog/PDF was generated in this run. Hosted QR menu printing,
+    physical printers, both locales, themes and real devices remain unverified.

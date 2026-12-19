@@ -462,4 +462,25 @@
     line-height: 1.35;
     color: #000;
   }
+
+  .qr-menu-print-card-active,
+  .qr-menu-print-card-active * {
+    visibility: visible;
+  }
+
+  .qr-menu-print-card-active {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: #fff;
+    box-shadow: none;
+    color: #000;
+  }
+
+  .qr-menu-print-controls {
+    display: none !important;
+  }
 }

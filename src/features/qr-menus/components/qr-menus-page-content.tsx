@@ -46,6 +46,20 @@ function menuImage(menu: QrMenu): string | null {
   return typeof menu.qrImageDataUrl === "string" ? menu.qrImageDataUrl : null;
 }
 
+async function waitForPrintImages(card: HTMLElement) {
+  const images = Array.from(card.querySelectorAll("img"));
+  await Promise.all(
+    images.map((image) =>
+      image.complete
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            image.addEventListener("load", () => resolve(), { once: true });
+            image.addEventListener("error", () => resolve(), { once: true });
+          }),
+    ),
+  );
+}
+
 export function QrMenusPageContent() {
   const t = useTranslations("QrMenusPage");
   const sessionState = useSessionState();
@@ -77,6 +91,7 @@ export function QrMenusPageContent() {
   const [validationError, setValidationError] = useState(false);
   const [copyState, setCopyState] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [printingMenuId, setPrintingMenuId] = useState<string | null>(null);
 
   const readOnly =
     me.data?.businessStatus === "CANCELLED" ||
@@ -92,6 +107,12 @@ export function QrMenusPageContent() {
     const timeout = window.setTimeout(() => setCopyState(null), 1800);
     return () => window.clearTimeout(timeout);
   }, [copyState]);
+
+  useEffect(() => {
+    const handleAfterPrint = () => setPrintingMenuId(null);
+    window.addEventListener("afterprint", handleAfterPrint);
+    return () => window.removeEventListener("afterprint", handleAfterPrint);
+  }, []);
 
   if (me.isLoading || menus.isLoading || products.isLoading)
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -174,6 +195,19 @@ export function QrMenusPageContent() {
     } catch {
       setActionError(t("copyError"));
     }
+  };
+
+  const printMenu = (menuId: string) => {
+    setPrintingMenuId(menuId);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(async () => {
+        const card = document.querySelector<HTMLElement>(
+          `[data-qr-menu-card="${menuId}"]`,
+        );
+        if (card) await waitForPrintImages(card);
+        window.print();
+      });
+    });
   };
 
   return (
@@ -307,7 +341,8 @@ export function QrMenusPageContent() {
             return (
               <article
                 key={menu.id}
-                className="qr-menu-print-card rounded-3xl border bg-card p-5 shadow-sm"
+                data-qr-menu-card={menu.id}
+                className={`qr-menu-print-card rounded-3xl border bg-card p-5 shadow-sm${printingMenuId === menu.id ? " qr-menu-print-card-active" : ""}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -352,7 +387,7 @@ export function QrMenusPageContent() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   {t("productCount", { count: menu.productIds.length })}
                 </p>
-                <div className="mt-4 grid grid-cols-2 gap-2 print:hidden">
+                <div className="qr-menu-print-controls mt-4 grid grid-cols-2 gap-2 print:hidden">
                   <Button
                     type="button"
                     variant="outline"
@@ -387,7 +422,7 @@ export function QrMenusPageContent() {
                   <Button
                     type="button"
                     variant="outline"
-                    onClick={() => window.print()}
+                    onClick={() => printMenu(menu.id)}
                   >
                     <Printer aria-hidden="true" />
                     {t("print")}
