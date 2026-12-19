@@ -418,6 +418,13 @@ export class SessionManager {
       this.clearSession();
       return null;
     }
+    // A login or business switch can adopt a newer token while this refresh
+    // was in flight. Do not let the older refresh response roll the session
+    // back to the previous business.
+    const adoptedMeanwhile = this.getAccessToken();
+    if (adoptedMeanwhile && adoptedMeanwhile !== tokenAtStart) {
+      return adoptedMeanwhile;
+    }
     this.adoptTokens(tokens);
     return tokens.accessToken;
   }

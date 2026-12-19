@@ -404,6 +404,25 @@ describe("restore on load (plan 3.3)", () => {
     expect(manager.getAccessToken()).toBe("login-access");
     expect(manager.getState().status).toBe("signed-in");
   });
+
+  it("does not roll back a business switch when an old refresh resolves later", async () => {
+    let finishRefresh: (value: unknown) => void = () => undefined;
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: () =>
+        new Promise((resolve) => {
+          finishRefresh = resolve;
+        }) as never,
+    });
+
+    const restoring = manager.restoreSession();
+    manager.adoptTokens(token("casss-access"));
+    finishRefresh(token("deneme-access"));
+
+    await expect(restoring).resolves.toBe("casss-access");
+    expect(manager.getAccessToken()).toBe("casss-access");
+  });
 });
 
 describe("sign-out", () => {
