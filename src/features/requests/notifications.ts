@@ -73,6 +73,15 @@ export function getDashboardNotifications(): DashboardNotification[] {
   return [...dashboardNotifications];
 }
 
+export function dismissDashboardNotification(id: string): void {
+  const next = dashboardNotifications.filter(
+    (notification) => notification.id !== id,
+  );
+  if (next.length === dashboardNotifications.length) return;
+  dashboardNotifications.splice(0, dashboardNotifications.length, ...next);
+  emit();
+}
+
 export function subscribeDashboardNotifications(
   listener: () => void,
 ): () => void {

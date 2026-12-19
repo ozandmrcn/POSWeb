@@ -2231,6 +2231,25 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
     locales, both themes, 200% zoom and real devices remain unverified.
 
+- [x] Web PLAN 15.4ai (agent) Improve tablet dashboard status and notification interaction.
+  - Done: made the notification rail vertically scrollable, added left-swipe local dismissal,
+    shortened status labels to Connected/Active/Sync (Bağlı/Aktif/Senkronizasyon), stabilized the
+    clock width with tabular numerals, tightened the tablet header, changed the session-center icon
+    to the workspace Building2 icon, and gave Staff a distinct ContactRound icon.
+  - Commit: pending.
+  - Checks: mutation probe changed the expected Sync label and made 1 test fail; it was restored.
+    Focused dashboard, notification and status tests passed (3 files / 13 tests); full unit suite
+    passed (74 files / 554 tests); format, lint, i18n parity and diff checks passed. Typecheck is
+    still blocked by the pre-existing LocaleSwitcher `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+- [ ] Web PLAN 15.4aj (blocked by backend deployment) Persist dashboard notification dismissal.
+  - Follow-up only: define and implement the backend/API contract for listing notifications and
+    acknowledging or deleting one after the backend deployment is available. The current UI removes
+    notifications from the browser-local dashboard store only; no API call or backend change was made.
+
 [x] Web PLAN 15.4ah (agent) Add paged OS launcher navigation and development notification testing.
   - Done: changed the dashboard launcher to fixed two-row pages (4 apps on phones, 6 on tablets,
     8 on large screens) with touch swipe, animated page transitions and accessible dot indicators;

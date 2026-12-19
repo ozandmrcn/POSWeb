@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   getTableRequestUnreadCount,
   getDashboardNotifications,
+  dismissDashboardNotification,
   markTableRequestsRead,
   notifyNewTableRequest,
   pushDemoNotification,
@@ -38,5 +39,17 @@ describe("table request notifications", () => {
 
     expect(getDashboardNotifications()).toHaveLength(before + 1);
     expect(getDashboardNotifications()[0]?.kind).toMatch(/^demo-/);
+  });
+
+  it("dismisses a dashboard notification locally", () => {
+    pushDemoNotification();
+    const notification = getDashboardNotifications()[0];
+    expect(notification).toBeDefined();
+
+    dismissDashboardNotification(notification!.id);
+
+    expect(
+      getDashboardNotifications().some((item) => item.id === notification!.id),
+    ).toBe(false);
   });
 });

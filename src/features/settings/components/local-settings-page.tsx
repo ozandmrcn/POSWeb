@@ -23,7 +23,7 @@ import {
   SlidersHorizontal,
   UserRound,
   UtensilsCrossed,
-  UsersRound,
+  ContactRound,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -47,7 +47,7 @@ const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "bills", icon: ReceiptText },
   { key: "menu", icon: UtensilsCrossed },
   { key: "reports", icon: ChartNoAxesCombined },
-  { key: "staff", icon: UsersRound },
+  { key: "staff", icon: ContactRound },
   { key: "staffWorkspace", icon: LayoutGrid },
   { key: "stock", icon: PackageSearch },
   { key: "qrMenus", icon: QrCode },

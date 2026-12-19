@@ -23,10 +23,10 @@ import {
   QrCode,
   Settings2,
   UserRound as StaffWorkspaceIcon,
-  UsersRound,
   CreditCard,
   BellRing,
   TestTube2,
+  ContactRound,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -68,7 +68,7 @@ const DOCK_ITEMS: NavItem[] = [
 
 const NAVBAR_APP_ITEMS: NavItem[] = [
   ...DOCK_ITEMS.filter((item) => item.key !== "dashboard"),
-  { key: "staff", href: "/staff", icon: UsersRound },
+  { key: "staff", href: "/staff", icon: ContactRound },
   { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
   { key: "stock", href: "/stock", icon: PackageSearch },
   { key: "qrMenus", href: "/qr-menus", icon: QrCode },

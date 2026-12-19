@@ -12,6 +12,7 @@ import {
   Armchair,
   ArrowUpRight,
   BellRing,
+  Building2,
   ChartNoAxesCombined,
   CreditCard,
   LayoutGrid,
@@ -20,7 +21,7 @@ import {
   ReceiptText,
   Settings2,
   UserRound,
-  UsersRound,
+  ContactRound,
   UtensilsCrossed,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -31,6 +32,7 @@ import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
 import {
+  dismissDashboardNotification,
   getDashboardNotifications,
   subscribeDashboardNotifications,
 } from "@/features/requests/notifications";
@@ -99,7 +101,7 @@ const APP_DEFINITIONS: AppDefinition[] = [
   {
     key: "staff",
     href: "/staff",
-    icon: UsersRound,
+    icon: ContactRound,
     tone: "bg-accent text-accent-foreground",
   },
   {
@@ -266,7 +268,7 @@ export function PosOsHome() {
       className="h-full overflow-hidden text-foreground"
     >
       <div className="mx-auto flex h-full w-full max-w-[100rem] flex-col gap-2 overflow-hidden px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
-        <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
+        <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4 lg:flex-nowrap">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 sm:size-12">
               <UtensilsCrossed
@@ -283,10 +285,10 @@ export function PosOsHome() {
               </h1>
             </div>
           </div>
-          <div className="flex min-w-0 shrink-0 items-start gap-3">
+          <div className="flex min-w-0 shrink-0 items-start gap-3 lg:flex-1 lg:justify-end">
             <div className="text-right">
               <time
-                className="block font-heading text-2xl font-semibold tracking-tight sm:text-5xl"
+                className="block w-[5ch] font-heading text-2xl font-semibold tabular-nums tracking-tight sm:text-5xl"
                 dateTime={now?.toISOString()}
               >
                 {time}
@@ -311,7 +313,7 @@ export function PosOsHome() {
                 title={t("sessionLink")}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent"
               >
-                <UserRound aria-hidden="true" className="size-5" />
+                <Building2 aria-hidden="true" className="size-5" />
               </Link>
               <LocaleSwitcher shortLabels />
               <ThemeSwitcher />
@@ -326,7 +328,7 @@ export function PosOsHome() {
                 title={t("sessionLink")}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent"
               >
-                <UserRound aria-hidden="true" className="size-5" />
+                <Building2 aria-hidden="true" className="size-5" />
               </Link>
               <LocaleSwitcher shortLabels />
               <ThemeSwitcher />
@@ -383,8 +385,11 @@ export function PosOsHome() {
               />
             </div>
           </section>
-          <aside className="hidden min-w-0 overflow-hidden md:block">
-            <section aria-labelledby="notifications-title" className="min-w-0">
+          <aside className="hidden min-h-0 min-w-0 overflow-hidden md:block">
+            <section
+              aria-labelledby="notifications-title"
+              className="pos-os-scrollbar h-full min-w-0 overflow-y-auto pr-1"
+            >
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2
@@ -398,29 +403,12 @@ export function PosOsHome() {
               </div>
               <div className="mt-5 space-y-2">
                 {notificationItems.map((item) => (
-                  <div
+                  <DashboardNotificationRow
                     key={item.id}
-                    className={cn(
-                      "flex min-w-0 items-start gap-3 rounded-2xl p-3",
-                      item.id === "one"
-                        ? "bg-primary/10"
-                        : item.id === "two"
-                          ? "bg-accent/70"
-                          : "bg-secondary/70",
-                      dashboardNotifications.length > 0 &&
-                        "dashboard-notification-enter",
-                    )}
-                  >
-                    <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">
-                        {item.title}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {item.body}
-                      </p>
-                    </div>
-                  </div>
+                    item={item}
+                    animated={dashboardNotifications.length > 0}
+                    dismissible={dashboardNotifications.length > 0}
+                  />
                 ))}
               </div>
             </section>
@@ -428,6 +416,68 @@ export function PosOsHome() {
         </div>
       </div>
     </main>
+  );
+}
+
+function DashboardNotificationRow({
+  item,
+  animated,
+  dismissible,
+}: {
+  item: { id: string; title: string; body: string };
+  animated: boolean;
+  dismissible: boolean;
+}) {
+  const [offset, setOffset] = useState(0);
+  const startX = useRef<number | null>(null);
+
+  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+    if (!dismissible) return;
+    startX.current = event.touches[0]?.clientX ?? null;
+  }
+
+  function handleTouchMove(event: React.TouchEvent<HTMLDivElement>) {
+    if (startX.current === null) return;
+    const delta = event.touches[0]?.clientX;
+    if (delta === undefined || delta >= startX.current) return;
+    setOffset(Math.max(delta - startX.current, -180));
+  }
+
+  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+    if (startX.current === null) return;
+    const delta = event.changedTouches[0]?.clientX ?? startX.current;
+    const distance = delta - startX.current;
+    startX.current = null;
+    if (distance < -96) {
+      dismissDashboardNotification(item.id);
+      return;
+    }
+    setOffset(0);
+  }
+
+  return (
+    <div
+      role="status"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      style={{ transform: `translateX(${offset}px)` }}
+      className={cn(
+        "flex min-w-0 touch-pan-y items-start gap-3 rounded-2xl p-3 transition-transform",
+        item.id === "one"
+          ? "bg-primary/10"
+          : item.id === "two"
+            ? "bg-accent/70"
+            : "bg-secondary/70",
+        animated && "dashboard-notification-enter",
+      )}
+    >
+      <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold">{item.title}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{item.body}</p>
+      </div>
+    </div>
   );
 }
 

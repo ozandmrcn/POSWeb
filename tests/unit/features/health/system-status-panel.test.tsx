@@ -55,7 +55,7 @@ describe("SystemStatusPanel", () => {
     expect(screen.getByText("Server")).not.toBeNull();
     expect(screen.getByText("Ayşe Yılmaz")).not.toBeNull();
     expect(screen.getByText("Cafe Mavi")).not.toBeNull();
-    expect(screen.getAllByText("Realtime updates").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Sync").length).toBeGreaterThan(0);
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),
     ).toBe("online");
