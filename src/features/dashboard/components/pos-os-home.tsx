@@ -501,7 +501,7 @@ function renderAppCard(
       key={`${app.key}-${mobile ? "mobile" : "desktop"}`}
       href={app.href}
       className={cn(
-        "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 shadow-lg shadow-primary/10 backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-3 lg:min-h-32 xl:min-h-32",
+        "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 backdrop-blur transition duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-3 lg:min-h-32 xl:min-h-32",
         mobile
           ? "min-h-28 items-center justify-center p-2 text-center"
           : "min-h-32 p-3 md:min-h-32",

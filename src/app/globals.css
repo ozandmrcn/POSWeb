@@ -257,6 +257,17 @@
 
 .pos-os-app-card {
   animation: pos-os-app-rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  filter: drop-shadow(
+    0 0.45rem 0.6rem color-mix(in srgb, var(--primary) 12%, transparent)
+  );
+}
+
+@media (hover: hover) {
+  .pos-os-app-card:hover {
+    filter: drop-shadow(
+      0 0.75rem 0.9rem color-mix(in srgb, var(--primary) 18%, transparent)
+    );
+  }
 }
 
 /*
