@@ -1153,7 +1153,6 @@
     "paidTotal": "Ödenen",
     "changeDue": "Verilen para üstü",
     "total": "Toplam",
-    "serverTotal": "Sunucu toplamı · sürüm {version}",
     "paymentNext": "Sıradaki adım ödeme",
     "paymentAmount": "Ödeme tutarı",
     "paymentMethod": "Yöntem",

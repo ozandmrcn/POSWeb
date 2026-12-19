@@ -2153,9 +2153,6 @@ export function BillsPageContent() {
                     <span>{t("total")}</span>
                     <span>{formatMoney(bill.totalKurus, bill.currency)}</span>
                   </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {t("serverTotal", { version: bill.version })}
-                  </p>
                 </div>
                 {discountsEnabled && billIsOpen && canManageBill && (
                   <section className="mt-4 rounded-2xl border bg-background p-4">

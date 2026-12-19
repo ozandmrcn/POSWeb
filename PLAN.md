@@ -1862,3 +1862,14 @@ actions with responsive modal forms.
   - Viewports/locales: no new bills viewport was reached in the final browser check; the previously
     open browser was on Comet history rather than the route. Full mandatory viewport matrix, both
     locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4f (agent) Hide the internal bill concurrency version from the user-facing total.
+  - Done: removed the `Server total · version N` / `Sunucu toplamı · sürüm N` copy from the bill
+    summary. The backend `bill.version` remains internal client state for `If-Match`, realtime stale
+    guards and conflict handling; no concurrency behavior changed.
+  - Commit: pending.
+  - Checks: `npm run typecheck`, `npm run lint -- --max-warnings=0`, `npm run format:check`,
+    `npm run i18n:check`, focused bill tests (19/19), `npm test` (71 files / 536 tests) and
+    `npm run build` passed.
+  - Viewports/locales: no new browser viewport was run for this copy-only change. Full mandatory
+    viewport matrix, both themes, 200% zoom and real devices remain unverified.

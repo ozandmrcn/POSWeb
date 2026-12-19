@@ -1150,7 +1150,6 @@
     "paidTotal": "Paid",
     "changeDue": "Change returned",
     "total": "Total",
-    "serverTotal": "Server total · version {version}",
     "paymentNext": "Payment comes next",
     "paymentAmount": "Payment amount",
     "paymentMethod": "Method",
