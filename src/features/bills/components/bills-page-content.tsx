@@ -2147,66 +2147,71 @@ export function BillsPageContent() {
                       key={group.key}
                       className="rounded-2xl border bg-background p-2.5 sm:p-3"
                     >
-                      <div className="flex items-center gap-3">
-                        <ProductImage
-                          src={group.imageUrl}
-                          alt={group.productName}
-                          sizes="48px"
-                          className="size-12 shrink-0 rounded-xl"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-semibold">
-                            {group.productName}
-                          </p>
-                          <div className="mt-1 flex items-center gap-2">
-                            <button
-                              type="button"
-                              aria-label={t("decreaseItem", {
-                                name: group.productName,
-                              })}
-                              onClick={() => void handleDecreaseGroup(group)}
-                              disabled={
-                                !billIsOpen ||
-                                group.quantity <= 1 ||
-                                !group.sourceItems.some(
-                                  (item) => item.quantity === 1,
-                                ) ||
-                                itemControlsBusy
-                              }
-                              className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              <Minus aria-hidden="true" className="size-4" />
-                            </button>
-                            <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
-                              {group.quantity}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={t("increaseItem", {
-                                name: group.productName,
-                              })}
-                              onClick={() => void handleIncreaseGroup(group)}
-                              disabled={
-                                !billIsOpen ||
-                                !group.productId ||
-                                itemControlsBusy
-                              }
-                              className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                              <Plus aria-hidden="true" className="size-4" />
-                            </button>
-                            <span className="truncate text-sm text-muted-foreground">
-                              ×{" "}
-                              {formatMoney(group.unitPriceKurus, bill.currency)}
-                            </span>
-                          </div>
-                          {group.note && (
-                            <p className="mt-2 text-sm text-muted-foreground">
-                              {group.note}
+                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <ProductImage
+                            src={group.imageUrl}
+                            alt={group.productName}
+                            sizes="48px"
+                            className="size-12 shrink-0 rounded-xl"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-semibold">
+                              {group.productName}
                             </p>
-                          )}
+                            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                aria-label={t("decreaseItem", {
+                                  name: group.productName,
+                                })}
+                                onClick={() => void handleDecreaseGroup(group)}
+                                disabled={
+                                  !billIsOpen ||
+                                  group.quantity <= 1 ||
+                                  !group.sourceItems.some(
+                                    (item) => item.quantity === 1,
+                                  ) ||
+                                  itemControlsBusy
+                                }
+                                className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Minus aria-hidden="true" className="size-4" />
+                              </button>
+                              <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
+                                {group.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                aria-label={t("increaseItem", {
+                                  name: group.productName,
+                                })}
+                                onClick={() => void handleIncreaseGroup(group)}
+                                disabled={
+                                  !billIsOpen ||
+                                  !group.productId ||
+                                  itemControlsBusy
+                                }
+                                className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Plus aria-hidden="true" className="size-4" />
+                              </button>
+                              <span className="truncate text-sm text-muted-foreground">
+                                ×{" "}
+                                {formatMoney(
+                                  group.unitPriceKurus,
+                                  bill.currency,
+                                )}
+                              </span>
+                            </div>
+                            {group.note && (
+                              <p className="mt-2 text-sm text-muted-foreground">
+                                {group.note}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex shrink-0 items-center justify-end gap-2 sm:ml-auto">
                           <span className="font-semibold">
                             {formatMoney(group.lineTotalKurus, bill.currency)}
                           </span>

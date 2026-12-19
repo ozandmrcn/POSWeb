@@ -1964,3 +1964,19 @@ e-documents on closed bills, defaulting to hidden.
     translation fixture message; the suite passed.
   - Viewports/locales: no real mobile browser viewport was run in this task. Full mandatory viewport
     matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4n (agent) Fix narrow bill item overflow and show full mobile service status.
+  - Done: bill item rows now stack product controls and total/remove actions on phones, returning to
+    the compact horizontal layout from `sm` upward. Quantity controls can wrap within their content
+    column without forcing page overflow. The dashboard's compact live-services card now keeps the
+    connected user, realtime state, active business, last update and sync action visible in one
+    mobile column.
+  - Commit: pending.
+  - Checks: mutation changed the bill responsive class assertion and made the focused layout test
+    fail (1 failed / 13 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused health/layout tests
+    (2 files / 17 tests), `npm test -- --run` (71 files / 541 tests) and `npm run build` passed.
+    The full test output includes the repository's intentional negative translation fixture message;
+    the suite passed.
+  - Viewports/locales: no real mobile browser viewport was run in this task. Full mandatory viewport
+    matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.

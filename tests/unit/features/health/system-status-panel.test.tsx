@@ -24,10 +24,10 @@ vi.mock("@/features/auth/hooks/use-me", () => ({
   }),
 }));
 
-function renderPanel() {
+function renderPanel(compact = false) {
   return render(
     <NextIntlClientProvider locale="en" messages={enMessages}>
-      <SystemStatusPanel />
+      <SystemStatusPanel compact={compact} />
     </NextIntlClientProvider>,
   );
 }
@@ -59,6 +59,25 @@ describe("SystemStatusPanel", () => {
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),
     ).toBe("online");
+  });
+
+  it("keeps all service details visible in the compact mobile card", () => {
+    healthMock.mockReturnValue({
+      isPending: false,
+      isSuccess: true,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.parse("2026-12-18T12:00:00.000Z"),
+      errorUpdatedAt: 0,
+      refetch: vi.fn(),
+    });
+    realtimeMock.mockReturnValue("connected");
+
+    renderPanel(true);
+
+    expect(screen.getByText("Connected user")).not.toBeNull();
+    expect(screen.getByText("Active business")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Sync" })).not.toBeNull();
   });
 
   it("shows the backend as unavailable after a failed health check", () => {

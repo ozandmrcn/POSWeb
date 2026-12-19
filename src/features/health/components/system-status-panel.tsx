@@ -129,58 +129,52 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
         </span>
       </div>
 
-      {compact ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          {t("realtime")}: {realtimeLabel}
-        </p>
-      ) : (
-        <>
-          <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div>
-              <dt className="text-sm text-muted-foreground">
-                {t("connectedUser")}
-              </dt>
-              <dd className="mt-1 font-medium">
-                {connectedUserName ?? t("unknown")}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">{t("realtime")}</dt>
-              <dd className="mt-1 font-medium">{realtimeLabel}</dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">
-                {t("activeBusiness")}
-              </dt>
-              <dd
-                className="mt-1 truncate font-medium"
-                title={activeBusinessName ?? undefined}
-              >
-                {activeBusinessName ?? t("unknown")}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm text-muted-foreground">
-                {t("lastUpdated")}
-              </dt>
-              <dd className="mt-1 font-medium">{checkedLabel}</dd>
-            </div>
-          </dl>
+      <>
+        <dl className={cn("mt-5 grid gap-4", !compact && "sm:grid-cols-2")}>
+          <div>
+            <dt className="text-sm text-muted-foreground">
+              {t("connectedUser")}
+            </dt>
+            <dd className="mt-1 font-medium">
+              {connectedUserName ?? t("unknown")}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">{t("realtime")}</dt>
+            <dd className="mt-1 font-medium">{realtimeLabel}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">
+              {t("activeBusiness")}
+            </dt>
+            <dd
+              className="mt-1 truncate font-medium"
+              title={activeBusinessName ?? undefined}
+            >
+              {activeBusinessName ?? t("unknown")}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted-foreground">
+              {t("lastUpdated")}
+            </dt>
+            <dd className="mt-1 font-medium">{checkedLabel}</dd>
+          </div>
+        </dl>
 
-          <button
-            type="button"
-            onClick={() => void health.refetch()}
-            disabled={health.isFetching}
-            className="touch-target mt-5 inline-flex items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60"
-          >
-            <RefreshCw
-              aria-hidden="true"
-              className={cn("size-4", health.isFetching && "animate-spin")}
-            />
-            {t("sync")}
-          </button>
-        </>
-      )}
+        <button
+          type="button"
+          onClick={() => void health.refetch()}
+          disabled={health.isFetching}
+          className="touch-target mt-5 inline-flex items-center gap-2 rounded-xl border px-3 text-sm font-semibold transition-colors hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60"
+        >
+          <RefreshCw
+            aria-hidden="true"
+            className={cn("size-4", health.isFetching && "animate-spin")}
+          />
+          {t("sync")}
+        </button>
+      </>
 
       <p className="sr-only">
         {t("browser", { status: browserOnline ? t("online") : t("offline") })}

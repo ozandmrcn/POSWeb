@@ -56,6 +56,14 @@ describe("layout shells keep content inside the 320px floor", () => {
     expect(settings).toContain("size-11 place-items-center");
   });
 
+  test("bill item rows stack their total below the product controls on phones", () => {
+    const bills = read("src/features/bills/components/bills-page-content.tsx");
+    expect(bills).toContain(
+      "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center",
+    );
+    expect(bills).toContain("flex min-w-0 flex-wrap items-center gap-2");
+  });
+
   test("admin chip nav scrolls inside its own container", () => {
     const source = read("src/components/layout/admin-shell.tsx");
     expect(source).toContain("overflow-x-auto");
