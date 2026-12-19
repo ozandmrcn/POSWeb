@@ -194,6 +194,8 @@ export class SessionManager {
   #expiresAt: number | null = null;
   #refreshInFlight: Promise<string | null> | null = null;
   #restorePromise: Promise<string | null> | null = null;
+  /** Active token-changing transition that refreshes must wait for. */
+  #sessionTransition: Promise<void> | null = null;
   #signedInState: Extract<SessionState, { status: "signed-in" }> | null = null;
   /** True until the first adopt/clear/restore resolves the initial state. */
   #restorePending = true;
@@ -306,11 +308,56 @@ export class SessionManager {
     if (this.#refreshInFlight) {
       return this.#refreshInFlight;
     }
+    if (this.#sessionTransition) {
+      return this.#sessionTransition.then(() => this.refreshAccessToken());
+    }
     const run = this.#refreshWithLock();
     this.#refreshInFlight = run;
     void run.finally(() => {
       if (this.#refreshInFlight === run) {
         this.#refreshInFlight = null;
+      }
+    });
+    return run;
+  }
+
+  /**
+   * Runs a token-changing transition next to refreshes in the same session.
+   *
+   * Business switching rotates the refresh cookie as well as the access token.
+   * Keeping the whole switch behind the same transition gate prevents an older refresh
+   * response from arriving after the switch and replacing the cookie with the
+   * previous business session. The Web Lock also serializes the transition
+   * with refreshes in other tabs when the browser provides it.
+   */
+  withSessionLock<T>(operation: () => Promise<T>): Promise<T> {
+    const previousTransition = this.#sessionTransition;
+    const run = (async () => {
+      if (previousTransition) {
+        await previousTransition;
+      }
+      // A refresh that started before the transition must finish first. Any
+      // refresh started after this assignment sees the transition and waits.
+      if (this.#refreshInFlight) {
+        await this.#refreshInFlight;
+      }
+      if (!this.#locks) {
+        return operation();
+      }
+      return this.#locks.request(
+        this.#refreshLockName,
+        { mode: "exclusive" },
+        operation,
+      );
+    })();
+    const transition = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.#sessionTransition = transition;
+    void transition.finally(() => {
+      if (this.#sessionTransition === transition) {
+        this.#sessionTransition = null;
       }
     });
     return run;
