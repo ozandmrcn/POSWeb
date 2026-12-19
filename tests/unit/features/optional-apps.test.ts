@@ -17,6 +17,10 @@ const qrMenus = readFileSync(
   ),
   "utf8",
 );
+const qrMenusRoute = readFileSync(
+  resolve(process.cwd(), "src/app/[locale]/(app)/qr-menus/page.tsx"),
+  "utf8",
+);
 
 describe("optional POS applications", () => {
   it("keeps stock states connected to backend hooks", () => {
@@ -36,5 +40,9 @@ describe("optional POS applications", () => {
     expect(qrMenus).toContain('me.data?.userRole === "OWNER"');
     expect(qrMenus).toContain('me.data?.userRole === "CASHIER"');
     expect(qrMenus).toContain("showToCustomer");
+  });
+
+  it("opts the client-driven QR menu route out of instant navigation validation", () => {
+    expect(qrMenusRoute).toContain("export const instant = false");
   });
 });

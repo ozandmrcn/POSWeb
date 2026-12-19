@@ -2018,3 +2018,16 @@ e-documents on closed bills, defaulting to hidden.
     includes the repository's intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no browser print dialog/PDF was generated in this run; hosted QR printing,
     physical printers, both locales, themes and real devices remain unverified.
+
+[x] Web PLAN 15.4r (agent) Fix QR menu navigation validation and link copying on HTTP development hosts.
+  - Done: opted the client-driven QR menu route out of instant-navigation validation, matching the
+    existing data-driven POS routes, and added a Clipboard API fallback that copies through a hidden
+    textarea when HTTP or browser permissions block `navigator.clipboard`.
+  - Commit: pending.
+  - Checks: mutation changed the fallback assertion and made the focused copy test fail (1 failed /
+    1 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`,
+    `npm run typecheck`, `npm run i18n:check`, focused QR/copy tests (2 files / 5 tests),
+    `npm test -- --run` (73 files / 545 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no hosted browser session was run; both locales, themes, real devices and
+    insecure-context browser permission variants remain unverified.

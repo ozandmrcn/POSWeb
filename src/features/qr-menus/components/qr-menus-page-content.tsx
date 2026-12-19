@@ -32,6 +32,7 @@ import { useListQrMenus } from "@/features/qr-menus/hooks/use-list-qr-menus";
 import { useUpdateQrMenu } from "@/features/qr-menus/hooks/use-update-qr-menu";
 import type { QrMenu } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
+import { copyTextToClipboard } from "@/lib/copy-to-clipboard";
 import { useSessionState } from "@/lib/session/use-session-state";
 
 function isFeatureDisabled(error: unknown) {
@@ -190,7 +191,7 @@ export function QrMenusPageContent() {
     const link =
       typeof menu.menuUrl === "string" ? menu.menuUrl : menu.menuPath;
     try {
-      await navigator.clipboard.writeText(link);
+      await copyTextToClipboard(link);
       setCopyState(menu.id);
     } catch {
       setActionError(t("copyError"));
