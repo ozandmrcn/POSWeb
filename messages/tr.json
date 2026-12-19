@@ -419,6 +419,7 @@
     "copied": "QR menü bağlantısı kopyalandı",
     "copiedShort": "Kopyalandı",
     "copyError": "Bağlantı kopyalanamadı.",
+    "showToCustomer": "Müşteriye göster",
     "download": "PNG indir",
     "print": "Kartı yazdır",
     "qrAlt": "{name} için QR kodu",

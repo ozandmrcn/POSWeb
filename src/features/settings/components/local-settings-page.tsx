@@ -79,8 +79,9 @@ export function LocalSettingsPage() {
     if (key === "staff" || key === "subscription") return role === "OWNER";
     if (key === "staffWorkspace")
       return role === "CASHIER" || role === "WAITER";
-    if (key === "stock" || key === "qrMenus")
-      return role === "OWNER" || role === "CASHIER";
+    if (key === "stock") return role === "OWNER" || role === "CASHIER";
+    if (key === "qrMenus")
+      return role === "OWNER" || role === "CASHIER" || role === "WAITER";
     if (key === "reports") return role !== "WAITER";
     return true;
   }

@@ -27,7 +27,10 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('t("launcherTitle")');
     expect(launcher).toContain('key: "staffWorkspace"');
     expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
-    expect(launcher).toContain('app.key === "stock" || app.key === "qrMenus"');
+    expect(launcher).toContain('app.key === "qrMenus"');
+    expect(launcher).toContain(
+      'role === "OWNER" || role === "CASHIER" || role === "WAITER"',
+    );
     expect(launcher).toContain('key: "settings"');
     expect(launcher).toContain("QuickAccessDialog");
     expect(launcher).toContain('t("quickAccessButton")');

@@ -6240,7 +6240,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Only an owner or cashier can inspect QR menus. */
+      /** @description Owners/cashiers can inspect all QR menus; waiters can inspect published menus. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6284,7 +6284,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Only an owner can create QR menus. */
+      /** @description Only an owner or cashier can create QR menus. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6326,7 +6326,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Only an owner or cashier can inspect QR menus. */
+      /** @description Owners/cashiers can inspect all QR menus; waiters can inspect published menus. */
       403: {
         headers: {
           [name: string]: unknown;

@@ -1650,6 +1650,11 @@ Done when: an owner creates a menu with chosen products and gets a scannable QR 
     mutations remain hidden or disabled; storage-disabled and save/delete errors are localized.
     Extended the Playwright mock backend with products and QR menu CRUD/QR responses and added
     `tests/e2e/qr-menu-management.spec.ts`.
+  - Permission follow-up (2026-12-19, backend commit `3ba71df`): aligned the web with the live
+    contract so OWNER/CASHIER manage menus and WAITER reads published menus only. QR menus are now
+    visible to waiters in the dashboard, navbar and local settings, product loading stays disabled
+    for waiters, and the read-only card exposes an explicit customer-preview link. Updated the
+    OpenAPI snapshot/types and role parity matrix.
   - Verified: QR hook tests and the new e2e flow passed across phone 320, tablet portrait, tablet
     landscape and desktop (4/4) against the mock backend. A temporary missing-image assertion made
     the desktop e2e fail, then the QR image assertion was restored. Typecheck, lint, format, i18n

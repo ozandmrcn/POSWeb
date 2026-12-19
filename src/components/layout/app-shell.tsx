@@ -125,8 +125,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         return (
           me.data?.userRole === "CASHIER" || me.data?.userRole === "WAITER"
         );
-      if (item.key === "stock" || item.key === "qrMenus")
+      if (item.key === "stock")
         return me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
+      if (item.key === "qrMenus")
+        return (
+          me.data?.userRole === "OWNER" ||
+          me.data?.userRole === "CASHIER" ||
+          me.data?.userRole === "WAITER"
+        );
       if (item.key === "reports") return me.data?.userRole !== "WAITER";
       return true;
     });

@@ -33,5 +33,8 @@ describe("optional POS applications", () => {
     expect(qrMenus).toContain("EmptyState");
     expect(qrMenus).toContain("readOnlyTitle");
     expect(qrMenus).toContain("menuPath");
+    expect(qrMenus).toContain('me.data?.userRole === "OWNER"');
+    expect(qrMenus).toContain('me.data?.userRole === "CASHIER"');
+    expect(qrMenus).toContain("showToCustomer");
   });
 });

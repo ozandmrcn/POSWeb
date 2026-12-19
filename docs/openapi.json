@@ -1951,7 +1951,9 @@
           },
           "400": { "description": "Invalid menu name or product IDs." },
           "401": { "description": "Missing or invalid access token." },
-          "403": { "description": "Only an owner can create QR menus." },
+          "403": {
+            "description": "Only an owner or cashier can create QR menus."
+          },
           "404": {
             "description": "One or more selected products were not found in this business."
           }
@@ -1976,7 +1978,7 @@
           },
           "401": { "description": "Missing or invalid access token." },
           "403": {
-            "description": "Only an owner or cashier can inspect QR menus."
+            "description": "Owners/cashiers can inspect all QR menus; waiters can inspect published menus."
           }
         },
         "security": [{ "bearer": [] }],
@@ -2006,7 +2008,7 @@
           },
           "401": { "description": "Missing or invalid access token." },
           "403": {
-            "description": "Only an owner or cashier can inspect QR menus."
+            "description": "Owners/cashiers can inspect all QR menus; waiters can inspect published menus."
           },
           "404": { "description": "QR menu not found in this business." }
         },

@@ -11,6 +11,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   Copy,
   Download,
+  ExternalLink,
   Pencil,
   Plus,
   Printer,
@@ -55,9 +56,14 @@ export function QrMenusPageContent() {
     businessId,
     enabled: sessionState.status === "signed-in" && Boolean(businessId),
   });
+  const canManageMenus =
+    me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
   const products = useListProducts({
     businessId,
-    enabled: sessionState.status === "signed-in" && Boolean(businessId),
+    enabled:
+      sessionState.status === "signed-in" &&
+      Boolean(businessId) &&
+      canManageMenus,
     isActive: true,
     limit: 200,
   });
@@ -75,7 +81,9 @@ export function QrMenusPageContent() {
   const readOnly =
     me.data?.businessStatus === "CANCELLED" ||
     me.data?.businessStatus === "EXPIRED";
-  const canWrite = me.data?.userRole === "OWNER" && !readOnly;
+  const canWrite =
+    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
+    !readOnly;
   const items = menus.data?.data ?? [];
   const availableProducts = products.data?.data ?? [];
 
@@ -353,6 +361,19 @@ export function QrMenusPageContent() {
                     <Copy aria-hidden="true" />
                     {copyState === menu.id ? t("copiedShort") : t("copyLink")}
                   </Button>
+                  <a
+                    href={
+                      typeof menu.menuUrl === "string"
+                        ? menu.menuUrl
+                        : menu.menuPath
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-sm font-medium"
+                  >
+                    <ExternalLink aria-hidden="true" />
+                    {t("showToCustomer")}
+                  </a>
                   {image && (
                     <a
                       href={image}

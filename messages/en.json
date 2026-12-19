@@ -419,6 +419,7 @@
     "copied": "QR menu link copied",
     "copiedShort": "Copied",
     "copyError": "The link could not be copied.",
+    "showToCustomer": "Show to customer",
     "download": "Download PNG",
     "print": "Print card",
     "qrAlt": "QR code for {name}",

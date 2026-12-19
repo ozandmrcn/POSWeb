@@ -186,8 +186,9 @@ export function PosOsHome() {
     if (key === "staff" || key === "subscription") return role === "OWNER";
     if (key === "staffWorkspace")
       return role === "CASHIER" || role === "WAITER";
-    if (key === "stock" || key === "qrMenus")
-      return role === "OWNER" || role === "CASHIER";
+    if (key === "stock") return role === "OWNER" || role === "CASHIER";
+    if (key === "qrMenus")
+      return role === "OWNER" || role === "CASHIER" || role === "WAITER";
     if (key === "reports") return role !== "WAITER";
     return true;
   };
@@ -196,9 +197,13 @@ export function PosOsHome() {
     if (app.key === "staffWorkspace") {
       return role === "CASHIER" || role === "WAITER";
     }
-    if (app.key === "stock" || app.key === "qrMenus") {
-      return (role === "OWNER" || role === "CASHIER") && localSettings[app.key];
-    }
+    if (app.key === "stock")
+      return (role === "OWNER" || role === "CASHIER") && localSettings.stock;
+    if (app.key === "qrMenus")
+      return (
+        (role === "OWNER" || role === "CASHIER" || role === "WAITER") &&
+        localSettings.qrMenus
+      );
     if (app.key === "staff" || app.key === "subscription") {
       return role === "OWNER";
     }
