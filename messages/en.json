@@ -1142,6 +1142,8 @@
     "billLoading": "Refreshing the bill…",
     "billUnavailable": "This bill is no longer available. Refresh the list.",
     "noItems": "Add products from the menu to start this order.",
+    "increaseItem": "Increase {name}",
+    "decreaseItem": "Decrease {name}",
     "removeItem": "Remove {name}",
     "remaining": "Remaining",
     "unappliedPayment": "Change due",

@@ -1812,3 +1812,21 @@ new pending table-request events.
   - Viewports/locales: no browser viewport was reached in this follow-up; English/Turkish message parity
     passed. Both themes, 200% zoom, real devices, live Socket.IO delivery and hosted deployment remain
     unverified. The existing request E2E remains blocked before the route by the login redirect timeout.
+
+[x] Web PLAN 15.4c (agent) Add responsive quantity controls to open bill item rows: `+` adds one
+server-backed line, `-` removes one safe `quantity: 1` line, and `-` is disabled at quantity one while
+the existing delete action remains available.
+  - Done: added theme-token-based 44px increase/decrease controls beside each grouped bill item price.
+    The increase action preserves the item's note; the decrease action only selects a one-unit source
+    line and never reconstructs totals in the client. Added localized accessible labels and component
+    tests for add/remove calls and the quantity-one disabled state.
+  - Commit: pending.
+  - Checks: mutation check changed the expected removed item id and made the focused bill test fail
+    (1 failed / 15 passed), then the assertion was restored. `npm run typecheck`,
+    `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `npm test`
+    (71 files / 533 tests) and `npm run build` passed. The existing counter-sale Playwright smoke was
+    attempted with one worker but stopped at its existing login redirect timeout before `/bills`.
+  - Viewports/locales: the running local `/tr/bills` page was visually checked in the current desktop
+    browser window; the row controls, disabled minus state and separate delete action were visible.
+    The full mandatory viewport matrix, English browser rendering, both themes at every viewport,
+    200% zoom and real devices remain unverified.

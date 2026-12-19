@@ -1145,6 +1145,8 @@
     "billLoading": "Hesap yenileniyor…",
     "billUnavailable": "Bu hesap artık kullanılamıyor. Listeyi yenileyin.",
     "noItems": "Siparişi başlatmak için menüden ürün ekleyin.",
+    "increaseItem": "{name} adetini artır",
+    "decreaseItem": "{name} adetini azalt",
     "removeItem": "{name} ürününü kaldır",
     "remaining": "Kalan",
     "unappliedPayment": "Para üstü",

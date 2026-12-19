@@ -13,6 +13,7 @@ import {
   Check,
   Camera,
   CircleAlert,
+  Minus,
   Plus,
   ReceiptText,
   Search,
@@ -73,6 +74,7 @@ function itemNote(item: BillItem): string | null {
 interface BillItemGroup {
   key: string;
   sourceItems: BillItem[];
+  productId: string | null;
   productName: string;
   unitPriceKurus: number;
   quantity: number;
@@ -100,6 +102,7 @@ function groupBillItems(
     groups.set(key, {
       key,
       sourceItems: [item],
+      productId,
       productName: item.productName,
       unitPriceKurus: item.unitPriceKurus,
       quantity: item.quantity,
@@ -1236,7 +1239,10 @@ export function BillsPageContent() {
     }
   };
 
-  const handleAddItem = async (productId: string) => {
+  const handleAddItem = async (
+    productId: string,
+    noteOverride?: string | null,
+  ) => {
     const bill = selectedBill.data;
     if (!bill || addItem.isPending) return;
     setActionError(null);
@@ -1245,7 +1251,10 @@ export function BillsPageContent() {
         billId: bill.id,
         productId,
         quantity: 1,
-        note: lineNote.trim() || undefined,
+        note:
+          noteOverride === undefined
+            ? lineNote.trim() || undefined
+            : noteOverride || undefined,
         version: bill.version,
       });
       setLineNote("");
@@ -1948,10 +1957,58 @@ export function BillsPageContent() {
                           <p className="truncate font-semibold">
                             {group.productName}
                           </p>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {group.quantity} ×{" "}
-                            {formatMoney(group.unitPriceKurus, bill.currency)}
-                          </p>
+                          <div className="mt-1 flex items-center gap-2">
+                            <button
+                              type="button"
+                              aria-label={t("decreaseItem", {
+                                name: group.productName,
+                              })}
+                              onClick={() => {
+                                const removableItem = [...group.sourceItems]
+                                  .reverse()
+                                  .find((item) => item.quantity === 1);
+                                if (removableItem) {
+                                  void handleRemoveItem(removableItem.id);
+                                }
+                              }}
+                              disabled={
+                                !billIsOpen ||
+                                group.quantity <= 1 ||
+                                !group.sourceItems.some(
+                                  (item) => item.quantity === 1,
+                                ) ||
+                                removeItem.isPending
+                              }
+                              className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <Minus aria-hidden="true" className="size-4" />
+                            </button>
+                            <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
+                              {group.quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={t("increaseItem", {
+                                name: group.productName,
+                              })}
+                              onClick={() =>
+                                group.productId &&
+                                void handleAddItem(group.productId, group.note)
+                              }
+                              disabled={
+                                !billIsOpen ||
+                                !group.productId ||
+                                addItem.isPending
+                              }
+                              className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <Plus aria-hidden="true" className="size-4" />
+                            </button>
+                            <span className="truncate text-sm text-muted-foreground">
+                              ×{" "}
+                              {formatMoney(group.unitPriceKurus, bill.currency)}
+                            </span>
+                          </div>
                           {group.note && (
                             <p className="mt-2 text-sm text-muted-foreground">
                               {group.note}

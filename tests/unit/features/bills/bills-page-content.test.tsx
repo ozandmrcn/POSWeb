@@ -41,6 +41,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
   unappliedPaymentKurus: 500,
 }));
 const mockAddItemMutate = vi.fn(async () => ({}));
+const mockRemoveItemMutate = vi.fn(async () => ({}));
 const mockCloseBillMutate = vi.fn();
 const mockOpenBillMutate = vi.fn(async () => ({ id: "bill-2" }));
 const mockApplyDiscountMutate = vi.fn(async () => ({}));
@@ -126,6 +127,17 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1500,
+        },
+        {
+          id: "item-coffee-1",
+          productId: "product-coffee",
+          productName: "Coffee",
+          unitPriceKurus: 1200,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1200,
         },
       ],
       payments: [
@@ -213,7 +225,10 @@ vi.mock("@/features/bills/hooks/use-add-bill-item", () => ({
   }),
 }));
 vi.mock("@/features/bills/hooks/use-remove-bill-item", () => ({
-  useRemoveBillItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useRemoveBillItem: () => ({
+    mutateAsync: mockRemoveItemMutate,
+    isPending: false,
+  }),
 }));
 vi.mock("@/features/bills/hooks/use-record-bill-payment", () => ({
   useRecordBillPayment: () => ({
@@ -258,6 +273,7 @@ beforeEach(() => {
   });
   mockRecordPaymentMutate.mockClear();
   mockAddItemMutate.mockClear();
+  mockRemoveItemMutate.mockClear();
   mockCloseBillMutate.mockClear();
   mockOpenBillMutate.mockClear();
   mockApplyDiscountMutate.mockClear();
@@ -369,8 +385,61 @@ describe("BillsPageContent payment amount", () => {
   it("groups identical bill lines into one compact quantity row", async () => {
     renderPage();
 
-    expect(await screen.findByText(/2 ×/)).toBeTruthy();
+    expect(
+      await screen.findByRole("button", {
+        name: enMessages.BillsPage.decreaseItem.replace("{name}", "Tea"),
+      }),
+    ).toBeTruthy();
     expect(screen.getAllByText("Tea").length).toBeGreaterThan(0);
+  });
+
+  it("adds and removes one product quantity from the order row", async () => {
+    renderPage();
+
+    await screen.findByRole("button", {
+      name: enMessages.BillsPage.increaseItem.replace("{name}", "Tea"),
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: enMessages.BillsPage.increaseItem.replace("{name}", "Tea"),
+      }),
+    );
+    await waitFor(() =>
+      expect(mockAddItemMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        productId: "product-tea",
+        quantity: 1,
+        note: undefined,
+        version: 2,
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: enMessages.BillsPage.decreaseItem.replace("{name}", "Tea"),
+      }),
+    );
+    await waitFor(() =>
+      expect(mockRemoveItemMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        itemId: "item-tea-2",
+        version: 2,
+      }),
+    );
+  });
+
+  it("disables decrease at quantity one while keeping remove available", async () => {
+    renderPage();
+
+    const decrease = await screen.findByRole("button", {
+      name: enMessages.BillsPage.decreaseItem.replace("{name}", "Coffee"),
+    });
+    expect((decrease as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      screen.getByRole("button", {
+        name: enMessages.BillsPage.removeItem.replace("{name}", "Coffee"),
+      }),
+    ).toBeTruthy();
   });
 
   it("does not print when a payment is recorded", async () => {
