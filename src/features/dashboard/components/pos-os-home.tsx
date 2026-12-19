@@ -546,7 +546,7 @@ function QuickAccessDialog({
             {t("close")}
           </button>
         </div>
-        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+        <div className="mt-6 grid gap-2 lg:grid-cols-2">
           {[
             ...selected
               .map((key) => apps.find((app) => app.key === key))

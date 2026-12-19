@@ -2090,3 +2090,16 @@ e-documents on closed bills, defaulting to hidden.
     intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no live tablet/browser session was run; mandatory viewport matrix, both
     locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4w (agent) Give tablet quick-access dialog rows enough width.
+  - Done: changed the dashboard quick-access list to remain one column through tablet widths and
+    switch to two columns only at `lg`, preventing controls and labels from competing in half-width
+    rows on tablet portrait.
+  - Commit: pending.
+  - Checks: mutation changed the responsive grid assertion and made the focused dashboard test fail
+    (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format`,
+    `npm run typecheck`, focused dashboard/settings tests (2 files / 6 tests), `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live tablet/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.

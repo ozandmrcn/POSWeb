@@ -42,6 +42,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('t("quickAccessEmpty")');
     expect(launcher).toContain("max-h-[calc(100dvh-2rem)] overflow-y-auto");
     expect(launcher).toContain("shrink-0 whitespace-nowrap");
+    expect(launcher).toContain('className="mt-6 grid gap-2 lg:grid-cols-2"');
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 
