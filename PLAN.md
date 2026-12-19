@@ -2063,3 +2063,16 @@ e-documents on closed bills, defaulting to hidden.
     the suite passed.
   - Viewports/locales: no live device/browser session was run; mandatory viewport matrix, both
     locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4u (agent) Restore desktop dashboard panel scroll sizing.
+  - Done: gave the desktop dashboard wrapper and grid a definite `lg` height so the launcher and
+    service/quick-access panels receive real scroll containers while mobile continues using the
+    outer POS shell scroll area.
+  - Commit: pending.
+  - Checks: mutation changed the desktop height assertion and made the focused dashboard test fail
+    (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
+    (73 files / 545 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live desktop browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.

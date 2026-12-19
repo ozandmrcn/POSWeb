@@ -66,6 +66,7 @@ describe("POS operating-system dashboard", () => {
   test("keeps the launcher inside the fixed OS viewport", () => {
     expect(launcher).toContain("min-h-full overflow-visible");
     expect(launcher).toContain("md:overflow-y-auto");
+    expect(launcher).toContain("lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]");
     expect(launcher).toContain("lg:overflow-hidden");
   });
 
