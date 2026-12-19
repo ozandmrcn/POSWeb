@@ -2119,7 +2119,7 @@ e-documents on closed bills, defaulting to hidden.
 [x] Web PLAN 15.4y (agent) Make quick-access reorder buttons visibly interactive.
   - Done: added semantic background and text color changes for hover, press and keyboard focus to
     dashboard and settings up/down buttons; disabled buttons keep a neutral background and opacity.
-  - Commit: pending.
+  - Commit: 350595f.
   - Checks: mutation changed the active-state assertion and made the focused dashboard/settings
     tests fail (1 failed / 5 passed), then it was restored. `npm run lint -- --max-warnings=0`,
     `npm run format`, `npm run typecheck`, focused tests (2 files / 6 tests), `npm test -- --run`
