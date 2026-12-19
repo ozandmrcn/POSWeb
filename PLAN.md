@@ -2288,7 +2288,7 @@ e-documents on closed bills, defaulting to hidden.
   - Done: prevented the entrance animation from overriding swipe transforms, extended the smooth
     rightward fade/collapse before removal, and bounded the mobile notification list so its final row
     can scroll fully above the OS dock while the title and icon remain fixed.
-  - Commit: pending.
+  - Commit: `768c180`.
   - Checks: dashboard and notification tests passed (2 files / 10 tests); format and lint passed.
   - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
     locales, both themes, 200% zoom and real devices remain unverified.
