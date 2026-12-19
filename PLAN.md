@@ -2273,6 +2273,17 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
     locales, both themes, 200% zoom and real devices remain unverified.
 
+- [x] Web PLAN 15.4am (agent) Remove the local notification cap and add phone-style dismissal.
+  - Done: removed the six-item local cap, kept notification headers fixed above the scrollable list,
+    changed dismissal to a rightward touch swipe that follows the finger, and added a smooth
+    translate-and-fade exit. Mobile header controls are centered in the available row.
+  - Commit: pending.
+  - Checks: dashboard and notification tests passed (2 files / 10 tests); format, lint and i18n
+    parity passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error
+    in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
 [x] Web PLAN 15.4ah (agent) Add paged OS launcher navigation and development notification testing.
   - Done: changed the dashboard launcher to fixed two-row pages (4 apps on phones, 6 on tablets,
     8 on large screens) with touch swipe, animated page transitions and accessible dot indicators;

@@ -329,7 +329,7 @@ export function PosOsHome() {
           </div>
           <div className="flex w-full flex-col gap-3 lg:hidden">
             <SystemStatusPanel indicatorsOnly />
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-center gap-2">
               <Link
                 href="/signed-in"
                 aria-label={t("sessionLink")}
@@ -428,12 +428,7 @@ function NotificationRail({
   return (
     <section
       aria-labelledby="notifications-title"
-      className={cn(
-        "min-w-0",
-        mobile
-          ? "max-h-72 overflow-y-auto"
-          : "pos-os-scrollbar h-full overflow-y-auto pr-1",
-      )}
+      className={cn("min-w-0", mobile ? "" : "flex h-full min-h-0 flex-col")}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="notifications-title" className="text-xl font-semibold">
@@ -441,7 +436,14 @@ function NotificationRail({
         </h2>
         <BellRing aria-hidden="true" className="size-5 text-primary" />
       </div>
-      <div className="mt-5 space-y-2">
+      <div
+        className={cn(
+          "mt-5 space-y-2",
+          mobile
+            ? "pos-os-scrollbar max-h-72 overflow-y-auto"
+            : "pos-os-scrollbar min-h-0 flex-1 overflow-y-auto pr-1",
+        )}
+      >
         {items.map((item) => (
           <DashboardNotificationRow
             key={item.id}
@@ -465,6 +467,7 @@ function DashboardNotificationRow({
   dismissible: boolean;
 }) {
   const [offset, setOffset] = useState(0);
+  const [isDismissing, setIsDismissing] = useState(false);
   const startX = useRef<number | null>(null);
 
   function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
@@ -475,8 +478,8 @@ function DashboardNotificationRow({
   function handleTouchMove(event: React.TouchEvent<HTMLDivElement>) {
     if (startX.current === null) return;
     const delta = event.touches[0]?.clientX;
-    if (delta === undefined || delta >= startX.current) return;
-    setOffset(Math.max(delta - startX.current, -180));
+    if (delta === undefined || delta <= startX.current) return;
+    setOffset(Math.min(delta - startX.current, 220));
   }
 
   function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
@@ -484,8 +487,10 @@ function DashboardNotificationRow({
     const delta = event.changedTouches[0]?.clientX ?? startX.current;
     const distance = delta - startX.current;
     startX.current = null;
-    if (distance < -96) {
-      dismissDashboardNotification(item.id);
+    if (distance > 96) {
+      setIsDismissing(true);
+      setOffset(260);
+      window.setTimeout(() => dismissDashboardNotification(item.id), 220);
       return;
     }
     setOffset(0);
@@ -497,15 +502,19 @@ function DashboardNotificationRow({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      style={{ transform: `translateX(${offset}px)` }}
+      style={{
+        transform: `translateX(${offset}px)`,
+        opacity: isDismissing ? 0 : 1,
+      }}
       className={cn(
-        "flex min-w-0 touch-pan-y items-start gap-3 rounded-2xl p-3 transition-transform",
+        "flex min-w-0 touch-pan-y items-start gap-3 rounded-2xl p-3 transition-[opacity,transform] duration-200 ease-out",
         item.id === "one"
           ? "bg-primary/10"
           : item.id === "two"
             ? "bg-accent/70"
             : "bg-secondary/70",
         animated && "dashboard-notification-enter",
+        isDismissing && "pointer-events-none",
       )}
     >
       <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />

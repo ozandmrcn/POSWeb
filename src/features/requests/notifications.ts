@@ -25,7 +25,6 @@ function addDashboardNotification(kind: DashboardNotificationKind): void {
     kind,
     createdAt: Date.now(),
   });
-  dashboardNotifications.splice(6);
   emit();
 }
 

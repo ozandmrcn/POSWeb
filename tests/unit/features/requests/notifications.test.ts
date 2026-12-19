@@ -41,6 +41,14 @@ describe("table request notifications", () => {
     expect(getDashboardNotifications()[0]?.kind).toMatch(/^demo-/);
   });
 
+  it("does not cap the dashboard notification history", () => {
+    const before = getDashboardNotifications().length;
+
+    for (let index = 0; index < 8; index += 1) pushDemoNotification();
+
+    expect(getDashboardNotifications()).toHaveLength(before + 8);
+  });
+
   it("dismisses a dashboard notification locally", () => {
     pushDemoNotification();
     const notification = getDashboardNotifications()[0];

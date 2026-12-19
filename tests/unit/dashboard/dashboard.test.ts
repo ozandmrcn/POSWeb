@@ -88,7 +88,14 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("launcherNextPage");
     expect(launcher).toContain("function NotificationRail");
     expect(launcher).toContain('title={t("notificationsTitle")}');
-    expect(launcher).toContain('className="flex w-full flex-col gap-3 lg:hidden"');
+    expect(launcher).toContain(
+      'className="flex w-full flex-col gap-3 lg:hidden"',
+    );
+    expect(launcher).toContain(
+      "setOffset(Math.min(delta - startX.current, 220))",
+    );
+    expect(launcher).toContain("distance > 96");
+    expect(launcher).toContain("opacity: isDismissing ? 0 : 1");
     expect(launcher).toContain('mobile && "size-12"');
     expect(launcher).toContain('mobile && "hidden"');
   });
