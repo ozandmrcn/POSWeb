@@ -1846,3 +1846,19 @@ the existing delete action removes the complete grouped product.
   - Viewports/locales: no new browser viewport was run in this follow-up; the earlier local Turkish
     bills visual check remains recorded in PLAN 15.4c. Full viewport matrix, English browser rendering,
     both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4e (agent) Convert bill move-table and cancellation-reason panels into compact
+actions with responsive modal forms.
+  - Done: replaced the inline move and cancel panels with 48px action buttons in a compact responsive
+    grid. Each action opens a mobile bottom-sheet/desktop centered modal, keeps the existing server
+    mutations and validation, closes on success, and supports backdrop dismissal. Added localized
+    dialog descriptions and component coverage for table selection, cancellation reason submission and
+    both dialog openings.
+  - Commit: pending.
+  - Checks: mutation changed the expected move target and made the focused bill test fail (1 failed /
+    18 passed), then it was restored. `npm run typecheck`, `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run i18n:check`, `npm test` (71 files / 536 tests) and `npm run build`
+    passed.
+  - Viewports/locales: no new bills viewport was reached in the final browser check; the previously
+    open browser was on Comet history rather than the route. Full mandatory viewport matrix, both
+    locales in browser, both themes, 200% zoom and real devices remain unverified.

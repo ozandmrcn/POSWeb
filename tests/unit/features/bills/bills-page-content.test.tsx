@@ -46,6 +46,8 @@ const mockBillRefetch = vi.fn();
 const mockCloseBillMutate = vi.fn();
 const mockOpenBillMutate = vi.fn(async () => ({ id: "bill-2" }));
 const mockApplyDiscountMutate = vi.fn(async () => ({}));
+const mockCancelBillMutate = vi.fn(async () => ({}));
+const mockMoveBillMutate = vi.fn(async () => ({}));
 const mockWindowPrint = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
@@ -179,7 +181,11 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
 }));
 
 vi.mock("@/features/tables/hooks/use-list-tables", () => ({
-  useListTables: () => ({ data: { data: [] } }),
+  useListTables: () => ({
+    data: {
+      data: [{ id: "table-2", name: "Table 2", isActive: true }],
+    },
+  }),
 }));
 
 vi.mock("@/features/receipts/hooks/use-list-receipts-for-bill", () => ({
@@ -250,10 +256,13 @@ vi.mock("@/features/bills/hooks/use-close-bill", () => ({
   }),
 }));
 vi.mock("@/features/bills/hooks/use-cancel-bill", () => ({
-  useCancelBill: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCancelBill: () => ({
+    mutateAsync: mockCancelBillMutate,
+    isPending: false,
+  }),
 }));
 vi.mock("@/features/bills/hooks/use-move-bill", () => ({
-  useMoveBill: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useMoveBill: () => ({ mutateAsync: mockMoveBillMutate, isPending: false }),
 }));
 
 function renderPage() {
@@ -278,6 +287,8 @@ beforeEach(() => {
   mockCloseBillMutate.mockClear();
   mockOpenBillMutate.mockClear();
   mockApplyDiscountMutate.mockClear();
+  mockCancelBillMutate.mockClear();
+  mockMoveBillMutate.mockClear();
   mockBillRefetch.mockReset();
   mockBillRefetch.mockResolvedValue({ data: undefined });
   mockWindowPrint.mockClear();
@@ -519,6 +530,53 @@ describe("BillsPageContent payment amount", () => {
     resolveAdd({});
     await waitFor(() =>
       expect((increase as HTMLButtonElement).disabled).toBe(false),
+    );
+  });
+
+  it("opens compact move and cancel dialogs instead of inline forms", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: /Move bill/i }));
+    expect(
+      screen.getByRole("dialog", { name: /Move to another table/i }),
+    ).toBeTruthy();
+    fireEvent.change(
+      screen
+        .getByRole("dialog", { name: /Move to another table/i })
+        .querySelector("select") as HTMLSelectElement,
+      {
+        target: { value: "table-2" },
+      },
+    );
+    fireEvent.click(
+      screen
+        .getByRole("dialog", { name: /Move to another table/i })
+        .querySelector('button[type="submit"]') as HTMLButtonElement,
+    );
+    await waitFor(() =>
+      expect(mockMoveBillMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        tableId: "table-2",
+        version: 2,
+      }),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Cancel bill/i }));
+    expect(screen.getByRole("dialog", { name: /Cancel bill/i })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(enMessages.BillsPage.cancelReason), {
+      target: { value: "Customer request" },
+    });
+    fireEvent.click(
+      screen
+        .getByRole("dialog", { name: /Cancel bill/i })
+        .querySelector('button[type="submit"]') as HTMLButtonElement,
+    );
+    await waitFor(() =>
+      expect(mockCancelBillMutate).toHaveBeenCalledWith({
+        billId: "bill-1",
+        reason: "Customer request",
+        version: 2,
+      }),
     );
   });
 

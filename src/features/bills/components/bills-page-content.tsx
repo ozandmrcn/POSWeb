@@ -13,11 +13,13 @@ import {
   Check,
   Camera,
   CircleAlert,
+  MoveRight,
   Minus,
   Plus,
   ReceiptText,
   Search,
   ShoppingBag,
+  Ban,
   Trash2,
   Utensils,
 } from "lucide-react";
@@ -1158,6 +1160,8 @@ export function BillsPageContent() {
   const [voidReason, setVoidReason] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
+  const [moveDialogOpen, setMoveDialogOpen] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [itemActionKey, setItemActionKey] = useState<string | null>(null);
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
@@ -1573,6 +1577,7 @@ export function BillsPageContent() {
         version: bill.version,
       });
       setMoveTargetId("");
+      setMoveDialogOpen(false);
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
@@ -1596,6 +1601,7 @@ export function BillsPageContent() {
         version: bill.version,
       });
       setCancelReason("");
+      setCancelDialogOpen(false);
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
@@ -2541,12 +2547,73 @@ export function BillsPageContent() {
                     </p>
                   </div>
                 )}
-                {canManageBill &&
-                  billIsOpen &&
-                  bill.billType !== "COUNTER" &&
-                  bill.billType !== "TAKEAWAY" && (
-                    <div className="mt-3 grid gap-3 rounded-2xl border bg-background p-4">
-                      <label className="block">
+                {canManageBill && billIsOpen && (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {bill.billType !== "COUNTER" &&
+                      bill.billType !== "TAKEAWAY" && (
+                        <Button
+                          type="button"
+                          size="lg"
+                          variant="outline"
+                          onClick={() => setMoveDialogOpen(true)}
+                          disabled={moveBill.isPending}
+                        >
+                          <MoveRight aria-hidden="true" />
+                          {moveBill.isPending ? t("moving") : t("moveBill")}
+                        </Button>
+                      )}
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="destructive"
+                      onClick={() => setCancelDialogOpen(true)}
+                      disabled={cancelBill.isPending}
+                    >
+                      <Ban aria-hidden="true" />
+                      {cancelBill.isPending ? t("cancelling") : t("cancelBill")}
+                    </Button>
+                  </div>
+                )}
+                {moveDialogOpen && billIsOpen && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
+                    role="presentation"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget)
+                        setMoveDialogOpen(false);
+                    }}
+                  >
+                    <form
+                      className="w-full max-w-lg rounded-3xl border bg-card p-5 shadow-2xl sm:p-6"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="move-bill-dialog-title"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleMove();
+                      }}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3
+                            id="move-bill-dialog-title"
+                            className="text-xl font-semibold"
+                          >
+                            {t("moveTable")}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {t("moveDialogBody")}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => setMoveDialogOpen(false)}
+                        >
+                          {t("cancel")}
+                        </Button>
+                      </div>
+                      <label className="mt-5 block">
                         <span className="text-sm font-medium">
                           {t("moveTable")}
                         </span>
@@ -2555,7 +2622,7 @@ export function BillsPageContent() {
                           onChange={(event) =>
                             setMoveTargetId(event.target.value)
                           }
-                          className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <option value="">{t("chooseTable")}</option>
                           {freeTables.map((table) => (
@@ -2566,41 +2633,81 @@ export function BillsPageContent() {
                         </select>
                       </label>
                       <Button
-                        type="button"
+                        type="submit"
                         size="lg"
-                        variant="outline"
-                        onClick={() => void handleMove()}
+                        className="mt-5 w-full"
                         disabled={!moveTargetId || moveBill.isPending}
                       >
                         {moveBill.isPending ? t("moving") : t("moveBill")}
                       </Button>
-                    </div>
-                  )}
-                {canManageBill && billIsOpen && (
-                  <div className="mt-3 grid gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4">
-                    <label className="block">
-                      <span className="text-sm font-medium">
-                        {t("cancelReason")}
-                      </span>
-                      <textarea
-                        value={cancelReason}
-                        maxLength={500}
-                        onChange={(event) =>
-                          setCancelReason(event.target.value)
-                        }
-                        placeholder={t("cancelReasonPlaceholder")}
-                        className="mt-1 min-h-24 w-full resize-y rounded-2xl border bg-card px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      />
-                    </label>
-                    <Button
-                      type="button"
-                      size="lg"
-                      variant="destructive"
-                      onClick={() => void handleCancel()}
-                      disabled={cancelBill.isPending}
+                    </form>
+                  </div>
+                )}
+                {cancelDialogOpen && billIsOpen && (
+                  <div
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
+                    role="presentation"
+                    onMouseDown={(event) => {
+                      if (event.target === event.currentTarget)
+                        setCancelDialogOpen(false);
+                    }}
+                  >
+                    <form
+                      className="w-full max-w-lg rounded-3xl border border-destructive/30 bg-card p-5 shadow-2xl sm:p-6"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="cancel-bill-dialog-title"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void handleCancel();
+                      }}
                     >
-                      {cancelBill.isPending ? t("cancelling") : t("cancelBill")}
-                    </Button>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3
+                            id="cancel-bill-dialog-title"
+                            className="text-xl font-semibold"
+                          >
+                            {t("cancelBill")}
+                          </h3>
+                          <p className="mt-1 text-sm text-muted-foreground">
+                            {t("cancelDialogBody")}
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => setCancelDialogOpen(false)}
+                        >
+                          {t("cancel")}
+                        </Button>
+                      </div>
+                      <label className="mt-5 block">
+                        <span className="text-sm font-medium">
+                          {t("cancelReason")}
+                        </span>
+                        <textarea
+                          value={cancelReason}
+                          maxLength={500}
+                          onChange={(event) =>
+                            setCancelReason(event.target.value)
+                          }
+                          placeholder={t("cancelReasonPlaceholder")}
+                          className="mt-1 min-h-28 w-full resize-y rounded-2xl border bg-background px-4 py-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                      </label>
+                      <Button
+                        type="submit"
+                        size="lg"
+                        variant="destructive"
+                        className="mt-5 w-full"
+                        disabled={cancelBill.isPending}
+                      >
+                        {cancelBill.isPending
+                          ? t("cancelling")
+                          : t("cancelBill")}
+                      </Button>
+                    </form>
                   </div>
                 )}
                 {!canManageBill && (
