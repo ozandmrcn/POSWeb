@@ -1120,6 +1120,72 @@ never shipped to POS users.
 - Done when: an administrator completes every action in scope on tablet and desktop, the panel is
   usable on a phone, and user and admin sessions never mix.
 
+## Phase 9R: Admin panel rebuild (owner-requested)
+
+The existing Phase 9 implementation covers the backend mutations, but three primary admin routes
+still render the Phase 1.2 placeholder. This rebuild makes the admin area a usable control center
+without inventing authority or endpoints that the backend does not expose. The current backend
+admin contract remains the source of truth: businesses are the navigation boundary, and user and
+subscription workspaces load their data through the protected business detail endpoint.
+
+The owner-requested goal is a strong operational admin panel for the capabilities that exist today:
+business lifecycle, member administration, manual subscription control, subscription cancellation,
+history, authentication/session management and protected design references. Audit-log browsing,
+impersonation, global user search, system configuration and other powers require new backend
+endpoints and are explicitly not faked in the web client.
+
+- [ ] 9R.1 Admin command center: replace `/admin` with a real overview composed from the existing
+  cursor-paginated business endpoint. Show backend-derived status counts only for the loaded/known
+  result set, a clear pagination state, recent business attention items, and direct actions to the
+  business workspace. Do not present client-aggregated values as authoritative SaaS analytics.
+  Preserve the separate admin session and route guard.
+  - Done when: the page has useful loading, error, empty and populated states; every value is
+    traceable to an admin API response; no placeholder copy remains; and the overview is covered
+    in both locales and all configured Playwright viewport projects.
+
+- [ ] 9R.2 Admin business workspace: make `/admin/businesses` and
+  `/admin/businesses/[businessId]` the primary operational workspace with search/filter affordances
+  supported by the API, cursor pagination, status and member summaries, lifecycle actions, and
+  clearly grouped member/subscription panels. Reuse existing hooks and components where correct;
+  do not duplicate fetch logic in pages or components.
+  - Done when: close/reopen, member list, create/deactivate member, subscription grant/extend/
+    revoke/cancel and history remain server-authoritative and are usable on phone, tablet portrait,
+    tablet landscape and desktop.
+
+- [ ] 9R.3 User administration workspace: replace `/admin/users` with a real cross-business
+  administration flow using the available business list and business detail APIs. Start with a
+  business selector, show the selected business's member roster, provide links back to the owning
+  business workspace, and expose create/deactivate actions with required reasons. The one-time
+  password is shown once and never persisted, logged or placed in a URL.
+  - Done when: the page has explicit selected-business/loading/error/empty states, never implies a
+  global user endpoint exists, supports the current backend roles only, and has unit/MSW plus e2e
+  coverage for owner protection, deactivation and temporary-password handling.
+
+- [ ] 9R.4 Subscription administration workspace: replace `/admin/subscriptions` with a real
+  business-first subscription control center. List/filter businesses through the existing admin
+  endpoint, show the selected business's subscription history, and route grant/extend/revoke/cancel
+  actions through the existing audited hooks. Show the required reason, duration and replacement
+  conflict controls without optimistic status invention.
+  - Done when: every current subscription operation is reachable without visiting an empty
+  placeholder route, cursor history works, backend error codes have localized messages, and the
+  flow is covered in both locales and the four Playwright projects against the mock backend.
+
+- [ ] 9R.5 Admin shell and safety hardening: refine navigation, active states, responsive layout,
+  accessibility, noindex behavior, admin/user session isolation and error boundaries around the
+  rebuilt workspaces. Keep admin code out of public/POS route imports and keep all server data in
+  TanStack Query.
+  - Done when: signed-out users are redirected to admin login, user tokens cannot access admin
+  routes, there is no horizontal overflow at 320px, both themes have readable contrast, and the
+  mandatory viewport matrix is reported with the actual viewports run.
+
+- [ ] 9R.6 Admin rebuild verification and documentation: update API endpoint coverage and backend
+  parity documentation for the real route usage, add/adjust unit, MSW and Playwright tests, prove
+  each new test can fail with a temporary mutation, and record the complete check matrix in this
+  plan item and the final handoff.
+  - Done when: lint, format check, typecheck, i18n parity, unit tests, build and admin e2e pass;
+  the mutation probe is recorded; both locales and themes are checked; and live-backend, real-device
+  and hosted-environment limitations are explicitly reported.
+
 ## Phase 10: Release
 - [x] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
   Added localized skip links to marketing, POS and admin shells, with focusable `#main-content` targets;
