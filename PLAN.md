@@ -2133,7 +2133,7 @@ e-documents on closed bills, defaulting to hidden.
     to the final position for new and legacy cookies, and protected from toggle, drag or move actions.
     The Settings page now presents navbar controls before quick-access controls. Requests remains
     present in the default and migrated navbar configuration.
-  - Commit: 4f767e8.
+  - Commit: 02e5561.
   - Checks: the mutation changed the dashboard settings-lock guard and made the focused dashboard
     test fail (1 failed / 5 passed), then it was restored. Focused launcher/settings tests passed
     (3 files / 11 tests), full unit suite passed (74 files / 550 tests), format check, i18n parity
