@@ -42,6 +42,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
 }));
 const mockAddItemMutate = vi.fn(async () => ({}));
 const mockRemoveItemMutate = vi.fn(async () => ({}));
+const mockBulkRemoveItemsMutate = vi.fn(async () => ({}));
 const mockBillRefetch = vi.fn();
 const mockCloseBillMutate = vi.fn();
 const mockOpenBillMutate = vi.fn(async () => ({ id: "bill-2" }));
@@ -237,6 +238,12 @@ vi.mock("@/features/bills/hooks/use-remove-bill-item", () => ({
     isPending: false,
   }),
 }));
+vi.mock("@/features/bills/hooks/use-bulk-remove-bill-items", () => ({
+  useBulkRemoveBillItems: () => ({
+    mutateAsync: mockBulkRemoveItemsMutate,
+    isPending: false,
+  }),
+}));
 vi.mock("@/features/bills/hooks/use-record-bill-payment", () => ({
   useRecordBillPayment: () => ({
     mutateAsync: mockRecordPaymentMutate,
@@ -284,6 +291,7 @@ beforeEach(() => {
   mockRecordPaymentMutate.mockClear();
   mockAddItemMutate.mockClear();
   mockRemoveItemMutate.mockClear();
+  mockBulkRemoveItemsMutate.mockClear();
   mockCloseBillMutate.mockClear();
   mockOpenBillMutate.mockClear();
   mockApplyDiscountMutate.mockClear();
@@ -482,27 +490,7 @@ describe("BillsPageContent payment amount", () => {
     ).toBeTruthy();
   });
 
-  it("removes every line in a grouped product when trash is used", async () => {
-    mockBillRefetch
-      .mockResolvedValueOnce({
-        data: {
-          id: "bill-1",
-          version: 3,
-          items: [
-            {
-              id: "item-tea-2",
-              productId: "product-tea",
-              productName: "Tea",
-              unitPriceKurus: 1500,
-              quantity: 1,
-              note: null,
-            },
-          ],
-        },
-      })
-      .mockResolvedValueOnce({
-        data: { id: "bill-1", version: 4, items: [] },
-      });
+  it("bulk-removes every line in a grouped product when trash is used", async () => {
     renderPage();
 
     fireEvent.click(
@@ -512,17 +500,10 @@ describe("BillsPageContent payment amount", () => {
     );
 
     await waitFor(() =>
-      expect(mockRemoveItemMutate).toHaveBeenNthCalledWith(1, {
+      expect(mockBulkRemoveItemsMutate).toHaveBeenCalledWith({
         billId: "bill-1",
-        itemId: "item-tea-1",
+        itemIds: ["item-tea-1", "item-tea-2"],
         version: 2,
-      }),
-    );
-    await waitFor(() =>
-      expect(mockRemoveItemMutate).toHaveBeenNthCalledWith(2, {
-        billId: "bill-1",
-        itemId: "item-tea-2",
-        version: 3,
       }),
     );
   });

@@ -25,6 +25,7 @@ import { useOpenBill } from "@/features/bills/hooks/use-open-bill";
 import { useRecordBillPayment } from "@/features/bills/hooks/use-record-bill-payment";
 import { useRemoveBillDiscount } from "@/features/bills/hooks/use-remove-bill-discount";
 import { useRemoveBillItem } from "@/features/bills/hooks/use-remove-bill-item";
+import { useBulkRemoveBillItems } from "@/features/bills/hooks/use-bulk-remove-bill-items";
 import { useSendBill } from "@/features/bills/hooks/use-send-bill";
 import { useVoidBillPayment } from "@/features/bills/hooks/use-void-bill-payment";
 import { createQueryClient } from "@/lib/query/create-query-client";
@@ -329,6 +330,69 @@ describe("bill mutation hooks", () => {
       });
     });
     expect(data).toBeUndefined();
+  });
+
+  it("useBulkRemoveBillItems sends item ids and stores the returned bill", async () => {
+    const manager = signedInManager();
+    const queryClient = createQueryClient();
+    const detailKey = billKeys.detail(BUSINESS_ID, BILL_ID);
+    let body: unknown;
+    let ifMatch: string | null = null;
+    let idempotencyKey: string | null = null;
+    server.use(
+      http.post(
+        `${API_BASE}/v1/bills/${BILL_ID}/items/bulk-remove`,
+        async ({ request }) => {
+          body = await request.json();
+          ifMatch = request.headers.get("If-Match");
+          idempotencyKey = request.headers.get("Idempotency-Key");
+          return HttpResponse.json({
+            id: BILL_ID,
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "OPEN",
+            paymentMethod: null,
+            currency: "TRY",
+            version: 4,
+            items: [],
+            subtotalKurus: 0,
+            discountTotalKurus: 0,
+            totalKurus: 0,
+            vatTotalKurus: 0,
+            paidTotalKurus: 0,
+            remainingTotalKurus: 0,
+            changeDueKurus: 0,
+            discounts: [],
+            payments: [],
+          });
+        },
+      ),
+    );
+    const { result } = renderHook(
+      () =>
+        useBulkRemoveBillItems({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper(queryClient) },
+    );
+
+    let data: Bill | undefined;
+    await act(async () => {
+      data = await result.current.mutateAsync({
+        billId: BILL_ID,
+        itemIds: ["item-1", "item-2"],
+        version: 3,
+        idempotencyKey: "bulk-remove-test-001",
+      });
+    });
+
+    expect(body).toEqual({ itemIds: ["item-1", "item-2"] });
+    expect(ifMatch).toBe("3");
+    expect(idempotencyKey).toBe("bulk-remove-test-001");
+    expect(data?.version).toBe(4);
+    expect(queryClient.getQueryData(detailKey)).toEqual(data);
   });
 
   it("useMoveBill moves a bill to another table and invalidates the cache", async () => {

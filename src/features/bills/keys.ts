@@ -42,6 +42,8 @@ export const billKeys = {
     [...billKeys.all(businessId), "addItem"] as const,
   removeItem: (businessId: string | null) =>
     [...billKeys.all(businessId), "removeItem"] as const,
+  bulkRemoveItems: (businessId: string | null) =>
+    [...billKeys.all(businessId), "bulkRemoveItems"] as const,
   move: (businessId: string | null) =>
     [...billKeys.all(businessId), "move"] as const,
   cancel: (businessId: string | null) =>

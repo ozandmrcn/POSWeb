@@ -46,6 +46,7 @@ import { useOpenBill } from "../hooks/use-open-bill";
 import { useApplyBillDiscount } from "../hooks/use-apply-bill-discount";
 import { useRemoveBillDiscount } from "../hooks/use-remove-bill-discount";
 import { useRemoveBillItem } from "../hooks/use-remove-bill-item";
+import { useBulkRemoveBillItems } from "../hooks/use-bulk-remove-bill-items";
 import { useCancelBill } from "../hooks/use-cancel-bill";
 import { useCloseBill } from "../hooks/use-close-bill";
 import { useMoveBill } from "../hooks/use-move-bill";
@@ -1145,6 +1146,7 @@ export function BillsPageContent() {
   });
   const addItem = useAddBillItem({ businessId });
   const removeItem = useRemoveBillItem({ businessId });
+  const bulkRemoveItems = useBulkRemoveBillItems({ businessId });
   const recordPayment = useRecordBillPayment({ businessId });
   const voidPayment = useVoidBillPayment({ businessId });
   const closeBill = useCloseBill({ businessId });
@@ -1442,25 +1444,15 @@ export function BillsPageContent() {
   };
 
   const handleRemoveGroup = async (group: BillItemGroup) => {
-    let currentBill = selectedBill.data;
-    if (!currentBill || removeItem.isPending) return;
+    const currentBill = selectedBill.data;
+    if (!currentBill || bulkRemoveItems.isPending) return;
     setActionError(null);
     try {
-      // DELETE removes a complete backend line. Refetch after every line so
-      // the next request carries the server's new version instead of guessing.
-      for (let index = 0; index < group.sourceItems.length; index += 1) {
-        const currentItem = currentBill.items.find(
-          (item) => billItemGroupKey(item) === group.key,
-        );
-        if (!currentItem) break;
-        await removeItem.mutateAsync({
-          billId: currentBill.id,
-          itemId: currentItem.id,
-          version: currentBill.version,
-        });
-        const refreshed = await selectedBill.refetch();
-        currentBill = refreshed.data ?? currentBill;
-      }
+      await bulkRemoveItems.mutateAsync({
+        billId: currentBill.id,
+        itemIds: group.sourceItems.map((item) => item.id),
+        version: currentBill.version,
+      });
     } catch (error) {
       if (isVersionConflict(error)) {
         await selectedBill.refetch();
@@ -1673,7 +1665,10 @@ export function BillsPageContent() {
     me.data?.businessStatus === "ACTIVE";
   const billIsOpen = bill?.status === "OPEN";
   const itemControlsBusy =
-    Boolean(itemActionKey) || addItem.isPending || removeItem.isPending;
+    Boolean(itemActionKey) ||
+    addItem.isPending ||
+    removeItem.isPending ||
+    bulkRemoveItems.isPending;
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
       table.isActive &&
