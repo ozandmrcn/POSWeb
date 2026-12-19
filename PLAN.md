@@ -1804,7 +1804,7 @@ new pending table-request events.
     in migrated and new default navbar settings; pending realtime events increment a tenant-free unread
     badge and the Requests page clears it on entry. Added a browser Web Audio beep controlled by the
     local Settings toggle (`requestSound`), without storing request payloads or tokens.
-  - Commit: ee6ee6e.
+  - Commit: 97e62c2.
   - Checks: mutation check made the notification test fail (2 received versus 1 expected), then the
     assertion was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (71 files / 531 tests) and `npm run build` passed. Focused notification
