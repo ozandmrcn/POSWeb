@@ -2127,3 +2127,19 @@ e-documents on closed bills, defaulting to hidden.
     intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no live pointer/touch session was run; mandatory viewport matrix, both
     locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4z (agent) Pin Settings as the final, always-enabled launcher destination.
+  - Done: Settings is now enabled by default in both navbar and dashboard quick access, normalized
+    to the final position for new and legacy cookies, and protected from toggle, drag or move actions.
+    The Settings page now presents navbar controls before quick-access controls. Requests remains
+    present in the default and migrated navbar configuration.
+  - Commit: 4f767e8.
+  - Checks: the mutation changed the dashboard settings-lock guard and made the focused dashboard
+    test fail (1 failed / 5 passed), then it was restored. Focused launcher/settings tests passed
+    (3 files / 11 tests), full unit suite passed (74 files / 550 tests), format check, i18n parity
+    and lint with zero warnings passed. Production build and typecheck remain blocked by the
+    pre-existing `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: the requested hosted `/tr/settings` URL reached the session-check loading
+    state without an authenticated workspace, so no authenticated browser viewport was verified;
+    both locales, themes, 200% zoom, mandatory viewport matrix and real devices remain unverified.

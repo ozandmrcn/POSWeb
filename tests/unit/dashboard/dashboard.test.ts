@@ -37,6 +37,11 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("saveLocalLauncherSettings");
     expect(launcher).toContain("moveQuickAccess");
     expect(launcher).toContain("moveQuickAccessByOffset");
+    expect(launcher).toContain('if (key === "settings") return;');
+    expect(launcher).toContain(
+      'if (app === "settings" || target === "settings") return;',
+    );
+    expect(launcher).toContain('const pinned = key === "settings";');
     expect(launcher).toContain('t("moveUp"');
     expect(launcher).toContain('t("moveDown"');
     expect(launcher).toContain('t("quickAccessEmpty")');

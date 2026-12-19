@@ -230,6 +230,7 @@ export function PosOsHome() {
   const recentKeys: AppDefinition["key"][] = allowedQuickAccessApps;
 
   function toggleQuickAccess(key: QuickAccessApp) {
+    if (key === "settings") return;
     const nextApps = quickAccessApps.includes(key)
       ? quickAccessApps.filter((item) => item !== key)
       : [...quickAccessApps, key];
@@ -240,6 +241,7 @@ export function PosOsHome() {
   }
 
   function moveQuickAccess(app: QuickAccessApp, target: QuickAccessApp) {
+    if (app === "settings" || target === "settings") return;
     const from = quickAccessApps.indexOf(app);
     const to = quickAccessApps.indexOf(target);
     if (from < 0 || to < 0 || from === to) return;
@@ -554,6 +556,7 @@ function QuickAccessDialog({
             ...apps.filter((app) => !selected.includes(app.key)),
           ].map(({ key, icon: Icon }) => {
             const active = selected.includes(key);
+            const pinned = key === "settings";
             const selectedIndex = selected.indexOf(key);
             return (
               <div
@@ -579,7 +582,7 @@ function QuickAccessDialog({
               >
                 <button
                   type="button"
-                  draggable={active}
+                  draggable={active && !pinned}
                   aria-label={t("dragLabel", { app: t(`apps.${key}.title`) })}
                   onDragStart={(event) => {
                     event.dataTransfer.setData("text/plain", key);
@@ -598,6 +601,7 @@ function QuickAccessDialog({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onToggle(key)}
+                  disabled={pinned}
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <Icon
@@ -619,7 +623,7 @@ function QuickAccessDialog({
                         app: t(`apps.${key}.title`),
                       })}
                       onClick={() => onMoveByOffset(key, -1)}
-                      disabled={selectedIndex <= 0}
+                      disabled={pinned || selectedIndex <= 0}
                       className="grid size-11 place-items-center rounded-xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                     >
                       <ArrowUp aria-hidden="true" className="size-5" />
@@ -630,7 +634,7 @@ function QuickAccessDialog({
                         app: t(`apps.${key}.title`),
                       })}
                       onClick={() => onMoveByOffset(key, 1)}
-                      disabled={selectedIndex === selected.length - 1}
+                      disabled={pinned || selectedIndex === selected.length - 1}
                       className="grid size-11 place-items-center rounded-xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                     >
                       <ArrowDown aria-hidden="true" className="size-5" />

@@ -14,6 +14,19 @@ describe("local launcher settings", () => {
       "settings",
     );
     expect(DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps).toContain("tables");
+    expect(DEFAULT_LOCAL_LAUNCHER_SETTINGS.quickAccessApps.at(-1)).toBe(
+      "settings",
+    );
+    expect(DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps.at(-1)).toBe("settings");
+  });
+
+  it("restores pinned settings and requests in legacy cookies", () => {
+    const parsed = parseLocalLauncherSettings(
+      "quickAccess=tables|settings|requests,navbar=tables|settings",
+    );
+
+    expect(parsed.quickAccessApps.at(-1)).toBe("settings");
+    expect(parsed.navbarApps).toEqual(["tables", "requests", "settings"]);
   });
 
   it("parses and serializes only device-local optional app choices", () => {
@@ -29,7 +42,7 @@ describe("local launcher settings", () => {
       barcodeEnabled: true,
       requestSound: true,
       fiscalDocuments: false,
-      quickAccessApps: [],
+      quickAccessApps: ["settings"],
       navbarApps: DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps,
     });
     expect(
@@ -59,7 +72,7 @@ describe("local launcher settings", () => {
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],
       }),
-    ).toContain("navbar=settings");
+    ).toContain("navbar=requests|settings");
     expect(
       localLauncherCookieString({
         stock: false,

@@ -63,8 +63,36 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
     "subscription",
     "settings",
   ],
-  navbarApps: ["tables", "bills", "menu", "reports", "requests", "profile"],
+  navbarApps: [
+    "tables",
+    "bills",
+    "menu",
+    "reports",
+    "requests",
+    "profile",
+    "settings",
+  ],
 };
+
+/** Settings is a permanent OS destination and always occupies the final slot. */
+export function normalizeLocalLauncherSettings(
+  settings: LocalLauncherSettings,
+): LocalLauncherSettings {
+  const pinSettingsLast = <T extends LauncherApp>(apps: T[]): T[] => [
+    ...apps.filter((app) => app !== "settings"),
+    "settings" as T,
+  ];
+
+  return {
+    ...settings,
+    quickAccessApps: pinSettingsLast(settings.quickAccessApps),
+    navbarApps: pinSettingsLast(
+      settings.navbarApps.includes("requests")
+        ? settings.navbarApps
+        : [...settings.navbarApps, "requests"],
+    ),
+  };
+}
 
 export function parseLocalLauncherSettings(
   value: string | undefined,
@@ -101,13 +129,14 @@ export function parseLocalLauncherSettings(
       settings[key] = state !== "0";
     }
   }
-  return settings;
+  return normalizeLocalLauncherSettings(settings);
 }
 
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},discounts=${settings.discounts ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},barcodeEnabled=${settings.barcodeEnabled ? "1" : "0"},requestSound=${settings.requestSound ? "1" : "0"},fiscalDocuments=${settings.fiscalDocuments ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
+  const normalized = normalizeLocalLauncherSettings(settings);
+  return `stock=${normalized.stock ? "1" : "0"},qrMenus=${normalized.qrMenus ? "1" : "0"},discounts=${normalized.discounts ? "1" : "0"},receiptActions=${normalized.receiptActions ? "1" : "0"},barcodeEnabled=${normalized.barcodeEnabled ? "1" : "0"},requestSound=${normalized.requestSound ? "1" : "0"},fiscalDocuments=${normalized.fiscalDocuments ? "1" : "0"},quickAccess=${normalized.quickAccessApps.join("|")},navbar=${normalized.navbarApps.join("|")}`;
 }
 
 function isLauncherApp(value: string): value is LauncherApp {
@@ -140,10 +169,11 @@ export function localLauncherCookieString(
 export function saveLocalLauncherSettings(
   settings: LocalLauncherSettings,
 ): void {
-  document.cookie = localLauncherCookieString(settings);
+  const normalized = normalizeLocalLauncherSettings(settings);
+  document.cookie = localLauncherCookieString(normalized);
   window.dispatchEvent(
     new CustomEvent<LocalLauncherSettings>(LOCAL_SETTINGS_EVENT, {
-      detail: settings,
+      detail: normalized,
     }),
   );
 }

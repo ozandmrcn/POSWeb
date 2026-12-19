@@ -101,6 +101,7 @@ export function LocalSettingsPage() {
   }
 
   function toggleApp(list: "quickAccessApps" | "navbarApps", app: LauncherApp) {
+    if (app === "settings") return;
     const current = settings[list];
     updateList(
       list,
@@ -115,6 +116,7 @@ export function LocalSettingsPage() {
     app: LauncherApp,
     target: LauncherApp,
   ) {
+    if (app === "settings" || target === "settings") return;
     const current = settings[list];
     const from = current.indexOf(app);
     const to = current.indexOf(target);
@@ -242,6 +244,26 @@ export function LocalSettingsPage() {
         </div>
       </section>
 
+      <section aria-labelledby="navbar-settings-title" className="space-y-4">
+        <div>
+          <h2 id="navbar-settings-title" className="text-2xl font-semibold">
+            {t("navbarTitle")}
+          </h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("navbarBody")}
+          </p>
+        </div>
+        <LauncherOptionList
+          items={LAUNCHER_OPTIONS.filter(({ key }) => canUseApp(key))}
+          selected={settings.navbarApps}
+          list="navbarApps"
+          t={t}
+          onToggle={toggleApp}
+          onMove={moveApp}
+          onMoveByOffset={moveAppByOffset}
+        />
+      </section>
+
       <section
         aria-labelledby="quick-settings-title"
         className="hidden space-y-4 md:block"
@@ -258,26 +280,6 @@ export function LocalSettingsPage() {
           items={LAUNCHER_OPTIONS.filter(({ key }) => canUseApp(key))}
           selected={settings.quickAccessApps}
           list="quickAccessApps"
-          t={t}
-          onToggle={toggleApp}
-          onMove={moveApp}
-          onMoveByOffset={moveAppByOffset}
-        />
-      </section>
-
-      <section aria-labelledby="navbar-settings-title" className="space-y-4">
-        <div>
-          <h2 id="navbar-settings-title" className="text-2xl font-semibold">
-            {t("navbarTitle")}
-          </h2>
-          <p className="mt-1 text-base text-muted-foreground">
-            {t("navbarBody")}
-          </p>
-        </div>
-        <LauncherOptionList
-          items={LAUNCHER_OPTIONS.filter(({ key }) => canUseApp(key))}
-          selected={settings.navbarApps}
-          list="navbarApps"
           t={t}
           onToggle={toggleApp}
           onMove={moveApp}
@@ -328,6 +330,7 @@ function LauncherOptionList({
         if (!item) return null;
         const Icon = item.icon;
         const active = selected.includes(key);
+        const pinned = key === "settings";
         const selectedIndex = selected.indexOf(key);
         return (
           <div
@@ -351,7 +354,7 @@ function LauncherOptionList({
           >
             <button
               type="button"
-              draggable={active}
+              draggable={active && !pinned}
               aria-label={t("dragLabel", {
                 app: t(`quickAccess.${key}.label`),
               })}
@@ -386,6 +389,7 @@ function LauncherOptionList({
                 app: t(`quickAccess.${key}.label`),
               })}
               onClick={() => onToggle(list, key)}
+              disabled={pinned}
               className="grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {active && <Check aria-hidden="true" className="size-5" />}
@@ -398,7 +402,7 @@ function LauncherOptionList({
                     app: t(`quickAccess.${key}.label`),
                   })}
                   onClick={() => onMoveByOffset(list, key, -1)}
-                  disabled={selectedIndex <= 0}
+                  disabled={pinned || selectedIndex <= 0}
                   className="grid size-11 place-items-center rounded-2xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                 >
                   <ArrowUp aria-hidden="true" className="size-5" />
@@ -409,7 +413,7 @@ function LauncherOptionList({
                     app: t(`quickAccess.${key}.label`),
                   })}
                   onClick={() => onMoveByOffset(list, key, 1)}
-                  disabled={selectedIndex === selected.length - 1}
+                  disabled={pinned || selectedIndex === selected.length - 1}
                   className="grid size-11 place-items-center rounded-2xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                 >
                   <ArrowDown aria-hidden="true" className="size-5" />

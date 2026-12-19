@@ -16,4 +16,15 @@ describe("local launcher settings", () => {
     expect(source).toContain('className="hidden space-y-4 md:block"');
     expect(source).toContain("active:bg-primary/25 active:text-primary");
   });
+
+  test("shows navbar settings before quick access and pins the settings app", () => {
+    expect(source.indexOf('id="navbar-settings-title"')).toBeLessThan(
+      source.indexOf('id="quick-settings-title"'),
+    );
+    expect(source).toContain('if (app === "settings") return;');
+    expect(source).toContain('const pinned = key === "settings";');
+    expect(source).toContain(
+      "disabled={pinned || selectedIndex === selected.length - 1}",
+    );
+  });
 });
