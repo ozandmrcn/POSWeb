@@ -1854,7 +1854,7 @@ actions with responsive modal forms.
     mutations and validation, closes on success, and supports backdrop dismissal. Added localized
     dialog descriptions and component coverage for table selection, cancellation reason submission and
     both dialog openings.
-  - Commit: pending.
+  - Commit: `29f430c`.
   - Checks: mutation changed the expected move target and made the focused bill test fail (1 failed /
     18 passed), then it was restored. `npm run typecheck`, `npm run lint -- --max-warnings=0`,
     `npm run format:check`, `npm run i18n:check`, `npm test` (71 files / 536 tests) and `npm run build`
@@ -2266,7 +2266,7 @@ e-documents on closed bills, defaulting to hidden.
   - Done: moved the notification rail below the mobile launcher, kept it internally scrollable for
     long feeds, and split tablet portrait controls into a compact non-desktop header arrangement so
     locale and theme controls remain visible. Desktop notifications still use the right rail.
-  - Commit: pending.
+  - Commit: `29f430c`.
   - Checks: focused dashboard and status tests passed (2 files / 10 tests); format, lint and i18n
     parity passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error
     in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
