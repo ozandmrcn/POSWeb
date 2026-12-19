@@ -12,7 +12,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Check,
   Camera,
-  CircleAlert,
   MoveRight,
   Minus,
   Plus,
@@ -1772,33 +1771,6 @@ export function BillsPageContent() {
 
       {actionError && <Banner variant="error" title={actionError} />}
 
-      {closedBill && showReceiptActions && (
-        <BillReceiptPanel
-          billId={closedBill.id}
-          businessId={businessId}
-          billType={closedBill.billType}
-          kind="PAYMENT_SLIP"
-          canPrint={canManageBill}
-          showReceiptActions={showReceiptActions}
-        />
-      )}
-      {closedBill && (
-        <FiscalRecordsPanel
-          bill={closedBill}
-          businessId={businessId}
-          canManage={canManageBill}
-          onRefresh={() => selectedBill.refetch()}
-        />
-      )}
-      {closedBill && (
-        <InvoicePanel
-          billId={closedBill.id}
-          businessId={businessId}
-          canManage={canManageBill}
-          onRefresh={() => selectedBill.refetch()}
-        />
-      )}
-
       {billRows.length === 0 ? (
         <section className="grid min-h-72 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center shadow-sm">
           <div>
@@ -2127,14 +2099,7 @@ export function BillsPageContent() {
                           })
                         : billTypeLabel(bill.billType, (key) => t(key))}
                     </h2>
-                    <span className="mt-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-                      {billTypeLabel(bill.billType, (key) => t(key))}
-                    </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    <CircleAlert aria-hidden="true" className="size-3.5" />
-                    {billStatusLabel(bill.status, (key) => t(key))}
-                  </span>
                 </div>
                 <div className="mt-5 grid gap-2">
                   {groupedBillItems.map((group) => (
@@ -2832,10 +2797,54 @@ export function BillsPageContent() {
                     {t("readOnlyMoney")}
                   </p>
                 )}
+                <dl className="mt-6 grid gap-2 border-t pt-4 text-sm sm:grid-cols-2">
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/40 px-3 py-2">
+                    <dt className="text-muted-foreground">
+                      {t("statusFilter")}
+                    </dt>
+                    <dd className="font-semibold">
+                      {billStatusLabel(bill.status, (key) => t(key))}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-muted/40 px-3 py-2">
+                    <dt className="text-muted-foreground">
+                      {t("billTypeFilter")}
+                    </dt>
+                    <dd className="font-semibold">
+                      {billTypeLabel(bill.billType, (key) => t(key))}
+                    </dd>
+                  </div>
+                </dl>
               </>
             )}
           </section>
         </div>
+      )}
+      {closedBill && showReceiptActions && (
+        <BillReceiptPanel
+          billId={closedBill.id}
+          businessId={businessId}
+          billType={closedBill.billType}
+          kind="PAYMENT_SLIP"
+          canPrint={canManageBill}
+          showReceiptActions={showReceiptActions}
+        />
+      )}
+      {closedBill && (
+        <FiscalRecordsPanel
+          bill={closedBill}
+          businessId={businessId}
+          canManage={canManageBill}
+          onRefresh={() => selectedBill.refetch()}
+        />
+      )}
+      {closedBill && (
+        <InvoicePanel
+          billId={closedBill.id}
+          businessId={businessId}
+          canManage={canManageBill}
+          onRefresh={() => selectedBill.refetch()}
+        />
       )}
       <CameraBarcodeScanner
         open={cameraScannerOpen}
