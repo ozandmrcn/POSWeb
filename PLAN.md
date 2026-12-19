@@ -1886,3 +1886,16 @@ actions with responsive modal forms.
   - Viewports/locales: no new browser viewport was run; the hosted/local browser route was not
     rechecked after this cache-only fix. Full mandatory viewport matrix, both themes, 200% zoom and
     real devices remain unverified.
+
+[x] Web PLAN 15.4h (agent) Add a device-local visibility preference for fiscal records and
+e-documents on closed bills, defaulting to hidden.
+  - Done: added the `fiscalDocuments` local setting with a Turkish/English Settings toggle, default
+    false. Closed-bill fiscal and invoice panels now render only when the toggle is enabled; backend
+    access, data fetching and business rules remain unchanged.
+  - Commit: pending.
+  - Checks: mutation changed the default-off expectation and made the local-settings test fail
+    (1 failed / 1 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused settings/bills tests
+    (21/21), `npm test` (71 files / 536 tests) and `npm run build` passed.
+  - Viewports/locales: no new browser viewport was run for this settings/visibility change. Full
+    mandatory viewport matrix, both themes, 200% zoom and real devices remain unverified.

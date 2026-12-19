@@ -466,6 +466,8 @@
     "barcodeDescription": "Hesap çalışma alanında barkod okutma ve giriş kontrolünü gösterin.",
     "requestSoundLabel": "İstek sesi",
     "requestSoundDescription": "Yeni masa isteği geldiğinde kısa bir ses çalın.",
+    "fiscalDocumentsLabel": "Mali kayıt ve E-belge",
+    "fiscalDocumentsDescription": "Kapalı hesaplarda mali kayıt ve E-belge araçlarını gösterin.",
     "dockTitle": "Navbar hızlı erişimi",
     "dockBody": "Navbar’da görmek istediğiniz isteğe bağlı araçları seçin. Temel POS hedefleri sabit kalır.",
     "dockCoreNote": "Panel, Masalar, Hesaplar, Menü ve Profil temel hedeflerdir; kaldırılamaz. İsteğe bağlı araçlar yine rolünüze göre filtrelenir.",

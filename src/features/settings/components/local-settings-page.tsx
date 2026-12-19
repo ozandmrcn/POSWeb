@@ -12,6 +12,7 @@ import {
   ChartNoAxesCombined,
   Check,
   CreditCard,
+  FileText,
   LayoutGrid,
   PackageSearch,
   Percent,
@@ -213,6 +214,16 @@ export function LocalSettingsPage() {
             description={t("requestSoundDescription")}
             onToggle={() => toggle("requestSound")}
             toggleLabel={t("toggleLabel", { app: t("requestSoundLabel") })}
+          />
+          <PreferenceToggle
+            active={settings.fiscalDocuments}
+            icon={FileText}
+            label={t("fiscalDocumentsLabel")}
+            description={t("fiscalDocumentsDescription")}
+            onToggle={() => toggle("fiscalDocuments")}
+            toggleLabel={t("toggleLabel", {
+              app: t("fiscalDocumentsLabel"),
+            })}
           />
         </div>
       </section>

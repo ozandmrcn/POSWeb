@@ -466,6 +466,8 @@
     "barcodeDescription": "Show the barcode scan and entry control in the bill workspace.",
     "requestSoundLabel": "Request sound",
     "requestSoundDescription": "Play a short sound when a new table request arrives.",
+    "fiscalDocumentsLabel": "Fiscal records and e-documents",
+    "fiscalDocumentsDescription": "Show fiscal-record and e-document tools in closed bills.",
     "dockTitle": "Navigation quick access",
     "dockBody": "Choose optional tools for the bottom navigation. Core POS destinations stay fixed.",
     "dockCoreNote": "Home, Tables, Bills, Menu and Profile are core destinations and cannot be removed. Your role still controls which optional tools are available.",

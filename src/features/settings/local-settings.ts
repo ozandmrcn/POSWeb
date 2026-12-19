@@ -4,7 +4,12 @@
  * select a tenant, change a role or alter receipt/business behavior.
  */
 export type OptionalLauncherApp =
-  "stock" | "qrMenus" | "discounts" | "barcodeEnabled" | "requestSound";
+  | "stock"
+  | "qrMenus"
+  | "discounts"
+  | "barcodeEnabled"
+  | "requestSound"
+  | "fiscalDocuments";
 export type LauncherApp =
   | "tables"
   | "bills"
@@ -28,6 +33,7 @@ export interface LocalLauncherSettings {
   receiptActions: boolean;
   barcodeEnabled: boolean;
   requestSound: boolean;
+  fiscalDocuments: boolean;
   quickAccessApps: QuickAccessApp[];
   navbarApps: NavbarApp[];
 }
@@ -43,6 +49,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   receiptActions: true,
   barcodeEnabled: true,
   requestSound: true,
+  fiscalDocuments: false,
   quickAccessApps: [
     "tables",
     "bills",
@@ -88,7 +95,8 @@ export function parseLocalLauncherSettings(
       key === "discounts" ||
       key === "receiptActions" ||
       key === "barcodeEnabled" ||
-      key === "requestSound"
+      key === "requestSound" ||
+      key === "fiscalDocuments"
     ) {
       settings[key] = state !== "0";
     }
@@ -99,7 +107,7 @@ export function parseLocalLauncherSettings(
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},discounts=${settings.discounts ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},barcodeEnabled=${settings.barcodeEnabled ? "1" : "0"},requestSound=${settings.requestSound ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
+  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},discounts=${settings.discounts ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},barcodeEnabled=${settings.barcodeEnabled ? "1" : "0"},requestSound=${settings.requestSound ? "1" : "0"},fiscalDocuments=${settings.fiscalDocuments ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
 }
 
 function isLauncherApp(value: string): value is LauncherApp {

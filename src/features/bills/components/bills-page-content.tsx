@@ -1170,6 +1170,7 @@ export function BillsPageContent() {
   const [showReceiptActions, setShowReceiptActions] = useState(true);
   const [discountsEnabled, setDiscountsEnabled] = useState(true);
   const [barcodeEnabled, setBarcodeEnabled] = useState(true);
+  const [fiscalDocumentsEnabled, setFiscalDocumentsEnabled] = useState(false);
   const openBill = useOpenBill({ businessId });
   const applyDiscount = useApplyBillDiscount({ businessId });
   const removeDiscount = useRemoveBillDiscount({ businessId });
@@ -1180,6 +1181,7 @@ export function BillsPageContent() {
       setShowReceiptActions(settings.receiptActions);
       setDiscountsEnabled(settings.discounts);
       setBarcodeEnabled(settings.barcodeEnabled);
+      setFiscalDocumentsEnabled(settings.fiscalDocuments);
     };
     const frame = window.requestAnimationFrame(applyLocalSettings);
     window.addEventListener(LOCAL_SETTINGS_EVENT, applyLocalSettings);
@@ -2350,7 +2352,7 @@ export function BillsPageContent() {
                     />
                   </div>
                 )}
-                {!billIsOpen && (
+                {!billIsOpen && fiscalDocumentsEnabled && (
                   <div className="mt-4">
                     <FiscalRecordsPanel
                       bill={bill}
@@ -2360,7 +2362,7 @@ export function BillsPageContent() {
                     />
                   </div>
                 )}
-                {!billIsOpen && (
+                {!billIsOpen && fiscalDocumentsEnabled && (
                   <div className="mt-4">
                     <InvoicePanel
                       billId={bill.id}

@@ -28,6 +28,7 @@ describe("local launcher settings", () => {
       receiptActions: false,
       barcodeEnabled: true,
       requestSound: true,
+      fiscalDocuments: false,
       quickAccessApps: [],
       navbarApps: DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps,
     });
@@ -39,11 +40,12 @@ describe("local launcher settings", () => {
         receiptActions: false,
         barcodeEnabled: false,
         requestSound: false,
+        fiscalDocuments: false,
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],
       }),
     ).toContain(
-      "pos_launcher_apps=stock=0,qrMenus=1,discounts=0,receiptActions=0,barcodeEnabled=0,requestSound=0,quickAccess=settings",
+      "pos_launcher_apps=stock=0,qrMenus=1,discounts=0,receiptActions=0,barcodeEnabled=0,requestSound=0,fiscalDocuments=0,quickAccess=settings",
     );
     expect(
       localLauncherCookieString({
@@ -53,6 +55,7 @@ describe("local launcher settings", () => {
         receiptActions: false,
         barcodeEnabled: false,
         requestSound: false,
+        fiscalDocuments: false,
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],
       }),
@@ -65,6 +68,7 @@ describe("local launcher settings", () => {
         receiptActions: false,
         barcodeEnabled: false,
         requestSound: false,
+        fiscalDocuments: false,
         quickAccessApps: ["settings"],
         navbarApps: ["settings"],
       }),
