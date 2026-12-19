@@ -245,6 +245,7 @@ export function PosOsHome() {
               </p>
             </div>
             <div className="hidden items-center gap-2 sm:flex">
+              <SystemStatusPanel indicatorsOnly />
               <Link
                 href="/signed-in"
                 aria-label={t("sessionLink")}
@@ -258,7 +259,7 @@ export function PosOsHome() {
             </div>
           </div>
           <div className="flex w-full flex-col gap-3 md:hidden">
-            <SystemStatusPanel compact />
+            <SystemStatusPanel indicatorsOnly />
             <div className="flex items-center justify-end gap-2">
               <Link
                 href="/signed-in"
@@ -310,20 +311,13 @@ export function PosOsHome() {
               )}
             </div>
           </section>
-          <aside className="hidden min-w-0 gap-4 md:grid-cols-2 md:grid lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
-            <SystemStatusPanel />
-            <section
-              aria-labelledby="notifications-title"
-              className="min-w-0 rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur"
-            >
+          <aside className="hidden min-w-0 md:block lg:overflow-y-auto">
+            <section aria-labelledby="notifications-title" className="min-w-0">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
-                    {t("notificationsEyebrow")}
-                  </p>
                   <h2
                     id="notifications-title"
-                    className="mt-1 text-xl font-semibold"
+                    className="text-xl font-semibold"
                   >
                     {t("notificationsTitle")}
                   </h2>
@@ -334,7 +328,14 @@ export function PosOsHome() {
                 {(["one", "two", "three"] as const).map((item) => (
                   <div
                     key={item}
-                    className="flex min-w-0 items-start gap-3 rounded-2xl bg-background/60 p-3"
+                    className={cn(
+                      "flex min-w-0 items-start gap-3 rounded-2xl p-3",
+                      item === "one"
+                        ? "bg-primary/10"
+                        : item === "two"
+                          ? "bg-accent/70"
+                          : "bg-secondary/70",
+                    )}
                   >
                     <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
                     <div className="min-w-0">

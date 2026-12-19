@@ -17,7 +17,13 @@ import { cn } from "@/lib/utils";
 
 type HealthState = "checking" | "online" | "offline";
 
-export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
+export function SystemStatusPanel({
+  compact = false,
+  indicatorsOnly = false,
+}: {
+  compact?: boolean;
+  indicatorsOnly?: boolean;
+}) {
   const t = useTranslations("SystemStatus");
   const health = useHealthCheck();
   const realtimeStatus = useRealtimeStatus();
@@ -47,6 +53,31 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
     typeof me.data?.userName === "string" ? me.data.userName : null;
   const activeBusinessName =
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
+
+  if (indicatorsOnly) {
+    return (
+      <div aria-label={t("title")} className="flex min-w-0 items-center gap-2">
+        <StatusSignal
+          icon={Wifi}
+          label={t("internet")}
+          active={browserOnline}
+          minimal
+        />
+        <StatusSignal
+          icon={Server}
+          label={t("server")}
+          active={backendState === "online"}
+          minimal
+        />
+        <StatusSignal
+          icon={Radio}
+          label={t("realtime")}
+          active={realtimeStatus === "connected"}
+          minimal
+        />
+      </div>
+    );
+  }
 
   return (
     <section
@@ -134,13 +165,20 @@ function StatusSignal({
   icon: Icon,
   label,
   active,
+  minimal = false,
 }: {
   icon: typeof Wifi;
   label: string;
   active: boolean;
+  minimal?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-2xl border bg-background/60 p-2">
+    <div
+      className={cn(
+        "flex min-w-0 items-center gap-2",
+        !minimal && "rounded-2xl border bg-background/60 p-2",
+      )}
+    >
       <span
         className={cn(
           "size-2 shrink-0 rounded-full",

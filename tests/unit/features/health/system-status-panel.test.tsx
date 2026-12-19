@@ -24,10 +24,10 @@ vi.mock("@/features/auth/hooks/use-me", () => ({
   }),
 }));
 
-function renderPanel(compact = false) {
+function renderPanel(compact = false, indicatorsOnly = false) {
   return render(
     <NextIntlClientProvider locale="en" messages={enMessages}>
-      <SystemStatusPanel compact={compact} />
+      <SystemStatusPanel compact={compact} indicatorsOnly={indicatorsOnly} />
     </NextIntlClientProvider>,
   );
 }
@@ -59,6 +59,24 @@ describe("SystemStatusPanel", () => {
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),
     ).toBe("online");
+  });
+
+  it("renders dashboard indicators without the service card", () => {
+    healthMock.mockReturnValue({
+      isPending: false,
+      isSuccess: true,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      errorUpdatedAt: 0,
+      refetch: vi.fn(),
+    });
+    realtimeMock.mockReturnValue("connected");
+
+    renderPanel(false, true);
+
+    expect(screen.getByLabelText("System status")).not.toBeNull();
+    expect(screen.queryByText("Live services")).toBeNull();
   });
 
   it("keeps all service details visible in the compact mobile card", () => {

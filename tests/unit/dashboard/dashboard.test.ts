@@ -24,6 +24,7 @@ describe("POS operating-system dashboard", () => {
     expect(page).toContain("<PosOsHome />");
     expect(launcher).toContain('data-pos-os-home="true"');
     expect(launcher).toContain("SystemStatusPanel");
+    expect(launcher).toContain("indicatorsOnly");
     expect(launcher).toContain('t("launcherTitle")');
     expect(launcher).toContain('key: "staffWorkspace"');
     expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
@@ -34,6 +35,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('key: "settings"');
     expect(launcher).toContain('t("notificationsTitle")');
     expect(launcher).toContain("notifications.${item}.title");
+    expect(launcher).not.toContain("notificationsEyebrow");
     expect(launcher).not.toContain("QuickAccessDialog");
     expect(launcher).not.toContain("quickAccess");
     expect(launcher).not.toContain('data-os-dock="true"');

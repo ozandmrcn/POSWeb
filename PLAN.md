@@ -2216,3 +2216,17 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was available in this run; mandatory
     viewport matrix, both locales in a browser, both themes, 200% zoom and real devices remain
     unverified. Notification content is intentionally placeholder-only; no request API was added.
+
+[x] Web PLAN 15.4ag (agent) Simplify the dashboard notification rail after visual review.
+  - Done: removed the visible Live services card from the dashboard rail, moved the compact service
+    indicators into the header, removed the Shift awareness eyebrow, and changed the right side to a
+    borderless Notifications section with individually tinted notification rows aligned with the
+    application workspace. No palette tokens were changed.
+  - Commit: pending.
+  - Checks: the intentional mutation changed the dashboard assertion to require the removed
+    `notificationsEyebrow` text and made 1 test fail; the assertion was restored. Focused dashboard
+    and system-status tests passed (2 files / 10 tests). Typecheck remains blocked by the existing
+    `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
