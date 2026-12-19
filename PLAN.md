@@ -2143,3 +2143,12 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: the requested hosted `/tr/settings` URL reached the session-check loading
     state without an authenticated workspace, so no authenticated browser viewport was verified;
     both locales, themes, 200% zoom, mandatory viewport matrix and real devices remain unverified.
+
+[x] Web PLAN 15.4aa (agent) Translate the Requests entry in local launcher settings.
+  - Done: added the missing English and Turkish `LocalSettings.quickAccess.requests.label` and
+    `.description` messages so the Settings page shows localized text instead of raw message keys.
+  - Commit: a7ff6ca.
+  - Checks: `npm run i18n:check`, focused local-settings tests (2 files / 5 tests), format check and
+    `git diff --check` passed. No backend or API change was needed.
+  - Viewports/locales: no browser viewport was run for this translation-only fix; both locale message
+    files were checked by parity, while themes, 200% zoom and real devices remain unverified.
