@@ -1122,7 +1122,9 @@ export function BillsPageContent() {
         const samePage =
           current.length === bills.data.data.length &&
           current.every(
-            (bill, index) => bill.id === bills.data?.data[index]?.id,
+            (bill, index) =>
+              bill.id === bills.data?.data[index]?.id &&
+              bill.version === bills.data?.data[index]?.version,
           );
         return samePage ? current : bills.data.data;
       }

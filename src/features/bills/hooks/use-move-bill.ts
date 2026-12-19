@@ -19,7 +19,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { ApiClient } from "@/lib/api/client";
-import type { Bill } from "@/lib/api/types";
+import type { Bill, ListResponse } from "@/lib/api/types";
 import { createIdempotencyKey } from "@/lib/api/client";
 import {
   createAuthenticatedClient,
@@ -73,7 +73,26 @@ export function useMoveBill(options: MoveBillOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...moveBillMutationOptions(options),
-    onSuccess: async (_data, variables) => {
+    onSuccess: async (data, variables) => {
+      // The move response is the authoritative bill snapshot. Seed both
+      // active caches first so the table and detail change before refetches
+      // finish; invalidation below still confirms the server state.
+      queryClient.setQueryData(
+        billKeys.detail(options.businessId ?? null, variables.billId),
+        data,
+      );
+      queryClient.setQueriesData<ListResponse<Bill>>(
+        { queryKey: billKeys.all(options.businessId ?? null) },
+        (current) =>
+          current && Array.isArray(current.data)
+            ? {
+                ...current,
+                data: current.data.map((bill) =>
+                  bill.id === data.id ? data : bill,
+                ),
+              }
+            : current,
+      );
       await queryClient.invalidateQueries({
         queryKey: billKeys.all(options.businessId ?? null),
       });

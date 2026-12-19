@@ -1873,3 +1873,16 @@ actions with responsive modal forms.
     `npm run build` passed.
   - Viewports/locales: no new browser viewport was run for this copy-only change. Full mandatory
     viewport matrix, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4g (agent) Apply the successful move-table response immediately to bill caches.
+  - Done: `useMoveBill` now seeds the authoritative `BillDto` into the selected-bill detail cache
+    and every matching open-bill list cache before invalidating for confirmation. The bills workspace
+    local list also detects server version changes, so the moved table appears without a refresh.
+  - Commit: pending.
+  - Checks: mutation changed the expected moved detail table and made the focused hook suite fail
+    (1 failed / 18 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test`
+    (71 files / 536 tests) and `npm run build` passed. Hook and bill component tests passed 38/38.
+  - Viewports/locales: no new browser viewport was run; the hosted/local browser route was not
+    rechecked after this cache-only fix. Full mandatory viewport matrix, both themes, 200% zoom and
+    real devices remain unverified.

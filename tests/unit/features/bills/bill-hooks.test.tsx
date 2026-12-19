@@ -364,6 +364,19 @@ describe("bill mutation hooks", () => {
       tableId: "table-2",
       version: 2,
     });
+    expect(queryClient.getQueryData(detailKey)).toMatchObject({
+      id: BILL_ID,
+      tableId: "table-2",
+      version: 2,
+    });
+    expect(
+      queryClient.getQueryData<{ data: Array<{ tableId?: string }> }>(listKey)
+        ?.data[0],
+    ).toMatchObject({
+      id: BILL_ID,
+      tableId: "table-2",
+      version: 2,
+    });
     expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true);
   });
