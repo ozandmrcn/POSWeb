@@ -83,6 +83,12 @@ interface BillItemGroup {
   imageUrl: string | null;
 }
 
+function billItemGroupKey(item: BillItem): string {
+  const productId = item.productId as unknown as string | null;
+  const note = itemNote(item);
+  return `${productId ?? item.productName}|${item.unitPriceKurus}|${note ?? ""}`;
+}
+
 function groupBillItems(
   items: BillItem[],
   imageByProductId: Map<string, string | null>,
@@ -91,7 +97,7 @@ function groupBillItems(
   for (const item of items) {
     const productId = item.productId as unknown as string | null;
     const note = itemNote(item);
-    const key = `${productId ?? item.productName}|${item.unitPriceKurus}|${note ?? ""}`;
+    const key = billItemGroupKey(item);
     const existing = groups.get(key);
     if (existing) {
       existing.sourceItems.push(item);
@@ -1401,6 +1407,38 @@ export function BillsPageContent() {
     }
   };
 
+  const handleRemoveGroup = async (group: BillItemGroup) => {
+    let currentBill = selectedBill.data;
+    if (!currentBill || removeItem.isPending) return;
+    setActionError(null);
+    try {
+      // DELETE removes a complete backend line. Refetch after every line so
+      // the next request carries the server's new version instead of guessing.
+      for (let index = 0; index < group.sourceItems.length; index += 1) {
+        const currentItem = currentBill.items.find(
+          (item) => billItemGroupKey(item) === group.key,
+        );
+        if (!currentItem) break;
+        await removeItem.mutateAsync({
+          billId: currentBill.id,
+          itemId: currentItem.id,
+          version: currentBill.version,
+        });
+        const refreshed = await selectedBill.refetch();
+        currentBill = refreshed.data ?? currentBill;
+      }
+    } catch (error) {
+      if (isVersionConflict(error)) {
+        await selectedBill.refetch();
+        setActionError(t("versionConflict"));
+      } else if (isAccessReadOnlyError(error)) {
+        setActionError(t("writeDenied"));
+      } else {
+        setActionError(t("removeError"));
+      }
+    }
+  };
+
   const refreshAfterConflict = async () => {
     await selectedBill.refetch();
     setActionError(t("versionConflict"));
@@ -1564,6 +1602,7 @@ export function BillsPageContent() {
       me.data?.userRole === "WAITER") &&
     me.data?.businessStatus === "ACTIVE";
   const billIsOpen = bill?.status === "OPEN";
+  const itemControlsBusy = addItem.isPending || removeItem.isPending;
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
       table.isActive &&
@@ -1977,7 +2016,7 @@ export function BillsPageContent() {
                                 !group.sourceItems.some(
                                   (item) => item.quantity === 1,
                                 ) ||
-                                removeItem.isPending
+                                itemControlsBusy
                               }
                               className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                             >
@@ -1998,7 +2037,7 @@ export function BillsPageContent() {
                               disabled={
                                 !billIsOpen ||
                                 !group.productId ||
-                                addItem.isPending
+                                itemControlsBusy
                               }
                               className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                             >
@@ -2025,14 +2064,8 @@ export function BillsPageContent() {
                               aria-label={t("removeItem", {
                                 name: group.productName,
                               })}
-                              onClick={() =>
-                                void handleRemoveItem(
-                                  group.sourceItems[
-                                    group.sourceItems.length - 1
-                                  ].id,
-                                )
-                              }
-                              disabled={removeItem.isPending}
+                              onClick={() => void handleRemoveGroup(group)}
+                              disabled={itemControlsBusy}
                               className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                             >
                               <Trash2 aria-hidden="true" className="size-4" />

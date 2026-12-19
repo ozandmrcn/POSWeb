@@ -1815,11 +1815,13 @@ new pending table-request events.
 
 [x] Web PLAN 15.4c (agent) Add responsive quantity controls to open bill item rows: `+` adds one
 server-backed line, `-` removes one safe `quantity: 1` line, and `-` is disabled at quantity one while
-the existing delete action remains available.
+the existing delete action removes the complete grouped product.
   - Done: added theme-token-based 44px increase/decrease controls beside each grouped bill item price.
     The increase action preserves the item's note; the decrease action only selects a one-unit source
-    line and never reconstructs totals in the client. Added localized accessible labels and component
-    tests for add/remove calls and the quantity-one disabled state.
+    line. The trash action removes every line in the group with a refetch between deletes so each
+    request uses the server's current version. All item controls are disabled while an add/remove
+    mutation is pending. Added localized accessible labels and component tests for add/remove calls,
+    full-group deletion and the quantity-one disabled state.
   - Commit: pending.
   - Checks: mutation check changed the expected removed item id and made the focused bill test fail
     (1 failed / 15 passed), then the assertion was restored. `npm run typecheck`,

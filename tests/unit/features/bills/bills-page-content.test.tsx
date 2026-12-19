@@ -42,6 +42,7 @@ const mockRecordPaymentMutate = vi.fn(async () => ({
 }));
 const mockAddItemMutate = vi.fn(async () => ({}));
 const mockRemoveItemMutate = vi.fn(async () => ({}));
+const mockBillRefetch = vi.fn();
 const mockCloseBillMutate = vi.fn();
 const mockOpenBillMutate = vi.fn(async () => ({ id: "bill-2" }));
 const mockApplyDiscountMutate = vi.fn(async () => ({}));
@@ -65,7 +66,7 @@ vi.mock("@/features/auth/hooks/use-me", () => ({
     isLoading: false,
     isError: false,
     isFetching: false,
-    refetch: vi.fn(),
+    refetch: mockBillRefetch,
   }),
 }));
 
@@ -173,7 +174,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
     },
     isLoading: false,
     isError: false,
-    refetch: vi.fn(),
+    refetch: mockBillRefetch,
   }),
 }));
 
@@ -277,6 +278,8 @@ beforeEach(() => {
   mockCloseBillMutate.mockClear();
   mockOpenBillMutate.mockClear();
   mockApplyDiscountMutate.mockClear();
+  mockBillRefetch.mockReset();
+  mockBillRefetch.mockResolvedValue({ data: undefined });
   mockWindowPrint.mockClear();
 });
 
@@ -440,6 +443,51 @@ describe("BillsPageContent payment amount", () => {
         name: enMessages.BillsPage.removeItem.replace("{name}", "Coffee"),
       }),
     ).toBeTruthy();
+  });
+
+  it("removes every line in a grouped product when trash is used", async () => {
+    mockBillRefetch
+      .mockResolvedValueOnce({
+        data: {
+          id: "bill-1",
+          version: 3,
+          items: [
+            {
+              id: "item-tea-2",
+              productId: "product-tea",
+              productName: "Tea",
+              unitPriceKurus: 1500,
+              quantity: 1,
+              note: null,
+            },
+          ],
+        },
+      })
+      .mockResolvedValueOnce({
+        data: { id: "bill-1", version: 4, items: [] },
+      });
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: enMessages.BillsPage.removeItem.replace("{name}", "Tea"),
+      }),
+    );
+
+    await waitFor(() =>
+      expect(mockRemoveItemMutate).toHaveBeenNthCalledWith(1, {
+        billId: "bill-1",
+        itemId: "item-tea-1",
+        version: 2,
+      }),
+    );
+    await waitFor(() =>
+      expect(mockRemoveItemMutate).toHaveBeenNthCalledWith(2, {
+        billId: "bill-1",
+        itemId: "item-tea-2",
+        version: 3,
+      }),
+    );
   });
 
   it("does not print when a payment is recorded", async () => {
