@@ -2068,7 +2068,7 @@ e-documents on closed bills, defaulting to hidden.
   - Done: gave the desktop dashboard wrapper and grid a definite `lg` height so the launcher and
     service/quick-access panels receive real scroll containers while mobile continues using the
     outer POS shell scroll area.
-  - Commit: pending.
+  - Commit: 1570ac1.
   - Checks: mutation changed the desktop height assertion and made the focused dashboard test fail
     (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`,
     `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
