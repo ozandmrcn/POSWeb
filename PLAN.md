@@ -1832,3 +1832,17 @@ the existing delete action removes the complete grouped product.
     browser window; the row controls, disabled minus state and separate delete action were visible.
     The full mandatory viewport matrix, English browser rendering, both themes at every viewport,
     200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4d (agent) Make bill item controls mutually exclusive during quantity mutations.
+  - Done: added an immediate local row-action lock so pressing either `+` or `-` disables both
+    quantity buttons and the trash action until the request settles. The existing mutation pending
+    state remains as a second guard. Added a component test proving the opposite quantity action and
+    trash action are disabled while `+` is pending.
+  - Commit: pending.
+  - Checks: mutation changed the new lock assertion to expect an enabled `-` and made the focused
+    bill test fail (1 failed / 17 passed), then it was restored. `npm run typecheck`,
+    `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `npm test`
+    (71 files / 535 tests) and `npm run build` passed.
+  - Viewports/locales: no new browser viewport was run in this follow-up; the earlier local Turkish
+    bills visual check remains recorded in PLAN 15.4c. Full viewport matrix, English browser rendering,
+    both themes, 200% zoom and real devices remain unverified.

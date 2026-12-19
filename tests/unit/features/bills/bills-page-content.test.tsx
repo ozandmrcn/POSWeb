@@ -490,6 +490,38 @@ describe("BillsPageContent payment amount", () => {
     );
   });
 
+  it("locks decrease and trash while increase is pending", async () => {
+    let resolveAdd: (value: object) => void = () => undefined;
+    mockAddItemMutate.mockImplementation(
+      () =>
+        new Promise<object>((resolve) => {
+          resolveAdd = resolve;
+        }),
+    );
+    renderPage();
+
+    const increase = await screen.findByRole("button", {
+      name: enMessages.BillsPage.increaseItem.replace("{name}", "Tea"),
+    });
+    const decrease = screen.getByRole("button", {
+      name: enMessages.BillsPage.decreaseItem.replace("{name}", "Tea"),
+    });
+    const trash = screen.getByRole("button", {
+      name: enMessages.BillsPage.removeItem.replace("{name}", "Tea"),
+    });
+    fireEvent.click(increase);
+
+    await waitFor(() =>
+      expect((increase as HTMLButtonElement).disabled).toBe(true),
+    );
+    expect((decrease as HTMLButtonElement).disabled).toBe(true);
+    expect((trash as HTMLButtonElement).disabled).toBe(true);
+    resolveAdd({});
+    await waitFor(() =>
+      expect((increase as HTMLButtonElement).disabled).toBe(false),
+    );
+  });
+
   it("does not print when a payment is recorded", async () => {
     renderPage();
 

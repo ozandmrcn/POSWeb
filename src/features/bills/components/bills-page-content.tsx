@@ -1159,6 +1159,7 @@ export function BillsPageContent() {
   const [moveTargetId, setMoveTargetId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+  const [itemActionKey, setItemActionKey] = useState<string | null>(null);
   const [closedBill, setClosedBill] = useState<Bill | null>(null);
   const [showReceiptActions, setShowReceiptActions] = useState(true);
   const [discountsEnabled, setDiscountsEnabled] = useState(true);
@@ -1439,6 +1440,40 @@ export function BillsPageContent() {
     }
   };
 
+  const handleIncreaseGroup = async (group: BillItemGroup) => {
+    if (!group.productId || itemActionKey) return;
+    setItemActionKey(group.key);
+    try {
+      await handleAddItem(group.productId, group.note);
+    } finally {
+      setItemActionKey(null);
+    }
+  };
+
+  const handleDecreaseGroup = async (group: BillItemGroup) => {
+    if (itemActionKey) return;
+    const removableItem = [...group.sourceItems]
+      .reverse()
+      .find((item) => item.quantity === 1);
+    if (!removableItem) return;
+    setItemActionKey(group.key);
+    try {
+      await handleRemoveItem(removableItem.id);
+    } finally {
+      setItemActionKey(null);
+    }
+  };
+
+  const handleTrashGroup = async (group: BillItemGroup) => {
+    if (itemActionKey) return;
+    setItemActionKey(group.key);
+    try {
+      await handleRemoveGroup(group);
+    } finally {
+      setItemActionKey(null);
+    }
+  };
+
   const refreshAfterConflict = async () => {
     await selectedBill.refetch();
     setActionError(t("versionConflict"));
@@ -1602,7 +1637,8 @@ export function BillsPageContent() {
       me.data?.userRole === "WAITER") &&
     me.data?.businessStatus === "ACTIVE";
   const billIsOpen = bill?.status === "OPEN";
-  const itemControlsBusy = addItem.isPending || removeItem.isPending;
+  const itemControlsBusy =
+    Boolean(itemActionKey) || addItem.isPending || removeItem.isPending;
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
       table.isActive &&
@@ -2002,14 +2038,7 @@ export function BillsPageContent() {
                               aria-label={t("decreaseItem", {
                                 name: group.productName,
                               })}
-                              onClick={() => {
-                                const removableItem = [...group.sourceItems]
-                                  .reverse()
-                                  .find((item) => item.quantity === 1);
-                                if (removableItem) {
-                                  void handleRemoveItem(removableItem.id);
-                                }
-                              }}
+                              onClick={() => void handleDecreaseGroup(group)}
                               disabled={
                                 !billIsOpen ||
                                 group.quantity <= 1 ||
@@ -2030,10 +2059,7 @@ export function BillsPageContent() {
                               aria-label={t("increaseItem", {
                                 name: group.productName,
                               })}
-                              onClick={() =>
-                                group.productId &&
-                                void handleAddItem(group.productId, group.note)
-                              }
+                              onClick={() => void handleIncreaseGroup(group)}
                               disabled={
                                 !billIsOpen ||
                                 !group.productId ||
@@ -2064,7 +2090,7 @@ export function BillsPageContent() {
                               aria-label={t("removeItem", {
                                 name: group.productName,
                               })}
-                              onClick={() => void handleRemoveGroup(group)}
+                              onClick={() => void handleTrashGroup(group)}
                               disabled={itemControlsBusy}
                               className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                             >
