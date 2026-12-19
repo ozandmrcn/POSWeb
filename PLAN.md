@@ -2107,7 +2107,7 @@ e-documents on closed bills, defaulting to hidden.
 [x] Web PLAN 15.4x (agent) Give desktop quick-access dialog controls enough width.
   - Done: expanded the dialog to `max-w-3xl` on desktop and prevented status labels from wrapping,
     so drag, application, selection and reorder controls no longer overlap in two-column rows.
-  - Commit: pending.
+  - Commit: e66cb87.
   - Checks: mutation changed the dialog width assertion and made the focused dashboard test fail
     (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format`,
     `npm run typecheck`, focused dashboard test (1 file / 5 tests), `npm test -- --run`
