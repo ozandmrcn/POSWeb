@@ -1949,3 +1949,18 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was reached in this run; the mandatory
     viewport matrix, both locales in browser, both themes, 200% zoom and real devices remain
     unverified.
+
+[x] Web PLAN 15.4m (agent) Add touch-friendly application reordering controls.
+  - Done: added accessible 44px up/down buttons for selected applications in the dashboard quick
+    access dialog and both Settings lists (quick access and navbar). The first/last selected item
+    disables the unavailable direction, each tap persists the reordered local setting immediately,
+    and desktop drag-and-drop remains available.
+  - Commit: pending.
+  - Checks: mutation changed the dashboard ordering assertion to require a missing handler and made
+    the focused dashboard test fail (1 failed / 4 passed), then it was restored. `npm run lint --
+    --max-warnings=0`, `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused
+    dashboard/layout tests (2 files / 18 tests), `npm test -- --run` (71 files / 539 tests) and
+    `npm run build` passed. The full test output includes the repository's intentional negative
+    translation fixture message; the suite passed.
+  - Viewports/locales: no real mobile browser viewport was run in this task. Full mandatory viewport
+    matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.

@@ -249,6 +249,8 @@
     "add": "Ekle",
     "close": "Kapat",
     "dragLabel": "{app} uygulamasını sıralamak için sürükle",
+    "moveUp": "{app} uygulamasını yukarı taşı",
+    "moveDown": "{app} uygulamasını aşağı taşı",
     "quickAccessLimit": "Eklenen uygulamalar seçtiğiniz sırada görünür.",
     "quickAccessEmpty": "Hiç uygulama seçilmedi. Burada göstermek için yukarıdan bir uygulama ekleyin.",
     "dockLabel": "Uygulama dock'u",
@@ -477,6 +479,8 @@
     "navbarTitle": "Navbar uygulamaları",
     "navbarBody": "Navbar’da gösterilecek uygulamaları seçip sıralayın. Bu liste dashboard hızlı erişiminden bağımsızdır.",
     "dragLabel": "{app} uygulamasını sıralamak için sürükle",
+    "moveUp": "{app} uygulamasını yukarı taşı",
+    "moveDown": "{app} uygulamasını aşağı taşı",
     "quickAccess": {
       "tables": {
         "label": "Masalar",

@@ -7,6 +7,8 @@
 
 import {
   Armchair,
+  ArrowDown,
+  ArrowUp,
   Barcode,
   BellRing,
   ChartNoAxesCombined,
@@ -121,6 +123,18 @@ export function LocalSettingsPage() {
     next.splice(from, 1);
     next.splice(to, 0, app);
     updateList(list, next);
+  }
+
+  function moveAppByOffset(
+    list: "quickAccessApps" | "navbarApps",
+    app: LauncherApp,
+    offset: -1 | 1,
+  ) {
+    const current = settings[list];
+    const index = current.indexOf(app);
+    const target = current[index + offset];
+    if (!target) return;
+    moveApp(list, app, target);
   }
 
   return (
@@ -244,6 +258,7 @@ export function LocalSettingsPage() {
           t={t}
           onToggle={toggleApp}
           onMove={moveApp}
+          onMoveByOffset={moveAppByOffset}
         />
       </section>
 
@@ -263,6 +278,7 @@ export function LocalSettingsPage() {
           t={t}
           onToggle={toggleApp}
           onMove={moveApp}
+          onMoveByOffset={moveAppByOffset}
         />
       </section>
 
@@ -278,6 +294,7 @@ function LauncherOptionList({
   t,
   onToggle,
   onMove,
+  onMoveByOffset,
 }: {
   items: Array<{ key: LauncherApp; icon: LucideIcon }>;
   selected: LauncherApp[];
@@ -288,6 +305,11 @@ function LauncherOptionList({
     list: "quickAccessApps" | "navbarApps",
     app: LauncherApp,
     target: LauncherApp,
+  ) => void;
+  onMoveByOffset: (
+    list: "quickAccessApps" | "navbarApps",
+    app: LauncherApp,
+    offset: -1 | 1,
   ) => void;
 }) {
   const [draggingKey, setDraggingKey] = useState<LauncherApp | null>(null);
@@ -303,6 +325,7 @@ function LauncherOptionList({
         if (!item) return null;
         const Icon = item.icon;
         const active = selected.includes(key);
+        const selectedIndex = selected.indexOf(key);
         return (
           <div
             key={key}
@@ -364,6 +387,32 @@ function LauncherOptionList({
             >
               {active && <Check aria-hidden="true" className="size-5" />}
             </button>
+            {active && (
+              <div className="flex shrink-0 gap-1">
+                <button
+                  type="button"
+                  aria-label={t("moveUp", {
+                    app: t(`quickAccess.${key}.label`),
+                  })}
+                  onClick={() => onMoveByOffset(list, key, -1)}
+                  disabled={selectedIndex <= 0}
+                  className="grid size-11 place-items-center rounded-2xl border text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowUp aria-hidden="true" className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("moveDown", {
+                    app: t(`quickAccess.${key}.label`),
+                  })}
+                  onClick={() => onMoveByOffset(list, key, 1)}
+                  disabled={selectedIndex === selected.length - 1}
+                  className="grid size-11 place-items-center rounded-2xl border text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ArrowDown aria-hidden="true" className="size-5" />
+                </button>
+              </div>
+            )}
           </div>
         );
       })}

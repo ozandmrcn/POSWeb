@@ -249,6 +249,8 @@
     "add": "Add",
     "close": "Close",
     "dragLabel": "Drag {app} to reorder",
+    "moveUp": "Move {app} up",
+    "moveDown": "Move {app} down",
     "quickAccessLimit": "Added applications appear in the order you choose.",
     "quickAccessEmpty": "No applications are selected. Add one above to show it here.",
     "dockLabel": "Application dock",
@@ -477,6 +479,8 @@
     "navbarTitle": "Navbar applications",
     "navbarBody": "Choose and reorder the applications shown in the navbar. This list is independent from dashboard quick access.",
     "dragLabel": "Drag {app} to reorder",
+    "moveUp": "Move {app} up",
+    "moveDown": "Move {app} down",
     "quickAccess": {
       "tables": {
         "label": "Tables",

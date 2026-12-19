@@ -11,6 +11,8 @@ import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
   Armchair,
+  ArrowDown,
+  ArrowUp,
   ArrowUpRight,
   ChartNoAxesCombined,
   CreditCard,
@@ -250,6 +252,14 @@ export function PosOsHome() {
     setQuickAccessApps(nextApps);
   }
 
+  function moveQuickAccessByOffset(app: QuickAccessApp, offset: -1 | 1) {
+    const index = quickAccessApps.indexOf(app);
+    const targetIndex = index + offset;
+    const target = quickAccessApps[targetIndex];
+    if (!target) return;
+    moveQuickAccess(app, target);
+  }
+
   function renderAppCard(
     { key, href, icon: Icon, tone }: AppDefinition,
     index: number,
@@ -470,6 +480,7 @@ export function PosOsHome() {
           selected={quickAccessApps}
           onToggle={toggleQuickAccess}
           onMove={moveQuickAccess}
+          onMoveByOffset={moveQuickAccessByOffset}
           onClose={() => setQuickAccessOpen(false)}
           t={t}
         />
@@ -483,6 +494,7 @@ function QuickAccessDialog({
   selected,
   onToggle,
   onMove,
+  onMoveByOffset,
   onClose,
   t,
 }: {
@@ -490,6 +502,7 @@ function QuickAccessDialog({
   selected: QuickAccessApp[];
   onToggle: (key: QuickAccessApp) => void;
   onMove: (app: QuickAccessApp, target: QuickAccessApp) => void;
+  onMoveByOffset: (app: QuickAccessApp, offset: -1 | 1) => void;
   onClose: () => void;
   t: ReturnType<typeof useTranslations<"DashboardOS">>;
 }) {
@@ -541,6 +554,7 @@ function QuickAccessDialog({
             ...apps.filter((app) => !selected.includes(app.key)),
           ].map(({ key, icon: Icon }) => {
             const active = selected.includes(key);
+            const selectedIndex = selected.indexOf(key);
             return (
               <div
                 key={key}
@@ -597,6 +611,32 @@ function QuickAccessDialog({
                     {active ? t("selected") : t("add")}
                   </span>
                 </button>
+                {active && (
+                  <div className="flex shrink-0 gap-1">
+                    <button
+                      type="button"
+                      aria-label={t("moveUp", {
+                        app: t(`apps.${key}.title`),
+                      })}
+                      onClick={() => onMoveByOffset(key, -1)}
+                      disabled={selectedIndex <= 0}
+                      className="grid size-11 place-items-center rounded-xl border text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ArrowUp aria-hidden="true" className="size-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t("moveDown", {
+                        app: t(`apps.${key}.title`),
+                      })}
+                      onClick={() => onMoveByOffset(key, 1)}
+                      disabled={selectedIndex === selected.length - 1}
+                      className="grid size-11 place-items-center rounded-xl border text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ArrowDown aria-hidden="true" className="size-5" />
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
