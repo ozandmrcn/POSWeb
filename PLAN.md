@@ -2162,3 +2162,14 @@ e-documents on closed bills, defaulting to hidden.
     `git diff --check` passed. No backend or API change was needed.
   - Viewports/locales: no browser viewport was run for this small layout/list correction; both locale
     message files remain parity-checked, while themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ac (agent) Expand the POS navbar dock on tablet and desktop.
+  - Done: the bottom POS dock keeps horizontal scrolling for narrow phones, but removes the `max-w-xl`
+    constraint and horizontal scrollbar from `md` upward so all visible applications use the available
+    navbar width. The OS dock e2e now checks that larger viewports do not need horizontal scrolling.
+  - Commit: 2eb13b5.
+  - Checks: focused shell/accessibility tests (2 files / 30 tests), format check and lint with zero
+    warnings passed. The dock e2e was attempted across the configured projects but stopped before the
+    dock assertion because the existing mock login timed out waiting for `/tr/signed-in`.
+  - Viewports/locales: no authenticated dock viewport reached in e2e due to the login timeout; the
+    mandatory matrix, both locales, both themes, 200% zoom and real devices remain unverified.
