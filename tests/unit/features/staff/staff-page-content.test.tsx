@@ -178,6 +178,7 @@ describe("StaffPageContent basic behavior", () => {
       screen.getAllByRole("heading", { name: /Staff/i }).length,
     ).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: /Invite/i })).not.toBeNull();
+    expect(screen.getAllByRole("option", { name: "Owner" }).length).toBe(2);
   });
 
   it("renders active and inactive staff members in the list", async () => {
