@@ -383,6 +383,32 @@ describe("BillsPageContent payment amount", () => {
     });
   });
 
+  it("opens a dine-in bill from the open-bills list", async () => {
+    renderPage();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.newDineInOrder }),
+    );
+    expect(
+      screen.getByRole("dialog", {
+        name: enMessages.BillsPage.newDineInOrder,
+      }),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(enMessages.BillsPage.chooseTable), {
+      target: { value: "table-2" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.BillsPage.createOrder }),
+    );
+
+    await waitFor(() => {
+      expect(mockOpenBillMutate).toHaveBeenCalledWith({
+        billType: "DINE_IN",
+        tableId: "table-2",
+      });
+    });
+  });
+
   it("shows the pre-close order summary receipt action", async () => {
     renderPage();
 

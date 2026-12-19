@@ -1899,3 +1899,17 @@ e-documents on closed bills, defaulting to hidden.
     (21/21), `npm test` (71 files / 536 tests) and `npm run build` passed.
   - Viewports/locales: no new browser viewport was run for this settings/visibility change. Full
     mandatory viewport matrix, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4i (agent) Open a new dine-in order from the Bills open-orders list.
+  - Done: added a distinct dashed circular-plus action as the last open-order list element. It opens
+    a responsive table-selection modal, lists only active tables without an open bill, creates a
+    server-backed `DINE_IN` bill for the selected table, and selects the returned bill immediately.
+    Added English/Turkish copy and a component test for the table selection and mutation payload.
+  - Commit: pending.
+  - Checks: mutation changed the expected `DINE_IN` payload to `COUNTER` and made the focused bill
+    test fail (1 failed / 19 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused bill tests (20/20),
+    `npm test -- --run` (71 files / 537 tests) and `npm run build` passed. The full test output also
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no new browser viewport was run for this change. Full mandatory viewport
+    matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.

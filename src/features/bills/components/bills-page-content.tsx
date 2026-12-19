@@ -1161,8 +1161,10 @@ export function BillsPageContent() {
   const [voidPaymentId, setVoidPaymentId] = useState<string | null>(null);
   const [voidReason, setVoidReason] = useState("");
   const [moveTargetId, setMoveTargetId] = useState("");
+  const [newOrderTableId, setNewOrderTableId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const [moveDialogOpen, setMoveDialogOpen] = useState(false);
+  const [newOrderDialogOpen, setNewOrderDialogOpen] = useState(false);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [itemActionKey, setItemActionKey] = useState<string | null>(null);
@@ -1245,6 +1247,29 @@ export function BillsPageContent() {
       setStatusFilter("OPEN");
       setBillTypeFilter(billType);
       setFiscalFilter("ALL");
+    } catch (error) {
+      setActionError(
+        error instanceof ApiError && error.code === "ACCESS_READ_ONLY"
+          ? t("writeDenied")
+          : t("openBillError"),
+      );
+    }
+  };
+
+  const handleOpenDineInBill = async () => {
+    if (!newOrderTableId || openBill.isPending) return;
+    setActionError(null);
+    try {
+      const created = await openBill.mutateAsync({
+        billType: "DINE_IN",
+        tableId: newOrderTableId,
+      });
+      selectBill(created.id);
+      setStatusFilter("OPEN");
+      setBillTypeFilter("DINE_IN");
+      setFiscalFilter("ALL");
+      setNewOrderTableId("");
+      setNewOrderDialogOpen(false);
     } catch (error) {
       setActionError(
         error instanceof ApiError && error.code === "ACCESS_READ_ONLY"
@@ -1852,6 +1877,97 @@ export function BillsPageContent() {
               >
                 {bills.isFetching ? t("loadingMore") : t("loadMore")}
               </Button>
+            )}
+            {canManageBill && (
+              <button
+                type="button"
+                aria-label={t("newDineInOrder")}
+                onClick={() => setNewOrderDialogOpen(true)}
+                disabled={openBill.isPending}
+                className="mt-4 flex min-h-24 w-full flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-primary/50 bg-background text-primary transition-colors hover:bg-primary/5 disabled:cursor-wait disabled:opacity-60"
+              >
+                <span className="grid size-12 place-items-center rounded-full border-2 border-dashed border-primary">
+                  <Plus aria-hidden="true" className="size-6" />
+                </span>
+                <span className="text-sm font-semibold">
+                  {t("newDineInOrder")}
+                </span>
+              </button>
+            )}
+            {newOrderDialogOpen && (
+              <div
+                className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
+                role="presentation"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget)
+                    setNewOrderDialogOpen(false);
+                }}
+              >
+                <form
+                  className="w-full max-w-lg rounded-3xl border bg-card p-5 shadow-2xl sm:p-6"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="new-dine-in-order-dialog-title"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void handleOpenDineInBill();
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3
+                        id="new-dine-in-order-dialog-title"
+                        className="text-xl font-semibold"
+                      >
+                        {t("newDineInOrder")}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {t("newDineInOrderBody")}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setNewOrderDialogOpen(false)}
+                    >
+                      {t("cancel")}
+                    </Button>
+                  </div>
+                  <label className="mt-5 block">
+                    <span className="text-sm font-medium">
+                      {t("chooseTable")}
+                    </span>
+                    <select
+                      value={newOrderTableId}
+                      aria-label={t("chooseTable")}
+                      onChange={(event) =>
+                        setNewOrderTableId(event.target.value)
+                      }
+                      className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("chooseTable")}</option>
+                      {freeTables.map((table) => (
+                        <option key={table.id} value={table.id}>
+                          {table.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {freeTables.length === 0 && (
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      {t("noFreeTables")}
+                    </p>
+                  )}
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="mt-5 w-full"
+                    disabled={!newOrderTableId || openBill.isPending}
+                  >
+                    {openBill.isPending ? t("creatingOrder") : t("createOrder")}
+                  </Button>
+                </form>
+              </div>
             )}
           </section>
 
