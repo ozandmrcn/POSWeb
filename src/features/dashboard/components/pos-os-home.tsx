@@ -356,7 +356,7 @@ export function PosOsHome() {
               >
                 <UserRound aria-hidden="true" className="size-5" />
               </Link>
-              <LocaleSwitcher />
+              <LocaleSwitcher compact />
               <ThemeSwitcher />
             </div>
           </div>
@@ -371,7 +371,7 @@ export function PosOsHome() {
               >
                 <UserRound aria-hidden="true" className="size-5" />
               </Link>
-              <LocaleSwitcher />
+              <LocaleSwitcher compact />
               <ThemeSwitcher />
             </div>
           </div>
