@@ -440,6 +440,8 @@
   "PublicQrMenuPage": {
     "loading": "Loading menu…",
     "eyebrow": "Live menu",
+    "itemCount": "{count} items",
+    "categoryNavigation": "Categories",
     "uncategorized": "Other items",
     "empty": "This menu has no active products yet.",
     "footer": "Menu content and prices are provided by the business.",
@@ -1073,7 +1075,7 @@
     "errorBody": "Refresh the workspace and try again.",
     "eyebrow": "Order workspace",
     "title": "Bills",
-    "body": "Build the order from the menu and keep the server total in view.",
+    "body": "Choose your items, create the order with ease, and always know the current total.",
     "openBills": "{count} open bills",
     "newCounterSale": "New counter sale",
     "newTakeaway": "New takeaway",

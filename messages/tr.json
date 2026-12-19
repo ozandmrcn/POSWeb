@@ -440,6 +440,8 @@
   "PublicQrMenuPage": {
     "loading": "Menü yükleniyor…",
     "eyebrow": "Canlı menü",
+    "itemCount": "{count} ürün",
+    "categoryNavigation": "Kategoriler",
     "uncategorized": "Diğer ürünler",
     "empty": "Bu menüde henüz aktif ürün yok.",
     "footer": "Menü içeriği ve fiyatlar işletme tarafından sağlanır.",
@@ -1076,7 +1078,7 @@
     "errorBody": "Çalışma alanını yenileyip tekrar deneyin.",
     "eyebrow": "Sipariş çalışma alanı",
     "title": "Hesaplar",
-    "body": "Menüden siparişi oluşturun ve sunucu toplamını sürekli görün.",
+    "body": "Ürünlerinizi seçin, siparişinizi kolayca oluşturun ve güncel toplamı her an görün.",
     "openBills": "{count} açık hesap",
     "newCounterSale": "Yeni kasa satışı",
     "newTakeaway": "Yeni paket satış",
