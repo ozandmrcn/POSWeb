@@ -137,6 +137,7 @@
       "stock": "Stock",
       "qrMenus": "QR menus",
       "requests": "Requests",
+      "notificationTest": "Create test notification",
       "requestsUnread": "{count} unread requests",
       "workspace": "Workspaces"
     },
@@ -227,6 +228,8 @@
     "launcherEyebrow": "Application launcher",
     "launcherTitle": "Open a workspace",
     "mobileLauncherLabel": "Mobile application launcher",
+    "launcherPagesLabel": "Application pages",
+    "launcherPageLabel": "Go to application page {page}",
     "mobileLauncherPage": "Application page {page}",
     "sessionLink": "Open session center",
     "appCount": "{count, plural, one {# app} other {# apps}}",
@@ -249,6 +252,22 @@
     "moveUp": "Move {app} up",
     "moveDown": "Move {app} down",
     "notifications": {
+      "table-request": {
+        "title": "New table request",
+        "body": "A guest is waiting for service."
+      },
+      "demo-one": {
+        "title": "Test notification",
+        "body": "The notification animation is working."
+      },
+      "demo-two": {
+        "title": "Service pulse",
+        "body": "A random development notification arrived."
+      },
+      "demo-three": {
+        "title": "Kitchen update",
+        "body": "This is a simulated notification for testing."
+      },
       "one": {
         "title": "Notifications are ready",
         "body": "New service updates will appear here."

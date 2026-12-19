@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -30,6 +30,10 @@ import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
+import {
+  getDashboardNotifications,
+  subscribeDashboardNotifications,
+} from "@/features/requests/notifications";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -151,18 +155,36 @@ export function PosOsHome() {
   const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
+  const [pageSize, setPageSize] = useState(8);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [dashboardNotifications, setDashboardNotifications] = useState(
+    getDashboardNotifications,
+  );
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     const update = () => setNow(new Date());
     const frame = window.requestAnimationFrame(() =>
       setLocalSettings(readLocalLauncherSettings()),
     );
+    const updatePageSize = () => {
+      setPageSize(
+        window.innerWidth < 640 ? 4 : window.innerWidth < 1280 ? 6 : 8,
+      );
+    };
+    updatePageSize();
+    window.addEventListener("resize", updatePageSize);
+    const unsubscribe = subscribeDashboardNotifications(() => {
+      setDashboardNotifications(getDashboardNotifications());
+    });
     const firstUpdate = window.setTimeout(update, 0);
     const timer = window.setInterval(update, 30_000);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(firstUpdate);
       window.clearInterval(timer);
+      window.removeEventListener("resize", updatePageSize);
+      unsubscribe();
     };
   }, []);
 
@@ -200,13 +222,50 @@ export function PosOsHome() {
     if (app.key === "reports") return role !== "WAITER";
     return true;
   });
+  const appPages = Array.from(
+    { length: Math.ceil(visibleApps.length / pageSize) },
+    (_, index) => visibleApps.slice(index * pageSize, (index + 1) * pageSize),
+  );
+  const pageCount = Math.max(appPages.length, 1);
+  const notificationItems = dashboardNotifications.length
+    ? dashboardNotifications.map((notification) => ({
+        id: notification.id,
+        title: t(`notifications.${notification.kind}.title`),
+        body: t(`notifications.${notification.kind}.body`),
+      }))
+    : (["one", "two", "three"] as const).map((item) => ({
+        id: item,
+        title: t(`notifications.${item}.title`),
+        body: t(`notifications.${item}.body`),
+      }));
+
+  const displayPage = Math.min(currentPage, pageCount - 1);
+
+  function movePage(direction: -1 | 1) {
+    setCurrentPage((page) =>
+      Math.max(0, Math.min(page + direction, pageCount - 1)),
+    );
+  }
+
+  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  }
+
+  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
+    if (touchStartX.current === null) return;
+    const delta = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    if (Math.abs(delta - touchStartX.current) > 48) {
+      movePage(delta < touchStartX.current ? 1 : -1);
+    }
+    touchStartX.current = null;
+  }
 
   return (
     <main
       data-pos-os-home="true"
-      className="min-h-full overflow-visible text-foreground"
+      className="h-full overflow-hidden text-foreground"
     >
-      <div className="mx-auto flex min-h-full w-full max-w-[100rem] flex-col gap-2 px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:h-full lg:min-h-0 lg:gap-6 lg:px-10 lg:py-7">
+      <div className="mx-auto flex h-full w-full max-w-[100rem] flex-col gap-2 overflow-hidden px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
         <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 sm:size-12">
@@ -274,10 +333,10 @@ export function PosOsHome() {
             </div>
           </div>
         </header>
-        <div className="pos-os-scrollbar grid min-w-0 flex-1 gap-5 overflow-visible overscroll-contain md:min-h-0 md:overflow-y-auto lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
+        <div className="grid min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]">
           <section
             aria-labelledby="pos-apps-title"
-            className="pos-os-scrollbar flex min-h-0 min-w-0 flex-col lg:overflow-y-auto"
+            className="flex min-h-0 min-w-0 flex-col overflow-hidden"
           >
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
@@ -298,20 +357,33 @@ export function PosOsHome() {
             </div>
             <div
               data-mobile-launcher="true"
-              className="grid grid-cols-2 auto-rows-max gap-3 md:hidden"
+              className="md:hidden"
               aria-label={t("mobileLauncherLabel")}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
             >
-              {visibleApps.map((app, index) =>
-                renderAppCard(app, index, true, t),
-              )}
+              <LauncherPager
+                pages={appPages}
+                currentPage={displayPage}
+                mobile
+                t={t}
+                onPageChange={setCurrentPage}
+              />
             </div>
-            <div className="hidden min-w-0 grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid xl:grid-cols-4">
-              {visibleApps.map((app, index) =>
-                renderAppCard(app, index, false, t),
-              )}
+            <div
+              className="hidden md:block"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <LauncherPager
+                pages={appPages}
+                currentPage={displayPage}
+                t={t}
+                onPageChange={setCurrentPage}
+              />
             </div>
           </section>
-          <aside className="hidden min-w-0 md:block lg:overflow-y-auto">
+          <aside className="hidden min-w-0 overflow-hidden md:block">
             <section aria-labelledby="notifications-title" className="min-w-0">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -325,25 +397,27 @@ export function PosOsHome() {
                 <BellRing aria-hidden="true" className="size-5 text-primary" />
               </div>
               <div className="mt-5 space-y-2">
-                {(["one", "two", "three"] as const).map((item) => (
+                {notificationItems.map((item) => (
                   <div
-                    key={item}
+                    key={item.id}
                     className={cn(
                       "flex min-w-0 items-start gap-3 rounded-2xl p-3",
-                      item === "one"
+                      item.id === "one"
                         ? "bg-primary/10"
-                        : item === "two"
+                        : item.id === "two"
                           ? "bg-accent/70"
                           : "bg-secondary/70",
+                      dashboardNotifications.length > 0 &&
+                        "dashboard-notification-enter",
                     )}
                   >
                     <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">
-                        {t(`notifications.${item}.title`)}
+                        {item.title}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {t(`notifications.${item}.body`)}
+                        {item.body}
                       </p>
                     </div>
                   </div>
@@ -408,5 +482,73 @@ function renderAppCard(
         </span>
       </span>
     </Link>
+  );
+}
+
+function LauncherPager({
+  pages,
+  currentPage,
+  mobile = false,
+  t,
+  onPageChange,
+}: {
+  pages: AppDefinition[][];
+  currentPage: number;
+  mobile?: boolean;
+  t: ReturnType<typeof useTranslations<"DashboardOS">>;
+  onPageChange: (page: number) => void;
+}) {
+  return (
+    <div className="min-w-0">
+      <div className="overflow-hidden">
+        <div
+          className="flex min-w-0 transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: `translateX(-${currentPage * 100}%)` }}
+        >
+          {pages.map((page, pageIndex) => (
+            <div
+              key={`launcher-page-${pageIndex}`}
+              className={cn(
+                "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
+                !mobile && "sm:grid-cols-3 sm:gap-4 xl:grid-cols-4",
+              )}
+              aria-hidden={pageIndex !== currentPage}
+            >
+              {page.map((app, index) =>
+                renderAppCard(app, index + pageIndex * 8, mobile, t),
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+      {pages.length > 1 && (
+        <div
+          className="mt-4 flex items-center justify-center gap-2"
+          aria-label={t("launcherPagesLabel")}
+        >
+          {pages.map((_, pageIndex) => (
+            <button
+              key={`launcher-page-dot-${pageIndex}`}
+              type="button"
+              aria-label={t("launcherPageLabel", { page: pageIndex + 1 })}
+              aria-current={pageIndex === currentPage ? "page" : undefined}
+              onClick={() => onPageChange(pageIndex)}
+              className={cn(
+                "grid min-h-11 min-w-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              )}
+            >
+              <span
+                className={cn(
+                  "block rounded-full transition-all",
+                  pageIndex === currentPage
+                    ? "size-2.5 bg-primary"
+                    : "size-2 bg-muted-foreground/40",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

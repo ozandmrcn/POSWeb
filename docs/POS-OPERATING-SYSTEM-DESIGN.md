@@ -87,10 +87,18 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
    device/system status.
 2. Application launcher: large first-party app cards for Tables, Bills, Menu, Reports, Staff and
    Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
+   The launcher is a fixed-height OS pager rather than a vertically scrolling grid: cards are grouped
+   into two-row pages, touch swipes move between pages, and translated dot indicators show the active
+   page. This keeps the dashboard usable at tablet landscape height even when more applications are
+   available than fit on the first page.
 3. System monitor: compact Internet, backend server and WebSocket indicators. Browser connectivity is
    not a substitute for backend health; each signal is shown independently and never grants access.
-4. Notifications: a small dashboard rail reserved for backend-fed operational notices. Until that
-   request is implemented, the surface uses clearly temporary localized placeholders.
+   Each indicator presents its result as text beneath the label so status does not depend on a large
+   color dot.
+4. Notifications: a small, borderless dashboard rail reserved for backend-fed operational notices.
+   Individual notices own their surface treatment and use a short entrance animation when a new
+   notice arrives; until the request is implemented, the surface uses clearly temporary localized
+   placeholders. Development builds may expose a navbar-only test action for generating local notices.
 5. Application dock: persistent home and navigation destinations. It is the launcher chrome, not
    a second business-data navigation tree.
 

@@ -66,20 +66,21 @@ describe("POS operating-system dashboard", () => {
   });
 
   test("keeps the launcher inside the fixed OS viewport", () => {
-    expect(launcher).toContain("min-h-full overflow-visible");
-    expect(launcher).toContain("md:overflow-y-auto");
+    expect(launcher).toContain("h-full overflow-hidden");
+    expect(launcher).toContain("overflow-hidden");
     expect(launcher).toContain("lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]");
-    expect(launcher).toContain("lg:overflow-hidden");
+    expect(launcher).toContain("overflow-hidden overscroll-contain lg:h-full");
   });
 
   test("lets the portrait launcher fill its available workspace", () => {
-    expect(launcher).toContain("flex min-h-full w-full");
+    expect(launcher).toContain("flex h-full w-full");
     expect(launcher).toContain(
-      "grid grid-cols-2 auto-rows-max gap-3 md:hidden",
+      "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
     );
-    expect(launcher).toContain("visibleApps.map((app, index)");
+    expect(launcher).toContain("launcher-page-dot");
+    expect(launcher).toContain("handleTouchEnd");
     expect(launcher).not.toContain("mobileAppPages");
-    expect(launcher).not.toContain("launcherPage");
+    expect(launcher).toContain("LauncherPager");
     expect(launcher).toContain('mobile && "size-12"');
     expect(launcher).toContain('mobile && "hidden"');
   });

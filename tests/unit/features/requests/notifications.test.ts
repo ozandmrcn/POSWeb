@@ -3,8 +3,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getTableRequestUnreadCount,
+  getDashboardNotifications,
   markTableRequestsRead,
   notifyNewTableRequest,
+  pushDemoNotification,
   subscribeTableRequestNotifications,
 } from "@/features/requests/notifications";
 
@@ -27,5 +29,14 @@ describe("table request notifications", () => {
     expect(getTableRequestUnreadCount()).toBe(0);
     expect(updates).toBe(3);
     unsubscribe();
+  });
+
+  it("stores a random development notification for the dashboard", () => {
+    const before = getDashboardNotifications().length;
+
+    pushDemoNotification();
+
+    expect(getDashboardNotifications()).toHaveLength(before + 1);
+    expect(getDashboardNotifications()[0]?.kind).toMatch(/^demo-/);
   });
 });

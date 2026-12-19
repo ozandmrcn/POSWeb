@@ -61,18 +61,27 @@ export function SystemStatusPanel({
           icon={Wifi}
           label={t("internet")}
           active={browserOnline}
+          statusLabel={browserOnline ? t("connected") : t("offline")}
           minimal
         />
         <StatusSignal
           icon={Server}
           label={t("server")}
           active={backendState === "online"}
+          statusLabel={
+            backendState === "online" ? t("ready") : t("unavailable")
+          }
           minimal
         />
         <StatusSignal
           icon={Radio}
           label={t("realtime")}
           active={realtimeStatus === "connected"}
+          statusLabel={
+            realtimeStatus === "connected"
+              ? t("realtimeConnected")
+              : t("realtimeDisconnected")
+          }
           minimal
         />
       </div>
@@ -165,34 +174,51 @@ function StatusSignal({
   icon: Icon,
   label,
   active,
+  statusLabel,
   minimal = false,
 }: {
   icon: typeof Wifi;
   label: string;
   active: boolean;
+  statusLabel?: string;
   minimal?: boolean;
 }) {
   return (
     <div
       className={cn(
         "flex min-w-0 items-center gap-2",
+        minimal && "flex-col items-start gap-0.5",
         !minimal && "rounded-2xl border bg-background/60 p-2",
       )}
     >
-      <span
-        className={cn(
-          "size-2 shrink-0 rounded-full",
-          active ? "bg-status-free" : "bg-status-error",
+      <div className="flex items-center gap-1.5">
+        {!minimal && (
+          <span
+            className={cn(
+              "size-2 shrink-0 rounded-full",
+              active ? "bg-status-free" : "bg-status-error",
+            )}
+          />
         )}
-      />
-      <Icon
-        aria-hidden="true"
-        className={cn(
-          "size-4 shrink-0",
-          active ? "text-status-free" : "text-status-error",
-        )}
-      />
-      <span className="truncate text-xs font-semibold">{label}</span>
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            "size-4 shrink-0",
+            active ? "text-status-free" : "text-status-error",
+          )}
+        />
+        <span className="truncate text-xs font-semibold">{label}</span>
+      </div>
+      {minimal && (
+        <span
+          className={cn(
+            "pl-5 text-[0.7rem] font-medium",
+            active ? "text-status-free" : "text-status-error",
+          )}
+        >
+          {statusLabel}
+        </span>
+      )}
     </div>
   );
 }

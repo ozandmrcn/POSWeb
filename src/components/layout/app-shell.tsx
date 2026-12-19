@@ -26,6 +26,7 @@ import {
   UsersRound,
   CreditCard,
   BellRing,
+  TestTube2,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ import {
   type NavbarApp,
 } from "@/features/settings/local-settings";
 import { useTableRequestUnread } from "@/features/requests/hooks/use-table-request-unread";
+import { pushDemoNotification } from "@/features/requests/notifications";
 
 type NavItem = {
   key:
@@ -49,6 +51,7 @@ type NavItem = {
     | "reports"
     | "profile"
     | "requests"
+    | "notificationTest"
     | NavbarApp;
   href: string;
   icon: LucideIcon;
@@ -73,6 +76,12 @@ const NAVBAR_APP_ITEMS: NavItem[] = [
   { key: "subscription", href: "/subscription", icon: CreditCard },
   { key: "settings", href: "/settings", icon: Settings2 },
 ];
+
+const DEV_NOTIFICATION_ITEM: NavItem = {
+  key: "notificationTest",
+  href: "#notification-test",
+  icon: TestTube2,
+};
 
 const focusClassName =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -142,7 +151,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       return true;
     });
   /* Home stays reachable; every other navbar entry follows the saved order. */
-  const visibleDockItems = [DOCK_ITEMS[0], ...configuredNavbarItems];
+  const visibleDockItems = [
+    DOCK_ITEMS[0],
+    ...configuredNavbarItems,
+    ...(process.env.NODE_ENV === "development" ? [DEV_NOTIFICATION_ITEM] : []),
+  ];
 
   return (
     <div className="pos-os-wallpaper flex h-dvh flex-col overflow-hidden">
@@ -179,6 +192,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
                 title={label}
+                onClick={
+                  item.key === "notificationTest"
+                    ? (event) => {
+                        event.preventDefault();
+                        pushDemoNotification();
+                      }
+                    : undefined
+                }
                 className={cn(
                   "relative touch-target grid size-11 shrink-0 place-items-center rounded-2xl transition sm:size-12",
                   focusClassName,

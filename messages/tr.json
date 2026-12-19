@@ -137,6 +137,7 @@
       "stock": "Stok",
       "qrMenus": "QR menüler",
       "requests": "İstekler",
+      "notificationTest": "Test bildirimi oluştur",
       "requestsUnread": "{count} okunmamış istek",
       "workspace": "Çalışma alanları"
     },
@@ -227,6 +228,8 @@
     "launcherEyebrow": "Uygulama başlatıcı",
     "launcherTitle": "Bir çalışma alanı açın",
     "mobileLauncherLabel": "Mobil uygulama başlatıcı",
+    "launcherPagesLabel": "Uygulama sayfaları",
+    "launcherPageLabel": "Uygulama {page}. sayfasına git",
     "mobileLauncherPage": "Uygulama sayfası {page}",
     "sessionLink": "Oturum merkezini aç",
     "appCount": "{count, plural, one {# uygulama} other {# uygulama}}",
@@ -249,6 +252,22 @@
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
     "notifications": {
+      "table-request": {
+        "title": "Yeni masa isteği",
+        "body": "Bir misafir servis bekliyor."
+      },
+      "demo-one": {
+        "title": "Test bildirimi",
+        "body": "Bildirim animasyonu çalışıyor."
+      },
+      "demo-two": {
+        "title": "Servis hareketi",
+        "body": "Geliştirme ortamında rastgele bir bildirim geldi."
+      },
+      "demo-three": {
+        "title": "Mutfak güncellemesi",
+        "body": "Bu, test amacıyla oluşturulmuş simüle bir bildirimdir."
+      },
       "one": {
         "title": "Bildirimler hazır",
         "body": "Yeni servis güncellemeleri burada görünecek."

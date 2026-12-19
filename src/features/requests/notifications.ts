@@ -4,9 +4,29 @@ import { readLocalLauncherSettings } from "@/features/settings/local-settings";
 
 let unreadCount = 0;
 const listeners = new Set<() => void>();
+const dashboardNotifications: DashboardNotification[] = [];
+
+export type DashboardNotificationKind =
+  "table-request" | "demo-one" | "demo-two" | "demo-three";
+
+export type DashboardNotification = {
+  id: string;
+  kind: DashboardNotificationKind;
+  createdAt: number;
+};
 
 function emit() {
   for (const listener of listeners) listener();
+}
+
+function addDashboardNotification(kind: DashboardNotificationKind): void {
+  dashboardNotifications.unshift({
+    id: `${kind}-${Date.now()}-${Math.random()}`,
+    kind,
+    createdAt: Date.now(),
+  });
+  dashboardNotifications.splice(6);
+  emit();
 }
 
 function playNotificationSound() {
@@ -36,8 +56,28 @@ function playNotificationSound() {
 
 export function notifyNewTableRequest(): void {
   unreadCount += 1;
+  addDashboardNotification("table-request");
   playNotificationSound();
-  emit();
+}
+
+export function pushDemoNotification(): void {
+  const kinds: DashboardNotificationKind[] = [
+    "demo-one",
+    "demo-two",
+    "demo-three",
+  ];
+  addDashboardNotification(kinds[Math.floor(Math.random() * kinds.length)]);
+}
+
+export function getDashboardNotifications(): DashboardNotification[] {
+  return [...dashboardNotifications];
+}
+
+export function subscribeDashboardNotifications(
+  listener: () => void,
+): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 export function markTableRequestsRead(): void {
