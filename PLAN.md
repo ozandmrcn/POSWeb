@@ -2255,7 +2255,7 @@ e-documents on closed bills, defaulting to hidden.
     five-column cards with accessible previous/next arrows, retained dots for smaller layouts,
     shifted notification entrance animation from left to right, and strengthened rounded card shadows
     without changing the palette.
-  - Commit: pending.
+  - Commit: `984259b`.
   - Checks: full unit suite passed (74 files / 554 tests), format, lint, i18n parity and diff checks
     passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error in
     `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
