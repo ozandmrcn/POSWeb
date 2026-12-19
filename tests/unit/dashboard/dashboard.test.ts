@@ -86,6 +86,9 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("dismissDashboardNotification");
     expect(launcher).toContain("launcherPreviousPage");
     expect(launcher).toContain("launcherNextPage");
+    expect(launcher).toContain("function NotificationRail");
+    expect(launcher).toContain('title={t("notificationsTitle")}');
+    expect(launcher).toContain('className="flex w-full flex-col gap-3 lg:hidden"');
     expect(launcher).toContain('mobile && "size-12"');
     expect(launcher).toContain('mobile && "hidden"');
   });

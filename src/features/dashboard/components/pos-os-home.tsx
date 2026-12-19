@@ -313,7 +313,7 @@ export function PosOsHome() {
                 {businessName ?? t("unknownBusiness")}
               </p>
             </div>
-            <div className="hidden items-center gap-2 sm:flex">
+            <div className="hidden items-center gap-2 lg:flex">
               <SystemStatusPanel indicatorsOnly />
               <Link
                 href="/signed-in"
@@ -327,7 +327,7 @@ export function PosOsHome() {
               <ThemeSwitcher />
             </div>
           </div>
-          <div className="flex w-full flex-col gap-3 md:hidden">
+          <div className="flex w-full flex-col gap-3 lg:hidden">
             <SystemStatusPanel indicatorsOnly />
             <div className="flex items-center justify-end gap-2">
               <Link
@@ -392,38 +392,66 @@ export function PosOsHome() {
                 onPageChange={setCurrentPage}
               />
             </div>
+            <div className="mt-8 md:hidden">
+              <NotificationRail
+                items={notificationItems}
+                animated={dashboardNotifications.length > 0}
+                title={t("notificationsTitle")}
+                mobile
+              />
+            </div>
           </section>
           <aside className="hidden min-h-0 min-w-0 overflow-hidden md:block">
-            <section
-              aria-labelledby="notifications-title"
-              className="pos-os-scrollbar h-full min-w-0 overflow-y-auto pr-1"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2
-                    id="notifications-title"
-                    className="text-xl font-semibold"
-                  >
-                    {t("notificationsTitle")}
-                  </h2>
-                </div>
-                <BellRing aria-hidden="true" className="size-5 text-primary" />
-              </div>
-              <div className="mt-5 space-y-2">
-                {notificationItems.map((item) => (
-                  <DashboardNotificationRow
-                    key={item.id}
-                    item={item}
-                    animated={dashboardNotifications.length > 0}
-                    dismissible={dashboardNotifications.length > 0}
-                  />
-                ))}
-              </div>
-            </section>
+            <NotificationRail
+              items={notificationItems}
+              animated={dashboardNotifications.length > 0}
+              title={t("notificationsTitle")}
+            />
           </aside>
         </div>
       </div>
     </main>
+  );
+}
+
+function NotificationRail({
+  items,
+  animated,
+  title,
+  mobile = false,
+}: {
+  items: { id: string; title: string; body: string }[];
+  animated: boolean;
+  title: string;
+  mobile?: boolean;
+}) {
+  return (
+    <section
+      aria-labelledby="notifications-title"
+      className={cn(
+        "min-w-0",
+        mobile
+          ? "max-h-72 overflow-y-auto"
+          : "pos-os-scrollbar h-full overflow-y-auto pr-1",
+      )}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="notifications-title" className="text-xl font-semibold">
+          {title}
+        </h2>
+        <BellRing aria-hidden="true" className="size-5 text-primary" />
+      </div>
+      <div className="mt-5 space-y-2">
+        {items.map((item) => (
+          <DashboardNotificationRow
+            key={item.id}
+            item={item}
+            animated={animated}
+            dismissible={animated}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 

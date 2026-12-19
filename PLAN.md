@@ -2262,6 +2262,17 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
     locales, both themes, 200% zoom and real devices remain unverified.
 
+- [x] Web PLAN 15.4al (agent) Show dashboard notifications on phone layouts.
+  - Done: moved the notification rail below the mobile launcher, kept it internally scrollable for
+    long feeds, and split tablet portrait controls into a compact non-desktop header arrangement so
+    locale and theme controls remain visible. Desktop notifications still use the right rail.
+  - Commit: pending.
+  - Checks: focused dashboard and status tests passed (2 files / 10 tests); format, lint and i18n
+    parity passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error
+    in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
 [x] Web PLAN 15.4ah (agent) Add paged OS launcher navigation and development notification testing.
   - Done: changed the dashboard launcher to fixed two-row pages (4 apps on phones, 6 on tablets,
     8 on large screens) with touch swipe, animated page transitions and accessible dot indicators;
