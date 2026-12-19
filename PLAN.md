@@ -2277,7 +2277,7 @@ e-documents on closed bills, defaulting to hidden.
   - Done: removed the six-item local cap, kept notification headers fixed above the scrollable list,
     changed dismissal to a rightward touch swipe that follows the finger, and added a smooth
     translate-and-fade exit. Mobile header controls are centered in the available row.
-  - Commit: pending.
+  - Commit: `bbcfc4f`.
   - Checks: dashboard and notification tests passed (2 files / 10 tests); format, lint and i18n
     parity passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error
     in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
