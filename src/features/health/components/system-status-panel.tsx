@@ -11,8 +11,8 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { RefreshCw, Signal, SignalZero } from "lucide-react";
 import { useHealthCheck } from "../hooks/use-health-check";
-import { getRealtimeOrigin } from "@/features/bills/realtime";
 import { useRealtimeStatus } from "@/features/bills/realtime-status";
+import { useMe } from "@/features/auth/hooks/use-me";
 import { cn } from "@/lib/utils";
 
 type HealthState = "checking" | "online" | "offline";
@@ -22,6 +22,7 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
   const locale = useLocale();
   const health = useHealthCheck();
   const realtimeStatus = useRealtimeStatus();
+  const me = useMe();
   const [browserOnline, setBrowserOnline] = useState(() =>
     typeof navigator === "undefined" ? true : navigator.onLine,
   );
@@ -58,6 +59,10 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
         : realtimeStatus === "error"
           ? t("realtimeError")
           : t("realtimeDisconnected");
+  const connectedUserName =
+    typeof me.data?.userName === "string" ? me.data.userName : null;
+  const activeBusinessName =
+    typeof me.data?.businessName === "string" ? me.data.businessName : null;
 
   return (
     <section
@@ -132,13 +137,11 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
         <>
           <dl className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <dt className="text-sm text-muted-foreground">{t("backend")}</dt>
+              <dt className="text-sm text-muted-foreground">
+                {t("connectedUser")}
+              </dt>
               <dd className="mt-1 font-medium">
-                {backendState === "checking"
-                  ? t("checking")
-                  : backendState === "online"
-                    ? t("online")
-                    : t("offline")}
+                {connectedUserName ?? t("unknown")}
               </dd>
             </div>
             <div>
@@ -147,18 +150,18 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">
-                {t("apiOrigin")}
+                {t("activeBusiness")}
               </dt>
               <dd
-                className="mt-1 truncate font-mono text-sm"
-                title={getRealtimeOrigin()}
+                className="mt-1 truncate font-medium"
+                title={activeBusinessName ?? undefined}
               >
-                {getRealtimeOrigin()}
+                {activeBusinessName ?? t("unknown")}
               </dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">
-                {t("lastCheck")}
+                {t("lastUpdated")}
               </dt>
               <dd className="mt-1 font-medium">{checkedLabel}</dd>
             </div>
@@ -174,7 +177,7 @@ export function SystemStatusPanel({ compact = false }: { compact?: boolean }) {
               aria-hidden="true"
               className={cn("size-4", health.isFetching && "animate-spin")}
             />
-            {t("retry")}
+            {t("sync")}
           </button>
         </>
       )}

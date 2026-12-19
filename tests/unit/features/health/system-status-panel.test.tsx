@@ -15,6 +15,14 @@ vi.mock("@/features/health/hooks/use-health-check", () => ({
 vi.mock("@/features/bills/realtime-status", () => ({
   useRealtimeStatus: realtimeMock,
 }));
+vi.mock("@/features/auth/hooks/use-me", () => ({
+  useMe: () => ({
+    data: {
+      userName: "Ayşe Yılmaz",
+      businessName: "Cafe Mavi",
+    },
+  }),
+}));
 
 function renderPanel() {
   return render(
@@ -44,8 +52,10 @@ describe("SystemStatusPanel", () => {
 
     renderPanel();
 
-    expect(screen.getByText("Backend reachable")).not.toBeNull();
-    expect(screen.getByText("Connected")).not.toBeNull();
+    expect(screen.getByText("Server active")).not.toBeNull();
+    expect(screen.getByText("Ayşe Yılmaz")).not.toBeNull();
+    expect(screen.getByText("Cafe Mavi")).not.toBeNull();
+    expect(screen.getByText("Active")).not.toBeNull();
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),
     ).toBe("online");
@@ -65,7 +75,7 @@ describe("SystemStatusPanel", () => {
 
     renderPanel();
 
-    expect(screen.getByText("Backend unavailable")).not.toBeNull();
+    expect(screen.getByText("Server unavailable")).not.toBeNull();
     expect(screen.getByText("Not connected")).not.toBeNull();
     expect(
       screen.getByTestId("system-status-state").getAttribute("data-state"),

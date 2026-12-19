@@ -1913,3 +1913,17 @@ e-documents on closed bills, defaulting to hidden.
     includes the repository's intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no new browser viewport was run for this change. Full mandatory viewport
     matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4j (agent) Make the dashboard live-services status card user-facing.
+  - Done: replaced technical API-origin/backend labels with server status, connected user and active
+    business values from `GET /v1/auth/me`. Realtime connected now reads as active, the timestamp is
+    labelled as the last update, and the action is labelled as sync/update. Added English/Turkish
+    translations and status-panel coverage for the new identity and business context.
+  - Commit: pending.
+  - Checks: mutation changed the healthy server label and made the focused status test fail (1 failed /
+    1 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`,
+    `npm run typecheck`, `npm run i18n:check`, focused status tests (2/2), `npm test -- --run`
+    (71 files / 537 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no new browser viewport was run for this copy/context change. Full mandatory
+    viewport matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
