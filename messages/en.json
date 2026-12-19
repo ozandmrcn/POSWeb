@@ -510,6 +510,10 @@
         "label": "QR menus",
         "description": "Open named guest menus."
       },
+      "requests": {
+        "label": "Requests",
+        "description": "Open and manage service requests."
+      },
       "profile": {
         "label": "Profile",
         "description": "Open identity and account settings."

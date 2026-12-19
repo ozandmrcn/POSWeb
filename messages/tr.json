@@ -513,6 +513,10 @@
         "label": "QR menüler",
         "description": "Adlandırılmış misafir menülerini açın."
       },
+      "requests": {
+        "label": "İstekler",
+        "description": "Servis isteklerini açın ve yönetin."
+      },
       "profile": {
         "label": "Profil",
         "description": "Kimlik ve hesap ayarlarını açın."
