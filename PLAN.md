@@ -1134,7 +1134,7 @@ history, authentication/session management and protected design references. Audi
 impersonation, global user search, system configuration and other powers require new backend
 endpoints and are explicitly not faked in the web client.
 
-- [ ] 9R.1 Admin command center: replace `/admin` with a real overview composed from the existing
+- [x] 9R.1 Admin command center: replace `/admin` with a real overview composed from the existing
   cursor-paginated business endpoint. Show backend-derived status counts only for the loaded/known
   result set, a clear pagination state, recent business attention items, and direct actions to the
   business workspace. Do not present client-aggregated values as authoritative SaaS analytics.
@@ -1142,6 +1142,24 @@ endpoints and are explicitly not faked in the web client.
   - Done when: the page has useful loading, error, empty and populated states; every value is
     traceable to an admin API response; no placeholder copy remains; and the overview is covered
     in both locales and all configured Playwright viewport projects.
+  - Completed: replaced the placeholder route with a lazy-loaded, guarded command center using
+    `GET /v1/admin/businesses`. Added server-authoritative loaded-slice metrics, status breakdown,
+    attention queue links, cursor-result disclosure, loading/error/empty states, EN/TR messages,
+    unit coverage and responsive admin shell e2e coverage. No new endpoint or client authority was
+    invented. Code commit: `532fba0`.
+  - Checks: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`,
+    full unit suite (74 files / 557 tests), and `npx playwright test tests/e2e/admin-shell.spec.ts
+    --workers=1` (8/8: EN/TR across phone-320, tablet-portrait, tablet-landscape and desktop)
+    passed. The mutation probe changed the dashboard metric assertion to a missing string and made
+    the focused e2e run fail 2/2; the assertion was restored. Typecheck and production build both
+    remain blocked by the pre-existing `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales/themes: e2e ran EN/TR at 320x568, 768x1024, 1024x768 and 1280x800; each
+    test toggled dark to light and checked the light-mode control. The remaining mandatory
+    viewport matrix, real devices and hosted/live-backend behavior remain unverified.
+  - Docs consulted (2026-12-19): `C:\Users\ozanp\Desktop\POSBackend\README.md`,
+    `C:\Users\ozanp\Desktop\POSBackend\PLAN.md`,
+    `C:\Users\ozanp\Desktop\POSBackend\docs\API-CONVENTIONS.md`, and `docs/openapi.json`.
 
 - [ ] 9R.2 Admin business workspace: make `/admin/businesses` and
   `/admin/businesses/[businessId]` the primary operational workspace with search/filter affordances
