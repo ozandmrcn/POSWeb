@@ -315,9 +315,9 @@ export function PosOsHome() {
   return (
     <main
       data-pos-os-home="true"
-      className="h-full min-h-0 overflow-hidden text-foreground"
+      className="min-h-full overflow-visible text-foreground"
     >
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-[100rem] flex-col gap-2 px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
+      <div className="mx-auto flex min-h-full w-full max-w-[100rem] flex-col gap-2 px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
         <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 sm:size-12">
@@ -377,7 +377,7 @@ export function PosOsHome() {
           </div>
         </header>
 
-        <div className="pos-os-scrollbar grid min-h-0 min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain md:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
+        <div className="pos-os-scrollbar grid min-w-0 flex-1 gap-5 overflow-visible overscroll-contain md:min-h-0 md:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_18rem] lg:overflow-hidden">
           <section
             aria-labelledby="pos-apps-title"
             className="pos-os-scrollbar flex min-h-0 min-w-0 flex-col lg:overflow-y-auto"
@@ -401,7 +401,7 @@ export function PosOsHome() {
             </div>
             <div
               data-mobile-launcher="true"
-              className="pos-os-scrollbar grid min-h-0 flex-1 grid-cols-2 auto-rows-max gap-3 overflow-y-auto overscroll-contain md:hidden"
+              className="pos-os-scrollbar grid grid-cols-2 auto-rows-max gap-3 overscroll-contain md:hidden"
               aria-label={t("mobileLauncherLabel")}
             >
               {visibleApps.map((app, index) => renderAppCard(app, index, true))}

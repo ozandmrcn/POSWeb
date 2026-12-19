@@ -2050,3 +2050,16 @@ e-documents on closed bills, defaulting to hidden.
     the replacement and old menu together.
   - Viewports/locales: no browser session ran for this action; both locales, themes, mandatory
     viewport matrix and real devices remain unverified.
+
+[x] Web PLAN 15.4t (agent) Restore touch scrolling on the mobile dashboard launcher.
+  - Done: removed the nested mobile launcher scroll container and allowed the POS shell's main
+    scroll area to handle the full dashboard height; tablet/desktop constrained scrolling remains.
+  - Commit: pending.
+  - Checks: mutation changed the responsive overflow assertion and made the focused dashboard test
+    fail (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused dashboard tests
+    (1 file / 5 tests), `npm test -- --run` (73 files / 545 tests) and `npm run build` passed.
+    The full test output includes the repository's intentional negative translation fixture message;
+    the suite passed.
+  - Viewports/locales: no live device/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
