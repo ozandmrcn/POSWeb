@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label={t("navLabel")}
           data-app-nav="bottom"
           data-os-dock="true"
-          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-start gap-1 overflow-x-auto rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2 md:max-w-full md:overflow-visible"
+          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-start gap-1 overflow-x-auto rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2 md:w-fit md:max-w-full md:overflow-visible"
         >
           {visibleDockItems.map((item) => {
             const Icon = item.icon;

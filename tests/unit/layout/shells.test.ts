@@ -65,7 +65,7 @@ describe("app shell", () => {
     expect(appShell).toContain("pb-safe");
     expect(appShell).toContain("size-11");
     expect(appShell).toContain("bg-primary text-primary-foreground");
-    expect(appShell).toContain("md:max-w-full md:overflow-visible");
+    expect(appShell).toContain("md:w-fit md:max-w-full md:overflow-visible");
     expect(appShell).not.toContain("md:hidden");
   });
 
