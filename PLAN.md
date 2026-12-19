@@ -2239,7 +2239,7 @@ e-documents on closed bills, defaulting to hidden.
     development-only navbar test action that creates a random local notification and uses the
     existing request sound path for real table requests.
   - Files: dashboard, app shell, request notification store, system status, globals, messages,
-    operating-system design brief and tests. Commit: pending.
+    operating-system design brief and tests. Commit: `d0baa8f`.
   - Checks: the intentional mutation changed the fixed-viewport assertion to require the removed
     `lg:overflow-hidden` class and made 1 test fail; the assertion was restored. `npm run lint --
     --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `git diff --check` and the full
