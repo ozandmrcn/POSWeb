@@ -120,7 +120,7 @@ export function SystemStatusPanel({
         aria-live="polite"
         data-testid="system-status-state"
         data-state={systemOnline ? "online" : "offline"}
-        className="mt-5 grid grid-cols-3 gap-2"
+        className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3"
       >
         <StatusSignal
           icon={Wifi}
