@@ -1822,7 +1822,7 @@ the existing delete action removes the complete grouped product.
     request uses the server's current version. All item controls are disabled while an add/remove
     mutation is pending. Added localized accessible labels and component tests for add/remove calls,
     full-group deletion and the quantity-one disabled state.
-  - Commit: pending.
+  - Commit: `9e88dd6`.
   - Checks: mutation check changed the expected removed item id and made the focused bill test fail
     (1 failed / 15 passed), then the assertion was restored. `npm run typecheck`,
     `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `npm test`
