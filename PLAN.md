@@ -2054,7 +2054,7 @@ e-documents on closed bills, defaulting to hidden.
 [x] Web PLAN 15.4t (agent) Restore touch scrolling on the mobile dashboard launcher.
   - Done: removed the nested mobile launcher scroll container and allowed the POS shell's main
     scroll area to handle the full dashboard height; tablet/desktop constrained scrolling remains.
-  - Commit: pending.
+  - Commit: df2ff67.
   - Checks: mutation changed the responsive overflow assertion and made the focused dashboard test
     fail (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`,
     `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused dashboard tests
