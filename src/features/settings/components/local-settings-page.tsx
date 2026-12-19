@@ -20,7 +20,6 @@ import {
   Percent,
   QrCode,
   ReceiptText,
-  Settings2,
   SlidersHorizontal,
   UserRound,
   UtensilsCrossed,
@@ -55,7 +54,6 @@ const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "requests", icon: BellRing },
   { key: "profile", icon: UserRound },
   { key: "subscription", icon: CreditCard },
-  { key: "settings", icon: Settings2 },
 ];
 
 export function LocalSettingsPage() {
