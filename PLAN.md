@@ -2031,3 +2031,16 @@ e-documents on closed bills, defaulting to hidden.
     includes the repository's intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no hosted browser session was run; both locales, themes, real devices and
     insecure-context browser permission variants remain unverified.
+
+[x] Web PLAN 15.4s (agent) Add QR menu regeneration for a fresh public link.
+  - Done: added a localized, confirmation-protected “Create new QR” card action that POSTs the
+    existing menu name and product IDs as a new QR menu, keeping the previous QR menu as fallback.
+  - Commit: pending.
+  - Checks: mutation changed the regeneration source assertion and made the focused optional-app
+    test fail (1 failed / 2 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
+    (73 files / 545 tests) and `npm run build` passed. `npx playwright test tests/e2e/qr-menu-management.spec.ts
+    --workers=1` was attempted but stopped after the first phone project timed out waiting for the
+    existing mock login redirect to `/en/dashboard`; the QR flow was not reached.
+  - Viewports/locales: unit/build checks only; QR regeneration was not reached in browser E2E, so
+    mandatory viewport matrix, both locales, themes and real devices remain unverified.

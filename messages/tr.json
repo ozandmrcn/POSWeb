@@ -431,6 +431,8 @@
     "showToCustomer": "Müşteriye göster",
     "download": "PNG indir",
     "print": "Kartı yazdır",
+    "regenerate": "Yeni QR oluştur",
+    "regenerateConfirm": "{name} menüsü için yeni QR bağlantısı oluşturulsun mu? Mevcut QR bağlantısı korunur.",
     "qrAlt": "{name} için QR kodu",
     "noImage": "Backend QR görseli döndürmedi."
   },

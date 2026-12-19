@@ -431,6 +431,8 @@
     "showToCustomer": "Show to customer",
     "download": "Download PNG",
     "print": "Print card",
+    "regenerate": "Create new QR",
+    "regenerateConfirm": "Create a new QR link for {name}? The current QR link will be kept.",
     "qrAlt": "QR code for {name}",
     "noImage": "No QR image was returned by the backend."
   },
