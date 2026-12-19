@@ -2076,3 +2076,17 @@ e-documents on closed bills, defaulting to hidden.
     intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no live desktop browser session was run; mandatory viewport matrix, both
     locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4v (agent) Align mobile quick-access settings and fix tablet dashboard dialog usability.
+  - Done: hid the dashboard quick-access configuration section below `md`, matching the fact that
+    the dashboard quick-access panel is not shown on phones. The dashboard dialog now stays within
+    the viewport, scrolls internally when needed, keeps the close action unwrapped, and gives tablet
+    touch rows a reliable manipulation surface.
+  - Commit: pending.
+  - Checks: mutation changed the mobile settings visibility assertion and made the focused tests
+    fail (1 failed / 5 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live tablet/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.

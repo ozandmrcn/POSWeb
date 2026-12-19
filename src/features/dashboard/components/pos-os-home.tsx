@@ -511,7 +511,7 @@ function QuickAccessDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-foreground/40 p-4"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-foreground/40 p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -521,10 +521,10 @@ function QuickAccessDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-access-dialog-title"
-        className="w-full max-w-lg rounded-3xl border bg-card p-5 text-card-foreground shadow-2xl sm:p-7"
+        className="w-full max-w-lg min-w-0 max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border bg-card p-5 text-card-foreground shadow-2xl sm:p-7"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
+        <div className="flex min-w-0 items-start justify-between gap-4">
+          <div className="min-w-0">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
               {t("quickAccessEyebrow")}
             </p>
@@ -541,7 +541,7 @@ function QuickAccessDialog({
           <button
             type="button"
             onClick={onClose}
-            className="touch-target rounded-2xl border px-3 text-base font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="touch-target shrink-0 whitespace-nowrap rounded-2xl border px-3 text-base font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             {t("close")}
           </button>
@@ -570,7 +570,7 @@ function QuickAccessDialog({
                 }}
                 onDragLeave={() => setDragOverKey(null)}
                 className={cn(
-                  "flex min-h-16 items-center gap-3 rounded-2xl border p-3 text-left transition-[transform,opacity,background-color,border-color] duration-200 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "flex min-h-16 min-w-0 touch-manipulation items-center gap-3 rounded-2xl border p-3 text-left transition-[transform,opacity,background-color,border-color] duration-200 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active && "border-primary bg-primary/10",
                   draggingKey === key && "scale-[0.98] opacity-50",
                   dragOverKey === key &&

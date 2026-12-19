@@ -242,7 +242,10 @@ export function LocalSettingsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="quick-settings-title" className="space-y-4">
+      <section
+        aria-labelledby="quick-settings-title"
+        className="hidden space-y-4 md:block"
+      >
         <div>
           <h2 id="quick-settings-title" className="text-2xl font-semibold">
             {t("quickAccessSettingsTitle")}

@@ -40,6 +40,8 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain('t("moveUp"');
     expect(launcher).toContain('t("moveDown"');
     expect(launcher).toContain('t("quickAccessEmpty")');
+    expect(launcher).toContain("max-h-[calc(100dvh-2rem)] overflow-y-auto");
+    expect(launcher).toContain("shrink-0 whitespace-nowrap");
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 
