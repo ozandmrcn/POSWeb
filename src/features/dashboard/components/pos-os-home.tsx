@@ -14,6 +14,8 @@ import {
   BellRing,
   Building2,
   ChartNoAxesCombined,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   LayoutGrid,
   PackageSearch,
@@ -157,7 +159,7 @@ export function PosOsHome() {
   const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
-  const [pageSize, setPageSize] = useState(8);
+  const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(0);
   const [dashboardNotifications, setDashboardNotifications] = useState(
     getDashboardNotifications,
@@ -171,7 +173,13 @@ export function PosOsHome() {
     );
     const updatePageSize = () => {
       setPageSize(
-        window.innerWidth < 640 ? 4 : window.innerWidth < 1280 ? 6 : 8,
+        window.innerWidth < 640
+          ? 4
+          : window.innerWidth < 1024
+            ? 6
+            : window.innerWidth < 1280
+              ? 8
+              : 10,
       );
     };
     updatePageSize();
@@ -493,7 +501,7 @@ function renderAppCard(
       key={`${app.key}-${mobile ? "mobile" : "desktop"}`}
       href={app.href}
       className={cn(
-        "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-4 lg:min-h-36 xl:min-h-40",
+        "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 shadow-lg shadow-primary/10 backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-3 lg:min-h-32 xl:min-h-32",
         mobile
           ? "min-h-28 items-center justify-center p-2 text-center"
           : "min-h-32 p-3 md:min-h-32",
@@ -516,7 +524,7 @@ function renderAppCard(
             mobile && "justify-center",
           )}
         >
-          <span className="truncate text-lg font-semibold sm:text-xl">
+          <span className="truncate text-base font-semibold sm:text-lg">
             {t(`apps.${app.key}.title`)}
           </span>
           <ArrowUpRight
@@ -527,7 +535,7 @@ function renderAppCard(
             )}
           />
         </span>
-        <span className="mt-1 block line-clamp-2 text-sm leading-5 text-muted-foreground">
+        <span className="mt-1 block line-clamp-2 text-xs leading-4 text-muted-foreground sm:text-sm sm:leading-5">
           {t(`apps.${app.key}.description`)}
         </span>
       </span>
@@ -560,12 +568,13 @@ function LauncherPager({
               key={`launcher-page-${pageIndex}`}
               className={cn(
                 "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
-                !mobile && "sm:grid-cols-3 sm:gap-4 xl:grid-cols-4",
+                !mobile &&
+                  "sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5",
               )}
               aria-hidden={pageIndex !== currentPage}
             >
               {page.map((app, index) =>
-                renderAppCard(app, index + pageIndex * 8, mobile, t),
+                renderAppCard(app, index + pageIndex * 10, mobile, t),
               )}
             </div>
           ))}
@@ -573,9 +582,18 @@ function LauncherPager({
       </div>
       {pages.length > 1 && (
         <div
-          className="mt-4 flex items-center justify-center gap-2"
+          className="mt-3 flex items-center justify-center gap-2"
           aria-label={t("launcherPagesLabel")}
         >
+          <button
+            type="button"
+            aria-label={t("launcherPreviousPage")}
+            disabled={currentPage === 0}
+            onClick={() => onPageChange(Math.max(currentPage - 1, 0))}
+            className="hidden min-h-11 min-w-11 place-items-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition hover:bg-accent disabled:pointer-events-none disabled:opacity-30 lg:grid"
+          >
+            <ChevronLeft aria-hidden="true" className="size-5" />
+          </button>
           {pages.map((_, pageIndex) => (
             <button
               key={`launcher-page-dot-${pageIndex}`}
@@ -584,7 +602,7 @@ function LauncherPager({
               aria-current={pageIndex === currentPage ? "page" : undefined}
               onClick={() => onPageChange(pageIndex)}
               className={cn(
-                "grid min-h-11 min-w-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                "grid min-h-11 min-w-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:hidden",
               )}
             >
               <span
@@ -597,6 +615,17 @@ function LauncherPager({
               />
             </button>
           ))}
+          <button
+            type="button"
+            aria-label={t("launcherNextPage")}
+            disabled={currentPage === pages.length - 1}
+            onClick={() =>
+              onPageChange(Math.min(currentPage + 1, pages.length - 1))
+            }
+            className="hidden min-h-11 min-w-11 place-items-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition hover:bg-accent disabled:pointer-events-none disabled:opacity-30 lg:grid"
+          >
+            <ChevronRight aria-hidden="true" className="size-5" />
+          </button>
         </div>
       )}
     </div>

@@ -84,6 +84,8 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("overflow-y-auto pr-1");
     expect(launcher).toContain("handleTouchMove");
     expect(launcher).toContain("dismissDashboardNotification");
+    expect(launcher).toContain("launcherPreviousPage");
+    expect(launcher).toContain("launcherNextPage");
     expect(launcher).toContain('mobile && "size-12"');
     expect(launcher).toContain('mobile && "hidden"');
   });

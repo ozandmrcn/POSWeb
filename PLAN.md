@@ -1838,7 +1838,7 @@ the existing delete action removes the complete grouped product.
     quantity buttons and the trash action until the request settles. The existing mutation pending
     state remains as a second guard. Added a component test proving the opposite quantity action and
     trash action are disabled while `+` is pending.
-  - Commit: pending.
+  - Commit: `9e88dd6`.
   - Checks: mutation changed the new lock assertion to expect an enabled `-` and made the focused
     bill test fail (1 failed / 17 passed), then it was restored. `npm run typecheck`,
     `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `npm test`
@@ -2236,7 +2236,7 @@ e-documents on closed bills, defaulting to hidden.
     shortened status labels to Connected/Active/Sync (Bağlı/Aktif/Senkronizasyon), stabilized the
     clock width with tabular numerals, tightened the tablet header, changed the session-center icon
     to the workspace Building2 icon, and gave Staff a distinct ContactRound icon.
-  - Commit: pending.
+  - Commit: `9e88dd6`.
   - Checks: mutation probe changed the expected Sync label and made 1 test fail; it was restored.
     Focused dashboard, notification and status tests passed (3 files / 13 tests); full unit suite
     passed (74 files / 554 tests); format, lint, i18n parity and diff checks passed. Typecheck is
@@ -2249,6 +2249,18 @@ e-documents on closed bills, defaulting to hidden.
   - Follow-up only: define and implement the backend/API contract for listing notifications and
     acknowledging or deleting one after the backend deployment is available. The current UI removes
     notifications from the browser-local dashboard store only; no API call or backend change was made.
+
+- [x] Web PLAN 15.4ak (agent) Compact desktop launcher controls and status translations.
+  - Done: added the missing SystemStatus.connected translation, moved desktop paging to compact
+    five-column cards with accessible previous/next arrows, retained dots for smaller layouts,
+    shifted notification entrance animation from left to right, and strengthened rounded card shadows
+    without changing the palette.
+  - Commit: pending.
+  - Checks: full unit suite passed (74 files / 554 tests), format, lint, i18n parity and diff checks
+    passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
 
 [x] Web PLAN 15.4ah (agent) Add paged OS launcher navigation and development notification testing.
   - Done: changed the dashboard launcher to fixed two-row pages (4 apps on phones, 6 on tablets,
