@@ -41,6 +41,9 @@ test("counter sale goes from barcode to payment and close without a table", asyn
   await barcode.press("Enter");
   await expect(page.getByText("Barcode coffee")).toBeVisible();
 
+  await page.getByRole("button", { name: "Send and print ticket" }).click();
+  await expect(page.getByRole("heading", { name: "Bar" })).toBeVisible();
+
   const addTenPercentDiscount = async () => {
     await page.getByRole("button", { name: "Add discount" }).click();
     const dialog = page.getByRole("dialog");

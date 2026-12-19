@@ -32,6 +32,7 @@ import type {
   FiscalRecord,
   InvoiceRequest,
   Receipt,
+  SendBillResponse,
 } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -47,6 +48,7 @@ import { useCloseBill } from "../hooks/use-close-bill";
 import { useMoveBill } from "../hooks/use-move-bill";
 import { useRecordBillPayment } from "../hooks/use-record-bill-payment";
 import { useVoidBillPayment } from "../hooks/use-void-bill-payment";
+import { useSendBill } from "../hooks/use-send-bill";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
@@ -397,6 +399,94 @@ function BillReceiptPanel({
             nonFiscal: t("receiptNonFiscal"),
           })}
         </pre>
+      )}
+    </section>
+  );
+}
+
+function KitchenTicketPanel({
+  bill,
+  businessId,
+  canSend,
+}: {
+  bill: Bill;
+  businessId: string | null;
+  canSend: boolean;
+}) {
+  const t = useTranslations("BillsPage");
+  const sendBill = useSendBill({ businessId });
+  const [ticket, setTicket] = useState<SendBillResponse | null>(null);
+
+  useEffect(() => {
+    if (!ticket) return;
+    window.print();
+  }, [ticket]);
+
+  const handleSend = async () => {
+    const response = await sendBill.mutateAsync({
+      billId: bill.id,
+      version: bill.version,
+    });
+    if (response.stations.length > 0) setTicket(response);
+  };
+
+  return (
+    <section className="receipt-print-surface rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+            {t("kitchenTicketEyebrow")}
+          </p>
+          <h2 className="mt-2 text-xl font-semibold">
+            {t("kitchenTicketTitle")}
+          </h2>
+          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+            {t("kitchenTicketBody")}
+          </p>
+        </div>
+        {canSend && (
+          <Button
+            type="button"
+            size="lg"
+            onClick={() => void handleSend()}
+            disabled={sendBill.isPending}
+          >
+            {sendBill.isPending
+              ? t("sendingKitchenTicket")
+              : t("sendKitchenTicket")}
+          </Button>
+        )}
+      </div>
+      {ticket && (
+        <div className="mt-4 grid gap-3">
+          {ticket.stations.map((station) => (
+            <div
+              key={station.station}
+              className="rounded-2xl border bg-background p-4"
+            >
+              <h3 className="font-semibold">
+                {t(
+                  station.station === "KITCHEN"
+                    ? "kitchenStation"
+                    : "barStation",
+                )}
+              </h3>
+              <ul className="mt-2 grid gap-2 text-sm">
+                {station.items.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-3">
+                    <span>{item.productName}</span>
+                    <span className="font-semibold">×{item.quantity}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      {sendBill.isSuccess && ticket === null && (
+        <p className="mt-4 text-sm text-muted-foreground">
+          {t("noKitchenItems")}
+        </p>
       )}
     </section>
   );
@@ -1459,6 +1549,11 @@ export function BillsPageContent() {
   const canManageBill =
     (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
+  const canSendKitchenTicket =
+    (me.data?.userRole === "OWNER" ||
+      me.data?.userRole === "CASHIER" ||
+      me.data?.userRole === "WAITER") &&
+    me.data?.businessStatus === "ACTIVE";
   const billIsOpen = bill?.status === "OPEN";
   const freeTables = (tables.data?.data ?? []).filter(
     (table) =>
@@ -2117,6 +2212,13 @@ export function BillsPageContent() {
                   )}
                 {showReceiptActions && (
                   <div className="mt-4">
+                    {billIsOpen && (
+                      <KitchenTicketPanel
+                        bill={bill}
+                        businessId={businessId}
+                        canSend={canSendKitchenTicket}
+                      />
+                    )}
                     <BillReceiptPanel
                       billId={bill.id}
                       businessId={businessId}

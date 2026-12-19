@@ -1409,6 +1409,40 @@ export const handlers = [
       { status: 201 },
     );
   }),
+
+  http.post(`${API_BASE}/v1/bills/:billId/send`, ({ request, params }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+        { status: 401 },
+      );
+    }
+    if (!request.headers.get("Idempotency-Key")) {
+      return HttpResponse.json(
+        { error: { code: "VALIDATION_FAILED", message: "Missing key." } },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      stations: [
+        {
+          station: "KITCHEN",
+          items: [
+            {
+              id: "item-1",
+              productName: "Mock coffee",
+              quantity: 2,
+              note: null,
+            },
+          ],
+        },
+      ],
+      bill: {
+        id: String(params.billId),
+        version: 2,
+      },
+    });
+  }),
   http.delete(`${API_BASE}/v1/bills/:billId/items/:itemId`, ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(

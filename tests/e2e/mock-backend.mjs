@@ -680,6 +680,7 @@ const server = createServer(async (request, response) => {
       cancelledAt: null,
       cancellationReason: null,
       cancelledByUserId: null,
+      sentItemIds: [],
     };
     e2eBills.set(bill.id, bill);
     broadcastBillUpdated(auth.user.businessId, bill, null);
@@ -722,6 +723,45 @@ const server = createServer(async (request, response) => {
     };
     e2eBills.set(updated.id, updated);
     sendJson(response, 200, updated);
+    return;
+  }
+
+  const billSendMatch = path.match(/^\/v1\/bills\/([^/]+)\/send$/);
+  if (billSendMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billSendMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const sentItemIds = new Set(existing.sentItemIds ?? []);
+    const unsentItems = existing.items.filter(
+      (item) => !sentItemIds.has(item.id),
+    );
+    const updated = {
+      ...existing,
+      sentItemIds: [...sentItemIds, ...unsentItems.map((item) => item.id)],
+      version: existing.version + (unsentItems.length > 0 ? 1 : 0),
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, {
+      stations:
+        unsentItems.length > 0
+          ? [
+              {
+                station: "BAR",
+                items: unsentItems.map((item) => ({
+                  id: item.id,
+                  productName: item.productName,
+                  quantity: item.quantity,
+                  note: item.note,
+                })),
+              },
+            ]
+          : [],
+      bill: updated,
+    });
     return;
   }
 

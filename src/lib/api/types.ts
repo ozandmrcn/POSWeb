@@ -269,6 +269,7 @@ export type MoveBillRequest = Schemas["MoveBillRequestDto"];
 export type CancelBillRequest = Schemas["CancelBillRequestDto"];
 export type ApplyBillDiscountRequest = Schemas["ApplyBillDiscountRequestDto"];
 export type RecordBillPaymentRequest = Schemas["RecordBillPaymentRequestDto"];
+export type SendBillResponse = Schemas["SendBillResponseDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 /* ------------------------------------------------------------------ */

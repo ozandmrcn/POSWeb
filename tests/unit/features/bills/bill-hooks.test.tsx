@@ -25,6 +25,7 @@ import { useOpenBill } from "@/features/bills/hooks/use-open-bill";
 import { useRecordBillPayment } from "@/features/bills/hooks/use-record-bill-payment";
 import { useRemoveBillDiscount } from "@/features/bills/hooks/use-remove-bill-discount";
 import { useRemoveBillItem } from "@/features/bills/hooks/use-remove-bill-item";
+import { useSendBill } from "@/features/bills/hooks/use-send-bill";
 import { useVoidBillPayment } from "@/features/bills/hooks/use-void-bill-payment";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
@@ -176,6 +177,36 @@ describe("bill read hooks", () => {
       totalKurus: 19000,
     });
     expect(disabled.result.current.fetchStatus).toBe("idle");
+  });
+});
+
+describe("useSendBill", () => {
+  it("sends the bill with its version and returns station-grouped ticket lines", async () => {
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useSendBill({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    let response: Awaited<ReturnType<typeof result.current.mutateAsync>>;
+    await act(async () => {
+      response = await result.current.mutateAsync({
+        billId: BILL_ID,
+        version: 1,
+        idempotencyKey: "send-ticket-key-0000000001",
+      });
+    });
+
+    expect(response!.stations[0]).toMatchObject({
+      station: "KITCHEN",
+      items: [{ productName: "Mock coffee", quantity: 2 }],
+    });
+    expect(response!.bill).toMatchObject({ id: BILL_ID, version: 2 });
   });
 });
 
