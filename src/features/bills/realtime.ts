@@ -15,6 +15,7 @@ import type { Bill, ListResponse } from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { billKeys } from "./keys";
 import { requestKeys } from "@/features/requests/keys";
+import { notifyNewTableRequest } from "@/features/requests/notifications";
 import { beginRealtimeConnection } from "./realtime-status";
 
 export interface BillUpdatedPayload {
@@ -25,6 +26,7 @@ export interface BillUpdatedPayload {
 export interface TableRequestUpdatedPayload {
   id: string;
   version: number;
+  status?: string;
 }
 
 export function reconcileTableRequestUpdated(
@@ -210,6 +212,7 @@ export function connectBillRealtime({
 
   const handleTableRequestUpdated = (payload: TableRequestUpdatedPayload) => {
     if (!disposed) {
+      if (payload.status === "PENDING") notifyNewTableRequest();
       reconcileTableRequestUpdated(queryClient, businessId, payload);
     }
   };

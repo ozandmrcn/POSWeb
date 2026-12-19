@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BellRing, Check, CircleAlert, HandPlatter, X } from "lucide-react";
 import { Banner } from "@/components/banner";
@@ -23,6 +23,7 @@ import { useAcceptTableRequest } from "../hooks/use-accept-table-request";
 import { useRejectTableRequest } from "../hooks/use-reject-table-request";
 import { useCompleteTableRequest } from "../hooks/use-complete-table-request";
 import { useCancelTableRequest } from "../hooks/use-cancel-table-request";
+import { markTableRequestsRead } from "../notifications";
 import type {
   TableRequest,
   TableRequestStatus,
@@ -70,6 +71,10 @@ export function RequestsPageContent() {
   const [rejecting, setRejecting] = useState<TableRequest | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    markTableRequestsRead();
+  }, []);
 
   const tables = useListTables({
     businessId,

@@ -38,6 +38,7 @@ import {
   type LocalLauncherSettings,
   type NavbarApp,
 } from "@/features/settings/local-settings";
+import { useTableRequestUnread } from "@/features/requests/hooks/use-table-request-unread";
 
 type NavItem = {
   key:
@@ -99,6 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
+  const unreadRequests = useTableRequestUnread();
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -163,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           aria-label={t("navLabel")}
           data-app-nav="bottom"
           data-os-dock="true"
-          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-between gap-1 rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2"
+          className="pos-os-dock mx-auto flex w-full max-w-xl items-center justify-start gap-1 overflow-x-auto rounded-3xl border bg-card/85 p-1 shadow-xl shadow-primary/10 backdrop-blur sm:justify-center sm:gap-3 sm:p-2"
         >
           {visibleDockItems.map((item) => {
             const Icon = item.icon;
@@ -178,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-label={label}
                 title={label}
                 className={cn(
-                  "touch-target grid size-11 shrink-0 place-items-center rounded-2xl transition sm:size-12",
+                  "relative touch-target grid size-11 shrink-0 place-items-center rounded-2xl transition sm:size-12",
                   focusClassName,
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
@@ -186,6 +188,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               >
                 <Icon aria-hidden="true" className="size-5" />
+                {item.key === "requests" && unreadRequests > 0 && (
+                  <span
+                    aria-label={t("nav.requestsUnread", {
+                      count: unreadRequests,
+                    })}
+                    className="absolute right-0 top-0 grid min-w-5 -translate-y-1/3 translate-x-1/3 place-items-center rounded-full bg-destructive px-1 text-xs font-bold text-destructive-foreground"
+                  >
+                    {unreadRequests > 99 ? "99+" : unreadRequests}
+                  </span>
+                )}
                 <span className="sr-only">{label}</span>
               </Link>
             );

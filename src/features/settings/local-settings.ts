@@ -4,7 +4,7 @@
  * select a tenant, change a role or alter receipt/business behavior.
  */
 export type OptionalLauncherApp =
-  "stock" | "qrMenus" | "discounts" | "barcodeEnabled";
+  "stock" | "qrMenus" | "discounts" | "barcodeEnabled" | "requestSound";
 export type LauncherApp =
   | "tables"
   | "bills"
@@ -27,6 +27,7 @@ export interface LocalLauncherSettings {
   discounts: boolean;
   receiptActions: boolean;
   barcodeEnabled: boolean;
+  requestSound: boolean;
   quickAccessApps: QuickAccessApp[];
   navbarApps: NavbarApp[];
 }
@@ -41,6 +42,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   discounts: true,
   receiptActions: true,
   barcodeEnabled: true,
+  requestSound: true,
   quickAccessApps: [
     "tables",
     "bills",
@@ -54,7 +56,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
     "subscription",
     "settings",
   ],
-  navbarApps: ["tables", "bills", "menu", "reports", "profile"],
+  navbarApps: ["tables", "bills", "menu", "reports", "requests", "profile"],
 };
 
 export function parseLocalLauncherSettings(
@@ -72,9 +74,12 @@ export function parseLocalLauncherSettings(
       continue;
     }
     if (key === "navbar") {
-      settings.navbarApps = (state ?? "")
+      const parsed = (state ?? "")
         .split("|")
         .filter(isLauncherApp) as NavbarApp[];
+      settings.navbarApps = parsed.includes("requests")
+        ? parsed
+        : [...parsed, "requests"];
       continue;
     }
     if (
@@ -82,7 +87,8 @@ export function parseLocalLauncherSettings(
       key === "qrMenus" ||
       key === "discounts" ||
       key === "receiptActions" ||
-      key === "barcodeEnabled"
+      key === "barcodeEnabled" ||
+      key === "requestSound"
     ) {
       settings[key] = state !== "0";
     }
@@ -93,7 +99,7 @@ export function parseLocalLauncherSettings(
 export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
-  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},discounts=${settings.discounts ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},barcodeEnabled=${settings.barcodeEnabled ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
+  return `stock=${settings.stock ? "1" : "0"},qrMenus=${settings.qrMenus ? "1" : "0"},discounts=${settings.discounts ? "1" : "0"},receiptActions=${settings.receiptActions ? "1" : "0"},barcodeEnabled=${settings.barcodeEnabled ? "1" : "0"},requestSound=${settings.requestSound ? "1" : "0"},quickAccess=${settings.quickAccessApps.join("|")},navbar=${settings.navbarApps.join("|")}`;
 }
 
 function isLauncherApp(value: string): value is LauncherApp {

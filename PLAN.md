@@ -1796,3 +1796,19 @@ invalidation, version checks and idempotent actions.
   - Not verified: authenticated hosted request calls, live Socket.IO request events, real devices and
     hosted deployment. The web OpenAPI snapshot predates `table-requests`; feature types use backend
     commit `3ba71df` source DTO/controller until Swagger is refreshed.
+
+[x] Web PLAN 15.4b (agent) Request arrival notification: fix the dashboard launcher translation keys,
+keep Requests in the default POS dock, show an unread count badge, and play an optional local sound on
+new pending table-request events.
+  - Done: added the missing English/Turkish `DashboardOS.apps.requests` messages; Requests is included
+    in migrated and new default navbar settings; pending realtime events increment a tenant-free unread
+    badge and the Requests page clears it on entry. Added a browser Web Audio beep controlled by the
+    local Settings toggle (`requestSound`), without storing request payloads or tokens.
+  - Commit: pending.
+  - Checks: mutation check made the notification test fail (2 received versus 1 expected), then the
+    assertion was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (71 files / 531 tests) and `npm run build` passed. Focused notification
+    test passed 1/1 after restoration.
+  - Viewports/locales: no browser viewport was reached in this follow-up; English/Turkish message parity
+    passed. Both themes, 200% zoom, real devices, live Socket.IO delivery and hosted deployment remain
+    unverified. The existing request E2E remains blocked before the route by the login redirect timeout.

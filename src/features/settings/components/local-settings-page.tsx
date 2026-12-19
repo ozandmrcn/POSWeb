@@ -8,6 +8,7 @@
 import {
   Armchair,
   Barcode,
+  BellRing,
   ChartNoAxesCombined,
   Check,
   CreditCard,
@@ -48,6 +49,7 @@ const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "staffWorkspace", icon: LayoutGrid },
   { key: "stock", icon: PackageSearch },
   { key: "qrMenus", icon: QrCode },
+  { key: "requests", icon: BellRing },
   { key: "profile", icon: UserRound },
   { key: "subscription", icon: CreditCard },
   { key: "settings", icon: Settings2 },
@@ -203,6 +205,14 @@ export function LocalSettingsPage() {
             description={t("barcodeDescription")}
             onToggle={() => toggle("barcodeEnabled")}
             toggleLabel={t("toggleLabel", { app: t("barcodeLabel") })}
+          />
+          <PreferenceToggle
+            active={settings.requestSound}
+            icon={BellRing}
+            label={t("requestSoundLabel")}
+            description={t("requestSoundDescription")}
+            onToggle={() => toggle("requestSound")}
+            toggleLabel={t("toggleLabel", { app: t("requestSoundLabel") })}
           />
         </div>
       </section>

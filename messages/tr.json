@@ -137,6 +137,7 @@
       "stock": "Stok",
       "qrMenus": "QR menüler",
       "requests": "İstekler",
+      "requestsUnread": "{count} okunmamış istek",
       "workspace": "Çalışma alanları"
     },
     "demoAction": "Birincil işlem örneği"
@@ -288,6 +289,10 @@
       "qrMenus": {
         "title": "QR menüler",
         "description": "Misafirlerle paylaşılan menüleri inceleyin."
+      },
+      "requests": {
+        "title": "İstekler",
+        "description": "Servis isteklerini görünür ve akışta tutun."
       },
       "settings": {
         "title": "Ayarlar",
@@ -459,6 +464,8 @@
     "receiptActionsDescription": "Hesap çalışma alanında yazdırma ve yeniden yazdırma işlemlerini gösterin.",
     "barcodeLabel": "Barkod girişi",
     "barcodeDescription": "Hesap çalışma alanında barkod okutma ve giriş kontrolünü gösterin.",
+    "requestSoundLabel": "İstek sesi",
+    "requestSoundDescription": "Yeni masa isteği geldiğinde kısa bir ses çalın.",
     "dockTitle": "Navbar hızlı erişimi",
     "dockBody": "Navbar’da görmek istediğiniz isteğe bağlı araçları seçin. Temel POS hedefleri sabit kalır.",
     "dockCoreNote": "Panel, Masalar, Hesaplar, Menü ve Profil temel hedeflerdir; kaldırılamaz. İsteğe bağlı araçlar yine rolünüze göre filtrelenir.",
