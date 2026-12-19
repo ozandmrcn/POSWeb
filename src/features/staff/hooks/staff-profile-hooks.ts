@@ -305,7 +305,7 @@ export function useGetOwnerStaffProfile(
         () => client.get<Profile>(`/v1/owner/staff-profiles/${userId}`),
         { method: "GET" },
       ),
-    enabled: Boolean(userId),
+    enabled: (options.enabled ?? true) && Boolean(userId),
   });
 }
 

@@ -220,6 +220,14 @@ beforeEach(() => {
     data: {
       data: [
         {
+          id: "owner-1",
+          name: "Test Owner",
+          email: "owner@example.test",
+          role: "OWNER",
+          isActive: true,
+          createdAt: "2026-01-01T09:00:00.000Z",
+        },
+        {
           id: "staff-1",
           name: "Test Cashier",
           email: "cashier@example.test",
@@ -357,6 +365,7 @@ describe("ProfilePageContent basic behavior", () => {
   it("renders staff profiles section for OWNER", async () => {
     renderPage();
     expect(screen.getByText("Staff profiles")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: /Test Owner/i })).toBeNull();
     expect(
       screen.getByRole("button", { name: /Test Cashier/i }),
     ).not.toBeNull();

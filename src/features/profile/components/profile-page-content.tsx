@@ -142,6 +142,7 @@ export function ProfilePageContent() {
   const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
   const selectedStaffProfile = useGetOwnerStaffProfile(selectedStaffId, {
     businessId: activeBusinessId,
+    enabled: isOwner,
   });
   const [nameError, setNameError] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
@@ -690,52 +691,54 @@ export function ProfilePageContent() {
                   </p>
                 ) : (
                   <div className="space-y-2">
-                    {staffList.data?.data.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        onClick={() => setSelectedStaffId(member.id)}
-                        className="w-full touch-target flex items-center gap-3 rounded-xl border bg-background p-3 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      >
-                        <div className="shrink-0 size-10 rounded-full bg-primary/10 grid place-items-center">
-                          {member.role === "OWNER" ? (
-                            <Shield
-                              className="size-5 text-primary"
-                              aria-hidden="true"
-                            />
-                          ) : member.role === "CASHIER" ? (
-                            <UserCheck
-                              className="size-5 text-primary"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <User
-                              className="size-5 text-primary"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-base font-medium">
-                            {member.name}
-                          </p>
-                          <p className="truncate text-sm text-muted-foreground">
-                            {member.email}
-                          </p>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
-                            member.isActive
-                              ? "bg-status-free/10 text-status-free"
-                              : "bg-destructive/10 text-destructive"
-                          }`}
+                    {staffList.data?.data
+                      .filter((member) => member.role !== "OWNER")
+                      .map((member) => (
+                        <button
+                          key={member.id}
+                          type="button"
+                          onClick={() => setSelectedStaffId(member.id)}
+                          className="w-full touch-target flex items-center gap-3 rounded-xl border bg-background p-3 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
-                          {member.isActive
-                            ? t("staffProfiles.statusActive")
-                            : t("staffProfiles.statusInactive")}
-                        </span>
-                      </button>
-                    ))}
+                          <div className="shrink-0 size-10 rounded-full bg-primary/10 grid place-items-center">
+                            {member.role === "OWNER" ? (
+                              <Shield
+                                className="size-5 text-primary"
+                                aria-hidden="true"
+                              />
+                            ) : member.role === "CASHIER" ? (
+                              <UserCheck
+                                className="size-5 text-primary"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <User
+                                className="size-5 text-primary"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-base font-medium">
+                              {member.name}
+                            </p>
+                            <p className="truncate text-sm text-muted-foreground">
+                              {member.email}
+                            </p>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                              member.isActive
+                                ? "bg-status-free/10 text-status-free"
+                                : "bg-destructive/10 text-destructive"
+                            }`}
+                          >
+                            {member.isActive
+                              ? t("staffProfiles.statusActive")
+                              : t("staffProfiles.statusInactive")}
+                          </span>
+                        </button>
+                      ))}
                   </div>
                 )}
               </div>
