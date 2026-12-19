@@ -1804,7 +1804,7 @@ new pending table-request events.
     in migrated and new default navbar settings; pending realtime events increment a tenant-free unread
     badge and the Requests page clears it on entry. Added a browser Web Audio beep controlled by the
     local Settings toggle (`requestSound`), without storing request payloads or tokens.
-  - Commit: pending.
+  - Commit: ee6ee6e.
   - Checks: mutation check made the notification test fail (2 received versus 1 expected), then the
     assertion was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (71 files / 531 tests) and `npm run build` passed. Focused notification
@@ -2035,7 +2035,7 @@ e-documents on closed bills, defaulting to hidden.
 [x] Web PLAN 15.4s (agent) Add QR menu regeneration for a fresh public link.
   - Done: added a localized, confirmation-protected “Create new QR” card action that POSTs the
     existing menu name and product IDs as a new QR menu, keeping the previous QR menu as fallback.
-  - Commit: pending.
+  - Commit: ee6ee6e.
   - Checks: mutation changed the regeneration source assertion and made the focused optional-app
     test fail (1 failed / 2 passed), then it was restored. `npm run lint -- --max-warnings=0`,
     `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
