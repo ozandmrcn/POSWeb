@@ -1297,6 +1297,21 @@ export const handlers = [
         { status: 401 },
       );
     }
+    const body = (await request.json().catch(() => ({}))) as {
+      tableId?: string;
+      billType?: string;
+    };
+    if (body.tableId && !body.billType) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "billType is required for a table bill.",
+          },
+        },
+        { status: 400 },
+      );
+    }
     return HttpResponse.json(
       {
         id: "bill-new",

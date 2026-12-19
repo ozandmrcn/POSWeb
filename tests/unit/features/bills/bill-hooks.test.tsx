@@ -208,6 +208,23 @@ describe("bill mutation hooks", () => {
     });
   });
 
+  it("defaults a table bill to DINE_IN when the table screen omits the type", async () => {
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useOpenBill({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await expect(
+      act(async () => result.current.mutateAsync({ tableId: "table-1" })),
+    ).resolves.toMatchObject({ billType: "DINE_IN" });
+  });
+
   it("useOpenBill rejects with 401 when signed out", async () => {
     const manager = makeManager();
     const { result } = renderHook(
