@@ -2152,3 +2152,13 @@ e-documents on closed bills, defaulting to hidden.
     `git diff --check` passed. No backend or API change was needed.
   - Viewports/locales: no browser viewport was run for this translation-only fix; both locale message
     files were checked by parity, while themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ab (agent) Hide the Settings app from its own launcher settings list.
+  - Done: removed the self-referential Settings row from the local Settings page. Settings remains a
+    permanent final destination in the dashboard and navbar, but is no longer presented as an app it
+    can configure.
+  - Commit: 9c21898.
+  - Checks: focused local-settings tests (2 files / 5 tests), format check, i18n parity and
+    `git diff --check` passed. No backend or API change was needed.
+  - Viewports/locales: no browser viewport was run for this small layout/list correction; both locale
+    message files remain parity-checked, while themes, 200% zoom and real devices remain unverified.
