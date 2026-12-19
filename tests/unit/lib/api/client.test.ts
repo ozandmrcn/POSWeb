@@ -49,6 +49,7 @@ function headerOf(call: CapturedCall, name: string): string | null {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe("ApiClient success path", () => {
@@ -188,6 +189,21 @@ describe("ApiClient mutation headers", () => {
 
   it("generates a different idempotency key per call", () => {
     expect(createIdempotencyKey()).not.toBe(createIdempotencyKey());
+  });
+
+  it("falls back to getRandomValues when randomUUID is unavailable", () => {
+    const getRandomValues = vi.fn((bytes: Uint8Array) => {
+      bytes.fill(7);
+      return bytes;
+    });
+    vi.stubGlobal("crypto", { getRandomValues });
+
+    const key = createIdempotencyKey();
+
+    expect(key).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(getRandomValues).toHaveBeenCalledTimes(1);
   });
 
   it("sends If-Match with the bill version", async () => {
