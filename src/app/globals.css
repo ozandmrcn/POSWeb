@@ -483,11 +483,12 @@
   }
 
   .qr-menu-print-card-active > * {
+    display: none !important;
     visibility: hidden !important;
   }
 
   .qr-menu-print-card-active .qr-menu-print-image {
-    display: block;
+    display: block !important;
     visibility: visible !important;
     width: 160px;
     height: 160px;

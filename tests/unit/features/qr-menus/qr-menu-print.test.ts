@@ -19,6 +19,8 @@ describe("QR menu card printing", () => {
     expect(page).toContain('window.addEventListener("afterprint"');
     expect(styles).toContain(".qr-menu-print-card-active");
     expect(styles).toContain(".qr-menu-print-card-active > *");
+    expect(styles).toContain("display: none !important");
+    expect(styles).toContain("display: block !important");
     expect(styles).toContain(".qr-menu-print-controls");
   });
 });

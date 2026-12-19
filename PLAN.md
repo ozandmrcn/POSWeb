@@ -2006,3 +2006,12 @@ e-documents on closed bills, defaulting to hidden.
     includes the repository's intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no browser print dialog/PDF was generated in this run. Hosted QR menu printing,
     physical printers, both locales, themes and real devices remain unverified.
+
+[x] Web PLAN 15.4q (agent) Remove QR menu card text from print output.
+  - Done: print CSS now removes all direct card children and explicitly displays only the QR image, so
+    the menu title and publication status cannot appear in the print/PDF output.
+  - Commit: pending.
+  - Checks: mutation changed the display-none assertion and made the focused QR print test fail
+    (1 failed / 0 passed), then it was restored. Remaining checks are recorded after this change.
+  - Viewports/locales: no browser print dialog/PDF was generated in this run; hosted QR printing,
+    physical printers, both locales, themes and real devices remain unverified.
