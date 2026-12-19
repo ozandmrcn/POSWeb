@@ -431,6 +431,9 @@
     "showToCustomer": "Show to customer",
     "download": "Download PNG",
     "print": "Print card",
+    "regenerate": "Regenerate QR",
+    "regenerateConfirm": "Create a new QR for {name}? The current menu will be deleted after the new QR is created.",
+    "regenerateError": "The new QR was created, but the old menu could not be deleted. Check the QR Menus list.",
     "qrAlt": "QR code for {name}",
     "noImage": "No QR image was returned by the backend."
   },

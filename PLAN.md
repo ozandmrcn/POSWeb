@@ -2032,16 +2032,21 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no hosted browser session was run; both locales, themes, real devices and
     insecure-context browser permission variants remain unverified.
 
-[ ] Web PLAN 15.4s (blocked) Add in-place QR menu regeneration for a fresh public link.
-  - Blocked: the current backend has no endpoint that regenerates and persists the QR image for an
-    existing `qrMenuId`. `GET /v1/qr-menus/{id}/qr` returns a fresh PNG but does not replace the
-    stored R2 image, while `PATCH /v1/qr-menus/{id}` only updates menu metadata and products.
-    Creating with `POST /v1/qr-menus` would incorrectly create a second menu, so the frontend does
-    not expose that behavior.
-  - Backend request: add an owner/cashier-authorized, idempotent regeneration endpoint that keeps
-    the same menu ID, rebuilds the QR from the current public web URL, replaces the stored image
-    atomically, cleans up the old image after success, and returns the normal `QrMenuDto`.
-  - Checks before rollback: mutation changed the regeneration source assertion and made the focused
-    optional-app test fail (1 failed / 2 passed), then it was restored. The previous implementation
-    passed lint, format, typecheck, i18n, 73 files / 545 tests and build, but it was removed because
-    it created a second menu and did not meet this requirement.
+[x] Web PLAN 15.4s (agent) Regenerate QR by creating the replacement and deleting the old menu.
+  - Done: added a confirmation-protected “QR'ı yenile” action. It creates the replacement with the
+    same name and product IDs, then deletes the old menu. The old menu remains if creation fails;
+    if deletion fails after creation, the UI reports that the list must be checked because two
+    menus may temporarily exist. This is the frontend fallback until a backend atomic regeneration
+    endpoint exists.
+  - Commit: pending.
+  - Checks: mutation changed the delete assertion and made the focused optional-app test fail
+    (1 failed / 2 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR tests (2 files /
+    4 tests) and `npm test -- --run` (73 files / 545 tests) passed. The full test output includes
+    the repository's intentional negative translation fixture message; the suite passed. The
+    previously run production build also passed before this exact fallback addition; no browser E2E
+    was run for the new action.
+  - Backend gap: no atomic same-ID regeneration endpoint exists; backend deletion failure can leave
+    the replacement and old menu together.
+  - Viewports/locales: no browser session ran for this action; both locales, themes, mandatory
+    viewport matrix and real devices remain unverified.

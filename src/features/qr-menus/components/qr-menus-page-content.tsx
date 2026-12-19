@@ -187,6 +187,22 @@ export function QrMenusPageContent() {
     }
   };
 
+  const regenerateMenu = async (menu: QrMenu) => {
+    if (!window.confirm(t("regenerateConfirm", { name: menu.name }))) return;
+    setActionError(null);
+    try {
+      await createMenu.mutateAsync({
+        name: menu.name,
+        productIds: [...menu.productIds],
+      });
+      await deleteMenu.mutateAsync({ qrMenuId: menu.id });
+    } catch (error) {
+      setActionError(
+        isFeatureDisabled(error) ? t("storageDisabled") : t("regenerateError"),
+      );
+    }
+  };
+
   const copyLink = async (menu: QrMenu) => {
     const link =
       typeof menu.menuUrl === "string" ? menu.menuUrl : menu.menuPath;
@@ -428,6 +444,20 @@ export function QrMenusPageContent() {
                     <Printer aria-hidden="true" />
                     {t("print")}
                   </Button>
+                  {canWrite && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="col-span-2"
+                      onClick={() => void regenerateMenu(menu)}
+                      disabled={createMenu.isPending || deleteMenu.isPending}
+                    >
+                      <QrCode aria-hidden="true" />
+                      {createMenu.isPending || deleteMenu.isPending
+                        ? t("saving")
+                        : t("regenerate")}
+                    </Button>
+                  )}
                   {canWrite && (
                     <Button
                       type="button"

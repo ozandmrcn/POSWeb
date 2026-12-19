@@ -40,6 +40,10 @@ describe("optional POS applications", () => {
     expect(qrMenus).toContain('me.data?.userRole === "OWNER"');
     expect(qrMenus).toContain('me.data?.userRole === "CASHIER"');
     expect(qrMenus).toContain("showToCustomer");
+    expect(qrMenus).toContain("regenerateMenu");
+    expect(qrMenus).toContain(
+      "await deleteMenu.mutateAsync({ qrMenuId: menu.id })",
+    );
   });
 
   it("opts the client-driven QR menu route out of instant navigation validation", () => {
