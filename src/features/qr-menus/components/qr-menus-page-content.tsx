@@ -365,7 +365,7 @@ export function QrMenusPageContent() {
                     width={160}
                     height={160}
                     unoptimized
-                    className="mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white object-contain p-2"
+                    className="qr-menu-print-image mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white object-contain p-2"
                   />
                 ) : (
                   <p className="mt-4 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">

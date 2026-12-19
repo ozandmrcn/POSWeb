@@ -1994,3 +1994,15 @@ e-documents on closed bills, defaulting to hidden.
     includes the repository's intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no browser print dialog/PDF was generated in this run. Hosted QR menu printing,
     physical printers, both locales, themes and real devices remain unverified.
+
+[x] Web PLAN 15.4p (agent) Restrict QR menu card print output to the QR image only.
+  - Done: print CSS now hides every selected-card child except the QR image, which is printed as a
+    160x160 standalone image without the card title, URL, product count or action controls.
+  - Commit: pending.
+  - Checks: mutation changed the QR image selector assertion and made the focused QR print test fail
+    (1 failed / 0 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR print test (1/1),
+    `npm test -- --run` (72 files / 542 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no browser print dialog/PDF was generated in this run. Hosted QR menu printing,
+    physical printers, both locales, themes and real devices remain unverified.

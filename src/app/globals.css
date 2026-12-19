@@ -472,12 +472,28 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 160px;
+    height: 160px;
     margin: 0;
+    padding: 0;
     border: 0;
     background: #fff;
     box-shadow: none;
     color: #000;
+  }
+
+  .qr-menu-print-card-active > * {
+    visibility: hidden !important;
+  }
+
+  .qr-menu-print-card-active .qr-menu-print-image {
+    display: block;
+    visibility: visible !important;
+    width: 160px;
+    height: 160px;
+    margin: 0;
+    border: 0;
+    padding: 0;
   }
 
   .qr-menu-print-controls {
