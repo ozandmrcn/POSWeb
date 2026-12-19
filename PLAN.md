@@ -2095,7 +2095,7 @@ e-documents on closed bills, defaulting to hidden.
   - Done: changed the dashboard quick-access list to remain one column through tablet widths and
     switch to two columns only at `lg`, preventing controls and labels from competing in half-width
     rows on tablet portrait.
-  - Commit: pending.
+  - Commit: 4cc523c.
   - Checks: mutation changed the responsive grid assertion and made the focused dashboard test fail
     (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format`,
     `npm run typecheck`, focused dashboard/settings tests (2 files / 6 tests), `npm test -- --run`
