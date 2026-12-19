@@ -1720,55 +1720,6 @@ export function BillsPageContent() {
         </div>
       </header>
 
-      <section className="grid gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-3 sm:p-5">
-        <label className="block">
-          <span className="text-sm font-medium">{t("statusFilter")}</span>
-          <select
-            value={statusFilter}
-            onChange={(event) => {
-              resetBillHistory();
-              setStatusFilter(event.target.value as BillStatus | "ALL");
-            }}
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="OPEN">{t("statusOpen")}</option>
-            <option value="CLOSED">{t("statusClosed")}</option>
-            <option value="CANCELLED">{t("statusCancelled")}</option>
-            <option value="ALL">{t("statusAll")}</option>
-          </select>
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium">{t("billTypeFilter")}</span>
-          <select
-            value={billTypeFilter}
-            onChange={(event) => {
-              resetBillHistory();
-              setBillTypeFilter(event.target.value as BillType | "ALL");
-            }}
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="ALL">{t("billTypeAll")}</option>
-            <option value="DINE_IN">{t("dineIn")}</option>
-            <option value="TAKEAWAY">{t("takeaway")}</option>
-            <option value="COUNTER">{t("counter")}</option>
-          </select>
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium">{t("fiscalFilter")}</span>
-          <select
-            value={fiscalFilter}
-            onChange={(event) => {
-              resetBillHistory();
-              setFiscalFilter(event.target.value as "ALL" | "missing");
-            }}
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="ALL">{t("fiscalAll")}</option>
-            <option value="missing">{t("fiscalMissing")}</option>
-          </select>
-        </label>
-      </section>
-
       {actionError && <Banner variant="error" title={actionError} />}
 
       {billRows.length === 0 ? (
@@ -2846,6 +2797,54 @@ export function BillsPageContent() {
           onRefresh={() => selectedBill.refetch()}
         />
       )}
+      <section className="grid gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-3 sm:p-5">
+        <label className="block">
+          <span className="text-sm font-medium">{t("statusFilter")}</span>
+          <select
+            value={statusFilter}
+            onChange={(event) => {
+              resetBillHistory();
+              setStatusFilter(event.target.value as BillStatus | "ALL");
+            }}
+            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="OPEN">{t("statusOpen")}</option>
+            <option value="CLOSED">{t("statusClosed")}</option>
+            <option value="CANCELLED">{t("statusCancelled")}</option>
+            <option value="ALL">{t("statusAll")}</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium">{t("billTypeFilter")}</span>
+          <select
+            value={billTypeFilter}
+            onChange={(event) => {
+              resetBillHistory();
+              setBillTypeFilter(event.target.value as BillType | "ALL");
+            }}
+            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="ALL">{t("billTypeAll")}</option>
+            <option value="DINE_IN">{t("dineIn")}</option>
+            <option value="TAKEAWAY">{t("takeaway")}</option>
+            <option value="COUNTER">{t("counter")}</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-sm font-medium">{t("fiscalFilter")}</span>
+          <select
+            value={fiscalFilter}
+            onChange={(event) => {
+              resetBillHistory();
+              setFiscalFilter(event.target.value as "ALL" | "missing");
+            }}
+            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <option value="ALL">{t("fiscalAll")}</option>
+            <option value="missing">{t("fiscalMissing")}</option>
+          </select>
+        </label>
+      </section>
       <CameraBarcodeScanner
         open={cameraScannerOpen}
         onClose={() => setCameraScannerOpen(false)}
