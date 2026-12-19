@@ -1927,3 +1927,9 @@ e-documents on closed bills, defaulting to hidden.
     intentional negative translation fixture message; the suite passed.
   - Viewports/locales: no new browser viewport was run for this copy/context change. Full mandatory
     viewport matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4k (agent) Refine Turkish live-service status wording.
+  - Done: changed Turkish server and realtime status copy from `etkin` to the more natural `aktif`.
+  - Commit: pending.
+  - Checks: `npm run i18n:check` and the focused system-status test passed after the copy update.
+  - Viewports/locales: no new browser viewport was run for this copy-only refinement.
