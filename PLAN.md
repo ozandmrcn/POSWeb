@@ -2284,6 +2284,15 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
     locales, both themes, 200% zoom and real devices remain unverified.
 
+- [x] Web PLAN 15.4an (agent) Polish notification dismissal motion and mobile list bounds.
+  - Done: prevented the entrance animation from overriding swipe transforms, extended the smooth
+    rightward fade/collapse before removal, and bounded the mobile notification list so its final row
+    can scroll fully above the OS dock while the title and icon remain fixed.
+  - Commit: pending.
+  - Checks: dashboard and notification tests passed (2 files / 10 tests); format and lint passed.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
 [x] Web PLAN 15.4ah (agent) Add paged OS launcher navigation and development notification testing.
   - Done: changed the dashboard launcher to fixed two-row pages (4 apps on phones, 6 on tablets,
     8 on large screens) with touch swipe, animated page transitions and accessible dot indicators;

@@ -440,7 +440,7 @@ function NotificationRail({
         className={cn(
           "mt-5 space-y-2",
           mobile
-            ? "pos-os-scrollbar max-h-72 overflow-y-auto"
+            ? "pos-os-scrollbar max-h-32 overflow-y-auto pb-3"
             : "pos-os-scrollbar min-h-0 flex-1 overflow-y-auto pr-1",
         )}
       >
@@ -490,7 +490,7 @@ function DashboardNotificationRow({
     if (distance > 96) {
       setIsDismissing(true);
       setOffset(260);
-      window.setTimeout(() => dismissDashboardNotification(item.id), 220);
+      window.setTimeout(() => dismissDashboardNotification(item.id), 320);
       return;
     }
     setOffset(0);
@@ -505,15 +505,16 @@ function DashboardNotificationRow({
       style={{
         transform: `translateX(${offset}px)`,
         opacity: isDismissing ? 0 : 1,
+        maxHeight: isDismissing ? 0 : "12rem",
       }}
       className={cn(
-        "flex min-w-0 touch-pan-y items-start gap-3 rounded-2xl p-3 transition-[opacity,transform] duration-200 ease-out",
+        "flex min-w-0 touch-pan-y items-start gap-3 overflow-hidden rounded-2xl p-3 transition-[max-height,opacity,transform] duration-300 ease-out",
         item.id === "one"
           ? "bg-primary/10"
           : item.id === "two"
             ? "bg-accent/70"
             : "bg-secondary/70",
-        animated && "dashboard-notification-enter",
+        animated && !isDismissing && "dashboard-notification-enter",
         isDismissing && "pointer-events-none",
       )}
     >
