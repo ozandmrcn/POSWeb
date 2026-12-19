@@ -1384,7 +1384,7 @@
     "inviteSubmitting": "Inviting…",
     "inviteCreateAction": "Create",
     "cancelAction": "Cancel",
-    "inviteCreated": "Staff member invited",
+    "inviteCreated": "Invite created. Share this one-time code with the staff member: {code}",
     "inviteErrors": {
       "generic": "Failed to invite staff member.",
       "validation": "Please enter a valid email address.",

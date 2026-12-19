@@ -1387,7 +1387,7 @@
     "inviteSubmitting": "Davet ediliyor…",
     "inviteCreateAction": "Oluştur",
     "cancelAction": "Vazgeç",
-    "inviteCreated": "Personel davet edildi",
+    "inviteCreated": "Davet oluşturuldu. Bu tek kullanımlık kodu personelle paylaşın: {code}",
     "inviteErrors": {
       "generic": "Personel daveti başarısız oldu.",
       "validation": "Lütfen geçerli bir e-posta adresi girin.",

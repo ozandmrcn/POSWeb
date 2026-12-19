@@ -196,6 +196,12 @@ export function StaffPageContent() {
           </button>
         </div>
 
+        {inviteSuccess && (
+          <div className="mt-4">
+            <Banner variant="success" title={inviteSuccess} />
+          </div>
+        )}
+
         {inviteOpen && (
           <div
             className="mt-4 rounded-2xl border bg-accent p-4"
@@ -242,11 +248,6 @@ export function StaffPageContent() {
             {inviteError && (
               <div className="mt-3">
                 <Banner variant="error" title={inviteError} />
-              </div>
-            )}
-            {inviteSuccess && (
-              <div className="mt-3">
-                <Banner variant="success" title={inviteSuccess} />
               </div>
             )}
           </div>

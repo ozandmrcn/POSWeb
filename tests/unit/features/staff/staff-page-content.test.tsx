@@ -6,7 +6,13 @@
  * non-ACTIVE status hides writes and shows the read-only banner.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, cleanup } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  cleanup,
+  waitFor,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import {
@@ -195,5 +201,17 @@ describe("StaffPageContent basic behavior", () => {
     expect(rows.length).toBe(3);
     expect(rows[1].textContent).toContain("Test Cashier");
     expect(rows[2].textContent).toContain("Test Waiter");
+  });
+
+  it("keeps the generated invite code visible after closing the dialog", async () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: /Invite/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Create/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/CAFE-1234/)).not.toBeNull();
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
