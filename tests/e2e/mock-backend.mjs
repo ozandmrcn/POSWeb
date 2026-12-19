@@ -515,6 +515,95 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/table-requests" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [
+        {
+          id: "request-e2e-1",
+          tableId: "table-e2e-1",
+          billId: null,
+          type: "SERVICE",
+          status: "PENDING",
+          note: "Water, please",
+          items: null,
+          createdByUserId: "user-e2e-1",
+          handledByUserId: null,
+          rejectionReason: null,
+          version: 1,
+          createdAt: new Date().toISOString(),
+          acceptedAt: null,
+          completedAt: null,
+          rejectedAt: null,
+          cancelledAt: null,
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/table-requests" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    sendJson(response, 201, {
+      id: "request-e2e-created",
+      tableId: body.tableId,
+      billId: body.billId ?? null,
+      type: body.type ?? "SERVICE",
+      status: "PENDING",
+      note: body.note ?? null,
+      items: body.items ?? null,
+      createdByUserId: auth.user.userId,
+      handledByUserId: null,
+      rejectionReason: null,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      acceptedAt: null,
+      completedAt: null,
+      rejectedAt: null,
+      cancelledAt: null,
+    });
+    return;
+  }
+
+  const tableRequestActionMatch = path.match(
+    /^\/v1\/table-requests\/([^/]+)\/(accept|reject|complete|cancel)$/,
+  );
+  if (tableRequestActionMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const action = tableRequestActionMatch[2];
+    sendJson(response, 200, {
+      id: tableRequestActionMatch[1],
+      tableId: "table-e2e-1",
+      billId: null,
+      type: "SERVICE",
+      status:
+        action === "accept"
+          ? "ACCEPTED"
+          : action === "complete"
+            ? "COMPLETED"
+            : action === "reject"
+              ? "REJECTED"
+              : "CANCELLED",
+      note: "Water, please",
+      items: null,
+      createdByUserId: "user-e2e-1",
+      handledByUserId: auth.user.userId,
+      rejectionReason: action === "reject" ? "Busy" : null,
+      version: 2,
+      createdAt: new Date().toISOString(),
+      acceptedAt: null,
+      completedAt: null,
+      rejectedAt: null,
+      cancelledAt: null,
+    });
+    return;
+  }
+
   if (path === "/v1/categories" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;

@@ -3668,4 +3668,118 @@ export const handlers = [
       });
     },
   ),
+
+  http.get("http://localhost:3000/v1/table-requests", ({ request }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const status = new URL(request.url).searchParams.get("status");
+    const requestRow = {
+      id: "request-1",
+      tableId: "table-1",
+      billId: "bill-1",
+      type: "SERVICE",
+      status: status ?? "PENDING",
+      note: "Water, please",
+      items: null,
+      createdByUserId: "user-1",
+      handledByUserId: null,
+      rejectionReason: null,
+      version: 1,
+      createdAt: "2026-12-19T10:00:00.000Z",
+      acceptedAt: null,
+      completedAt: null,
+      rejectedAt: null,
+      cancelledAt: null,
+    };
+    return HttpResponse.json({
+      data: [requestRow],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+
+  http.post("http://localhost:3000/v1/table-requests", async ({ request }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      type?: string;
+      tableId?: string;
+      note?: string;
+    };
+    return HttpResponse.json(
+      {
+        id: "request-created",
+        tableId: body.tableId,
+        billId: null,
+        type: body.type ?? "SERVICE",
+        status: "PENDING",
+        note: body.note ?? null,
+        items: null,
+        createdByUserId: "user-1",
+        handledByUserId: null,
+        rejectionReason: null,
+        version: 1,
+        createdAt: "2026-12-19T10:00:00.000Z",
+        acceptedAt: null,
+        completedAt: null,
+        rejectedAt: null,
+        cancelledAt: null,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.post(
+    "http://localhost:3000/v1/table-requests/:requestId/:action",
+    ({ request, params }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Missing token.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const action = String(params.action);
+      return HttpResponse.json({
+        id: String(params.requestId),
+        tableId: "table-1",
+        billId: "bill-1",
+        type: "SERVICE",
+        status:
+          action === "accept"
+            ? "ACCEPTED"
+            : action === "complete"
+              ? "COMPLETED"
+              : action === "reject"
+                ? "REJECTED"
+                : "CANCELLED",
+        note: "Water, please",
+        items: null,
+        createdByUserId: "user-1",
+        handledByUserId: "user-1",
+        rejectionReason: action === "reject" ? "Busy" : null,
+        version: 2,
+        createdAt: "2026-12-19T10:00:00.000Z",
+        acceptedAt: null,
+        completedAt: null,
+        rejectedAt: null,
+        cancelledAt: null,
+      });
+    },
+  ),
 ];

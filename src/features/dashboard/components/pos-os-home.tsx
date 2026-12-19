@@ -24,6 +24,7 @@ import {
   UserRound,
   UsersRound,
   UtensilsCrossed,
+  BellRing,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
@@ -52,7 +53,8 @@ type AppDefinition = {
     | "qrMenus"
     | "profile"
     | "subscription"
-    | "settings";
+    | "settings"
+    | "requests";
   href:
     | "/tables"
     | "/bills"
@@ -64,7 +66,8 @@ type AppDefinition = {
     | "/qr-menus"
     | "/profile"
     | "/subscription"
-    | "/settings";
+    | "/settings"
+    | "/requests";
   icon: LucideIcon;
   tone: string;
 };
@@ -117,6 +120,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/qr-menus",
     icon: QrCode,
     tone: "bg-secondary text-secondary-foreground",
+  },
+  {
+    key: "requests",
+    href: "/requests",
+    icon: BellRing,
+    tone: "bg-primary/15 text-primary",
   },
   {
     key: "profile",

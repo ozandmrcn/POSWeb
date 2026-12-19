@@ -14,6 +14,7 @@ export type LauncherApp =
   | "staffWorkspace"
   | "stock"
   | "qrMenus"
+  | "requests"
   | "profile"
   | "subscription"
   | "settings";
@@ -47,6 +48,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
     "reports",
     "staff",
     "staffWorkspace",
+    "requests",
     "stock",
     "qrMenus",
     "subscription",
@@ -104,6 +106,7 @@ function isLauncherApp(value: string): value is LauncherApp {
     "staffWorkspace",
     "stock",
     "qrMenus",
+    "requests",
     "profile",
     "subscription",
     "settings",

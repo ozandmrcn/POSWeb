@@ -25,6 +25,7 @@ import {
   UserRound as StaffWorkspaceIcon,
   UsersRound,
   CreditCard,
+  BellRing,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,7 @@ type NavItem = {
     | "menu"
     | "reports"
     | "profile"
+    | "requests"
     | NavbarApp;
   href: string;
   icon: LucideIcon;
@@ -66,6 +68,7 @@ const NAVBAR_APP_ITEMS: NavItem[] = [
   { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
   { key: "stock", href: "/stock", icon: PackageSearch },
   { key: "qrMenus", href: "/qr-menus", icon: QrCode },
+  { key: "requests", href: "/requests", icon: BellRing },
   { key: "subscription", href: "/subscription", icon: CreditCard },
   { key: "settings", href: "/settings", icon: Settings2 },
 ];

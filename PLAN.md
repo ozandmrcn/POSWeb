@@ -1775,3 +1775,24 @@ agent must not claim phase closure or mark this item complete yet.
 Done when: every Phase 13 item is ticked or explicitly postponed by the owner, and CI is green.
 Done when: every backend feature in the README has a working, tested, translated screen or a documented
 reason it does not (hardware or integrator blocked: fiscal `13.0`, invoices `14.0`).
+
+## Phase 15 web follow-up
+
+[x] Web PLAN 15.4a (agent) Staff table-request workspace: separate `/requests` route for waiter
+service/add-items creation and personal history, plus owner/cashier queue handling with realtime
+invalidation, version checks and idempotent actions.
+  - Done: added the localized Requests workspace, dashboard launcher entry and optional navbar entry.
+    Waiters create/cancel and see their own requests; owners/cashiers accept, reject with a reason and
+    complete requests. The UI uses backend-returned statuses and table IDs, keeps request state in
+    TanStack Query, and invalidates the queue on `table-request.created|updated` socket events.
+  - Backend contract source: backend commit `3ba71df` (`table-requests` controller/DTO/service).
+  - Checks: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (70 files / 530 tests) and `npm run build` passed. Request hook
+    tests passed 2/2; a temporary mutation of the expected `SERVICE` type failed (1 failed / 1
+    passed), then the assertion was restored. The requests Playwright E2E was attempted with one
+    worker but stopped at the existing login redirect timeout before reaching `/requests`.
+  - Viewports/locales: no request browser viewport reached; English/Turkish message parity passed.
+    Both themes, 200% zoom and real devices remain unverified.
+  - Not verified: authenticated hosted request calls, live Socket.IO request events, real devices and
+    hosted deployment. The web OpenAPI snapshot predates `table-requests`; feature types use backend
+    commit `3ba71df` source DTO/controller until Swagger is refreshed.
