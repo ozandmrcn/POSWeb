@@ -12,7 +12,11 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { routing } from "@/i18n/routing";
 
-function Switcher() {
+type LocaleSwitcherProps = {
+  shortLabels?: boolean;
+};
+
+function Switcher({ shortLabels = false }: LocaleSwitcherProps) {
   const activeLocale = useLocale();
   const t = useTranslations("LocaleSwitcher");
   const pathname = usePathname();
@@ -29,9 +33,10 @@ function Switcher() {
               locale={locale}
               hrefLang={locale}
               aria-current={locale === activeLocale ? "page" : undefined}
+              aria-label={t(`languages.${locale}`)}
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
             >
-              {t(`languages.${locale}`)}
+              {shortLabels ? locale.toUpperCase() : t(`languages.${locale}`)}
             </Link>
           </li>
         ))}
@@ -40,10 +45,10 @@ function Switcher() {
   );
 }
 
-export function LocaleSwitcher() {
+export function LocaleSwitcher({ shortLabels = false }: LocaleSwitcherProps) {
   return (
     <Suspense fallback={null}>
-      <Switcher />
+      <Switcher shortLabels={shortLabels} />
     </Suspense>
   );
 }

@@ -60,8 +60,8 @@ describe("POS operating-system dashboard", () => {
     );
   });
 
-  test("uses compact EN/TR controls in both dashboard header layouts", () => {
-    expect(launcher.match(/<LocaleSwitcher compact \/>/g)).toHaveLength(2);
+  test("uses short EN/TR labels in both dashboard header layouts", () => {
+    expect(launcher.match(/<LocaleSwitcher shortLabels \/>/g)).toHaveLength(2);
   });
 
   test("uses the motion-safe reveal utility", () => {
