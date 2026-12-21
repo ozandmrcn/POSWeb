@@ -814,3 +814,48 @@ were not run (nothing to run).
 
 **Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical
 printers, hosted environment, real backend integration.
+
+## Session 2026-12-21: skip-verification re-run (three attempts)
+
+Re-read in order: `C:\Users\ozanp\autodev-instructions.txt`,
+`C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md`, `AGENTS.md`.
+Branch `overnight/web` confirmed (never `main`, no force-push). Uncommitted
+untracked files (`AUTODEV_*`, `AUTODEV_FINAL_REPORT*.txt`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (5, all skip categories):** `10.4 (human, postponed)`,
+`10.5` (deferred by 10.4), `Web PLAN 13.16 (human, then agent)`,
+`Web PLAN 13.17 (agent)`, `Web PLAN 15.4aj (blocked by backend deployment)`.
+
+**Attempt 1 - checkbox scan:** the `- [ ]` form returns 3 matches (10.4 line
+1285, 10.5 line 1295, Web PLAN 15.4aj line 2384); the malformed `^\s*\[ \]`
+form returns 2 matches (Web PLAN 13.16 line 1895, Web PLAN 13.17 line 1905).
+All five fall into a skip category per AGENTS.md rule 1.
+
+**Attempt 2 - item text review:** 10.4 is `(human, postponed)`; 10.5 is
+deferred by 10.4; 13.16 is `(human, then agent)` and needs the hosted backend
+wiring plus owner-set Vercel env vars; 13.17 carries the blocker "This
+phase-close item depends on human PLAN 13.16"; 15.4aj says to define the
+backend/API contract after the backend deployment. None is locally actionable.
+
+**Attempt 3 - contract probes (this session):** the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` with
+200 and `GET /v1/notifications`, `GET /v1/dashboard/notifications` with 404
+(route absent, not merely unauthenticated); `docs/openapi.json` contains
+zero `notifications` occurrences and no notification paths; the local
+backend checkout (`C:\Users\ozanp\Desktop\POSBackend`, excluding
+`node_modules`) contains no NotificationController. Conclusion
+unchanged: no unchecked, non-skipped item is actionable locally. Drift
+(reported, not fixed): the `13.16` and `13.17` checkbox lines in
+`PLAN.md` (lines 1895 and 1905) start with `[ ]` instead of `- [ ]`.
+
+**Action:** no code, `PLAN.md` or checkbox changes. This log entry was
+appended; untracked report files left unmodified (preserved, not
+committed).
+
+**Checks this run:** `npm run format:check` passed (all matched files use Prettier
+code style; the log is checked by it). No code changed, so lint, typecheck,
+unit tests and i18n parity were not run (nothing to run).
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real
+devices, physical printers, hosted environment, real backend integration.
