@@ -285,3 +285,49 @@ checkboxes left untouched and unticked. Untracked report files (`AUTODEV_*`, `PL
 
 **Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers,
 hosted environment.
+
+## Session 2026-12-21: autodev-instructions re-check (three attempts on 15.4aj)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched
+`main`, no force-push, no rewrite). Uncommitted untracked report files (`AUTODEV_*`,
+`PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved, not committed. No tracked
+modifications.
+
+**Unchecked items found (all five are skip/blocked categories):**
+
+1. `10.4 (human, postponed)` - production domain, Vercel production environment, backend
+   `CORS_ORIGINS`/`WEB_URL`/`TRUST_PROXY`, DNS and HTTPS.
+2. `10.5` - hosted-preview end-to-end smoke, deferred by `10.4`.
+3. `Web PLAN 13.16 (human, then agent)` - wire the hosted backend (malformed `[ ]` line, not
+   `- [ ]`).
+4. `Web PLAN 13.17 (agent)` - close the phase, blocked by `13.16` (malformed `[ ]` line).
+5. `Web PLAN 15.4aj (blocked by backend deployment)` - persist dashboard notification dismissal.
+
+**Attempt 1 - PLAN.md checkbox scan:** every unchecked line in `PLAN.md` is the five above.
+`Select-String -Pattern '^\s*- \[ \]'` returns 3 (10.4, 10.5, 15.4aj); the malformed `^\s*\[ \]`
+form returns 2 (13.16 at line 1895, 13.17 at line 1905). All are in a skip category per
+AGENTS.md rule 1: 10.4 is `(human, postponed)`, 10.5 is deferred by 10.4, 13.16 is
+`(human, then agent)`, 13.17 is blocked by 13.16, 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - item text and dependency review:** 10.4/10.5 need the owner's production domain,
+Vercel environment and hosted preview; 13.16/13.17 need the hosted backend wiring and owner-set
+environment variables; 15.4aj needs a backend/API contract for listing and acknowledging
+dashboard notifications that does not exist yet. None is locally actionable.
+
+**Attempt 3 - contract probes for 15.4aj:** the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` with 200 (live API) but
+`GET /v1/notifications`, `/v1/dashboard/notifications`, `/v1/admin/notifications` and
+`/v1/notifications/list` answer 404 (route absent, not merely unauthenticated). The web
+`docs/openapi.json` snapshot contains no notification paths. The backend checkout
+(`C:\Users\ozanp\Desktop\POSBackend`, read-only) has no notification/dashboard controller or
+route; the only notification match is the iyzico `SubscriptionWebhookNotification` Prisma model
+in `apps/billing/prisma/schema.prisma` and its generated Prisma client.
+
+**Action:** none taken. `PLAN.md` and all checkboxes left untouched and unticked. No code,
+tests, lint, format, typecheck or build were run (nothing to run). Branch `overnight/web`
+preserved; untracked report files left unmodified (preserved, not committed). No commit was
+created for this session.
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
+sandbox payment, real devices, physical printers, hosted environment.
