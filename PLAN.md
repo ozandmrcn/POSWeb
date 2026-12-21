@@ -1,11 +1,11 @@
-﻿# POS Web Plan
+# POS Web Plan
 
 Web client for the POS SaaS backend (`C:\Users\ozanp\Desktop\POSBackend`). Work top to bottom.
 Each phase must end running and tested. Every UI item is verified at the mandatory viewport matrix
 in `AGENTS.md` (320 px up to desktop, phones and tablets in both orientations) in both `en` and `tr`.
 
 Backend facts this plan relies on (from the backend README/PLAN, re-check before each API item):
-- Backend Phases 0-13 (`13.1`-`13.5`; `13.0` waits for physical Ã–KC hardware/vendor docs), Phase 14
+- Backend Phases 0-13 (`13.1`-`13.5`; `13.0` waits for physical ÖKC hardware/vendor docs), Phase 14
   (`14.1`-`14.2` e-Document provider port and async invoice queue; `14.0` waits for integrator
   sandbox docs), and Phase 15 (`15.2` optional per-product stock tracking, `15.3` named QR menus and
   live public menu; `15.1`/`15.5`/`15.6` postponed, `15.4` paused) are implemented and verified.
@@ -325,8 +325,8 @@ Goal: lock the dimensions before any feature exists.
   Remaining: Slice 4 reference pages; Slice 5 theme and viewport Playwright.
   - Done when: Slice 5 (theme and viewport Playwright) completed.
   - Added comprehensive e2e test `tests/e2e/brand-identity.spec.ts` covering 5 pages (marketing home,
-    tokens, components, app dashboard, admin overview) Ã— 3 themes (dark, light, system) Ã— 2 locales
-    (en, tr) Ã— 4 Playwright projects (phone 320x568, tablet portrait 768x1024, tablet landscape
+    tokens, components, app dashboard, admin overview) × 3 themes (dark, light, system) × 2 locales
+    (en, tr) × 4 Playwright projects (phone 320x568, tablet portrait 768x1024, tablet landscape
     1024x768, desktop 1280x800) = 120 test cases, plus a desktop-only 200% zoom simulation
     (viewport 640x400, deviceScaleFactor 2) covering the same matrix = 120 cases, plus per-locale
     cross-theme background-differs checks (2 per locale) = 4 cases, plus the zoom group's own
@@ -367,7 +367,7 @@ Goal: lock the dimensions before any feature exists.
     Components (reading the cookie in the root layout would block prerendering); the pinned
     contract is the effective class before paint in the browser
     (`tests/e2e/theme-first-html.spec.ts`), and the build keeps routes prerendered
-    (`/[locale]` â—, `/en` and `/tr` â—‹, none Æ’).
+    (`/[locale]` ◐, `/en` and `/tr` ○, none ƒ).
 - Done when: shells and components are reusable, verified across the whole viewport matrix, and CI
   enforces it.
 
@@ -455,7 +455,7 @@ Content is placeholder copy in both languages until the owner supplies final tex
     a root `app/not-found.tsx` was tried first and errors because it renders outside the `[locale]`
     intl/layout context). Fixed with a `[locale]/[...slug]` catch-all page that always calls
     `notFound()`, so unknown URLs render the branded 404 inside the localized layout; real routes keep
-    priority and `/en` and `/tr` stay static (`â—‹`) in the build.
+    priority and `/en` and `/tr` stay static (`○`) in the build.
   - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (18 files, 86 tests, including 5 new guards in
     `tests/unit/design-tokens/marketing-brand.test.ts`) and `npm run build` pass. A deliberately
@@ -520,8 +520,8 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       queries) and `useMe` (session-authenticated `GET /v1/auth/me` through
       `withSessionRetry`, replayable once after a refresh). Error translation lives in ONE place:
       `src/features/auth/auth-errors.ts` maps stable codes to message keys (login 401 generic,
-      register 409 non-revealing, 429 keeps `Retry-After` seconds â€” captured by the API client and
-      forwarded by the route handlers â€” network/5xx generic), and forms translate the key. Covered
+      register 409 non-revealing, 429 keeps `Retry-After` seconds — captured by the API client and
+      forwarded by the route handlers — network/5xx generic), and forms translate the key. Covered
       by render-hook + factory tests and a 429 `Retry-After` route-handler test.
 - [x] 3.1c Business hooks (`src/features/businesses/hooks/`): `POST /v1/businesses`,
   `GET /v1/businesses`, `GET /v1/businesses/{businessId}`,
@@ -529,7 +529,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       Implementation note (2026-12-15, completed, ticked): code committed in `575f14d`; this
       note and the re-verification were finished in a later session. `useCreateBusiness` goes
       through the same-origin `/api/auth/businesses` handler (token-issuing, cookie-stripped,
-      current access token forwarded â€” a claim-less token may create its first business),
+      current access token forwarded — a claim-less token may create its first business),
       `useListBusinesses`/`useGetBusiness` are session-authenticated GETs through
       `withSessionRetry`, and `useUpdateBusiness` is the rename PATCH with no auto-replay.
       `useSwitchBusiness` (the 3.4 endpoint) landed here too because both token-issuing hooks
@@ -541,7 +541,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       re-checked against `docs/openapi.json`: create/switch return `AuthTokensDto`, list returns
       `ListBusinessesResponseDto`, detail/rename return `OwnedBusinessDto`. Checks re-run
       2026-12-15: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`, `npm test`
-      (28 files, 173 tests â€” 8 business-hook tests) and `npm run build` all pass. Mutation
+      (28 files, 173 tests — 8 business-hook tests) and `npm run build` all pass. Mutation
       check: disabling `removeQueries` in `resetTenantQueries` made the switch test fail
       (previous-tenant list entry survived); restored and 8/8 green again. Not verified: real
       backend integration (MSW only) and the 3.4 screens.
@@ -572,7 +572,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       Node's `File` because the MSW interceptor cannot read jsdom Blob bytes. Mutation check:
       pointing update-product invalidation at the categories prefix made the invalidation test fail;
       restored and green again. Checks: lint `--max-warnings=0`, `format:check`, `typecheck`,
-      `i18n:check`, `npm test` (29 files, 194 tests â€” 21 new) and `npm run build` all pass. No UI
+      `i18n:check`, `npm test` (29 files, 194 tests — 21 new) and `npm run build` all pass. No UI
       changed, so the viewport matrix and e2e were not re-run. Not verified: real backend
       integration (MSW only); the menu screens that consume these hooks are Phase 6.
 - [x] 3.1e Table hooks (`src/features/tables/hooks/`): `POST /v1/tables`, `GET /v1/tables`,
@@ -593,7 +593,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       and invalidation marking detail plus a filtered list stale. Mutation check: pointing
       update-table invalidation at the menu prefix made the invalidation test fail; restored and
       green again. Checks: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`,
-      `npm test` (30 files, 202 tests â€” 8 new) and `npm run build` all pass. No UI changed, so the
+      `npm test` (30 files, 202 tests — 8 new) and `npm run build` all pass. No UI changed, so the
       viewport matrix and e2e were not re-run. Not verified: real backend integration (MSW only);
       table free/occupied status is bill state and arrives with the Phase 5 bill hooks (3.1f).
 - [x] 3.1f Bill hooks (`src/features/bills/hooks/`): `POST /v1/bills`, `GET /v1/bills`,
@@ -623,7 +623,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       kurus). Unit tests `tests/unit/features/bills/bill-hooks.test.tsx` (jsdom, 33 tests)
       cover keys, every hook through MSW, a signed-out 401, the 204 void, cache invalidation
       marking detail plus list stale. Checks re-run: lint `--max-warnings=0`, `format:check`,
-      `typecheck`, `i18n:check`, `npm test` (31 files, 217 tests â€” 33 new) and `npm run build`
+      `typecheck`, `i18n:check`, `npm test` (31 files, 217 tests — 33 new) and `npm run build`
       all pass. No UI changed, so the viewport matrix and e2e were not re-run. Not verified:
       real backend integration (MSW only).
 - [x] 3.1g Report hooks (`src/features/reports/hooks/`): `GET /v1/reports/daily`.
@@ -637,7 +637,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       daily report with integer kurus). Unit tests `tests/unit/features/reports/report-hooks.test.tsx`
       (jsdom, 5 tests) cover keys, the read through MSW, and disabled state without a date.
       Checks re-run: lint `--max-warnings=0`, `format:check`, `typecheck`, `i18n:check`, `npm test`
-      (32 files, 221 tests â€” 5 new) and `npm run build` all pass. No UI changed, so the viewport
+      (32 files, 221 tests — 5 new) and `npm run build` all pass. No UI changed, so the viewport
       matrix and e2e were not re-run. Not verified: real backend integration (MSW only).
 - [x] 3.1h Staff and profile hooks (`src/features/staff/hooks/`): `POST /v1/staff-invites`,
   `POST /v1/staff-invites/redeem`, `GET /v1/staff-members`,
@@ -689,8 +689,8 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `GET /v1/products/by-barcode/{code}` (tenant-scoped lookup returning product + `isActive`, `404`
   unknown/foreign, `400` malformed GTIN). Include `menuKeys` barcode lookup key and MSW tests.
       Implementation note (2026-12-17, completed): added three hooks under
-      `src/features/menu/hooks/` â€” `useAttachProductBarcode` (`PUT`), `useDetachProductBarcode`
-      (`DELETE`), `useGetProductByBarcode` (replayable GET, disabled without a code) â€” each returning
+      `src/features/menu/hooks/` — `useAttachProductBarcode` (`PUT`), `useDetachProductBarcode`
+      (`DELETE`), `useGetProductByBarcode` (replayable GET, disabled without a code) — each returning
       the `Product` with its updated `barcodes[]`, invalidating the tenant's product cache on success,
       and never auto-replayed (no idempotency key). Extended `menuKeys` with `products.barcodes`
       (attach/detach/lookup keys under the tenant prefix). MSW handlers added to
@@ -730,7 +730,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `POST /v1/receipts/bills/{billId}/receipts` (`Idempotency-Key`, `BILL_SUMMARY`/`PAYMENT_SLIP`,
   OWNER/CASHIER), `GET /v1/receipts/bills/{billId}/receipts`,
   `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
-  `POST /v1/bills/{billId}/fiscal` (handle `503` until `13.0` Ã–KC adapter),
+  `POST /v1/bills/{billId}/fiscal` (handle `503` until `13.0` ÖKC adapter),
   `POST /v1/bills/{billId}/fiscal-records` (`Idempotency-Key`). One hook per endpoint + MSW tests.
 - [x] 3.1o Invoice / e-Document hooks (`src/features/invoices/hooks/`): `invoiceKeys` with business
   slot, `POST /v1/bills/{billId}/invoices` (`Idempotency-Key`, OWNER/CASHIER, async e-Document
@@ -739,7 +739,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   `POST /v1/bills/{billId}/invoices/{invoiceId}/retry`. One hook per endpoint + MSW tests.
       Implementation note (2026-12-17, completed): created `src/features/invoices/` with `keys.ts`
       (`invoiceKeys` with the business slot: `all`/`list`/`detail`/`create`/`retry`) and four hooks
-      following the 3.1d menu pattern â€” `useCreateInvoiceRequest` (`POST`, one idempotency key per
+      following the 3.1d menu pattern — `useCreateInvoiceRequest` (`POST`, one idempotency key per
       intent, 503 until Phase 14.0, invalidates the invoice list on success), `useListInvoiceRequests`
       and `useGetInvoiceRequest` (replayable GETs, disabled without a bill/invoice id), and
       `useRetryInvoiceRequest` (`POST`, one idempotency key per intent, 503 until Phase 14.0,
@@ -772,7 +772,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       with no tokens, so it needs no cookie handler. Admin login/refresh
       (`/v1/admin/auth/*`, `AdminAuthTokensDto`) are deferred to item 9.1 and were not proxied.
       Cookie: `pos_user_refresh_token`, `httpOnly`, `Secure` in production, `SameSite=Lax`,
-      `Path=/api/auth`, 30-day `Max-Age` â€” Lax plus the handlers' same-origin check gives two CSRF
+      `Path=/api/auth`, 30-day `Max-Age` — Lax plus the handlers' same-origin check gives two CSRF
       layers while still allowing the payment-provider return navigation, the path limits the
       cookie to the auth handlers, and the `USER` name keeps it separate from the future admin
       cookie. The refresh token is stripped from every JSON body returned to the browser.
@@ -815,10 +815,10 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       failure the user lands on `/login?notice=account-created`), D13 lands every signed-in user
       on the minimal `(app)/signed-in` placeholder with a sign-out button until 3.4/3.5 replace
       it, with no route guards. Session restore did NOT exist before this item (access token is
-      memory-only, so a reload always started signed-out): it now exists â€” `restoring` state +
+      memory-only, so a reload always started signed-out): it now exists — `restoring` state +
       single-flight `restoreSession()` in the manager, triggered once by `SessionProvider` at the
       locale root, so screens never flash the signed-out form. Forms (`LoginForm`,
-      `RegisterForm`, `SignOutButton` in `src/features/auth/components/`, react-hook-form + zod â€”
+      `RegisterForm`, `SignOutButton` in `src/features/auth/components/`, react-hook-form + zod —
       both already installed at 7.93.0 / 4.6.7, nothing added) mirror the backend limits exactly
       (name 2-80 trimmed, email max 254 trimmed, password 8-128 untrimmed; the backend has NO
       complexity rule beyond length, so none was invented): visible labels, correct autocomplete
@@ -835,7 +835,7 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       `typecheck`, `i18n:check`, `build` and `npm audit` (0 vulnerabilities) pass; unit tests rose
       from 131 in 23 files to 164 in 27 files (+33: hooks, error mapper, forms, restore, session
       hook, Retry-After route test); `npm run test:e2e` finished 336 passed / 96 skipped / 0 failed
-      (296 previously known + 40 new auth tests â€” register+auto-login+reload+redirect+sign-out,
+      (296 previously known + 40 new auth tests — register+auto-login+reload+redirect+sign-out,
       generic 401, 429 with seconds, notice, keyboard-only, in both locales across all four
       viewport projects; the 96 skips are the unchanged desktop-only 200pct group). One
       pre-existing heavy test (`tr` background sweep at 200pct, ten page loads) timed out at 30s
@@ -849,10 +849,10 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
       backend `message` on a 401 failed `wrong password -> generic credentials message, raw text
       hidden` (raw `Invalid email or password.` reached the DOM); removing the double-submit latch
       and the disabled submit failed `disables the form while submitting and never submits twice`
-      (`Unable to find role="button" and name "Signing inâ€¦"`). A garbled-character scan of PLAN.md,
+      (`Unable to find role="button" and name "Signing in…"`). A garbled-character scan of PLAN.md,
       AGENTS.md, `docs/DECISIONS.md` and `docs/openapi.README.md` found no mojibake, replacement
-      characters or control characters â€” only legitimate non-ASCII (Ã—, â—/â—‹/Æ’ route symbols,
-      dashes, the Turkish word "fiÅŸ") â€” so nothing was fixed. Not verified: the real backend or a
+      characters or control characters — only legitimate non-ASCII (×, ◐/○/ƒ route symbols,
+      dashes, the Turkish word "fiş") — so nothing was fixed. Not verified: the real backend or a
       hosted deployment (all flows ran against MSW or the mock backend); real multi-tab behaviour
       in a browser (Web Locks/BroadcastChannel still only fake-tested); rate limiting and client-IP
       handling behind a real proxy; real-device keyboard behaviour (emulated viewports and
@@ -981,7 +981,7 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
   - Added touch-sized payment controls to the bill workspace: CASH/CARD payment recording with
     integer kurus parsing, optional cash received/change support, version checks and backend-generated
     idempotency keys. Fully paid bills can be closed with the selected method; OWNER/CASHIER can move
-    an open bill to an active free table or cancel it with a required 1â€“500 character reason. WAITER
+    an open bill to an active free table or cancel it with a required 1–500 character reason. WAITER
     sees order-taking controls only, while lifecycle and money actions remain hidden.
   - Verified `npm run format:check`, `npm run i18n:check`, `npm run typecheck`, `npm run lint`,
     `npm run build`, and the bill hook tests (15 tests). Manual viewport-matrix and live-backend checks
@@ -1225,7 +1225,7 @@ endpoints and are explicitly not faked in the web client.
     across phone-320, tablet-portrait, tablet-landscape, desktop in en and tr against the
     mock backend. Lint: 0 warnings. Typecheck: pass. Format: pre-existing warnings only.
 
-- [ ] 9R.5 Admin shell and safety hardening: refine navigation, active states, responsive layout,
+- [x] 9R.5 Admin shell and safety hardening: refine navigation, active states, responsive layout,
   accessibility, noindex behavior, admin/user session isolation and error boundaries around the
   rebuilt workspaces. Keep admin code out of public/POS route imports and keep all server data in
   TanStack Query.
@@ -1324,7 +1324,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     capture is intentionally not added because no camera dependency or browser API contract is
     approved in the current stack.
 
-- [x] Web PLAN 11.2 Turkish-standard receipts (fiÅŸ/adisyon format) (agent)
+- [x] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
   - Goal: after payment, an explicit print produces a Turkish-standard receipt snapshot
     (lines, VAT, discounts, payments, totals, legal profile) that never changes after printing.
   - Roles: CASHIER and OWNER print; WAITER may view; the customer receives the printed slip.
@@ -1358,7 +1358,7 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     remaining total and change display, close blocked until remaining is zero, idempotent retry
     on failure, both locales, mandatory viewports.
   - Backend must provide: `bill_payments` records (method, applied amount, optional tendered
-    amount and change, optional short terminal reference â€” never card numbers),
+    amount and change, optional short terminal reference — never card numbers),
     `POST /v1/bills/{id}/payments` requiring `Idempotency-Key`, payment void with reason, close
     requiring `remaining = 0` (with legacy single-method backward compatibility),
     `order.closed.v1` carrying payments and totals, and reports per payment method.
@@ -1402,7 +1402,7 @@ the backend:
 2. Turkish-standard receipts & fiscal: `POST/GET /v1/receipts/bills/{billId}/receipts`,
    `GET /v1/receipts/{receiptId}`, `POST /v1/receipts/{receiptId}/reprint`,
    `POST/GET /v1/bills/{billId}/fiscal-records` are implemented (`POST /v1/bills/{billId}/fiscal`
-   returns `503` until `13.0` Ã–KC hardware/vendor docs).
+   returns `503` until `13.0` ÖKC hardware/vendor docs).
 3. Split payments & range reports: `bill_payments`, `POST /v1/bills/{id}/payments`, void, close with
    `remainingTotalKurus = 0`, `GET /v1/reports/daily`, and `GET /v1/reports/range` are implemented.
 4. Stock tracking (`15.2`), Named QR menus (`15.3`), and e-Document invoice queue (`14.1`-`14.2`,
@@ -1504,7 +1504,7 @@ the backend:
   - Verified locally with the existing suite plus local-settings tests. Persistent business settings
     and receipt policy remain intentionally out of scope until the backend contract exists.
   - Extended the local Settings route with separate translated editors: the dashboard SlidersHorizontal
-    action opens a touch-friendly HÄ±zlÄ± eriÅŸim modal for all dashboard applications, while the Settings2
+    action opens a touch-friendly Hızlı erişim modal for all dashboard applications, while the Settings2
     route independently controls all navbar applications. Each list supports selection and drag ordering;
     role filtering remains backend-derived and both lists are stored independently in the device cookie.
 
@@ -1727,7 +1727,7 @@ and reprinted as copies, with the print stylesheet unchanged for Turkish charact
     `docs/BACKEND-PARITY-MATRIX.md`.
 [x] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
 (`OK`/`FAILED`, append-only); a form to record a client or bridge-printed result with an `Idempotency-Key`;
-`POST /v1/bills/{id}/fiscal` answers `503` until the Ã–KC adapter exists, so show a "fiscal device not
+`POST /v1/bills/{id}/fiscal` answers `503` until the ÖKC adapter exists, so show a "fiscal device not
 connected yet" state instead of an error; a "fiscal missing" work queue from the bills filter. Wording says
 "recorded result", never a tax statement.
 Blocked for real hardware by backend `13.0`; the UI is built and tested against mocks and the `503` state.
@@ -1985,7 +1985,7 @@ actions with responsive modal forms.
     locales in browser, both themes, 200% zoom and real devices remain unverified.
 
 [x] Web PLAN 15.4f (agent) Hide the internal bill concurrency version from the user-facing total.
-  - Done: removed the `Server total Â· version N` / `Sunucu toplamÄ± Â· sÃ¼rÃ¼m N` copy from the bill
+  - Done: removed the `Server total · version N` / `Sunucu toplamı · sürüm N` copy from the bill
     summary. The backend `bill.version` remains internal client state for `If-Match`, realtime stale
     guards and conflict handling; no concurrency behavior changed.
   - Commit: pending.
@@ -2154,7 +2154,7 @@ e-documents on closed bills, defaulting to hidden.
     insecure-context browser permission variants remain unverified.
 
 [x] Web PLAN 15.4s (agent) Regenerate QR by creating the replacement and deleting the old menu.
-  - Done: added a confirmation-protected â€œQR'Ä± yenileâ€ action. It creates the replacement with the
+  - Done: added a confirmation-protected “QR'ı yenile” action. It creates the replacement with the
     same name and product IDs, then deletes the old menu. The old menu remains if creation fails;
     if deletion fails after creation, the UI reports that the list must be checked because two
     menus may temporarily exist. This is the frontend fallback until a backend atomic regeneration
@@ -2354,7 +2354,7 @@ e-documents on closed bills, defaulting to hidden.
 
 - [x] Web PLAN 15.4ai (agent) Improve tablet dashboard status and notification interaction.
   - Done: made the notification rail vertically scrollable, added left-swipe local dismissal,
-    shortened status labels to Connected/Active/Sync (BaÄŸlÄ±/Aktif/Senkronizasyon), stabilized the
+    shortened status labels to Connected/Active/Sync (Bağlı/Aktif/Senkronizasyon), stabilized the
     clock width with tabular numerals, tightened the tablet header, changed the session-center icon
     to the workspace Building2 icon, and gave Staff a distinct ContactRound icon.
   - Commit: `9e88dd6`.
