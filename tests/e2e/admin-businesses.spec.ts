@@ -30,6 +30,8 @@ const COPY = {
     closeDialogTitle: "Close this business?",
     confirmClose: "Confirm close",
     reasonLabel: "Reason",
+    loadMoreHistory: "Load more history",
+    cancelledStatus: "Cancelled",
   },
   tr: {
     loginHeading: "Giriş yap",
@@ -46,6 +48,8 @@ const COPY = {
     closeDialogTitle: "Bu işletme kapatılsın mı?",
     confirmClose: "Kapatmayı onayla",
     reasonLabel: "Gerekçe",
+    loadMoreHistory: "Geçmişi yükle",
+    cancelledStatus: "İptal edildi",
   },
 } as const;
 
@@ -156,6 +160,8 @@ for (const locale of LOCALES) {
         }),
       ).toBeVisible();
       await expect(page.getByText("manual").first()).toBeVisible();
+      await page.getByRole("button", { name: c.loadMoreHistory }).click();
+      await expect(page.getByText(c.cancelledStatus).first()).toBeVisible();
       await expectNoHorizontalOverflow(page);
 
       await page.getByRole("link", { name: c.backToList }).click();

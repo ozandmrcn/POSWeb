@@ -35,7 +35,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import { ApiError, type ApiClient } from "@/lib/api/client";
-import type { AdminBusinessMember } from "@/lib/api/types";
+import type {
+  AdminBusinessMember,
+  AdminSubscriptionHistoryItem,
+} from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { useAdminBusiness } from "../hooks/use-admin-business";
 import { useAdminCloseBusiness } from "../hooks/use-admin-close-business";
@@ -68,9 +71,14 @@ export function AdminBusinessDetailContent({
   const query = useAdminBusiness(businessId, { client, manager });
   const closeBusiness = useAdminCloseBusiness({ client, manager });
   const reopenBusiness = useAdminReopenBusiness({ client, manager });
+  const [historyCursor, setHistoryCursor] = useState<string | null>(null);
+  const [previousHistory, setPreviousHistory] = useState<
+    AdminSubscriptionHistoryItem[]
+  >([]);
   const subscriptionHistory = useAdminSubscriptionHistory(businessId, {
     client,
     manager,
+    cursor: historyCursor,
   });
   const grantSubscription = useAdminGrantSubscription({ client, manager });
   const extendSubscription = useAdminExtendSubscription({ client, manager });
@@ -88,8 +96,10 @@ export function AdminBusinessDetailContent({
   >(null);
   const [durationDays, setDurationDays] = useState("30");
   const [replaceSubscription, setReplaceSubscription] = useState(false);
-  const [, setHistoryCursor] = useState<string | null>(null);
-  const history = subscriptionHistory.data?.data ?? [];
+  const history = [
+    ...previousHistory,
+    ...(subscriptionHistory.data?.data ?? []),
+  ];
   const [userAction, setUserAction] = useState<"create" | "deactivate" | null>(
     null,
   );
@@ -258,6 +268,7 @@ export function AdminBusinessDetailContent({
       }
       setSubscriptionAction(null);
       setHistoryCursor(null);
+      setPreviousHistory([]);
     } catch {
       // The mutation state renders the localized failure message in the dialog.
     }
@@ -561,9 +572,9 @@ export function AdminBusinessDetailContent({
                 disabled={subscriptionHistory.isFetching}
                 onClick={() => {
                   const nextCursor = subscriptionHistory.data?.meta.nextCursor;
-                  setHistoryCursor(
-                    typeof nextCursor === "string" ? nextCursor : null,
-                  );
+                  if (typeof nextCursor !== "string") return;
+                  setPreviousHistory(history);
+                  setHistoryCursor(nextCursor);
                 }}
               >
                 {subscriptionHistory.isFetching

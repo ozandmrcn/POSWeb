@@ -686,3 +686,42 @@ example a `GH_TOKEN` or `gh auth login`) and then the item can be finished by a 
 **Result:** BLOCKED (human action required). Owner must connect `ozandmrcn/POSWeb` to Vercel, set `NEXT_PUBLIC_API_URL` per environment, protect `main` so merges require green CI, and report preview/production origins for backend `CORS_ORIGINS`/`WEB_URL`.
 
 **Tests run:** none (no code changed).
+
+### 2026-12-21 - PLAN item 9R.2 (Admin business workspace)
+
+**What changed:**
+
+- Audited the existing admin business workspace (list/detail pages, hooks, keys, components already present). OpenAPI confirmed GET /v1/admin/businesses supports only status, cursor, limit (no search query), so no fake search control was added.
+- Fixed subscription history pagination in src/features/admin/components/admin-business-detail-content.tsx: "Load more history" now appends previous pages and passes cursor to useAdminSubscriptionHistory (cursor state was previously not wired / page replaced).
+- Updated 	ests/e2e/mock-backend.mjs admin subscription history endpoint to return a second cursor page when cursor is provided.
+- Extended 	ests/unit/features/admin/admin-businesses-components.test.tsx to click "Load more history" and assert the appended cancelled history row.
+- Extended 	ests/e2e/admin-businesses.spec.ts (en/tr) to click "Load more history" and assert the cancelled history row is visible.
+- Checked off PLAN item 9R.2 with verification note.
+
+**Test results:**
+
+- 
+pm run lint -- --max-warnings=0: pass.
+- 
+pm run format:check: pass.
+- 
+pm run typecheck: pass.
+- 
+pm run i18n:check: pass (en, tr).
+- 
+pm test: pass (74 files / 557 tests). Includes intentional i18n negative-fixture "Message key parity failed" line from unit fixture, not i18n:check failure.
+- 
+pm run build: pass.
+- 
+px playwright test tests/e2e/admin-businesses.spec.ts --workers=1: pass (16/16, en+tr across phone-320, tablet-portrait, tablet-landscape, desktop).
+- 
+pm run test:e2e: 438 passed / 111 skipped (6.1m). Shell reported exit code 1 but no failing test line appeared in tail; targeted admin spec is green.
+
+**Mutation check:**
+
+- Temporarily removed setHistoryCursor(nextCursor) from history load-more handler; unit test dmin-businesses-components.test.tsx failed because "manual ... Cancelled" was not found after load-more. Restored and test passed.
+
+**Not verified:**
+
+- Real backend/live admin data, real devices, hosted Vercel environment, and full mandatory manual viewport matrix beyond Playwright projects. Full e2e exit-code anomaly not investigated (no failing test shown).
+

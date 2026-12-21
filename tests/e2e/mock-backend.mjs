@@ -1505,18 +1505,32 @@ const server = createServer(async (request, response) => {
       sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
       return;
     }
+    const cursor = url.searchParams.get("cursor");
     sendJson(response, 200, {
-      data: [
-        {
-          id: "sub-e2e-1",
-          source: "MANUAL",
-          status: "ACTIVE",
-          planCode: "manual",
-          currentPeriodEnd: "2027-02-15T10:30:00.000Z",
-          createdAt: "2026-12-18T10:30:00.000Z",
-        },
-      ],
-      meta: { nextCursor: null, hasMore: false },
+      data: cursor
+        ? [
+            {
+              id: "sub-e2e-2",
+              source: "MANUAL",
+              status: "CANCELLED",
+              planCode: "manual",
+              currentPeriodEnd: "2027-01-15T10:30:00.000Z",
+              createdAt: "2026-12-18T11:00:00.000Z",
+            },
+          ]
+        : [
+            {
+              id: "sub-e2e-1",
+              source: "MANUAL",
+              status: "ACTIVE",
+              planCode: "manual",
+              currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+              createdAt: "2026-12-18T10:30:00.000Z",
+            },
+          ],
+      meta: cursor
+        ? { nextCursor: null, hasMore: false }
+        : { nextCursor: "history-page-2", hasMore: true },
     });
     return;
   }

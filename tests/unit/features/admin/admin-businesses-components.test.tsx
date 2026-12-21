@@ -234,6 +234,11 @@ describe("AdminBusinessDetailContent", () => {
     expect(screen.getAllByText("Ayse Yilmaz").length).toBeGreaterThan(0);
     expect(screen.getAllByText("owner@cafemavi.com").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Waiter").length).toBeGreaterThan(0);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Load more history" }),
+    );
+    expect(await screen.findByText(/manual .*Cancelled/)).toBeTruthy();
   });
 
   it("renders 404 banner when business is not found", async () => {
