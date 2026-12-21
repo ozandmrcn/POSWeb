@@ -333,6 +333,7 @@ created for this session.
 sandbox payment, real devices, physical printers, hosted environment.
 
 ## Session 2026-12-21: autodev-instructions final re-check
+
 Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`, no force-push). Uncommitted untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved, not committed.
 
 **PLAN.md checkbox scan:** `rg '^\s*- \[ \]'` returns 3 matches (10.4 line 1285, 10.5 line 1295, Web PLAN 15.4aj line 2384); the malformed `^\s*\[ \]` form returns 2 matches (13.16 line 1895, 13.17 line 1905). All five are in skip categories per AGENTS.md rule 1: 10.4 is `(human, postponed)`, 10.5 is deferred by 10.4, 13.16 is `(human, then agent)`, 13.17 is blocked by 13.16, 15.4aj is blocked by backend deployment.
@@ -392,6 +393,7 @@ Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-pro
 Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`, no force-push, no rewrite). Uncommitted untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved, not committed. Tracked tree clean before this entry.
 
 **Unchecked items found (all five are skip/blocked categories):**
+
 1. `10.4 (human, postponed)` - production domain, Vercel production environment, backend `CORS_ORIGINS`/`WEB_URL`/`TRUST_PROXY`, DNS/HTTPS.
 2. `10.5` - hosted-preview end-to-end smoke, deferred by `10.4`.
 3. `Web PLAN 13.16 (human, then agent)` - wire the hosted backend (malformed `[ ]` line, not `- [ ]`).
@@ -496,3 +498,49 @@ committed). No code, tests, lint, format, typecheck or build were run (nothing t
 
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
 sandbox payment, real devices, physical printers, hosted environment.
+
+## Session 2026-12-21: final skip verification (this run)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never
+touched `main`, no force-push). Uncommitted untracked report files (`AUTODEV_*`,
+`PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (all five are skip/blocked categories):** 10.4
+`(human, postponed)`; 10.5 (deferred by 10.4); `Web PLAN 13.16` (human, then agent,
+malformed `[ ]` line); `Web PLAN 13.17` (malformed `[ ]` line, blocked by 13.16); `Web PLAN
+15.4aj` (blocked by backend deployment).
+
+**Item state (this run):** the working copy of this log had been truncated to only the last
+two session entries (a corrupted rewrite); the committed content was restored from HEAD
+and then formatted with Prettier because `npm run format:check` failed on the committed
+log (pre-existing drift: the log was not Prettier-formatted).
+
+**Attempt 1 - checkbox scan:** `- [ ]` lines are 10.4 (line 1285), 10.5 (line 1295),
+15.4aj (line 2384); the malformed `^\s*\[ \]` form matches 13.16 (line 1895) and
+13.17 (line 1905). All five fall into a skip category.
+
+**Attempt 2 - item text review:** none is locally actionable: 10.4/10.5 need the owner's
+production domain and Vercel environment; 13.16/13.17 need hosted backend wiring plus
+owner-set Vercel env vars; 15.4aj needs a backend/API contract that does not exist in
+`docs/openapi.json` or the local backend checkout.
+
+**Attempt 3 - contract probes:** the local backend checkout contains no notification or
+dashboard controller or route; the web `docs/openapi.json` contains no notification
+paths; the hosted origin answers 404 for `/v1/notifications`, `/v1/dashboard/notifications`
+and `/v1/notifications/list`.
+
+**Checks this run:** `npm run lint -- --max-warnings=0` (0 warnings, passed), `npm run
+typecheck` (passed), `npm run i18n:check` (key parity OK en/tr), `npm test` (75 files /
+559 tests passed; the "Message key parity failed: tr: missing HomePage.description"
+line is the intentional negative fixture), and `npm run format:check` (passes after the
+log was formatted; it failed before because the committed log was not Prettier-formatted).
+
+**Action:** no code changes; `PLAN.md` checkboxes left untouched and unticked. The log
+entry was appended after restoring the log from HEAD and formatting it. Untracked report
+files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) left unmodified (preserved,
+not committed).
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
+sandbox payment, real devices, physical printers, hosted environment, real backend
+integration.
