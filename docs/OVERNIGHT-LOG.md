@@ -594,3 +594,49 @@ not committed).
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real
 iyzico sandbox payment, real devices, physical printers, hosted environment, real
 backend integration.
+
+## Session 2026-12-21: autodev-instructions re-check (this run)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never
+touched `main`, no force-push). Uncommitted untracked files (`AUTODEV_*`,
+`PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved. Tracked tree clean.
+
+**Unchecked items found (all five are skip/blocked categories):**
+
+1. `10.4 (human, postponed)` - production domain, Vercel production environment,
+   backend `CORS_ORIGINS`/`WEB_URL`/`TRUST_PROXY`, DNS/HTTPS.
+2. `10.5` - hosted-preview end-to-end smoke, deferred by `10.4`.
+3. `Web PLAN 13.16 (human, then agent)` - wire the hosted backend (malformed `[ ]`
+   line at PLAN.md 1895).
+4. `Web PLAN 13.17 (agent)` - close the phase, blocked by `13.16` (malformed `[ ]`
+   line at PLAN.md 1905).
+5. `Web PLAN 15.4aj (blocked by backend deployment)` - persist dashboard notification
+   dismissal (PLAN.md line 2384).
+
+**Attempt 1 - checkbox scan:** `Select-String -Pattern '^\s*- \[ \]'` returns 3 matches
+(10.4 line 1285, 10.5 line 1295, 15.4aj line 2384); the malformed `^\s*\[ \]` form
+returns 2 matches (13.16 line 1895, 13.17 line 1905). All five fall into a skip
+category per AGENTS.md rule 1.
+
+**Attempt 2 - item text review:** none is locally actionable: 10.4/10.5 need the
+owner's production domain and Vercel environment; 13.16/13.17 need hosted backend
+wiring plus owner-set Vercel env vars (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`,
+`TRUST_PROXY`, `PUBLIC_WEB_URL`); 15.4aj needs a backend/API contract that does not
+exist in `docs/openapi.json` or the local backend checkout.
+
+**Attempt 3 - contract probes:** the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/notifications` with 404
+(route absent); the web `docs/openapi.json` contains no notification paths; the local
+backend checkout (`C:\Users\ozanp\Desktop\POSBackend`, read-only) has no notification
+or dashboard controller or route (only the iyzico `SubscriptionWebhookNotification`
+Prisma model).
+
+**Conclusion:** no unchecked, non-skipped PLAN.md item is actionable locally. `PLAN.md`
+and all checkboxes left untouched and unticked. No code, tests, lint, format,
+typecheck or build were run (nothing to run). Branch `overnight/web` preserved;
+untracked report files left unmodified (preserved, not committed). Nothing to commit or
+push this session.
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices,
+physical printers, hosted environment, real backend integration.
