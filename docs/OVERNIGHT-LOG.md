@@ -49,3 +49,40 @@ The previous "re-check" note undercounted (it listed only 3 of these 5). All 5 a
 **Action:** none taken. `PLAN.md` and the item checkboxes left untouched and unticked. Branch `overnight/web` preserved; untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) left unmodified (preserved, not committed). The only tracked modification is this log update.
 
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox payment, real devices, physical printers.
+
+## Session 2026-12-21: instruction-following re-check (three attempts)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log,
+`PLAN.md`, `AGENTS.md` and the rules carried in the system prompt, in order. Branch `overnight/web`
+confirmed (never touched `main`, no force-push). Uncommitted untracked files (`AUTODEV_*`,
+`PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (all five fall into a skip category):**
+
+1. `10.4 (human, postponed)` - production domain, Vercel env vars, DNS/HTTPS.
+2. `10.5` - deferred by 10.4 (hosted preview smoke).
+3. `Web PLAN 13.16 (human, then agent)` - wire the hosted backend.
+4. `Web PLAN 13.17 (agent)` - blocked by 13.16.
+5. `Web PLAN 15.4aj (blocked by backend deployment)` - persist dashboard notification dismissal.
+
+**Drift found:** the `13.16` and `13.17` checkbox lines in `PLAN.md` (lines 1895 and 1905) are
+malformed: they start with `[ ]` instead of `- [ ]`. All other items use the standard `- [ ]` form.
+
+**Attempt 1 - hosted origin probe:** `https://ozan-pos-server.tail11c2da.ts.net/v1/auth/me`
+answers 401 (backend auth guard), so the Tailscale Funnel host routes to a live NestJS API;
+`/` and `/health` answer 404.
+
+**Attempt 2 - Swagger probe:** no Swagger UI/JSON at `/docs`, `/docs-json`, `/swagger.json`,
+`/api-docs` or `/v1/docs-json` on the hosted origin.
+
+**Attempt 3 - contract probe:** backend source (read-only, excluding `node_modules`) contains no
+notification controller/module (only the iyzico `SubscriptionWebhookNotification` prisma model),
+and the web `docs/openapi.json` snapshot contains no notification endpoints. So the `15.4aj`
+backend/API contract is absent, and 13.16/13.17 additionally need the Vercel environment values
+(`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`, `PUBLIC_WEB_URL`) that only
+the owner can set.
+
+**Conclusion:** no unchecked, non-skipped PLAN.md item is actionable locally. `PLAN.md` left
+untouched and unticked. No code, tests or build commands were run (nothing to run). Branch
+`overnight/web` preserved; untracked report files left unmodified (preserved, not committed).
+No commit was created for this session.
