@@ -356,3 +356,17 @@ Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-pro
 **Action:** none taken. `PLAN.md` and all checkboxes left untouched and unticked. No code, tests, lint, format, typecheck or build were run (nothing to run). Branch `overnight/web` preserved; untracked report files left unmodified (preserved, not committed). No commit was created for this session.
 
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox payment, real devices, physical printers, hosted environment.
+
+## Session 2026-12-21: autodev-instructions final verification (fresh session)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`, no force-push). Uncommitted untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved, not committed.
+
+**Attempt 1 - PLAN.md checkbox scan:** unchecked lines are 10.4 (line 1285, `(human, postponed)`), 10.5 (line 1295), `Web PLAN 13.16` (line 1895, malformed `[ ]`, `(human, then agent)`), `Web PLAN 13.17` (line 1905, malformed `[ ]`, blocked by 13.16) and `Web PLAN 15.4aj` (line 2384, blocked by backend deployment). All five fall into a skip category per AGENTS.md rule 1.
+
+**Attempt 2 - item text review:** 10.4 is postponed until the deployment owner provides the production domain and hosted environment (backend `CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`); 10.5 is deferred by 10.4; 13.16 is `(human, then agent)` and needs the hosted backend wiring plus owner-set Vercel env vars (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`, `PUBLIC_WEB_URL`); 13.17 is blocked by 13.16; 15.4aj is blocked by backend deployment and needs the backend/API contract for listing and acknowledging notifications.
+
+**Attempt 3 - contract probes:** the backend checkout at `C:\Users\ozanp\Desktop\POSBackend` (excluding `node_modules`/`dist`) has no notification/dashboard controller (controller list: auth, businesses, staff, tables, bills, receipts, fiscal, invoice requests, reports, stock, QR menus, profile, catalog, billing checkout/plans/webhooks, admin). The web `docs/openapi.json` contains no `/v1/notifications` paths. Live hosted origin `https://ozan-pos-server.tail11c2da.ts.net`: `/v1/health` 200, `/v1/notifications` 404, `/v1/dashboard/notifications` 404, `/v1/notifications/list` 404.
+
+**Conclusion:** no unchecked, non-skipped PLAN.md item is actionable locally. `PLAN.md` and the item checkboxes left untouched and unticked. No code, tests, lint, format, typecheck or build were run (nothing to run). Branch `overnight/web` preserved; untracked report files left unmodified (preserved, not committed).
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox payment, real devices, physical printers, hosted environment.
