@@ -448,3 +448,51 @@ is actionable locally.
 No code, tests, lint, format, typecheck or build were run (nothing to run). Branch
 `overnight/web` preserved; untracked report files left unmodified (preserved, not
 committed). This log entry was appended after restoring the log from HEAD.
+
+## Session 2026-12-21: autodev-instructions re-check (three attempts, no actionable item)
+
+Re-read in order: `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log (`docs/OVERNIGHT-LOG.md`), `PLAN.md`, `AGENTS.md` (all present). Branch confirmed:
+`overnight/web` (never `main`, no force-push). Uncommitted untracked files
+(`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (5):** `10.4 (human, postponed)`, `10.5`, `Web PLAN 13.16 (human, then
+agent)` (malformed `[ ]` line), `Web PLAN 13.17 (agent)` (malformed `[ ]` line), `Web PLAN
+15.4aj (blocked by backend deployment)`.
+
+**Attempt 1 - checkbox scan:** `Select-String -Pattern '^\s*- \[ \]'` returns 3 matches
+(10.4 line 1285, 10.5 line 1295, Web PLAN 15.4aj line 2384); the malformed `^\s*\[ \]` form
+returns 2 matches (13.16 line 1895, 13.17 line 1905). All five fall into a skip category.
+
+**Attempt 2 - item text review:** read the full text of each item. `10.4` is explicitly
+`(human, postponed)` and says "Postponed until the deployment owner provides the production
+domain and hosted environment access/details... no local code change can complete this
+deployment-owned work". `10.5` says "Deferred by owner until the production domain, hosted
+preview and backend environment are ready (10.4)". `13.16` is `(human, then agent)`. `13.17`
+carries "Blocker (2026-12-19): This phase-close item depends on human PLAN 13.16." `15.4aj` is
+"(blocked by backend deployment)" and says to define and implement the backend/API contract
+for listing notifications and acknowledging or deleting one after the backend deployment
+is available. None is locally actionable.
+
+**Attempt 3 - contract probes:** live origin `https://ozan-pos-server.tail11c2da.ts.net`:
+`GET /v1/health` answers 200; `GET /v1/auth/me` answers 401 (Unauthorized - auth guard
+present); `GET /v1/notifications` and `GET /v1/dashboard/notifications` answer 404 (NotFound -
+route absent, not merely unauthenticated). No Swagger UI/JSON at the usual `/docs`, `/docs-json`,
+`/swagger.json`, `/api-docs` or `/v1/api-docs` paths. The web `docs/openapi.json` snapshot contains
+no "notifications" match and no `/v1/notifications` path. The backend checkout
+(`C:\Users\ozanp\Desktop\POSBackend`, read-only) has no notification/dashboard controller (only
+Prisma models like `SubscriptionWebhookNotification`, which are iyzico subscription webhook
+events, not a notifications REST API). The web dashboard notification store is browser-local
+(`src/features/requests/notifications.ts`), so `15.4aj` has no backend contract to consume.
+Conclusion: no unchecked, non-skipped PLAN.md item is actionable locally.
+
+**Drift (reported, not fixed):** the `13.16` and `13.17` checkbox lines in `PLAN.md` (lines
+1895 and 1905) are malformed: they start with `[ ]` instead of `- [ ]`. This was already recorded
+in earlier log entries; `PLAN.md` is governed by AGENTS.md and was not edited.
+
+**Action:** none taken on code. `PLAN.md` and all checkboxes left untouched and unticked.
+Branch `overnight/web` preserved; untracked report files left unmodified (preserved, not
+committed). No code, tests, lint, format, typecheck or build were run (nothing to run).
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
+sandbox payment, real devices, physical printers, hosted environment.
