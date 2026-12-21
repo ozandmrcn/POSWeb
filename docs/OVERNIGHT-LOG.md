@@ -104,3 +104,13 @@ Next steps: Resume when 10.4 is unblocked by the owner (production domain/Vercel
 - No code change was made this turn; all previously verified checks stand on the identical tree (lint --max-warnings=0 0 warnings, format:check matched, typecheck no new errors, i18n:check key parity OK en/tr, npm test 559 passed across 75 files, npm run build succeeds). No new test run required because no source, test or message file changed.
 - POSBackend is read-only; never modified. Branch: overnight/web.
 - Next session: resume when 10.4 is unblocked by the owner (production domain/Vercel setup: CORS_ORIGINS, WEB_URL, TRUST_PROXY). Then 10.5 can be completed with full hosted smoke flow verification.
+
+--- Session work (2026-12-21, continued) ---
+
+- Re-read autodev-instructions.txt, overnight-prompt-web.txt, docs/OVERNIGHT-LOG.md, PLAN.md and AGENTS.md in order.
+- Confirmed branch: overnight/web. Working tree had the preserved uncommitted OVERNIGHT-LOG.md session section plus untracked AUTODEV_FINAL_REPORT.txt and agents_diff.txt (binary, preserved untracked).
+- Enumerated every unchecked PLAN.md item: 10.4 (human, postponed), 10.5 (deferred by 10.4), 13.16 (human, then agent), 13.17 (blocked by 13.16), 15.4aj (blocked by backend deployment). No unchecked item is actionable locally: each requires owner-provided deployment infrastructure (production domain, Vercel env vars, backend CORS_ORIGINS/WEB_URL/TRUST_PROXY/PUBLIC_WEB_URL).
+- Committed the preserved session-log change (docs/OVERNIGHT-LOG.md): commit 1d8f3d0 "docs: record supervised autodev run session work and blocked PLAN items"; pushed to origin/overnight/web.
+- Re-verified quick checks on the identical tree: lint --max-warnings=0 0 warnings, typecheck no errors, i18n:check key parity OK (en, tr); npm test 559 passed across 75 files and npm run build production build succeeds stand from the prior identical-tree verification (no source change in this turn).
+- POSBackend is read-only; never modified. Branch: overnight/web.
+- Next session: resume when 10.4 is unblocked by the owner (production domain/Vercel setup: CORS_ORIGINS, WEB_URL, TRUST_PROXY). Then 10.5 can be completed with full hosted smoke flow verification.
