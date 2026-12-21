@@ -126,3 +126,13 @@ Next steps: Resume when 10.4 is unblocked by the owner (production domain/Vercel
 - Honest attempt 4: backend .env (C:\Users\ozanp\Desktop\POSBackend\.env) does not contain CORS_ORIGINS, WEB_URL, TRUST_PROXY or PUBLIC_WEB_URL, so the backend-side deployment settings are not verifiable from this checkout.
 - Remaining unchecked items (10.4, 10.5, 13.16, 13.17, 15.4aj) left unticked; no item claimed complete. Vercel env vars, backend .env deployment settings and the hosted smoke flow still require owner action.
 - POSBackend is read-only; never modified. Branch: overnight/web.
+
+--- Session work (2026-12-21, continued) ---
+
+- Re-read autodev-instructions.txt, overnight-prompt-web.txt, docs/OVERNIGHT-LOG.md, PLAN.md and AGENTS.md in order.
+- Confirmed branch: overnight/web (up to date with origin/overnight/web); working tree clean except untracked AUTODEV_FINAL_REPORT.txt and agents_diff.txt (binary, preserved untracked per prior sessions).
+- Enumerated every unchecked PLAN.md item: 10.4 (human, postponed), 10.5 (deferred by 10.4), 13.16 (human, then agent), 13.17 (blocked by 13.16), 15.4aj (blocked by backend deployment). No unchecked item is actionable locally: each requires owner-provided deployment infrastructure (production domain, Vercel env vars, backend CORS_ORIGINS/WEB_URL/TRUST_PROXY/PUBLIC_WEB_URL).
+- Skipped 10.4 per AGENTS.md rule: "Skip items marked (human), postponed items". Left 10.5, 13.16, 13.17 and 15.4aj unticked per rule: "leave the item unticked, and stop."
+- No code change was made this turn; all previously verified checks stand on the identical tree (lint --max-warnings=0 0 warnings, format:check matched, typecheck no new errors, i18n:check key parity OK en/tr, npm test 559 passed across 75 files, npm run build succeeds). No new test run required because no source, test or message file changed.
+- POSBackend is read-only; never modified. Branch: overnight/web.
+- Next session: resume when 10.4 is unblocked by the owner (production domain/Vercel setup: CORS_ORIGINS, WEB_URL, TRUST_PROXY). Then 10.5 can be completed with full hosted smoke flow verification.
