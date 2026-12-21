@@ -907,3 +907,58 @@ i18n parity were not run (nothing to run).
 
 **Not verified:** live hosted smoke, real iyzico sandbox payment, real
 devices, physical printers, hosted environment, real backend integration.
+
+## Session 2026-12-21: autodev-instructions re-check (fresh verification)
+
+Re-read in order: `autodev-instructions.txt`,
+`overnight-prompt-web.txt`, this log, `PLAN.md`, `AGENTS.md`
+(all present; AGENTS.md rules confirmed). Branch confirmed:
+`overnight/web` (never `main`, no force-push, no rewrite).
+Uncommitted untracked files (`AUTODEV_*`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (5, all skip categories):** `10.4
+(human, postponed)`, `10.5` (deferred by `10.4`), `Web PLAN 13.16`
+(human, then agent, malformed `[ ]` line), `Web PLAN 13.17`
+(malformed `[ ]` line, blocked by `13.16`), `Web PLAN 15.4aj`
+(blocked by backend deployment).
+
+**Attempt 1 - checkbox scan:** `- [ ]` form returns 3 matches
+(10.4 line 1285, 10.5 line 1295, Web PLAN 15.4aj line 2384); the
+malformed `^\s*\[ \]` form returns 2 matches (Web PLAN 13.16
+line 1895, Web PLAN 13.17 line 1905). All five fall into skip
+categories per AGENTS.md rule 1.
+
+**Attempt 2 - item text review:** read the full text of 10.4,
+10.5, 13.16, 13.17 and 15.4aj. None is locally actionable: 10.4/10.5
+need the owner's production domain and Vercel environment; 13.16
+is `(human, then agent)` and needs hosted backend wiring plus
+owner-set Vercel env vars; 13.17 carries the blocker "This
+phase-close item depends on human PLAN 13.16"; 15.4aj says to
+define the backend/API contract after the backend deployment.
+
+**Attempt 3 - contract probes:** the web `docs/openapi.json`
+snapshot contains no "notifications" match and no
+`/v1/notifications` path; the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers
+`GET /v1/notifications` with 404 (route absent, not merely
+unauthenticated). The local backend checkout contains no
+notification or dashboard controller or route (only the iyzico
+`SubscriptionWebhookNotification` Prisma model). Conclusion:
+no unchecked, non-skipped PLAN.md item is actionable locally.
+Drift (reported, not fixed): the `13.16` and `13.17` checkbox
+lines in PLAN.md (lines 1895 and 1905) start with `[ ]` instead
+of `- [ ]`.
+
+**Action:** no code, PLAN.md or checkbox changes. This log
+entry was appended; untracked report files left unmodified
+(preserved, not committed).
+
+**Checks this run:** `npm run format:check` passed (all
+matched files use Prettier code style; the log is checked by
+it). No code changes, so lint, typecheck, unit tests and
+i18n parity were not run (nothing to run).
+
+**Not verified:** live hosted smoke, real iyzico sandbox
+payment, real devices, physical printers, hosted environment,
+real backend integration.
