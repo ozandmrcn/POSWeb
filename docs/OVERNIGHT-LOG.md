@@ -114,3 +114,15 @@ Next steps: Resume when 10.4 is unblocked by the owner (production domain/Vercel
 - Re-verified quick checks on the identical tree: lint --max-warnings=0 0 warnings, typecheck no errors, i18n:check key parity OK (en, tr); npm test 559 passed across 75 files and npm run build production build succeeds stand from the prior identical-tree verification (no source change in this turn).
 - POSBackend is read-only; never modified. Branch: overnight/web.
 - Next session: resume when 10.4 is unblocked by the owner (production domain/Vercel setup: CORS_ORIGINS, WEB_URL, TRUST_PROXY). Then 10.5 can be completed with full hosted smoke flow verification.
+
+--- Session work (2026-12-21, continued) ---
+
+- Re-read autodev-instructions.txt, overnight-prompt-web.txt, docs/OVERNIGHT-LOG.md, PLAN.md, AGENTS.md in order.
+- Confirmed branch: overnight/web. Working tree clean except untracked AUTODEV_FINAL_REPORT.txt and agents_diff.txt (binary, preserved untracked per prior sessions).
+- Unchecked PLAN.md items enumerated: 10.4 (human, postponed) - skipped per AGENTS.md; 10.5 - deferred by 10.4; 13.16 (human, then agent) - skipped; 13.17 - blocked by 13.16; 15.4aj - blocked by backend deployment. No unchecked non-skipped item exists.
+- Honest attempt 1: GET https://ozan-pos-server.tail11c2da.ts.net/v1/health answered 200 with status ok (the hosted backend named in PLAN 13.16 is reachable through Funnel).
+- Honest attempt 2: CORS preflight OPTIONS /v1/businesses with Origin https://posweb-indol.vercel.app answered 204 and echoed the origin in access-control-allow-origin.
+- Honest attempt 3: web .env sets NEXT_PUBLIC_API_URL to the tailnet host; NEXT_ALLOWED_DEV_ORIGINS is present.
+- Honest attempt 4: backend .env (C:\Users\ozanp\Desktop\POSBackend\.env) does not contain CORS_ORIGINS, WEB_URL, TRUST_PROXY or PUBLIC_WEB_URL, so the backend-side deployment settings are not verifiable from this checkout.
+- Remaining unchecked items (10.4, 10.5, 13.16, 13.17, 15.4aj) left unticked; no item claimed complete. Vercel env vars, backend .env deployment settings and the hosted smoke flow still require owner action.
+- POSBackend is read-only; never modified. Branch: overnight/web.
