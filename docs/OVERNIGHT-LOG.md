@@ -544,3 +544,53 @@ not committed).
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
 sandbox payment, real devices, physical printers, hosted environment, real backend
 integration.
+
+## Session 2026-12-21: autodev-instructions re-check (this session)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never
+touched `main`, no force-push). Uncommitted untracked report files (`AUTODEV_*`,
+`PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (all five are skip/blocked categories):** 10.4
+`(human, postponed)`; 10.5 (deferred by 10.4); `Web PLAN 13.16` (human, then agent,
+malformed `[ ]` line); `Web PLAN 13.17` (malformed `[ ]` line, blocked by 13.16); `Web
+PLAN 15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - checkbox scan:** `- [ ]` lines are 10.4 (line 1285), 10.5 (line 1295),
+15.4aj (line 2384); the malformed `^\s*\[ \]` form matches 13.16 (line 1895) and
+13.17 (line 1905). All five fall into a skip category per AGENTS.md rule 1.
+
+**Attempt 2 - item text review:** none is locally actionable: 10.4 is explicitly
+`(human, postponed)` and says "no local code change can complete this
+deployment-owned work"; 10.5 is deferred by 10.4; 13.16 is `(human, then agent)` and
+needs the hosted backend wiring plus owner-set Vercel env vars
+(`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`,
+`PUBLIC_WEB_URL`); 13.17 is blocked by 13.16; 15.4aj needs the backend/API contract
+for listing and acknowledging notifications that does not exist.
+
+**Attempt 3 - contract probes (this session):** the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` with 200 and
+`GET /v1/notifications` with 404 (route absent, not merely unauthenticated);
+`GET /v1/dashboard/notifications` also answers 404. The local backend checkout
+(read-only) contains no notification or dashboard controller or route (only the
+iyzico `SubscriptionWebhookNotification` Prisma model). The web `docs/openapi.json`
+snapshot contains no notification paths.
+
+**Conclusion:** no unchecked, non-skipped PLAN.md item is actionable locally. `PLAN.md`
+left untouched and unticked. No code, tests, lint, format, typecheck or build were run
+(nothing to run). Untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) left unmodified (preserved, not committed).
+
+**Checks this run:** `npx prettier --check docs/OVERNIGHT-LOG.md` (passed on the
+existing log; the appended entry follows the existing manual wrapping because
+Prettier keeps prose wrapping as written). No code changes, so lint, typecheck,
+unit tests and i18n parity were not run this session.
+
+**Action:** no code changes; `PLAN.md` checkboxes left untouched and unticked.
+This log entry was appended. Untracked report files left unmodified (preserved,
+not committed).
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real
+iyzico sandbox payment, real devices, physical printers, hosted environment, real
+backend integration.
