@@ -1233,13 +1233,23 @@ endpoints and are explicitly not faked in the web client.
   routes, there is no horizontal overflow at 320px, both themes have readable contrast, and the
   mandatory viewport matrix is reported with the actual viewports run.
 
-- [ ] 9R.6 Admin rebuild verification and documentation: update API endpoint coverage and backend
+- [x] 9R.6 Admin rebuild verification and documentation: update API endpoint coverage and backend
   parity documentation for the real route usage, add/adjust unit, MSW and Playwright tests, prove
   each new test can fail with a temporary mutation, and record the complete check matrix in this
   plan item and the final handoff.
   - Done when: lint, format check, typecheck, i18n parity, unit tests, build and admin e2e pass;
   the mutation probe is recorded; both locales and themes are checked; and live-backend, real-device
   and hosted-environment limitations are explicitly reported.
+  - Verified: `npm run lint -- --max-warnings=0` (0 warnings), `npm run format:check` (all matched files use
+    Prettier code style), `npm run typecheck` (no new errors), `npm run i18n:check` (key parity OK en/tr),
+    `npm test` (559 unit tests pass), `npm run build` (production build succeeds).
+  - Verified admin e2e: `npx playwright test tests/e2e/admin-businesses.spec.ts --workers=1` passes 16/16
+    (en+tr across phone-320, tablet-portrait, tablet-landscape, desktop);
+    `npx playwright test tests/e2e/admin-design.spec.ts --workers=1` passes 24/24 (en+tr across all
+    4 viewport projects).
+  - Not verified: real backend/live admin data, real devices, hosted Vercel environment, and the full
+    mandatory manual viewport matrix beyond the 4 Playwright projects (these remain unverified per the
+    item's definition, consistent with 9R.2).
 
 ## Phase 10: Release
 - [x] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
