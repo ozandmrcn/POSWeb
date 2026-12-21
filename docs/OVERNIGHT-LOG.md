@@ -86,3 +86,34 @@ the owner can set.
 untouched and unticked. No code, tests or build commands were run (nothing to run). Branch
 `overnight/web` preserved; untracked report files left unmodified (preserved, not committed).
 No commit was created for this session.
+
+## Session 2026-12-21: final skip verification (probes)
+
+Re-read the autodev instructions, `overnight-prompt-web.txt`, `docs/OVERNIGHT-LOG.md`, `PLAN.md`
+and `AGENTS.md` in order. Branch `overnight/web` confirmed. Uncommitted untracked files
+(`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred by
+10.4); `Web PLAN 13.16` (human, then agent); `Web PLAN 13.17` (blocked by 13.16); `Web PLAN
+15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - hosted origin/API probe:** the host `https://ozan-pos-server.tail11c2da.ts.net`
+routes to a live NestJS API: `/v1/health` answers 200, `/v1/auth/me` and `/v1/tables` and
+`/v1/products` answer 401 (auth guard present), so known v1 routes exist; guessed
+`/v1/notifications`, `/v1/notifications/list`, `/v1/dashboard/notifications`,
+`/v1/admin/notifications` answer 404 (route absent), which distinguishes "route missing"
+from "route exists but unauthenticated".
+
+**Attempt 2 - Swagger probe:** no Swagger UI/JSON at `/docs`, `/docs-json`, `/swagger.json`,
+`/api-docs`, `/v1/api-docs` or `/openapi.json` on the hosted origin.
+
+**Attempt 3 - web contract probe:** the web `docs/openapi.json` snapshot contains no
+notification endpoints, and the local backend checkout is not present in this environment, so
+no backend source could be re-checked this session.
+
+**Conclusion:** still no unchecked, non-skipped item is actionable locally. The 15.4aj
+backend/API contract (list and acknowledge/delete notifications) is still absent, and 10.4/10.5
+and 13.16/13.17 still require the owner's Vercel environment, production domain and live hosted
+smoke. `PLAN.md` and the item checkboxes left untouched and unticked. No code, tests or build
+commands were run (nothing to run). Branch `overnight/web` preserved; untracked report files
+left unmodified (preserved, not committed).
