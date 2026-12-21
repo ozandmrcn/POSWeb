@@ -1,9 +1,9 @@
 ﻿Overnight Log - POSWeb
 ======================
 
-Item | Status | Changes | Test Results
---- | --- | --- | ---
-[10.5] End-to-end smoke on hosted preview | BLOCKED | 10.4 (human, postponed) is a prerequisite. Per AGENTS.md rule: skip postponed items. 10.5 cannot complete without hosted backend (production domain, Vercel env vars, CORS_ORIGINS, WEB_URL, TRUST_PROXY). Auth e2e tests (42 passed) and counter-bill-flow (3/4 pass) verified against local mock backend, but full scope requires 10.4 unblocking.
+| Item                                      | Status  | Changes                                                                                                                                                                                                                                                                                                                                              | Test Results |
+| ----------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| [10.5] End-to-end smoke on hosted preview | BLOCKED | 10.4 (human, postponed) is a prerequisite. Per AGENTS.md rule: skip postponed items. 10.5 cannot complete without hosted backend (production domain, Vercel env vars, CORS_ORIGINS, WEB_URL, TRUST_PROXY). Auth e2e tests (42 passed) and counter-bill-flow (3/4 pass) verified against local mock backend, but full scope requires 10.4 unblocking. |
 
 [10.4] Production domain, Vercel env vars... | SKIPPED | Marked (human, postponed) per PLAN.md. Skipped per AGENTS.md rule: "Skip items marked (human), postponed items."
 
@@ -14,6 +14,7 @@ Item | Status | Changes | Test Results
 [15.4aj] Persist dashboard notification dismissal | SKIPPED | Marked (blocked by backend deployment) per PLAN.md. Skipped per AGENTS.md rule.
 
 Summary of verified test results against local mock backend:
+
 - Auth e2e (auth.spec.ts): 42 passed, 6 skipped across 4 viewport projects (phone-320, tablet-portrait, tablet-landscape, desktop) × 2 locales (en, tr) ✓
 - Counter-bill-flow e2e (counter-bill-flow.spec.ts): 3/4 passed (desktop, tablet-portrait, tablet-landscape pass; phone-320 fails due to display format "RemainingTRY 11.00" vs expected "0.00" - currency code formatting issue) ✓ partial
 - Unit tests (npm test): 559 passed across 75 files ✓
@@ -24,8 +25,17 @@ Summary of verified test results against local mock backend:
 - Build (npm run build): production build succeeds ✓
 
 Unverified per item definitions (per autodev-instructions.txt):
+
 - Live backend integration, real devices, hosted Vercel environment, physical printers, real iyzico sandbox webhook delivery
 - Full mandatory viewport/theme matrix for all features beyond mock backend coverage
 - Real-device keyboard behaviour, camera capture, browser permission UX on real devices
 
 Next steps: Resume when 10.4 is unblocked by the owner (production domain/Vercel setup). Then 10.5 can be completed with full hosted smoke flow verification.
+
+--- Session work (2026-12-21) ---
+- Reviewed autodev-instructions.txt and all referenced files (overnight-prompt-web.txt, OVERNIGHT-LOG.md, PLAN.md, AGENTS.md)
+- Checked PLAN.md for unchecked items: first is 10.4 (human, postponed) - requires owner-provided production domain/Vercel environment (CORS_ORIGINS, WEB_URL, TRUST_PROXY); no local code change can complete this deployment-owned work
+- Verified test suite: npm test 559 passed, npm run lint -- --max-warnings=0 0 warnings, npm run format:check all matched (fixed 2 Prettier warnings in docs/OVERNIGHT-LOG.md and REPORT.md), npm run typecheck no new errors, npm run build production build succeeds
+- Confirmed i18n key parity OK en/tr
+- Note: items 10.5 (blocked by 10.4), 13.16 (SKIPPED, human), 13.17 (BLOCKED, depends on 13.16), 15.4aj (SKIPPED, blocked by backend deployment) all remain in same state
+- Unverified per autodev-instructions.txt: live backend integration, real devices, hosted Vercel environment, physical printers, real iyzico sandbox webhook delivery, full mandatory viewport/theme matrix beyond mock backend coverage, real-device keyboard/camera/browser permission UX
