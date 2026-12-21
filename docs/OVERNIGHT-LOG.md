@@ -729,3 +729,46 @@ commit was created for this session.
 
 **Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers,
 hosted environment, real backend integration.
+
+## Session 2026-12-21: autodev-instructions re-check (log restored, no actionable item)
+
+Re-read in order: `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log
+(`docs/OVERNIGHT-LOG.md`), `PLAN.md`, `AGENTS.md`. Branch confirmed: `overnight/web` (never `main`,
+no force-push). Uncommitted untracked files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`)
+reviewed and preserved. The tracked `docs/OVERNIGHT-LOG.md` working copy contained duplicated/corrupted
+session entries from a previous edit; it was restored from HEAD (committed content preserved) so
+the log holds one clean entry per session.
+
+**Unchecked items found (all five are skip/blocked categories):**
+
+1. `10.4 (human, postponed)` - production domain, Vercel env vars, backend env vars, DNS/HTTPS.
+2. `10.5` - hosted-preview end-to-end smoke, deferred by 10.4.
+3. `Web PLAN 13.16 (human, then agent)` - wire the hosted backend (malformed `[ ]` line).
+4. `Web PLAN 13.17 (agent)` - close the phase, blocked by 13.16 (malformed `[ ]` line).
+5. `Web PLAN 15.4aj (blocked by backend deployment)` - persist dashboard notification dismissal.
+
+**Attempt 1 - checkbox scan:** `- [ ]` form returns 3 matches (10.4 line 1285, 10.5 line 1295,
+15.4aj line 2384); the malformed `^\s*\[ \]` form returns 2 matches (13.16 line 1895,
+13.17 line 1905). All five fall into a skip category per AGENTS.md rule 1.
+
+**Attempt 2 - item text review:** 10.4 is explicitly `(human, postponed)`; 10.5 is deferred by
+10.4; 13.16 is `(human, then agent)`; 13.17 carries the blocker "This phase-close item depends on
+human PLAN 13.16"; 15.4aj is "(blocked by backend deployment)". None is locally actionable.
+
+**Attempt 3 - contract probes (this session):** the local backend checkout contains no notification
+or dashboard controller or route (only the iyzico `SubscriptionWebhookNotification` Prisma model);
+the web `docs/openapi.json` snapshot contains no notification paths; the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` with 200 and
+`GET /v1/notifications` with 404 (route absent, not merely unauthenticated). Drift (reported,
+not fixed): the `13.16` and `13.17` checkbox lines in `PLAN.md` (lines 1895 and 1905) are
+malformed: they start with `[ ]` instead of `- [ ]`.
+
+**Action:** no code, `PLAN.md` or checkbox changes. This log entry (and the log restore from
+HEAD) is included in this commit; untracked report files were left unmodified (preserved,
+not committed).
+
+**Checks this run:** `npx prettier --check docs/OVERNIGHT-LOG.md` (passed on the restored log).
+No code changes, so lint, typecheck, unit tests and i18n parity were not run (nothing to run).
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers,
+hosted environment, real backend integration.
