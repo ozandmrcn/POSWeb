@@ -343,6 +343,22 @@ Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-pro
 
 **Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers, hosted environment.
 
+## Session 2026-12-21: fresh instruction follow (three attempts)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md`, `AGENTS.md` in order.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred by 10.4); `Web PLAN 13.16` (human, then agent, malformed `[ ]` line); `Web PLAN 13.17` (malformed `[ ]` line, blocked by 13.16); `Web PLAN 15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - checkbox scan (re-run):** `Select-String -Pattern '^\s*- \[ \]'` found 10.4 (line 1285), 10.5 (line 1295), 15.4aj (line 2384); the malformed `^\s*\[ \]` form found 13.16 (line 1895) and 13.17 (line 1905).
+
+**Attempt 2 - item text review (re-run):** 10.4 postponed until owner provides the production domain and hosted environment (backend `CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`); 10.5 deferred by 10.4; 13.16 is `(human, then agent)` and needs the hosted backend wiring plus owner-set Vercel env vars; 13.17 blocked by 13.16; 15.4aj needs the backend/API contract for listing and acknowledging notifications.
+
+**Attempt 3 - contract probes (re-run):** live host `https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` 200 and `GET /v1/notifications` 404; `docs/openapi.json` contains no `notifications` match and no `/v1/notifications` path. Local backend checkout contains no notification/dashboard controller.
+
+**Conclusion:** no unchecked, non-skipped PLAN.md item is actionable locally. `PLAN.md` left untouched and unticked. Branch `overnight/web` preserved; untracked report files left unmodified (preserved, not committed).
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers, hosted environment.
+
 ## Session 2026-12-21: autodev-instructions re-check (this session)
 
 Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`, no force-push). Uncommitted untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved, not committed.
