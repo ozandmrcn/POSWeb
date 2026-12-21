@@ -407,3 +407,44 @@ Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-pro
 **Action:** none taken on code. `PLAN.md` and all checkboxes left untouched and unticked. No code, tests, lint, format, typecheck or build were run (nothing to run). This log entry was committed and pushed; no other commit.
 
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox payment, real devices, physical printers, hosted environment.
+
+## Session 2026-12-21: three-attempt skip verification (this session)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched
+`main`, no force-push, no rewrite). Uncommitted untracked report files (`AUTODEV_*`,
+`PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved. The tracked
+`docs/OVERNIGHT-LOG.md` was first restored from HEAD because the working copy contained
+duplicated/corrupted session entries from a previous edit; the committed content was
+preserved and one clean entry per session remains.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred
+by 10.4); `Web PLAN 13.16` (human, then agent, malformed `[ ]` line); `Web PLAN 13.17`
+(blocked by 13.16, malformed `[ ]` line); `Web PLAN 15.4aj` (blocked by backend
+deployment).
+
+**Attempt 1 - PLAN.md checkbox scan:** `Select-String -Pattern '^\s*- \[ \]'` returns 3
+matches (10.4 line 1285, 10.5 line 1295, 15.4aj line 2384); the malformed `^\s*\[ \]` form
+returns 2 matches (13.16 line 1895, 13.17 line 1905). All five are in a skip category per
+AGENTS.md rule 1.
+
+**Attempt 2 - item text and dependency review:** 10.4/10.5 need the owner's production
+domain, Vercel environment and hosted preview; 13.16/13.17 need the hosted backend wiring
+plus owner-set Vercel env vars (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`,
+`TRUST_PROXY`, `PUBLIC_WEB_URL`); 15.4aj needs a backend/API contract for listing and
+acknowledging notifications. None is locally actionable.
+
+**Attempt 3 - contract probes (this session):** live origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` with 200 and
+`GET /v1/notifications` with 404 NOT_FOUND (route absent, not merely unauthenticated);
+known routes answer 401 (auth guard present), confirming the host routes to the API. The
+local backend checkout (`C:\Users\ozanp\Desktop\POSBackend`, read-only) contains no
+notification/dashboard controller or route; the only notification match is the iyzico
+`SubscriptionWebhookNotification` Prisma model. The web `docs/openapi.json` contains no
+`/v1/notifications` paths. Conclusion unchanged: no unchecked, non-skipped PLAN.md item
+is actionable locally.
+
+**Action:** none taken on code. `PLAN.md` and all checkboxes left untouched and unticked.
+No code, tests, lint, format, typecheck or build were run (nothing to run). Branch
+`overnight/web` preserved; untracked report files left unmodified (preserved, not
+committed). This log entry was appended after restoring the log from HEAD.
