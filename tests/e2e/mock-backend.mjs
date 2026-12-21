@@ -1375,7 +1375,7 @@ const server = createServer(async (request, response) => {
           userName: "Mehmet Demir",
           userEmail: "waiter@cafemavi.com",
           role: "WAITER",
-          isActive: false,
+          isActive: true,
         },
       ],
     },

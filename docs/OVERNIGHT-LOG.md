@@ -733,3 +733,25 @@ pm run test:e2e: 438 passed / 111 skipped (6.1m). Shell reported exit code 1 but
 - Recorded: all checks and e2e results are consistent with the previous 9R.2 verification session. No new code changes were needed for this item; it is a verification/documentation step.
 - Not verified: real backend/live admin data, real devices, hosted Vercel environment, and the full mandatory manual viewport matrix beyond the 4 Playwright projects (these remain unverified per the item's definition).
 
+### 2026-12-21 ÔÇö PLAN item evaluation (no item worked - first unchecked 10.4 marked human/postponed)
+
+**What changed:**
+
+- Evaluated PLAN.md for the first unchecked, non-skipped item per AGENTS.md rule #1.
+- First unchecked item 10.4 marked (human, postponed) — production domain/Vercel env vars. Skipped per rule.
+- Second item 10.5 (end-to-end smoke on hosted preview) deferred until 10.4 completes, which is postponed and requires owner-provisioned hosted environment. Skipped.
+- All subsequent unchecked items similarly blocked: 13.16 (human, then agent), 13.17 (depends on 13.16), 15.4aj (blocked by backend deployment).
+- No PLAN.md item was worked on in this session.
+
+**Test results:**
+
+- none run (no code changed).
+
+**Left unverified:**
+
+- all of items 10.4, 10.5, 13.16, 13.17, 15.4aj (blocked/deferred by deployment ownership).
+
+**Left to do:**
+
+- owner must provide GitHub/Vercel access, set NEXT_PUBLIC_API_URL per environment, protect main for green CI, and configure production domain/hostname for CORS_ORIGINS/WEB_URL/TRUST_PROXY.
+

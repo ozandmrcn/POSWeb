@@ -9,7 +9,11 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { type Theme } from "@/lib/theme";
 
-export function ThemeSwitcher() {
+type ThemeSwitcherProps = {
+  compact?: boolean;
+};
+
+export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
   const t = useTranslations("ThemeSwitcher");
   const [isDark, setIsDark] = useState(false);
 
@@ -41,14 +45,14 @@ export function ThemeSwitcher() {
     <button
       type="button"
       onClick={toggle}
-      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-border/70 bg-background/70 text-foreground shadow-sm transition-colors hover:bg-accent"
+      className={`inline-flex items-center justify-center rounded-full border text-foreground shadow-sm transition-colors ${compact ? "size-9 border-white/30 bg-white/15 text-primary-foreground hover:bg-white/25" : "min-h-11 min-w-11 border-border/70 bg-background/70 hover:bg-accent"}`}
       aria-label={isDark ? t("switchToLight") : t("switchToDark")}
       title={isDark ? t("switchToLight") : t("switchToDark")}
     >
       {isDark ? (
-        <Sun aria-hidden="true" className="size-5" />
+        <Sun aria-hidden="true" className={compact ? "size-4" : "size-5"} />
       ) : (
-        <Moon aria-hidden="true" className="size-5" />
+        <Moon aria-hidden="true" className={compact ? "size-4" : "size-5"} />
       )}
       <span className="sr-only">{t("label")}</span>
     </button>

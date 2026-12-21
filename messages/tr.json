@@ -528,7 +528,10 @@
         "label": "Hesaplar",
         "description": "İşlem çalışma alanını açın."
       },
-      "menu": { "label": "Menü", "description": "Ürün kataloğunu açın." },
+      "menu": {
+        "label": "Menü",
+        "description": "Ürün kataloğunu açın."
+      },
       "reports": {
         "label": "Raporlar",
         "description": "İş zekâsı ekranını açın."
@@ -541,7 +544,10 @@
         "label": "Çalışma merkezim",
         "description": "Kasiyer/garson çalışma merkezini açın."
       },
-      "stock": { "label": "Stok", "description": "Stok takibini açın." },
+      "stock": {
+        "label": "Stok",
+        "description": "Stok takibini açın."
+      },
       "qrMenus": {
         "label": "QR menüler",
         "description": "Adlandırılmış misafir menülerini açın."
@@ -1585,7 +1591,6 @@
     "writeDenied": "Bu çalışma alanında değişiklik yapmaya izniniz yok.",
     "menuManagement": "Menü yönetimi",
     "menuManagementBody": "Kategorileri ve ürünleri oluşturun ve yönetin. Sahipler ve kasiyerler ekleyebilir, düzenleyebilir ve öğeleri aktif/pasif yapabilir; garsonların salt okunur erişimi vardır.",
-    "signInRequired": "Menüyü yönetmek için oturum açın.",
     "editCategory": "Kategoriyi düzenle",
     "deleteCategory": "Kategoriyi sil",
     "editProduct": "Ürünü düzenle",
@@ -1619,8 +1624,7 @@
     "generate": "Oluştur",
     "generating": "Oluşturuluyor…",
     "confirm": "Onayla",
-    "confirming": "Onaylanıyor…",
-    "close": "Kapat"
+    "confirming": "Onaylanıyor…"
   },
   "ProfilePage": {
     "eyebrow": "Profil",
@@ -1840,5 +1844,59 @@
     "emptyTitle": "İstek yok",
     "emptyBody": "Yeni servis istekleri burada görünecek.",
     "versionConflict": "Bu istek başka bir yerde değişti. Devam etmeden yenileyip kontrol edin."
+  },
+  "AdminUsers": {
+    "title": "Kullanıcı yönetimi",
+    "subtitle": "Üyelerini incelemek ve personel erişimini yönetmek için bir işletme seçin. Bu çalışma alanı seçilen işletmenin üye listesini kullanır; ayrı bir genel kullanıcı dizini yoktur.",
+    "selectBusinessLabel": "İşletme",
+    "selectBusinessPlaceholder": "Bir işletme seçin",
+    "loadingBusinesses": "İşletmeler yükleniyor",
+    "businessesErrorTitle": "İşletmeler yüklenemedi.",
+    "retry": "Tekrar dene",
+    "emptyBusinessesTitle": "İşletme bulunamadı",
+    "emptyBusinessesDescription": "Kullanıcı yönetimi için kullanılabilir işletme yok.",
+    "selectedBusinessTitle": "Seçilen işletme",
+    "openBusiness": "İşletme çalışma alanını aç",
+    "loadingMembers": "Üyeler yükleniyor",
+    "membersErrorTitle": "İşletme üyeleri yüklenemedi.",
+    "membersEmptyTitle": "Henüz üye yok",
+    "membersEmptyDescription": "Bu işletmede kayıtlı üye bulunmuyor.",
+    "membersTitle": "Üyeler",
+    "membersCaption": "Seçilen işletmenin üyeleri",
+    "createUserAction": "Kullanıcı oluştur",
+    "deactivateAction": "Devre dışı bırak",
+    "createUserDialogTitle": "Personel kullanıcısı oluştur",
+    "createUserDialogDescription": "Geçici parola oluşturma sonrasında yalnızca bir kez gösterilir.",
+    "deactivateUserDialogTitle": "Bu kullanıcı devre dışı bırakılsın mı?",
+    "deactivateUserDialogDescription": "Kullanıcı erişimini kaybeder ve aktif oturumları sonlandırılır.",
+    "userNameLabel": "Ad",
+    "userEmailLabel": "E-posta",
+    "userRoleLabel": "Rol",
+    "reasonLabel": "Gerekçe",
+    "reasonPlaceholder": "Gerekçe girin (1-500 karakter)",
+    "userValidationError": "Geçerli bir ad, e-posta, rol ve 1-500 karakter arası neden girin.",
+    "userMutationError": "Kullanıcı değişikliği tamamlanamadı.",
+    "confirmCreateUserAction": "Kullanıcı oluştur",
+    "confirmDeactivateUserAction": "Devre dışı bırakmayı onayla",
+    "cancelAction": "Vazgeç",
+    "submitting": "Kaydediliyor...",
+    "closeDialog": "Diyaloğu kapat",
+    "temporaryPasswordTitle": "Geçici parola",
+    "temporaryPasswordDescription": "Bu parolayı şimdi kullanıcıya gösterin. Daha sonra tekrar alınamaz.",
+    "temporaryPasswordDone": "Tamam",
+    "memberColumns": {
+      "name": "Ad",
+      "email": "E-posta",
+      "role": "Rol",
+      "status": "Durum",
+      "actions": "İşlemler"
+    },
+    "memberActive": "Aktif",
+    "memberInactive": "Pasif",
+    "roles": {
+      "OWNER": "İşletme sahibi",
+      "CASHIER": "Kasiyer",
+      "WAITER": "Garson"
+    }
   }
 }

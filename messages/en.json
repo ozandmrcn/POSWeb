@@ -528,17 +528,26 @@
         "label": "Bills",
         "description": "Open the transaction workspace."
       },
-      "menu": { "label": "Menu", "description": "Open the catalog studio." },
+      "menu": {
+        "label": "Menu",
+        "description": "Open the catalog studio."
+      },
       "reports": {
         "label": "Reports",
         "description": "Open business intelligence."
       },
-      "staff": { "label": "Staff", "description": "Open the owner staff hub." },
+      "staff": {
+        "label": "Staff",
+        "description": "Open the owner staff hub."
+      },
       "staffWorkspace": {
         "label": "My work",
         "description": "Open the cashier/waiter work center."
       },
-      "stock": { "label": "Stock", "description": "Open stock watch." },
+      "stock": {
+        "label": "Stock",
+        "description": "Open stock watch."
+      },
       "qrMenus": {
         "label": "QR menus",
         "description": "Open named guest menus."
@@ -1582,7 +1591,6 @@
     "writeDenied": "You are not allowed to make changes in this workspace.",
     "menuManagement": "Menu management",
     "menuManagementBody": "Create and manage categories and products. Owners and cashiers can add, edit and activate/deactivate items; waiters have read-only access.",
-    "signInRequired": "Please sign in to manage the menu.",
     "editCategory": "Edit category",
     "deleteCategory": "Delete category",
     "editProduct": "Edit product",
@@ -1616,8 +1624,7 @@
     "generate": "Generate",
     "generating": "Generating…",
     "confirm": "Confirm",
-    "confirming": "Confirming…",
-    "close": "Close"
+    "confirming": "Confirming…"
   },
   "ProfilePage": {
     "eyebrow": "Profile",
@@ -1837,5 +1844,59 @@
     "emptyTitle": "No requests",
     "emptyBody": "New service requests will appear here.",
     "versionConflict": "This request changed elsewhere. Refresh and review it before continuing."
+  },
+  "AdminUsers": {
+    "title": "User administration",
+    "subtitle": "Select a business to review its members and manage staff access. This workspace uses the selected business roster; there is no separate global user directory.",
+    "selectBusinessLabel": "Business",
+    "selectBusinessPlaceholder": "Select a business",
+    "loadingBusinesses": "Loading businesses",
+    "businessesErrorTitle": "Could not load businesses.",
+    "retry": "Try again",
+    "emptyBusinessesTitle": "No businesses found",
+    "emptyBusinessesDescription": "There are no businesses available for user administration.",
+    "selectedBusinessTitle": "Selected business",
+    "openBusiness": "Open business workspace",
+    "loadingMembers": "Loading members",
+    "membersErrorTitle": "Could not load business members.",
+    "membersEmptyTitle": "No members yet",
+    "membersEmptyDescription": "This business has no registered members.",
+    "membersTitle": "Members",
+    "membersCaption": "Members of the selected business",
+    "createUserAction": "Create user",
+    "deactivateAction": "Deactivate",
+    "createUserDialogTitle": "Create a staff user",
+    "createUserDialogDescription": "The temporary password will be shown once after creation.",
+    "deactivateUserDialogTitle": "Deactivate this user?",
+    "deactivateUserDialogDescription": "The user will lose access and active sessions will be revoked.",
+    "userNameLabel": "Name",
+    "userEmailLabel": "Email",
+    "userRoleLabel": "Role",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "Enter a reason (1-500 characters)",
+    "userValidationError": "Enter a valid name, email, role and a reason between 1 and 500 characters.",
+    "userMutationError": "The user change could not be completed.",
+    "confirmCreateUserAction": "Create user",
+    "confirmDeactivateUserAction": "Confirm deactivation",
+    "cancelAction": "Cancel",
+    "submitting": "Saving...",
+    "closeDialog": "Close dialog",
+    "temporaryPasswordTitle": "Temporary password",
+    "temporaryPasswordDescription": "Show this password to the user now. It will not be available again.",
+    "temporaryPasswordDone": "Done",
+    "memberColumns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "memberActive": "Active",
+    "memberInactive": "Inactive",
+    "roles": {
+      "OWNER": "Owner",
+      "CASHIER": "Cashier",
+      "WAITER": "Waiter"
+    }
   }
 }

@@ -239,15 +239,17 @@ export function TablesPageContent() {
       {actionError && <Banner variant="error" title={actionError} />}
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.38fr)]">
-        <section className="min-w-0 rounded-3xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
+        <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold">{t("floorTitle")}</h2>
-              <p className="text-base text-muted-foreground">
+              <h2 className="text-lg font-semibold sm:text-xl">
+                {t("floorTitle")}
+              </h2>
+              <p className="text-sm text-muted-foreground sm:text-base">
                 {t("floorBody")}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-semibold">
+            <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
               {t("tableCount", { count: tableRows.length })}
             </span>
           </div>
@@ -266,7 +268,7 @@ export function TablesPageContent() {
               </div>
             </div>
           ) : (
-            <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4 2xl:grid-cols-5">
               {tableRows.map((table) => {
                 const bill = openBillByTable.get(table.id as string | null);
                 const selected = table.id === selectedTableId;
@@ -275,49 +277,49 @@ export function TablesPageContent() {
                 return (
                   <article
                     key={table.id}
-                    className={`min-w-0 rounded-2xl border p-4 transition-colors ${selected ? "border-primary ring-2 ring-primary/20" : "bg-background"} ${!table.isActive ? "opacity-60" : ""}`}
+                    className={`min-w-0 rounded-xl border p-2.5 transition-colors ${selected ? "border-primary ring-2 ring-primary/20" : "bg-background"} ${!table.isActive ? "opacity-60" : ""}`}
                   >
                     <button
                       type="button"
                       onClick={() => setSelectedTableId(table.id)}
-                      className="flex min-h-28 w-full min-w-0 flex-col items-start justify-between gap-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      className="flex min-h-24 w-full min-w-0 flex-col items-start justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       <div
-                        className={`flex w-full min-w-0 gap-3 ${numericName ? "justify-end" : "items-start justify-between"}`}
+                        className={`flex w-full min-w-0 gap-2 ${numericName ? "justify-end" : "items-start justify-between"}`}
                       >
                         {!numericName && (
-                          <span className="min-w-0 truncate text-lg font-semibold">
+                          <span className="min-w-0 truncate text-sm font-semibold sm:text-base">
                             {table.name}
                           </span>
                         )}
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${bill ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-4 ${bill ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}
                         >
                           {bill ? (
                             <CircleAlert
                               aria-hidden="true"
-                              className="size-3.5"
+                              className="size-3"
                             />
                           ) : (
-                            <Check aria-hidden="true" className="size-3.5" />
+                            <Check aria-hidden="true" className="size-3" />
                           )}
                           {bill ? t("occupied") : t("free")}
                         </span>
                       </div>
                       {numericName && (
-                        <span className="flex min-h-14 w-full flex-1 items-center justify-center text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
+                        <span className="flex min-h-10 w-full flex-1 items-center justify-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                           {table.name.trim()}
                         </span>
                       )}
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Users aria-hidden="true" className="size-4" />
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+                        <Users aria-hidden="true" className="size-3.5" />
                         {seats
                           ? t("seats", { count: seats })
                           : t("seatsUnknown")}
                       </div>
                     </button>
                     {canWrite && (
-                      <div className="mt-3 flex justify-end gap-2 border-t pt-3">
+                      <div className="mt-2 flex justify-end gap-1.5 border-t pt-2">
                         <button
                           type="button"
                           aria-label={t("editTable", { name: table.name })}
