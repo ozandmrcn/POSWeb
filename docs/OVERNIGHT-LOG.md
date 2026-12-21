@@ -692,5 +692,40 @@ be committed and pushed.
 **Checks this run:** `git diff --check` clean; `npx prettier --check docs/OVERNIGHT-LOG.md` passes.
 No code, tests, lint, typecheck or build were run (nothing to run).
 
-**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox
-payment, real devices, physical printers, hosted environment, real backend integration.
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
+sandbox payment, real devices, physical printers, hosted environment, real backend integration.
+
+## Session 2026-12-21: fresh skip verification (this run)
+
+Re-read in order: autodev-instructions, overnight-prompt-web.txt, this log, PLAN.md, AGENTS.md.
+Branch confirmed: `overnight/web` (never `main`, no force-push).
+
+Unchecked items found (5): 10.4 (human, postponed), 10.5 (deferred by 10.4), Web PLAN 13.16 (human,
+then agent, malformed `[ ]` line), Web PLAN 13.17 (malformed `[ ]` line, blocked by 13.16) and
+Web PLAN 15.4aj (blocked by backend deployment).
+
+Attempt 1 - checkbox scan: `Select-String -Pattern '^\s*- \[ \]'` returns 3 matches (10.4 line 1285,
+10.5 line 1295, 15.4aj line 2384); the malformed `^\s*\[ \]` form returns 2 matches (13.16 line
+1895, 13.17 line 1905). All five fall into a skip category.
+
+Attempt 2 - item text review: 10.4 is postponed until the deployment owner provides the production
+domain and Vercel environment; 10.5 is deferred by 10.4; 13.16 is `(human, then agent)` and needs
+hosted backend wiring plus owner-set Vercel env vars; 13.17 is blocked by 13.16; 15.4aj needs a
+backend/API contract for listing and acknowledging notifications.
+
+Attempt 3 - contract probes: the local backend checkout contains no notification or dashboard
+controller or route (only the iyzico `SubscriptionWebhookNotification` Prisma model); the web
+`docs/openapi.json` snapshot contains no notification paths; the hosted origin answers 404 for
+`/v1/notifications`, `/v1/dashboard/notifications` and `/v1/notifications/list`.
+
+Conclusion: no unchecked, non-skipped PLAN.md item is actionable locally. PLAN.md and all
+checkboxes left untouched and unticked. Untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) left unmodified (preserved, not committed).
+
+**Action:** no code changes; PLAN.md checkboxes left untouched and unticked.
+
+**Checks this run:** no code changes, so no lint/typecheck/unit/e2e run (nothing to run). No
+commit was created for this session.
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers,
+hosted environment, real backend integration.
