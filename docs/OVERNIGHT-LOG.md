@@ -187,3 +187,101 @@ no unchecked, non-skipped PLAN.md item is actionable locally.
 Branch `overnight/web` preserved; untracked report files left unmodified (preserved,
 not committed). No code, tests or build commands were run (nothing to run). The
 uncommitted log entry from the previous session is now included in this commit.
+
+## Session 2026-12-21: autodev-instructions re-check
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never
+touched `main`, no force-push). Uncommitted untracked files (`AUTODEV_*`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred
+by 10.4); `Web PLAN 13.16` (human, then agent); `Web PLAN 13.17` (blocked by 13.16);
+`Web PLAN 15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - PLAN.md checkbox scan:** re-scanned every checkbox line in `PLAN.md` with
+`rg '^- \[ \] '` (3 matches) plus the malformed `^\[ \] ` form (2 matches at lines 1895
+and 1905). Unchecked lines are: `10.4 (human, postponed)` at line 1285, `10.5` at line
+1295, `Web PLAN 13.16 (human, then agent)` at line 1895 (malformed: starts with `[ ]`
+not `- [ ]`), `Web PLAN 13.17 (agent)` at line 1905 (malformed same way), and `Web PLAN
+15.4aj (blocked by backend deployment)` at line 2384. All five fall into a skip category:
+10.4 is `(human, postponed)`, 10.5 is deferred by 10.4, 13.16 is `(human, then agent)`,
+13.17 is blocked by 13.16, 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - item text review:** read the full text of 10.4, 10.5, 13.16, 13.17 and
+15.4aj in `PLAN.md`. None is locally actionable: 10.4/10.5 need the production domain,
+Vercel environment and the hosted preview (10.4); 13.16 and 13.17 need the hosted backend
+wiring and owner-provided Vercel env vars (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`,
+`TRUST_PROXY`, `PUBLIC_WEB_URL`) that only the owner can set; 15.4aj needs the
+backend/API contract for listing and acknowledging dashboard notifications, which does not
+exist in the web `docs/openapi.json` snapshot or the local backend checkout.
+
+**Attempt 3 - contract probe:** the web `docs/openapi.json` snapshot contains no
+notification endpoints (no `/v1/notifications` list/acknowledge paths). The local backend
+checkout at `C:\Users\ozanp\Desktop\POSBackend` contains no notification/dashboard
+controller and no route registering `/v1/notifications`; the only notification match is the
+iyzico `SubscriptionWebhookNotification` prisma model. Conclusion unchanged: no unchecked,
+non-skipped PLAN.md item is actionable locally.
+
+**Action:** none taken. `PLAN.md` and the item checkboxes left untouched and unticked.
+Branch `overnight/web` preserved; untracked report files left unmodified (preserved,
+not committed). No code, tests or build commands were run (nothing to run).
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico
+sandbox payment, real devices, physical printers, hosted environment.
+
+## Session 2026-12-21: autodev-instructions final re-check
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never
+touched `main`, no force-push). Uncommitted untracked files (`AUTODEV_*`, `PLAN_STATUS.txt`,
+`agents_diff.txt`, `AUTODEV_REPORT*.txt`) reviewed and preserved. The tracked
+`docs/OVERNIGHT-LOG.md` modification from the previous session is now included in this entry.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred
+by 10.4); `Web PLAN 13.16` (human, then agent); `Web PLAN 13.17` (blocked by 13.16);
+`Web PLAN 15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - PLAN.md checkbox scan:** re-scanned every checkbox line in `PLAN.md`.
+Unchecked lines are the five above; all fall into a skip category per AGENTS.md rule 1:
+10.4 is `(human, postponed)`, 10.5 is postponed/deferred by 10.4, 13.16 is `(human,
+then agent)`, 13.17 is blocked by 13.16, 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - item text review:** none is locally actionable: 10.4/10.5 need the owner's
+production domain, Vercel environment and hosted preview; 13.16/13.17 need the hosted
+backend wiring and owner-set Vercel env vars; 15.4aj needs a backend/API contract that does
+not exist in the web `docs/openapi.json` snapshot or the local backend checkout.
+
+**Attempt 3 - contract probe:** the web `docs/openapi.json` snapshot contains no
+notification endpoints; the local backend checkout at `C:\Users\ozanp\Desktop\POSBackend`
+contains no notification/dashboard controller or route. Conclusion unchanged.
+
+**Action:** none taken. `PLAN.md` and the item checkboxes left untouched and unticked. No
+code, tests or build commands were run (nothing to run). Branch `overnight/web` preserved;
+untracked report files left unmodified (preserved, not committed). Nothing to commit or push
+this session.
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical
+printers, hosted environment.
+
+## Session 2026-12-21: commit of the final re-check
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`,
+this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched
+`main`, no force-push). The five unchecked items are the same skip-category set as the entries
+above: 10.4 `(human, postponed)`, 10.5 (deferred by 10.4), `Web PLAN 13.16` (human, then agent),
+`Web PLAN 13.17` (blocked by 13.16) and `Web PLAN 15.4aj` (blocked by backend deployment).
+
+**Checks this session:** `npm run typecheck` passes (no errors). A targeted probe of the backend
+checkout (`C:\Users\ozanp\Desktop\POSBackend`, excluding generated Prisma files) found no
+notification/dashboard controller or route; the only notification match remains the iyzico
+`SubscriptionWebhookNotification` prisma model. The web `docs/openapi.json` snapshot has no
+notification endpoints, so `15.4aj` still lacks its API contract.
+
+**Action:** committed and pushed this log entry (the previously uncommitted final re-check) so no
+finished work is left uncommitted. No code, tests or build changes. `PLAN.md` and the item
+checkboxes left untouched and unticked. Untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) left unmodified (preserved, not committed).
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers,
+hosted environment.
