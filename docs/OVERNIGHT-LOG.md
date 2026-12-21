@@ -962,3 +962,126 @@ i18n parity were not run (nothing to run).
 **Not verified:** live hosted smoke, real iyzico sandbox
 payment, real devices, physical printers, hosted environment,
 real backend integration.
+
+## Session 2026-12-21: three-attempt verification of all five skipped items
+
+Re-read in order: `C:\Users\ozanp\autodev-instructions.txt`,
+`C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md`,
+`AGENTS.md`. Branch `overnight/web` confirmed (never `main`, no
+force-push). Uncommitted untracked files (`AUTODEV_*`,
+`AUTODEV_FINAL_REPORT*`, `PLAN_STATUS.txt`, `agents_diff.txt`)
+reviewed and preserved. Tracked tree clean before this entry.
+
+**Unchecked items found (5):** `10.4 (human, postponed)`, `10.5`
+(deferred by 10.4), `Web PLAN 13.16 (human, then agent, malformed
+`[ ]` line)`, `Web PLAN 13.17 (malformed `[ ]` line, blocked by
+13.16)`, `Web PLAN 15.4aj (blocked by backend deployment)`.
+
+**Item 10.4 - three attempts:**
+
+Attempt 1 - item text: explicitly `(human, postponed)`; the item
+requires the production domain, Vercel production environment
+variables (`NEXT_PUBLIC_API_URL`, etc.) and backend
+`CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY` plus DNS and HTTPS on the
+hosted backend. No local code change can complete this.
+
+Attempt 2 - infrastructure probe: the backend checkout
+`C:\Users\ozanp\Desktop\POSBackend` contains `.env` and
+`.env.example` only; a name-only scan of `.env` finds no
+`CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY` or `PUBLIC_WEB_URL` keys.
+
+Attempt 3 - live probe: the backend host
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health`
+with 200, `GET /v1/auth/me` with 401 (auth guard present), and
+unknown `/v1/*` paths with 404. The web origin
+`https://posweb-indol.vercel.app` answers the POSWeb marketing
+page, but the backend-side production domain, DNS and HTTPS
+configuration required by 10.4 remains unverified from this
+checkout.
+
+**Item 10.5 - three attempts:**
+
+Attempt 1 - item text: deferred by owner until 10.4 (production
+domain, hosted preview and backend environment are ready).
+
+Attempt 2 - probe: the hosted web origin answers 200, but no
+hosted end-to-end smoke was run from this session; 10.5 lists
+register, create business, pay in the iyzico sandbox, create a
+product, open and close a bill, view the report.
+
+Attempt 3 - probe: the smoke list (counter sale, discount, split
+payment, kitchen ticket, QR menu scan and stock adjustment, see
+13.17) cannot be claimed from local mocks. No hosted smoke result
+is claimed.
+
+**Item 13.16 - three attempts:**
+
+Attempt 1 - item text: `(human, then agent)`; wire the hosted
+backend at
+`https://ozan-pos-server.tail11c2da.ts.net` (Tailscale Funnel),
+set Vercel `NEXT_PUBLIC_API_URL` (no `/v1`) and backend
+`CORS_ORIGINS` (includes `https://posweb-indol.vercel.app` and
+preview origins), `WEB_URL` (payment return page),
+`TRUST_PROXY=1`, `PUBLIC_WEB_URL`.
+
+Attempt 2 - live probe: the host answers `GET /v1/health` 200,
+`GET /v1/auth/me` 401 (guard present), `GET /v1/notifications` 404. The backend `.env` still lacks the required
+`CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`, `PUBLIC_WEB_URL` keys
+(name-only scan). The `/payment?status=` query-string preservation
+through the locale redirect could not be verified (probe returned
+the app shell).
+
+Attempt 3 - probe: the Vercel `NEXT_PUBLIC_API_URL` value cannot
+be verified from this checkout; Socket.IO `/ws` reachability was
+not probeable with webfetch. Backend-side wiring incomplete.
+
+**Item 13.17 - three attempts:**
+
+Attempt 1 - item text: "Close the phase: extend the 10.5 smoke
+list with counter sale, discount, split payment, kitchen ticket,
+QR menu scan and stock adjustment; refresh
+`docs/API-ENDPOINT-COVERAGE.md`, the parity matrix, README status
+and PLAN 'Unverified or open'."
+
+Attempt 2 - probe: the checkbox line is malformed (`[ ]` instead
+of `- [ ]` at PLAN.md line 1905) and 13.16 is still unchecked, so
+the dependency is unmet.
+
+Attempt 3 - probe: confirmed 13.16 (line 1895) is still unchecked
+and malformed; phase closure cannot be claimed.
+
+**Item 15.4aj - three attempts:**
+
+Attempt 1 - item text: follow-up only; define and implement the
+backend/API contract for listing notifications and acknowledging
+or deleting one after the backend deployment is available.
+
+Attempt 2 - contract probes: the web `docs/openapi.json`
+snapshot contains no `notifications` match and no
+`/v1/notifications` path; the backend checkout contains no
+notification/dashboard controller (only the iyzico
+`SubscriptionWebhookNotification` Prisma model); the live host
+answers 404 for `/v1/notifications`, `/v1/dashboard/notifications`
+and `/v1/notifications/list`.
+
+Attempt 3 - probe: the web dashboard notification store
+(`src/features/requests/notifications.ts`) is browser-local with
+no API call, confirming no backend contract exists to consume.
+
+**Conclusion:** all five unchecked items remain in skip categories
+and none is locally actionable; PLAN.md and its checkboxes were
+left untouched and unticked.
+
+**Action:** no code, PLAN.md or checkbox changes. Untracked
+report files left unmodified (preserved, not committed). This
+log entry was appended.
+
+**Checks this run:** `npx prettier --write docs/OVERNIGHT-LOG.md`
+(format normalization of this log entry), then
+`npm run format:check` (to confirm the log still passes). No code
+changes, so lint, typecheck, unit tests and i18n parity were not
+run (nothing to run).
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment,
+real devices, physical printers, hosted environment, real
+backend integration.
