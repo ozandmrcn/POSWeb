@@ -859,3 +859,51 @@ unit tests and i18n parity were not run (nothing to run).
 
 **Not verified:** live hosted smoke, real iyzico sandbox payment, real
 devices, physical printers, hosted environment, real backend integration.
+
+## Session 2026-12-21: autodev-instructions re-check (three attempts, confirmed)
+
+Re-read in order: `C:\Users\ozanp\autodev-instructions.txt`,
+`overnight-prompt-web.txt`, this log, `PLAN.md`, `AGENTS.md`.
+Branch confirmed: `overnight/web` (never `main`, no force-push). Uncommitted
+untracked files (`AUTODEV_*`, `AUTODEV_FINAL_REPORT*.txt`, `PLAN_STATUS.txt`,
+`agents_diff.txt`) reviewed and preserved.
+
+**Unchecked items found (5, all skip categories):** `10.4 (human, postponed)`,
+`10.5` (deferred by 10.4), `Web PLAN 13.16 (human, then agent)`,
+`Web PLAN 13.17 (agent)`, `Web PLAN 15.4aj (blocked by backend deployment)`.
+
+**Attempt 1 - checkbox scan:** `Select-String -Pattern '^\s*- \[ \]'` returns 3
+matches (10.4 line 1285, 10.5 line 1295, 15.4aj line 2384); the malformed
+`^\s*\[ \]` form returns 2 matches (13.16 line 1895, 13.17 line 1905).
+All five fall into a skip category per AGENTS.md rule 1: 10.4 is
+`(human, postponed)`, 10.5 is deferred by 10.4, 13.16 is `(human, then
+agent)`, 13.17 is blocked by 13.16, 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - item text review:** read the full text of 10.4, 10.5, 13.16,
+13.17 and 15.4aj. None is locally actionable: 10.4/10.5 need the owner's
+production domain and Vercel environment; 13.16/13.17 need hosted backend
+wiring plus owner-set Vercel env vars; 15.4aj needs the backend/API contract
+for listing and acknowledging notifications.
+
+**Attempt 3 - contract probes:** the hosted origin
+`https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` 200
+and `GET /v1/notifications`, `GET /v1/dashboard/notifications`,
+`GET /v1/notifications/list` and `GET /v1/admin/notifications` with 404
+(route absent, not merely unauthenticated). The web `docs/openapi.json`
+snapshot contains no notification paths. The local backend checkout
+(`C:\Users\ozanp\Desktop\POSBackend`, read-only) contains no notification
+or dashboard controller or route (only the iyzico
+`SubscriptionWebhookNotification` Prisma model). Conclusion: no unchecked,
+non-skipped PLAN.md item is actionable locally. Drift (reported, not
+fixed): the `13.16` and `13.17` checkbox lines in `PLAN.md` (lines 1895
+and 1905) start with `[ ]` instead of `- [ ]`.
+
+**Action:** no code, `PLAN.md` or checkbox changes. This log entry was
+appended; untracked report files left unmodified (preserved, not
+committed).
+
+**Checks this run:** no code changes, so lint, typecheck, unit tests and
+i18n parity were not run (nothing to run).
+
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real
+devices, physical printers, hosted environment, real backend integration.
