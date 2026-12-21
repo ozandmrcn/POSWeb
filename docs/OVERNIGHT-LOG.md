@@ -48,7 +48,17 @@ Next steps: Resume when 10.4 is unblocked by the owner (production domain/Vercel
 - Confirmed: POSBackend is read-only; never modified. Branch: overnight/web.
 - Next session: Resume when 10.4 is unblocked by owner.
 
+--- Session work (2026-12-21, continued) ---
+
+- Reviewed uncommitted work: admin user administration files for PLAN 9R.3 (component, unit test, e2e spec), OVERNIGHT-LOG.md, REPORT.md, agents_diff.txt (binary, preserved untracked)
+- Fixed Prettier formatting on docs/OVERNIGHT-LOG.md and REPORT.md (npx prettier --write)
+- Ran all pre-commit checks: lint 0 warnings, format:check matched, typecheck no errors, i18n:check key parity OK, npm test 559 passed across 75 files, npm run build succeeds
+- Ran admin-users e2e (tests/e2e/admin-users.spec.ts): 8 passed across phone-320, tablet-portrait, tablet-landscape, desktop × en and tr against mock backend
+- Committed PLAN 9R.3 admin user administration workspace (3 files, 828 insertions): commit b1a27cb "feat: complete admin user administration workspace (9R.3)"
+- Committed session log and report (2 files): commit 99fdaa9 "docs: update overnight log and run report"
+- Pushed both commits to origin/overnight/web
+- PLAN.md unchecked items all blocked by deployment infrastructure requiring owner action: 10.4 (human, postponed), 10.5 (deferred until 10.4), 13.16 (human, then agent), 13.17 (blocked by 13.16), 15.4aj (blocked by backend deployment). Per AGENTS.md: skip (human) and postponed items; no local code change can complete deployment-owned work. Branch: overnight/web.
+
 --- Next session placeholder ---
 
-- Confirmed all remaining PLAN.md items (10.5, 13.16, 13.17, 15.4aj) are blocked by deployment infrastructure requiring owner action: production domain/Vercel setup (CORS_ORIGINS, WEB_URL, TRUST_PROXY), Tailscale Funnel host, backend deployment. No local code changes possible for these items.
-- Local dev environment fully verified: 559 unit tests pass, lint 0 warnings, format check matched, typecheck no new errors, i18n key parity OK en/tr, production build succeeds, auth e2e 42 passed/6 skipped across 4×2 viewports, counter-bill-flow 3/4 passed.
+- Resume when 10.4 is unblocked by the owner (production domain/Vercel setup: CORS_ORIGINS, WEB_URL, TRUST_PROXY). Then 10.5 can be completed with full hosted smoke flow verification.
