@@ -58,7 +58,14 @@ export function openBillMutationOptions(options: OpenBillOptions = {}) {
         () =>
           client.post<Bill>(
             "/v1/bills",
-            { tableId, billType, label, occurredAt },
+            {
+              tableId,
+              // A table bill is always dine-in. The table screen supplies only
+              // the table id, while quick bills provide their explicit type.
+              billType: billType ?? (tableId ? "DINE_IN" : undefined),
+              label,
+              occurredAt,
+            },
             { idempotencyKey: key },
           ),
         { method: "POST", idempotencyKey: key },

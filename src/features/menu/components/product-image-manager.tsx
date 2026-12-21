@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   ImageOff,
@@ -67,6 +67,9 @@ export function ProductImageManager({
   const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const [showDefaultPicker, setShowDefaultPicker] = useState(false);
+  const [selectedDefaultImage, setSelectedDefaultImage] =
+    useState<DefaultProductImage | null>(null);
+  const selectedDefaultPreviewRef = useRef<HTMLDivElement>(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [showGeneratePreview, setShowGeneratePreview] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -82,6 +85,16 @@ export function ProductImageManager({
 
   const { data: defaultImagesData, isLoading: defaultImagesLoading } =
     useListDefaultProductImages({ businessId, enabled: showDefaultPicker });
+
+  useEffect(() => {
+    if (!selectedDefaultImage) return;
+    selectedDefaultPreviewRef.current?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "nearest",
+    });
+  }, [selectedDefaultImage]);
 
   function handleUploadError(err: unknown): string {
     const apiErr = err as { status?: number; code?: string };
@@ -235,7 +248,10 @@ export function ProductImageManager({
             {/* Default image picker */}
             <Dialog
               open={showDefaultPicker}
-              onOpenChange={setShowDefaultPicker}
+              onOpenChange={(open) => {
+                setShowDefaultPicker(open);
+                if (!open) setSelectedDefaultImage(null);
+              }}
             >
               <DialogTrigger
                 render={
@@ -247,36 +263,83 @@ export function ProductImageManager({
               />
               <DialogContent
                 closeLabel={t("close")}
-                className="sm:max-w-[400px]"
+                className="sm:max-w-[720px]"
               >
                 <DialogHeader>
                   <DialogTitle>{t("imageSetDefaultTitle")}</DialogTitle>
                 </DialogHeader>
-                <div className="grid gap-4 py-4 max-h-[60vh] overflow-auto">
+                <div className="grid max-h-[70vh] gap-4 overflow-auto py-4">
                   {defaultImagesLoading ? (
                     <div className="flex items-center justify-center py-8">
                       <Loader2 className="size-6 animate-spin text-muted-foreground" />
                     </div>
                   ) : (
                     <>
-                      {defaultImagesData?.data?.map((img) => (
-                        <button
-                          key={img.id}
-                          type="button"
-                          onClick={() => onSetDefault(img)}
-                          className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-muted hover:border-primary/50 transition-colors"
-                          aria-label={`${img.nameEn} (${img.nameTr})`}
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {defaultImagesData?.data?.map((img) => {
+                          const selected = selectedDefaultImage?.id === img.id;
+                          return (
+                            <button
+                              key={img.id}
+                              type="button"
+                              onClick={() => setSelectedDefaultImage(img)}
+                              aria-label={`${img.nameEn} (${img.nameTr})`}
+                              aria-pressed={selected}
+                              className={`overflow-hidden rounded-2xl border bg-muted text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring ${selected ? "border-primary ring-2 ring-primary/30" : "hover:border-primary/50"}`}
+                            >
+                              <ProductImage
+                                src={img.imageUrl}
+                                alt={img.nameEn}
+                                className="aspect-square w-full object-cover"
+                              />
+                              <span className="flex min-h-12 items-center justify-between gap-2 px-3 py-2 text-sm font-medium">
+                                <span className="min-w-0 truncate">
+                                  {img.nameEn}
+                                </span>
+                                {selected && (
+                                  <Check
+                                    className="size-4 shrink-0 text-primary"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {selectedDefaultImage && (
+                        <div
+                          ref={selectedDefaultPreviewRef}
+                          className="grid gap-4 rounded-2xl border bg-background p-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"
                         >
                           <ProductImage
-                            src={img.imageUrl}
-                            alt={img.nameEn}
-                            className="w-full h-full object-cover"
+                            src={selectedDefaultImage.imageUrl}
+                            alt={selectedDefaultImage.nameEn}
+                            className="aspect-square w-full rounded-xl object-cover"
                           />
-                          <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                            <Check className="size-8 text-white" />
+                          <div className="min-w-0">
+                            <p className="font-semibold">
+                              {selectedDefaultImage.nameEn}
+                            </p>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {selectedDefaultImage.nameTr}
+                            </p>
+                            <Button
+                              type="button"
+                              size="lg"
+                              className="mt-3"
+                              onClick={() =>
+                                void onSetDefault(selectedDefaultImage)
+                              }
+                              disabled={setDefaultMutate.isPending}
+                            >
+                              {setDefaultMutate.isPending
+                                ? t("imageApplyingDefault")
+                                : t("imageApplyDefault")}
+                            </Button>
                           </div>
-                        </button>
-                      ))}
+                        </div>
+                      )}
                       {!defaultImagesData?.data?.length && (
                         <div className="text-center text-muted-foreground py-8">
                           {t("imageNoDefaults")}

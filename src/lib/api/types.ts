@@ -9,7 +9,8 @@
  *
  * Drift found against the previous hand-written copy (2026-12-15) and
  * fixed by this switch: `Bill` gained `payments`, `paidTotalKurus` and
- * `changeDueKurus`; `CloseBillRequest.paymentMethod` is optional;
+ * `changeDueKurus`; the backend has since added `unappliedPaymentKurus`;
+ * `CloseBillRequest.paymentMethod` is optional;
  * `OwnedBusiness.accessEndsAt` is optional; logout and subscription
  * cancel answer `204` with no body (the old hand-written result types
  * were wrong and are removed); bill move returns the bill directly (the
@@ -61,12 +62,24 @@ export type ApiErrorCode =
   | "VERSION_CONFLICT"
   | "TABLE_OCCUPIED"
   | "TABLE_INACTIVE"
+  | "TABLE_REQUEST_TABLE_MISMATCH"
+  | "TABLE_REQUEST_INVALID_ITEMS"
+  | "TABLE_REQUEST_BILL_NOT_OPEN"
+  | "TABLE_REQUEST_NOT_FOUND"
+  | "TABLE_REQUEST_FORBIDDEN"
+  | "TABLE_REQUEST_EMPTY_NOTE"
+  | "TABLE_REQUEST_VERSION_CONFLICT"
+  | "TABLE_REQUEST_ALREADY_HANDLED"
   | "BILL_NOT_OPEN"
   | "PRODUCT_INACTIVE"
   | "DISCOUNT_LIMIT_EXCEEDED"
   | "DISCOUNT_NOT_ALLOWED"
   | "PAYMENT_EXCEEDS_REMAINING"
   | "BILL_NOT_FULLY_PAID"
+  | "BILL_NOT_CLOSED"
+  | "FISCAL_RECORD_ALREADY_EXISTS"
+  | "INVOICE_REQUEST_ALREADY_EXISTS"
+  | "INVOICE_NOT_RETRYABLE"
   | "INVALID_CREDENTIALS"
   | "INVALID_PASSWORD_RESET"
   | "INVALID_REFRESH_TOKEN"
@@ -137,6 +150,12 @@ export type RegisterResponse = Schemas["RegisterResponseDto"];
 export type LoginRequest = Schemas["LoginRequestDto"];
 export type AuthBusiness = Schemas["AuthBusinessDto"];
 export type AuthTokens = Schemas["AuthTokensDto"];
+export type AdminLoginRequest = Schemas["AdminLoginRequestDto"];
+export type AdminAuthTokens = Schemas["AdminAuthTokensDto"];
+export type AdminMeResponse = Schemas["AdminMeResponseDto"];
+
+/** Admin login response: the backend token pair minus the cookie-only refresh token. */
+export type AdminLoginResponse = Omit<AdminAuthTokens, "refreshToken">;
 export type RefreshRequest = Schemas["RefreshRequestDto"];
 export type LogoutRequest = Schemas["LogoutRequestDto"];
 export type SwitchBusinessRequest = Schemas["SwitchBusinessRequestDto"];
@@ -155,6 +174,31 @@ export type CreateBusinessRequest = Schemas["CreateBusinessRequestDto"];
 export type UpdateBusinessRequest = Schemas["UpdateBusinessRequestDto"];
 export type OwnedBusiness = Schemas["OwnedBusinessDto"];
 export type BusinessListResponse = Schemas["ListBusinessesResponseDto"];
+
+export type AdminBusinessDto = Schemas["AdminBusinessDto"];
+export type AdminBusinessMember = Schemas["AdminBusinessMemberDto"];
+export type AdminBusinessStatus = AdminBusinessDto["status"];
+
+export type AdminBusinessListResponse = Schemas["AdminBusinessListResponseDto"];
+
+export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
+export type AdminCloseBusinessRequest = Schemas["AdminCloseBusinessRequestDto"];
+export type AdminReopenBusinessRequest =
+  Schemas["AdminReopenBusinessRequestDto"];
+export type AdminCreateUserRequest = Schemas["AdminCreateUserRequestDto"];
+export type AdminCreateUserResponse = Schemas["AdminCreateUserResponseDto"];
+export type AdminDeactivateUserRequest =
+  Schemas["AdminDeactivateUserRequestDto"];
+export type AdminSubscriptionHistoryItem =
+  Schemas["AdminSubscriptionHistoryItemDto"];
+export type AdminSubscriptionHistoryResponse =
+  Schemas["AdminSubscriptionHistoryResponseDto"];
+export type AdminManualSubscriptionRequest =
+  Schemas["AdminManualSubscriptionRequestDto"];
+export type AdminManualSubscriptionDurationRequest =
+  Schemas["AdminManualSubscriptionDurationRequestDto"];
+export type AdminManualSubscriptionReasonRequest =
+  Schemas["AdminManualSubscriptionReasonRequestDto"];
 
 /* ------------------------------------------------------------------ */
 /* Subscription plans and checkout                                     */
@@ -216,8 +260,16 @@ export type BillItem = Schemas["BillItemDto"];
 export type DiscountKind = Schemas["BillDiscountDto"]["kind"];
 export type BillDiscount = Schemas["BillDiscountDto"];
 export type VatBreakdownLine = Schemas["VatBreakdownLineDto"];
-export type Bill = Schemas["BillDto"];
-export type BillPayment = Schemas["BillPaymentDto"];
+/**
+ * The backend has added this field, but the committed OpenAPI snapshot is
+ * older than that additive contract. Keep it optional until the snapshot is
+ * refreshed from the backend Swagger document; the server remains the source
+ * of truth and the UI never derives this amount locally.
+ */
+export type Bill = Schemas["BillDto"] & { unappliedPaymentKurus?: number };
+export type BillPayment = Schemas["BillPaymentDto"] & {
+  unappliedPaymentKurus?: number;
+};
 export type OpenBillRequest = Schemas["OpenBillRequestDto"];
 export type AddBillItemRequest = Schemas["AddBillItemRequestDto"];
 export type CloseBillRequest = Schemas["CloseBillRequestDto"];
@@ -225,6 +277,7 @@ export type MoveBillRequest = Schemas["MoveBillRequestDto"];
 export type CancelBillRequest = Schemas["CancelBillRequestDto"];
 export type ApplyBillDiscountRequest = Schemas["ApplyBillDiscountRequestDto"];
 export type RecordBillPaymentRequest = Schemas["RecordBillPaymentRequestDto"];
+export type SendBillResponse = Schemas["SendBillResponseDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 /* ------------------------------------------------------------------ */

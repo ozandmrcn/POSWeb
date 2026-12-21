@@ -196,6 +196,12 @@ export function StaffPageContent() {
           </button>
         </div>
 
+        {inviteSuccess && (
+          <div className="mt-4">
+            <Banner variant="success" title={inviteSuccess} />
+          </div>
+        )}
+
         {inviteOpen && (
           <div
             className="mt-4 rounded-2xl border bg-accent p-4"
@@ -242,11 +248,6 @@ export function StaffPageContent() {
             {inviteError && (
               <div className="mt-3">
                 <Banner variant="error" title={inviteError} />
-              </div>
-            )}
-            {inviteSuccess && (
-              <div className="mt-3">
-                <Banner variant="success" title={inviteSuccess} />
               </div>
             )}
           </div>
@@ -397,7 +398,12 @@ function StaffRow({
     : t("statuses.inactive");
   const statusTone = member.isActive ? "text-status-free" : "text-status-error";
 
-  const roleOptions: { value: "CASHIER" | "WAITER"; label: string }[] = [
+  const roleOptions: {
+    value: "OWNER" | "CASHIER" | "WAITER";
+    label: string;
+    disabled?: boolean;
+  }[] = [
+    { value: "OWNER", label: t("roles.owner"), disabled: true },
     { value: "CASHIER", label: t("roles.cashier") },
     { value: "WAITER", label: t("roles.waiter") },
   ];
@@ -453,7 +459,7 @@ function StaffRow({
           aria-label={t("columns.role")}
         >
           {roleOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
+            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
               {opt.label}
             </option>
           ))}

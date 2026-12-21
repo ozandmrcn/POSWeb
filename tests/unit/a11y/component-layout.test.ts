@@ -35,6 +35,33 @@ describe("layout shells keep content inside the 320px floor", () => {
     const source = read("src/components/layout/app-shell.tsx");
     expect(source).toContain("min-w-0");
     expect(source).toContain("pb-safe");
+    expect(source).toContain("overflow-x-hidden overflow-y-auto");
+  });
+
+  test("alerts let long status copy wrap inside the available width", () => {
+    const source = read("src/components/ui/alert.tsx");
+    expect(source).toContain("min-w-0 max-w-full");
+    expect(source).toContain("grid-cols-[auto_minmax(0,1fr)]");
+    expect(source).toContain("min-w-0 break-words");
+  });
+
+  test("dashboard status and navbar settings expose touch-friendly controls", () => {
+    const dashboard = read("src/features/dashboard/components/pos-os-home.tsx");
+    const settings = read(
+      "src/features/settings/components/local-settings-page.tsx",
+    );
+    expect(dashboard).toContain("SystemStatusPanel");
+    expect(dashboard).toContain("notifications-title");
+    expect(settings).toContain("onMoveByOffset");
+    expect(settings).toContain("size-11 place-items-center");
+  });
+
+  test("bill item rows stack their total below the product controls on phones", () => {
+    const bills = read("src/features/bills/components/bills-page-content.tsx");
+    expect(bills).toContain(
+      "flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center",
+    );
+    expect(bills).toContain("flex min-w-0 flex-wrap items-center gap-2");
   });
 
   test("admin chip nav scrolls inside its own container", () => {

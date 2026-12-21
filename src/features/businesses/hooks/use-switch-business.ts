@@ -47,15 +47,17 @@ export function switchBusinessMutationOptions(
     mutationFn: async (
       input: SwitchBusinessRequest,
     ): Promise<BusinessTokenResponse> => {
-      const body = await client.post<BusinessTokenResponse>(
-        "/api/auth/switch-business",
-        input,
-      );
-      manager.adoptTokens({
-        accessToken: body.accessToken,
-        expiresIn: body.expiresIn,
+      return manager.withSessionLock(async () => {
+        const body = await client.post<BusinessTokenResponse>(
+          "/api/auth/switch-business",
+          input,
+        );
+        manager.adoptTokens({
+          accessToken: body.accessToken,
+          expiresIn: body.expiresIn,
+        });
+        return body;
       });
-      return body;
     },
   });
 }

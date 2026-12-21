@@ -80,7 +80,14 @@ export function useAddBillItem(options: AddBillItemOptions = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     ...addBillItemMutationOptions(options),
-    onSuccess: async (_data, variables) => {
+    onSuccess: async (data, variables) => {
+      // The mutation response is the authoritative post-add bill. Seed the
+      // active detail cache before invalidating so the UI cannot briefly show
+      // totals from the pre-add query while the refetch is in flight.
+      queryClient.setQueryData(
+        billKeys.detail(options.businessId ?? null, variables.billId),
+        data,
+      );
       await queryClient.invalidateQueries({
         queryKey: billKeys.all(options.businessId ?? null),
       });

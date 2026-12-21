@@ -3,11 +3,11 @@ import { expectNoHorizontalOverflow } from "./overflow";
 
 const pages = [
   "/en",
-  "/en/tokens",
-  "/en/components",
+  "/en/admin/design/tokens",
+  "/en/admin/design/components",
   "/tr",
-  "/tr/tokens",
-  "/tr/components",
+  "/tr/admin/design/tokens",
+  "/tr/admin/design/components",
 ];
 
 for (const path of pages) {

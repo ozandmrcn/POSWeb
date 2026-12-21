@@ -6,14 +6,28 @@
  */
 "use client";
 
-import { useState } from "react";
-import { LoaderCircle, Upload, Trash2, Sparkles, Check, X } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import {
+  LoaderCircle,
+  Upload,
+  Trash2,
+  Sparkles,
+  Check,
+  X,
+  Shield,
+  UserCheck,
+  User,
+} from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { ProductImage } from "@/components/product-image";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { mapAuthError } from "@/features/auth/auth-errors";
+import { useAuthErrorText } from "@/features/auth/components/use-auth-error-text";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useListBusinesses } from "@/features/businesses/hooks/use-list-businesses";
+import { useUpdateBusiness } from "@/features/businesses/hooks/use-update-business";
 import {
   useGetOwnerProfile,
   useGetStaffProfile,
@@ -28,30 +42,38 @@ import {
   useListProfileAvatars,
   useGenerateProfileImage,
   useConfirmProfileImage,
+  useListStaffMembers,
+  useGetOwnerStaffProfile,
 } from "@/features/staff/hooks/staff-profile-hooks";
 
 export function ProfilePageContent() {
   const t = useTranslations("ProfilePage");
+  const bizSettingsT = useTranslations("BusinessSettings");
+  const errorText = useAuthErrorText();
   const locale = useLocale();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
-  const role = me.data?.userRole ?? "WAITER";
+  const role = me.data?.userRole ?? null;
   const activeBusinessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const isOwner = role === "OWNER";
+  const isStaff = role === "CASHIER" || role === "WAITER";
 
   // Owner profile query (only enabled for OWNER)
   const ownerProfile = useGetOwnerProfile({
     businessId: activeBusinessId,
+    enabled: signedIn && isOwner,
   });
   // Staff profile query (only enabled for non-OWNER)
   const staffProfile = useGetStaffProfile({
     businessId: activeBusinessId,
+    enabled: signedIn && isStaff,
   });
   // Avatar list is shared
   const avatars = useListProfileAvatars({
     businessId: activeBusinessId,
+    enabled: signedIn,
   });
   // Profile data comes from the role-appropriate query
   const profile = isOwner ? ownerProfile : staffProfile;
@@ -98,7 +120,30 @@ export function ProfilePageContent() {
   const generate = useGenerateProfileImage({ businessId: activeBusinessId });
   const confirm = useConfirmProfileImage({ businessId: activeBusinessId });
 
+  // Owner can read staff profiles; staff members cannot
+  const staffList = useListStaffMembers({
+    businessId: activeBusinessId,
+    enabled: isOwner,
+  });
+
+  // Business list (owner only) to read the current business name for rename
+  const businesses = useListBusinesses({
+    businessId: activeBusinessId,
+    enabled: signedIn && isOwner && activeBusinessId !== null,
+  });
+  const updateBusiness = useUpdateBusiness();
+
+  // Current business name for the rename form default value (owner only)
+  const currentBusinessName =
+    businesses.data?.data.find((b) => b.businessId === activeBusinessId)
+      ?.businessName ?? "";
+
   // State
+  const [selectedStaffId, setSelectedStaffId] = useState<string | null>(null);
+  const selectedStaffProfile = useGetOwnerStaffProfile(selectedStaffId, {
+    businessId: activeBusinessId,
+    enabled: isOwner,
+  });
   const [nameError, setNameError] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
@@ -107,6 +152,8 @@ export function ProfilePageContent() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewExpiresAt, setPreviewExpiresAt] = useState<string | null>(null);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [renameSuccess, setRenameSuccess] = useState<string | null>(null);
 
   if (!signedIn || me.isLoading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -222,6 +269,35 @@ export function ProfilePageContent() {
     }
   };
 
+  // Handle business rename submit: renames the active business via PATCH
+  // /v1/businesses/{id}. Mutations go through the useUpdateBusiness hook so
+  // role checks, 403 ACCESS_READ_ONLY and version handling stay in the API layer.
+  const handleRenameBusinessSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ) => {
+    event.preventDefault();
+    if (activeBusinessId === null) return;
+    const target = event.currentTarget as HTMLFormElement | null;
+    if (!target) return;
+    const inputElement = target.elements.namedItem(
+      "rename-name",
+    ) as HTMLInputElement | null;
+    if (!inputElement) return;
+    const newName = inputElement.value.trim();
+    if (newName.length < 2 || newName.length > 120) return;
+    setRenameError(null);
+    setRenameSuccess(null);
+    try {
+      await updateBusiness.mutateAsync({
+        businessId: activeBusinessId,
+        input: { name: newName },
+      });
+      setRenameSuccess(bizSettingsT("saveSuccess"));
+    } catch (error) {
+      setRenameError(errorText(mapAuthError(error, "business")));
+    }
+  };
+
   return (
     <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
       <header className="flex min-w-0 flex-col gap-2">
@@ -290,6 +366,64 @@ export function ProfilePageContent() {
           {nameError && <Banner variant="error" title={nameError} />}
         </section>
 
+        {/* Business settings: rename business (OWNER only) */}
+        {isOwner && (
+          <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <h2 className="text-xl font-semibold">{bizSettingsT("title")}</h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              {bizSettingsT("body")}
+            </p>
+            {renameError && <Banner variant="error" title={renameError} />}
+            {renameSuccess && (
+              <Banner variant="success" title={renameSuccess} />
+            )}
+            <form
+              onSubmit={handleRenameBusinessSubmit}
+              noValidate
+              className="mt-4 flex flex-col gap-4"
+            >
+              <div className="flex flex-col gap-2">
+                <label htmlFor="rename-name" className="text-sm font-medium">
+                  {bizSettingsT("nameLabel")}
+                </label>
+                <input
+                  id="rename-name"
+                  name="rename-name"
+                  type="text"
+                  defaultValue={currentBusinessName}
+                  minLength={2}
+                  maxLength={120}
+                  disabled={updateBusiness.isPending}
+                  className="touch-target flex h-10 min-w-0 items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {bizSettingsT("nameHint")}
+                </p>
+              </div>
+              <button
+                type="submit"
+                disabled={updateBusiness.isPending}
+                className="touch-target-primary inline-flex items-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60 self-start"
+              >
+                {updateBusiness.isPending ? (
+                  <>
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                    <span>{bizSettingsT("saving")}</span>
+                  </>
+                ) : (
+                  <>
+                    <Check aria-hidden="true" className="size-4" />
+                    <span>{bizSettingsT("save")}</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </section>
+        )}
+
         {/* Avatar management section */}
         <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
           <h2 className="text-xl font-semibold">{t("avatar.title")}</h2>
@@ -316,7 +450,7 @@ export function ProfilePageContent() {
                   })}
                 </p>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -349,8 +483,14 @@ export function ProfilePageContent() {
             </div>
           </div>
 
-          {avatarError && <Banner variant="error" title={avatarError} />}
-          {avatarSuccess && <Banner variant="success" title={avatarSuccess} />}
+          {(avatarError || avatarSuccess) && (
+            <div className="mt-4 space-y-2">
+              {avatarError && <Banner variant="error" title={avatarError} />}
+              {avatarSuccess && (
+                <Banner variant="success" title={avatarSuccess} />
+              )}
+            </div>
+          )}
 
           <div className="mt-6">
             <h3 className="text-base font-semibold">
@@ -515,6 +655,166 @@ export function ProfilePageContent() {
             )}
           </div>
         </section>
+
+        {/* Staff profiles section (OWNER only) */}
+        {isOwner && (
+          <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <h2 className="text-xl font-semibold">
+              {t("staffProfiles.title")}
+            </h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              {t("staffProfiles.body")}
+            </p>
+
+            {staffList.isLoading && (
+              <div className="mt-4 flex justify-center">
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-6 animate-spin"
+                />
+              </div>
+            )}
+
+            {staffList.isError && (
+              <Banner
+                variant="error"
+                title={t("staffProfiles.error")}
+                description={t("staffProfiles.errorBody")}
+              />
+            )}
+
+            {staffList.isSuccess && !staffList.isLoading && (
+              <div className="mt-4">
+                {staffList.data?.data.length === 0 ? (
+                  <p className="text-base text-muted-foreground text-center py-4">
+                    {t("staffProfiles.listEmpty")}
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {staffList.data?.data
+                      .filter((member) => member.role !== "OWNER")
+                      .map((member) => (
+                        <button
+                          key={member.id}
+                          type="button"
+                          onClick={() => setSelectedStaffId(member.id)}
+                          className="w-full touch-target flex items-center gap-3 rounded-xl border bg-background p-3 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                        >
+                          <div className="shrink-0 size-10 rounded-full bg-primary/10 grid place-items-center">
+                            {member.role === "OWNER" ? (
+                              <Shield
+                                className="size-5 text-primary"
+                                aria-hidden="true"
+                              />
+                            ) : member.role === "CASHIER" ? (
+                              <UserCheck
+                                className="size-5 text-primary"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <User
+                                className="size-5 text-primary"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-base font-medium">
+                              {member.name}
+                            </p>
+                            <p className="truncate text-sm text-muted-foreground">
+                              {member.email}
+                            </p>
+                          </div>
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full ${
+                              member.isActive
+                                ? "bg-status-free/10 text-status-free"
+                                : "bg-destructive/10 text-destructive"
+                            }`}
+                          >
+                            {member.isActive
+                              ? t("staffProfiles.statusActive")
+                              : t("staffProfiles.statusInactive")}
+                          </span>
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Selected staff profile detail (OWNER only) */}
+        {isOwner && selectedStaffId && selectedStaffProfile.data && (
+          <section className="w-full max-w-2xl rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">
+                {t("staffProfiles.modalTitle", {
+                  name: selectedStaffProfile.data.name,
+                })}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelectedStaffId(null)}
+                className="touch-target inline-flex items-center gap-2 rounded-xl border bg-background p-2 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <X aria-hidden="true" className="size-4" />
+                <span className="sr-only">{t("close")}</span>
+              </button>
+            </div>
+
+            {selectedStaffProfile.isLoading && (
+              <div className="mt-4 flex justify-center">
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-6 animate-spin"
+                />
+              </div>
+            )}
+
+            {selectedStaffProfile.isError && (
+              <Banner
+                variant="error"
+                title={t("staffProfiles.error")}
+                description={t("staffProfiles.errorBody")}
+              />
+            )}
+
+            {selectedStaffProfile.isSuccess &&
+              !selectedStaffProfile.isLoading && (
+                <div className="mt-6 flex items-center gap-4">
+                  <ProductImage
+                    src={
+                      (selectedStaffProfile.data.avatarUrl as string | null) ??
+                      null
+                    }
+                    alt={t("staffProfiles.avatarLabel", {
+                      url:
+                        (selectedStaffProfile.data.avatarUrl as
+                          string | null) ?? "none",
+                    })}
+                    className="size-20 rounded-full"
+                  />
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm text-muted-foreground">
+                      {t("staffProfiles.emailLabel", {
+                        email: selectedStaffProfile.data.email,
+                      })}
+                    </p>
+                    {selectedStaffProfile.data.defaultAvatarId && (
+                      <p className="text-sm text-muted-foreground">
+                        {t("staffProfiles.defaultAvatarLabel", {
+                          id: selectedStaffProfile.data.defaultAvatarId,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+          </section>
+        )}
       </div>
     </main>
   );

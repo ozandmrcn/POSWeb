@@ -1,7 +1,7 @@
 /*
  * Get one QR menu read hook (Web PLAN 3.1m, decision D7).
  *
- * `GET /v1/qr-menus/{qrMenuId}` returns one QR menu with its
+ * `GET /v1/qr-menus/{qrMenuId}` returns one permitted QR menu with its
  * `menuPath`, `menuUrl`, `qrImageUrl`, `qrImageDataUrl` and `productIds`.
  * It uses the session-authenticated client with `withSessionRetry` as a
  * replayable GET (one refresh + replay on 401). Disabled until an id is

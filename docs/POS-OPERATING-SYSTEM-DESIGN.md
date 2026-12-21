@@ -87,13 +87,24 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
    device/system status.
 2. Application launcher: large first-party app cards for Tables, Bills, Menu, Reports, Staff and
    Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
-3. System monitor: connection state, current environment and later backend health/sync state. Browser
-   connectivity is not a substitute for backend health; label preview/device state honestly until a
-   health contract exists.
-4. Recent apps: a compact list of the workspaces used most recently, backed by client-only UI state
-   first and server state only where the contract supports it.
-5. Application dock: persistent home and high-frequency app shortcuts. It is the launcher chrome, not
+   The launcher is a fixed-height OS pager rather than a vertically scrolling grid: cards are grouped
+   into two-row pages, touch swipes move between pages, and translated dot indicators show the active
+   page. This keeps the dashboard usable at tablet landscape height even when more applications are
+   available than fit on the first page.
+3. System monitor: compact Internet, backend server and WebSocket indicators. Browser connectivity is
+   not a substitute for backend health; each signal is shown independently and never grants access.
+   Each indicator presents its result as text beneath the label so status does not depend on a large
+   color dot.
+4. Notifications: a small, borderless dashboard rail reserved for backend-fed operational notices.
+   Individual notices own their surface treatment and use a short entrance animation when a new
+   notice arrives; until the request is implemented, the surface uses clearly temporary localized
+   placeholders. Development builds may expose a navbar-only test action for generating local notices.
+5. Application dock: persistent home and navigation destinations. It is the launcher chrome, not
    a second business-data navigation tree.
+
+The dashboard does not include a configurable quick-access panel. Navigation customization belongs to
+the persistent dock and the launcher itself; removing the duplicate shortcut list keeps the tablet
+workspace wide enough for the application grid.
 
 The dashboard should not lead with revenue, table occupancy, charts or a hero CTA. Those belong inside
 their first-party applications. A later dashboard contract may add small widgets, but widgets must not

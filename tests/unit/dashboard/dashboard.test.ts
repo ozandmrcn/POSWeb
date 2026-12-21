@@ -23,8 +23,21 @@ describe("POS operating-system dashboard", () => {
   test("keeps the command-center workspace sections and delegates dock to AppShell", () => {
     expect(page).toContain("<PosOsHome />");
     expect(launcher).toContain('data-pos-os-home="true"');
-    expect(launcher).toContain('t("systemTitle")');
+    expect(launcher).toContain("SystemStatusPanel");
+    expect(launcher).toContain("indicatorsOnly");
     expect(launcher).toContain('t("launcherTitle")');
+    expect(launcher).toContain('key: "staffWorkspace"');
+    expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
+    expect(launcher).toContain('app.key === "qrMenus"');
+    expect(launcher).toContain(
+      'role === "OWNER" || role === "CASHIER" || role === "WAITER"',
+    );
+    expect(launcher).toContain('key: "settings"');
+    expect(launcher).toContain('t("notificationsTitle")');
+    expect(launcher).toContain("notifications.${item}.title");
+    expect(launcher).not.toContain("notificationsEyebrow");
+    expect(launcher).not.toContain("QuickAccessDialog");
+    expect(launcher).not.toContain("quickAccess");
     expect(launcher).not.toContain('data-os-dock="true"');
   });
 
@@ -35,6 +48,10 @@ describe("POS operating-system dashboard", () => {
     expect(en.DashboardOS.apps.tables.title).not.toBe(
       tr.DashboardOS.apps.tables.title,
     );
+  });
+
+  test("uses short EN/TR labels in both dashboard header layouts", () => {
+    expect(launcher.match(/<LocaleSwitcher shortLabels \/>/g)).toHaveLength(2);
   });
 
   test("uses the motion-safe reveal utility", () => {
@@ -49,19 +66,36 @@ describe("POS operating-system dashboard", () => {
   });
 
   test("keeps the launcher inside the fixed OS viewport", () => {
-    expect(launcher).toContain("h-full min-h-0");
+    expect(launcher).toContain("h-full overflow-hidden");
     expect(launcher).toContain("overflow-hidden");
-    expect(launcher).toContain("overflow-y-auto");
+    expect(launcher).toContain("lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]");
+    expect(launcher).toContain("overflow-hidden overscroll-contain lg:h-full");
   });
 
   test("lets the portrait launcher fill its available workspace", () => {
-    expect(launcher).toContain("flex min-h-0 min-w-0 flex-col");
+    expect(launcher).toContain("flex h-full w-full");
     expect(launcher).toContain(
-      "grid min-h-0 flex-1 grid-cols-2 auto-rows-max gap-3 overflow-y-auto",
+      "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
     );
-    expect(launcher).toContain("visibleApps.map((app, index)");
+    expect(launcher).toContain("launcher-page-dot");
+    expect(launcher).toContain("handleTouchEnd");
     expect(launcher).not.toContain("mobileAppPages");
-    expect(launcher).not.toContain("launcherPage");
+    expect(launcher).toContain("LauncherPager");
+    expect(launcher).toContain("overflow-y-auto pr-1");
+    expect(launcher).toContain("handleTouchMove");
+    expect(launcher).toContain("dismissDashboardNotification");
+    expect(launcher).toContain("launcherPreviousPage");
+    expect(launcher).toContain("launcherNextPage");
+    expect(launcher).toContain("function NotificationRail");
+    expect(launcher).toContain('title={t("notificationsTitle")}');
+    expect(launcher).toContain(
+      'className="flex w-full flex-col gap-3 lg:hidden"',
+    );
+    expect(launcher).toContain(
+      "setOffset(Math.min(delta - startX.current, 220))",
+    );
+    expect(launcher).toContain("distance > 96");
+    expect(launcher).toContain("opacity: isDismissing ? 0 : 1");
     expect(launcher).toContain('mobile && "size-12"');
     expect(launcher).toContain('mobile && "hidden"');
   });

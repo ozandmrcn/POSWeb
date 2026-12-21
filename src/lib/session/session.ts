@@ -27,6 +27,11 @@
  * `useSyncExternalStore` (see `use-session-state.ts`); the token and refresh
  * rules above are the contract that binding must not change.
  *
+ * Admin separation (item 9.1): the same state machine serves the admin
+ * panel with DIFFERENT handlers, Web Lock, BroadcastChannel and cookie
+ * behind it (`adminSession` below). No user token, channel message or
+ * refresh call can reach the admin session and vice versa.
+ *
  * Restore on load (plan 3.3): the access token is memory-only, so a full
  * page reload starts with no token even when the refresh cookie survives.
  * Until `restoreSession()` has run its single refresh attempt, `getState()`
@@ -90,6 +95,12 @@ export interface SessionManagerOptions {
   now?: () => number;
   locks?: SessionLocksLike | null;
   channelFactory?: ((name: string) => SessionChannelLike | null) | null;
+  /** Same-origin refresh/logout handlers; overridden for the admin session. */
+  refreshEndpoint?: string;
+  logoutEndpoint?: string;
+  /** Distinct channel/lock names keep two sessions from sharing tokens. */
+  channelName?: string;
+  refreshLockName?: string;
 }
 
 export interface ReplayableRequestOptions {
@@ -98,8 +109,10 @@ export interface ReplayableRequestOptions {
   ifMatch?: number | string;
 }
 
-const SESSION_CHANNEL = "pos-session";
-const REFRESH_LOCK = "pos-session-refresh";
+export const SESSION_CHANNEL = "pos-session";
+export const REFRESH_LOCK = "pos-session-refresh";
+export const ADMIN_SESSION_CHANNEL = "pos-admin-session";
+export const ADMIN_REFRESH_LOCK = "pos-admin-session-refresh";
 
 type ChannelMessage =
   | { type: "tokens"; accessToken: string; expiresAt: number }
@@ -123,8 +136,8 @@ export function isReplayableRequest(
   return options.ifMatch !== undefined;
 }
 
-async function defaultRefresh(): Promise<SessionTokens | null> {
-  const response = await fetch("/api/auth/refresh", {
+async function defaultRefresh(endpoint: string): Promise<SessionTokens | null> {
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: { Accept: "application/json" },
   });
@@ -143,8 +156,8 @@ async function defaultRefresh(): Promise<SessionTokens | null> {
   return body as SessionTokens;
 }
 
-async function defaultLogout(): Promise<void> {
-  await fetch("/api/auth/logout", { method: "POST" });
+async function defaultLogout(endpoint: string): Promise<void> {
+  await fetch(endpoint, { method: "POST" });
 }
 
 function defaultLocks(): SessionLocksLike | null {
@@ -173,25 +186,37 @@ export class SessionManager {
   readonly #now: () => number;
   readonly #locks: SessionLocksLike | null;
   readonly #channel: SessionChannelLike | null;
+  readonly #refreshEndpoint: string;
+  readonly #logoutEndpoint: string;
+  readonly #refreshLockName: string;
   readonly #listeners = new Set<(state: SessionState) => void>();
   #accessToken: string | null = null;
   #expiresAt: number | null = null;
   #refreshInFlight: Promise<string | null> | null = null;
   #restorePromise: Promise<string | null> | null = null;
+  /** Active token-changing transition that refreshes must wait for. */
+  #sessionTransition: Promise<void> | null = null;
   #signedInState: Extract<SessionState, { status: "signed-in" }> | null = null;
   /** True until the first adopt/clear/restore resolves the initial state. */
   #restorePending = true;
 
   constructor(options: SessionManagerOptions = {}) {
-    this.#refreshFn = options.refreshFn ?? defaultRefresh;
-    this.#logoutFn = options.logoutFn ?? defaultLogout;
+    this.#refreshEndpoint = options.refreshEndpoint ?? "/api/auth/refresh";
+    this.#logoutEndpoint = options.logoutEndpoint ?? "/api/auth/logout";
+    this.#refreshLockName = options.refreshLockName ?? REFRESH_LOCK;
+    this.#refreshFn =
+      options.refreshFn ?? (() => defaultRefresh(this.#refreshEndpoint));
+    this.#logoutFn =
+      options.logoutFn ?? (() => defaultLogout(this.#logoutEndpoint));
     this.#now = options.now ?? (() => Date.now());
     this.#locks = options.locks === undefined ? defaultLocks() : options.locks;
     const factory =
       options.channelFactory === undefined
         ? defaultChannelFactory
         : options.channelFactory;
-    this.#channel = factory ? factory(SESSION_CHANNEL) : null;
+    this.#channel = factory
+      ? factory(options.channelName ?? SESSION_CHANNEL)
+      : null;
     this.#channel?.addEventListener("message", (event) => {
       this.#handleChannelMessage(event.data);
     });
@@ -283,11 +308,56 @@ export class SessionManager {
     if (this.#refreshInFlight) {
       return this.#refreshInFlight;
     }
+    if (this.#sessionTransition) {
+      return this.#sessionTransition.then(() => this.refreshAccessToken());
+    }
     const run = this.#refreshWithLock();
     this.#refreshInFlight = run;
     void run.finally(() => {
       if (this.#refreshInFlight === run) {
         this.#refreshInFlight = null;
+      }
+    });
+    return run;
+  }
+
+  /**
+   * Runs a token-changing transition next to refreshes in the same session.
+   *
+   * Business switching rotates the refresh cookie as well as the access token.
+   * Keeping the whole switch behind the same transition gate prevents an older refresh
+   * response from arriving after the switch and replacing the cookie with the
+   * previous business session. The Web Lock also serializes the transition
+   * with refreshes in other tabs when the browser provides it.
+   */
+  withSessionLock<T>(operation: () => Promise<T>): Promise<T> {
+    const previousTransition = this.#sessionTransition;
+    const run = (async () => {
+      if (previousTransition) {
+        await previousTransition;
+      }
+      // A refresh that started before the transition must finish first. Any
+      // refresh started after this assignment sees the transition and waits.
+      if (this.#refreshInFlight) {
+        await this.#refreshInFlight;
+      }
+      if (!this.#locks) {
+        return operation();
+      }
+      return this.#locks.request(
+        this.#refreshLockName,
+        { mode: "exclusive" },
+        operation,
+      );
+    })();
+    const transition = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.#sessionTransition = transition;
+    void transition.finally(() => {
+      if (this.#sessionTransition === transition) {
+        this.#sessionTransition = null;
       }
     });
     return run;
@@ -365,7 +435,7 @@ export class SessionManager {
       return this.#doRefresh();
     }
     return this.#locks.request(
-      REFRESH_LOCK,
+      this.#refreshLockName,
       { mode: "exclusive" },
       async () => {
         const alreadyFresh = this.getAccessToken();
@@ -394,6 +464,13 @@ export class SessionManager {
       }
       this.clearSession();
       return null;
+    }
+    // A login or business switch can adopt a newer token while this refresh
+    // was in flight. Do not let the older refresh response roll the session
+    // back to the previous business.
+    const adoptedMeanwhile = this.getAccessToken();
+    if (adoptedMeanwhile && adoptedMeanwhile !== tokenAtStart) {
+      return adoptedMeanwhile;
     }
     this.adoptTokens(tokens);
     return tokens.accessToken;
@@ -437,8 +514,22 @@ export class SessionManager {
   }
 }
 
-/** The app-wide session used by future hooks; memory only, one per tab. */
+/** The app-wide user session used by POS hooks; memory only, one per tab. */
 export const session = new SessionManager();
+
+/*
+ * Admin session (item 9.1). Every differentiator is explicit here: admin
+ * handlers own a separate httpOnly cookie, the lock and channel names are
+ * distinct so cross-tab messages cannot leak tokens between surfaces, and
+ * the manager never shares an instance with the user session. An admin
+ * token is only ever sent to `/v1/admin/*` by admin hooks.
+ */
+export const adminSession = new SessionManager({
+  refreshEndpoint: "/api/admin/auth/refresh",
+  logoutEndpoint: "/api/admin/auth/logout",
+  channelName: ADMIN_SESSION_CHANNEL,
+  refreshLockName: ADMIN_REFRESH_LOCK,
+});
 
 /**
  * Builds an API client whose Authorization header comes from the session

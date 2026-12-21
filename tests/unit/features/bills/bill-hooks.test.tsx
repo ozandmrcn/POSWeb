@@ -10,6 +10,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
 import { createApiClient, type ApiClient } from "@/lib/api/client";
 import type { Bill } from "@/lib/api/types";
 import { billKeys } from "@/features/bills/keys";
@@ -24,6 +25,8 @@ import { useOpenBill } from "@/features/bills/hooks/use-open-bill";
 import { useRecordBillPayment } from "@/features/bills/hooks/use-record-bill-payment";
 import { useRemoveBillDiscount } from "@/features/bills/hooks/use-remove-bill-discount";
 import { useRemoveBillItem } from "@/features/bills/hooks/use-remove-bill-item";
+import { useBulkRemoveBillItems } from "@/features/bills/hooks/use-bulk-remove-bill-items";
+import { useSendBill } from "@/features/bills/hooks/use-send-bill";
 import { useVoidBillPayment } from "@/features/bills/hooks/use-void-bill-payment";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
@@ -178,6 +181,36 @@ describe("bill read hooks", () => {
   });
 });
 
+describe("useSendBill", () => {
+  it("sends the bill with its version and returns station-grouped ticket lines", async () => {
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useSendBill({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    let response: Awaited<ReturnType<typeof result.current.mutateAsync>>;
+    await act(async () => {
+      response = await result.current.mutateAsync({
+        billId: BILL_ID,
+        version: 1,
+        idempotencyKey: "send-ticket-key-0000000001",
+      });
+    });
+
+    expect(response!.stations[0]).toMatchObject({
+      station: "KITCHEN",
+      items: [{ productName: "Mock coffee", quantity: 2 }],
+    });
+    expect(response!.bill).toMatchObject({ id: BILL_ID, version: 2 });
+  });
+});
+
 describe("bill mutation hooks", () => {
   it("useOpenBill opens a bill and returns it", async () => {
     const manager = signedInManager();
@@ -207,6 +240,23 @@ describe("bill mutation hooks", () => {
     });
   });
 
+  it("defaults a table bill to DINE_IN when the table screen omits the type", async () => {
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useOpenBill({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await expect(
+      act(async () => result.current.mutateAsync({ tableId: "table-1" })),
+    ).resolves.toMatchObject({ billType: "DINE_IN" });
+  });
+
   it("useOpenBill rejects with 401 when signed out", async () => {
     const manager = makeManager();
     const { result } = renderHook(
@@ -228,6 +278,7 @@ describe("bill mutation hooks", () => {
 
   it("useAddBillItem adds a line and returns the updated bill", async () => {
     const manager = signedInManager();
+    const queryClient = createQueryClient();
     const { result } = renderHook(
       () =>
         useAddBillItem({
@@ -235,7 +286,7 @@ describe("bill mutation hooks", () => {
           manager,
           businessId: BUSINESS_ID,
         }),
-      { wrapper: makeWrapper() },
+      { wrapper: makeWrapper(queryClient) },
     );
 
     let data: unknown;
@@ -254,6 +305,9 @@ describe("bill mutation hooks", () => {
       totalKurus: 28500,
     });
     expect((data as Bill).items).toHaveLength(2);
+    expect(
+      queryClient.getQueryData(billKeys.detail(BUSINESS_ID, BILL_ID)),
+    ).toBe(data);
   });
 
   it("useRemoveBillItem removes a line and resolves undefined", async () => {
@@ -276,6 +330,69 @@ describe("bill mutation hooks", () => {
       });
     });
     expect(data).toBeUndefined();
+  });
+
+  it("useBulkRemoveBillItems sends item ids and stores the returned bill", async () => {
+    const manager = signedInManager();
+    const queryClient = createQueryClient();
+    const detailKey = billKeys.detail(BUSINESS_ID, BILL_ID);
+    let body: unknown;
+    let ifMatch: string | null = null;
+    let idempotencyKey: string | null = null;
+    server.use(
+      http.post(
+        `${API_BASE}/v1/bills/${BILL_ID}/items/bulk-remove`,
+        async ({ request }) => {
+          body = await request.json();
+          ifMatch = request.headers.get("If-Match");
+          idempotencyKey = request.headers.get("Idempotency-Key");
+          return HttpResponse.json({
+            id: BILL_ID,
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "OPEN",
+            paymentMethod: null,
+            currency: "TRY",
+            version: 4,
+            items: [],
+            subtotalKurus: 0,
+            discountTotalKurus: 0,
+            totalKurus: 0,
+            vatTotalKurus: 0,
+            paidTotalKurus: 0,
+            remainingTotalKurus: 0,
+            changeDueKurus: 0,
+            discounts: [],
+            payments: [],
+          });
+        },
+      ),
+    );
+    const { result } = renderHook(
+      () =>
+        useBulkRemoveBillItems({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper(queryClient) },
+    );
+
+    let data: Bill | undefined;
+    await act(async () => {
+      data = await result.current.mutateAsync({
+        billId: BILL_ID,
+        itemIds: ["item-1", "item-2"],
+        version: 3,
+        idempotencyKey: "bulk-remove-test-001",
+      });
+    });
+
+    expect(body).toEqual({ itemIds: ["item-1", "item-2"] });
+    expect(ifMatch).toBe("3");
+    expect(idempotencyKey).toBe("bulk-remove-test-001");
+    expect(data?.version).toBe(4);
+    expect(queryClient.getQueryData(detailKey)).toEqual(data);
   });
 
   it("useMoveBill moves a bill to another table and invalidates the cache", async () => {
@@ -307,6 +424,19 @@ describe("bill mutation hooks", () => {
       });
     });
     expect(data).toMatchObject({
+      id: BILL_ID,
+      tableId: "table-2",
+      version: 2,
+    });
+    expect(queryClient.getQueryData(detailKey)).toMatchObject({
+      id: BILL_ID,
+      tableId: "table-2",
+      version: 2,
+    });
+    expect(
+      queryClient.getQueryData<{ data: Array<{ tableId?: string }> }>(listKey)
+        ?.data[0],
+    ).toMatchObject({
       id: BILL_ID,
       tableId: "table-2",
       version: 2,
@@ -369,6 +499,36 @@ describe("bill mutation hooks", () => {
     });
   });
 
+  it("omits the legacy payment method when recorded payments already settle the bill", async () => {
+    let requestBody: Record<string, unknown> | null = null;
+    server.use(
+      http.post(`${API_BASE}/v1/bills/:billId/close`, async ({ request }) => {
+        requestBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          id: BILL_ID,
+          status: "CLOSED",
+          remainingTotalKurus: 0,
+        });
+      }),
+    );
+    const manager = signedInManager();
+    const { result } = renderHook(
+      () =>
+        useCloseBill({
+          client: authenticatedClient(manager),
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await act(async () => {
+      await result.current.mutateAsync({ billId: BILL_ID });
+    });
+
+    expect(requestBody).toEqual({});
+  });
+
   it("useApplyBillDiscount applies a discount", async () => {
     const manager = signedInManager();
     const { result } = renderHook(
@@ -427,6 +587,7 @@ describe("bill mutation hooks", () => {
 
   it("useRecordBillPayment records a payment part", async () => {
     const manager = signedInManager();
+    const queryClient = createQueryClient();
     const { result } = renderHook(
       () =>
         useRecordBillPayment({
@@ -434,7 +595,7 @@ describe("bill mutation hooks", () => {
           manager,
           businessId: BUSINESS_ID,
         }),
-      { wrapper: makeWrapper() },
+      { wrapper: makeWrapper(queryClient) },
     );
 
     let data: unknown;
@@ -452,6 +613,9 @@ describe("bill mutation hooks", () => {
       paidTotalKurus: 5000,
       remainingTotalKurus: 14000,
     });
+    expect(
+      queryClient.getQueryData(billKeys.detail(BUSINESS_ID, BILL_ID)),
+    ).toBe(data);
   });
 
   it("useVoidBillPayment voids a payment", async () => {

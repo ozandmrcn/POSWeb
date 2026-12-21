@@ -2,7 +2,7 @@
  * Close-bill mutation hook (Web PLAN 3.1f, decision D7).
  *
  * `POST /v1/bills/{billId}/close` closes a fully paid bill with a
- * required payment method. It carries a required `Idempotency-Key`
+ * optional legacy payment method. It carries a required `Idempotency-Key`
  * (generated once per intent when the caller does not supply one).
  * A `409 BILL_NOT_FULLY_PAID` carries the remaining total; the hook
  * only propagates the error. On success the bill detail and the
@@ -36,7 +36,7 @@ export interface CloseBillOptions {
 
 export interface CloseBillInput {
   billId: string;
-  paymentMethod: "CASH" | "CARD";
+  paymentMethod?: "CASH" | "CARD";
   occurredAt?: string;
   version?: number | string;
   idempotencyKey?: string;
@@ -60,7 +60,7 @@ export function closeBillMutationOptions(options: CloseBillOptions = {}) {
           client.post<Bill>(
             `/v1/bills/${billId}/close`,
             {
-              paymentMethod,
+              ...(paymentMethod ? { paymentMethod } : {}),
               occurredAt,
             },
             { idempotencyKey: key, ifMatch: version },

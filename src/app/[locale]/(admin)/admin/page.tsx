@@ -1,19 +1,32 @@
 /*
- * Placeholder admin page (item 1.2 stub). It exists so the admin shell
- * navigation is fully usable before the real panel arrives in Phase 9;
- * that item replaces this file, keeping the route and shell intact.
+ * Admin command-center route (Web PLAN 9R.1).
+ *
+ * The route keeps the admin QueryProvider and session guard scoped to the
+ * protected admin surface. The interactive dashboard is lazy-loaded so the
+ * public and POS bundles do not receive admin-only code.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import dynamic from "next/dynamic";
+import { QueryProvider } from "@/components/providers/query-provider";
+import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
 
-export default async function AdminOverviewPage() {
-  const t = await getTranslations("AdminShell");
-  const placeholder = await getTranslations("Placeholder");
+const AdminOverviewPageContent = dynamic(
+  () =>
+    import("@/features/admin/components/admin-overview-page-content").then(
+      (module) => module.AdminOverviewPageContent,
+    ),
+  {
+    loading: () => (
+      <div aria-hidden="true" className="min-h-64 animate-pulse" />
+    ),
+  },
+);
 
+export default function AdminOverviewPage() {
   return (
-    <PlaceholderPage
-      title={t("nav.overview")}
-      description={placeholder("description")}
-    />
+    <QueryProvider>
+      <AdminRouteGuard>
+        <AdminOverviewPageContent />
+      </AdminRouteGuard>
+    </QueryProvider>
   );
 }

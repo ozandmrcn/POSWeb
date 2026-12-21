@@ -14,6 +14,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
@@ -22,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { mapAuthError } from "../auth-errors";
 import { useLogin } from "../hooks/use-login";
+import { meQueryOptions } from "../hooks/use-me";
+import { getPostLoginPath, type LoginIntent } from "../role-routing";
 import {
   createLoginSchema,
   PASSWORD_MAX_LENGTH,
@@ -38,7 +41,9 @@ export function LoginForm() {
   const errorText = useAuthErrorText();
   const router = useRouter();
   const login = useLogin();
+  const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
+  const [intent, setIntent] = useState<LoginIntent>("owner");
   // Synchronous double-submit latch: a re-entrant submit in the same tick
   // must see it immediately, which React state (batched) cannot guarantee.
   const submittingRef = useRef(false);
@@ -80,11 +85,24 @@ export function LoginForm() {
     submittingRef.current = true;
     setFormError(null);
     try {
-      await login.mutateAsync({
+      const loginResponse = await login.mutateAsync({
         email: values.email,
         password: values.password,
       });
-      router.push("/signed-in");
+      const meResponse = await queryClient.fetchQuery(
+        meQueryOptions({ businessId: null }),
+      );
+      const activeBusinessId =
+        meResponse.businessId && typeof meResponse.businessId === "string"
+          ? meResponse.businessId
+          : null;
+      router.push(
+        getPostLoginPath({
+          activeBusinessId,
+          userRole: meResponse.userRole,
+          membershipCount: loginResponse.businesses.length,
+        }),
+      );
     } catch (error) {
       setFormError(errorText(mapAuthError(error, "login")));
     } finally {
@@ -118,6 +136,29 @@ export function LoginForm() {
         hideLabel={tCommon("hidePassword")}
         inputProps={register("password")}
       />
+      <fieldset className="flex min-w-0 flex-col gap-2">
+        <legend className="text-base font-medium">{t("intentLabel")}</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(["owner", "staff"] as const).map((option) => (
+            <label
+              key={option}
+              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-base has-[:checked]:border-primary has-[:checked]:bg-primary/10"
+            >
+              <input
+                type="radio"
+                name="login-intent"
+                value={option}
+                checked={intent === option}
+                onChange={() => setIntent(option)}
+                disabled={pending}
+                className="size-4 accent-primary"
+              />
+              <span>{t(`intent.${option}`)}</span>
+            </label>
+          ))}
+        </div>
+        <p className="text-sm text-muted-foreground">{t("intentHint")}</p>
+      </fieldset>
       <Button
         type="submit"
         size="lg"

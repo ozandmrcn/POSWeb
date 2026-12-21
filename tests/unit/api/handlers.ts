@@ -38,6 +38,8 @@ const barcodeProducts: Record<
 const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
 
 export const handlers = [
+  http.get(`${API_BASE}/v1/health`, () => HttpResponse.json({ status: "ok" })),
+
   /*
    * Auth endpoints for the 3.1b hook tests (plan 3.3). The backend-direct
    * register and me calls are mocked at the backend origin; login/logout
@@ -1295,6 +1297,21 @@ export const handlers = [
         { status: 401 },
       );
     }
+    const body = (await request.json().catch(() => ({}))) as {
+      tableId?: string;
+      billType?: string;
+    };
+    if (body.tableId && !body.billType) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "VALIDATION_FAILED",
+            message: "billType is required for a table bill.",
+          },
+        },
+        { status: 400 },
+      );
+    }
     return HttpResponse.json(
       {
         id: "bill-new",
@@ -1391,6 +1408,40 @@ export const handlers = [
       },
       { status: 201 },
     );
+  }),
+
+  http.post(`${API_BASE}/v1/bills/:billId/send`, ({ request, params }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+        { status: 401 },
+      );
+    }
+    if (!request.headers.get("Idempotency-Key")) {
+      return HttpResponse.json(
+        { error: { code: "VALIDATION_FAILED", message: "Missing key." } },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      stations: [
+        {
+          station: "KITCHEN",
+          items: [
+            {
+              id: "item-1",
+              productName: "Mock coffee",
+              quantity: 2,
+              note: null,
+            },
+          ],
+        },
+      ],
+      bill: {
+        id: String(params.billId),
+        version: 2,
+      },
+    });
   }),
   http.delete(`${API_BASE}/v1/bills/:billId/items/:itemId`, ({ request }) => {
     if (!request.headers.get("Authorization")) {
@@ -3330,6 +3381,405 @@ export const handlers = [
         },
         { status: 202 },
       );
+    },
+  ),
+
+  http.get("http://localhost:3000/v1/admin/businesses", ({ request }) => {
+    const authHeader = request.headers.get("authorization");
+    if (!authHeader) {
+      return HttpResponse.json(
+        { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+        { status: 401 },
+      );
+    }
+
+    const url = new URL(request.url);
+    const status = url.searchParams.get("status");
+    const cursor = url.searchParams.get("cursor");
+
+    const allBusinesses = [
+      {
+        businessId: "biz-1",
+        businessName: "Cafe Mavi",
+        status: "ACTIVE",
+        closedAt: null,
+        members: [
+          {
+            userId: "u-1",
+            userName: "Ayse Yilmaz",
+            userEmail: "owner@cafemavi.com",
+            role: "OWNER",
+            isActive: true,
+          },
+          {
+            userId: "u-2",
+            userName: "Mehmet Demir",
+            userEmail: "waiter@cafemavi.com",
+            role: "WAITER",
+            isActive: false,
+          },
+        ],
+      },
+      {
+        businessId: "biz-2",
+        businessName: "Roast House",
+        status: "PENDING_PAYMENT",
+        closedAt: null,
+        members: [
+          {
+            userId: "u-3",
+            userName: "Can Kaya",
+            userEmail: "can@roasthouse.com",
+            role: "OWNER",
+            isActive: true,
+          },
+        ],
+      },
+      {
+        businessId: "biz-3",
+        businessName: "Closed Bistro",
+        status: "CANCELLED",
+        closedAt: "2026-01-15T10:30:00.000Z",
+        members: [],
+      },
+    ];
+
+    const filtered = status
+      ? allBusinesses.filter((b) => b.status === status)
+      : allBusinesses;
+
+    if (!status && !cursor) {
+      return HttpResponse.json({
+        data: filtered.slice(0, 2),
+        meta: { nextCursor: "cursor-page-2", hasMore: true },
+      });
+    }
+
+    if (!status && cursor === "cursor-page-2") {
+      return HttpResponse.json({
+        data: filtered.slice(2),
+        meta: { nextCursor: null, hasMore: false },
+      });
+    }
+
+    return HttpResponse.json({
+      data: filtered,
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+
+  http.get(
+    "http://localhost:3000/v1/admin/businesses/:businessId",
+    ({ params, request }) => {
+      const authHeader = request.headers.get("authorization");
+      if (!authHeader) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+
+      if (String(params.businessId) === "business-unknown") {
+        return HttpResponse.json(
+          { error: { code: "NOT_FOUND", message: "Business not found." } },
+          { status: 404 },
+        );
+      }
+
+      if (String(params.businessId) === "biz-3") {
+        return HttpResponse.json({
+          businessId: "biz-3",
+          businessName: "Closed Bistro",
+          status: "CANCELLED",
+          closedAt: "2026-01-15T10:30:00.000Z",
+          members: [],
+        });
+      }
+
+      return HttpResponse.json({
+        businessId: String(params.businessId),
+        businessName: "Cafe Mavi",
+        status: "ACTIVE",
+        closedAt: null,
+        members: [
+          {
+            userId: "u-1",
+            userName: "Ayse Yilmaz",
+            userEmail: "owner@cafemavi.com",
+            role: "OWNER",
+            isActive: true,
+          },
+          {
+            userId: "u-2",
+            userName: "Mehmet Demir",
+            userEmail: "waiter@cafemavi.com",
+            role: "WAITER",
+            isActive: false,
+          },
+        ],
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/close",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        businessId: String(params.businessId),
+        businessName: "Cafe Mavi",
+        status: "ACTIVE",
+        closedAt: "2026-12-18T10:30:00.000Z",
+        members: [],
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/reopen",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        businessId: String(params.businessId),
+        businessName: "Closed Bistro",
+        status: "ACTIVE",
+        closedAt: null,
+        members: [],
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/users",
+    ({ request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json(
+        { userId: "u-created", temporaryPassword: "Temp-Only-123!" },
+        { status: 201 },
+      );
+    },
+  ),
+
+  http.delete("http://localhost:3000/v1/admin/users/:userId", ({ request }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({ success: true });
+  }),
+
+  http.get(
+    "http://localhost:3000/v1/admin/businesses/:businessId/subscriptions",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      const cursor = new URL(request.url).searchParams.get("cursor");
+      return HttpResponse.json({
+        data: cursor
+          ? [
+              {
+                id: "sub-history-2",
+                source: "MANUAL",
+                status: "CANCELLED",
+                planCode: "manual",
+                currentPeriodEnd: "2027-01-15T10:30:00.000Z",
+                createdAt: "2026-12-18T11:00:00.000Z",
+              },
+            ]
+          : [
+              {
+                id: "sub-history-1",
+                source: "MANUAL",
+                status: "ACTIVE",
+                planCode: "manual",
+                currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+                createdAt: "2026-12-18T10:30:00.000Z",
+              },
+            ],
+        meta: cursor
+          ? { nextCursor: null, hasMore: false }
+          : { nextCursor: "history-page-2", hasMore: true },
+        businessId: String(params.businessId),
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/subscriptions/:action",
+    ({ params, request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: `sub-${String(params.action)}`,
+        source: "MANUAL",
+        status:
+          String(params.action) === "revoke" ||
+          String(params.action) === "cancel"
+            ? "CANCELLED"
+            : "ACTIVE",
+        planCode: "manual",
+        currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+        createdAt: "2026-12-18T10:30:00.000Z",
+      });
+    },
+  ),
+
+  http.post(
+    "http://localhost:3000/v1/admin/businesses/:businessId/subscription/cancel",
+    ({ request }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          { error: { code: "UNAUTHORIZED", message: "Missing token." } },
+          { status: 401 },
+        );
+      }
+      return HttpResponse.json({
+        id: "sub-cancel",
+        source: "MANUAL",
+        status: "CANCELLED",
+        planCode: "manual",
+        currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+        createdAt: "2026-12-18T10:30:00.000Z",
+      });
+    },
+  ),
+
+  http.get("http://localhost:3000/v1/table-requests", ({ request }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const status = new URL(request.url).searchParams.get("status");
+    const requestRow = {
+      id: "request-1",
+      tableId: "table-1",
+      billId: "bill-1",
+      type: "SERVICE",
+      status: status ?? "PENDING",
+      note: "Water, please",
+      items: null,
+      createdByUserId: "user-1",
+      handledByUserId: null,
+      rejectionReason: null,
+      version: 1,
+      createdAt: "2026-12-19T10:00:00.000Z",
+      acceptedAt: null,
+      completedAt: null,
+      rejectedAt: null,
+      cancelledAt: null,
+    };
+    return HttpResponse.json({
+      data: [requestRow],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+
+  http.post("http://localhost:3000/v1/table-requests", async ({ request }) => {
+    if (!request.headers.get("authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      type?: string;
+      tableId?: string;
+      note?: string;
+    };
+    return HttpResponse.json(
+      {
+        id: "request-created",
+        tableId: body.tableId,
+        billId: null,
+        type: body.type ?? "SERVICE",
+        status: "PENDING",
+        note: body.note ?? null,
+        items: null,
+        createdByUserId: "user-1",
+        handledByUserId: null,
+        rejectionReason: null,
+        version: 1,
+        createdAt: "2026-12-19T10:00:00.000Z",
+        acceptedAt: null,
+        completedAt: null,
+        rejectedAt: null,
+        cancelledAt: null,
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.post(
+    "http://localhost:3000/v1/table-requests/:requestId/:action",
+    ({ request, params }) => {
+      if (!request.headers.get("authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Missing token.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const action = String(params.action);
+      return HttpResponse.json({
+        id: String(params.requestId),
+        tableId: "table-1",
+        billId: "bill-1",
+        type: "SERVICE",
+        status:
+          action === "accept"
+            ? "ACCEPTED"
+            : action === "complete"
+              ? "COMPLETED"
+              : action === "reject"
+                ? "REJECTED"
+                : "CANCELLED",
+        note: "Water, please",
+        items: null,
+        createdByUserId: "user-1",
+        handledByUserId: "user-1",
+        rejectionReason: action === "reject" ? "Busy" : null,
+        version: 2,
+        createdAt: "2026-12-19T10:00:00.000Z",
+        acceptedAt: null,
+        completedAt: null,
+        rejectedAt: null,
+        cancelledAt: null,
+      });
     },
   ),
 ];

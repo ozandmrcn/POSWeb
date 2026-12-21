@@ -24,6 +24,14 @@ const rootLayout = read("src/app/[locale]/layout.tsx");
 const tokensPage = read("src/app/[locale]/tokens/page.tsx");
 
 describe("marketing shell", () => {
+  test("provides a localized skip link and focusable main target", () => {
+    expect(marketingHeader).toContain('href="#main-content"');
+    expect(marketingLayout).toContain('id="main-content"');
+    expect(marketingLayout).toContain("tabIndex={-1}");
+    expect(en.MarketingShell.skipToContent).toBe("Skip to content");
+    expect(tr.MarketingShell.skipToContent).toBe("İçeriğe geç");
+  });
+
   test("collapses navigation behind an accessible toggle below md", () => {
     expect(marketingHeader).toContain('data-marketing-menu-button="true"');
     expect(marketingHeader).toContain("aria-expanded={menuOpen}");
@@ -42,6 +50,14 @@ describe("marketing shell", () => {
 });
 
 describe("app shell", () => {
+  test("provides a localized skip link and focusable main target", () => {
+    expect(appShell).toContain('href="#main-content"');
+    expect(appShell).toContain('id="main-content"');
+    expect(appShell).toContain("tabIndex={-1}");
+    expect(en.AppShell.skipToContent).toBe("Skip to content");
+    expect(tr.AppShell.skipToContent).toBe("İçeriğe geç");
+  });
+
   test("renders the unified floating bottom OS dock across all viewports", () => {
     expect(appShell).toContain('data-app-nav="bottom"');
     expect(appShell).toContain('data-os-dock="true"');
@@ -49,6 +65,7 @@ describe("app shell", () => {
     expect(appShell).toContain("pb-safe");
     expect(appShell).toContain("size-11");
     expect(appShell).toContain("bg-primary text-primary-foreground");
+    expect(appShell).toContain("md:w-fit md:max-w-full md:overflow-visible");
     expect(appShell).not.toContain("md:hidden");
   });
 
@@ -63,13 +80,16 @@ describe("app shell", () => {
     expect(appShell).not.toContain("<ThemeSwitcher />");
     expect(appShell).toContain("pos-os-wallpaper");
     expect(appShell).toContain('aria-current={active ? "page" : undefined}');
+    expect(appShell).toContain("LOCAL_SETTINGS_EVENT");
     expect(en.AppShell.workspaceMode).not.toBe(tr.AppShell.workspaceMode);
     expect(en.AppShell.workspaceHint).not.toBe(tr.AppShell.workspaceHint);
   });
 
   test("keeps the OS viewport fixed and delegates scrolling to the workspace", () => {
     expect(appShell).toContain("h-dvh flex-col overflow-hidden");
-    expect(appShell).toContain("min-h-0 min-w-0 flex-1 overflow-y-auto");
+    expect(appShell).toContain(
+      "min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto",
+    );
   });
 
   test("provides a sticky safe-area action bar for page actions", () => {
@@ -80,11 +100,30 @@ describe("app shell", () => {
 });
 
 describe("admin shell", () => {
+  test("provides a localized skip link and focusable main target", () => {
+    expect(adminShell).toContain('href="#main-content"');
+    expect(adminShell).toContain('id="main-content"');
+    expect(adminShell).toContain("tabIndex={-1}");
+    expect(en.AdminShell.skipToContent).toBe("Skip to content");
+    expect(tr.AdminShell.skipToContent).toBe("İçeriğe geç");
+  });
+
   test("keeps the panel usable on phones with a scrollable chip nav", () => {
     expect(adminShell).toContain('data-admin-nav="side"');
     expect(adminShell).toContain('data-admin-nav="top"');
     expect(adminShell).toContain("overflow-x-auto");
     expect(adminShell).toContain("md:hidden");
+  });
+
+  test("gives the admin header the dashboard-style workspace hierarchy", () => {
+    expect(adminShell).toContain("workspaceLabel");
+    expect(adminShell).toContain("secureWorkspace");
+    expect(adminShell).toContain("font-heading text-xl font-semibold");
+    expect(adminShell).toContain("bg-primary/12");
+    expect(en.AdminShell.workspaceLabel).not.toBe(tr.AdminShell.workspaceLabel);
+    expect(en.AdminShell.secureWorkspace).not.toBe(
+      tr.AdminShell.secureWorkspace,
+    );
   });
 
   test("marks the whole admin segment noindex", () => {

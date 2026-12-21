@@ -43,6 +43,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${t("siteName")}`,
     },
     description: t("description"),
+    icons: {
+      icon: "/icon.svg",
+    },
     openGraph: {
       title: t("title"),
       description: t("description"),
@@ -93,7 +96,10 @@ export default async function LocaleLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
       </head>
-      <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
+      <body
+        className="min-h-dvh bg-background text-foreground antialiased font-sans"
+        suppressHydrationWarning
+      >
         <NextIntlClientProvider locale={locale} messages={messages}>
           {/* Session restore runs once at app start (plan 3.3); it never
               blocks rendering, screens read the restoring state instead. */}

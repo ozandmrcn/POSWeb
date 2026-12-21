@@ -34,12 +34,40 @@ export function getPosAccessState(
   return "FULL";
 }
 
-export function requiredRoleForPath(pathname: string): "OWNER" | null {
+export type PosRoleRequirement =
+  "OWNER" | "OWNER_OR_CASHIER" | "STAFF" | "REQUESTS";
+
+export function requiredRoleForPath(
+  pathname: string,
+): PosRoleRequirement | null {
+  if (
+    pathname === "/staff-workspace" ||
+    pathname.startsWith("/staff-workspace/")
+  )
+    return "STAFF";
+  if (pathname === "/requests" || pathname.startsWith("/requests/")) {
+    return "REQUESTS";
+  }
   if (pathname === "/staff" || pathname.startsWith("/staff/")) return "OWNER";
   if (pathname === "/subscription" || pathname.startsWith("/subscription/")) {
     return "OWNER";
   }
+  if (pathname === "/reports" || pathname.startsWith("/reports/")) {
+    return "OWNER_OR_CASHIER";
+  }
   return null;
+}
+
+export function roleCanAccessPath(
+  role: MeResponse["userRole"],
+  requirement: PosRoleRequirement | null,
+): boolean {
+  if (!requirement) return true;
+  if (requirement === "OWNER") return role === "OWNER";
+  if (requirement === "STAFF") return role === "CASHIER" || role === "WAITER";
+  if (requirement === "REQUESTS")
+    return role === "OWNER" || role === "CASHIER" || role === "WAITER";
+  return role === "OWNER" || role === "CASHIER";
 }
 
 function isWorkspaceSetupPath(pathname: string) {
@@ -62,6 +90,27 @@ function isPaymentPath(pathname: string) {
 function GuardLoading() {
   const t = useTranslations("Auth.guard");
   return <PosOsLoader label={t("loading")} />;
+}
+
+function GuardError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("Auth.guard");
+  return (
+    <main className="grid min-h-dvh place-items-center bg-background px-6 text-foreground">
+      <section className="w-full max-w-md rounded-3xl border bg-card p-6 text-center shadow-sm sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-destructive">
+          {t("errorTitle")}
+        </p>
+        <p className="mt-3 text-base text-muted-foreground">{t("errorBody")}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-6 min-h-12 rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          {t("retry")}
+        </button>
+      </section>
+    </main>
+  );
 }
 
 export function PosRouteGuard({ children }: { children: ReactNode }) {
@@ -96,7 +145,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     if (!me.data.businessId) return;
 
     const requiredRole = requiredRoleForPath(pathname);
-    if (requiredRole && me.data.userRole !== requiredRole) {
+    if (!roleCanAccessPath(me.data.userRole, requiredRole)) {
       router.replace("/dashboard");
       return;
     }
@@ -118,12 +167,8 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     signedIn,
   ]);
 
-  if (
-    sessionState.status !== "signed-in" ||
-    me.isLoading ||
-    me.isError ||
-    !me.data
-  ) {
+  if (sessionState.status !== "signed-in" || me.isLoading || !me.data) {
+    if (me.isError) return <GuardError onRetry={() => void me.refetch()} />;
     return <GuardLoading />;
   }
 
@@ -132,7 +177,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
   }
 
   const requiredRole = requiredRoleForPath(pathname);
-  if (requiredRole && me.data.userRole !== requiredRole)
+  if (!roleCanAccessPath(me.data.userRole, requiredRole))
     return <GuardLoading />;
 
   const access = me.data.businessId

@@ -43,140 +43,148 @@ export function MarketingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header
-      className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur"
-      onKeyDown={(event) => {
-        if (event.key === "Escape") setMenuOpen(false);
-      }}
-    >
-      <div className="mx-auto flex min-h-16 w-full max-w-6xl min-w-0 flex-wrap items-center gap-2 px-4 sm:px-6">
-        <Link
-          href="/"
-          className={cn(linkClassName, "min-w-0 px-2 text-lg font-semibold")}
-        >
-          {/* Brand mark (item 2.6): the fork-and-knife glyph sits on the
-              primary token tile, so the header identity follows the theme. */}
-          <span
-            aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-base focus:font-medium focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
+      >
+        {t("skipToContent")}
+      </a>
+      <header
+        className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setMenuOpen(false);
+        }}
+      >
+        <div className="mx-auto flex min-h-16 w-full max-w-6xl min-w-0 flex-wrap items-center gap-2 px-4 sm:px-6">
+          <Link
+            href="/"
+            className={cn(linkClassName, "min-w-0 px-2 text-lg font-semibold")}
           >
-            <UtensilsCrossed className="size-5" />
-          </span>
-          <span className="truncate font-heading text-xl">{siteName}</span>
-        </Link>
+            {/* Brand mark (item 2.6): the fork-and-knife glyph sits on the
+              primary token tile, so the header identity follows the theme. */}
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"
+            >
+              <UtensilsCrossed className="size-5" />
+            </span>
+            <span className="truncate font-heading text-xl">{siteName}</span>
+          </Link>
 
-        <nav
-          aria-label={t("nav.label")}
-          data-marketing-nav="desktop"
-          className="ml-4 hidden items-center gap-1 md:flex"
-        >
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
+          <nav
+            aria-label={t("nav.label")}
+            data-marketing-nav="desktop"
+            className="ml-4 hidden items-center gap-1 md:flex"
+          >
+            {NAV_ITEMS.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+                className={cn(
+                  linkClassName,
+                  pathname === item.href && "bg-accent font-medium",
+                )}
+              >
+                {t(`nav.${item.key}`)}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            {/* Auth actions from md (plan 3.3); phones reach them via the menu. */}
+            <div className="hidden items-center gap-2 md:flex">
+              <Link
+                href="/login"
+                className="touch-target inline-flex items-center rounded-lg border px-4 text-base font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("nav.login")}
+              </Link>
+              <Link
+                href="/register"
+                className="touch-target inline-flex items-center rounded-lg bg-primary px-4 text-base font-medium whitespace-nowrap text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("nav.register")}
+              </Link>
+            </div>
+            {/* Switchers visible from md; hidden below md to prevent overflow */}
+            <div className="hidden md:flex items-center gap-2">
+              <LocaleSwitcher />
+              <ThemeSwitcher />
+            </div>
+            <button
+              type="button"
+              data-marketing-menu-button="true"
+              aria-expanded={menuOpen}
+              aria-controls="marketing-mobile-menu"
+              aria-label={menuOpen ? t("menu.close") : t("menu.open")}
+              onClick={() => setMenuOpen((open) => !open)}
               className={cn(
                 linkClassName,
-                pathname === item.href && "bg-accent font-medium",
+                "touch-target shrink-0 justify-center border px-0 md:hidden",
               )}
             >
-              {t(`nav.${item.key}`)}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="ml-auto flex min-w-0 items-center gap-2">
-          {/* Auth actions from md (plan 3.3); phones reach them via the menu. */}
-          <div className="hidden items-center gap-2 md:flex">
-            <Link
-              href="/login"
-              className="touch-target inline-flex items-center rounded-lg border px-4 text-base font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {t("nav.login")}
-            </Link>
-            <Link
-              href="/register"
-              className="touch-target inline-flex items-center rounded-lg bg-primary px-4 text-base font-medium whitespace-nowrap text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {t("nav.register")}
-            </Link>
+              {menuOpen ? (
+                <X aria-hidden="true" className="size-6" />
+              ) : (
+                <Menu aria-hidden="true" className="size-6" />
+              )}
+            </button>
           </div>
-          {/* Switchers visible from md; hidden below md to prevent overflow */}
-          <div className="hidden md:flex items-center gap-2">
-            <LocaleSwitcher />
-            <ThemeSwitcher />
-          </div>
-          <button
-            type="button"
-            data-marketing-menu-button="true"
-            aria-expanded={menuOpen}
-            aria-controls="marketing-mobile-menu"
-            aria-label={menuOpen ? t("menu.close") : t("menu.open")}
-            onClick={() => setMenuOpen((open) => !open)}
-            className={cn(
-              linkClassName,
-              "touch-target shrink-0 justify-center border px-0 md:hidden",
-            )}
-          >
-            {menuOpen ? (
-              <X aria-hidden="true" className="size-6" />
-            ) : (
-              <Menu aria-hidden="true" className="size-6" />
-            )}
-          </button>
         </div>
-      </div>
 
-      {menuOpen && (
-        <nav
-          id="marketing-mobile-menu"
-          aria-label={t("nav.label")}
-          data-marketing-nav="mobile"
-          className="border-t bg-background px-4 py-2 md:hidden"
-        >
-          <ul className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.key}>
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  // Navigation always collapses the menu so the panel never
-                  // covers the page the user just chose.
-                  onClick={() => setMenuOpen(false)}
-                  className={cn(
-                    linkClassName,
-                    "w-full",
-                    pathname === item.href && "bg-accent font-medium",
-                  )}
-                >
-                  {t(`nav.${item.key}`)}
-                </Link>
-              </li>
-            ))}
-            {AUTH_ITEMS.map((item) => (
-              <li key={item.key}>
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  onClick={() => setMenuOpen(false)}
-                  className={cn(
-                    linkClassName,
-                    "w-full",
-                    pathname === item.href && "bg-accent font-medium",
-                  )}
-                >
-                  {t(`nav.${item.key}`)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {/* Locale and theme switchers inside mobile menu below md */}
-          <div className="mt-4 flex flex-col gap-2">
-            <LocaleSwitcher />
-            <ThemeSwitcher />
-          </div>
-        </nav>
-      )}
-    </header>
+        {menuOpen && (
+          <nav
+            id="marketing-mobile-menu"
+            aria-label={t("nav.label")}
+            data-marketing-nav="mobile"
+            className="border-t bg-background px-4 py-2 md:hidden"
+          >
+            <ul className="flex flex-col gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    // Navigation always collapses the menu so the panel never
+                    // covers the page the user just chose.
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      linkClassName,
+                      "w-full",
+                      pathname === item.href && "bg-accent font-medium",
+                    )}
+                  >
+                    {t(`nav.${item.key}`)}
+                  </Link>
+                </li>
+              ))}
+              {AUTH_ITEMS.map((item) => (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      linkClassName,
+                      "w-full",
+                      pathname === item.href && "bg-accent font-medium",
+                    )}
+                  >
+                    {t(`nav.${item.key}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {/* Locale and theme switchers inside mobile menu below md */}
+            <div className="mt-4 flex flex-col gap-2">
+              <LocaleSwitcher />
+              <ThemeSwitcher />
+            </div>
+          </nav>
+        )}
+      </header>
+    </>
   );
 }

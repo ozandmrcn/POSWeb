@@ -294,3 +294,40 @@ Notes:
   the referenced competitor's branding and layout.
 - **Revisit if:** the owner supplies a formal brand guide, a dedicated tablet/native product replaces
   the web POS, or real user research shows that a workspace model harms counter speed.
+
+## D15 - Reports chart implementation (owner decision, 2026-12-18)
+
+- **Decision:** Use lightweight CSS bars for the reports workspace. Do not add a chart package or
+  create a new runtime dependency.
+- **Reason:** Reports only need a small number of server-backed comparisons, so CSS bars keep the
+  initial POS bundle small, work on touch tablets, and let the existing responsive layout show the
+  same values as the accessible lists without introducing another chart abstraction.
+- **Rejected alternative:** A lazy-loaded chart library, which would add dependency and bundle
+  maintenance for a surface that does not currently need axes, zooming or interaction-heavy charts.
+- **Revisit if:** Reports gain time-series navigation, tooltips, zooming, or other chart interactions
+  that CSS bars cannot represent accessibly.
+
+## D16 - Public QR menu indexing (owner decision, 2026-12-18)
+
+- **Decision:** Public QR menu pages are indexable. Owners may share the stable QR link directly with
+  customers, and the page must not opt out of search indexing.
+- **Reason:** The menu is a customer-facing publication, and discoverability is useful when an owner
+  shares the link outside the physical QR code.
+- **Rejected alternative:** `noindex`, which would limit the menu to scans and direct links.
+- **Revisit if:** the owner requests private campaign menus, a menu contains sensitive business data,
+  or customer search behavior shows that indexing harms the product.
+
+## D18 - Camera barcode scanning (owner decision, 2026-12-18)
+
+- **Decision:** Use `@zxing/browser` for camera barcode scanning. Keep manual entry and
+  keyboard-wedge/Bluetooth scanner input as the fallback, and lazy-load the camera decoder.
+- **Reason:** The browser `BarcodeDetector` API is not consistently available across the POS browser
+  targets, while ZXing provides webcam decoding for multi-format 1D/2D barcodes without changing the
+  backend contract.
+- **Safety requirements:** Request camera permission only after an explicit user action, show clear
+  permission/no-camera/error states, stop every `MediaStreamTrack` when the dialog closes, and never
+  store camera frames or images.
+- **Rejected alternative:** Relying only on native `BarcodeDetector`, because its browser support is
+  limited and would make camera scanning unavailable on supported POS devices.
+- **Revisit if:** the web POS becomes a dedicated native app or browser support becomes reliable across
+  all supported tablet and desktop targets.

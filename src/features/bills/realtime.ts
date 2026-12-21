@@ -14,10 +14,30 @@ import { io, type Socket } from "socket.io-client";
 import type { Bill, ListResponse } from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { billKeys } from "./keys";
+import { requestKeys } from "@/features/requests/keys";
+import { notifyNewTableRequest } from "@/features/requests/notifications";
+import { beginRealtimeConnection } from "./realtime-status";
 
 export interface BillUpdatedPayload {
   bill: Bill;
   previousTableId: string | null;
+}
+
+export interface TableRequestUpdatedPayload {
+  id: string;
+  version: number;
+  status?: string;
+}
+
+export function reconcileTableRequestUpdated(
+  queryClient: QueryClient,
+  businessId: string,
+  payload: TableRequestUpdatedPayload,
+): void {
+  void payload;
+  void queryClient.invalidateQueries({
+    queryKey: requestKeys.all(businessId),
+  });
 }
 
 export type RealtimeSocket = Pick<
@@ -149,6 +169,8 @@ export function connectBillRealtime({
     return () => undefined;
   }
 
+  const connectionStatus = beginRealtimeConnection();
+
   const socket = socketFactory(`${origin}/ws`, {
     auth: { token: initialToken },
     withCredentials: false,
@@ -188,7 +210,15 @@ export function connectBillRealtime({
     }
   };
 
+  const handleTableRequestUpdated = (payload: TableRequestUpdatedPayload) => {
+    if (!disposed) {
+      if (payload.status === "PENDING") notifyNewTableRequest();
+      reconcileTableRequestUpdated(queryClient, businessId, payload);
+    }
+  };
+
   const handleDisconnect = (reason: string) => {
+    connectionStatus.setStatus("disconnected");
     // The gateway calls client.disconnect(true) when the JWT is expired or
     // invalid, which surfaces as "io server disconnect" in Socket.IO.
     if (reason === "io server disconnect") {
@@ -197,10 +227,18 @@ export function connectBillRealtime({
   };
 
   const handleConnectError = () => {
+    connectionStatus.setStatus("error");
     void refreshAndReconnect();
   };
 
+  const handleConnect = () => {
+    connectionStatus.setStatus("connected");
+  };
+
   socket.on("bill.updated", handleBillUpdated);
+  socket.on("table-request.created", handleTableRequestUpdated);
+  socket.on("table-request.updated", handleTableRequestUpdated);
+  socket.on("connect", handleConnect);
   socket.on("disconnect", handleDisconnect);
   socket.on("connect_error", handleConnectError);
 
@@ -222,8 +260,12 @@ export function connectBillRealtime({
     disposed = true;
     unsubscribeSession();
     socket.off("bill.updated", handleBillUpdated);
+    socket.off("table-request.created", handleTableRequestUpdated);
+    socket.off("table-request.updated", handleTableRequestUpdated);
+    socket.off("connect", handleConnect);
     socket.off("disconnect", handleDisconnect);
     socket.off("connect_error", handleConnectError);
     socket.disconnect();
+    connectionStatus.end();
   };
 }

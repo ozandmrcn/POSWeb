@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getPosAccessState,
   isBillingPath,
+  roleCanAccessPath,
   requiredRoleForPath,
 } from "@/components/layout/pos-route-guard";
 
@@ -22,7 +23,19 @@ describe("POS role routes", () => {
     expect(requiredRoleForPath("/staff")).toBe("OWNER");
     expect(requiredRoleForPath("/subscription")).toBe("OWNER");
     expect(requiredRoleForPath("/tables")).toBeNull();
-    expect(requiredRoleForPath("/reports/daily")).toBeNull();
+    expect(requiredRoleForPath("/reports/daily")).toBe("OWNER_OR_CASHIER");
+    expect(roleCanAccessPath("OWNER", "OWNER_OR_CASHIER")).toBe(true);
+    expect(roleCanAccessPath("CASHIER", "OWNER_OR_CASHIER")).toBe(true);
+    expect(roleCanAccessPath("WAITER", "OWNER_OR_CASHIER")).toBe(false);
+  });
+
+  it("keeps the staff work center available only to cashier and waiter roles", () => {
+    expect(requiredRoleForPath("/staff-workspace")).toBe("STAFF");
+    expect(requiredRoleForPath("/staff-workspace/profile")).toBe("STAFF");
+    expect(roleCanAccessPath("CASHIER", "STAFF")).toBe(true);
+    expect(roleCanAccessPath("WAITER", "STAFF")).toBe(true);
+    expect(roleCanAccessPath("OWNER", "STAFF")).toBe(false);
+    expect(roleCanAccessPath(null, "STAFF")).toBe(false);
   });
 
   it("keeps the payment return route reachable for pending businesses", () => {

@@ -46,6 +46,14 @@ export function listInvoiceRequestsQueryOptions(
           ),
         { method: "GET" },
       ),
+    refetchInterval: (query) => {
+      const requests = query.state.data?.data ?? [];
+      return requests.some(
+        (request) => request.status === "QUEUED" || request.status === "SENT",
+      )
+        ? 5000
+        : false;
+    },
     enabled: (options.enabled ?? true) && Boolean(options.billId),
   });
 }

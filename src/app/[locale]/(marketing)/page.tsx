@@ -85,6 +85,7 @@ export default function HomePage() {
               src="/brand/empty-cup.svg"
               alt={t("heroImageAlt")}
               fill
+              preload
               sizes="(max-width: 1024px) 100vw, 448px"
               className="object-contain"
             />

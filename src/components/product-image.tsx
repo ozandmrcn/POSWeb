@@ -25,7 +25,8 @@ export function ProductImage({
   className?: string;
   sizes?: string;
 }) {
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imageFailed = src !== null && failedSrc === src;
 
   return (
     <div
@@ -44,7 +45,7 @@ export function ProductImage({
           sizes={sizes}
           unoptimized={src.startsWith("data:")}
           className="object-cover"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedSrc(src)}
         />
       ) : (
         <span

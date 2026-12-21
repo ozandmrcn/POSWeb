@@ -119,6 +119,38 @@ describe("SessionManager in-memory tokens", () => {
 });
 
 describe("single-flight refresh", () => {
+  it("serializes business transitions behind an in-flight refresh", async () => {
+    let releaseRefresh!: () => void;
+    const refreshDone = new Promise<void>((resolve) => {
+      releaseRefresh = resolve;
+    });
+    const events: string[] = [];
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: async () => {
+        events.push("refresh-start");
+        await refreshDone;
+        events.push("refresh-end");
+        return token("refreshed-access");
+      },
+    });
+
+    const refresh = manager.refreshAccessToken();
+    const transition = manager.withSessionLock(async () => {
+      events.push("switch");
+      return "switched";
+    });
+
+    await Promise.resolve();
+    expect(events).toEqual(["refresh-start"]);
+    releaseRefresh();
+
+    await expect(refresh).resolves.toBe("refreshed-access");
+    await expect(transition).resolves.toBe("switched");
+    expect(events).toEqual(["refresh-start", "refresh-end", "switch"]);
+  });
+
   it("runs exactly one refresh for concurrent callers", async () => {
     let refreshCalls = 0;
     const manager = new SessionManager({
@@ -403,6 +435,25 @@ describe("restore on load (plan 3.3)", () => {
 
     expect(manager.getAccessToken()).toBe("login-access");
     expect(manager.getState().status).toBe("signed-in");
+  });
+
+  it("does not roll back a business switch when an old refresh resolves later", async () => {
+    let finishRefresh: (value: unknown) => void = () => undefined;
+    const manager = new SessionManager({
+      locks: null,
+      channelFactory: null,
+      refreshFn: () =>
+        new Promise((resolve) => {
+          finishRefresh = resolve;
+        }) as never,
+    });
+
+    const restoring = manager.restoreSession();
+    manager.adoptTokens(token("casss-access"));
+    finishRefresh(token("deneme-access"));
+
+    await expect(restoring).resolves.toBe("casss-access");
+    expect(manager.getAccessToken()).toBe("casss-access");
   });
 });
 

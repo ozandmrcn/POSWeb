@@ -57,6 +57,46 @@ const e2eTables = [
 ];
 
 const e2eBills = new Map();
+const e2eInvoiceRequests = new Map();
+const e2eQrMenus = new Map();
+const e2eProducts = [
+  {
+    id: "product-e2e-coffee",
+    categoryId: null,
+    station: "BAR",
+    name: "QR coffee",
+    unitPriceKurus: 1000,
+    vatRatePercent: 10,
+    currency: "TRY",
+    isActive: true,
+    barcodes: ["8690000000012"],
+    imageUrl: null,
+    trackStock: false,
+    stockQuantity: 0,
+    lowStockThreshold: null,
+    createdAt: "2026-01-01T09:00:00.000Z",
+    updatedAt: "2026-01-01T09:00:00.000Z",
+  },
+];
+const e2eQrImageDataUrl =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const e2ePublicQrMenu = {
+  id: "public-1",
+  name: "Guest menu",
+  categories: [{ id: "category-hot", name: "Hot drinks" }],
+  items: [
+    {
+      id: "public-coffee",
+      categoryId: "category-hot",
+      categoryName: "Hot drinks",
+      name: "Live coffee",
+      unitPriceKurus: 1250,
+      vatRatePercent: 10,
+      currency: "TRY",
+      imageUrl: null,
+    },
+  ],
+};
 const wsClients = new Map();
 
 function pushWsPacket(client, packet) {
@@ -188,9 +228,36 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/health" && request.method === "GET") {
+    sendJson(response, 200, { status: "ok" });
+    return;
+  }
+
   if (path === "/v1/billing/plans" && request.method === "GET") {
     // Out of 3.3 scope; an empty list keeps the pricing page quiet.
     sendJson(response, 200, []);
+    return;
+  }
+
+  const publicQrMatch = path.match(/^\/v1\/public\/qr-menus\/([^/]+)$/);
+  if (publicQrMatch && request.method === "GET") {
+    if (publicQrMatch[1] === "rate-limited") {
+      sendError(response, 429, "RATE_LIMITED", "Too many requests.", {
+        "Retry-After": "30",
+      });
+      return;
+    }
+    if (publicQrMatch[1] !== e2ePublicQrMenu.id) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    const etag = '"public-qr-v1"';
+    if (request.headers["if-none-match"] === etag) {
+      response.writeHead(304, { ETag: etag });
+      response.end();
+      return;
+    }
+    sendJson(response, 200, e2ePublicQrMenu, { ETag: etag });
     return;
   }
 
@@ -331,6 +398,92 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/reports/daily" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const date = url.searchParams.get("date");
+    if (!date) {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "A report date is required.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      date,
+      currency: "TRY",
+      totalKurus: 114000,
+      billCount: 12,
+      billTypeCounts: [
+        { billType: "DINE_IN", count: 8 },
+        { billType: "TAKEAWAY", count: 3 },
+        { billType: "COUNTER", count: 1 },
+      ],
+      products: [
+        {
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          quantity: 12,
+          totalKurus: 114000,
+        },
+      ],
+    });
+    return;
+  }
+
+  if (path === "/v1/reports/range" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const from = url.searchParams.get("from");
+    const to = url.searchParams.get("to");
+    if (!from || !to) {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "A report range is required.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      from,
+      to,
+      grandTotalKurus: 342000,
+      grandBillCount: 36,
+      totalVatKurus: 3109,
+      totalDiscountKurus: 200,
+      paymentMethodTotals: [
+        {
+          method: "CASH",
+          totalKurus: 171000,
+          vatKurus: 1555,
+          discountKurus: 100,
+        },
+        {
+          method: "CARD",
+          totalKurus: 100000,
+          vatKurus: 900,
+          discountKurus: 50,
+        },
+        {
+          method: "MEAL_VOUCHER",
+          totalKurus: 50000,
+          vatKurus: 454,
+          discountKurus: 50,
+        },
+        { method: "OTHER", totalKurus: 21000, vatKurus: 200, discountKurus: 0 },
+      ],
+      billTypeTotals: [
+        { billType: "DINE_IN", count: 24 },
+        { billType: "TAKEAWAY", count: 9 },
+        { billType: "COUNTER", count: 3 },
+      ],
+    });
+    return;
+  }
+
   if (path === "/v1/businesses" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -362,6 +515,95 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/table-requests" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [
+        {
+          id: "request-e2e-1",
+          tableId: "table-e2e-1",
+          billId: null,
+          type: "SERVICE",
+          status: "PENDING",
+          note: "Water, please",
+          items: null,
+          createdByUserId: "user-e2e-1",
+          handledByUserId: null,
+          rejectionReason: null,
+          version: 1,
+          createdAt: new Date().toISOString(),
+          acceptedAt: null,
+          completedAt: null,
+          rejectedAt: null,
+          cancelledAt: null,
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/table-requests" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    sendJson(response, 201, {
+      id: "request-e2e-created",
+      tableId: body.tableId,
+      billId: body.billId ?? null,
+      type: body.type ?? "SERVICE",
+      status: "PENDING",
+      note: body.note ?? null,
+      items: body.items ?? null,
+      createdByUserId: auth.user.userId,
+      handledByUserId: null,
+      rejectionReason: null,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      acceptedAt: null,
+      completedAt: null,
+      rejectedAt: null,
+      cancelledAt: null,
+    });
+    return;
+  }
+
+  const tableRequestActionMatch = path.match(
+    /^\/v1\/table-requests\/([^/]+)\/(accept|reject|complete|cancel)$/,
+  );
+  if (tableRequestActionMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const action = tableRequestActionMatch[2];
+    sendJson(response, 200, {
+      id: tableRequestActionMatch[1],
+      tableId: "table-e2e-1",
+      billId: null,
+      type: "SERVICE",
+      status:
+        action === "accept"
+          ? "ACCEPTED"
+          : action === "complete"
+            ? "COMPLETED"
+            : action === "reject"
+              ? "REJECTED"
+              : "CANCELLED",
+      note: "Water, please",
+      items: null,
+      createdByUserId: "user-e2e-1",
+      handledByUserId: auth.user.userId,
+      rejectionReason: action === "reject" ? "Busy" : null,
+      version: 2,
+      createdAt: new Date().toISOString(),
+      acceptedAt: null,
+      completedAt: null,
+      rejectedAt: null,
+      cancelledAt: null,
+    });
+    return;
+  }
+
   if (path === "/v1/categories" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -376,9 +618,108 @@ const server = createServer(async (request, response) => {
     const auth = requireAuth(request, response);
     if (!auth) return;
     sendJson(response, 200, {
-      data: [],
+      data: e2eProducts,
       meta: { nextCursor: null, hasMore: false },
     });
+    return;
+  }
+
+  if (path === "/v1/qr-menus" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, { data: [...e2eQrMenus.values()] });
+    return;
+  }
+
+  if (path === "/v1/qr-menus" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const name = String(body.name ?? "").trim();
+    if (!name) {
+      sendError(response, 400, "VALIDATION_FAILED", "A menu name is required.");
+      return;
+    }
+    sequence += 1;
+    const id = `qr-menu-e2e-${sequence}`;
+    const now = new Date().toISOString();
+    const menu = {
+      id,
+      name,
+      isActive: true,
+      menuPath: `/qr-menu/${id}`,
+      menuUrl: `http://localhost:3001/qr-menu/${id}`,
+      qrImageUrl: null,
+      qrImageDataUrl: e2eQrImageDataUrl,
+      productIds: Array.isArray(body.productIds) ? body.productIds : [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    e2eQrMenus.set(id, menu);
+    sendJson(response, 201, menu);
+    return;
+  }
+
+  const qrMenuMatch = path.match(/^\/v1\/qr-menus\/([^/]+)$/);
+  if (qrMenuMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const menu = e2eQrMenus.get(qrMenuMatch[1]);
+    if (!menu) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    sendJson(response, 200, menu);
+    return;
+  }
+
+  if (qrMenuMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eQrMenus.get(qrMenuMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const updated = {
+      ...existing,
+      ...(typeof body.name === "string" ? { name: body.name.trim() } : {}),
+      ...(Array.isArray(body.productIds)
+        ? { productIds: body.productIds }
+        : {}),
+      ...(typeof body.isActive === "boolean"
+        ? { isActive: body.isActive }
+        : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    e2eQrMenus.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  if (qrMenuMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (!e2eQrMenus.delete(qrMenuMatch[1])) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  const qrImageMatch = path.match(/^\/v1\/qr-menus\/([^/]+)\/qr$/);
+  if (qrImageMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const menu = e2eQrMenus.get(qrImageMatch[1]);
+    if (!menu) {
+      sendError(response, 404, "NOT_FOUND", "QR menu not found.");
+      return;
+    }
+    sendJson(response, 200, menu);
     return;
   }
 
@@ -406,7 +747,9 @@ const server = createServer(async (request, response) => {
     sequence += 1;
     const bill = {
       id: `bill-e2e-${sequence}`,
-      tableId: body.tableId,
+      billType: body.billType ?? "DINE_IN",
+      tableId: body.tableId ?? null,
+      label: body.label ?? null,
       status: "OPEN",
       paymentMethod: null,
       currency: "TRY",
@@ -426,10 +769,371 @@ const server = createServer(async (request, response) => {
       cancelledAt: null,
       cancellationReason: null,
       cancelledByUserId: null,
+      sentItemIds: [],
     };
     e2eBills.set(bill.id, bill);
     broadcastBillUpdated(auth.user.businessId, bill, null);
     sendJson(response, 201, bill);
+    return;
+  }
+
+  const billItemMatch = path.match(/^\/v1\/bills\/([^/]+)\/items$/);
+  if (billItemMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billItemMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const item = {
+      id: `item-e2e-${sequence + 1}`,
+      productId: "product-e2e-coffee",
+      productName: body.barcode ? "Barcode coffee" : "Mock coffee",
+      unitPriceKurus: 1000,
+      vatRatePercent: 10,
+      station: "BAR",
+      quantity: Number(body.quantity ?? 1),
+      note: body.note ?? null,
+      lineTotalKurus: Number(body.quantity ?? 1) * 1000,
+    };
+    const totalKurus = existing.items.reduce(
+      (total, line) => total + line.lineTotalKurus,
+      item.lineTotalKurus,
+    );
+    const updated = {
+      ...existing,
+      items: [...existing.items, item],
+      subtotalKurus: totalKurus,
+      totalKurus,
+      remainingTotalKurus: totalKurus - existing.paidTotalKurus,
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billSendMatch = path.match(/^\/v1\/bills\/([^/]+)\/send$/);
+  if (billSendMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billSendMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const sentItemIds = new Set(existing.sentItemIds ?? []);
+    const unsentItems = existing.items.filter(
+      (item) => !sentItemIds.has(item.id),
+    );
+    const updated = {
+      ...existing,
+      sentItemIds: [...sentItemIds, ...unsentItems.map((item) => item.id)],
+      version: existing.version + (unsentItems.length > 0 ? 1 : 0),
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, {
+      stations:
+        unsentItems.length > 0
+          ? [
+              {
+                station: "BAR",
+                items: unsentItems.map((item) => ({
+                  id: item.id,
+                  productName: item.productName,
+                  quantity: item.quantity,
+                  note: item.note,
+                })),
+              },
+            ]
+          : [],
+      bill: updated,
+    });
+    return;
+  }
+
+  const billPaymentMatch = path.match(/^\/v1\/bills\/([^/]+)\/payments$/);
+  if (billPaymentMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billPaymentMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const amountKurus = Number(body.amountKurus ?? 0);
+    const payment = {
+      id: `payment-e2e-${sequence + 1}`,
+      method: body.method ?? "CASH",
+      amountKurus,
+      tenderedKurus: amountKurus,
+      changeDueKurus: 0,
+      terminalReference: null,
+      createdByUserId: "user-e2e-1",
+      createdAt: new Date().toISOString(),
+      occurredAt: body.occurredAt ?? null,
+      voidedAt: null,
+      voidReason: null,
+      voidedByUserId: null,
+    };
+    const paidTotalKurus = existing.paidTotalKurus + amountKurus;
+    const updated = {
+      ...existing,
+      payments: [...existing.payments, payment],
+      paidTotalKurus,
+      remainingTotalKurus: Math.max(existing.totalKurus - paidTotalKurus, 0),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billDiscountMatch = path.match(/^\/v1\/bills\/([^/]+)\/discounts$/);
+  if (billDiscountMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billDiscountMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const appliedAmountKurus = body.percentBasisPoints
+      ? Math.floor(
+          (existing.totalKurus * Number(body.percentBasisPoints)) / 10000,
+        )
+      : Number(body.amountKurus ?? 0);
+    const discount = {
+      id: `discount-e2e-${sequence + 1}`,
+      billItemId: body.billItemId ?? null,
+      kind: body.percentBasisPoints ? "PERCENT" : "FIXED",
+      percentBasisPoints: body.percentBasisPoints ?? null,
+      fixedAmountKurus: body.amountKurus ?? null,
+      appliedAmountKurus,
+      reason: body.reason,
+      createdByUserId: "user-e2e-owner",
+      createdAt: new Date().toISOString(),
+    };
+    const discountTotalKurus = existing.discountTotalKurus + appliedAmountKurus;
+    const updated = {
+      ...existing,
+      discounts: [...existing.discounts, discount],
+      discountTotalKurus,
+      totalKurus: Math.max(existing.subtotalKurus - discountTotalKurus, 0),
+      remainingTotalKurus: Math.max(
+        existing.subtotalKurus - discountTotalKurus - existing.paidTotalKurus,
+        0,
+      ),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billDiscountRemoveMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/discounts\/([^/]+)$/,
+  );
+  if (billDiscountRemoveMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billDiscountRemoveMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const removed = existing.discounts.find(
+      (discount) => discount.id === billDiscountRemoveMatch[2],
+    );
+    const discountTotalKurus = Math.max(
+      existing.discountTotalKurus - (removed?.appliedAmountKurus ?? 0),
+      0,
+    );
+    const updated = {
+      ...existing,
+      discounts: existing.discounts.filter(
+        (discount) => discount.id !== billDiscountRemoveMatch[2],
+      ),
+      discountTotalKurus,
+      totalKurus: Math.max(existing.subtotalKurus - discountTotalKurus, 0),
+      remainingTotalKurus: Math.max(
+        existing.subtotalKurus - discountTotalKurus - existing.paidTotalKurus,
+        0,
+      ),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const billCloseMatch = path.match(/^\/v1\/bills\/([^/]+)\/close$/);
+  if (billCloseMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billCloseMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (existing.remainingTotalKurus > 0) {
+      sendError(
+        response,
+        409,
+        "BILL_NOT_FULLY_PAID",
+        "Bill is not fully paid.",
+      );
+      return;
+    }
+    const updated = {
+      ...existing,
+      status: "CLOSED",
+      closedAt: new Date().toISOString(),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const invoiceListMatch = path.match(/^\/v1\/bills\/([^/]+)\/invoices$/);
+  if (invoiceListMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(invoiceListMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    sendJson(response, 200, {
+      data: [...e2eInvoiceRequests.values()].filter(
+        (invoice) => invoice.billId === invoiceListMatch[1],
+      ),
+    });
+    return;
+  }
+
+  const invoiceCreateMatch = path.match(/^\/v1\/bills\/([^/]+)\/invoices$/);
+  if (invoiceCreateMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(invoiceCreateMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (existing.status !== "CLOSED") {
+      sendError(response, 409, "BILL_NOT_CLOSED", "Bill is not closed.");
+      return;
+    }
+    const body = await readJson(request);
+    const buyer = body.buyer ?? {};
+    if (String(buyer.name ?? "").trim() === "Provider disabled") {
+      sendError(
+        response,
+        503,
+        "FEATURE_DISABLED",
+        "The e-document provider is not configured.",
+      );
+      return;
+    }
+    const active = [...e2eInvoiceRequests.values()].find(
+      (invoice) =>
+        invoice.billId === invoiceCreateMatch[1] && invoice.status !== "FAILED",
+    );
+    if (active) {
+      sendError(
+        response,
+        409,
+        "INVOICE_REQUEST_ALREADY_EXISTS",
+        "An active invoice request already exists.",
+      );
+      return;
+    }
+    sequence += 1;
+    const now = new Date().toISOString();
+    const invoice = {
+      id: `invoice-e2e-${sequence}`,
+      billId: invoiceCreateMatch[1],
+      documentType: "E_ARCHIVE",
+      status:
+        String(buyer.name).trim() === "Failed Buyer" ? "FAILED" : "QUEUED",
+      buyer: {
+        name: String(buyer.name).trim(),
+        email: buyer.email ?? null,
+        address: buyer.address ?? null,
+      },
+      providerReference: null,
+      documentUrl: null,
+      issuedAt: null,
+      testMarking: "TEST - MALI DEGERI YOKTUR",
+      errorCode:
+        String(buyer.name).trim() === "Failed Buyer"
+          ? "EDOCUMENT_UNAVAILABLE"
+          : null,
+      errorMessage:
+        String(buyer.name).trim() === "Failed Buyer"
+          ? "Mock provider failed."
+          : null,
+      attempts: 1,
+      createdByUserId: auth.user.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    e2eInvoiceRequests.set(invoice.id, invoice);
+    sendJson(response, 202, invoice);
+    return;
+  }
+
+  const invoiceDetailMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/invoices\/([^/]+)$/,
+  );
+  if (invoiceDetailMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const invoice = e2eInvoiceRequests.get(invoiceDetailMatch[2]);
+    if (!invoice || invoice.billId !== invoiceDetailMatch[1]) {
+      sendError(response, 404, "NOT_FOUND", "Invoice request not found.");
+      return;
+    }
+    sendJson(response, 200, invoice);
+    return;
+  }
+
+  const invoiceRetryMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/invoices\/([^/]+)\/retry$/,
+  );
+  if (invoiceRetryMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const invoice = e2eInvoiceRequests.get(invoiceRetryMatch[2]);
+    if (!invoice || invoice.billId !== invoiceRetryMatch[1]) {
+      sendError(response, 404, "NOT_FOUND", "Invoice request not found.");
+      return;
+    }
+    if (invoice.status !== "FAILED") {
+      sendError(
+        response,
+        409,
+        "INVOICE_NOT_RETRYABLE",
+        "Invoice is not retryable.",
+      );
+      return;
+    }
+    const updated = {
+      ...invoice,
+      status: "QUEUED",
+      attempts: invoice.attempts + 1,
+      errorCode: null,
+      errorMessage: null,
+      updatedAt: new Date().toISOString(),
+    };
+    e2eInvoiceRequests.set(updated.id, updated);
+    sendJson(response, 202, updated);
     return;
   }
 
@@ -558,6 +1262,296 @@ const server = createServer(async (request, response) => {
       });
       return;
     }
+  }
+
+  if (path === "/v1/admin/auth/login" && request.method === "POST") {
+    const body = await readJson(request);
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    const password = String(body.password ?? "");
+    if (email !== "admin@pos.example" || password !== "Admin!2345") {
+      sendError(
+        response,
+        401,
+        "INVALID_CREDENTIALS",
+        "[mock-backend] Invalid admin credentials.",
+      );
+      return;
+    }
+    sequence += 1;
+    const sessionId = `admin-session-${sequence}`;
+    const accessToken = `admin-access-${sequence}`;
+    const refreshToken = `mock-admin-refresh-${sequence}`;
+    sessions.set(sessionId, {
+      id: sessionId,
+      email: "admin@pos.example",
+      accessToken,
+      refreshToken,
+      isAdmin: true,
+    });
+    accessIndex.set(accessToken, sessionId);
+    sendJson(response, 200, {
+      accessToken,
+      refreshToken,
+      sessionId,
+      expiresIn: 900,
+      adminId: "admin-1",
+      adminName: "Ada Yilmaz",
+      adminEmail: "admin@pos.example",
+    });
+    return;
+  }
+
+  if (path === "/v1/admin/auth/refresh" && request.method === "POST") {
+    const body = await readJson(request);
+    const token = String(body.refreshToken ?? "");
+    const found = Array.from(sessions.values()).find(
+      (s) => s.isAdmin && s.refreshToken === token,
+    );
+    if (!found) {
+      sendError(response, 401, "INVALID_REFRESH", "Invalid admin refresh.");
+      return;
+    }
+    sequence += 1;
+    const nextAccess = `admin-access-${sequence}`;
+    const nextRefresh = `mock-admin-refresh-${sequence}`;
+    accessIndex.delete(found.accessToken);
+    found.accessToken = nextAccess;
+    found.refreshToken = nextRefresh;
+    accessIndex.set(nextAccess, found.id);
+    sendJson(response, 200, {
+      accessToken: nextAccess,
+      refreshToken: nextRefresh,
+      sessionId: found.id,
+      expiresIn: 900,
+      adminId: "admin-1",
+      adminName: "Ada Yilmaz",
+      adminEmail: "admin@pos.example",
+    });
+    return;
+  }
+
+  if (path === "/v1/admin/auth/logout" && request.method === "POST") {
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  if (path === "/v1/admin/auth/me" && request.method === "GET") {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      adminId: "admin-1",
+      adminName: "Ada Yilmaz",
+      adminEmail: "admin@pos.example",
+      activeSessionId: session.id,
+    });
+    return;
+  }
+
+  const e2eAdminBusinesses = [
+    {
+      businessId: "biz-e2e-1",
+      businessName: "Cafe Mavi",
+      status: "ACTIVE",
+      closedAt: null,
+      members: [
+        {
+          userId: "u-1",
+          userName: "Ayse Yilmaz",
+          userEmail: "owner@cafemavi.com",
+          role: "OWNER",
+          isActive: true,
+        },
+        {
+          userId: "u-2",
+          userName: "Mehmet Demir",
+          userEmail: "waiter@cafemavi.com",
+          role: "WAITER",
+          isActive: true,
+        },
+      ],
+    },
+    {
+      businessId: "biz-e2e-2",
+      businessName: "Roast House",
+      status: "PENDING_PAYMENT",
+      closedAt: null,
+      members: [
+        {
+          userId: "u-3",
+          userName: "Can Kaya",
+          userEmail: "can@roasthouse.com",
+          role: "OWNER",
+          isActive: true,
+        },
+      ],
+    },
+    {
+      businessId: "biz-e2e-3",
+      businessName: "Closed Bistro",
+      status: "CANCELLED",
+      closedAt: "2026-01-15T10:30:00.000Z",
+      members: [],
+    },
+  ];
+
+  if (path === "/v1/admin/businesses" && request.method === "GET") {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    const status = url.searchParams.get("status");
+    const cursor = url.searchParams.get("cursor");
+    const filtered = status
+      ? e2eAdminBusinesses.filter((b) => b.status === status)
+      : e2eAdminBusinesses;
+    if (!status && !cursor) {
+      sendJson(response, 200, {
+        data: filtered.slice(0, 2),
+        meta: { nextCursor: "cursor-page-2", hasMore: true },
+      });
+      return;
+    }
+    if (!status && cursor === "cursor-page-2") {
+      sendJson(response, 200, {
+        data: filtered.slice(2),
+        meta: { nextCursor: null, hasMore: false },
+      });
+      return;
+    }
+    sendJson(response, 200, {
+      data: filtered,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/close" &&
+    request.method === "POST"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      ...e2eAdminBusinesses[0],
+      closedAt: "2026-12-18T10:30:00.000Z",
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-3/reopen" &&
+    request.method === "POST"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    sendJson(response, 200, {
+      ...e2eAdminBusinesses[2],
+      status: "ACTIVE",
+      closedAt: null,
+    });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/users" &&
+    request.method === "POST"
+  ) {
+    sendJson(response, 201, {
+      userId: "u-e2e-created",
+      temporaryPassword: "Temp-E2E-123!",
+    });
+    return;
+  }
+
+  if (path === "/v1/admin/users/u-2" && request.method === "DELETE") {
+    sendJson(response, 200, { success: true });
+    return;
+  }
+
+  if (
+    path === "/v1/admin/businesses/biz-e2e-1/subscriptions" &&
+    request.method === "GET"
+  ) {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    const cursor = url.searchParams.get("cursor");
+    sendJson(response, 200, {
+      data: cursor
+        ? [
+            {
+              id: "sub-e2e-2",
+              source: "MANUAL",
+              status: "CANCELLED",
+              planCode: "manual",
+              currentPeriodEnd: "2027-01-15T10:30:00.000Z",
+              createdAt: "2026-12-18T11:00:00.000Z",
+            },
+          ]
+        : [
+            {
+              id: "sub-e2e-1",
+              source: "MANUAL",
+              status: "ACTIVE",
+              planCode: "manual",
+              currentPeriodEnd: "2027-02-15T10:30:00.000Z",
+              createdAt: "2026-12-18T10:30:00.000Z",
+            },
+          ],
+      meta: cursor
+        ? { nextCursor: null, hasMore: false }
+        : { nextCursor: "history-page-2", hasMore: true },
+    });
+    return;
+  }
+
+  if (path.startsWith("/v1/admin/businesses/") && request.method === "GET") {
+    const authHeader = String(request.headers.authorization ?? "");
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const sessionId = accessIndex.get(token);
+    const session = sessionId ? sessions.get(sessionId) : undefined;
+    if (!session?.isAdmin) {
+      sendError(response, 401, "UNAUTHORIZED", "Admin auth required.");
+      return;
+    }
+    const businessId = path.slice("/v1/admin/businesses/".length);
+    const found = e2eAdminBusinesses.find((b) => b.businessId === businessId);
+    if (!found) {
+      sendError(response, 404, "NOT_FOUND", "Business not found.");
+      return;
+    }
+    sendJson(response, 200, found);
+    return;
   }
 
   sendError(response, 404, "NOT_FOUND", "Not found.");

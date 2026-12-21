@@ -2,7 +2,8 @@
  * Brand identity verification across viewports, themes and locales (plan 1.6, Slice 5).
  * Viewports come from the 4 Playwright projects defined in playwright.config.ts
  * (phone 320x568, tablet portrait 768x1024, tablet landscape 1024x768, desktop
- * 1280x800), not from this spec. Covers /tokens, /components, marketing home,
+ * 1280x800), not from this spec. Covers the protected admin design references,
+ * marketing home,
  * app dashboard and admin overview in dark (default), light and system themes,
  * en and tr. Asserts: no horizontal overflow, body at least 16px, every visible
  * interactive element at least 44px, visible focus ring on Tab, background color
@@ -15,8 +16,8 @@ import { expectNoHorizontalOverflow } from "./overflow";
 const THEMES = ["dark", "light", "system"] as const;
 const LOCALES = ["en", "tr"] as const;
 const PAGES = [
-  { path: "/tokens", name: "tokens" },
-  { path: "/components", name: "components" },
+  { path: "/admin/design/tokens", name: "tokens" },
+  { path: "/admin/design/components", name: "components" },
   { path: "/", name: "marketing-home" },
   { path: "/dashboard", name: "app-dashboard" },
   { path: "/admin", name: "admin-overview" },

@@ -44,6 +44,16 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
 
+    if ((page.viewportSize()?.width ?? 0) >= 768) {
+      const dockMetrics = await dock.evaluate((element) => ({
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }));
+      expect(dockMetrics.scrollWidth).toBeLessThanOrEqual(
+        dockMetrics.clientWidth,
+      );
+    }
+
     await expectNoHorizontalOverflow(page);
   }
 });

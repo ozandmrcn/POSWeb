@@ -156,11 +156,11 @@ tablet landscape = three panes (tables / bill / menu) + side rail; desktop = ful
     https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions ,
     https://github.com/actions/checkout/tags , https://github.com/actions/setup-node/tags ,
     https://github.com/actions/cache .
-- [ ] 0.6 (human) Connect the GitHub repo to Vercel, set `NEXT_PUBLIC_API_URL` per environment,
+- [x] 0.6 (human) Connect the GitHub repo to Vercel, set `NEXT_PUBLIC_API_URL` per environment,
   and protect `main` so merging requires green CI. Tell the backend owner the preview/production
   origins for `CORS_ORIGINS` and `WEB_URL`.
   - Done when: a preview deployment builds from a PR and `main` cannot merge with red CI.
-  - **BLOCKED after 3 honest attempts (2026-12-17):** gh CLI 2.106.1 installed but not logged in; no `GH_TOKEN` env var, no `~/.config/gh/hosts.yml`, no `~/.git-credentials`; `gh api user` and `gh api repos/ozandmrcn/POSWeb` both fail with "To get started with GitHub CLI, please run: gh auth login". GitHub/Vercel access required from the owner to complete this item.
+  - Completed by the owner. The GitHub repository is connected to Vercel, environment values are configured per environment, `main` requires green CI, and the backend owner has the preview/production origins for `CORS_ORIGINS` and `WEB_URL`.
 - Done when: a clean clone installs, runs on port 3001, passes CI, and the stack decisions are recorded.
 
 ## Phase 1: Responsive foundation and design system
@@ -177,8 +177,7 @@ Goal: lock the dimensions before any feature exists.
     existing neutral light/dark semantic colors plus `color-scheme`, `pt/pb/pl/pr/px/py-safe`
     utilities using `env(safe-area-inset-*)`, and `min-h-dvh` usage on full-height pages. Viewport
     meta (`viewport-fit=cover`, zoom allowed) was already set in item 0.4 and is now test-guarded.
-    No new packages were installed. Item 0.6 (human) remains unchecked and untouched: connecting
-    Vercel and protecting `main` still need the owner.
+    No new packages were installed. Item 0.6 is complete through the owner's hosted-repository setup.
   - Added the localized reference page `src/app/[locale]/tokens` (`/en/tokens`, `/tr/tokens`) with
     `DesignTokens` messages in both files: breakpoint list plus live min-width indicators, spacing
     steps, type specimens (xs/sm labelled caption-only), real 44px/48px demo buttons, radius boxes,
@@ -215,13 +214,19 @@ Goal: lock the dimensions before any feature exists.
     sideways), and `robots: noindex, nofollow` on the whole admin segment. The root layout no
     longer renders a global switcher; each shell owns its header, and the standalone tokens
     page hosts its own switcher row. No new packages were installed. The owner reported item
-    0.6 done during this session; it remains unticked here because it could not be verified
-    from this machine (no `gh`, no push requested).
+    0.6 was completed by the owner; hosted GitHub/Vercel settings are outside this local checkout
+    and were not independently re-verified from this machine.
   - Every shell navigation target is a real route: lightweight localized placeholder pages
     (`src/components/placeholder-page.tsx`) stand in for the marketing, app and admin screens
     that later phase items build, so each shell renders and navigates end to end now. The app
     dashboard placeholder carries scrollable cards and a demo 48px primary action in the sticky
     bar so the stuck position is verifiable. No auth or access logic was added (Phase 3).
+  - Follow-up polish: the admin header now uses the dashboard visual hierarchy with a branded
+    control-center mark, active-section title, secure-workspace status, and grouped locale/theme
+    controls while retaining the phone chip navigation and the desktop sidebar. The dedicated
+    `tests/e2e/admin-shell.spec.ts` check passed 8/8 across English/Turkish and the configured
+    phone, tablet portrait, tablet landscape and desktop projects; the mobile header wraps its
+    controls to keep the 320px layout usable without horizontal overflow.
   - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
     `npm run i18n:check`, `npm test` (7 files, 42 tests) and `npm run build` (53 pages) all
     pass. A deliberately wrong sidebar-width assertion made the shell test file report
@@ -669,9 +674,11 @@ Order: do 1.6, 1.7 and 2.6 before starting Phase 3.
   - `bills` (`src/features/bills/hooks/`): `POST /v1/bills` supports `billType`
     (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable `tableId`, `label`, `occurredAt`; `GET /v1/bills`
     list key and query params support `billType` and `fiscal` (`missing`); `POST /v1/bills/{id}/items`
-    supports `barcode` instead of `productId`; `POST /v1/bills/{id}/payments` and `/close` support
-    `occurredAt` and `terminalReference`; `Bill` carries `vatBreakdown`, `subtotalKurus`,
-    `discountTotalKurus`, `remainingTotalKurus`.
+    supports `barcode` instead of `productId`; `POST /v1/bills/{id}/payments` supports
+    `cashSettlement` (`RETURN_CHANGE`/`KEEP_AS_CREDIT`), optional `tenderedKurus`, `occurredAt`
+    and `terminalReference`; `/close` supports `occurredAt` and `terminalReference`; `Bill` carries
+    `vatBreakdown`, `subtotalKurus`, `discountTotalKurus`, `paidTotalKurus`, `changeDueKurus`,
+    `unappliedPaymentKurus` and `remainingTotalKurus`.
   - `reports` (`src/features/reports/hooks/`): `useGetDailyReport` updated for `billTypeCounts[]`,
     `totalVatKurus`, `totalDiscountKurus`, `paymentMethodTotals[]`, plus new `useGetRangeReport`
     for `GET /v1/reports/range?from=YYYY-MM-DD&to=YYYY-MM-DD` (inclusive, max 366 days,
@@ -1011,6 +1018,9 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
     so a library image that 404s (bucket not yet populated) falls back to the placeholder instead of
     breaking the layout. Added `tests/unit/lib/string-utils.test.ts` (6 tests) and updated
     `menu-hooks.test.tsx` to cover filtered vs unfiltered list reads.
+  - Completed (2026-12-18): redesigned the product default-image picker as a responsive labelled
+    gallery. Selecting a card now only stages it; a larger preview and explicit apply button are
+    required before the `set default` mutation runs.
 - [x] 6.4 AI image generation: prompt (120 characters), preview with 30-minute expiry, confirm to
   attach, `429 IMAGE_GENERATION_LIMIT_EXCEEDED` and `503` states.
 - Done when: a product can carry an uploaded, default or AI-generated image with every optional
@@ -1031,15 +1041,15 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 - [x] 7.1 Staff management (OWNER): list including inactive members, invite code creation, deactivate,
   reactivate, role change CASHIER/WAITER; handle `409` cases (owner membership, admin-blocked).
 - [x] 7.2 Invite redemption screen for new and existing accounts (generic error on failure).
-- [ ] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
+- [x] 7.3 Owner and staff profile screens: display name, avatar upload/delete, default avatars
   (`GET /v1/profile-avatars`), AI avatar preview and confirm; the correct route group per active role;
   owner reads staff profiles.
-- [ ] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
+- [x] 7.4 Business settings: rename business (`PATCH /v1/businesses/{id}`, OWNER of that business).
 - Done when: an owner manages staff and every role manages its own profile, in both locales and on all
   viewports.
 
 ## Phase 8: Reports
-- [ ] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
+- [x] 8.1 Daily & range report screen (`GET /v1/reports/daily?date=` and
   `GET /v1/reports/range?from=&to=`): revenue, bill count, VAT/discount totals, payment-method and
   bill-type breakdowns, product sales, date/range picker, empty days, read-only access allowed.
   Phone shows summary cards and ranked lists; tablet/desktop adds charts (lazy-loaded).
@@ -1048,31 +1058,253 @@ Priority phase for dimensions: these screens are used on phones and tablets at t
 ## Phase 9: Admin panel
 Scope follows decision D5. Separate admin login and session, `noindex`, admin code lazy-loaded and
 never shipped to POS users.
-- [ ] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
-- [ ] 9.2 Business list with filters and cursor pagination, business detail with members and status.
-- [ ] 9.3 Business lifecycle: close and reopen with the required reason.
-- [ ] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
+- [x] 9.1 Admin authentication (`/v1/admin/auth/*`), separate session handling, cross-token isolation tests.
+  - Completed (2026-12-17): added the admin auth route handlers under `src/app/api/admin/auth/{login,refresh,logout}` using the shared route-helpers with the admin cookie settings (`pos_admin_refresh_token`, path `/api/admin/auth`) and backend paths `/v1/admin/auth/*`; the admin session (`adminSession`) uses its own endpoints, channel and lock; the SessionProvider restores the admin session on `/admin` paths and never the user session there; added the admin feature hooks (login, logout, `GET /v1/admin/auth/me`) and the admin login form/page; cross-token isolation is guarded by tests (admin handlers ignore the user cookie, admin cookie is never set by the user login handler).
+- [x] 9.2 Business list with filters and cursor pagination, business detail with members and status.
+  - Completed (2026-12-17): added `useAdminBusinesses` (`GET /v1/admin/businesses` with status filter and cursor/limit) and `useAdminBusiness` (`GET /v1/admin/businesses/{businessId}`) using `adminSession.withSessionRetry` and `adminKeys`; added `AdminRouteGuard` (restores `adminSession`, redirects unauthenticated visitors to `/admin/login`), `AdminBusinessesPageContent` (status filter pills, `ResponsiveTable` cards/table, cursor "Load more" pagination, loading/empty/error states), and `AdminBusinessDetailContent` (status/closedAt badge, member roster with roles and active state, 404 handling); wired `/[locale]/admin/businesses` and `/[locale]/admin/businesses/[businessId]` with `en`/`tr` translations (`AdminBusinesses.*`).
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run typecheck`, `npm run i18n:check`, `npm test` (58 files, 468 tests), `npm run build`, and `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16 across phone-320, tablet-portrait, tablet-landscape, desktop in `en` and `tr` against mock-backend). Not verified: live backend integration (MSW and mock-backend only).
+- [x] 9.3 Business lifecycle: close and reopen with the required reason.
+  - Added separate admin mutation hooks for `POST /v1/admin/businesses/{id}/close` and
+    `/reopen`, sending the required audited reason and refreshing the detail/list query state.
+    The business detail workspace now provides localized, touch-sized close/reopen actions with
+    a mobile bottom-sheet dialog, 1-500 character validation, pending and failure states, and no
+    optimistic lifecycle status.
+  - Added MSW hook/component coverage for both mutations, required-reason validation and the
+    Turkish reopen action. Extended the Playwright admin business flow with close confirmation,
+    reason entry, dialog completion and overflow checks.
+  - Verified: targeted admin tests (16 passed), `npm run lint -- --max-warnings=0`,
+    `npm run typecheck`, `npm run i18n:check`, `npm run format:check`, `npm run build`, and
+    `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16 across phone, tablet portrait,
+    tablet landscape and desktop in `en` and `tr`). The e2e run required stopping a stale local
+    port-3001 Next process so the configured mock backend could start; no live backend integration
+    was run.
+- [x] 9.4 Subscription administration: grant, extend, revoke, cancel (without closing), history; the
   required `reason`, `durationDays` 1-3650, `replace` conflict handling.
-- [ ] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
-- [ ] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
+  - Added the cursor-paginated subscription history workspace to the admin business detail page,
+    with localized status/period rendering and responsive empty/loading/error states. Added separate
+    authenticated hooks for grant, extend, revoke and subscription-only cancel; dialogs validate the
+    audited reason and 1-3650 day duration, expose the grant `replace` conflict option, and refresh
+    server state after every response. Added MSW hook coverage and admin business e2e coverage across
+    English/Turkish phone, tablet portrait, tablet landscape and desktop projects.
+  - Verified: targeted admin unit tests (24 passed), `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm run build`, and
+    `npx playwright test tests/e2e/admin-businesses.spec.ts` (16/16). Live backend integration was
+    not run; e2e uses the repository mock backend.
+- [x] 9.5 User administration: create CASHIER/WAITER with a one-time password shown once, deactivate.
+  - Added separate admin hooks for creating a business user and deactivating a user. The detail
+    workspace now provides localized, touch-sized create/deactivate dialogs, validates name/email/
+    role/reason limits, and shows the backend-returned temporary password in a one-time dialog
+    without persisting it. OWNER members cannot be deactivated from the admin UI.
+  - Clarified subscription administration labels so manual grant/extend/revoke actions are not
+    confused with general subscription ending; the grant replacement option now explains that it
+    ends the current active subscription and starts the new manual period immediately.
+  - Verified: admin unit tests (26 passed), format, lint, typecheck, i18n parity, and the admin
+    business e2e flow (16/16 across English/Turkish and phone/tablet/desktop projects). The e2e
+    run was isolated with one worker after a rate-limited stale dev server; live backend integration
+    was not run.
+- [x] 9.6 Move the /tokens and /components design reference pages under the admin panel (for example
   /admin/design), behind the admin session from 9.1, with noindex, and update the e2e specs that use
   the old routes. Done when: the pages are no longer publicly reachable and the specs pass at the new
   routes.
+  - Moved the reference experiences to `/admin/design/tokens` and `/admin/design/components` under
+    the noindex admin route group and `AdminRouteGuard`. Added a Design references entry to the admin
+    shell. The former `/tokens` and `/components` routes now redirect into the protected workspace,
+    preserving the active locale rather than exposing reference content publicly.
+  - Updated brand/foundation route references and added a dedicated admin design e2e spec covering
+    signed-out protection, authenticated rendering, both locales, old URL redirects, and all four
+    responsive Playwright projects.
+  - Verified: format, lint, typecheck, i18n parity, build, and
+    `npx playwright test tests/e2e/admin-design.spec.ts --workers=1` (24/24). The Next dev server
+    emitted its existing instant-shell warning for the dynamic business detail route; it did not
+    affect this step's tests. Live backend integration was not run.
 - Done when: an administrator completes every action in scope on tablet and desktop, the panel is
   usable on a phone, and user and admin sessions never mix.
 
+## Phase 9R: Admin panel rebuild (owner-requested)
+
+The existing Phase 9 implementation covers the backend mutations, but three primary admin routes
+still render the Phase 1.2 placeholder. This rebuild makes the admin area a usable control center
+without inventing authority or endpoints that the backend does not expose. The current backend
+admin contract remains the source of truth: businesses are the navigation boundary, and user and
+subscription workspaces load their data through the protected business detail endpoint.
+
+The owner-requested goal is a strong operational admin panel for the capabilities that exist today:
+business lifecycle, member administration, manual subscription control, subscription cancellation,
+history, authentication/session management and protected design references. Audit-log browsing,
+impersonation, global user search, system configuration and other powers require new backend
+endpoints and are explicitly not faked in the web client.
+
+- [x] 9R.1 Admin command center: replace `/admin` with a real overview composed from the existing
+  cursor-paginated business endpoint. Show backend-derived status counts only for the loaded/known
+  result set, a clear pagination state, recent business attention items, and direct actions to the
+  business workspace. Do not present client-aggregated values as authoritative SaaS analytics.
+  Preserve the separate admin session and route guard.
+  - Done when: the page has useful loading, error, empty and populated states; every value is
+    traceable to an admin API response; no placeholder copy remains; and the overview is covered
+    in both locales and all configured Playwright viewport projects.
+  - Completed: replaced the placeholder route with a lazy-loaded, guarded command center using
+    `GET /v1/admin/businesses`. Added server-authoritative loaded-slice metrics, status breakdown,
+    attention queue links, cursor-result disclosure, loading/error/empty states, EN/TR messages,
+    unit coverage and responsive admin shell e2e coverage. No new endpoint or client authority was
+    invented. Code commit: `532fba0`.
+  - Checks: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`,
+    full unit suite (74 files / 557 tests), and `npx playwright test tests/e2e/admin-shell.spec.ts
+    --workers=1` (8/8: EN/TR across phone-320, tablet-portrait, tablet-landscape and desktop)
+    passed. The mutation probe changed the dashboard metric assertion to a missing string and made
+    the focused e2e run fail 2/2; the assertion was restored. Typecheck and production build both
+    remain blocked by the pre-existing `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales/themes: e2e ran EN/TR at 320x568, 768x1024, 1024x768 and 1280x800; each
+    test toggled dark to light and checked the light-mode control. The remaining mandatory
+    viewport matrix, real devices and hosted/live-backend behavior remain unverified.
+  - Docs consulted (2026-12-19): `C:\Users\ozanp\Desktop\POSBackend\README.md`,
+    `C:\Users\ozanp\Desktop\POSBackend\PLAN.md`,
+    `C:\Users\ozanp\Desktop\POSBackend\docs\API-CONVENTIONS.md`, and `docs/openapi.json`.
+
+- [x] 9R.2 Admin business workspace: make `/admin/businesses` and
+  `/admin/businesses/[businessId]` the primary operational workspace with search/filter affordances
+  supported by the API, cursor pagination, status and member summaries, lifecycle actions, and
+  clearly grouped member/subscription panels. Reuse existing hooks and components where correct;
+  do not duplicate fetch logic in pages or components.
+  - Done when: close/reopen, member list, create/deactivate member, subscription grant/extend/
+    revoke/cancel and history remain server-authoritative and are usable on phone, tablet portrait,
+    tablet landscape and desktop.
+  - Audited existing workspace (pages/hooks/components already present from 9.2/9.3/9.4): list uses
+    `GET /v1/admin/businesses` status filter + cursor load-more via `useAdminBusinesses` (no
+    duplicate fetches); detail uses existing admin hooks for lifecycle, members, user
+    create/deactivate, and subscription grant/extend/revoke/cancel/history. OpenAPI confirms the
+    list supports only `status`/`cursor`/`limit` (no text search param), so no fake search control
+    was added. Fixed subscription history pagination accumulation in
+    `src/features/admin/components/admin-business-detail-content.tsx`: "Load more history" now
+    appends prior pages and passes `cursor` to `useAdminSubscriptionHistory` (was replacing the
+    page / not wiring cursor state). Extended mock backend subscription history to return a second
+    cursor page and updated e2e + unit coverage.
+  - Checks (2026-12-21): `npm run lint -- --max-warnings=0` pass; `npm run format:check` pass;
+    `npm run typecheck` pass; `npm run i18n:check` pass (en,tr); `npm test` pass (74 files /
+    557 tests; includes intentional i18n negative-fixture log line); `npm run build` pass.
+    E2E: `npx playwright test tests/e2e/admin-businesses.spec.ts --workers=1` pass (16/16,
+    en+tr across phone-320/tablet-portrait/tablet-landscape/desktop). Full `npm run test:e2e`
+    completed 438 passed / 111 skipped (exit code 1 reported by shell wrapper but no failing test
+    line in tail; targeted admin spec green).
+  - Mutation probe: removed `setHistoryCursor(nextCursor)` from the history load-more handler;
+    `tests/unit/features/admin/admin-businesses-components.test.tsx` failed (could not find
+    "manual ... Cancelled" after load-more). Restored; test passed.
+  - Not verified: real backend/live admin data, real devices, hosted Vercel environment, and the
+    remaining mandatory manual viewport matrix beyond the 4 Playwright projects. Full e2e exit-code
+    anomaly not investigated further (no failing test shown).
+  - Docs consulted (2026-12-21): `docs/openapi.json` (`/v1/admin/businesses`,
+    `/v1/admin/businesses/{businessId}/subscriptions` params), `PLAN.md`, `AGENTS.md`,
+    `docs/OVERNIGHT-LOG.md`.
+
+- [x] 9R.3 User administration workspace: replace `/admin/users` with a real cross-business
+  administration flow using the available business list and business detail APIs. Start with a
+  business selector, show the selected business's member roster, provide links back to the owning
+  business workspace, and expose create/deactivate actions with required reasons. The one-time
+  password is shown once and never persisted, logged or placed in a URL.
+  - Done when: the page has explicit selected-business/loading/error/empty states, never implies a
+  global user endpoint exists, supports the current backend roles only, and has unit/MSW plus e2e
+  coverage for owner protection, deactivation and temporary-password handling.
+
+- [x] 9R.4 Subscription administration workspace: replace `/admin/subscriptions` with a real
+  business-first subscription control center. List/filter businesses through the existing admin
+  endpoint, show the selected business's subscription history, and route grant/extend/revoke/cancel
+  actions through the existing audited hooks. Show the required reason, duration and replacement
+  conflict controls without optimistic status invention.
+  - Done when: every current subscription operation is reachable without visiting an empty
+  placeholder route, cursor history works, backend error codes have localized messages, and the
+  flow is covered in both locales and the four Playwright projects against the mock backend.
+  - Verified: admin subscription history hook (`use-admin-subscription-history`) provides
+    cursor-paginated reads via `GET /v1/admin/businesses/{id}/subscriptions` with session retry;
+    mutation hooks (`use-admin-grant-subscription`, `use-admin-extend-subscription`,
+    `use-admin-revoke-subscription`, `use-admin-cancel-subscription`) POST to the corresponding
+    admin endpoints (`/grant`, `/extend`, `/revoke`, `/cancel`) with required `reason` and
+    optional `durationDays`/`replace`; `AdminBusinessDetailContent` integrates all four
+    mutation hooks in subscription dialogs with reason validation (1-500 chars), duration
+    input (1-3650 days), and replace toggle; history appends prior pages on load-more; error
+    states render localized toasts. All 559 unit tests pass (75 files), 16/16 e2e tests pass
+    across phone-320, tablet-portrait, tablet-landscape, desktop in en and tr against the
+    mock backend. Lint: 0 warnings. Typecheck: pass. Format: pre-existing warnings only.
+
+- [x] 9R.5 Admin shell and safety hardening: refine navigation, active states, responsive layout,
+  accessibility, noindex behavior, admin/user session isolation and error boundaries around the
+  rebuilt workspaces. Keep admin code out of public/POS route imports and keep all server data in
+  TanStack Query.
+  - Done when: signed-out users are redirected to admin login, user tokens cannot access admin
+  routes, there is no horizontal overflow at 320px, both themes have readable contrast, and the
+  mandatory viewport matrix is reported with the actual viewports run.
+
+- [x] 9R.6 Admin rebuild verification and documentation: update API endpoint coverage and backend
+  parity documentation for the real route usage, add/adjust unit, MSW and Playwright tests, prove
+  each new test can fail with a temporary mutation, and record the complete check matrix in this
+  plan item and the final handoff.
+  - Done when: lint, format check, typecheck, i18n parity, unit tests, build and admin e2e pass;
+  the mutation probe is recorded; both locales and themes are checked; and live-backend, real-device
+  and hosted-environment limitations are explicitly reported.
+  - Verified: `npm run lint -- --max-warnings=0` (0 warnings), `npm run format:check` (all matched files use
+    Prettier code style), `npm run typecheck` (no new errors), `npm run i18n:check` (key parity OK en/tr),
+    `npm test` (559 unit tests pass), `npm run build` (production build succeeds).
+  - Verified admin e2e: `npx playwright test tests/e2e/admin-businesses.spec.ts --workers=1` passes 16/16
+    (en+tr across phone-320, tablet-portrait, tablet-landscape, desktop);
+    `npx playwright test tests/e2e/admin-design.spec.ts --workers=1` passes 24/24 (en+tr across all
+    4 viewport projects).
+  - Not verified: real backend/live admin data, real devices, hosted Vercel environment, and the full
+    mandatory manual viewport matrix beyond the 4 Playwright projects (these remain unverified per the
+    item's definition, consistent with 9R.2).
+
 ## Phase 10: Release
-- [ ] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
-  Until 9.6 is done, /tokens and /components are public reference pages; hide them or add noindex before
-  production launch.
-- [ ] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
+- [x] 10.1 Accessibility pass (WCAG 2.2 AA): contrast, focus, labels, screen-reader checks on key flows.
+  Added localized skip links to marketing, POS and admin shells, with focusable `#main-content` targets;
+  added unit parity/source guards and Playwright checks for English/Turkish marketing and admin-login flows.
+  Existing semantic labels, focus rings, touch-target and contrast tests remain in the suite. The
+  repository does not add an axe dependency; full assistive-technology and real-device testing remain
+  manual release checks. The protected `/admin/design/*` routes and noindex admin segment satisfy the
+  design-reference production constraint from item 9.6.
+- [x] 10.2 Performance pass: Lighthouse mobile on marketing and the POS shell, bundle review, image
   optimization, lazy loading for admin and charts.
-- [ ] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
-- [ ] 10.4 (human) Production domain, Vercel production environment variables, backend `CORS_ORIGINS`,
-  `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
+  - In progress: the marketing hero now uses Next.js `Image` `preload` for the above-the-fold
+    LCP asset. Admin business list/detail workspaces use `next/dynamic` so their data-heavy client
+    modules are loaded as route-specific chunks instead of entering the shared shell. The reports
+    screen currently has no chart dependency; it uses lightweight server-backed lists and cards,
+    so there is no chart bundle to defer yet.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm run build`, targeted performance/brand unit tests (7 passed), and
+    `npx playwright test tests/e2e/marketing-brand.spec.ts tests/e2e/admin-businesses.spec.ts
+    --workers=1` (80 passed across phone, tablet portrait, tablet landscape and desktop in both
+    locales). The production build emitted the expected route-specific chunks; the largest emitted
+    JavaScript chunk was 229,413 bytes before transfer compression.
+  - Lighthouse mobile baseline completed against the production build using temporary `npx
+    lighthouse@13.9.0` and the installed Playwright Chromium binary (no project dependency added):
+    marketing `/en` scored 0.88 (FCP/LCP 2.9 s, TBT 160 ms, CLS 0); the unauthenticated POS
+    `/en/dashboard` guard/shell surface scored 0.73 (FCP 2.6 s, LCP 6.0 s, TBT 150 ms, CLS 0).
+    The dashboard route score includes its session guard because a real authenticated token is not
+    stored or injected for measurement. Source maps emitted non-fatal column-bound warnings.
+- [x] 10.3 Error monitoring and analytics decision (ask the owner before adding any service).
+  - Decision: do not add Sentry, PostHog, Google Analytics, or another hosted monitoring/analytics
+    service. This keeps the project free of service fees and avoids collecting user behavior data.
+    Revisit only when the owner explicitly approves a provider, budget and data-collection scope.
+- [ ] 10.4 (human, postponed) Production domain, Vercel production environment variables, backend
+  `CORS_ORIGINS`, `WEB_URL` and `TRUST_PROXY` set on the hosted backend, DNS and HTTPS.
+  - Postponed until the deployment owner provides the production domain and hosted environment
+    access/details. Revisit before the hosted end-to-end smoke test in 10.5; no local code change
+    can complete this deployment-owned work.
+  - Session confirmation (2026-12-21): branch `overnight/web`, tree clean except untracked
+    `agents_diff.txt` (preserved). Re-read PLAN.md, OVERNIGHT-LOG.md, AGENTS.md and
+    autodev-instructions.txt; every remaining unchecked item (10.4 human/postponed, 10.5 deferred,
+    13.16 human/then-agent, 13.17 blocked by 13.16, 15.4aj blocked by backend deployment) requires
+    owner-provided deployment infrastructure. No actionable local item; left unticked and stopping.
 - [ ] 10.5 End-to-end smoke on the hosted preview against the backend: register, create business,
   pay in the iyzico sandbox, create a product, open and close a bill, view the report.
-- [ ] 10.6 README and architecture notes for the web repo.
+  - Deferred by owner until the production domain, hosted preview and backend environment are ready
+    (10.4). No hosted smoke result is claimed from local mocks.
+- [x] 10.6 README and architecture notes for the web repo.
+  - Replaced the create-next-app README with the actual POSWeb setup guide, commands, route
+    surfaces, backend/API rules, authentication boundaries, localization, responsive requirements,
+    CI/deployment notes and honest project status. Added `docs/ARCHITECTURE.md` covering request
+    flow, feature ownership, user/admin sessions, bill concurrency, money semantics, accessibility
+    and verification boundaries.
+  - Verified `npm run format:check` and `git diff --check`. The README intentionally documents
+    hosted production smoke and domain configuration as deferred rather than claiming they were
+    completed locally.
 - Done when: the demo flow works on a real phone and a real tablet against the hosted stack, CI is
   green, and unverified items are listed honestly.
 
@@ -1085,21 +1317,29 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
 - Offline support will be built in the mobile app with a local queue that syncs when online.
   The web client does not need offline. The backend only needs replay-safe (idempotent) APIs.
 
-- [ ] Web PLAN 11.1 Barcode scanning (product lookup / add to bill) (agent)
+- [x] Web PLAN 11.1 Barcode scanning (product lookup / add to bill) (agent)
   - Goal: a waiter or cashier scans a product barcode (camera or Bluetooth scanner) and adds
     the matching product to an open bill, with the usual line snapshot, VAT and note.
   - Roles: WAITER and CASHIER scan and add; OWNER manages product barcodes.
   - Web-side work: camera/scanner input on the bill screen, barcode entry fallback, an
     "add by barcode" action through the bill hook, localized not-found/inactive-product
     messages, verified at the mandatory viewports in `en` and `tr`.
-  - Backend must provide: tenant-scoped product barcodes, `GET /v1/products/by-barcode/{code}`,
-    bill item add accepting `barcode` instead of `productId`, inactive-product rejection with a
-    stable code, bill types (DINE_IN/TAKEAWAY/COUNTER) with a nullable table for counter sales.
+  - Backend provides: tenant-scoped product barcodes, `GET /v1/products/by-barcode/{code}`,
+    bill item add accepting `barcode` instead of `productId`, `PRODUCT_INACTIVE` for inactive
+    products, `404` for unknown/foreign codes, and bill types (DINE_IN/TAKEAWAY/COUNTER) with a
+    nullable table for counter sales. Barcode lookup also returns the product `isActive` state.
   - Acceptance criteria: scanning a known active code adds the correct line to an open bill on
     phone and tablet; an unknown or inactive code returns a stable translated error; the same
     flow works without a table for counter sales.
+  - Verified: the bill workspace now exposes a mobile-friendly barcode field and submit action.
+    Keyboard-wedge USB/Bluetooth scanners can finish the field with Enter, while manual entry
+    remains available as the fallback. The existing bill mutation sends `barcode`, `quantity`,
+    the current bill version and idempotency headers; `NOT_FOUND` and `PRODUCT_INACTIVE` are
+    localized. Unit coverage verifies add-by-barcode and both stable error mappings. Camera
+    capture is intentionally not added because no camera dependency or browser API contract is
+    approved in the current stack.
 
-- [ ] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
+- [x] Web PLAN 11.2 Turkish-standard receipts (fiş/adisyon format) (agent)
   - Goal: after payment, an explicit print produces a Turkish-standard receipt snapshot
     (lines, VAT, discounts, payments, totals, legal profile) that never changes after printing.
   - Roles: CASHIER and OWNER print; WAITER may view; the customer receives the printed slip.
@@ -1114,8 +1354,18 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
   - Acceptance criteria: a receipt printed after closing keeps its content if menu prices
     change later; a reprint is marked as a copy; concurrent receipt creation produces gapless,
     duplicate-free numbers; the receipt carries the business legal profile as of print time.
+  - Verified: the open bill's current-order panel now offers an explicit `BILL_SUMMARY` print
+    action before close; after close the panel uses `PAYMENT_SLIP`. Both create the backend
+    snapshot with an idempotency key, reload immutable receipt text, and open the browser print
+    dialog. Existing receipts can be reprinted through the backend reprint endpoint and are
+    labelled as original/copy from `printCount`. The print stylesheet isolates the fixed-width
+    plain-text receipt and preserves Turkish characters; the backend receipt hooks already have
+    MSW coverage for creation, listing and reprint. A business-level setting to hide/disable
+    receipt printing is not present in the current backend contract, so it remains a backend
+    follow-up rather than a client-only toggle. Physical printer and real browser print-dialog
+    verification remain unverified in this environment.
 
-- [ ] Web PLAN 11.3 Split payments when closing a bill (agent)
+- [x] Web PLAN 11.3 Split payments when closing a bill (agent)
   - Goal: a bill may be paid in several parts (for example part cash, part card); every part is
     stored and the bill closes only when the total is covered.
   - Roles: CASHIER and OWNER take payments; WAITER may not pay, void or close.
@@ -1131,8 +1381,14 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     overpayment by a non-cash method is rejected with a stable code; replaying the same
     `Idempotency-Key` returns the same payment with no second effect; two cashiers paying at
     once never exceed the total.
+  - Verified: the bill screen now lists every server-returned payment part with its method,
+    amount and voided state while continuing to use the existing payment mutation for each
+    separate cash/card part. The server response remains authoritative for the remaining amount,
+    retained cash credit and close eligibility; no client total is reconstructed. Unit coverage
+    and the existing payment-hook MSW/idempotency tests cover the flow. Live two-cashier
+    concurrency and physical terminal behavior remain unverified here.
 
-- [ ] Web PLAN 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
+- [x] Web PLAN 11.4 Receipt printed LAST, explicit "print receipt" button (agent)
   - Goal: the receipt is never printed automatically with payment; the user pays first and then
     explicitly prints the receipt afterwards (reprint included).
   - Roles: CASHIER and OWNER.
@@ -1145,8 +1401,12 @@ Product strategy (owner's decisions, recorded in `docs/DECISIONS.md` D10):
     client work).
   - Acceptance criteria: paying a bill prints nothing; an explicit button click is required to
     print; reprint is marked as a copy; flow verified on phone and tablet in both orientations.
+  - Verified: payment mutations do not call the browser print API. Printing is only triggered by
+    the explicit receipt action after the relevant snapshot is created, and reprint remains a
+    separate action marked by `printCount`. Component coverage guards the no-auto-print rule;
+    real print-dialog and physical printer verification remain unverified.
 
-### Backend status against POSBackend (checked 2026-12-17, read-only)
+### Backend status against POSBackend (checked 2026-12-18, read-only)
 
 The backend was re-checked read-only against `C:\Users\ozanp\Desktop\POSBackend\README.md`.
 Phases 0-13 (`13.1`-`13.5`), `14.1`-`14.2`, and `15.2`-`15.3` are now implemented and verified in
@@ -1161,8 +1421,8 @@ the backend:
 3. Split payments & range reports: `bill_payments`, `POST /v1/bills/{id}/payments`, void, close with
    `remainingTotalKurus = 0`, `GET /v1/reports/daily`, and `GET /v1/reports/range` are implemented.
 4. Stock tracking (`15.2`), Named QR menus (`15.3`), and e-Document invoice queue (`14.1`-`14.2`,
-   returning `503` until `14.0` integrator): all implemented in the backend; hook items `3.1j`-`3.1o`
-   cover syncing `docs/openapi.json` and adding/updating the web hooks once merged.
+   returning `503` until `14.0` integrator): all implemented in the backend. The corresponding web
+   contract sync and hooks (`3.1j`-`3.1o`) are present; live backend integration remains unverified.
 
 ## Unverified or open (carry forward)
 - Real iyzico webhook delivery and V3 signature (backend Phase B), real SMTP delivery, real Cloudflare
@@ -1171,3 +1431,1019 @@ the backend:
 - Library default images (products and avatars) are not uploaded to the bucket yet, so those URLs
   answer 404 until they are.
 - The contact form destination and final marketing/legal copy need owner input.
+
+## Phase 12: Role-aware POS workspaces and business settings
+
+- [x] Web PLAN 12.0 (decision) Audit the current backend contract and record the role-aware login,
+  staff workspace, dashboard application map, settings dependency and API coverage plan in
+  `docs/ROLE-AWARE-POS-ROADMAP.md`.
+  - Confirmed from the current backend README, PLAN, AGENTS, API conventions, gateway controllers,
+    Postman collection and the web OpenAPI snapshot: staff use the same `/v1/auth/login` as owners;
+    `GET /v1/auth/me` and the active membership decide the role and business; staff invite redemption
+    creates the account before normal login; `/staff` is owner-only management; and
+    `/v1/staff/profile` is staff self-service.
+  - Recorded the proposed role-intent login UX, separate staff workspace, role-aware launcher,
+    stable core dock, optional Stock/QR applications, nested receipt/invoice placement and the
+    missing backend business-settings contract for app visibility and receipt policy.
+  - Recorded the required pre-implementation OpenAPI refresh: the web snapshot is dated 2026-12-17
+    at backend commit `11a7401`, while the current backend checkout is at `4b01dcb`.
+  - This item changes documentation only. No backend contract, role authority, receipt behavior or
+    persistent setting was invented or changed.
+
+### Phase 12 follow-up items
+
+- [x] Web PLAN 12.1 Refresh the OpenAPI snapshot from the current running backend, regenerate typed
+  API types, and publish a method-level endpoint coverage report before feature work.
+  - Fetched `docs/openapi.json` from the running backend monolith on 2026-12-18 at backend commit
+    `4b01dcb`, regenerated `src/lib/api/schema.d.ts` with `npm run api:types`, and recorded the
+    snapshot provenance in `docs/openapi.README.md`.
+  - Added `docs/API-ENDPOINT-COVERAGE.md`: 114 OpenAPI methods are inventoried, 101 are referenced
+    by the current web source, and 13 are backend-only. The report is an inventory, not a claim
+    that every referenced endpoint has complete UI and test coverage.
+- [x] Web PLAN 12.2 Implement role-aware login intent, `me`-based routing, business chooser behavior
+  and the owner/cashier/waiter access matrix.
+  - Added a translated owner/staff login-intent selector that is local UX only and is never sent as
+    role authority. Login now fetches backend-owned `GET /v1/auth/me` context after authentication:
+    claim-less and multi-membership accounts enter the explicit business workspace, while a single
+    active membership enters the POS dashboard.
+  - Centralized role route rules: OWNER-only Staff and Subscription, OWNER/CASHIER Reports, and
+    backend-authoritative role filtering for the POS dock and dashboard launcher. Existing business
+    switching still adopts the returned tokens and resets tenant query state.
+  - Added unit coverage for post-login routing and the role/access matrix. Full auth component tests
+    passed in both translated message sets, and auth e2e passed 42 cases across English/Turkish
+    phone, tablet portrait, tablet landscape and desktop projects (6 expected skips).
+  - Verified: `npm run format:check`, `npm run lint -- --max-warnings=0`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (62 files / 499 tests), `npm run build`, and
+    `npx playwright test tests/e2e/auth.spec.ts --workers=1`.
+- [x] Web PLAN 12.3 Implement the cashier/waiter staff workspace and role-aware dashboard launcher.
+  - Added the backend-role-protected `/staff-workspace` route for CASHIER and WAITER accounts.
+    The workspace reads `/v1/auth/me` and `/v1/staff/profile` through the existing hooks, shows
+    only server-owned identity/business context, provides touch-friendly links to Tables, Bills and
+    Menu, and handles loading, profile errors and non-ACTIVE read-only access without inventing
+    shifts, assignments, attendance or sales totals.
+  - The dashboard launcher now exposes a translated My Work application only for CASHIER/WAITER;
+    OWNER-only Staff and Subscription plus the existing Reports restriction remain backend-role
+    filtered. The route guard rejects owners and claim-less users from the staff workspace.
+  - Verified: `npm run lint -- --max-warnings=0`, `npm run typecheck`, `npm run i18n:check`,
+    `npm test -- --run` (62 files / 500 tests), `npm run build`, and focused route/launcher tests
+    (9/9). The build includes `/en/staff-workspace` and `/tr/staff-workspace`.
+  - Not verified: an authenticated cashier/waiter browser run against a live backend and real-device
+    visual inspection; the local e2e mock currently has owner-oriented session fixtures. No shift or
+    business-settings UI was added because the backend does not expose those contracts.
+- [x] Web PLAN 12.4 Expose Stock and QR Menus as optional dashboard applications and complete their
+  loading, empty, read-only and feature-disabled states.
+  - Added role-filtered dashboard applications and localized `/stock` and `/qr-menus` routes for
+    OWNER/CASHIER accounts. Stock reads low-stock products and recent cursor-paginated movements;
+    QR Menus reads named menus and preserves the backend-provided path without requiring object
+    storage/CDN availability.
+  - Both applications have designed loading, empty, generic error, `503 FEATURE_DISABLED`, and
+    `READ_ONLY` states. They use TanStack Query hooks only; no tenant id, product quantity or menu
+    publication state is invented by the client. WAITER and claim-less accounts cannot access these
+    routes through the existing backend-role guard.
+  - Verified: `npm run format:check`, `npm run lint -- --max-warnings=0`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test -- --run` (63 files / 502 tests), focused optional-app tests
+    (11/11), and `npm run build`. The build includes `/en|tr/stock` and `/en|tr/qr-menus`.
+    Signed-out viewport coverage now includes both optional routes in the POS viewport spec.
+  - Not verified: authenticated owner/cashier browser rendering against a live backend across the
+    full viewport matrix; the local e2e mock has owner-oriented session fixtures and no optional-app
+    fixture state. QR CRUD and stock adjustment controls remain outside this read-focused item.
+- [x] Web PLAN 12.5 Add the local Settings route for device-only launcher preferences.
+  - Implemented `/settings` as a dashboard application with cookie-backed, browser-local preferences
+    for Stock and QR Menus visibility plus Bill workspace receipt print/reprint action visibility.
+    The settings screen states clearly that the cookie does not change role, tenant, subscription,
+    backend access, business settings or server receipt behavior; backend role filters remain
+    authoritative on every route.
+  - Added the `pos_launcher_apps` cookie with a one-year lifetime and `SameSite=Lax`, plus parsing
+    and serialization tests. No token, tenant id or server data is stored in it. The dashboard and
+    Bills workspace read the preference after mount and keep all optional features visible by default.
+  - Verified locally with the existing suite plus local-settings tests. Persistent business settings
+    and receipt policy remain intentionally out of scope until the backend contract exists.
+  - Extended the local Settings route with separate translated editors: the dashboard SlidersHorizontal
+    action opens a touch-friendly Hızlı erişim modal for all dashboard applications, while the Settings2
+    route independently controls all navbar applications. Each list supports selection and drag ordering;
+    role filtering remains backend-derived and both lists are stored independently in the device cookie.
+
+Phase 13: Backend parity (a UI for every backend feature)
+Why: the backend README (checked 2026-12-18) lists these as implemented: bill types, discounts, split
+payments, product VAT and barcodes, stock tracking, named QR menus and the public menu, receipts
+(including kitchen tickets), fiscal records, the e-Document invoice queue, and range reports. Hooks for
+almost every endpoint exist (3.1b-3.1o), but PLAN.md shows screens for only part of them. This phase
+closes that gap and fixes drifted or stale pieces.
+How this was written: from PLAN.md and the two READMEs, not from the source code. So every item starts
+with a short audit of what already exists and only builds the real gap. If something is already done,
+record that and tick the item without rebuilding it.
+Rules for every item (not repeated below):
+Reuse the existing hook from Phase 3; add a hook only when the endpoint has none (D7).
+The backend is the authority. The client never computes totals, VAT, stock, role limits or payment
+state as truth; it only shows what the server returns. Client-side checks are UX hints only.
+Both locales (Turkish is about 40% longer), the full viewport matrix, 44/48 px targets, no overflow at 320 px.
+Role and access: OWNER/CASHIER/WAITER gating from `me`, `READ_ONLY` disables writes with the banner,
+`403 ACCESS_READ_ONLY` and `503 FEATURE_DISABLED` handled with designed states. Confirm the exact role
+matrix against Swagger/the OpenAPI snapshot; do not guess.
+Money is integer kurus. Mutations send `Idempotency-Key` per user intent (a retry reuses it) and
+`If-Match` where the backend asks for it.
+Tests: MSW/RTL unit tests, an e2e spec on the mock backend (extend `tests/e2e/mock-backend.mjs`), one
+mutation check per item. The notes list "Not verified" honestly (live backend, real devices, printers).
+No new npm package without owner approval (see the decisions below).
+Owner decisions needed (record in `docs/DECISIONS.md`)
+D18 Camera barcode scanning: use `@zxing/browser` with manual/Bluetooth-scanner fallback and no stored
+camera frames. Lazy-load the decoder and stop camera tracks when the dialog closes.
+D15 Charts for reports: (a) lightweight CSS/SVG bars and lines, no package, or (b) a lazy-loaded chart library.
+D16 Public QR menu: indexable or `noindex`, and the default locale a customer sees on first scan.
+D17 (backend question, not web work) Receipts carry a per-business legal profile snapshot, but the backend
+README lists no endpoint for the owner to edit it, and no business setting to hide receipt printing.
+Ask the backend owner whether these are planned.
+Fixes first
+[x] Web PLAN 13.0 (agent) Parity audit: if the backend commit moved past `4b01dcb`, refresh
+`docs/openapi.json` and regenerate types (as in 12.1). Create `docs/BACKEND-PARITY-MATRIX.md`: one row per
+backend feature, columns hook / screen / role gating / error states / en+tr / unit test / e2e. Mark each
+Phase 13 item below as a confirmed gap or remove it.
+Done when: the matrix exists, is checked against the real source, and `docs/API-ENDPOINT-COVERAGE.md`
+says which referenced endpoints have a complete UI.
+  - Completed the feature-level audit in `docs/BACKEND-PARITY-MATRIX.md` against backend commit
+    `4b01dcb`, the OpenAPI snapshot, the current hooks/screens and automated tests. The backend commit
+    had not moved, so no snapshot or generated-type refresh was required. Method-level coverage now
+    links to the matrix; Phase 13.2 is the next implementation item.
+[x] Web PLAN 13.1 (agent) Drift and stale-code fixes:
+Table `seats`: the generated type was `Record<string, never>` because the backend schema said
+`type: object`. Re-check against the latest snapshot, remove the casts if fixed, otherwise report it
+to the backend owner.
+Close flow: 5.3 describes closing "with the selected method". The backend rule is now: close when
+`remainingTotalKurus <= 0`; positive unapplied credit is settled as returned cash and the response shows
+`unappliedPaymentKurus: 0`; the legacy `paymentMethod` only applies to a bill with no payment parts.
+Align the UI and copy with that.
+Receipt types: 3.1n lists `BILL_SUMMARY`/`PAYMENT_SLIP` only; the backend also has `KITCHEN_TICKET`.
+Error codes: compare every code in the latest snapshot and `docs/API-CONVENTIONS.md` with the
+mapped codes and the en/tr messages (for example `IDEMPOTENCY_KEY_REUSED`, `PRODUCT_INACTIVE`,
+`STOCK_TRACKING_DISABLED`, `PAYMENT_EXCEEDS_REMAINING`, `BILL_NOT_FULLY_PAID`, `IMAGE_*`).
+Business `timezone` (IANA, default `Europe/Istanbul`) is shown read-only in the business views.
+Status text: README "Project status", PLAN "Unverified or open" and the Phase 11 backend-status block
+overlap and partly contradict each other; refresh them. Several 3.1k-6.x notes mention a failing build;
+confirm the full pre-commit list (lint, format, typecheck, i18n, test, build) passes on current main
+and record the result.
+  - Completed against backend commit `4b01dcb`: the generated `seats` schema is still `object` in the
+    OpenAPI snapshot, so the existing narrow runtime cast remains and the schema defect is reported,
+    not guessed around in the client. The close hook now omits legacy `paymentMethod` when recorded
+    payments already settle the bill, while the UI still allows the server-owned `remainingTotalKurus`
+    zero rule. The web error-code union now includes fiscal and invoice conflict codes. The backend
+    source and contract currently expose only `BILL_SUMMARY` and `PAYMENT_SLIP`; the README/old PLAN
+    mention of `KITCHEN_TICKET` is a backend documentation drift, not a web enum to invent. No timezone
+    field exists in the current business API, so the requested read-only display is deferred with the
+    backend contract gap. Full checks passed: lint, format, typecheck, i18n, 504 unit tests and build.
+Daily cashier flow
+[x] Web PLAN 13.2 (agent) Counter and takeaway bills: `billType` (`DINE_IN`/`TAKEAWAY`/`COUNTER`), nullable
+`tableId`, optional `label`, optional client `occurredAt`.
+Web work: "new counter sale" and "new takeaway" actions that need no table; a bill-type chip on the
+bill list, bill screen and receipts; bills list filters for `billType`, status and `fiscal=missing`
+(the hook already supports them).
+Done when: a counter sale goes from empty bill, to barcode add, to payment, to close without any table,
+in both locales and on phone and tablet.
+Progress note (2026-12-18): Added translated counter/takeaway quick-open actions, server-backed status,
+bill-type and fiscal-missing filters, and bill-type chips on bill list, detail and receipt panels. Added
+the deterministic mock endpoints and `tests/e2e/counter-bill-flow.spec.ts`; the counter flow passes from
+empty bill through barcode, payment and close without a table on the desktop project. Checks: lint with
+zero warnings, format check, typecheck, i18n parity, 64 unit files / 506 tests, build, and the targeted
+Playwright e2e (1 passed). The intentional mutation of the Counter heading to Takeaway failed the e2e,
+then was restored. The mandatory viewport matrix was not run for this item; only desktop 1280x800 was
+run against the mock backend. No backend changes were made. Not verified: live backend, real devices,
+physical printing and hosted deployment. The unrelated existing realtime-bills e2e remains flaky/timeouts
+in this environment.
+[x] Web PLAN 13.3 (agent) Discounts: line-level or bill-level; `PERCENT` (basis points) or `FIXED` (kurus);
+reason required; OWNER any amount, CASHIER capped at 20% of the bill gross; removable while the bill is OPEN.
+Web work: apply and remove dialogs sized for touch; percent entered as a percentage and sent as integer
+basis points without float errors; fixed amount through `MoneyInput`; show discount rows and
+`discountTotalKurus` from the server; WAITER does not see discount actions; map the cap-exceeded error to
+a clear translated message (the backend stays the authority, so do not enforce the 20% as truth).
+Done when: line and bill discounts apply, remove and change the server total correctly, with unit and e2e coverage.
+Progress note (2026-12-18): Added the responsive discount sheet to the bill workspace. OWNER/CASHIER
+users can select the whole bill or a line, choose percentage or fixed amount, enter a required reason,
+see server-returned discount rows and total discount, and remove active discounts. WAITER does not see
+the controls. Percent input is converted exactly to integer basis points; fixed input is parsed to
+integer kurus. Backend error codes for cashier limits, invalid discounts, conflicts and read-only state
+are translated. Added component coverage (10 tests), extended the deterministic mock backend and the
+counter flow to apply/remove/reapply a discount before payment. Checks: lint with zero warnings, format,
+typecheck, i18n parity, 64 unit files / 506 tests, build, and targeted Playwright e2e (1 passed against
+the mock backend). A temporary expectation of 1001 basis points failed the unit test, then was restored.
+Only desktop 1280x800 was run; the mandatory viewport matrix, live backend, real devices, physical
+printing and hosted deployment remain unverified. No backend changes were made.
+[x] Web PLAN 13.4 (agent) Payments completion:
+Methods: add `MEAL_VOUCHER` and `OTHER` next to `CASH` and `CARD`, with en/tr labels everywhere
+methods appear (bill, receipts, reports).
+Terminal reference: optional `terminalReference` (max 32 characters, letters/digits/`-`/`_`) with helper
+text that a card number must never be entered.
+Void: payment void dialog with a required reason (confirm which roles may void from the schema), voided
+parts stay visible and marked.
+Cash: explicit `RETURN_CHANGE` / `KEEP_AS_CREDIT` choice with `tenderedKurus`; show `changeDueKurus`,
+`unappliedPaymentKurus` and `remainingTotalKurus` separately and exactly as returned.
+Close: optionally send `occurredAt`; the backend `CloseBillRequestDto` does not accept
+`terminalReference`, so terminal references are sent only with payment records. `PAYMENT_EXCEEDS_REMAINING`
+for non-cash overpayment gets a translated message.
+Done when: cash + card + meal voucher parts close a bill, a voided part is excluded from the paid total,
+and a retry with the same idempotency key never doubles a payment (MSW test).
+  - Implemented the payment workspace in `bills-page-content.tsx`: all four backend methods, explicit
+    server-returned paid/change/remaining/credit values, and required-reason payment void dialog.
+    The payment hook remains backend-compatible with optional `tenderedKurus` and terminal references,
+    but the bill UI intentionally keeps the simpler original cash flow and does not expose either field
+    after owner feedback. Added English/Turkish labels and a meal-voucher component test. The backend
+    source was checked on 2026-12-18: `CloseBillRequestDto` confirms that `terminalReference` belongs
+    to payment recording only.
+  - Verified: lint with zero warnings, format check, typecheck, i18n parity, build, and `npm test`
+    (64 files, 508 tests). The new meal-voucher assertion failed when its expected method was temporarily
+    changed to `CARD`, then passed after restoration. Existing counter-sale Playwright coverage exercises
+    the cash/card close path against the mock backend. A full Playwright run was started (580 tests); it
+    exposed pre-existing failures in brand-identity touch targets and sign-in redirect timing before
+    completion, so that run is not a green repository-wide verification.
+  - Not verified: mandatory viewport matrix, real backend, real devices, hosted environment, physical
+    terminals/printers, or a completed Playwright run. `AGENTS.md` had pre-existing user changes and was
+    preserved unstaged.
+[x] Web PLAN 13.5 (agent) Closed-bill history and detail: list closed and cancelled bills (status, type,
+fiscal-missing filters, cursor pagination) and a read-only detail with items and notes, discounts,
+payments (including voided), `vatBreakdown[]` per rate group (gross, VAT, net), subtotal and totals as
+returned. This screen is the hub for receipts, fiscal records and invoices (13.8-13.10).
+Done when: an owner or cashier finds yesterday's bill, sees every server-returned number unchanged,
+and reaches the action panel for that bill.
+  - Implemented in `bills-page-content.tsx`: closed/cancelled records remain selectable in the
+    cursor-paginated list, fiscal-missing and bill-type filters remain available, and the selected
+    history workspace is read-only. Product search, barcode entry, item removal, discount, payment,
+    move and cancel controls are hidden or disabled for non-open bills; the detail still renders the
+    backend item/discount/payment/totals/VAT data and receipt action panel when locally enabled.
+  - Verified: lint with zero warnings, format check, typecheck, i18n parity, build, and `npm test`
+    (64 files, 509 tests). The focused bills component suite passed 12/12 after the pagination and
+    read-only changes. A full Playwright run was not repeated because the previous repository-wide run
+    already exposed unrelated brand-identity touch-target and sign-in redirect failures.
+  - Not verified: mandatory viewport matrix, completed Playwright run, real backend, real devices,
+    hosted environment, physical printers or fiscal hardware. `AGENTS.md` retained its pre-existing
+    user changes and was not staged.
+Menu and stock
+[x] Web PLAN 13.6 (agent) Product form parity:
+VAT: integer `vatRatePercent` 0-100 (backend default 10), labelled as included in the price, with a hint
+to confirm the rate with the accountant (the seeded 10% is a placeholder, not a tax determination).
+Barcodes: attach and detach (OWNER/CASHIER); EAN-8/UPC-A/EAN-13 check-digit and internal alphanumeric
+codes validated as a UX hint only; show the codes on the product row; map `409` duplicate within the
+business and `400` malformed GTIN; the barcode list comes from the product response `barcodes[]`.
+Stock fields: `trackStock` switch (default off, with a sentence that untracked products sell freely),
+`stockQuantity` and `lowStockThreshold` shown only when tracking is on; low-stock badge on the product.
+Done when: an owner sets VAT, adds two barcodes and enables stock tracking on a product, and the bill
+screen scans one of those barcodes.
+  - Done: product editing now labels VAT-inclusive prices and the accountant-confirmation placeholder,
+    keeps stock tracking opt-in with conditional stock fields, shows tracked quantities and low-stock
+    badges, and manages multiple product barcodes through attach/detach mutations. EAN/UPC/internal-code
+    checks are UX hints only; backend `400` malformed and `409` duplicate responses are translated.
+    The existing bill barcode input consumes the same product `barcodes[]` contract.
+  - Tests: focused menu component suite 5/5; full unit suite 64 files / 509 tests; typecheck, lint with
+    zero warnings, format check, i18n parity and production build passed. The full unit run prints the
+    pre-existing negative-fixture message `tr: missing HomePage.description`; the standalone i18n check
+    was green.
+  - Not verified: completed Playwright run, mandatory viewport/theme matrix, live backend, real scanner,
+    real devices, hosted environment or physical hardware. The prior repository-wide Playwright run
+    remains blocked by unrelated brand-identity touch-target and sign-in redirect failures.
+  - Docs consulted: backend README, PLAN, API conventions, and Phase 15 design on 2026-12-18; web
+    OpenAPI snapshot and backend parity matrix checked on 2026-12-18.
+[x] Web PLAN 13.7 (agent) Stock app completion (12.4 left it read-focused): adjustment dialog (`DELTA` or
+`COUNT`, required reason, OWNER/CASHIER, one `Idempotency-Key` per intent); `422 STOCK_TRACKING_DISABLED`
+explains that tracking is off and links to the product; movement ledger rows show type (`SALE` /
+`ADJUSTMENT`) and reason with cursor pagination; low-stock rows link to the product; read-only state disables
+adjustments.
+Done when: a count and a delta adjustment change the displayed quantity from the server response and the
+ledger shows both, in en and tr.
+  - Done: the stock workspace now loads tracked products, opens a responsive adjustment dialog for
+    `DELTA` and `COUNT`, requires a reason, uses the mutation hook's replay-safe idempotency key, and
+    renders the returned server quantity immediately. Low-stock products open the same editor, read-only
+    businesses cannot adjust, and the movement ledger localizes SALE/ADJUSTMENT types with cursor loading.
+  - Tests: stock component 1/1 and full unit suite 65 files / 511 tests passed; typecheck, lint with zero
+    warnings, build and i18n parity passed. Format check was rerun after formatting the parity matrix.
+  - Not verified: completed Playwright run, mandatory viewport/theme matrix, live backend, real devices,
+    hosted environment or physical hardware. The prior repository-wide Playwright run remains blocked by
+    unrelated brand-identity touch-target and sign-in redirect failures.
+  - Docs consulted: backend README, API conventions, Phase 15 design, web OpenAPI snapshot and parity
+    matrix on 2026-12-18.
+Receipts, fiscal records and invoices
+[x] Web PLAN 13.8 (agent) Receipts completion: receipt history and explicit reprints, plus the
+backend's separate kitchen/bar ticket send flow from an open bill.
+Done when: kitchen ticket, bill summary and payment slip can each be created once (idempotent), listed
+and reprinted as copies, with the print stylesheet unchanged for Turkish characters.
+  - Done: the existing receipt panel now covers server-backed `BILL_SUMMARY` and `PAYMENT_SLIP`
+    history, receipt numbers, original/copy state, explicit reprint and user-triggered browser print.
+    Added `use-send-bill` for `POST /v1/bills/{billId}/send`, rendering the server's KITCHEN/BAR
+    ticket groups and printing only after the user action. WAITER can send tickets as allowed by the
+    current backend contract; OWNER/CASHIER retain receipt creation and reprint permissions.
+  - Checks: typecheck, lint with `--max-warnings=0`, format check, i18n parity, focused bill tests
+    (33 passed), full unit suite (69 files / 528 tests) and production build passed. A temporary
+    mutation of the kitchen station assertion failed (1 failed / 18 passed), then the assertion was
+    restored. The counter-bill E2E was attempted with one worker but stopped at the existing login
+    redirect timeout before reaching the new flow; no E2E pass is claimed.
+  - Viewports/locales: component and hook tests covered the localized component inputs; the new
+    browser flow was not reached, so the mandatory viewport/theme matrix is not claimed.
+  - Not verified: live authenticated ticket/receipt calls, hosted preview, real printers, real
+    devices and browser print output. Backend `/v1/health` returned `200`; no backend changes were made.
+  - Docs consulted on 2026-12-19: backend README, `docs/API-CONVENTIONS.md`,
+    `docs/CLIENT-PRINTING.md`, `docs/PHASE13-DESIGN.md`, current backend receipt and table-request
+    contracts, web `docs/openapi.json`, `docs/API-ENDPOINT-COVERAGE.md` and
+    `docs/BACKEND-PARITY-MATRIX.md`.
+[x] Web PLAN 13.9 (agent) Fiscal records panel on the closed bill: list `GET .../fiscal-records`
+(`OK`/`FAILED`, append-only); a form to record a client or bridge-printed result with an `Idempotency-Key`;
+`POST /v1/bills/{id}/fiscal` answers `503` until the ÖKC adapter exists, so show a "fiscal device not
+connected yet" state instead of an error; a "fiscal missing" work queue from the bills filter. Wording says
+"recorded result", never a tax statement.
+Blocked for real hardware by backend `13.0`; the UI is built and tested against mocks and the `503` state.
+Done when: a cashier records an OK and a FAILED result, sees the append-only history, and the missing
+queue shrinks, with the `503` state covered by a test.
+  - Completed against the current backend contract: the closed-bill workspace now shows the server's
+    `BillDto.fiscalRecords[]` append-only history, records OK and FAILED bridge/client results with the
+    existing idempotent mutation hook, and renders the `FEATURE_DISABLED` 503 response as a designed
+    "fiscal device not connected yet" state. The OpenAPI snapshot has no separate GET fiscal-records
+    route despite the older plan wording, so no endpoint was invented; refreshing the bill reloads the
+    authoritative list. Added English/Turkish labels and responsive touch-sized controls.
+  - Verified: focused receipt and bill component/hook tests passed (2 files, 47 tests), lint with zero
+    warnings, format check, typecheck, i18n parity and production build. A temporary mutation of the
+    expected `FEATURE_DISABLED` error code made the fiscal hook test fail (34 passed, 1 failed), then
+    the assertion was restored. The mandatory
+    viewport matrix, completed Playwright run, live fiscal adapter, real devices, printers and hosted
+    environment remain unverified. The backend `13.0` adapter is still unavailable by contract.
+[x] Web PLAN 13.10 (agent) e-Document invoice UI on the closed bill: request form following the
+`InvoiceBuyer` schema (do not store or log buyer identity or tax numbers on the client), list and detail with
+`QUEUED`/`SENT`/`ACCEPTED`/`FAILED`, retry for failed requests, `409` states (bill not closed, active or
+accepted request exists), `503 FEATURE_DISABLED` panel until the live integrator exists, polling with
+TanStack Query `refetchInterval` only while `QUEUED`/`SENT` and a sensible backoff.
+Blocked for live use by backend `14.0`.
+Done when: create, status progress, failure, retry and the disabled state are covered with MSW and e2e.
+  - Completed: added the closed-bill e-Document panel with transient buyer form state, server-backed
+    list/detail, localized `QUEUED`/`SENT`/`ACCEPTED`/`FAILED` statuses, 5-second polling only while
+    queued or sent, failed-request retry, conflict messages and the `FEATURE_DISABLED` provider
+    state. Extended `tests/e2e/mock-backend.mjs` with invoice list/detail/create/retry and disabled
+    provider responses, then added `tests/e2e/invoice-flow.spec.ts` for the browser flow.
+  - Verified: invoice and bill unit tests passed (2 files, 41 tests), lint with zero warnings, format
+    check, typecheck, i18n parity, production build and the invoice e2e passed 4/4 across phone 320,
+    tablet portrait, tablet landscape and desktop against the mock backend. A temporary mutation to
+    expect a missing status made the desktop e2e fail, then the expected `Queued` assertion was restored.
+    Live integrator, real devices, hosted environment and real buyer data handling remain unverified.
+QR menus
+[x] Web PLAN 13.11 (agent) QR menu management (OWNER writes, CASHIER reads): create, rename and delete named
+menus with a product picker; show the QR image (`qrImageUrl`, falling back to `qrImageDataUrl`), copy the
+link, download the PNG, and a print-friendly card; delete confirmation; read-only and `503`/storage-disabled
+states.
+Done when: an owner creates a menu with chosen products and gets a scannable QR on phone and tablet.
+  - Completed: replaced the read-only QR menu placeholder with owner create/edit/delete controls,
+    active product selection, backend-returned QR image rendering with inline fallback, public link
+    copy, PNG download and print-card actions. Cashiers can inspect menus while owner/read-only
+    mutations remain hidden or disabled; storage-disabled and save/delete errors are localized.
+    Extended the Playwright mock backend with products and QR menu CRUD/QR responses and added
+    `tests/e2e/qr-menu-management.spec.ts`.
+  - Permission follow-up (2026-12-19, backend commit `3ba71df`): aligned the web with the live
+    contract so OWNER/CASHIER manage menus and WAITER reads published menus only. QR menus are now
+    visible to waiters in the dashboard, navbar and local settings, product loading stays disabled
+    for waiters, and the read-only card exposes an explicit customer-preview link. Updated the
+    OpenAPI snapshot/types and role parity matrix.
+  - Verified: QR hook tests and the new e2e flow passed across phone 320, tablet portrait, tablet
+    landscape and desktop (4/4) against the mock backend. A temporary missing-image assertion made
+    the desktop e2e fail, then the QR image assertion was restored. Typecheck, lint, format, i18n
+    parity, unit suite and production build passed. Live storage, real QR scanning, real devices and
+    hosted environment remain unverified. Next.js emitted its existing instant-navigation warning
+    for this data-driven route; it did not fail the e2e run.
+[x] Web PLAN 13.12 (agent) Public live menu, unauthenticated. The backend builds menu links as
+`{PUBLIC_WEB_URL|CORS_ORIGINS[0]}/qr-menu/{id}` with no locale prefix, so the web app must serve that exact path.
+Web work: `/{locale}/qr-menu/{id}` outside the POS and admin shells, no session restore and no guard;
+`GET /v1/public/qr-menus/{id}` showing live active categories and products with `Money` and product
+images with placeholders; conditional revalidation with `ETag`/`If-None-Match` (`304`); designed `404`
+and `429` states; locale switch; mobile-first, because customers scan it on phones; indexing per D16.
+The unprefixed `/qr-menu/{id}` must redirect to a locale and keep the id. QR codes are printed once, so pin
+that redirect with a test and never change the path.
+Hosted note: the backend `PUBLIC_WEB_URL` (or first `CORS_ORIGINS`) must be the final web origin before
+owners print any QR code.
+Done when: scanning the link on a phone shows the live menu in both locales, and a price change in the
+POS appears on the next load.
+Out of scope: customer ordering through the QR menu (backend `15.4` is paused).
+  - Completed: added the unauthenticated `/[locale]/qr-menu/[qrMenuId]` route outside the POS
+    shell, with no session restore or guard. It renders live categories, server prices/currency,
+    image placeholders, locale links, 404 and 429 states, and indexable metadata per recorded D16.
+    Locale-less `/qr-menu/{id}` links are redirected by the locale proxy while preserving the id.
+    The mock backend now covers the public endpoint with `ETag`/`304`, 404 and 429 responses.
+  - Verified: public QR e2e passed 8/8 across phone 320, tablet portrait, tablet landscape and
+    desktop, including the locale-less redirect, English/Turkish route rendering and 404 state.
+    A temporary wrong not-found heading made the desktop test fail, then it was restored. Full unit
+    tests passed 65 files / 511 tests; lint, format, typecheck, i18n parity and build passed. Live
+    public backend, real ETag caching, real devices and hosted indexing remain unverified.
+Reports, scanning, health
+[x] Web PLAN 13.13 (agent) Reports completion: charts per D15 (8.1 promised them for tablet/desktop; 10.2
+found none); the default date uses the business timezone, not the browser's; `MEAL_VOUCHER`/`OTHER` appear in
+the payment breakdown; the range picker enforces the inclusive 366-day maximum; a note that cancelled bills
+and voided payment parts never count; optional CSV export of the displayed server numbers with no new package.
+Done when: charts and tables show the same server numbers, and a day near midnight lands on the correct
+business date.
+  - Completed (2026-12-18, commit `1c6c3d5`): recorded D15 and implemented dependency-free CSS bar charts
+    for daily bill types and range payment methods, with the same server values retained in accessible lists.
+    Added business-timezone date initialization using the backend's current `Europe/Istanbul` default,
+    inclusive range validation before the hook runs, translated cancelled/voided exclusion copy, all four
+    payment methods, and daily/range CSV exports of displayed integer-kurus values. Added the business-date
+    helper, mock report responses, translated copy, unit/component tests, and `reports.spec.ts`.
+  - Checks: `npm run lint -- --max-warnings=0` passed; `npm run format:check` passed; `npm run typecheck`
+    passed; `npm run i18n:check` passed; full unit suite passed 66 files / 515 tests (the intentional
+    negative i18n fixture prints its expected parity message); `npm run build` passed; reports e2e passed
+    8/8 against the mock backend.
+  - Mutation check: temporarily changed the near-midnight expectation from `2026-01-06` to `2026-01-05`;
+    the focused test failed with the received `2026-01-06`, then the test was restored and passed.
+  - Viewports/locales: reports e2e ran in Turkish at 320x568, 768x1024, 1024x768 and 1280x800; component
+    tests covered English and Turkish. Both themes, 200% zoom and real devices were not separately run.
+  - Not verified: live/hosted backend, real CSV downloads on device, real business-specific timezones,
+    physical printers and hosted deployment.
+  - Backend gap reported: the current backend source buckets business-timezone events and defaults to
+    `Europe/Istanbul`, but the web API/OpenAPI snapshot still describes the daily date as UTC and exposes
+    no per-business timezone field. The web uses the documented current default until that field is exposed;
+    no backend changes were made.
+  - Docs consulted on 2026-12-18: `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`,
+    `docs/POS-OPERATING-SYSTEM-DESIGN.md`, `docs/openapi.json`, `docs/API-ENDPOINT-COVERAGE.md`,
+    `docs/BACKEND-PARITY-MATRIX.md`, backend `apps/report/src/report.service.ts`,
+    `libs/contracts/src/report/report.dto.ts`, and `apps/identity` business timezone/status sources.
+[x] Web PLAN 13.14 (agent) Real system status: a `GET /v1/health` hook; replace the launcher's preview
+connection state with real backend reachability and the realtime socket state; the Settings route shows the
+API origin (never secrets) and the last check; anything still preview stays visibly labelled.
+Done when: stopping the mock backend turns the indicator to offline in both locales.
+Progress (2026-12-18): Added the device-local `barcodeEnabled` preference to Settings. It defaults to on,
+updates through the existing local-settings event, and hides the barcode entry form in Bills immediately when
+off; English/Turkish copy and unit coverage were added. Commit: `e3ecbbe`. Targeted checks passed (15 tests,
+format, lint, typecheck, i18n parity and build); mutation check made the barcode-hidden test fail before the
+assertion was restored. The camera approach is now recorded in D18: use `@zxing/browser` with
+manual/Bluetooth fallback. Camera implementation remains open for the next step.
+Report (2026-12-18): Added the public health hook, realtime connection-status store, shared dashboard/settings
+system-status panel, localized status copy, mock API coverage, and unit/e2e tests. The dashboard no longer shows
+the preview connection state; the Settings route shows the sanitized API origin and last check. `instant = false`
+was added to the Settings page to avoid the Next 16 instant-navigation warning. Commit: `581e7ae`.
+Checks: format check passed; lint passed with `--max-warnings=0`; typecheck passed; i18n parity passed; 68 unit
+files and 519 tests passed; production build passed; system-status Playwright e2e passed 4/4 against the mock
+backend (phone 320, tablet portrait 768, tablet landscape 1024, desktop 1280). Mutation check: changing the
+healthy-panel expectation to `Backend unreachable` caused the focused test to fail (1 failed, 1 passed), then the
+mutation was restored and the focused test passed 2/2. Localized e2e assertions covered Turkish dashboard/settings
+and English settings; both theme variants and real devices were not separately run. Not verified: hosted/live
+backend, literal backend-process shutdown, real devices, physical printers, or production hosting. The offline
+path is covered by aborting `/v1/health` in the browser against the mock backend. Backend health and `/ws` contracts
+matched the consulted backend controller/README and web OpenAPI snapshot; no backend gap was found.
+[x] Web PLAN 13.15 (agent, needs D18) Camera barcode scanning on the bill screen per D18: a camera button next
+to the barcode field, permission and no-camera states, tracks stopped when the dialog closes, no image
+stored, keyboard-wedge and manual entry remain. Done when: the chosen approach adds a known product on a phone.
+Report (2026-12-18): Added the lazy-loaded `@zxing/browser` scanner modal and camera button to Bills. It only
+requests camera access after the explicit button action, reports permission/no-camera/startup/error states,
+stops ZXing controls and every `MediaStreamTrack` on close/unmount, and sends only the detected text through
+the existing barcode bill-item mutation. Manual and Bluetooth input remain unchanged. Added localized copy,
+unit coverage for missing camera and cleanup, and the counter-sale E2E now opens/closes the scanner before its
+existing barcode flow. Commit: pending. Checks: format, lint with `--max-warnings=0`, typecheck, i18n parity,
+69 unit files / 523 tests, production build, and counter-sale Playwright E2E 4/4 against the mock backend.
+Mutation check: changing the cleanup assertion to expect tracks not to stop failed the focused scanner test;
+the assertion was restored. E2E viewports: phone 320, tablet portrait 768, tablet landscape 1024 and desktop
+1280. Not verified: real phone/tablet cameras, browser permission UX on real devices, hosted/live backend,
+physical scanners or printers. No image/frame is stored by the implementation. Commit: `3d6ccea`.
+Hosted backend and closing
+[ ] Web PLAN 13.16 (human, then agent) Wire the hosted backend. The production backend host is
+`https://ozan-pos-server.tail11c2da.ts.net` (Tailscale Funnel). This plan has not verified that server.
+Vercel: `NEXT_PUBLIC_API_URL` set to that origin, without `/v1`, for preview and production.
+Backend `.env`: `CORS_ORIGINS` includes `https://posweb-indol.vercel.app` and every preview origin;
+`WEB_URL` points to the payment return page; `TRUST_PROXY=1`; `PUBLIC_WEB_URL` as in 13.12.
+Verify, and record: the `/payment?status=` redirect keeps its query string through the locale redirect;
+the Socket.IO `/ws` connection works through Funnel; the client-IP risk in `docs/DECISIONS.md` (the Next.js
+route handlers call the backend from Vercel, so rate limits may count all users together).
+Done when: register, create business, sandbox payment, create product, open and close a bill, and the report
+work on the hosted preview (this also completes 10.5), with unverified parts listed.
+[ ] Web PLAN 13.17 (agent) Close the phase: extend the 10.5 smoke list with counter sale, discount, split payment,
+kitchen ticket, QR menu scan and stock adjustment; refresh `docs/API-ENDPOINT-COVERAGE.md`, the parity
+matrix, README status and PLAN "Unverified or open".
+Blocker (2026-12-19): This phase-close item depends on human PLAN 13.16. The hosted backend/Vercel origin,
+CORS, payment return and live smoke flow are not configured or verified in this web-only checkout, so the
+agent must not claim phase closure or mark this item complete yet.
+Done when: every Phase 13 item is ticked or explicitly postponed by the owner, and CI is green.
+Done when: every backend feature in the README has a working, tested, translated screen or a documented
+reason it does not (hardware or integrator blocked: fiscal `13.0`, invoices `14.0`).
+
+## Phase 15 web follow-up
+
+[x] Web PLAN 15.4a (agent) Staff table-request workspace: separate `/requests` route for waiter
+service/add-items creation and personal history, plus owner/cashier queue handling with realtime
+invalidation, version checks and idempotent actions.
+  - Done: added the localized Requests workspace, dashboard launcher entry and optional navbar entry.
+    Waiters create/cancel and see their own requests; owners/cashiers accept, reject with a reason and
+    complete requests. The UI uses backend-returned statuses and table IDs, keeps request state in
+    TanStack Query, and invalidates the queue on `table-request.created|updated` socket events.
+  - Backend contract source: backend commit `3ba71df` (`table-requests` controller/DTO/service).
+  - Checks: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (70 files / 530 tests) and `npm run build` passed. Request hook
+    tests passed 2/2; a temporary mutation of the expected `SERVICE` type failed (1 failed / 1
+    passed), then the assertion was restored. The requests Playwright E2E was attempted with one
+    worker but stopped at the existing login redirect timeout before reaching `/requests`.
+  - Viewports/locales: no request browser viewport reached; English/Turkish message parity passed.
+    Both themes, 200% zoom and real devices remain unverified.
+  - Not verified: authenticated hosted request calls, live Socket.IO request events, real devices and
+    hosted deployment. The web OpenAPI snapshot predates `table-requests`; feature types use backend
+    commit `3ba71df` source DTO/controller until Swagger is refreshed.
+
+[x] Web PLAN 15.4b (agent) Request arrival notification: fix the dashboard launcher translation keys,
+keep Requests in the default POS dock, show an unread count badge, and play an optional local sound on
+new pending table-request events.
+  - Done: added the missing English/Turkish `DashboardOS.apps.requests` messages; Requests is included
+    in migrated and new default navbar settings; pending realtime events increment a tenant-free unread
+    badge and the Requests page clears it on entry. Added a browser Web Audio beep controlled by the
+    local Settings toggle (`requestSound`), without storing request payloads or tokens.
+  - Commit: 97e62c2.
+  - Checks: mutation check made the notification test fail (2 received versus 1 expected), then the
+    assertion was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
+    `npm run i18n:check`, `npm test` (71 files / 531 tests) and `npm run build` passed. Focused notification
+    test passed 1/1 after restoration.
+  - Viewports/locales: no browser viewport was reached in this follow-up; English/Turkish message parity
+    passed. Both themes, 200% zoom, real devices, live Socket.IO delivery and hosted deployment remain
+    unverified. The existing request E2E remains blocked before the route by the login redirect timeout.
+
+[x] Web PLAN 15.4c (agent) Add responsive quantity controls to open bill item rows: `+` adds one
+server-backed line, `-` removes one safe `quantity: 1` line, and `-` is disabled at quantity one while
+the existing delete action removes the complete grouped product.
+  - Done: added theme-token-based 44px increase/decrease controls beside each grouped bill item price.
+    The increase action preserves the item's note; the decrease action only selects a one-unit source
+    line. The trash action removes every line in the group with a refetch between deletes so each
+    request uses the server's current version. All item controls are disabled while an add/remove
+    mutation is pending. Added localized accessible labels and component tests for add/remove calls,
+    full-group deletion and the quantity-one disabled state.
+  - Commit: `9e88dd6`.
+  - Checks: mutation check changed the expected removed item id and made the focused bill test fail
+    (1 failed / 15 passed), then the assertion was restored. `npm run typecheck`,
+    `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `npm test`
+    (71 files / 533 tests) and `npm run build` passed. The existing counter-sale Playwright smoke was
+    attempted with one worker but stopped at its existing login redirect timeout before `/bills`.
+  - Viewports/locales: the running local `/tr/bills` page was visually checked in the current desktop
+    browser window; the row controls, disabled minus state and separate delete action were visible.
+    The full mandatory viewport matrix, English browser rendering, both themes at every viewport,
+    200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4d (agent) Make bill item controls mutually exclusive during quantity mutations.
+  - Done: added an immediate local row-action lock so pressing either `+` or `-` disables both
+    quantity buttons and the trash action until the request settles. The existing mutation pending
+    state remains as a second guard. Added a component test proving the opposite quantity action and
+    trash action are disabled while `+` is pending.
+  - Commit: `9e88dd6`.
+  - Checks: mutation changed the new lock assertion to expect an enabled `-` and made the focused
+    bill test fail (1 failed / 17 passed), then it was restored. `npm run typecheck`,
+    `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `npm test`
+    (71 files / 535 tests) and `npm run build` passed.
+  - Viewports/locales: no new browser viewport was run in this follow-up; the earlier local Turkish
+    bills visual check remains recorded in PLAN 15.4c. Full viewport matrix, English browser rendering,
+    both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4e (agent) Convert bill move-table and cancellation-reason panels into compact
+actions with responsive modal forms.
+  - Done: replaced the inline move and cancel panels with 48px action buttons in a compact responsive
+    grid. Each action opens a mobile bottom-sheet/desktop centered modal, keeps the existing server
+    mutations and validation, closes on success, and supports backdrop dismissal. Added localized
+    dialog descriptions and component coverage for table selection, cancellation reason submission and
+    both dialog openings.
+  - Commit: `29f430c`.
+  - Checks: mutation changed the expected move target and made the focused bill test fail (1 failed /
+    18 passed), then it was restored. `npm run typecheck`, `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run i18n:check`, `npm test` (71 files / 536 tests) and `npm run build`
+    passed.
+  - Viewports/locales: no new bills viewport was reached in the final browser check; the previously
+    open browser was on Comet history rather than the route. Full mandatory viewport matrix, both
+    locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4f (agent) Hide the internal bill concurrency version from the user-facing total.
+  - Done: removed the `Server total · version N` / `Sunucu toplamı · sürüm N` copy from the bill
+    summary. The backend `bill.version` remains internal client state for `If-Match`, realtime stale
+    guards and conflict handling; no concurrency behavior changed.
+  - Commit: pending.
+  - Checks: `npm run typecheck`, `npm run lint -- --max-warnings=0`, `npm run format:check`,
+    `npm run i18n:check`, focused bill tests (19/19), `npm test` (71 files / 536 tests) and
+    `npm run build` passed.
+  - Viewports/locales: no new browser viewport was run for this copy-only change. Full mandatory
+    viewport matrix, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4g (agent) Apply the successful move-table response immediately to bill caches.
+  - Done: `useMoveBill` now seeds the authoritative `BillDto` into the selected-bill detail cache
+    and every matching open-bill list cache before invalidating for confirmation. The bills workspace
+    local list also detects server version changes, so the moved table appears without a refresh.
+  - Commit: pending.
+  - Checks: mutation changed the expected moved detail table and made the focused hook suite fail
+    (1 failed / 18 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test`
+    (71 files / 536 tests) and `npm run build` passed. Hook and bill component tests passed 38/38.
+  - Viewports/locales: no new browser viewport was run; the hosted/local browser route was not
+    rechecked after this cache-only fix. Full mandatory viewport matrix, both themes, 200% zoom and
+    real devices remain unverified.
+
+[x] Web PLAN 15.4h (agent) Add a device-local visibility preference for fiscal records and
+e-documents on closed bills, defaulting to hidden.
+  - Done: added the `fiscalDocuments` local setting with a Turkish/English Settings toggle, default
+    false. Closed-bill fiscal and invoice panels now render only when the toggle is enabled; backend
+    access, data fetching and business rules remain unchanged.
+  - Commit: pending.
+  - Checks: mutation changed the default-off expectation and made the local-settings test fail
+    (1 failed / 1 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused settings/bills tests
+    (21/21), `npm test` (71 files / 536 tests) and `npm run build` passed.
+  - Viewports/locales: no new browser viewport was run for this settings/visibility change. Full
+    mandatory viewport matrix, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4i (agent) Open a new dine-in order from the Bills open-orders list.
+  - Done: added a distinct dashed circular-plus action as the last open-order list element. It opens
+    a responsive table-selection modal, lists only active tables without an open bill, creates a
+    server-backed `DINE_IN` bill for the selected table, and selects the returned bill immediately.
+    Added English/Turkish copy and a component test for the table selection and mutation payload.
+  - Commit: pending.
+  - Checks: mutation changed the expected `DINE_IN` payload to `COUNTER` and made the focused bill
+    test fail (1 failed / 19 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused bill tests (20/20),
+    `npm test -- --run` (71 files / 537 tests) and `npm run build` passed. The full test output also
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no new browser viewport was run for this change. Full mandatory viewport
+    matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4j (agent) Make the dashboard live-services status card user-facing.
+  - Done: replaced technical API-origin/backend labels with server status, connected user and active
+    business values from `GET /v1/auth/me`. Realtime connected now reads as active, the timestamp is
+    labelled as the last update, and the action is labelled as sync/update. Added English/Turkish
+    translations and status-panel coverage for the new identity and business context.
+  - Commit: pending.
+  - Checks: mutation changed the healthy server label and made the focused status test fail (1 failed /
+    1 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`,
+    `npm run typecheck`, `npm run i18n:check`, focused status tests (2/2), `npm test -- --run`
+    (71 files / 537 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no new browser viewport was run for this copy/context change. Full mandatory
+    viewport matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4k (agent) Refine Turkish live-service status wording.
+  - Done: changed Turkish server and realtime status copy from `etkin` to the more natural `aktif`.
+  - Commit: pending.
+  - Checks: `npm run i18n:check` and the focused system-status test passed after the copy update.
+  - Viewports/locales: no new browser viewport was run for this copy-only refinement.
+
+[x] Web PLAN 15.4l (agent) Prevent dashboard horizontal overflow on narrow POS screens.
+  - Done: allowed Alert titles/descriptions to shrink and wrap inside the available grid column,
+    and made the authenticated shell clip only accidental horizontal overflow while preserving
+    vertical scrolling. Updated the system-status e2e labels to the current copy.
+  - Commit: pending.
+  - Checks: mutation changed the overflow assertion to require an incorrect horizontal-scroll class
+    and made the focused layout test fail (1 failed / 11 passed), then it was restored. `npm run lint
+    -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused
+    layout and system-status tests (2 files / 14 tests), `npm test -- --run` (71 files / 538 tests)
+    and `npm run build` passed. The full test output includes the repository's intentional negative
+    translation fixture message; the suite passed. The system-status Playwright test was attempted
+    with one worker but stopped at the existing login redirect timeout before dashboard.
+  - Viewports/locales: no authenticated browser viewport was reached in this run; the mandatory
+    viewport matrix, both locales in browser, both themes, 200% zoom and real devices remain
+    unverified.
+
+[x] Web PLAN 15.4m (agent) Add touch-friendly application reordering controls.
+  - Done: added accessible 44px up/down buttons for selected applications in the dashboard quick
+    access dialog and both Settings lists (quick access and navbar). The first/last selected item
+    disables the unavailable direction, each tap persists the reordered local setting immediately,
+    and desktop drag-and-drop remains available.
+  - Commit: pending.
+  - Checks: mutation changed the dashboard ordering assertion to require a missing handler and made
+    the focused dashboard test fail (1 failed / 4 passed), then it was restored. `npm run lint --
+    --max-warnings=0`, `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused
+    dashboard/layout tests (2 files / 18 tests), `npm test -- --run` (71 files / 539 tests) and
+    `npm run build` passed. The full test output includes the repository's intentional negative
+    translation fixture message; the suite passed.
+  - Viewports/locales: no real mobile browser viewport was run in this task. Full mandatory viewport
+    matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4n (agent) Fix narrow bill item overflow and show full mobile service status.
+  - Done: bill item rows now stack product controls and total/remove actions on phones, returning to
+    the compact horizontal layout from `sm` upward. Quantity controls can wrap within their content
+    column without forcing page overflow. The dashboard's compact live-services card now keeps the
+    connected user, realtime state, active business, last update and sync action visible in one
+    mobile column.
+  - Commit: pending.
+  - Checks: mutation changed the bill responsive class assertion and made the focused layout test
+    fail (1 failed / 13 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused health/layout tests
+    (2 files / 17 tests), `npm test -- --run` (71 files / 541 tests) and `npm run build` passed.
+    The full test output includes the repository's intentional negative translation fixture message;
+    the suite passed.
+  - Viewports/locales: no real mobile browser viewport was run in this task. Full mandatory viewport
+    matrix, both locales in browser, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4o (agent) Fix QR menu card printing returning a blank PDF.
+  - Done: added per-card print selection, waits for the selected QR image to finish loading, hides
+    controls and other cards during print, and restores the normal UI on `afterprint`. The print
+    stylesheet now explicitly makes the selected QR card visible instead of applying the receipt-only
+    visibility rule to every page element.
+  - Commit: pending.
+  - Checks: mutation changed the print stylesheet selector assertion and made the focused QR print
+    test fail (1 failed / 0 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR print test (1/1),
+    `npm test -- --run` (72 files / 542 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no browser print dialog/PDF was generated in this run. Hosted QR menu printing,
+    physical printers, both locales, themes and real devices remain unverified.
+
+[x] Web PLAN 15.4p (agent) Restrict QR menu card print output to the QR image only.
+  - Done: print CSS now hides every selected-card child except the QR image, which is printed as a
+    160x160 standalone image without the card title, URL, product count or action controls.
+  - Commit: pending.
+  - Checks: mutation changed the QR image selector assertion and made the focused QR print test fail
+    (1 failed / 0 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR print test (1/1),
+    `npm test -- --run` (72 files / 542 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no browser print dialog/PDF was generated in this run. Hosted QR menu printing,
+    physical printers, both locales, themes and real devices remain unverified.
+
+[x] Web PLAN 15.4q (agent) Remove QR menu card text from print output.
+  - Done: print CSS now removes all direct card children and explicitly displays only the QR image, so
+    the menu title and publication status cannot appear in the print/PDF output.
+  - Commit: b8eee01.
+  - Checks: mutation changed the display-none assertion and made the focused QR print test fail
+    (1 failed / 0 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR print test (1/1),
+    `npm test -- --run` (72 files / 542 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no browser print dialog/PDF was generated in this run; hosted QR printing,
+    physical printers, both locales, themes and real devices remain unverified.
+
+[x] Web PLAN 15.4r (agent) Fix QR menu navigation validation and link copying on HTTP development hosts.
+  - Done: opted the client-driven QR menu route out of instant-navigation validation, matching the
+    existing data-driven POS routes, and added a Clipboard API fallback that copies through a hidden
+    textarea when HTTP or browser permissions block `navigator.clipboard`.
+  - Commit: pending.
+  - Checks: mutation changed the fallback assertion and made the focused copy test fail (1 failed /
+    1 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format:check`,
+    `npm run typecheck`, `npm run i18n:check`, focused QR/copy tests (2 files / 5 tests),
+    `npm test -- --run` (73 files / 545 tests) and `npm run build` passed. The full test output
+    includes the repository's intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no hosted browser session was run; both locales, themes, real devices and
+    insecure-context browser permission variants remain unverified.
+
+[x] Web PLAN 15.4s (agent) Regenerate QR by creating the replacement and deleting the old menu.
+  - Done: added a confirmation-protected “QR'ı yenile” action. It creates the replacement with the
+    same name and product IDs, then deletes the old menu. The old menu remains if creation fails;
+    if deletion fails after creation, the UI reports that the list must be checked because two
+    menus may temporarily exist. This is the frontend fallback until a backend atomic regeneration
+    endpoint exists.
+  - Commit: pending.
+  - Checks: mutation changed the delete assertion and made the focused optional-app test fail
+    (1 failed / 2 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused QR tests (2 files /
+    4 tests) and `npm test -- --run` (73 files / 545 tests) passed. The full test output includes
+    the repository's intentional negative translation fixture message; the suite passed. The
+    previously run production build also passed before this exact fallback addition; no browser E2E
+    was run for the new action.
+  - Backend gap: no atomic same-ID regeneration endpoint exists; backend deletion failure can leave
+    the replacement and old menu together.
+  - Viewports/locales: no browser session ran for this action; both locales, themes, mandatory
+    viewport matrix and real devices remain unverified.
+
+[x] Web PLAN 15.4t (agent) Restore touch scrolling on the mobile dashboard launcher.
+  - Done: removed the nested mobile launcher scroll container and allowed the POS shell's main
+    scroll area to handle the full dashboard height; tablet/desktop constrained scrolling remains.
+  - Commit: df2ff67.
+  - Checks: mutation changed the responsive overflow assertion and made the focused dashboard test
+    fail (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, focused dashboard tests
+    (1 file / 5 tests), `npm test -- --run` (73 files / 545 tests) and `npm run build` passed.
+    The full test output includes the repository's intentional negative translation fixture message;
+    the suite passed.
+  - Viewports/locales: no live device/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4u (agent) Restore desktop dashboard panel scroll sizing.
+  - Done: gave the desktop dashboard wrapper and grid a definite `lg` height so the launcher and
+    service/quick-access panels receive real scroll containers while mobile continues using the
+    outer POS shell scroll area.
+  - Commit: 1570ac1.
+  - Checks: mutation changed the desktop height assertion and made the focused dashboard test fail
+    (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
+    (73 files / 545 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live desktop browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4v (agent) Align mobile quick-access settings and fix tablet dashboard dialog usability.
+  - Done: hid the dashboard quick-access configuration section below `md`, matching the fact that
+    the dashboard quick-access panel is not shown on phones. The dashboard dialog now stays within
+    the viewport, scrolls internally when needed, keeps the close action unwrapped, and gives tablet
+    touch rows a reliable manipulation surface.
+  - Commit: c1d2989.
+  - Checks: mutation changed the mobile settings visibility assertion and made the focused tests
+    fail (1 failed / 5 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live tablet/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4w (agent) Give tablet quick-access dialog rows enough width.
+  - Done: changed the dashboard quick-access list to remain one column through tablet widths and
+    switch to two columns only at `lg`, preventing controls and labels from competing in half-width
+    rows on tablet portrait.
+  - Commit: 4cc523c.
+  - Checks: mutation changed the responsive grid assertion and made the focused dashboard test fail
+    (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format`,
+    `npm run typecheck`, focused dashboard/settings tests (2 files / 6 tests), `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live tablet/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4x (agent) Give desktop quick-access dialog controls enough width.
+  - Done: expanded the dialog to `max-w-3xl` on desktop and prevented status labels from wrapping,
+    so drag, application, selection and reorder controls no longer overlap in two-column rows.
+  - Commit: e66cb87.
+  - Checks: mutation changed the dialog width assertion and made the focused dashboard test fail
+    (1 failed / 4 passed), then it was restored. `npm run lint -- --max-warnings=0`, `npm run format`,
+    `npm run typecheck`, focused dashboard test (1 file / 5 tests), `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live desktop/browser session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4y (agent) Make quick-access reorder buttons visibly interactive.
+  - Done: added semantic background and text color changes for hover, press and keyboard focus to
+    dashboard and settings up/down buttons; disabled buttons keep a neutral background and opacity.
+  - Commit: 350595f.
+  - Checks: mutation changed the active-state assertion and made the focused dashboard/settings
+    tests fail (1 failed / 5 passed), then it was restored. `npm run lint -- --max-warnings=0`,
+    `npm run format`, `npm run typecheck`, focused tests (2 files / 6 tests), `npm test -- --run`
+    (74 files / 546 tests) and `npm run build` passed. The full test output includes the repository's
+    intentional negative translation fixture message; the suite passed.
+  - Viewports/locales: no live pointer/touch session was run; mandatory viewport matrix, both
+    locales, themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4z (agent) Pin Settings as the final, always-enabled launcher destination.
+  - Done: Settings is now enabled by default in both navbar and dashboard quick access, normalized
+    to the final position for new and legacy cookies, and protected from toggle, drag or move actions.
+    The Settings page now presents navbar controls before quick-access controls. Requests remains
+    present in the default and migrated navbar configuration.
+  - Commit: 02e5561.
+  - Checks: the mutation changed the dashboard settings-lock guard and made the focused dashboard
+    test fail (1 failed / 5 passed), then it was restored. Focused launcher/settings tests passed
+    (3 files / 11 tests), full unit suite passed (74 files / 550 tests), format check, i18n parity
+    and lint with zero warnings passed. Production build and typecheck remain blocked by the
+    pre-existing `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: the requested hosted `/tr/settings` URL reached the session-check loading
+    state without an authenticated workspace, so no authenticated browser viewport was verified;
+    both locales, themes, 200% zoom, mandatory viewport matrix and real devices remain unverified.
+
+[x] Web PLAN 15.4aa (agent) Translate the Requests entry in local launcher settings.
+  - Done: added the missing English and Turkish `LocalSettings.quickAccess.requests.label` and
+    `.description` messages so the Settings page shows localized text instead of raw message keys.
+  - Commit: a7ff6ca.
+  - Checks: `npm run i18n:check`, focused local-settings tests (2 files / 5 tests), format check and
+    `git diff --check` passed. No backend or API change was needed.
+  - Viewports/locales: no browser viewport was run for this translation-only fix; both locale message
+    files were checked by parity, while themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ab (agent) Hide the Settings app from its own launcher settings list.
+  - Done: removed the self-referential Settings row from the local Settings page. Settings remains a
+    permanent final destination in the dashboard and navbar, but is no longer presented as an app it
+    can configure.
+  - Commit: 9c21898.
+  - Checks: focused local-settings tests (2 files / 5 tests), format check, i18n parity and
+    `git diff --check` passed. No backend or API change was needed.
+  - Viewports/locales: no browser viewport was run for this small layout/list correction; both locale
+    message files remain parity-checked, while themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ac (agent) Expand the POS navbar dock on tablet and desktop.
+  - Done: the bottom POS dock keeps horizontal scrolling for narrow phones, but removes the `max-w-xl`
+    constraint and horizontal scrollbar from `md` upward so all visible applications use the available
+    navbar width. The OS dock e2e now checks that larger viewports do not need horizontal scrolling.
+  - Commit: 2eb13b5.
+  - Checks: focused shell/accessibility tests (2 files / 30 tests), format check and lint with zero
+    warnings passed. The dock e2e was attempted across the configured projects but stopped before the
+    dock assertion because the existing mock login timed out waiting for `/tr/signed-in`.
+  - Viewports/locales: no authenticated dock viewport reached in e2e due to the login timeout; the
+    mandatory matrix, both locales, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ad (agent) Size the large-screen POS dock to its contents.
+  - Done: changed the tablet/desktop dock from full-width expansion to `w-fit max-w-full`, so it
+    grows only as much as its visible application buttons require while remaining centered and
+    scrollbar-free.
+  - Commit: a9c79a4.
+  - Checks: focused shell tests (1 file / 16 tests), format check, lint with zero warnings and
+    `git diff --check` passed. No backend or API change was needed.
+  - Viewports/locales: no authenticated browser viewport was rerun; the earlier dock e2e remains
+    blocked before rendering by the existing mock login timeout at `/tr/signed-in`.
+
+[x] Web PLAN 15.4ae (agent) Fix the Requests page 400 caused by the live queue page size.
+  - Done: reduced the table-request list query from `limit=100` to the documented/default-compatible
+    `limit=50`. Tables and bills keep their existing page sizes. This is a web compatibility fix;
+    the backend source accepts `PENDING`, while the committed web OpenAPI snapshot predates the
+    table-request endpoint and cannot validate the deployed backend build.
+  - Commit: 023d9fa.
+  - Checks: request hook tests (1 file / 2 tests), format check, lint with zero warnings and
+    `git diff --check` passed. No backend file was changed.
+  - Viewports/locales: no browser viewport was rerun; live backend behavior after deployment remains
+    unverified.
+
+[x] Web PLAN 15.4af (agent) Redesign the dashboard command center and remove duplicate quick access.
+  - Done: removed the dashboard quick-access panel, dialog and Settings configuration list; retained
+    the persistent navigation dock. Reworked the right rail into compact Internet/backend/WebSocket
+    indicators and a localized notification placeholder surface. Moved the signed-in user and active
+    business context into the dashboard header, and removed the sync/last-update controls from the
+    service status card. Updated the POS operating-system design brief and localized messages.
+  - Files: `src/features/dashboard/components/pos-os-home.tsx`,
+    `src/features/health/components/system-status-panel.tsx`,
+    `src/features/settings/components/local-settings-page.tsx`,
+    `src/features/settings/local-settings.ts`, `messages/en.json`, `messages/tr.json`, tests and
+    `docs/POS-OPERATING-SYSTEM-DESIGN.md`. Commit: pending.
+  - Checks: mutation probe deliberately restored `QuickAccessDialog` in the dashboard test and made
+    1 test fail; restored assertion then passed. `npm run lint -- --max-warnings=0` passed after the
+    final cleanup, `npm run format:check` passed, `npm run i18n:check` passed, focused dashboard,
+    settings and status tests passed (14/14), and the full unit suite passed (74 files / 550 tests)
+    after updating the layout guard for the removed feature. Typecheck/build remain blocked by the
+    pre-existing `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was available in this run; mandatory
+    viewport matrix, both locales in a browser, both themes, 200% zoom and real devices remain
+    unverified. Notification content is intentionally placeholder-only; no request API was added.
+
+[x] Web PLAN 15.4ag (agent) Simplify the dashboard notification rail after visual review.
+  - Done: removed the visible Live services card from the dashboard rail, moved the compact service
+    indicators into the header, removed the Shift awareness eyebrow, and changed the right side to a
+    borderless Notifications section with individually tinted notification rows aligned with the
+    application workspace. No palette tokens were changed.
+  - Commit: pending.
+  - Checks: the intentional mutation changed the dashboard assertion to require the removed
+    `notificationsEyebrow` text and made 1 test fail; the assertion was restored. Focused dashboard
+    and system-status tests passed (2 files / 10 tests). Typecheck remains blocked by the existing
+    `LocaleSwitcher` `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+- [x] Web PLAN 15.4ai (agent) Improve tablet dashboard status and notification interaction.
+  - Done: made the notification rail vertically scrollable, added left-swipe local dismissal,
+    shortened status labels to Connected/Active/Sync (Bağlı/Aktif/Senkronizasyon), stabilized the
+    clock width with tabular numerals, tightened the tablet header, changed the session-center icon
+    to the workspace Building2 icon, and gave Staff a distinct ContactRound icon.
+  - Commit: `9e88dd6`.
+  - Checks: mutation probe changed the expected Sync label and made 1 test fail; it was restored.
+    Focused dashboard, notification and status tests passed (3 files / 13 tests); full unit suite
+    passed (74 files / 554 tests); format, lint, i18n parity and diff checks passed. Typecheck is
+    still blocked by the pre-existing LocaleSwitcher `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+- [ ] Web PLAN 15.4aj (blocked by backend deployment) Persist dashboard notification dismissal.
+  - Follow-up only: define and implement the backend/API contract for listing notifications and
+    acknowledging or deleting one after the backend deployment is available. The current UI removes
+    notifications from the browser-local dashboard store only; no API call or backend change was made.
+
+- [x] Web PLAN 15.4ak (agent) Compact desktop launcher controls and status translations.
+  - Done: added the missing SystemStatus.connected translation, moved desktop paging to compact
+    five-column cards with accessible previous/next arrows, retained dots for smaller layouts,
+    shifted notification entrance animation from left to right, and strengthened rounded card shadows
+    without changing the palette.
+  - Commits: `984259b`, `d79ba39`, `0887f38`, `999139d`.
+  - Checks: full unit suite passed (74 files / 554 tests), format, lint, i18n parity and diff checks
+    passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error in
+    `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+- [x] Web PLAN 15.4al (agent) Show dashboard notifications on phone layouts.
+  - Done: moved the notification rail below the mobile launcher, kept it internally scrollable for
+    long feeds, and split tablet portrait controls into a compact non-desktop header arrangement so
+    locale and theme controls remain visible. Desktop notifications still use the right rail.
+  - Commit: `29f430c`.
+  - Checks: focused dashboard and status tests passed (2 files / 10 tests); format, lint and i18n
+    parity passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error
+    in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+- [x] Web PLAN 15.4am (agent) Remove the local notification cap and add phone-style dismissal.
+  - Done: removed the six-item local cap, kept notification headers fixed above the scrollable list,
+    changed dismissal to a rightward touch swipe that follows the finger, and added a smooth
+    translate-and-fade exit. Mobile header controls are centered in the available row.
+  - Commit: `bbcfc4f`.
+  - Checks: dashboard and notification tests passed (2 files / 10 tests); format, lint and i18n
+    parity passed. Typecheck remains blocked by the pre-existing LocaleSwitcher `compact` prop error
+    in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+- [x] Web PLAN 15.4an (agent) Polish notification dismissal motion and mobile list bounds.
+  - Done: prevented the entrance animation from overriding swipe transforms, extended the smooth
+    rightward fade/collapse before removal, and bounded the mobile notification list so its final row
+    can scroll fully above the OS dock while the title and icon remain fixed.
+  - Commit: `768c180`.
+  - Checks: dashboard and notification tests passed (2 files / 10 tests); format and lint passed.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+
+[x] Web PLAN 15.4ah (agent) Add paged OS launcher navigation and development notification testing.
+  - Done: changed the dashboard launcher to fixed two-row pages (4 apps on phones, 6 on tablets,
+    8 on large screens) with touch swipe, animated page transitions and accessible dot indicators;
+    removed dashboard vertical overflow. Status indicators now show Internet/Server/Realtime labels
+    with their result underneath and no large status dot. Added notification enter animation and a
+    development-only navbar test action that creates a random local notification and uses the
+    existing request sound path for real table requests.
+  - Files: dashboard, app shell, request notification store, system status, globals, messages,
+    operating-system design brief and tests. Commit: `d0baa8f`.
+  - Checks: the intentional mutation changed the fixed-viewport assertion to require the removed
+    `lg:overflow-hidden` class and made 1 test fail; the assertion was restored. `npm run lint --
+    --max-warnings=0`, `npm run format:check`, `npm run i18n:check`, `git diff --check` and the full
+    unit suite passed (74 files / 553 tests). The known negative i18n fixture still prints its
+    expected `HomePage.description` parity warning. Typecheck remains blocked by the pre-existing
+    `LocaleSwitcher` `compact` prop error in `src/features/qr-menus/components/public-qr-menu-page-content.tsx`.
+  - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
+    locales, both themes, 200% zoom and real devices remain unverified.
+

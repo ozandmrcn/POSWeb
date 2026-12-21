@@ -1,7 +1,8 @@
 /*
  * List QR menus read hook (Web PLAN 3.1m, decision D7).
  *
- * `GET /v1/qr-menus` returns every QR menu of the active business. It uses
+ * `GET /v1/qr-menus` returns manageable menus to owners/cashiers and published
+ * menus to waiters. It uses
  * the session-authenticated client with `withSessionRetry` as a replayable
  * GET (one refresh + replay on 401). The key slot is the active business id
  * (null when the caller does not pass one).
