@@ -117,3 +117,73 @@ and 13.16/13.17 still require the owner's Vercel environment, production domain 
 smoke. `PLAN.md` and the item checkboxes left untouched and unticked. No code, tests or build
 commands were run (nothing to run). Branch `overnight/web` preserved; untracked report files
 left unmodified (preserved, not committed).
+
+## Session 2026-12-21: final skip verification (fresh session, probes)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this
+log, `PLAN.md`, `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`,
+no force-push). Uncommitted untracked files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`)
+reviewed and preserved.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred by
+10.4); `Web PLAN 13.16` (human, then agent); `Web PLAN 13.17` (blocked by 13.16); `Web PLAN
+15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - PLAN.md checkbox scan:** re-scanned every checkbox line in `PLAN.md`. Unchecked
+lines are: `10.4 (human, postponed)`, `10.5`, `Web PLAN 13.16 (human, then agent)` (malformed:
+starts with `[ ]` not `- [ ]`), `Web PLAN 13.17 (agent)` (malformed same way), and
+`Web PLAN 15.4aj (blocked by backend deployment)`. All are in skip categories.
+
+**Attempt 2 - hosted origin/API probe:** `GET /v1/health` on
+`https://ozan-pos-server.tail11c2da.ts.net` answers 200; `GET /v1/auth/me` answers 401 (auth
+guard present); guessed `/v1/notifications`, `/v1/notifications/list`, `/v1/dashboard/notifications`
+answer 404 (route absent, distinguishing "route missing" from "route exists but unauthenticated").
+Swagger UI/JSON absent at `/docs`, `/docs-json`, `/swagger.json`, `/api-docs`, `/openapi.json`.
+
+**Attempt 3 - contract probe:** the web `docs/openapi.json` snapshot contains no
+`/v1/notifications` (or other notification list/acknowledge) paths; the only "notification"
+match is the iyzico subscription webhook summary. The local backend checkout is not present,
+so backend source could not be re-checked. Conclusion unchanged: no unchecked, non-skipped
+item is actionable locally.
+
+**Action:** none taken. `PLAN.md` and the item checkboxes left untouched and unticked. Branch
+`overnight/web` preserved; untracked report files left unmodified (preserved, not committed).
+No code, tests or build commands were run (nothing to run).
+
+## Session 2026-12-21: three-attempt skip verification (backend checkout found)
+
+Re-read the autodev instructions, `overnight-prompt-web.txt`, this log, `PLAN.md` and
+`AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`, no force-push).
+Uncommitted untracked files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed
+and preserved; the tracked `docs/OVERNIGHT-LOG.md` modification from the previous session
+was completed by appending this entry.
+
+**Unchecked items found (all skip categories):** 10.4 `(human, postponed)`; 10.5 (deferred
+by 10.4); `Web PLAN 13.16` (human, then agent); `Web PLAN 13.17` (blocked by 13.16);
+`Web PLAN 15.4aj` (blocked by backend deployment).
+
+**Attempt 1 - PLAN.md checkbox scan:** re-scanned every checkbox line in `PLAN.md`.
+Unchecked lines are: `10.4 (human, postponed)`, `10.5`, `Web PLAN 13.16 (human, then
+agent)` (malformed: starts with `[ ]` not `- [ ]`), `Web PLAN 13.17 (agent)` (malformed
+same way), and `Web PLAN 15.4aj (blocked by backend deployment)`. All five fall into a
+skip category: 10.4 is `(human, postponed)`, 10.5 is deferred by 10.4, 13.16 is
+`(human, then agent)`, 13.17 is blocked by 13.16, 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - hosted origin/API probe:** the host `https://ozan-pos-server.tail11c2da.ts.net`
+answers `GET /v1/health` with 200; `GET /v1/auth/me` answers 401 (auth guard present).
+Known v1 routes answer 401, so the Funnel host routes to the live NestJS API. The local
+backend checkout now exists at `C:\Users\ozanp\Desktop\POSBackend`.
+
+**Attempt 3 - contract probe:** the backend checkout (excluding `node_modules`) contains
+no notification/dashboard controller and no route registering `/v1/notifications`
+(or list/acknowledge variants); the only notification match is the iyzico
+`SubscriptionWebhookNotification` prisma model. The web `docs/openapi.json` snapshot
+contains no notification endpoints either. `10.4`/`10.5`/`13.16` additionally require
+the owner's Vercel environment variables and production domain; `13.17` and
+`15.4aj` are blocked by the deployment/contract dependency. Conclusion unchanged:
+no unchecked, non-skipped PLAN.md item is actionable locally.
+
+**Action:** none taken. `PLAN.md` and the item checkboxes left untouched and unticked.
+Branch `overnight/web` preserved; untracked report files left unmodified (preserved,
+not committed). No code, tests or build commands were run (nothing to run). The
+uncommitted log entry from the previous session is now included in this commit.
