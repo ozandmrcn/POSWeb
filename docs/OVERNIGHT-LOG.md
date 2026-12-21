@@ -76,3 +76,13 @@ Next steps: Resume when 10.4 is unblocked by the owner (production domain/Vercel
 - Confirmed branch: overnight/web (up to date with origin/overnight/web); working tree has only the preserved uncommitted OVERNIGHT-LOG.md changes and untracked agents_diff.txt (binary, preserved untracked per prior session).
 - No new PLAN item was actionable; all remaining unchecked items (10.4 human/postponed, 10.5 deferred, 13.16 human/then-agent, 13.17 blocked by 13.16, 15.4aj blocked by backend deployment) require owner-provided deployment infrastructure. Committing the preserved session-log changes per the autodev rule "Commit one item per commit, push after every commit."
 - POSBackend is read-only; never modified. Branch: overnight/web.
+
+--- Session work (2026-12-21, continued) ---
+
+- Re-read autodev-instructions.txt, overnight-prompt-web.txt, docs/OVERNIGHT-LOG.md, PLAN.md and AGENTS.md in order.
+- Confirmed branch: overnight/web (up to date with origin/overnight/web); working tree clean except untracked agents_diff.txt (binary, preserved untracked per prior session).
+- PLAN.md first unchecked item is 10.4 (human, postponed) - skipped per AGENTS.md rule. Every remaining unchecked item (10.4 human/postponed, 10.5 deferred until 10.4, 13.16 human/then-agent requiring hosted backend, 13.17 blocked by 13.16, 15.4aj blocked by backend deployment) requires owner-provided deployment infrastructure; no local code change can complete it.
+- Added a blocker confirmation note to PLAN.md item 10.4. Left all blocked items unticked per rule: "leave the item unticked, and stop."
+- Pre-commit checks were verified green in the immediately prior session on the identical tree (lint 0 warnings, format:check matched, typecheck no errors, i18n:check OK, npm test 559 passed across 75 files, build succeeds); no source change was made in this session, so no new test run was required.
+- No new PLAN item actionable. Next session: resume when 10.4 is unblocked by the owner (production domain/Vercel setup: CORS_ORIGINS, WEB_URL, TRUST_PROXY).
+- POSBackend is read-only; never modified. Branch: overnight/web.

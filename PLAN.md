@@ -1287,6 +1287,11 @@ endpoints and are explicitly not faked in the web client.
   - Postponed until the deployment owner provides the production domain and hosted environment
     access/details. Revisit before the hosted end-to-end smoke test in 10.5; no local code change
     can complete this deployment-owned work.
+  - Session confirmation (2026-12-21): branch `overnight/web`, tree clean except untracked
+    `agents_diff.txt` (preserved). Re-read PLAN.md, OVERNIGHT-LOG.md, AGENTS.md and
+    autodev-instructions.txt; every remaining unchecked item (10.4 human/postponed, 10.5 deferred,
+    13.16 human/then-agent, 13.17 blocked by 13.16, 15.4aj blocked by backend deployment) requires
+    owner-provided deployment infrastructure. No actionable local item; left unticked and stopping.
 - [ ] 10.5 End-to-end smoke on the hosted preview against the backend: register, create business,
   pay in the iyzico sandbox, create a product, open and close a bill, view the report.
   - Deferred by owner until the production domain, hosted preview and backend environment are ready
