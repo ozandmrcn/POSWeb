@@ -19,3 +19,33 @@ Searched for the first unchecked, non-skipped PLAN.md item per AGENTS.md rule 1.
 **No items to work on locally.** All remaining PLAN.md items require hosted backend infrastructure (Tailscale Funnel, production domain, Vercel environment) that is not available in this local checkout.
 
 **Session end:** No locally actionable items. All Phase 0-13 features implemented and tested against mock backend. Unverified items (real iyzico webhook, real SMTP, real Cloudflare AI, ARM64, Oracle server, live backend integration) require hosted environment.
+
+## Session 2026-12-21: re-check
+
+Re-read PLAN.md for the first unchecked, non-skipped item per AGENTS.md rule 1 and the autodev-instructions.
+
+**Unchecked items in PLAN.md:** only 10.4 `(human, postponed)`, 10.5 (postponed, hosted preview smoke) and Web PLAN 15.4aj (`blocked by backend deployment`). All fall into the skip categories. Verified no other `[- [ ]` items remain outside these three.
+
+**Action:** none taken. `PLAN.md` left untouched and unticked. Branch `overnight/web` preserved; uncommitted untracked report files left unmodified. Nothing to commit or push this session.
+
+## Session 2026-12-21: follow-up re-check (three attempts)
+
+Re-read the autodev instructions, `overnight-prompt-web.txt`, `PLAN.md`, `docs/OVERNIGHT-LOG.md` and `AGENTS.md` in order.
+
+**Attempt 1 - PLAN.md checkbox scan:** all `- [ ]` lines in `PLAN.md` (re-verified by regex scan of every checkbox line) are:
+
+1. `10.4 (human, postponed)` - Production domain, Vercel env vars, DNS, HTTPS.
+2. `10.5` - End-to-end smoke on the hosted preview (deferred by 10.4).
+3. `Web PLAN 13.16 (human, then agent)` - Wire the hosted backend.
+4. `Web PLAN 13.17 (agent)` - Close the phase (blocked by 13.16).
+5. `Web PLAN 15.4aj (blocked by backend deployment)` - Persist dashboard notification dismissal.
+
+The previous "re-check" note undercounted (it listed only 3 of these 5). All 5 are in skip categories: 10.4 is `(human, postponed)`; 10.5 is deferred by 10.4; 13.16 is `(human, then agent)`; 13.17 is blocked by 13.16; 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - item text review:** read the full text of 10.4, 10.5, 13.16, 13.17 and 15.4aj in `PLAN.md`. None is locally actionable: 10.4/10.5 need the production domain, Vercel environment and the hosted preview (10.4); 13.16 and 13.17 need the hosted backend wiring and the live smoke flow (13.16); 15.4aj needs the backend/API contract for listing and acknowledging dashboard notifications, which does not exist in the web OpenAPI snapshot.
+
+**Attempt 3 - infrastructure probes (backend host is now reachable):** DNS resolves `ozan-pos-server.tail11c2da.ts.net`; `GET /v1/auth/me` on that origin returns 401 (the backend auth guard answers, so the host routes to the API); unknown `/v1/*` paths return 404; no Swagger UI/JSON was found at the usual `/docs`, `/docs-json`, `/swagger.json`, `/api-docs` or `/v1/docs-json` paths; backend source (excluding `node_modules`) contains no notification controller/module (only the iyzico `SubscriptionWebhookNotification` prisma model); the web `docs/openapi.json` snapshot contains no notification endpoints. Conclusion unchanged: no unchecked, non-skipped item is actionable locally.
+
+**Action:** none taken. `PLAN.md` and the item checkboxes left untouched and unticked. Branch `overnight/web` preserved; untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) left unmodified (preserved, not committed). The only tracked modification is this log update.
+
+**Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox payment, real devices, physical printers.
