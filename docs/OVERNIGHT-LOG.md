@@ -385,4 +385,25 @@ Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-pro
 
 **Conclusion:** no unchecked, non-skipped PLAN.md item is actionable locally. `PLAN.md` and the item checkboxes left untouched and unticked. No code, tests, lint, format, typecheck or build were run (nothing to run). Branch `overnight/web` preserved; untracked report files left unmodified (preserved, not committed).
 
+**Not verified:** live hosted smoke, real iyzico sandbox payment, real devices, physical printers, hosted environment.
+
+## Session 2026-12-21: autodev-instructions re-check (no actionable item)
+
+Re-read `C:\Users\ozanp\autodev-instructions.txt`, `C:\Users\ozanp\overnight-prompt-web.txt`, this log, `PLAN.md` and `AGENTS.md` in order. Branch `overnight/web` confirmed (never touched `main`, no force-push, no rewrite). Uncommitted untracked report files (`AUTODEV_*`, `PLAN_STATUS.txt`, `agents_diff.txt`) reviewed and preserved, not committed. Tracked tree clean before this entry.
+
+**Unchecked items found (all five are skip/blocked categories):**
+1. `10.4 (human, postponed)` - production domain, Vercel production environment, backend `CORS_ORIGINS`/`WEB_URL`/`TRUST_PROXY`, DNS/HTTPS.
+2. `10.5` - hosted-preview end-to-end smoke, deferred by `10.4`.
+3. `Web PLAN 13.16 (human, then agent)` - wire the hosted backend (malformed `[ ]` line, not `- [ ]`).
+4. `Web PLAN 13.17 (agent)` - close the phase, blocked by `13.16` (malformed `[ ]` line).
+5. `Web PLAN 15.4aj (blocked by backend deployment)` - persist dashboard notification dismissal.
+
+**Attempt 1 - PLAN.md checkbox scan:** every unchecked line is the five above. `Select-String -Pattern '^\s*- \[ \]'` returns 3 (10.4 line 1285, 10.5 line 1295, 15.4aj line 2384); the malformed `^\s*\[ \]` form returns 2 (13.16 line 1895, 13.17 line 1905). All fall into a skip category per AGENTS.md rule 1: 10.4 is `(human, postponed)`, 10.5 is deferred by 10.4, 13.16 is `(human, then agent)`, 13.17 is blocked by 13.16, and 15.4aj is blocked by backend deployment.
+
+**Attempt 2 - item text and dependency review:** 10.4/10.5 need the owner's production domain, Vercel environment and hosted preview; 13.16/13.17 need the hosted backend wiring and owner-set environment variables (`NEXT_PUBLIC_API_URL`, `CORS_ORIGINS`, `WEB_URL`, `TRUST_PROXY`, `PUBLIC_WEB_URL`); 15.4aj needs a backend/API contract for listing and acknowledging dashboard notifications that does not exist yet. None is locally actionable.
+
+**Attempt 3 - contract probes:** the hosted origin `https://ozan-pos-server.tail11c2da.ts.net` answers `GET /v1/health` with 200 and `GET /v1/notifications` with 404 (route absent, not merely unauthenticated). The web `docs/openapi.json` contains no notification paths, and the local backend checkout (`C:\Users\ozanp\Desktop\POSBackend`, read-only) has no notification/dashboard controller or route; its only notification match is the iyzico `SubscriptionWebhookNotification` Prisma model. The web notification store (`src/features/requests/notifications.ts`) is browser-local with no API call, confirming 15.4aj cannot be implemented against the current contract.
+
+**Action:** none taken on code. `PLAN.md` and all checkboxes left untouched and unticked. No code, tests, lint, format, typecheck or build were run (nothing to run). This log entry was committed and pushed; no other commit.
+
 **Not verified:** live hosted smoke (no Vercel-hosted web preview URL known), real iyzico sandbox payment, real devices, physical printers, hosted environment.
