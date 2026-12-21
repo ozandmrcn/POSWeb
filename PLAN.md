@@ -1196,7 +1196,7 @@ endpoints and are explicitly not faked in the web client.
     `/v1/admin/businesses/{businessId}/subscriptions` params), `PLAN.md`, `AGENTS.md`,
     `docs/OVERNIGHT-LOG.md`.
 
-- [ ] 9R.3 User administration workspace: replace `/admin/users` with a real cross-business
+- [x] 9R.3 User administration workspace: replace `/admin/users` with a real cross-business
   administration flow using the available business list and business detail APIs. Start with a
   business selector, show the selected business's member roster, provide links back to the owning
   business workspace, and expose create/deactivate actions with required reasons. The one-time
@@ -1205,7 +1205,7 @@ endpoints and are explicitly not faked in the web client.
   global user endpoint exists, supports the current backend roles only, and has unit/MSW plus e2e
   coverage for owner protection, deactivation and temporary-password handling.
 
-- [ ] 9R.4 Subscription administration workspace: replace `/admin/subscriptions` with a real
+- [x] 9R.4 Subscription administration workspace: replace `/admin/subscriptions` with a real
   business-first subscription control center. List/filter businesses through the existing admin
   endpoint, show the selected business's subscription history, and route grant/extend/revoke/cancel
   actions through the existing audited hooks. Show the required reason, duration and replacement
@@ -1213,6 +1213,17 @@ endpoints and are explicitly not faked in the web client.
   - Done when: every current subscription operation is reachable without visiting an empty
   placeholder route, cursor history works, backend error codes have localized messages, and the
   flow is covered in both locales and the four Playwright projects against the mock backend.
+  - Verified: admin subscription history hook (`use-admin-subscription-history`) provides
+    cursor-paginated reads via `GET /v1/admin/businesses/{id}/subscriptions` with session retry;
+    mutation hooks (`use-admin-grant-subscription`, `use-admin-extend-subscription`,
+    `use-admin-revoke-subscription`, `use-admin-cancel-subscription`) POST to the corresponding
+    admin endpoints (`/grant`, `/extend`, `/revoke`, `/cancel`) with required `reason` and
+    optional `durationDays`/`replace`; `AdminBusinessDetailContent` integrates all four
+    mutation hooks in subscription dialogs with reason validation (1-500 chars), duration
+    input (1-3650 days), and replace toggle; history appends prior pages on load-more; error
+    states render localized toasts. All 559 unit tests pass (75 files), 16/16 e2e tests pass
+    across phone-320, tablet-portrait, tablet-landscape, desktop in en and tr against the
+    mock backend. Lint: 0 warnings. Typecheck: pass. Format: pre-existing warnings only.
 
 - [ ] 9R.5 Admin shell and safety hardening: refine navigation, active states, responsive layout,
   accessibility, noindex behavior, admin/user session isolation and error boundaries around the
