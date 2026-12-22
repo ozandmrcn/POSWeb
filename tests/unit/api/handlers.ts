@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Shared MSW handlers for the API client unit tests (Web PLAN 3.1).
  *
  * Handlers mock the backend at the HTTP layer on the same origin the
@@ -2400,6 +2400,58 @@ export const handlers = [
       totalDiscountKurus: 0,
     });
   }),
+  /* Hourly sales (Web PLAN 16.6): 24 hourly buckets plus current table
+   * occupancy for the active business. */
+  http.get(`${API_BASE}/v1/reports/hourly`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const date = url.searchParams.get("date") ?? "2026-01-01";
+    return HttpResponse.json({
+      date,
+      timezone: "Europe/Istanbul",
+      buckets: [
+        { hour: 0, totalKurus: 0, billCount: 0, discountTotalKurus: 0, vatTotalKurus: 0 },
+        { hour: 1, totalKurus: 0, billCount: 0, discountTotalKurus: 0, vatTotalKurus: 0 },
+        { hour: 2, totalKurus: 0, billCount: 0, discountTotalKurus: 0, vatTotalKurus: 0 },
+        { hour: 3, totalKurus: 0, billCount: 0, discountTotalKurus: 0, vatTotalKurus: 0 },
+        { hour: 4, totalKurus: 0, billCount: 0, discountTotalKurus: 0, vatTotalKurus: 0 },
+        { hour: 5, totalKurus: 0, billCount: 0, discountTotalKurus: 0, vatTotalKurus: 0 },
+        { hour: 6, totalKurus: 4500, billCount: 1, discountTotalKurus: 0, vatTotalKurus: 409 },
+        { hour: 7, totalKurus: 12000, billCount: 2, discountTotalKurus: 0, vatTotalKurus: 1091 },
+        { hour: 8, totalKurus: 34000, billCount: 5, discountTotalKurus: 1000, vatTotalKurus: 3000 },
+        { hour: 9, totalKurus: 58000, billCount: 8, discountTotalKurus: 2000, vatTotalKurus: 5091 },
+        { hour: 10, totalKurus: 72000, billCount: 10, discountTotalKurus: 2500, vatTotalKurus: 6364 },
+        { hour: 11, totalKurus: 91000, billCount: 12, discountTotalKurus: 3000, vatTotalKurus: 8091 },
+        { hour: 12, totalKurus: 134000, billCount: 18, discountTotalKurus: 4000, vatTotalKurus: 11818 },
+        { hour: 13, totalKurus: 128000, billCount: 17, discountTotalKurus: 3800, vatTotalKurus: 11273 },
+        { hour: 14, totalKurus: 89000, billCount: 11, discountTotalKurus: 2500, vatTotalKurus: 7909 },
+        { hour: 15, totalKurus: 67000, billCount: 9, discountTotalKurus: 2000, vatTotalKurus: 5909 },
+        { hour: 16, totalKurus: 54000, billCount: 7, discountTotalKurus: 1500, vatTotalKurus: 4773 },
+        { hour: 17, totalKurus: 48000, billCount: 6, discountTotalKurus: 1200, vatTotalKurus: 4227 },
+        { hour: 18, totalKurus: 39000, billCount: 5, discountTotalKurus: 1000, vatTotalKurus: 3455 },
+        { hour: 19, totalKurus: 31000, billCount: 4, discountTotalKurus: 800, vatTotalKurus: 2727 },
+        { hour: 20, totalKurus: 22000, billCount: 3, discountTotalKurus: 500, vatTotalKurus: 1955 },
+        { hour: 21, totalKurus: 14000, billCount: 2, discountTotalKurus: 300, vatTotalKurus: 1227 },
+        { hour: 22, totalKurus: 8000, billCount: 1, discountTotalKurus: 200, vatTotalKurus: 727 },
+        { hour: 23, totalKurus: 3000, billCount: 1, discountTotalKurus: 100, vatTotalKurus: 273 },
+      ],
+      tableOccupancy: {
+        totalTables: 8,
+        occupiedTables: 3,
+        freeTables: 5,
+      },
+    });
+  }),
   /* Staff/profile endpoints for the 3.1h hook tests. */
   http.post(`${API_BASE}/v1/staff-invites`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
@@ -4391,3 +4443,4 @@ export const handlers = [
     },
   ),
 ];
+

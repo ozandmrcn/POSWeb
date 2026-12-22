@@ -296,7 +296,7 @@ export function TablesPageContent() {
                 return (
                   <article
                     key={table.id}
-                    className={`min-w-0 rounded-xl border p-2.5 transition-colors ${selected ? "border-primary ring-2 ring-primary/20" : "bg-background"} ${!table.isActive ? "opacity-60" : ""}`}
+                    className={`min-w-0 rounded-xl border p-2.5 transition-colors ${selected ? "border-primary ring-2 ring-primary/20" : bill ? "bg-status-occupied/8" : "bg-background"} ${!table.isActive ? "opacity-60" : ""}`}
                   >
                     <button
                       type="button"
@@ -312,7 +312,7 @@ export function TablesPageContent() {
                           </span>
                         )}
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-4 ${bill ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-4 ${bill ? "bg-status-occupied/15 text-status-occupied" : "bg-status-free/15 text-status-free"}`}
                         >
                           {bill ? (
                             <CircleAlert
