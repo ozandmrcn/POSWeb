@@ -49,7 +49,7 @@ The global navigation has one stable identity across all routes and viewports:
 
 - All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent floating
   bottom OS dock (`data-os-dock="true"`) rendered by `AppShell` with Home (`/dashboard`), Tables,
-  Bills, Menu, Reports and Profile. Keeping six core destinations guarantees at least 44×44 px
+  Bills, Menu, Analytics and Profile. Keeping six core destinations guarantees at least 44×44 px
   touch targets even on 320 px phones without horizontal overflow.
 - Secondary and account destinations (Staff, Subscription and Workspaces) are launched from the
   Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
@@ -73,10 +73,31 @@ Each screen is a first-party tool, not a recolored copy of the dashboard.
 | Tables           | Live floor map             | Which table needs service?                    | See status at a glance and open a bill        |
 | Bills            | Transaction workspace      | What is on this account?                      | Add, review, move, pay or close safely        |
 | Menu             | Catalog studio             | What can we sell today?                       | Browse, search and manage categories/products |
-| Reports          | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
+| Analytics        | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
+| Reports          | Chronological history      | What happened, and what was issued?           | Walk closed bills, receipts and audit history |
 | Staff            | People hub                 | Who is working and what can they do?          | Manage members, roles and invitations         |
 | Profile/settings | Identity and configuration | Who am I and how is this business configured? | Update profile and business settings          |
 | Subscription     | Account and access center  | What access does this business have?          | Understand status and manage subscription     |
+
+### Overview, Analytics, and Reports
+
+These three names are distinct, not synonyms:
+
+- **Overview** (PLAN 16.6) is the live operating view: current table occupancy and the hourly sales
+  progression. Its primary question is "what is happening right now?", so it leads with the floor
+  and a left-to-right `00`–`23` hourly progression, never with a historical range.
+- **Analytics** (`/analytics`, PLAN 16.4) is the current read-only intelligence workspace. Its
+  primary question is "how did this day or range perform?", so it owns the daily and range report
+  summaries, breakdowns and ranked products from `GET /v1/reports/daily` and `/v1/reports/range`.
+- **Reports** (PLAN 16.5, which may reclaim the legacy `/reports` path) is chronological history:
+  past closed bills, issued receipts, explicit reprints marked as copies, and append-only correction,
+  void or audit views only where the backend contract supports them. Its primary question is
+  "what happened, and what was issued?".
+
+Analytics keeps the old `/reports` URL as a temporary redirect for existing links. The Reports
+screen must not be a second copy of the analytics charts, and Overview must not present historical
+range data as current occupancy. Preview or fallback data is always labelled and never presented
+as backend truth.
 
 ## Dashboard composition
 
@@ -85,7 +106,7 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
 
 1. System header: product identity, current time/date, active business context when available and
    device/system status.
-2. Application launcher: large first-party app cards for Tables, Bills, Menu, Reports, Staff and
+2. Application launcher: large first-party app cards for Tables, Bills, Menu, Analytics, Staff and
    Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
    The launcher is a fixed-height OS pager rather than a vertically scrolling grid: cards are grouped
    into two-row pages, touch swipes move between pages, and translated dot indicators show the active
@@ -148,7 +169,7 @@ The rules in `AGENTS.md` are binding. This brief adds the product composition:
 - Prefer layered surfaces, clear status color, intentional rounded geometry and strong grouping over
   decorative noise.
 - Use the display/body type pairing already established by the design tokens.
-- Give every screen one visual signature (floor map, transaction list, catalog grid, report chart,
+- Give every screen one visual signature (floor map, transaction list, catalog grid, analytics chart,
   people list, etc.) so the product feels unique screen by screen.
 - Motion should communicate hierarchy and state: short entrance reveals, subtle hover/press feedback
   where a hover device exists, and clear transition between sheets/panels. No animation may block a

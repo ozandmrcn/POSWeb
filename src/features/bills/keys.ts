@@ -62,4 +62,16 @@ export const billKeys = {
     void: (businessId: string | null) =>
       [...billKeys.all(businessId), "payment", "void"] as const,
   },
+  logs: (
+    businessId: string | null,
+    billId: string,
+    params: { cursor?: string; limit?: number } = {},
+  ) =>
+    [
+      ...billKeys.all(businessId),
+      "logs",
+      billId,
+      params.cursor ?? null,
+      params.limit ?? null,
+    ] as const,
 };

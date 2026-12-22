@@ -62,7 +62,7 @@ const DOCK_ITEMS: NavItem[] = [
   { key: "tables", href: "/tables", icon: Armchair },
   { key: "bills", href: "/bills", icon: ReceiptText },
   { key: "menu", href: "/menu", icon: UtensilsCrossed },
-  { key: "reports", href: "/reports", icon: ChartNoAxesCombined },
+  { key: "reports", href: "/analytics", icon: ChartNoAxesCombined },
   { key: "profile", href: "/profile", icon: UserRound },
 ];
 

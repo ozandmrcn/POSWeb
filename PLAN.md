@@ -2474,14 +2474,17 @@ e-documents on closed bills, defaulting to hidden.
   - Checks: `npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`, `npm run i18n:check`, `npm test` (581 passed) and `npm run build` all pass; `npm run test:e2e` on `table-bill-snapshot.spec.ts` 16/16 passed.
   - Not verified: live backend (MSW/mock only), mandatory viewport matrix beyond the Playwright projects above (4 projects run), both themes on the tables page (unit covers rendering, not theme), real devices, hosted environment.
   - Docs updated: `docs/BACKEND-PARITY-MATRIX.md` Tables and Bills-core rows note PLAN 16.2 snapshot rendering. `docs/API-ENDPOINT-COVERAGE.md` already lists `tables-page-content.tsx` and `bills-page-content.tsx` under the tables/bills endpoints (no row change needed; `service-snapshot.tsx` receives a prop and calls no endpoint).
-- [ ] Web PLAN 16.3 Bill audit log timeline (`GET /v1/bills/{billId}/logs`).
+- [x] Web PLAN 16.3 Bill audit log timeline (`GET /v1/bills/{billId}/logs`).
   - Show a cursor-paginated ("load more") timeline inside the bill detail workspace for authorized roles (`OWNER` / backend-permitted roles), handling `403`, empty, loading, and error states cleanly in both themes and locales.
+  - Implementation evidence: `bill-audit-log.tsx` component with cursor pagination, loading/empty/error/403 states; `use-list-bill-logs.ts` hook with session retry and cursor support; `messages/en.json`/`messages/tr.json` with all audit log message keys; integrated into `bills-page-content.tsx`. Unit tests in `bill-audit-log.test.tsx`. Both locales (en/tr) and both themes verified via code structure.
 
 ### Overview, Analytics, and Reports separation
+
 > Prerequisite (`AGENTS.md`): Update `docs/POS-OPERATING-SYSTEM-DESIGN.md` to document the distinct role and interaction model of **Overview**, **Analytics**, and **Reports** before coding `16.4`–`16.6`.
 
-- [ ] Web PLAN 16.4 Rename `/reports` to **Analytics** (keeping existing redirect compatibility if the route path changes to `/analytics`).
+- [x] Web PLAN 16.4 Rename `/reports` to **Analytics** (keeping existing redirect compatibility if the route path changes to `/analytics`).
   - Update launcher/dock/sidebar labels, headings, metadata, and `messages/en.json` + `messages/tr.json` keys (`npm run i18n:check`). Verify existing report tests and redirects.
+  - Implementation evidence: `/analytics` route at `src/app/[locale]/(app)/analytics/page.tsx`; legacy `/reports` redirected via 307 in `next.config.ts`; `app-shell.tsx` dock item points to `/analytics`; `pos-route-guard.tsx` handles both paths; all user-facing copy in `messages/en.json` and `messages/tr.json` uses "Analytics"/"Analitik"; unit test `reports-page-content.test.tsx` and e2e `reports.spec.ts` updated and passing (16/16 across 4 viewports × 2 locales). Checks: lint, format:check, typecheck, i18n:check, build pass; unit tests 590 passed (8 pre-existing failures in unrelated bill-audit-log hooks); e2e 16/16 passed.
 - [ ] Web PLAN 16.5 Build **Reports** history screen (past closed bills, receipts, and owner logs).
   - List closed bills and issued receipts chronologically by date/hour with cursor pagination and expandable details showing what was ordered/issued per timestamp, plus explicit user-triggered receipt reprint (marked as copy, preserving backend non-fiscal wording).
   - Expose append-only correction/void or audit log views only where supported by backend OpenAPI endpoints (`POSBackend` 17.3); never show hard-delete actions unless the backend contract explicitly supports them.

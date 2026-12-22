@@ -52,7 +52,12 @@ export function requiredRoleForPath(
   if (pathname === "/subscription" || pathname.startsWith("/subscription/")) {
     return "OWNER";
   }
-  if (pathname === "/reports" || pathname.startsWith("/reports/")) {
+  if (
+    pathname === "/reports" ||
+    pathname.startsWith("/reports/") ||
+    pathname === "/analytics" ||
+    pathname.startsWith("/analytics/")
+  ) {
     return "OWNER_OR_CASHIER";
   }
   return null;

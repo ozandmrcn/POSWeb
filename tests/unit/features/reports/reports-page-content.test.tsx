@@ -237,7 +237,7 @@ describe("ReportsPageContent", () => {
       fireEvent.click(screen.getByRole("tab", { name: /^Range$/ }));
 
       await waitFor(() =>
-        expect(screen.getByText("Range report")).not.toBeNull(),
+        expect(screen.getByText("Range analytics")).not.toBeNull(),
       );
       expect(screen.getByText(/Range 2026-01-01/)).not.toBeNull();
       expect(screen.getByText("36")).not.toBeNull();
@@ -315,8 +315,8 @@ describe("ReportsPageContent", () => {
       );
 
       await waitFor(() => expect(screen.getByText(DAILY_DATE)).not.toBeNull());
-      // Turkish "Günlük rapor" daily title
-      expect(screen.getByText(/Raporlar/i)).not.toBeNull();
+      // Turkish "Analitik" page title
+      expect(screen.getByRole("heading", { name: "Analitik" })).not.toBeNull();
     });
 
     it("uses a responsive report workspace and accessible tabs", async () => {

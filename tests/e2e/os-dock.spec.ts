@@ -11,7 +11,7 @@ const APP_ROUTES = [
   "/tables",
   "/bills",
   "/menu",
-  "/reports",
+  "/analytics",
   "/staff",
   "/profile",
   "/subscription",

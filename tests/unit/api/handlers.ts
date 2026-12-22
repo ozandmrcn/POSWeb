@@ -1334,6 +1334,51 @@ export const handlers = [
       updatedAt: "2026-01-01T10:00:00.000Z",
     });
   }),
+  http.get(`${API_BASE}/v1/bills/:billId/logs`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "log-1",
+          billId: params.billId,
+          action: "BILL_OPENED",
+          actorUserId: "user-1",
+          actorUserName: "Owner",
+          details: null,
+          createdAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "log-2",
+          billId: params.billId,
+          action: "ITEM_ADDED",
+          actorUserId: "user-1",
+          actorUserName: "Owner",
+          details: null,
+          createdAt: "2026-01-01T10:01:00.000Z",
+        },
+        {
+          id: "log-3",
+          billId: params.billId,
+          action: "BILL_CLOSED",
+          actorUserId: "user-1",
+          actorUserName: "Owner",
+          details: null,
+          createdAt: "2026-01-01T10:05:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
   http.post(`${API_BASE}/v1/bills`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(

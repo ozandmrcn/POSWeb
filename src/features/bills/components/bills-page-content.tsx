@@ -26,6 +26,7 @@ import { Banner } from "@/components/banner";
 import { ServiceSnapshot } from "@/components/service-snapshot";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
+import { BillAuditLog } from "@/features/bills/components/bill-audit-log";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
@@ -1678,6 +1679,11 @@ export function BillsPageContent() {
       me.data?.userRole === "CASHIER" ||
       me.data?.userRole === "WAITER") &&
     me.data?.businessStatus === "ACTIVE";
+  const canReadAuditLog =
+    (me.data?.userRole === "OWNER" ||
+      me.data?.userRole === "CASHIER" ||
+      me.data?.userRole === "WAITER") &&
+    me.data?.businessStatus === "ACTIVE";
   const billIsOpen = bill?.status === "OPEN";
   const itemControlsBusy =
     Boolean(itemActionKey) ||
@@ -2486,6 +2492,9 @@ export function BillsPageContent() {
                       ))}
                     </div>
                   </div>
+                )}
+                {canReadAuditLog && bill && (
+                  <BillAuditLog businessId={businessId} billId={bill.id} />
                 )}
                 {voidPaymentId !== null && (
                   <div

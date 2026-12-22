@@ -8,14 +8,14 @@
     "title": "POSWeb",
     "description": "Kafeler için sipariş ve hesap takibi.",
     "heroTitle": "Kafenizi tezgahtan yönetin",
-    "heroBody": "Masalar, hesaplar, menü ve raporlar tek bir hızlı, mobil öncelikli POS'ta.",
+    "heroBody": "Masalar, hesaplar, menü ve analitik tek bir hızlı, mobil öncelikli POS'ta.",
     "heroCtaPrimary": "Ücretsiz deneyin",
     "heroCtaSecondary": "Giriş yap",
     "featuresTitle": "Kafenizin ihtiyacı olan her şey",
     "featureTables": "Masa durumu tek bakışta",
     "featureBills": "Hızlı, sürümlü hesaplar",
     "featureMenu": "Görselli menü",
-    "featureReports": "Günlük raporlar",
+    "featureReports": "Günlük analitik",
     "howTitle": "Nasıl çalışır",
     "howStep1": "İşletmenizi oluşturun",
     "howStep2": "Masaları ve menüyü ekleyin",
@@ -128,7 +128,7 @@
       "tables": "Masalar",
       "bills": "Hesaplar",
       "menu": "Menü",
-      "reports": "Raporlar",
+      "reports": "Analitik",
       "staff": "Personel",
       "profile": "Profil",
       "subscription": "Abonelik",
@@ -218,7 +218,7 @@
     "actionsTitle": "Hızlı işlemler",
     "newOrder": "Yeni hesap",
     "editMenu": "Menüyü düzenle",
-    "dailyReport": "Günlük rapor",
+    "dailyReport": "Günlük analitik",
     "manageTeam": "Ekibi yönet"
   },
   "DashboardOS": {
@@ -299,8 +299,8 @@
         "description": "Kafenizin sunduğu ürünleri yönetin."
       },
       "reports": {
-        "title": "Raporlar",
-        "description": "Günün durumunu tek bakışta anlayın."
+        "title": "Analitik",
+        "description": "İşletmeyi tek bakışta anlayın."
       },
       "staff": {
         "title": "Personel",
@@ -533,7 +533,7 @@
         "description": "Ürün kataloğunu açın."
       },
       "reports": {
-        "label": "Raporlar",
+        "label": "Analitik",
         "description": "İş zekâsı ekranını açın."
       },
       "staff": {
@@ -863,7 +863,7 @@
   "FeaturesPage": {
     "title": "Özellikler",
     "intro": "Kafeler için tasarlandı.",
-    "items": ["Masalar", "Hesaplar", "Menü", "Raporlar", "Personel"]
+    "items": ["Masalar", "Hesaplar", "Menü", "Analitik", "Personel"]
   },
   "ContactPage": {
     "title": "İletişim",
@@ -1385,7 +1385,36 @@
       "accepted": "Kabul edildi",
       "failed": "Başarısız"
     },
-    "removeError": "Ürün kaldırılamadı."
+    "removeError": "Ürün kaldırılamadı.",
+    "auditLogEyebrow": "Denetim günlüğü",
+    "auditLogTitle": "Bu siparişte neler oldu",
+    "auditLogBody": "Bu hesaptaki her değişiklik burada kaydedilir: kim açtı, ürünler ekledi veya çıkardı, indirim uyguladı, ödemeler aldı ve hesabı kapattı veya iptal etti.",
+    "auditLogLoading": "Geçmiş yükleniyor…",
+    "auditLogEmpty": "Bu hesap için henüz kaydedilmiş eylem yok.",
+    "auditLogLoadMore": "Daha fazla yükle",
+    "auditLogLoadingMore": "Yükleniyor…",
+    "auditLogError": "Denetim günlüğü yüklenemedi.",
+    "auditLogErrorBody": "Tekrar deneyin veya geçmiş olmadan devam edin.",
+    "auditLogAccessDenied": "Rolünüz bu denetim günlüğünü görmeye izin vermiyor.",
+    "auditLogRetry": "Tekrar dene",
+    "auditLogUnknownActor": "Bilinmeyen personel",
+    "auditLogActorLabel": "Personel",
+    "auditLogTimeLabel": "Zaman",
+    "auditLogAction": {
+      "BILL_OPENED": "Hesap açıldı",
+      "ITEM_ADDED": "Ürün eklendi",
+      "ITEM_REMOVED": "Ürün çıkarıldı",
+      "ITEMS_BULK_REMOVED": "Ürünler çıkarıldı",
+      "BILL_SENT": "Mutfağa gönderildi",
+      "DISCOUNT_APPLIED": "İndirim uygulandı",
+      "DISCOUNT_REMOVED": "İndirim kaldırıldı",
+      "PAYMENT_RECORDED": "Ödeme kaydedildi",
+      "PAYMENT_VOIDED": "Ödeme iptal edildi",
+      "BILL_MOVED": "Hesap taşındı",
+      "BILL_MERGED": "Hesaplar birleştirildi",
+      "BILL_CLOSED": "Hesap kapatıldı",
+      "BILL_CANCELLED": "Hesap iptal edildi"
+    }
   },
   "TablesPage": {
     "loading": "Salon yükleniyor…",
@@ -1743,12 +1772,12 @@
     "errorTitle": "Rapor yüklenemedi",
     "errorBody": "Rapor yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
     "eyebrow": "İşletim özeti",
-    "title": "Raporlar",
-    "body": "Aktif işletme için günlük ve aralık rapor verileri.",
+    "title": "Analitik",
+    "body": "Aktif işletme için günlük ve dönem analitik verileri.",
     "dailyView": "Günlük",
     "rangeView": "Aralık",
-    "viewSelector": "Rapor görünümü",
-    "dailyTitle": "Günlük rapor",
+    "viewSelector": "Analitik görünümü",
+    "dailyTitle": "Günlük analitik",
     "dailyBody": "Bir gün seçin ve gelirini, hesap sayısını ve sınıflandırmalarını görün.",
     "date": "Tarih",
     "today": "Bugün",
@@ -1769,7 +1798,7 @@
     "unitsSold": "{count} ürün satıldı",
     "productSalesNone": "Bu dönemde satış yapan ürün yok.",
     "dailyChartTitle": "Hesap tipi grafiği",
-    "rangeTitle": "Aralık raporu",
+    "rangeTitle": "Dönem analitiği",
     "rangeBody": "Bir aralık seçin (başlangıç/son) ve toplamları görün.",
     "fromDate": "Başlangıç",
     "toDate": "Bitiş",

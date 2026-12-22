@@ -23,6 +23,7 @@ describe("POS role routes", () => {
     expect(requiredRoleForPath("/staff")).toBe("OWNER");
     expect(requiredRoleForPath("/subscription")).toBe("OWNER");
     expect(requiredRoleForPath("/tables")).toBeNull();
+    expect(requiredRoleForPath("/analytics/daily")).toBe("OWNER_OR_CASHIER");
     expect(requiredRoleForPath("/reports/daily")).toBe("OWNER_OR_CASHIER");
     expect(roleCanAccessPath("OWNER", "OWNER_OR_CASHIER")).toBe(true);
     expect(roleCanAccessPath("CASHIER", "OWNER_OR_CASHIER")).toBe(true);

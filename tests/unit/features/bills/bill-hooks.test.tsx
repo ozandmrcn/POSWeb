@@ -28,6 +28,7 @@ import { useRemoveBillItem } from "@/features/bills/hooks/use-remove-bill-item";
 import { useBulkRemoveBillItems } from "@/features/bills/hooks/use-bulk-remove-bill-items";
 import { useSendBill } from "@/features/bills/hooks/use-send-bill";
 import { useVoidBillPayment } from "@/features/bills/hooks/use-void-bill-payment";
+import { useListBillLogs } from "@/features/bills/hooks/use-list-bill-logs";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
 import { server } from "../../api/server";
@@ -643,6 +644,209 @@ describe("bill mutation hooks", () => {
       id: BILL_ID,
       paidTotalKurus: 0,
       remainingTotalKurus: 19000,
+    });
+  });
+
+  describe("useListBillLogs", () => {
+    it("keeps logs under the tenant prefix with cursor and limit in the key", () => {
+      expect(billKeys.logs(BUSINESS_ID, BILL_ID)).toEqual([
+        "business",
+        BUSINESS_ID,
+        "bills",
+        "logs",
+        BILL_ID,
+        null,
+        null,
+      ]);
+      expect(
+        billKeys.logs(BUSINESS_ID, BILL_ID, { cursor: "page-2", limit: 25 }),
+      ).toEqual([
+        "business",
+        BUSINESS_ID,
+        "bills",
+        "logs",
+        BILL_ID,
+        "page-2",
+        25,
+      ]);
+    });
+
+    it("returns the first page of bill audit logs", async () => {
+      const manager = signedInManager();
+      const { result } = renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+          }),
+        { wrapper: makeWrapper() },
+      );
+
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+      expect(result.current.data?.data).toHaveLength(3);
+      expect(result.current.data?.data[0]!.action).toBe("BILL_OPENED");
+      expect(result.current.data?.data[1]!.action).toBe("ITEM_ADDED");
+      expect(result.current.data?.data[2]!.action).toBe("BILL_CLOSED");
+      expect(result.current.data?.meta.hasMore).toBe(false);
+    });
+
+    it("sends cursor and limit to the backend", async () => {
+      let cursor: string | null = null;
+      let limit: string | null = null;
+      server.use(
+        http.get(
+          `${API_BASE}/v1/bills/${BILL_ID}/logs`,
+          async ({ request }) => {
+            const url = new URL(request.url);
+            cursor = url.searchParams.get("cursor");
+            limit = url.searchParams.get("limit");
+            return HttpResponse.json({
+              data: [],
+              meta: { nextCursor: null, hasMore: false },
+            });
+          },
+        ),
+      );
+
+      const manager = signedInManager();
+      renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+            cursor: "page-2",
+            limit: 25,
+          }),
+        { wrapper: makeWrapper() },
+      );
+
+      await waitFor(() => expect(cursor).toBe("page-2"));
+      expect(limit).toBe("25");
+    });
+
+    it("loads the next page when the cursor changes", async () => {
+      const manager = signedInManager();
+      const { result: firstResult } = renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+            cursor: undefined,
+          }),
+        { wrapper: makeWrapper() },
+      );
+      await waitFor(() => expect(firstResult.current.isSuccess).toBe(true));
+      expect(firstResult.current.data?.data).toHaveLength(3);
+
+      const { result: secondResult } = renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+            cursor: "page-2",
+          }),
+        { wrapper: makeWrapper() },
+      );
+      await waitFor(() => expect(secondResult.current.isSuccess).toBe(true));
+      expect(secondResult.current.data?.data).toHaveLength(3);
+    });
+
+    it("rejects with 401 when signed out", async () => {
+      const manager = makeManager();
+      const { result } = renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+          }),
+        { wrapper: makeWrapper() },
+      );
+
+      await act(async () => {
+        await result.current.refetch();
+      });
+      expect(result.current.error).toMatchObject({ status: 401 });
+    });
+
+    it("surfaces a 403 from the backend", async () => {
+      server.use(
+        http.get(
+          `${API_BASE}/v1/bills/${BILL_ID}/logs`,
+          () =>
+            new HttpResponse(
+              JSON.stringify({
+                error: {
+                  code: "FORBIDDEN",
+                  message: "Only staff of this business can read bill logs.",
+                },
+              }),
+              { status: 403, headers: { "Content-Type": "application/json" } },
+            ),
+        ),
+      );
+
+      const manager = signedInManager();
+      const { result } = renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+          }),
+        { wrapper: makeWrapper() },
+      );
+
+      await act(async () => {
+        await result.current.refetch();
+      });
+      expect(result.current.error).toMatchObject({ status: 403 });
+    });
+
+    it("surfaces a 404 when the bill is not found", async () => {
+      server.use(
+        http.get(
+          `${API_BASE}/v1/bills/${BILL_ID}/logs`,
+          () =>
+            new HttpResponse(
+              JSON.stringify({
+                error: {
+                  code: "NOT_FOUND",
+                  message: "Bill not found in this business.",
+                },
+              }),
+              { status: 404, headers: { "Content-Type": "application/json" } },
+            ),
+        ),
+      );
+
+      const manager = signedInManager();
+      const { result } = renderHook(
+        () =>
+          useListBillLogs({
+            client: authenticatedClient(manager),
+            manager,
+            businessId: BUSINESS_ID,
+            billId: BILL_ID,
+          }),
+        { wrapper: makeWrapper() },
+      );
+
+      await act(async () => {
+        await result.current.refetch();
+      });
+      expect(result.current.error).toMatchObject({ status: 404 });
     });
   });
 });

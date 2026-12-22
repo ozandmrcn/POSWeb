@@ -153,7 +153,7 @@ describe("shell ownership and stub routes", () => {
       "src/app/[locale]/(app)/tables/page.tsx",
       "src/app/[locale]/(app)/bills/page.tsx",
       "src/app/[locale]/(app)/menu/page.tsx",
-      "src/app/[locale]/(app)/reports/page.tsx",
+      "src/app/[locale]/(app)/analytics/page.tsx",
       "src/app/[locale]/(app)/staff/page.tsx",
       "src/app/[locale]/(app)/profile/page.tsx",
       "src/app/[locale]/(app)/subscription/page.tsx",
@@ -165,6 +165,42 @@ describe("shell ownership and stub routes", () => {
     for (const page of stubPages) {
       expect(existsSync(resolve(process.cwd(), page)), page).toBe(true);
     }
+  });
+
+  test("keeps the analytics canonical route and the legacy reports redirect", () => {
+    const analyticsPage = readFileSync(
+      resolve(process.cwd(), "src/app/[locale]/(app)/analytics/page.tsx"),
+      "utf8",
+    );
+    const nextConfig = readFileSync(
+      resolve(process.cwd(), "next.config.ts"),
+      "utf8",
+    );
+    expect(analyticsPage).toContain("ReportsPageContent");
+    expect(analyticsPage).toContain("generateMetadata");
+    expect(nextConfig).toContain('source: "/:locale/reports"');
+    expect(nextConfig).toContain('destination: "/:locale/analytics"');
+    // PLAN 16.5 may reclaim /reports for the Reports history screen, so the
+    // compatibility redirect must stay temporary rather than a cached 308.
+    expect(nextConfig).toContain("permanent: false");
+  });
+
+  test("points the dock and launcher analytics entries at /analytics", () => {
+    const appShell = readFileSync(
+      resolve(process.cwd(), "src/components/layout/app-shell.tsx"),
+      "utf8",
+    );
+    const launcher = readFileSync(
+      resolve(
+        process.cwd(),
+        "src/features/dashboard/components/pos-os-home.tsx",
+      ),
+      "utf8",
+    );
+    expect(appShell).toContain('href: "/analytics"');
+    expect(launcher).toContain('href: "/analytics"');
+    expect(appShell).not.toContain('href: "/reports"');
+    expect(launcher).not.toContain('href: "/reports"');
   });
 
   test("keeps shell message keys in parity between en and tr", () => {

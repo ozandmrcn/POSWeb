@@ -284,6 +284,13 @@ export type SendBillResponse = Schemas["SendBillResponseDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 /* ------------------------------------------------------------------ */
+/* Bill audit log                                                     */
+/* ------------------------------------------------------------------ */
+
+export type BillAuditLog = Schemas["BillAuditLogDto"];
+export type ListBillAuditLogsResponse = Schemas["ListBillAuditLogsResponseDto"];
+
+/* ------------------------------------------------------------------ */
 /* Stock                                                              */
 /* ------------------------------------------------------------------ */
 

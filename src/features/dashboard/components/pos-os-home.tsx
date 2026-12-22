@@ -62,7 +62,7 @@ type AppDefinition = {
     | "/tables"
     | "/bills"
     | "/menu"
-    | "/reports"
+    | "/analytics"
     | "/staff"
     | "/staff-workspace"
     | "/stock"
@@ -96,7 +96,7 @@ const APP_DEFINITIONS: AppDefinition[] = [
   },
   {
     key: "reports",
-    href: "/reports",
+    href: "/analytics",
     icon: ChartNoAxesCombined,
     tone: "bg-primary/15 text-primary",
   },

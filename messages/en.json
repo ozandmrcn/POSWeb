@@ -8,14 +8,14 @@
     "title": "POSWeb",
     "description": "Order and bill tracking for cafes.",
     "heroTitle": "Run your cafe from the counter",
-    "heroBody": "Tables, bills, menu and reports in one fast, mobile-first POS.",
+    "heroBody": "Tables, bills, menu and analytics in one fast, mobile-first POS.",
     "heroCtaPrimary": "Start free trial",
     "heroCtaSecondary": "Sign in",
     "featuresTitle": "Everything a cafe needs",
     "featureTables": "Table status at a glance",
     "featureBills": "Fast, versioned bills",
     "featureMenu": "Menu with images",
-    "featureReports": "Daily reports",
+    "featureReports": "Daily analytics",
     "howTitle": "How it works",
     "howStep1": "Create your business",
     "howStep2": "Add tables and menu",
@@ -128,7 +128,7 @@
       "tables": "Tables",
       "bills": "Bills",
       "menu": "Menu",
-      "reports": "Reports",
+      "reports": "Analytics",
       "staff": "Staff",
       "profile": "Profile",
       "subscription": "Subscription",
@@ -218,7 +218,7 @@
     "actionsTitle": "Quick actions",
     "newOrder": "New order",
     "editMenu": "Edit menu",
-    "dailyReport": "Daily report",
+    "dailyReport": "Daily analytics",
     "manageTeam": "Manage team"
   },
   "DashboardOS": {
@@ -299,8 +299,8 @@
         "description": "Manage what your cafe serves."
       },
       "reports": {
-        "title": "Reports",
-        "description": "Understand the day at a glance."
+        "title": "Analytics",
+        "description": "Understand the business at a glance."
       },
       "staff": {
         "title": "Staff",
@@ -533,7 +533,7 @@
         "description": "Open the catalog studio."
       },
       "reports": {
-        "label": "Reports",
+        "label": "Analytics",
         "description": "Open business intelligence."
       },
       "staff": {
@@ -863,7 +863,7 @@
   "FeaturesPage": {
     "title": "Features",
     "intro": "Built for cafes.",
-    "items": ["Tables", "Bills", "Menu", "Reports", "Staff"]
+    "items": ["Tables", "Bills", "Menu", "Analytics", "Staff"]
   },
   "ContactPage": {
     "title": "Contact",
@@ -1385,7 +1385,36 @@
       "accepted": "Accepted",
       "failed": "Failed"
     },
-    "removeError": "The item could not be removed."
+    "removeError": "The item could not be removed.",
+    "auditLogEyebrow": "Audit log",
+    "auditLogTitle": "What happened on this order",
+    "auditLogBody": "Every change on this bill is recorded here: who opened it, added or removed items, applied discounts, took payments, and closed or cancelled it.",
+    "auditLogLoading": "Loading history…",
+    "auditLogEmpty": "No actions have been recorded for this bill yet.",
+    "auditLogLoadMore": "Load more",
+    "auditLogLoadingMore": "Loading more…",
+    "auditLogError": "The audit log could not be loaded.",
+    "auditLogErrorBody": "Try again, or continue without the history.",
+    "auditLogAccessDenied": "Your role is not allowed to view this audit log.",
+    "auditLogRetry": "Try again",
+    "auditLogUnknownActor": "Unknown staff",
+    "auditLogActorLabel": "Staff",
+    "auditLogTimeLabel": "Time",
+    "auditLogAction": {
+      "BILL_OPENED": "Bill opened",
+      "ITEM_ADDED": "Item added",
+      "ITEM_REMOVED": "Item removed",
+      "ITEMS_BULK_REMOVED": "Items removed",
+      "BILL_SENT": "Sent to kitchen",
+      "DISCOUNT_APPLIED": "Discount applied",
+      "DISCOUNT_REMOVED": "Discount removed",
+      "PAYMENT_RECORDED": "Payment recorded",
+      "PAYMENT_VOIDED": "Payment voided",
+      "BILL_MOVED": "Bill moved",
+      "BILL_MERGED": "Bills merged",
+      "BILL_CLOSED": "Bill closed",
+      "BILL_CANCELLED": "Bill cancelled"
+    }
   },
   "TablesPage": {
     "loading": "Loading your floor…",
@@ -1743,12 +1772,12 @@
     "errorTitle": "Couldn't load the report",
     "errorBody": "The report could not be loaded. Check your connection and try again.",
     "eyebrow": "Business insights",
-    "title": "Reports",
-    "body": "Daily and range report data for the active business.",
+    "title": "Analytics",
+    "body": "Daily and range analytics data for the active business.",
     "dailyView": "Daily",
     "rangeView": "Range",
-    "viewSelector": "Report view",
-    "dailyTitle": "Daily report",
+    "viewSelector": "Analytics view",
+    "dailyTitle": "Daily analytics",
     "dailyBody": "Pick a day to see its revenue, bill count and breakdowns.",
     "date": "Date",
     "today": "Today",
@@ -1769,7 +1798,7 @@
     "unitsSold": "{count} unit(s) sold",
     "productSalesNone": "No products sold in this period.",
     "dailyChartTitle": "Bill type chart",
-    "rangeTitle": "Range report",
+    "rangeTitle": "Range analytics",
     "rangeBody": "Pick a from/to range to see totals over the range.",
     "fromDate": "From",
     "toDate": "To",
