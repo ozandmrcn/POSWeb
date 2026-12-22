@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  History,
   LayoutGrid,
   PackageSearch,
   QrCode,
@@ -50,6 +51,7 @@ type AppDefinition = {
     | "bills"
     | "menu"
     | "reports"
+    | "analytics"
     | "staff"
     | "staffWorkspace"
     | "stock"
@@ -62,6 +64,7 @@ type AppDefinition = {
     | "/tables"
     | "/bills"
     | "/menu"
+    | "/reports"
     | "/analytics"
     | "/staff"
     | "/staff-workspace"
@@ -96,6 +99,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
   },
   {
     key: "reports",
+    href: "/reports",
+    icon: History,
+    tone: "bg-primary/15 text-primary",
+  },
+  {
+    key: "analytics",
     href: "/analytics",
     icon: ChartNoAxesCombined,
     tone: "bg-primary/15 text-primary",
@@ -229,7 +238,8 @@ export function PosOsHome() {
       );
     if (app.key === "staff" || app.key === "subscription")
       return role === "OWNER";
-    if (app.key === "reports") return role !== "WAITER";
+    if (app.key === "reports" || app.key === "analytics")
+      return role !== "WAITER";
     return true;
   });
   const appPages = Array.from(

@@ -18,6 +18,8 @@ export interface BillListParams {
   tableId?: string;
   billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
   fiscal?: "missing";
+  from?: string;
+  to?: string;
 }
 
 export const billKeys = {
@@ -33,6 +35,8 @@ export const billKeys = {
       params.tableId ?? null,
       params.billType ?? null,
       params.fiscal ?? null,
+      params.from ?? null,
+      params.to ?? null,
     ] as const,
   detail: (businessId: string | null, billId: string) =>
     [...billKeys.all(businessId), "detail", billId] as const,

@@ -56,8 +56,318 @@ const e2eTables = [
   },
 ];
 
-const e2eBills = new Map();
+const e2eBills = new Map([
+  [
+    "bill-e2e-closed-1",
+    {
+      id: "bill-e2e-closed-1",
+      businessId: "biz-e2e-1",
+      tableId: "table-1",
+      billType: "DINE_IN",
+      status: "CLOSED",
+      paymentMethod: "CASH",
+      currency: "TRY",
+      version: 2,
+      items: [
+        {
+          id: "item-e2e-1",
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          unitPriceKurus: 1000,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 2,
+          note: null,
+          lineTotalKurus: 2000,
+        },
+      ],
+      subtotalKurus: 2000,
+      discounts: [
+        {
+          id: "discount-e2e-1",
+          billItemId: null,
+          kind: "FIXED",
+          percentBasisPoints: null,
+          fixedAmountKurus: 200,
+          appliedAmountKurus: 200,
+          reason: "Loyalty",
+          createdByUserId: "u-1",
+          createdAt: "2026-01-01T10:30:00.000Z",
+        },
+      ],
+      discountTotalKurus: 200,
+      payments: [
+        {
+          id: "payment-e2e-1",
+          method: "CASH",
+          amountKurus: 1800,
+          tenderedKurus: 2000,
+          changeDueKurus: 200,
+          unappliedPaymentKurus: 0,
+          terminalReference: null,
+          createdByUserId: "u-1",
+          createdAt: "2026-01-01T11:00:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+      ],
+      paidTotalKurus: 1800,
+      changeDueKurus: 200,
+      remainingTotalKurus: 0,
+      totalKurus: 1800,
+      unappliedPaymentKurus: 0,
+      vatBreakdown: [
+        { vatRatePercent: 10, grossKurus: 1800, vatKurus: 164, netKurus: 1636 },
+      ],
+      openedAt: "2026-01-01T10:00:00.000Z",
+      closedAt: "2026-01-01T11:05:00.000Z",
+      openedOccurredAt: null,
+      closedOccurredAt: "2026-01-01T11:05:00.000Z",
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T11:05:00.000Z",
+    },
+  ],
+  [
+    "bill-e2e-closed-2",
+    {
+      id: "bill-e2e-closed-2",
+      businessId: "biz-e2e-1",
+      tableId: "table-2",
+      billType: "TAKEAWAY",
+      status: "CLOSED",
+      paymentMethod: "CARD",
+      currency: "TRY",
+      version: 1,
+      items: [
+        {
+          id: "item-e2e-2",
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          unitPriceKurus: 1000,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1000,
+        },
+      ],
+      subtotalKurus: 1000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [
+        {
+          id: "payment-e2e-2",
+          method: "CARD",
+          amountKurus: 1000,
+          tenderedKurus: null,
+          changeDueKurus: 0,
+          unappliedPaymentKurus: 0,
+          terminalReference: "TERM-123",
+          createdByUserId: "u-1",
+          createdAt: "2026-01-02T09:05:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+      ],
+      paidTotalKurus: 1000,
+      changeDueKurus: 0,
+      remainingTotalKurus: 0,
+      totalKurus: 1000,
+      unappliedPaymentKurus: 0,
+      vatBreakdown: [
+        { vatRatePercent: 10, grossKurus: 1000, vatKurus: 91, netKurus: 909 },
+      ],
+      openedAt: "2026-01-02T08:30:00.000Z",
+      closedAt: "2026-01-02T09:05:00.000Z",
+      openedOccurredAt: null,
+      closedOccurredAt: "2026-01-02T09:05:00.000Z",
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-02T08:30:00.000Z",
+      updatedAt: "2026-01-02T09:05:00.000Z",
+    },
+  ],
+  [
+    "bill-e2e-cancelled-1",
+    {
+      id: "bill-e2e-cancelled-1",
+      businessId: "biz-e2e-1",
+      tableId: "table-1",
+      billType: "DINE_IN",
+      status: "CANCELLED",
+      paymentMethod: null,
+      currency: "TRY",
+      version: 1,
+      items: [
+        {
+          id: "item-e2e-3",
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          unitPriceKurus: 1000,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1000,
+        },
+      ],
+      subtotalKurus: 1000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [],
+      paidTotalKurus: 0,
+      changeDueKurus: 0,
+      remainingTotalKurus: 1000,
+      totalKurus: 1000,
+      unappliedPaymentKurus: 0,
+      vatBreakdown: [],
+      openedAt: "2026-01-03T12:00:00.000Z",
+      closedAt: null,
+      openedOccurredAt: null,
+      closedOccurredAt: null,
+      cancellationReason: "Customer left",
+      cancelledByUserId: "u-1",
+      cancelledAt: "2026-01-03T12:30:00.000Z",
+      createdAt: "2026-01-03T12:00:00.000Z",
+      updatedAt: "2026-01-03T12:30:00.000Z",
+    },
+  ],
+]);
 const e2eInvoiceRequests = new Map();
+const e2eReceipts = new Map([
+  [
+    "receipt-e2e-1",
+    {
+      id: "receipt-e2e-1",
+      receiptNo: 1,
+      kind: "BILL_SUMMARY",
+      snapshot: {
+        billId: "bill-e2e-closed-1",
+        status: "CLOSED",
+        billType: "DINE_IN",
+        label: null,
+        currency: "TRY",
+        subtotalKurus: 2000,
+        discountTotalKurus: 200,
+        paidTotalKurus: 1800,
+        changeDueKurus: 200,
+        totalKurus: 1800,
+        lines: [
+          {
+            productId: "product-e2e-coffee",
+            productName: "QR coffee",
+            unitPriceKurus: 1000,
+            vatRatePercent: 10,
+            station: "BAR",
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 2000,
+          },
+        ],
+        discounts: [
+          {
+            id: "discount-e2e-1",
+            billItemId: null,
+            kind: "FIXED",
+            percentBasisPoints: null,
+            fixedAmountKurus: 200,
+            appliedAmountKurus: 200,
+            reason: "Loyalty",
+            createdByUserId: "u-1",
+            createdAt: "2026-01-01T10:30:00.000Z",
+          },
+        ],
+        payments: [
+          {
+            id: "payment-e2e-1",
+            method: "CASH",
+            amountKurus: 1800,
+            tenderedKurus: 2000,
+            changeDueKurus: 200,
+            terminalReference: null,
+            createdByUserId: "u-1",
+            createdAt: "2026-01-01T11:00:00.000Z",
+            voidedAt: null,
+            voidReason: null,
+          },
+        ],
+        legalProfile: null,
+        printedAt: "2026-01-01T11:00:00.000Z",
+      },
+      renderedText: "=== receipt text ===",
+      createdByUserId: "u-1",
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: "2026-01-01T11:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    },
+  ],
+  [
+    "receipt-e2e-2",
+    {
+      id: "receipt-e2e-2",
+      receiptNo: 2,
+      kind: "BILL_SUMMARY",
+      snapshot: {
+        billId: "bill-e2e-closed-2",
+        status: "CLOSED",
+        billType: "TAKEAWAY",
+        label: null,
+        currency: "TRY",
+        subtotalKurus: 1000,
+        discountTotalKurus: 0,
+        paidTotalKurus: 1000,
+        changeDueKurus: 0,
+        totalKurus: 1000,
+        lines: [
+          {
+            productId: "product-e2e-coffee",
+            productName: "QR coffee",
+            unitPriceKurus: 1000,
+            vatRatePercent: 10,
+            station: "BAR",
+            quantity: 1,
+            note: null,
+            lineTotalKurus: 1000,
+          },
+        ],
+        discounts: [],
+        payments: [
+          {
+            id: "payment-e2e-2",
+            method: "CARD",
+            amountKurus: 1000,
+            tenderedKurus: null,
+            changeDueKurus: 0,
+            terminalReference: "TERM-123",
+            createdByUserId: "u-1",
+            createdAt: "2026-01-02T09:05:00.000Z",
+            voidedAt: null,
+            voidReason: null,
+          },
+        ],
+        legalProfile: null,
+        printedAt: "2026-01-02T09:05:00.000Z",
+      },
+      renderedText: "=== receipt text ===",
+      createdByUserId: "u-1",
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: "2026-01-02T09:05:00.000Z",
+      updatedAt: "2026-01-02T09:05:00.000Z",
+    },
+  ],
+]);
 const e2eQrMenus = new Map();
 const e2eProducts = [
   {
@@ -737,6 +1047,47 @@ const server = createServer(async (request, response) => {
       data,
       meta: { nextCursor: null, hasMore: false },
     });
+    return;
+  }
+
+  const receiptsListMatch = path.match(
+    /^\/v1\/receipts\/bills\/([^/]+)\/receipts$/,
+  );
+  if (receiptsListMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const billId = receiptsListMatch[1];
+    // columns parameter is accepted but not used in mock
+    url.searchParams.get("columns");
+    const data = [...e2eReceipts.values()].filter(
+      (receipt) => receipt.snapshot.billId === billId,
+    );
+    sendJson(response, 200, {
+      data,
+      total: data.length,
+    });
+    return;
+  }
+
+  const receiptReprintMatch = path.match(/^\/v1\/receipts\/([^/]+)\/reprint$/);
+  if (receiptReprintMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const receiptId = receiptReprintMatch[1];
+    const receipt = e2eReceipts.get(receiptId);
+    if (!receipt) {
+      sendError(response, 404, "NOT_FOUND", "Receipt not found.");
+      return;
+    }
+    const updatedReceipt = {
+      ...receipt,
+      printCount: receipt.printCount + 1,
+      reprintedAt: new Date().toISOString(),
+      reprintedByUserId: auth.user.id,
+      updatedAt: new Date().toISOString(),
+    };
+    e2eReceipts.set(receiptId, updatedReceipt);
+    sendJson(response, 200, updatedReceipt);
     return;
   }
 

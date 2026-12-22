@@ -10,17 +10,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {
-    // Web PLAN 16.4: /reports is the legacy URL for the analytics workspace.
-    // Temporary (307) so PLAN 16.5 can reclaim /reports for the Reports
-    // history screen; a cached 308 would make that impossible. Next passes
-    // the locale segment and any query string through to the destination.
-    return [
-      {
-        source: "/:locale/reports",
-        destination: "/:locale/analytics",
-        permanent: false,
-      },
-    ];
+    // Web PLAN 16.5: /reports is reclaimed as the Reports history screen, so
+    // the 16.4 redirect to /analytics is removed. Analytics keeps its own
+    // canonical route; old /reports links now land on the history screen,
+    // which is the route the design brief assigns to this history.
+    return [];
   },
   // Next 16 blocks HMR/font requests when the dev server is opened from a
   // phone over the LAN. Override this comma-separated list when the machine's

@@ -1237,6 +1237,216 @@ export const handlers = [
         { status: 401 },
       );
     }
+    const url = new URL(request.url);
+    const status = url.searchParams.get("status");
+    const cursor = url.searchParams.get("cursor");
+
+    // PLAN 16.5 history screen: support CLOSED/CANCELLED lists with a simple
+    // two-page cursor so the screen's load-more path is testable. Without a
+    // status the historical single OPEN fixture keeps other tests intact.
+    if (status === "CLOSED") {
+      if (cursor === "page-2") {
+        return HttpResponse.json({
+          data: [
+            {
+              id: "bill-closed-2",
+              tableId: "table-2",
+              billType: "TAKEAWAY",
+              status: "CLOSED",
+              paymentMethod: "CARD",
+              currency: "TRY",
+              version: 1,
+              items: [
+                {
+                  id: "item-2",
+                  productId: "prod-2",
+                  productName: "Espresso",
+                  unitPriceKurus: 4000,
+                  vatRatePercent: 10,
+                  quantity: 1,
+                  note: null,
+                  lineTotalKurus: 4000,
+                },
+              ],
+              subtotalKurus: 4000,
+              discounts: [],
+              discountTotalKurus: 0,
+              payments: [
+                {
+                  id: "payment-2",
+                  method: "CARD",
+                  amountKurus: 4000,
+                  tenderedKurus: null,
+                  changeDueKurus: 0,
+                  unappliedPaymentKurus: 0,
+                  terminalReference: null,
+                  createdByUserId: "user-1",
+                  createdAt: "2026-01-02T09:00:00.000Z",
+                  occurredAt: null,
+                  voidedAt: null,
+                  voidReason: null,
+                  voidedByUserId: null,
+                },
+              ],
+              paidTotalKurus: 4000,
+              changeDueKurus: 0,
+              remainingTotalKurus: 0,
+              totalKurus: 4000,
+              vatBreakdown: [
+                {
+                  vatRatePercent: 10,
+                  grossKurus: 4000,
+                  vatKurus: 364,
+                  netKurus: 3636,
+                },
+              ],
+              openedAt: "2026-01-02T08:50:00.000Z",
+              closedAt: "2026-01-02T09:05:00.000Z",
+              openedOccurredAt: null,
+              closedOccurredAt: "2026-01-02T09:05:00.000Z",
+              cancellationReason: null,
+              cancelledByUserId: null,
+              cancelledAt: null,
+              createdAt: "2026-01-02T08:50:00.000Z",
+              updatedAt: "2026-01-02T09:05:00.000Z",
+            },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        });
+      }
+      return HttpResponse.json({
+        data: [
+          {
+            id: "bill-closed-1",
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "CLOSED",
+            paymentMethod: "CASH",
+            currency: "TRY",
+            version: 2,
+            items: [
+              {
+                id: "item-1",
+                productId: "prod-1",
+                productName: "Latte",
+                unitPriceKurus: 9500,
+                vatRatePercent: 10,
+                quantity: 2,
+                note: null,
+                lineTotalKurus: 19000,
+              },
+            ],
+            subtotalKurus: 19000,
+            discounts: [
+              {
+                id: "discount-1",
+                billItemId: null,
+                kind: "FIXED",
+                percentBasisPoints: null,
+                fixedAmountKurus: 1000,
+                appliedAmountKurus: 1000,
+                reason: "Loyalty",
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T10:30:00.000Z",
+              },
+            ],
+            discountTotalKurus: 1000,
+            payments: [
+              {
+                id: "payment-1",
+                method: "CASH",
+                amountKurus: 18000,
+                tenderedKurus: 20000,
+                changeDueKurus: 2000,
+                unappliedPaymentKurus: 0,
+                terminalReference: null,
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+                occurredAt: null,
+                voidedAt: null,
+                voidReason: null,
+                voidedByUserId: null,
+              },
+            ],
+            paidTotalKurus: 18000,
+            changeDueKurus: 2000,
+            remainingTotalKurus: 0,
+            totalKurus: 18000,
+            vatBreakdown: [
+              {
+                vatRatePercent: 10,
+                grossKurus: 18000,
+                vatKurus: 1636,
+                netKurus: 16364,
+              },
+            ],
+            openedAt: "2026-01-01T10:00:00.000Z",
+            closedAt: "2026-01-01T11:05:00.000Z",
+            openedOccurredAt: null,
+            closedOccurredAt: "2026-01-01T11:05:00.000Z",
+            cancellationReason: null,
+            cancelledByUserId: null,
+            cancelledAt: null,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T11:05:00.000Z",
+          },
+        ],
+        meta: { nextCursor: "page-2", hasMore: true },
+      });
+    }
+    if (status === "CANCELLED") {
+      return HttpResponse.json({
+        data: [
+          {
+            id: "bill-cancelled-1",
+            tableId: "table-3",
+            billType: "DINE_IN",
+            status: "CANCELLED",
+            paymentMethod: null,
+            currency: "TRY",
+            version: 1,
+            items: [
+              {
+                id: "item-3",
+                productId: "prod-3",
+                productName: "Water",
+                unitPriceKurus: 1000,
+                vatRatePercent: 10,
+                quantity: 1,
+                note: null,
+                lineTotalKurus: 1000,
+              },
+            ],
+            subtotalKurus: 1000,
+            discounts: [],
+            discountTotalKurus: 0,
+            payments: [],
+            paidTotalKurus: 0,
+            changeDueKurus: 0,
+            remainingTotalKurus: 1000,
+            totalKurus: 1000,
+            vatBreakdown: [
+              {
+                vatRatePercent: 10,
+                grossKurus: 1000,
+                vatKurus: 91,
+                netKurus: 909,
+              },
+            ],
+            openedAt: "2026-01-03T12:00:00.000Z",
+            closedAt: null,
+            openedOccurredAt: null,
+            closedOccurredAt: null,
+            cancellationReason: "Customer left",
+            cancelledByUserId: "user-1",
+            cancelledAt: "2026-01-03T12:30:00.000Z",
+            createdAt: "2026-01-03T12:00:00.000Z",
+            updatedAt: "2026-01-03T12:30:00.000Z",
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      });
+    }
     return HttpResponse.json({
       data: [
         {

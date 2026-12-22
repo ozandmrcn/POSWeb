@@ -30,6 +30,8 @@ export interface ListBillsOptions {
   tableId?: string;
   billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
   fiscal?: "missing";
+  from?: string;
+  to?: string;
 }
 
 export function listBillsQueryOptions(options: ListBillsOptions = {}) {
@@ -43,6 +45,8 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
       tableId: options.tableId,
       billType: options.billType,
       fiscal: options.fiscal,
+      from: options.from,
+      to: options.to,
     }),
     queryFn: ({ signal }) =>
       manager.withSessionRetry(
@@ -55,6 +59,8 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
               tableId: options.tableId,
               billType: options.billType,
               fiscal: options.fiscal,
+              from: options.from,
+              to: options.to,
             },
             signal,
           }),

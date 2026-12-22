@@ -299,8 +299,12 @@
         "description": "Manage what your cafe serves."
       },
       "reports": {
+        "title": "Reports history",
+        "description": "Walk closed bills, receipts and audit history."
+      },
+      "analytics": {
         "title": "Analytics",
-        "description": "Understand the business at a glance."
+        "description": "Daily and range insights for the business."
       },
       "staff": {
         "title": "Staff",
@@ -533,6 +537,10 @@
         "description": "Open the catalog studio."
       },
       "reports": {
+        "label": "Reports history",
+        "description": "Open closed bills, receipts and audit history."
+      },
+      "analytics": {
         "label": "Analytics",
         "description": "Open business intelligence."
       },
@@ -1845,6 +1853,89 @@
     },
     "noDailyData": "No daily report for this date.",
     "noRangeData": "Select a range to see the report."
+  },
+  "ReportsHistoryPage": {
+    "loading": "Loading history…",
+    "errorTitle": "Couldn't load the history",
+    "errorBody": "The history could not be loaded. Check your connection and try again.",
+    "retry": "Try again",
+    "eyebrow": "Chronological history",
+    "title": "Reports history",
+    "body": "Past closed bills, the receipts issued for them and the audit log of what happened.",
+    "statusLabel": "Bill status",
+    "statusClosed": "Closed",
+    "statusCancelled": "Cancelled",
+    "resultsCount": "{count} bill(s)",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more…",
+    "emptyTitle": "No closed bills here",
+    "emptyDescription": "Closed bills and their receipts appear here as sales are closed.",
+    "emptyCancelledTitle": "No cancelled bills here",
+    "emptyCancelledDescription": "Cancelled bills appear here when a bill is voided.",
+    "closedAt": "Closed",
+    "cancelledAt": "Cancelled",
+    "billType": {
+      "dineIn": "Dine-in",
+      "takeaway": "Takeaway",
+      "counter": "Counter"
+    },
+    "table": "Table",
+    "noTable": "Takeaway / counter",
+    "unknownTable": "Unknown table",
+    "receiptsCount": "{count} receipt(s)",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "orderedAndIssued": "What was ordered and issued",
+    "itemsOrdered": "Items ordered",
+    "note": "Note",
+    "noItems": "No items recorded.",
+    "totals": "Totals",
+    "subtotal": "Subtotal",
+    "discountTotal": "Discount",
+    "total": "Total",
+    "paidTotal": "Paid",
+    "changeDue": "Change",
+    "unappliedPayment": "Unapplied credit",
+    "remainingTotal": "Remaining",
+    "vatBreakdown": "VAT breakdown",
+    "vatRate": "{rate}% VAT",
+    "gross": "Gross",
+    "vat": "VAT",
+    "net": "Net",
+    "noVatBreakdown": "No VAT breakdown recorded.",
+    "discounts": "Discounts",
+    "noDiscounts": "No discounts applied.",
+    "discountKind": {
+      "percent": "Percentage",
+      "fixed": "Fixed"
+    },
+    "payments": "Payments",
+    "noPayments": "No payments recorded.",
+    "paymentMethod": {
+      "cash": "Cash",
+      "card": "Card",
+      "mealVoucher": "Meal voucher",
+      "other": "Other"
+    },
+    "voided": "voided",
+    "voidReason": "Reason: {reason}",
+    "cancellationReason": "Cancellation: {reason}",
+    "issuedReceipts": "Receipts issued",
+    "noReceipts": "No receipts issued for this bill.",
+    "receiptNumber": "Receipt #{number}",
+    "receiptKind": {
+      "billSummary": "Bill summary",
+      "paymentSlip": "Payment slip"
+    },
+    "receiptOriginal": "Original",
+    "receiptCopy": "Copy",
+    "reprintedAt": "Reprinted {date}",
+    "reprint": "Reprint",
+    "reprinting": "Reprinting…",
+    "reprintLabel": "Reprint receipt {number}",
+    "reprintError": "The receipt could not be reprinted.",
+    "receiptSnapshot": "Receipt snapshot",
+    "auditLog": "Audit log"
   },
   "RequestsPage": {
     "loading": "Loading requests…",

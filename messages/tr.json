@@ -299,8 +299,12 @@
         "description": "Kafenizin sunduğu ürünleri yönetin."
       },
       "reports": {
+        "title": "Rapor geçmişi",
+        "description": "Kapanan hesaplar, fişler ve denetim geçmişini inceleyin."
+      },
+      "analytics": {
         "title": "Analitik",
-        "description": "İşletmeyi tek bakışta anlayın."
+        "description": "İşletme için günlük ve aralık görünümler."
       },
       "staff": {
         "title": "Personel",
@@ -533,6 +537,10 @@
         "description": "Ürün kataloğunu açın."
       },
       "reports": {
+        "label": "Rapor geçmişi",
+        "description": "Kapanan hesapları, fişleri ve denetim geçmişini açın."
+      },
+      "analytics": {
         "label": "Analitik",
         "description": "İş zekâsı ekranını açın."
       },
@@ -1845,6 +1853,89 @@
     },
     "noDailyData": "Bu tarihte günlük rapor yok.",
     "noRangeData": "Aralık seçmeden rapor yok."
+  },
+  "ReportsHistoryPage": {
+    "loading": "Geçmiş yükleniyor…",
+    "errorTitle": "Geçmiş yüklenemedi",
+    "errorBody": "Geçmiş yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene",
+    "eyebrow": "Zaman içi geçmiş",
+    "title": "Rapor geçmişi",
+    "body": "Geçmiş kapanan hesaplar, bunlar için kesilen fişler ve olayların denetim kaydı.",
+    "statusLabel": "Hesap durumu",
+    "statusClosed": "Kapalı",
+    "statusCancelled": "İptal",
+    "resultsCount": "{count} hesap",
+    "loadMore": "Daha yükle",
+    "loadingMore": "Daha fazla yükleniyor…",
+    "emptyTitle": "Burada kapalı hesap yok",
+    "emptyDescription": "Kapanan hesaplar ve fişleri, satışlar kapanınca burada görünür.",
+    "emptyCancelledTitle": "Burada iptal edilmiş hesap yok",
+    "emptyCancelledDescription": "Hesap iptal edilince burada görünür.",
+    "closedAt": "Kapalı",
+    "cancelledAt": "İptal",
+    "billType": {
+      "dineIn": "Masa hizmeti",
+      "takeaway": "Paket",
+      "counter": "Tezgah"
+    },
+    "table": "Masa",
+    "noTable": "Paket / tezgah",
+    "unknownTable": "Bilinmeyen masa",
+    "receiptsCount": "{count} fiş",
+    "showDetails": "Ayrıntıları göster",
+    "hideDetails": "Ayrıntıları gizle",
+    "orderedAndIssued": "Ne alındı ne kesildi",
+    "itemsOrdered": "Alınan ürünler",
+    "note": "Not",
+    "noItems": "Kayıtlı ürün yok.",
+    "totals": "Toplamlar",
+    "subtotal": "Ara toplam",
+    "discountTotal": "İndirim",
+    "total": "Toplam",
+    "paidTotal": "Ödenen",
+    "changeDue": "Para üstü",
+    "unappliedPayment": "Uygulanmamış kredi",
+    "remainingTotal": "Kalan",
+    "vatBreakdown": "KDV ayrıştırma",
+    "vatRate": "%{rate} KDV",
+    "gross": "Brüt",
+    "vat": "KDV",
+    "net": "Net",
+    "noVatBreakdown": "KDV ayrıştırması kayıtlı değil.",
+    "discounts": "İndirimler",
+    "noDiscounts": "Uygulanan indirim yok.",
+    "discountKind": {
+      "percent": "Yüzde",
+      "fixed": "Sabit"
+    },
+    "payments": "Ödemeler",
+    "noPayments": "Kayıtlı ödeme yok.",
+    "paymentMethod": {
+      "cash": "Nakit",
+      "card": "Kart",
+      "mealVoucher": "Yemek kartı",
+      "other": "Diğer"
+    },
+    "voided": "iptal",
+    "voidReason": "Sebep: {reason}",
+    "cancellationReason": "İptal sebebi: {reason}",
+    "issuedReceipts": "Kesilen fişler",
+    "noReceipts": "Bu hesap için fiş kesilmedi.",
+    "receiptNumber": "Fiş #{number}",
+    "receiptKind": {
+      "billSummary": "Hesap özeti",
+      "paymentSlip": "Ödeme makbuzu"
+    },
+    "receiptOriginal": "Orijinal",
+    "receiptCopy": "Nüsha",
+    "reprintedAt": "{date} tarihinde yeniden kesildi",
+    "reprint": "Yeniden kes",
+    "reprinting": "Yeniden kesiliyor…",
+    "reprintLabel": "Fiş {number}yi yeniden kes",
+    "reprintError": "Fiş yeniden kesilemedi.",
+    "receiptSnapshot": "Fiş anlık görüntüsü",
+    "auditLog": "Denetim kaydı"
   },
   "RequestsPage": {
     "loading": "İstekler yükleniyor…",
