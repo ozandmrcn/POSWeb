@@ -582,7 +582,13 @@
       }
     },
     "toggleLabel": "Toggle {app} application",
-    "authorityNote": "To reset these preferences, clear this site’s cookies. Hiding an application never removes backend access or changes server data."
+    "authorityNote": "To reset these preferences, clear this site's cookies. Hiding an application never removes backend access or changes server data.",
+    "installAppLabel": "Install app",
+    "installAppAvailable": "Installable",
+    "installAppDescription": "Add POSWeb to your home screen for quick access and a native app experience.",
+    "installAppIosTitle": "Install on iOS",
+    "installAppIosDescription": "Tap the Share button <span role=\"img\" aria-label=\"share icon\"> ⎋ </span> in Safari, then choose \"Add to Home Screen\".",
+    "installAppIosDismiss": "Dismiss"
   },
   "AdminShell": {
     "skipToContent": "Skip to content",

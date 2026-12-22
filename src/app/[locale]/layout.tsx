@@ -12,6 +12,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { SessionProvider } from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/toast";
+import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { Fraunces, Inter } from "next/font/google";
 import { THEME_COOKIE } from "@/lib/theme";
 import "../globals.css";
@@ -106,7 +107,10 @@ export default async function LocaleLayout({
           <SessionProvider>
             {/* One toast viewport for the whole app; its close button gets the
                 localized dismiss label here so feature code never hard-codes it. */}
-            <Toaster closeLabel={t("toast.close")}>{children}</Toaster>
+            <Toaster closeLabel={t("toast.close")}>
+              {children}
+              <ServiceWorkerRegistration />
+            </Toaster>
           </SessionProvider>
         </NextIntlClientProvider>
       </body>

@@ -582,7 +582,13 @@
       }
     },
     "toggleLabel": "{app} uygulamasını aç/kapat",
-    "authorityNote": "Tercihleri sıfırlamak için bu sitenin cookie’lerini temizleyin. Bir uygulamayı gizlemek backend erişimini veya sunucu verisini değiştirmez."
+    "authorityNote": "Tercihleri sıfırlamak için bu sitenin cookie'lerini temizleyin. Bir uygulamayı gizlemek backend erişimini veya sunucu verisini değiştirmez.",
+    "installAppLabel": "Uygulamayı kur",
+    "installAppAvailable": "Kurulabilir",
+    "installAppDescription": "POSWeb'i ana ekrinize ekleyin, hızlı erişim ve yerel uygulama deneyimi için.",
+    "installAppIosTitle": "iOS'ta kur",
+    "installAppIosDescription": "Safari'de Paylaş butonuna <span role=\"img\" aria-label=\"paylaş simgesi\"> ⎋ </span> dokunun, ardından \"Ana Ekrana Ekle\"yi seçin.",
+    "installAppIosDismiss": "Kapat"
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",

@@ -39,6 +39,7 @@ import {
   type OptionalLauncherApp,
 } from "@/features/settings/local-settings";
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
+import { InstallAppButton } from "@/features/settings/components/install-app-button";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
@@ -254,6 +255,7 @@ export function LocalSettingsPage() {
           }}
           toggleLabel={t("toggleLabel", { app: t("fullscreenLabel") })}
         />
+        <InstallAppButton />
       </section>
 
       <section aria-labelledby="navbar-settings-title" className="space-y-4">
