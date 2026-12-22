@@ -2517,8 +2517,14 @@ e-documents on closed bills, defaulting to hidden.
   - Add a touch-friendly 0–9 numeric keypad inside the bill payment workspace with a toggle to switch to native keyboard entry. Keep input text at least `16` px (prevent iOS Safari focus zoom), touch targets `≥ 44×44` px, and convert lira strings to integer kurus without floating-point errors. Never recompute authoritative remaining balance or change on the client.
 
 ### System, PWA, QR, and mobile fixes
-- [ ] Web PLAN 16.11 Add profile selection / "Go to profile" navigation button on `/subscription`.
+- [x] Web PLAN 16.11 Add profile selection / "Go to profile" navigation button on `/subscription`.
   - Allow switching/managing the user's profile or workspace cleanly without mixing user and admin sessions or bypassing `NONE`/`READ_ONLY` entitlement routing.
+  - Added "Go to profile" link in the subscription page header that navigates to `/profile` within the user session (no admin session involved).
+  - Added workspace switcher listing all user businesses with "Switch to this workspace" buttons for non-active workspaces, using the same-origin `/api/auth/switch-business` endpoint.
+  - Switch flow: on success, adopts fresh access token and refetches `me` to update active business without leaving the subscription workspace.
+  - Error handling: shows backend-mapped error via `Banner` when switch fails.
+  - Translation keys added: `goToProfile`, `activeWorkspace`, `switchWorkspace` in both `en` and `tr`.
+  - Unit tests cover: profile link navigation, workspace list/switch, and error mapping.
 - [ ] Web PLAN 16.12 Add Fullscreen toggle control.
   - Use the browser Fullscreen API safely; hide or disable gracefully when unsupported (e.g., iOS Safari non-PWA limitations). Update accessible labels/tooltips in `en`/`tr`.
 - [ ] Web PLAN 16.13 **PWA support** and "Install app" button (**zero new dependencies**).
