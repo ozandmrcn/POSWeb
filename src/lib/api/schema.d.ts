@@ -999,6 +999,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/bills/{billId}/items/bulk-remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Remove multiple items from an open bill atomically */
+    post: operations["BillsController_bulkRemoveItems"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/bills/{billId}/move": {
     parameters: {
       query?: never;
@@ -1014,6 +1031,23 @@ export interface paths {
     head?: never;
     /** Move an open bill to another free table */
     patch: operations["BillsController_move"];
+    trace?: never;
+  };
+  "/v1/bills/{billId}/merge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Merge one open bill into another open bill */
+    post: operations["BillsController_merge"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/v1/bills/{billId}/cancel": {
@@ -1129,6 +1163,23 @@ export interface paths {
     put?: never;
     /** Send an open bill's unsent items to the kitchen/bar */
     post: operations["BillsController_send"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/bills/{billId}/logs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List chronological audit logs for a bill (who opened, added, removed, closed, etc.) */
+    get: operations["BillsController_listLogs"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1273,6 +1324,102 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/table-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["TableRequestsController_list"];
+    put?: never;
+    post: operations["TableRequestsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-requests/{requestId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations["TableRequestsController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-requests/{requestId}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["TableRequestsController_accept"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-requests/{requestId}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["TableRequestsController_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-requests/{requestId}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["TableRequestsController_complete"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-requests/{requestId}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations["TableRequestsController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/reports/daily": {
     parameters: {
       query?: never;
@@ -1299,6 +1446,23 @@ export interface paths {
     };
     /** Read a day's revenue and product sales over a range */
     get: operations["ReportsController_getRange"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/reports/hourly": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Hourly sales progression (00-23 in the business timezone) and current table occupancy */
+    get: operations["ReportsController_getHourly"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1407,6 +1571,92 @@ export interface paths {
     head?: never;
     /** Change a staff member between CASHIER and WAITER */
     patch: operations["StaffMembersController_changeRole"];
+    trace?: never;
+  };
+  "/v1/staff-members/{staffMemberId}/permissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Set per-member permission overrides or working-hours bypass for a staff member */
+    patch: operations["StaffMembersController_updatePermissions"];
+    trace?: never;
+  };
+  "/v1/permissions/catalog": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List all configurable permission keys and their default role mappings */
+    get: operations["PermissionsController_getCatalog"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/permissions/roles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get per-role permissions and working-hours enforcement for the business */
+    get: operations["PermissionsController_getRoles"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/permissions/roles/{role}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Configure permissions and working-hours enforcement for CASHIER or WAITER */
+    put: operations["PermissionsController_updateRole"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/permissions/working-hours": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get business working hours configuration */
+    get: operations["PermissionsController_getWorkingHours"];
+    /** Configure optional business working hours (evaluated in business timezone) */
+    put: operations["PermissionsController_updateWorkingHours"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/v1/profile-avatars": {
@@ -2685,6 +2935,21 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /**
+       * Format: uuid
+       * @description Currently open bill id on this table, or null when idle.
+       */
+      openBillId?: Record<string, never> | null;
+      /**
+       * Format: date-time
+       * @description When the currently open bill was opened, or null when idle.
+       */
+      openedAt?: Record<string, never> | null;
+      /**
+       * @description Elapsed seconds since the current open bill was opened, or null when idle.
+       * @example 1845
+       */
+      openDurationSeconds?: number | null;
     };
     OrderListMetaDto: {
       /** @description Pass as `cursor` to read the next page */
@@ -2781,6 +3046,16 @@ export interface components {
        * @example 19000
        */
       lineTotalKurus: number;
+      /**
+       * Format: uuid
+       * @description User who added this item to the bill, when known.
+       */
+      addedByUserId?: Record<string, never> | null;
+      /**
+       * @description Name snapshot of the user who added this item, when known.
+       * @example Ada Lovelace
+       */
+      addedByUserName?: Record<string, never> | null;
     };
     BillDiscountDto: {
       /**
@@ -3034,8 +3309,33 @@ export interface components {
       label: Record<string, never> | null;
       /** Format: date-time */
       openedAt: string;
+      /**
+       * @description Elapsed seconds from openedAt to now (when OPEN) or to closedAt/cancelledAt.
+       * @example 1845
+       */
+      openDurationSeconds?: number;
+      /**
+       * Format: uuid
+       * @description User who opened the bill, when known.
+       */
+      openedByUserId?: Record<string, never> | null;
+      /**
+       * @description Name snapshot of the user who opened the bill, when known.
+       * @example Ada Lovelace
+       */
+      openedByUserName?: Record<string, never> | null;
       /** Format: date-time */
       closedAt: Record<string, never> | null;
+      /**
+       * Format: uuid
+       * @description User who closed the bill, when known.
+       */
+      closedByUserId?: Record<string, never> | null;
+      /**
+       * @description Name snapshot of the user who closed the bill, when known.
+       * @example Ada Lovelace
+       */
+      closedByUserName?: Record<string, never> | null;
       /**
        * Format: date-time
        * @description Client-reported open time (11.2), when provided.
@@ -3053,6 +3353,11 @@ export interface components {
        * @description The user who cancelled the bill, if it was cancelled
        */
       cancelledByUserId: Record<string, never> | null;
+      /**
+       * @description Name snapshot of the user who cancelled the bill, when known.
+       * @example Ada Lovelace
+       */
+      cancelledByUserName?: Record<string, never> | null;
       /** Format: date-time */
       cancelledAt: Record<string, never> | null;
       /** Format: date-time */
@@ -3083,12 +3388,25 @@ export interface components {
        */
       note?: Record<string, never>;
     };
+    BulkRemoveBillItemsRequestDto: {
+      /** @description Bill item UUIDs to remove atomically. */
+      itemIds: string[];
+    };
     MoveBillRequestDto: {
       /**
        * Format: uuid
        * @description The free, active table to move the bill to
        */
       tableId: string;
+    };
+    MergeBillRequestDto: {
+      /**
+       * Format: uuid
+       * @description The target open bill to merge this bill into.
+       */
+      targetBillId: string;
+      /** @description The target bill version the client last saw (from If-Match). */
+      targetVersion?: number;
     };
     CancelBillRequestDto: {
       /** @example Customer left */
@@ -3194,6 +3512,38 @@ export interface components {
       /** @description Ticket lines grouped by kitchen/bar station. */
       stations: components["schemas"]["SendBillStationDto"][];
       bill: components["schemas"]["BillDto"];
+    };
+    BillAuditLogDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      billId: string;
+      /** @enum {string} */
+      action:
+        | "BILL_OPENED"
+        | "ITEM_ADDED"
+        | "ITEM_REMOVED"
+        | "ITEMS_BULK_REMOVED"
+        | "BILL_SENT"
+        | "DISCOUNT_APPLIED"
+        | "DISCOUNT_REMOVED"
+        | "PAYMENT_RECORDED"
+        | "PAYMENT_VOIDED"
+        | "BILL_MOVED"
+        | "BILL_MERGED"
+        | "BILL_CLOSED"
+        | "BILL_CANCELLED";
+      /** Format: uuid */
+      actorUserId: Record<string, never> | null;
+      /** @example Ada Lovelace */
+      actorUserName: Record<string, never> | null;
+      details?: Record<string, never> | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    ListBillAuditLogsResponseDto: {
+      data: components["schemas"]["BillAuditLogDto"][];
+      meta: components["schemas"]["OrderListMetaDto"];
     };
     CreateReceiptRequestDto: {
       /**
@@ -3629,6 +3979,59 @@ export interface components {
     ListInvoiceRequestsResponseDto: {
       data: components["schemas"]["InvoiceRequestDto"][];
     };
+    TableRequestItemDto: {
+      /** Format: uuid */
+      productId?: string;
+      /** @example 8690000000001 */
+      barcode?: string;
+      /** @example 2 */
+      quantity: number;
+    };
+    CreateTableRequestRequestDto: {
+      /** @enum {string} */
+      type: "SERVICE" | "ADD_ITEMS";
+      /** Format: uuid */
+      tableId: string;
+      /** Format: uuid */
+      billId?: string | null;
+      /** @example Masa su istiyor */
+      note: string;
+      items?: components["schemas"]["TableRequestItemDto"][];
+    };
+    TableRequestDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      tableId: string;
+      /** Format: uuid */
+      billId: Record<string, never> | null;
+      /** @enum {string} */
+      type: "SERVICE" | "ADD_ITEMS";
+      /** @enum {string} */
+      status: "PENDING" | "ACCEPTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+      note: Record<string, never> | null;
+      items: components["schemas"]["TableRequestItemDto"][] | null;
+      /** Format: uuid */
+      createdByUserId: string;
+      /** Format: uuid */
+      handledByUserId: Record<string, never> | null;
+      rejectionReason: Record<string, never> | null;
+      version: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      acceptedAt: Record<string, never> | null;
+      /** Format: date-time */
+      completedAt: Record<string, never> | null;
+      /** Format: date-time */
+      rejectedAt: Record<string, never> | null;
+      /** Format: date-time */
+      cancelledAt: Record<string, never> | null;
+    };
+    ListTableRequestsResponseDto: {
+      data: components["schemas"]["TableRequestDto"][];
+      meta: components["schemas"]["OrderListMetaDto"];
+    };
     BillTypeCountDto: {
       /**
        * @example DINE_IN
@@ -3743,6 +4146,65 @@ export interface components {
        */
       totalDiscountKurus: number;
     };
+    HourlyBucketDto: {
+      /**
+       * @description Hour of the day in the business timezone (00-23)
+       * @example 14
+       */
+      hour: number;
+      /**
+       * @description Closed-bill revenue in kuruş for this hour
+       * @example 19000
+       */
+      totalKurus: number;
+      /**
+       * @description Closed bills in this hour
+       * @example 1
+       */
+      billCount: number;
+      /**
+       * @description Total removed by discounts in this hour, in kuruş
+       * @example 1900
+       */
+      discountTotalKurus: number;
+      /**
+       * @description Total VAT in this hour, in kuruş
+       * @example 1727
+       */
+      vatTotalKurus: number;
+    };
+    TableOccupancyDto: {
+      /**
+       * @description Active tables in the business
+       * @example 6
+       */
+      totalTables: number;
+      /**
+       * @description Active tables with an open bill
+       * @example 2
+       */
+      occupiedTables: number;
+      /**
+       * @description Active tables without an open bill
+       * @example 4
+       */
+      freeTables: number;
+    };
+    HourlySalesDto: {
+      /**
+       * @description Requested business day, YYYY-MM-DD
+       * @example 2026-12-05
+       */
+      date: string;
+      /**
+       * @description IANA timezone used for bucketing
+       * @example Europe/Istanbul
+       */
+      timezone: string;
+      /** @description 24 hourly buckets (00-23), zeros for hours without sales */
+      buckets: components["schemas"]["HourlyBucketDto"][];
+      tableOccupancy: components["schemas"]["TableOccupancyDto"];
+    };
     CreateStaffInviteRequestDto: {
       /**
        * @example CASHIER
@@ -3812,6 +4274,308 @@ export interface components {
        * @enum {string}
        */
       role: "CASHIER" | "WAITER";
+    };
+    UpdateMemberPermissionsRequestDto: {
+      /** @description Set explicit permissions for this staff member, or null to inherit their role permissions. */
+      permissionsOverride?:
+        | (
+            | "TABLES_READ"
+            | "TABLES_WRITE"
+            | "CATALOG_READ"
+            | "CATALOG_WRITE"
+            | "STOCK_READ"
+            | "STOCK_ADJUST"
+            | "QR_MENUS_READ"
+            | "QR_MENUS_WRITE"
+            | "BILLS_READ"
+            | "BILLS_OPEN"
+            | "BILLS_ADD_ITEMS"
+            | "BILLS_REMOVE_ITEMS"
+            | "BILLS_SEND_KITCHEN"
+            | "BILLS_MOVE"
+            | "BILLS_MERGE"
+            | "BILLS_DISCOUNT"
+            | "BILLS_PAYMENT"
+            | "BILLS_VOID_PAYMENT"
+            | "BILLS_CLOSE"
+            | "BILLS_CANCEL"
+            | "RECEIPTS_READ"
+            | "RECEIPTS_CREATE"
+            | "RECEIPTS_REPRINT"
+            | "FISCAL_READ"
+            | "FISCAL_WRITE"
+            | "INVOICES_READ"
+            | "INVOICES_WRITE"
+            | "TABLE_REQUESTS_READ"
+            | "TABLE_REQUESTS_CREATE"
+            | "TABLE_REQUESTS_HANDLE"
+            | "REPORTS_READ"
+          )[]
+        | null;
+      /** @description When true, this member can log in and use POS routes even outside working hours. */
+      bypassWorkingHours?: boolean;
+    };
+    MemberPermissionsDto: {
+      /** Format: uuid */
+      memberId: string;
+      /** Format: uuid */
+      userId: string;
+      /** @enum {string} */
+      role: "CASHIER" | "WAITER";
+      /** @description Explicit member override, or null when inheriting role permissions. */
+      permissionsOverride:
+        | (
+            | "TABLES_READ"
+            | "TABLES_WRITE"
+            | "CATALOG_READ"
+            | "CATALOG_WRITE"
+            | "STOCK_READ"
+            | "STOCK_ADJUST"
+            | "QR_MENUS_READ"
+            | "QR_MENUS_WRITE"
+            | "BILLS_READ"
+            | "BILLS_OPEN"
+            | "BILLS_ADD_ITEMS"
+            | "BILLS_REMOVE_ITEMS"
+            | "BILLS_SEND_KITCHEN"
+            | "BILLS_MOVE"
+            | "BILLS_MERGE"
+            | "BILLS_DISCOUNT"
+            | "BILLS_PAYMENT"
+            | "BILLS_VOID_PAYMENT"
+            | "BILLS_CLOSE"
+            | "BILLS_CANCEL"
+            | "RECEIPTS_READ"
+            | "RECEIPTS_CREATE"
+            | "RECEIPTS_REPRINT"
+            | "FISCAL_READ"
+            | "FISCAL_WRITE"
+            | "INVOICES_READ"
+            | "INVOICES_WRITE"
+            | "TABLE_REQUESTS_READ"
+            | "TABLE_REQUESTS_CREATE"
+            | "TABLE_REQUESTS_HANDLE"
+            | "REPORTS_READ"
+          )[]
+        | null;
+      effectivePermissions: (
+        | "TABLES_READ"
+        | "TABLES_WRITE"
+        | "CATALOG_READ"
+        | "CATALOG_WRITE"
+        | "STOCK_READ"
+        | "STOCK_ADJUST"
+        | "QR_MENUS_READ"
+        | "QR_MENUS_WRITE"
+        | "BILLS_READ"
+        | "BILLS_OPEN"
+        | "BILLS_ADD_ITEMS"
+        | "BILLS_REMOVE_ITEMS"
+        | "BILLS_SEND_KITCHEN"
+        | "BILLS_MOVE"
+        | "BILLS_MERGE"
+        | "BILLS_DISCOUNT"
+        | "BILLS_PAYMENT"
+        | "BILLS_VOID_PAYMENT"
+        | "BILLS_CLOSE"
+        | "BILLS_CANCEL"
+        | "RECEIPTS_READ"
+        | "RECEIPTS_CREATE"
+        | "RECEIPTS_REPRINT"
+        | "FISCAL_READ"
+        | "FISCAL_WRITE"
+        | "INVOICES_READ"
+        | "INVOICES_WRITE"
+        | "TABLE_REQUESTS_READ"
+        | "TABLE_REQUESTS_CREATE"
+        | "TABLE_REQUESTS_HANDLE"
+        | "REPORTS_READ"
+      )[];
+      bypassWorkingHours: boolean;
+    };
+    PermissionCatalogItemDto: {
+      /** @enum {string} */
+      key:
+        | "TABLES_READ"
+        | "TABLES_WRITE"
+        | "CATALOG_READ"
+        | "CATALOG_WRITE"
+        | "STOCK_READ"
+        | "STOCK_ADJUST"
+        | "QR_MENUS_READ"
+        | "QR_MENUS_WRITE"
+        | "BILLS_READ"
+        | "BILLS_OPEN"
+        | "BILLS_ADD_ITEMS"
+        | "BILLS_REMOVE_ITEMS"
+        | "BILLS_SEND_KITCHEN"
+        | "BILLS_MOVE"
+        | "BILLS_MERGE"
+        | "BILLS_DISCOUNT"
+        | "BILLS_PAYMENT"
+        | "BILLS_VOID_PAYMENT"
+        | "BILLS_CLOSE"
+        | "BILLS_CANCEL"
+        | "RECEIPTS_READ"
+        | "RECEIPTS_CREATE"
+        | "RECEIPTS_REPRINT"
+        | "FISCAL_READ"
+        | "FISCAL_WRITE"
+        | "INVOICES_READ"
+        | "INVOICES_WRITE"
+        | "TABLE_REQUESTS_READ"
+        | "TABLE_REQUESTS_CREATE"
+        | "TABLE_REQUESTS_HANDLE"
+        | "REPORTS_READ";
+      /** @example Bills */
+      group: string;
+      /** @example Apply or remove bill/line discounts */
+      description: string;
+    };
+    PermissionCatalogResponseDto: {
+      permissions: components["schemas"]["PermissionCatalogItemDto"][];
+      /** @description Default permissions per role before business customization. */
+      defaults: Record<string, never>;
+    };
+    RolePermissionConfigDto: {
+      /** @enum {string} */
+      role: "CASHIER" | "WAITER";
+      permissions: (
+        | "TABLES_READ"
+        | "TABLES_WRITE"
+        | "CATALOG_READ"
+        | "CATALOG_WRITE"
+        | "STOCK_READ"
+        | "STOCK_ADJUST"
+        | "QR_MENUS_READ"
+        | "QR_MENUS_WRITE"
+        | "BILLS_READ"
+        | "BILLS_OPEN"
+        | "BILLS_ADD_ITEMS"
+        | "BILLS_REMOVE_ITEMS"
+        | "BILLS_SEND_KITCHEN"
+        | "BILLS_MOVE"
+        | "BILLS_MERGE"
+        | "BILLS_DISCOUNT"
+        | "BILLS_PAYMENT"
+        | "BILLS_VOID_PAYMENT"
+        | "BILLS_CLOSE"
+        | "BILLS_CANCEL"
+        | "RECEIPTS_READ"
+        | "RECEIPTS_CREATE"
+        | "RECEIPTS_REPRINT"
+        | "FISCAL_READ"
+        | "FISCAL_WRITE"
+        | "INVOICES_READ"
+        | "INVOICES_WRITE"
+        | "TABLE_REQUESTS_READ"
+        | "TABLE_REQUESTS_CREATE"
+        | "TABLE_REQUESTS_HANDLE"
+        | "REPORTS_READ"
+      )[];
+      /** @description When true (and business workingHoursEnabled is true), this role is blocked outside working hours. */
+      enforceWorkingHours: boolean;
+      /** @description True when the business has saved custom settings for this role. */
+      isCustomized: boolean;
+    };
+    RolePermissionsListResponseDto: {
+      roles: components["schemas"]["RolePermissionConfigDto"][];
+    };
+    UpdateRolePermissionsRequestDto: {
+      permissions: (
+        | "TABLES_READ"
+        | "TABLES_WRITE"
+        | "CATALOG_READ"
+        | "CATALOG_WRITE"
+        | "STOCK_READ"
+        | "STOCK_ADJUST"
+        | "QR_MENUS_READ"
+        | "QR_MENUS_WRITE"
+        | "BILLS_READ"
+        | "BILLS_OPEN"
+        | "BILLS_ADD_ITEMS"
+        | "BILLS_REMOVE_ITEMS"
+        | "BILLS_SEND_KITCHEN"
+        | "BILLS_MOVE"
+        | "BILLS_MERGE"
+        | "BILLS_DISCOUNT"
+        | "BILLS_PAYMENT"
+        | "BILLS_VOID_PAYMENT"
+        | "BILLS_CLOSE"
+        | "BILLS_CANCEL"
+        | "RECEIPTS_READ"
+        | "RECEIPTS_CREATE"
+        | "RECEIPTS_REPRINT"
+        | "FISCAL_READ"
+        | "FISCAL_WRITE"
+        | "INVOICES_READ"
+        | "INVOICES_WRITE"
+        | "TABLE_REQUESTS_READ"
+        | "TABLE_REQUESTS_CREATE"
+        | "TABLE_REQUESTS_HANDLE"
+        | "REPORTS_READ"
+      )[];
+      /** @description Optional. When true, members with this role cannot log in or use POS routes outside business working hours. */
+      enforceWorkingHours?: boolean;
+    };
+    WorkingHoursConfigDto: {
+      /** @description Master switch for business working-hours enforcement. */
+      enabled: boolean;
+      /**
+       * @description Shift start time in HH:mm (business timezone).
+       * @example 09:00
+       */
+      startTime: Record<string, never> | null;
+      /**
+       * @description Shift end time in HH:mm (business timezone). May be earlier than startTime for overnight shifts.
+       * @example 23:00
+       */
+      endTime: Record<string, never> | null;
+      /**
+       * @description Allowed ISO weekdays (1 = Monday .. 7 = Sunday).
+       * @example [
+       *       1,
+       *       2,
+       *       3,
+       *       4,
+       *       5,
+       *       6,
+       *       7
+       *     ]
+       */
+      daysOfWeek: number[];
+      /**
+       * @description Business IANA timezone used to evaluate working hours.
+       * @example Europe/Istanbul
+       */
+      timezone: string;
+    };
+    UpdateWorkingHoursRequestDto: {
+      /** @example true */
+      enabled: boolean;
+      /**
+       * @description Required when enabled=true. Format HH:mm (00:00..23:59).
+       * @example 09:00
+       */
+      startTime?: Record<string, never> | null;
+      /**
+       * @description Required when enabled=true. Format HH:mm (00:00..23:59).
+       * @example 23:00
+       */
+      endTime?: Record<string, never> | null;
+      /**
+       * @description Allowed ISO weekdays (1 = Monday .. 7 = Sunday).
+       * @example [
+       *       1,
+       *       2,
+       *       3,
+       *       4,
+       *       5,
+       *       6,
+       *       7
+       *     ]
+       */
+      daysOfWeek?: number[];
     };
     ProfileAvatarDto: {
       /**
@@ -6240,7 +7004,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Owners/cashiers can inspect all QR menus; waiters can inspect published menus. */
+      /** @description Only an owner, cashier or waiter can inspect QR menus. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6252,7 +7016,10 @@ export interface operations {
   QrMenusController_create: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400. */
+        "x-qr-menu-origin"?: string;
+      };
       path?: never;
       cookie?: never;
     };
@@ -6326,7 +7093,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Owners/cashiers can inspect all QR menus; waiters can inspect published menus. */
+      /** @description Only an owner, cashier or waiter can inspect QR menus. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6367,7 +7134,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Only an owner can delete QR menus. */
+      /** @description Only an owner or cashier can delete QR menus. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6413,7 +7180,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description Only an owner can update QR menus. */
+      /** @description Only an owner or cashier can update QR menus. */
       403: {
         headers: {
           [name: string]: unknown;
@@ -6432,7 +7199,10 @@ export interface operations {
   QrMenusController_getQrPng: {
     parameters: {
       query?: never;
-      header?: never;
+      header?: {
+        /** @description Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400. */
+        "x-qr-menu-origin"?: string;
+      };
       path: {
         qrMenuId: string;
       };
@@ -6807,6 +7577,10 @@ export interface operations {
         tableId?: string;
         /** @description When set to "missing", returns only CLOSED bills that have no successful (OK) fiscal result record. */
         fiscal?: "missing";
+        /** @description Only bills opened at or after this time (inclusive), as an ISO-8601 date-time. */
+        from?: string;
+        /** @description Only bills opened at or before this time (inclusive), as an ISO-8601 date-time. */
+        to?: string;
       };
       header?: never;
       path?: never;
@@ -7035,6 +7809,71 @@ export interface operations {
       };
     };
   };
+  BillsController_bulkRemoveItems: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description A unique key for this bulk removal, retained for 24 hours. */
+        "Idempotency-Key": string;
+        /** @description The bill version the client last saw. */
+        "If-Match": string;
+      };
+      path: {
+        billId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BulkRemoveBillItemsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillDto"];
+        };
+      };
+      /** @description itemIds must contain 1 to 100 unique UUIDs. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only staff of this business can remove items. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bill or one of its items was not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The bill is closed, the version is stale, or recorded payments prevent the removal. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   BillsController_move: {
     parameters: {
       query?: never;
@@ -7085,6 +7924,64 @@ export interface operations {
         content?: never;
       };
       /** @description The bill is closed, the table is inactive or already has an open bill, or the version is stale (VERSION_CONFLICT carries the current bill). */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  BillsController_merge: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description The source bill version the client last saw. */
+        "If-Match"?: string;
+        /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
+        "Idempotency-Key": string;
+      };
+      path: {
+        billId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MergeBillRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an owner or cashier can merge bills. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Source or target bill not found in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A bill is closed, the source or target version is stale (VERSION_CONFLICT carries the current bill), or the bills belong to another business. */
       409: {
         headers: {
           [name: string]: unknown;
@@ -7512,6 +8409,45 @@ export interface operations {
       };
       /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  BillsController_listLogs: {
+    parameters: {
+      query?: {
+        /** @description Opaque cursor from the previous page meta.nextCursor */
+        cursor?: string;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        billId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListBillAuditLogsResponseDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bill not found in this business. */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -8034,6 +8970,175 @@ export interface operations {
       };
     };
   };
+  TableRequestsController_list: {
+    parameters: {
+      query?: {
+        status?:
+          "PENDING" | "ACCEPTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+        type?: "SERVICE" | "ADD_ITEMS";
+        tableId?: string;
+        billId?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListTableRequestsResponseDto"];
+        };
+      };
+    };
+  };
+  TableRequestsController_create: {
+    parameters: {
+      query?: never;
+      header: {
+        "idempotency-key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTableRequestRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableRequestDto"];
+        };
+      };
+    };
+  };
+  TableRequestsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableRequestDto"];
+        };
+      };
+    };
+  };
+  TableRequestsController_accept: {
+    parameters: {
+      query?: never;
+      header: {
+        "if-match": string;
+        "idempotency-key": string;
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableRequestDto"];
+        };
+      };
+    };
+  };
+  TableRequestsController_reject: {
+    parameters: {
+      query?: never;
+      header: {
+        "if-match": string;
+        "idempotency-key": string;
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableRequestDto"];
+        };
+      };
+    };
+  };
+  TableRequestsController_complete: {
+    parameters: {
+      query?: never;
+      header: {
+        "if-match": string;
+        "idempotency-key": string;
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableRequestDto"];
+        };
+      };
+    };
+  };
+  TableRequestsController_cancel: {
+    parameters: {
+      query?: never;
+      header: {
+        "if-match": string;
+        "idempotency-key": string;
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableRequestDto"];
+        };
+      };
+    };
+  };
   ReportsController_getDaily: {
     parameters: {
       query: {
@@ -8083,6 +9188,35 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DailyReportRangeDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  ReportsController_getHourly: {
+    parameters: {
+      query: {
+        /** @description The business day to report on, as YYYY-MM-DD */
+        date: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HourlySalesDto"];
         };
       };
       /** @description Missing or invalid access token. */
@@ -8350,6 +9484,234 @@ export interface operations {
       };
       /** @description The target is the business owner. */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StaffMembersController_updatePermissions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        staffMemberId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateMemberPermissionsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberPermissionsDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an owner can update staff member permissions. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Staff member not found in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PermissionsController_getCatalog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PermissionCatalogResponseDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PermissionsController_getRoles: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RolePermissionsListResponseDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the business owner can view role permissions. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PermissionsController_updateRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        role: "CASHIER" | "WAITER";
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateRolePermissionsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RolePermissionConfigDto"];
+        };
+      };
+      /** @description Invalid role or permission key. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the business owner can update role permissions. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PermissionsController_getWorkingHours: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkingHoursConfigDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the business owner can view working hours. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PermissionsController_updateWorkingHours: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateWorkingHoursRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkingHoursConfigDto"];
+        };
+      };
+      /** @description Invalid working hours payload. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only the business owner can update working hours. */
+      403: {
         headers: {
           [name: string]: unknown;
         };

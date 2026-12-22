@@ -922,6 +922,7 @@
       "validation": "Bazı bilgileri düzeltmeniz gerekiyor. Lütfen formu kontrol edin.",
       "network": "Sunucuya ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
       "sessionExpired": "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.",
+      "outsideWorkingHours": "Bu işlem işletmenin çalışma saatleri dışında yapılamaz.",
       "featureDisabled": "Parola e-posta gönderimi şu anda yapılandırılmamış. Lütfen yöneticiyle iletişime geçin.",
       "passwordResetInvalid": "Bu sıfırlama kodu geçersiz veya süresi dolmuş. Yeni bir kod isteyip tekrar deneyin.",
       "server": "Bizim tarafımızda bir sorun oluştu. Lütfen tekrar deneyin."
@@ -1329,6 +1330,7 @@
     "fiscalChecking": "Kontrol ediliyor…",
     "fiscalDeviceUnavailable": "Mali cihaz henüz bağlı değil",
     "fiscalDeviceUnavailableBody": "Backend'de ÖKC adaptörü yapılandırılmamış. Mali kayıt oluşturulmadı.",
+    "printerOutOfPaper": "Yazıcıda kagıt yok. Kagıt yükleyip tekrar deneyin.",
     "fiscalNoRecords": "Bu hesap için henüz mali sonuç kaydı yok.",
     "fiscalRecordTitle": "Yazdırma sonucu kaydet",
     "fiscalVendor": "Sağlayıcı anahtarı",
@@ -1353,6 +1355,7 @@
     "invoiceBody": "Bu kapalı hesap için e-Arşiv isteğini sıraya alın. Alıcı bilgileri yalnızca backend isteğine gönderilir ve yerelde saklanmaz.",
     "invoiceProviderUnavailable": "E-belge sağlayıcısı henüz bağlı değil",
     "invoiceProviderUnavailableBody": "Backend entegratörü devre dışı olduğu için fatura isteği oluşturulmadı.",
+    "edocumentUnavailable": "E-belge sağlayıcısı şu anda kullanılabilir değil.",
     "invoiceNoRequests": "Bu hesap için henüz fatura isteği oluşturulmadı.",
     "invoiceAttempts": "{count, plural, =1 {1 deneme} other {# deneme}}",
     "invoiceDetail": "İstek detayları",

@@ -922,6 +922,7 @@
       "validation": "Some details need correction. Please check the form.",
       "network": "Could not reach the server. Check your connection and try again.",
       "sessionExpired": "Your session expired. Please sign in again.",
+      "outsideWorkingHours": "This action is not allowed outside the business's working hours.",
       "featureDisabled": "Password email delivery is not configured right now. Please contact the administrator.",
       "passwordResetInvalid": "This reset code is invalid or expired. Request a new code and try again.",
       "server": "Something went wrong on our side. Please try again."
@@ -1329,6 +1330,7 @@
     "fiscalChecking": "Checking…",
     "fiscalDeviceUnavailable": "Fiscal device not connected yet",
     "fiscalDeviceUnavailableBody": "The backend has no ÖKC adapter configured. No fiscal result was created.",
+    "printerOutOfPaper": "Printer is out of paper. Load paper and try again.",
     "fiscalNoRecords": "No fiscal result has been recorded for this bill.",
     "fiscalRecordTitle": "Record a print result",
     "fiscalVendor": "Vendor key",
@@ -1353,6 +1355,7 @@
     "invoiceBody": "Queue an e-Archive request for this closed bill. Buyer details are sent only to the backend request and are not stored locally.",
     "invoiceProviderUnavailable": "E-document provider is not connected yet",
     "invoiceProviderUnavailableBody": "The backend integrator is disabled, so no invoice request was created.",
+    "edocumentUnavailable": "E-document provider is not available right now.",
     "invoiceNoRequests": "No invoice request has been created for this bill.",
     "invoiceAttempts": "{count, plural, =1 {1 attempt} other {# attempts}}",
     "invoiceDetail": "Request details",

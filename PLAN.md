@@ -2447,3 +2447,60 @@ e-documents on closed bills, defaulting to hidden.
   - Viewports/locales: no authenticated browser viewport was run; mandatory viewport matrix, both
     locales, both themes, 200% zoom and real devices remain unverified.
 
+
+## Phase 16: Backend Phase 16/17 integration, Overview/Analytics/Reports split, table/payment UX, PWA, and mobile fixes
+
+> Workflow reminder: Follow `AGENTS.md` strictly — one item per task, Conventional Commits, English for all code/identifiers/comments/tests/docs/commits (only `messages/en.json` and `messages/tr.json` hold Turkish copy; Turkish summary reports in chat are fine). Audit existing code and `docs/openapi.json` first, never edit `src/lib/api/schema.d.ts` by hand, keep one custom hook per endpoint under `src/features/<area>/hooks/`, use semantic tokens from `globals.css` (D8/D9), never add dependencies without owner approval, extend `tests/e2e/mock-backend.mjs` for new endpoints, update `docs/API-ENDPOINT-COVERAGE.md` and `docs/BACKEND-PARITY-MATRIX.md` where applicable, prove each new test can fail with a mutation check, and verify all mandatory viewports (320×568 through 1440×900), both locales, and both themes.
+
+### Backend Phase 16 integration
+- [x] Web PLAN 16.0 Refresh OpenAPI snapshot and generated types (`docs/openapi.json` and `npm run api:types`).
+  - Fetched `GET http://localhost:3000/docs-json` from the locally started backend monolith and replaced `docs/openapi.json` (71 paths / 102 schemas -> 106 paths / 160 schemas), regenerated `src/lib/api/schema.d.ts` via `npm run api:types`, and updated `docs/openapi.README.md` (snapshot date 2026-12-22, backend commit `ca54fd2`).
+  - Mapped new backend error codes in the central `ApiErrorCode` list (`src/lib/api/types.ts`): `OUTSIDE_WORKING_HOURS`, `EDOCUMENT_UNAVAILABLE`, `PRINTER_OUT_OF_PAPER`, with `en`/`tr` translations in `messages/en.json` and `messages/tr.json`.
+  - Backend commit `ca54fd2` is newer than the previous snapshot commit `4b01dcb`. Phase 17 endpoints ARE already published in the snapshot: `GET /v1/reports/hourly` (17.2) and `PATCH/POST /v1/bills/{billId}/merge` (17.1).
+  - Commit: pending
+  - Checks: lint --max-warnings=0, format:check, typecheck, i18n:check, npm test (559 passed), npm run build all pass. No UI changed, so e2e and the mandatory viewport matrix were not re-run for this item.
+  - Not verified: live backend beyond the local fetch used to pull the snapshot (the snapshot itself comes from the running local monolith), real devices, hosted environment.
+  - Backend gaps/questions found: `OUTSIDE_WORKING_HOURS` is a runtime guard code emitted by the backend (`subscription-entitlement.guard.ts`, `auth.service.ts`) but is not declared as a documented OpenAPI response code; it is mapped in the client type and translations so the UI can branch on it when it arrives. `docs/API-ENDPOINT-COVERAGE.md` and `docs/BACKEND-PARITY-MATRIX.md` still reference the old snapshot (commit `4b01dcb`, 102/114 methods) and will be refreshed by the consuming Phase 16.1-16.3 items once they add UI for the new endpoints, per AGENTS.md (coverage docs update when a change adds/completes UI for a backend feature).
+- [ ] Web PLAN 16.1 Role permissions and working hours management UI (under `/settings` or `/staff` — match existing structure).
+  - Build custom hooks under `src/features/<area>/hooks/` for `GET /v1/permissions/catalog`, `GET/PUT /v1/permissions/roles/{role}`, `GET/PUT /v1/permissions/working-hours`, and `PATCH /v1/staff-members/{id}/permissions`.
+  - Enforce `FULL`/`READ_ONLY`/`NONE` access states, role gating, zod validation mirroring backend constraints, and translated `403 OUTSIDE_WORKING_HOURS` handling on login and protected screens.
+- [ ] Web PLAN 16.2 Table and bill open-duration and actor snapshot display.
+  - Render server-provided `openDurationSeconds` and `openedByUserName` / `addedByUserName` (and `closedByUserName` where returned) on table cards and bill details. Never derive authoritative duration/actor state from guessed client values if missing; render clean fallbacks for older records.
+- [ ] Web PLAN 16.3 Bill audit log timeline (`GET /v1/bills/{billId}/logs`).
+  - Show a cursor-paginated ("load more") timeline inside the bill detail workspace for authorized roles (`OWNER` / backend-permitted roles), handling `403`, empty, loading, and error states cleanly in both themes and locales.
+
+### Overview, Analytics, and Reports separation
+> Prerequisite (`AGENTS.md`): Update `docs/POS-OPERATING-SYSTEM-DESIGN.md` to document the distinct role and interaction model of **Overview**, **Analytics**, and **Reports** before coding `16.4`–`16.6`.
+
+- [ ] Web PLAN 16.4 Rename `/reports` to **Analytics** (keeping existing redirect compatibility if the route path changes to `/analytics`).
+  - Update launcher/dock/sidebar labels, headings, metadata, and `messages/en.json` + `messages/tr.json` keys (`npm run i18n:check`). Verify existing report tests and redirects.
+- [ ] Web PLAN 16.5 Build **Reports** history screen (past closed bills, receipts, and owner logs).
+  - List closed bills and issued receipts chronologically by date/hour with cursor pagination and expandable details showing what was ordered/issued per timestamp, plus explicit user-triggered receipt reprint (marked as copy, preserving backend non-fiscal wording).
+  - Expose append-only correction/void or audit log views only where supported by backend OpenAPI endpoints (`POSBackend` 17.3); never show hard-delete actions unless the backend contract explicitly supports them.
+- [ ] Web PLAN 16.6 Build **Overview** screen (live table occupancy + hourly progression chart).
+  - Display live table occupancy summary and a left-to-right hourly sales progression chart (`00`–`23` hourly nodes). Connect to `POSBackend` 17.2 (`GET /v1/reports/hourly`) once available in `docs/openapi.json`; until then, render an explicitly labelled preview/fallback state so placeholder data never looks like backend truth. Lazy-load chart code to protect mobile bundle size.
+
+### Tables, fast ordering, and payment UX
+- [ ] Web PLAN 16.7 Occupied table visual distinction using semantic theme tokens.
+  - Define or reuse semantic CSS tokens in `src/app/globals.css` (no hard-coded hex values in components, preserving D8 copper identity and D9 dark default) so occupied tables have a clear filled background contrast in **both** dark and light modes, meeting WCAG 2.2 AA text/icon contrast.
+- [ ] Web PLAN 16.8 Compact open-bill banner/action bar on portrait phones (`/tables`).
+  - Reduce the vertical height of the "Continue" / open-bill workspace container on phone portrait viewports (`320×568`–`430×932`) while keeping touch targets at least `44×44` px (`48` px for primary POS actions), `8` px spacing, and safe-area insets intact.
+- [ ] Web PLAN 16.9 Direct table-to-order flow and occupied-table quick action menu (`...`).
+  - Tapping a table opens that table's dedicated order entry view (separate from the payment view).
+  - Add a top-right overflow (`...`) trigger on occupied tables opening a bottom sheet on phones and centered dialog from `md` with: cancel bill, move table, pay, quick pay, explicit print trigger, merge tables, and transfer bill (connecting merge/transfer to `POSBackend` 17.1 once in OpenAPI, or showing a clear unavailable state if not yet published). Use `If-Match` and `Idempotency-Key` with the `crypto.getRandomValues()` fallback for HTTP/Tailscale dev.
+  - **Rule conflict checkpoint (`AGENTS.md` — do not guess):** Automatic receipt printing on waiter order save conflicts with `AGENTS.md` (*"Never print automatically. Receipt printing is always an explicit user action, after payment."*). Implement at most a setting (default **off**) that prompts an explicit print action or creates a non-fiscal `KITCHEN_TICKET` snapshot for a local print bridge only if the backend supports it — **stop and wait for an owner decision in `docs/DECISIONS.md` and an `AGENTS.md` amendment** before implementing silent automatic printing.
+- [ ] Web PLAN 16.10 Payment **0–9 Numpad** with keyboard input toggle.
+  - Add a touch-friendly 0–9 numeric keypad inside the bill payment workspace with a toggle to switch to native keyboard entry. Keep input text at least `16` px (prevent iOS Safari focus zoom), touch targets `≥ 44×44` px, and convert lira strings to integer kurus without floating-point errors. Never recompute authoritative remaining balance or change on the client.
+
+### System, PWA, QR, and mobile fixes
+- [ ] Web PLAN 16.11 Add profile selection / "Go to profile" navigation button on `/subscription`.
+  - Allow switching/managing the user's profile or workspace cleanly without mixing user and admin sessions or bypassing `NONE`/`READ_ONLY` entitlement routing.
+- [ ] Web PLAN 16.12 Add Fullscreen toggle control.
+  - Use the browser Fullscreen API safely; hide or disable gracefully when unsupported (e.g., iOS Safari non-PWA limitations). Update accessible labels/tooltips in `en`/`tr`.
+- [ ] Web PLAN 16.13 **PWA support** and "Install app" button (**zero new dependencies**).
+  - Implement using Next.js 16 built-in Web App Manifest support (`manifest`), icons, and a minimal hand-written service worker (read `node_modules/next/dist/docs/` first). Do **not** install `next-pwa`/Serwist/Workbox without owner approval.
+  - Security rule (`AGENTS.md`): the service worker must **never** cache access/refresh tokens, authenticated API responses, or tenant data — keep the web client online-only as defined in D10. Provide a `beforeinstallprompt`-based "Install app" button in settings/shortcuts where supported (and safe fallback guidance where unavailable).
+- [ ] Web PLAN 16.14 QR menu URL preview/origin fix.
+  - Ensure in-app QR preview/local-dev links reflect `window.location.origin` (or backend-validated allow-listed origin per `POSBackend` 17.5) instead of leaking a stale Tailscale URL, while **keeping printed QR links pinned to `PUBLIC_WEB_URL` and the locale-less `/qr-menu/{id}` redirect intact**.
+- [ ] Web PLAN 16.15 Diagnose and fix mobile photo upload failure (product/profile images).
+  - Audit the existing upload component, `accept` attribute, HEIC/JPEG/PNG/WebP handling, client resizing, multipart request encoding, and 2 MiB limit on mobile browsers (iOS Safari / Android Chrome). Map `IMAGE_TOO_LARGE`, `UNSUPPORTED_IMAGE_TYPE`, `EMPTY_IMAGE_FILE`, and `INVALID_IMAGE_FILE` cleanly. Remember the `AGENTS.md` test gotcha: hook tests uploading files must use Node's `File` so MSW can read the bytes. Report anything requiring a physical phone check under **Not verified**.
