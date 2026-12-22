@@ -15,6 +15,7 @@ import {
   Check,
   CircleAlert,
   Clock,
+  MoreVertical,
   Pencil,
   Plus,
   ReceiptText,
@@ -48,6 +49,7 @@ import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
+import { TableBillActionsMenu } from "./table-bill-actions-menu";
 
 type EditorState = {
   id?: string;
@@ -107,8 +109,9 @@ export function TablesPageContent() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [menuTableId, setMenuTableId] = useState<string | null>(null);
 
-  const tableRows = tables.data?.data ?? [];
+  const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
   const openBillByTable = useMemo(
     () =>
       new Map(
@@ -127,6 +130,49 @@ export function TablesPageContent() {
   const canWrite = tableIsWritable(me.data?.userRole, me.data?.businessStatus);
   const loading =
     !signedIn || me.isLoading || tables.isLoading || openBills.isLoading;
+
+  const freeTables = useMemo(
+    () =>
+      tableRows.filter(
+        (table) => table.isActive && !openBillByTable.has(table.id),
+      ),
+    [tableRows, openBillByTable],
+  );
+
+  const mergeTargetsForTable = useMemo(
+    () =>
+      (openBills.data?.data ?? []).filter(
+        (bill) =>
+          (bill.tableId as string | null) !== (menuTableId ?? "") &&
+          bill.status === "OPEN",
+      ),
+    [openBills.data?.data, menuTableId],
+  );
+
+  const handleTableTap = (
+    table: Table,
+    bill: typeof openBillByTable extends Map<string, infer V>
+      ? V
+      : never | undefined,
+  ) => {
+    if (bill) {
+      router.push(`/${locale}/tables/${table.id}/order`);
+    } else {
+      setSelectedTableId(table.id);
+    }
+  };
+
+  const openMenu = (tableId: string) => {
+    setMenuTableId(tableId);
+  };
+
+  const closeMenu = () => {
+    setMenuTableId(null);
+  };
+
+  const handleActionComplete = () => {
+    closeMenu();
+  };
 
   if (loading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -279,88 +325,118 @@ export function TablesPageContent() {
             </div>
           ) : (
             <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {tableRows.map((table) => {
-                const bill = openBillByTable.get(table.id as string | null);
+              {tableRows.map((table: Table) => {
+                const bill = openBillByTable.get(
+                  table.id,
+                ) as typeof openBillByTable extends Map<string, infer V>
+                  ? V
+                  : never | undefined;
                 const selected = table.id === selectedTableId;
                 const seats = tableSeats(table);
                 const numericName = /^\d+$/.test(table.name.trim());
+                const tableRecord = table as Record<string, unknown>;
+                const billRecord = bill as Record<string, unknown> | undefined;
+                const billOpenDuration =
+                  typeof billRecord?.openDurationSeconds === "number"
+                    ? (billRecord.openDurationSeconds as number)
+                    : undefined;
+                const tableOpenDuration =
+                  typeof tableRecord.openDurationSeconds === "number"
+                    ? (tableRecord.openDurationSeconds as number)
+                    : undefined;
                 const duration = bill
                   ? formatDuration(
-                      table.openDurationSeconds ?? bill.openDurationSeconds,
+                      tableOpenDuration ?? billOpenDuration,
                       (key, values) => snapshotT(key, values),
                     )
                   : null;
                 const actor = bill
-                  ? optionalString(bill.openedByUserName)
+                  ? optionalString(
+                      typeof billRecord?.openedByUserName === "string"
+                        ? (billRecord.openedByUserName as string)
+                        : null,
+                    )
                   : null;
                 return (
                   <article
                     key={table.id}
                     className={`min-w-0 rounded-xl border p-2.5 transition-colors ${selected ? "border-primary ring-2 ring-primary/20" : bill ? "bg-status-occupied/8" : "bg-background"} ${!table.isActive ? "opacity-60" : ""}`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTableId(table.id)}
-                      className="flex min-h-24 w-full min-w-0 flex-col items-start justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      <div
-                        className={`flex w-full min-w-0 gap-2 ${numericName ? "justify-end" : "items-start justify-between"}`}
+                    <div className="flex w-full min-w-0 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleTableTap(table, bill)}
+                        className="flex-1 min-w-0 min-h-24 flex-col items-start justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
-                        {!numericName && (
-                          <span className="min-w-0 truncate text-sm font-semibold sm:text-base">
-                            {table.name}
+                        <div
+                          className={`flex w-full min-w-0 gap-2 ${numericName ? "justify-end" : "items-start justify-between"}`}
+                        >
+                          {!numericName && (
+                            <span className="min-w-0 truncate text-sm font-semibold sm:text-base">
+                              {table.name}
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-4 ${bill ? "bg-status-occupied/15 text-status-occupied" : "bg-status-free/15 text-status-free"}`}
+                          >
+                            {bill ? (
+                              <CircleAlert
+                                aria-hidden="true"
+                                className="size-3"
+                              />
+                            ) : (
+                              <Check aria-hidden="true" className="size-3" />
+                            )}
+                            {bill ? t("occupied") : t("free")}
+                          </span>
+                        </div>
+                        {numericName && (
+                          <span className="flex min-h-10 w-full flex-1 items-center justify-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                            {table.name.trim()}
                           </span>
                         )}
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-4 ${bill ? "bg-status-occupied/15 text-status-occupied" : "bg-status-free/15 text-status-free"}`}
-                        >
-                          {bill ? (
-                            <CircleAlert
-                              aria-hidden="true"
-                              className="size-3"
-                            />
-                          ) : (
-                            <Check aria-hidden="true" className="size-3" />
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+                          <Users
+                            aria-hidden="true"
+                            className="size-3.5 shrink-0"
+                          />
+                          <span className="truncate">
+                            {seats
+                              ? t("seats", { count: seats })
+                              : t("seatsUnknown")}
+                          </span>
+                          {bill && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <Clock
+                                aria-hidden="true"
+                                className="size-3 shrink-0"
+                              />
+                              <span className="truncate">
+                                {duration ?? t("unknownDuration")}
+                              </span>
+                              {actor && (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="truncate">{actor}</span>
+                                </>
+                              )}
+                            </>
                           )}
-                          {bill ? t("occupied") : t("free")}
-                        </span>
-                      </div>
-                      {numericName && (
-                        <span className="flex min-h-10 w-full flex-1 items-center justify-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                          {table.name.trim()}
-                        </span>
+                        </div>
+                      </button>
+                      {bill && canWrite && (
+                        <button
+                          type="button"
+                          aria-label={t("tableActions")}
+                          onClick={() => openMenu(table.id)}
+                          className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground shrink-0 self-start mt-2"
+                        >
+                          <MoreVertical aria-hidden="true" className="size-4" />
+                        </button>
                       )}
-                      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground sm:text-sm">
-                        <Users
-                          aria-hidden="true"
-                          className="size-3.5 shrink-0"
-                        />
-                        <span className="truncate">
-                          {seats
-                            ? t("seats", { count: seats })
-                            : t("seatsUnknown")}
-                        </span>
-                        {bill && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <Clock
-                              aria-hidden="true"
-                              className="size-3 shrink-0"
-                            />
-                            <span className="truncate">
-                              {duration ?? t("unknownDuration")}
-                            </span>
-                            {actor && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="truncate">{actor}</span>
-                              </>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </button>
-                    {canWrite && (
+                    </div>
+                    {canWrite && !bill && (
                       <div className="mt-2 flex justify-end gap-1.5 border-t pt-2">
                         <button
                           type="button"
@@ -388,6 +464,19 @@ export function TablesPageContent() {
                           <Trash2 aria-hidden="true" className="size-4" />
                         </button>
                       </div>
+                    )}
+                    {menuTableId === table.id && bill && (
+                      <TableBillActionsMenu
+                        bill={bill}
+                        businessId={businessId}
+                        open={true}
+                        onOpenChange={closeMenu}
+                        freeTables={freeTables}
+                        mergeTargets={mergeTargetsForTable.filter(
+                          (b) => (b.tableId as string | null) !== table.id,
+                        )}
+                        onActionComplete={handleActionComplete}
+                      />
                     )}
                   </article>
                 );

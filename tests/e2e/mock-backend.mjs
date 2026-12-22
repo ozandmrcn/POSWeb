@@ -794,6 +794,201 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/reports/hourly" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const date = url.searchParams.get("date");
+    if (!date) {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "A report date is required.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      date,
+      timezone: "Europe/Istanbul",
+      buckets: [
+        {
+          hour: 0,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 1,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 2,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 3,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 4,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 5,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 6,
+          totalKurus: 4500,
+          billCount: 1,
+          discountTotalKurus: 0,
+          vatTotalKurus: 409,
+        },
+        {
+          hour: 7,
+          totalKurus: 12000,
+          billCount: 2,
+          discountTotalKurus: 0,
+          vatTotalKurus: 1091,
+        },
+        {
+          hour: 8,
+          totalKurus: 34000,
+          billCount: 5,
+          discountTotalKurus: 1000,
+          vatTotalKurus: 3000,
+        },
+        {
+          hour: 9,
+          totalKurus: 58000,
+          billCount: 8,
+          discountTotalKurus: 2000,
+          vatTotalKurus: 5091,
+        },
+        {
+          hour: 10,
+          totalKurus: 72000,
+          billCount: 10,
+          discountTotalKurus: 2500,
+          vatTotalKurus: 6364,
+        },
+        {
+          hour: 11,
+          totalKurus: 91000,
+          billCount: 12,
+          discountTotalKurus: 3000,
+          vatTotalKurus: 8091,
+        },
+        {
+          hour: 12,
+          totalKurus: 134000,
+          billCount: 18,
+          discountTotalKurus: 4000,
+          vatTotalKurus: 11818,
+        },
+        {
+          hour: 13,
+          totalKurus: 128000,
+          billCount: 17,
+          discountTotalKurus: 3800,
+          vatTotalKurus: 11273,
+        },
+        {
+          hour: 14,
+          totalKurus: 89000,
+          billCount: 11,
+          discountTotalKurus: 2500,
+          vatTotalKurus: 7909,
+        },
+        {
+          hour: 15,
+          totalKurus: 67000,
+          billCount: 9,
+          discountTotalKurus: 2000,
+          vatTotalKurus: 5909,
+        },
+        {
+          hour: 16,
+          totalKurus: 54000,
+          billCount: 7,
+          discountTotalKurus: 1500,
+          vatTotalKurus: 4773,
+        },
+        {
+          hour: 17,
+          totalKurus: 48000,
+          billCount: 6,
+          discountTotalKurus: 1200,
+          vatTotalKurus: 4227,
+        },
+        {
+          hour: 18,
+          totalKurus: 39000,
+          billCount: 5,
+          discountTotalKurus: 1000,
+          vatTotalKurus: 3455,
+        },
+        {
+          hour: 19,
+          totalKurus: 31000,
+          billCount: 4,
+          discountTotalKurus: 800,
+          vatTotalKurus: 2727,
+        },
+        {
+          hour: 20,
+          totalKurus: 22000,
+          billCount: 3,
+          discountTotalKurus: 500,
+          vatTotalKurus: 1955,
+        },
+        {
+          hour: 21,
+          totalKurus: 14000,
+          billCount: 2,
+          discountTotalKurus: 300,
+          vatTotalKurus: 1227,
+        },
+        {
+          hour: 22,
+          totalKurus: 8000,
+          billCount: 1,
+          discountTotalKurus: 200,
+          vatTotalKurus: 727,
+        },
+        {
+          hour: 23,
+          totalKurus: 3000,
+          billCount: 1,
+          discountTotalKurus: 100,
+          vatTotalKurus: 273,
+        },
+      ],
+      tableOccupancy: {
+        totalTables: 8,
+        occupiedTables: 3,
+        freeTables: 5,
+      },
+    });
+    return;
+  }
+
   if (path === "/v1/businesses" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -1066,6 +1261,76 @@ const server = createServer(async (request, response) => {
       data,
       total: data.length,
     });
+    return;
+  }
+
+  if (receiptsListMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const billId = receiptsListMatch[1];
+    const bill = e2eBills.get(billId);
+    if (!bill) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const kind = body.kind ?? "BILL_SUMMARY";
+    if (kind === "PAYMENT_SLIP" && bill.status !== "CLOSED") {
+      sendError(response, 409, "BILL_NOT_CLOSED", "Bill is not closed.");
+      return;
+    }
+    if (kind === "PAYMENT_SLIP" && bill.remainingTotalKurus > 0) {
+      sendError(
+        response,
+        409,
+        "BILL_NOT_FULLY_PAID",
+        "Bill is not fully paid.",
+      );
+      return;
+    }
+    sequence += 1;
+    const receiptNo = e2eReceipts.size + 1;
+    const now = new Date().toISOString();
+    const receipt = {
+      id: `receipt-e2e-${sequence}`,
+      receiptNo,
+      kind,
+      snapshot: {
+        billId: bill.id,
+        status: bill.status,
+        billType: bill.billType,
+        label: bill.label,
+        currency: bill.currency,
+        subtotalKurus: bill.subtotalKurus,
+        discountTotalKurus: bill.discountTotalKurus,
+        paidTotalKurus: bill.paidTotalKurus,
+        changeDueKurus: bill.changeDueKurus,
+        totalKurus: bill.totalKurus,
+        lines: bill.items.map((item) => ({
+          productId: item.productId,
+          productName: item.productName,
+          unitPriceKurus: item.unitPriceKurus,
+          vatRatePercent: item.vatRatePercent,
+          station: item.station,
+          quantity: item.quantity,
+          note: item.note,
+          lineTotalKurus: item.lineTotalKurus,
+        })),
+        discounts: bill.discounts,
+        payments: bill.payments,
+        legalProfile: null,
+        printedAt: now,
+      },
+      renderedText: `=== receipt ${receiptNo} (${kind}) ===`,
+      createdByUserId: auth.user.id,
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    e2eReceipts.set(receipt.id, receipt);
+    sendJson(response, 200, receipt);
     return;
   }
 
@@ -1351,6 +1616,33 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  const billCancelMatch = path.match(/^\/v1\/bills\/([^/]+)\/cancel$/);
+  if (billCancelMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billCancelMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (existing.status !== "OPEN") {
+      sendError(response, 409, "VERSION_CONFLICT", "Bill is not open.");
+      return;
+    }
+    const body = await readJson(request);
+    const updated = {
+      ...existing,
+      status: "CANCELLED",
+      cancellationReason: body.reason ?? "Cancelled",
+      cancelledByUserId: auth.user.id,
+      cancelledAt: new Date().toISOString(),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
   const invoiceListMatch = path.match(/^\/v1\/bills\/([^/]+)\/invoices$/);
   if (invoiceListMatch && request.method === "GET") {
     const auth = requireAuth(request, response);
@@ -1520,6 +1812,115 @@ const server = createServer(async (request, response) => {
     e2eBills.set(updated.id, updated);
     broadcastBillUpdated(auth.user.businessId, updated, previousTableId);
     sendJson(response, 200, updated);
+    return;
+  }
+
+  const mergeMatch = path.match(/^\/v1\/bills\/([^/]+)\/merge$/);
+  if (mergeMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const sourceBill = e2eBills.get(mergeMatch[1]);
+    if (!sourceBill) {
+      sendError(response, 404, "NOT_FOUND", "Source bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const targetBillId = body.targetBillId;
+    const targetBill = e2eBills.get(targetBillId);
+    if (!targetBill) {
+      sendError(response, 404, "NOT_FOUND", "Target bill not found.");
+      return;
+    }
+    if (sourceBill.status !== "OPEN" || targetBill.status !== "OPEN") {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "One or both bills are not open.",
+      );
+      return;
+    }
+    if (sourceBill.businessId !== targetBill.businessId) {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "Bills belong to different businesses.",
+      );
+      return;
+    }
+    if (
+      body.targetVersion !== undefined &&
+      targetBill.version !== body.targetVersion
+    ) {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "Target bill version is stale.",
+        {
+          bill: targetBill,
+        },
+      );
+      return;
+    }
+    const ifMatch = request.headers.get("if-match");
+    if (ifMatch && Number(ifMatch) !== sourceBill.version) {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "Source bill version is stale.",
+        {
+          bill: sourceBill,
+        },
+      );
+      return;
+    }
+    const mergedItems = [...targetBill.items, ...sourceBill.items];
+    const mergedSubtotal = mergedItems.reduce(
+      (sum, item) => sum + item.lineTotalKurus,
+      0,
+    );
+    const mergedDiscountTotal =
+      (targetBill.discountTotalKurus ?? 0) +
+      (sourceBill.discountTotalKurus ?? 0);
+    const mergedPayments = [...targetBill.payments, ...sourceBill.payments];
+    const mergedPaidTotal = mergedPayments.reduce(
+      (sum, p) => sum + p.amountKurus,
+      0,
+    );
+    const mergedTotal = Math.max(mergedSubtotal - mergedDiscountTotal, 0);
+    const mergedRemaining = Math.max(mergedTotal - mergedPaidTotal, 0);
+    const updatedTarget = {
+      ...targetBill,
+      items: mergedItems,
+      subtotalKurus: mergedSubtotal,
+      discountTotalKurus: mergedDiscountTotal,
+      discounts: [
+        ...(targetBill.discounts ?? []),
+        ...(sourceBill.discounts ?? []),
+      ],
+      payments: mergedPayments,
+      paidTotalKurus: mergedPaidTotal,
+      totalKurus: mergedTotal,
+      remainingTotalKurus: mergedRemaining,
+      changeDueKurus: mergedPayments
+        .filter((p) => p.method === "CASH")
+        .reduce(
+          (sum, p) => sum + (p.tenderedKurus ?? p.amountKurus) - p.amountKurus,
+          0,
+        ),
+      version: targetBill.version + 1,
+      sentItemIds: [
+        ...(targetBill.sentItemIds ?? []),
+        ...(sourceBill.sentItemIds ?? []),
+      ],
+    };
+    e2eBills.set(targetBillId, updatedTarget);
+    e2eBills.delete(mergeMatch[1]);
+    broadcastBillUpdated(auth.user.businessId, updatedTarget, null);
+    sendJson(response, 200, updatedTarget);
     return;
   }
 

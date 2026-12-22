@@ -419,7 +419,7 @@ describe("TablesPageContent open-bill workspace (Web PLAN 16.8)", () => {
     closedByUserName: null,
   };
 
-  it("renders a compact open-bill workspace on phones with a 48px Continue action", async () => {
+  it("navigates to order entry page when clicking an occupied table", async () => {
     mockUseListBills.mockReturnValue({
       data: { data: [openBill], meta: { nextCursor: null, hasMore: false } },
       isLoading: false,
@@ -436,20 +436,69 @@ describe("TablesPageContent open-bill workspace (Web PLAN 16.8)", () => {
     });
     fireEvent.click(tableButton);
 
-    const link = await screen.findByRole("link", {
-      name: /Continue in bill workspace/i,
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledWith("/en/tables/table-1/order");
     });
-    expect(link).toBeTruthy();
-    expect(link.className).toContain("min-h-12");
+  });
 
-    const container = link.parentElement;
-    expect(container).not.toBeNull();
-    const containerClasses = container!.className.split(/\s+/);
-    expect(containerClasses).toContain("mt-4");
-    expect(containerClasses).toContain("p-3");
-    expect(containerClasses).toContain("sm:mt-6");
-    expect(containerClasses).toContain("sm:p-4");
-    expect(containerClasses).toContain("pb-safe");
-    expect(link.className).toContain("mt-2");
+  it("shows detail pane with Open new bill action for a free table", async () => {
+    const freeBill = { ...openBill, tableId: "table-99" };
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "table-1",
+            name: "Table 1",
+            seats: 4,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          },
+          {
+            id: "table-2",
+            name: "Table 2",
+            seats: 2,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          },
+          {
+            id: "table-3",
+            name: "Table 3",
+            seats: 4,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    mockUseListBills.mockReturnValue({
+      data: { data: [freeBill], meta: { nextCursor: null, hasMore: false } },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    const { fireEvent } = await import("@testing-library/react");
+    renderPage();
+    await screen.findByRole("heading", { name: /Tables/i });
+
+    const tableButton = await screen.findByRole("button", {
+      name: /^Table 3/i,
+    });
+    fireEvent.click(tableButton);
+
+    const openBillButton = await screen.findByRole("button", {
+      name: /Open new bill/i,
+    });
+    expect(openBillButton).toBeTruthy();
+    expect(openBillButton.className).toContain("w-full");
+    expect((openBillButton as HTMLButtonElement).disabled).toBe(false);
   });
 });
