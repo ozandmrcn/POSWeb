@@ -1448,6 +1448,10 @@
     "eyebrow": "Staff management",
     "title": "Staff",
     "body": "Manage your cafe's staff members.",
+    "permissionsEyebrow": "Role permissions & working hours",
+    "permissionsTitle": "Role permissions",
+    "permissionsBody": "Set what cashiers and waiters can do and the cafe working hours that control when they can use the POS.",
+    "permissionsAction": "Manage role permissions",
     "inviteTitle": "Invite staff member",
     "inviteSubtitle": "Add a new team member to your cafe",
     "inviteAction": "Invite",
@@ -1901,5 +1905,67 @@
       "CASHIER": "Cashier",
       "WAITER": "Waiter"
     }
+  },
+  "Permissions": {
+    "loading": "Loading permissions…",
+    "error": "Could not load permissions.",
+    "errorBody": "Refresh the workspace and try again.",
+    "eyebrow": "Role permissions & working hours",
+    "title": "Role permissions",
+    "body": "Set what cashiers and waiters can do, and the cafe working hours that control when they can use the POS.",
+    "roleBody": "Checked items are allowed for this role.",
+    "roleCashier": "Cashier",
+    "roleWaiter": "Waiter",
+    "customized": "Customized for this business",
+    "saving": "Saving…",
+    "saveAction": "Save",
+    "enforceWorkingHoursLabel": "Enforce working hours",
+    "enforceWorkingHoursDescription": "When on and business hours are set, members with this role cannot use the POS outside the shift window.",
+    "workingHours": {
+      "title": "Working hours",
+      "body": "Set the cafe's shift window. Staff whose role enforces working hours can only use the POS inside this window.",
+      "saveAction": "Save hours",
+      "enabledLabel": "Enable working hours",
+      "enabledDescription": "When off, no role is blocked by working hours.",
+      "startTimeLabel": "Start",
+      "endTimeLabel": "End",
+      "daysLabel": "Days",
+      "timezoneLabel": "Timezone"
+    },
+    "members": {
+      "title": "Staff permission overrides",
+      "body": "Override a staff member's role permissions, or leave them unset to inherit the role defaults.",
+      "listTitle": "Staff members",
+      "listEmpty": "No staff members yet.",
+      "columns": {
+        "name": "Name",
+        "role": "Role",
+        "override": "Permissions",
+        "actions": "Actions"
+      },
+      "editAction": "Edit permissions",
+      "customOverride": "Custom",
+      "inheritsRole": "Inherits {role} permissions",
+      "dialogTitle": "Edit permissions for {name}",
+      "dialogBody": "Check the permissions this member should have. Leave all unchecked to inherit the role defaults.",
+      "permissionsLabel": "Permissions",
+      "inheritHint": "Checked permissions override the role defaults for this member only.",
+      "bypassWorkingHoursLabel": "Bypass working hours",
+      "bypassWorkingHoursDescription": "When on, this member can use the POS outside business hours.",
+      "saveAction": "Save override",
+      "cancelAction": "Cancel"
+    },
+    "errors": {
+      "generic": "An error occurred.",
+      "validation": "Please check the form and try again.",
+      "ownerOnly": "Only the business owner can change permissions.",
+      "notFound": "The requested item could not be found.",
+      "conflict": "This change conflicts with the current state. Refresh and try again.",
+      "outsideWorkingHours": "This action is not allowed outside business hours.",
+      "network": "Could not reach the server. Check your connection.",
+      "server": "An unexpected error occurred."
+    },
+    "noBusiness": "No active business",
+    "noBusinessBody": "Select a business first to manage permissions."
   }
 }

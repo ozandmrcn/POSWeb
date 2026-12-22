@@ -5,6 +5,7 @@
  * never imported by application code.
  */
 import { setupServer } from "msw/node";
-import { handlers } from "./handlers";
+import { handlers, resetPermissionsState } from "./handlers";
 
 export const server = setupServer(...handlers);
+export { resetPermissionsState };

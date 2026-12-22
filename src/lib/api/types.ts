@@ -344,6 +344,27 @@ export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
 export type DailyReportRange = Schemas["DailyReportRangeDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];
+
+/* ------------------------------------------------------------------ */
+/* Permissions (backend Phase 16, Web PLAN 16.1)                      */
+/* ------------------------------------------------------------------ */
+
+/* Key of one configurable permission. Derived from the schema enum so a
+ * backend change to the key list fails typecheck instead of drifting. */
+export type PermissionKey = Schemas["PermissionCatalogItemDto"]["key"];
+
+export type PermissionCatalog = Schemas["PermissionCatalogResponseDto"];
+export type PermissionCatalogItem = Schemas["PermissionCatalogItemDto"];
+export type RolePermissionConfig = Schemas["RolePermissionConfigDto"];
+export type RolePermissionsListResponse =
+  Schemas["RolePermissionsListResponseDto"];
+export type UpdateRolePermissionsRequest =
+  Schemas["UpdateRolePermissionsRequestDto"];
+export type WorkingHoursConfig = Schemas["WorkingHoursConfigDto"];
+export type UpdateWorkingHoursRequest = Schemas["UpdateWorkingHoursRequestDto"];
+export type MemberPermissions = Schemas["MemberPermissionsDto"];
+export type UpdateMemberPermissionsRequest =
+  Schemas["UpdateMemberPermissionsRequestDto"];
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];

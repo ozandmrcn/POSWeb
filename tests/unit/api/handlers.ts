@@ -37,6 +37,55 @@ const barcodeProducts: Record<
 };
 const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
 
+/*
+ * Mutable state for permissions tests (shared across handlers).
+ * This module-level state is reset by `resetPermissionsState()` between tests.
+ */
+const permissionsState = {
+  cashier: {
+    role: "CASHIER",
+    permissions: ["BILLS_READ", "BILLS_OPEN", "BILLS_ADD_ITEMS"],
+    enforceWorkingHours: false,
+    isCustomized: false,
+  },
+  waiter: {
+    role: "WAITER",
+    permissions: ["BILLS_READ", "BILLS_OPEN", "BILLS_ADD_ITEMS"],
+    enforceWorkingHours: false,
+    isCustomized: false,
+  },
+  workingHours: {
+    enabled: true,
+    startTime: "09:00" as string | null,
+    endTime: "17:00" as string | null,
+    daysOfWeek: [1, 2, 3, 4, 5],
+    timezone: "Europe/Istanbul",
+  },
+};
+
+// Reset function for test isolation
+export function resetPermissionsState() {
+  permissionsState.cashier.permissions = [
+    "BILLS_READ",
+    "BILLS_OPEN",
+    "BILLS_ADD_ITEMS",
+  ];
+  permissionsState.cashier.enforceWorkingHours = false;
+  permissionsState.cashier.isCustomized = false;
+  permissionsState.waiter.permissions = [
+    "BILLS_READ",
+    "BILLS_OPEN",
+    "BILLS_ADD_ITEMS",
+  ];
+  permissionsState.waiter.enforceWorkingHours = false;
+  permissionsState.waiter.isCustomized = false;
+  permissionsState.workingHours.enabled = true;
+  permissionsState.workingHours.startTime = "09:00";
+  permissionsState.workingHours.endTime = "17:00";
+  permissionsState.workingHours.daysOfWeek = [1, 2, 3, 4, 5];
+  permissionsState.workingHours.timezone = "Europe/Istanbul";
+}
+
 export const handlers = [
   http.get(`${API_BASE}/v1/health`, () => HttpResponse.json({ status: "ok" })),
 
@@ -3779,6 +3828,310 @@ export const handlers = [
         completedAt: null,
         rejectedAt: null,
         cancelledAt: null,
+      });
+    },
+  ),
+
+  /*
+   * Permissions endpoints for the 16.1 hook tests. Requires an Authorization
+   * header like the real backend. Deterministic permission data follows
+   * `docs/openapi.json`. Role updates echo the requested permissions and
+   * flip `isCustomized` to true; working-hours updates echo the request.
+   * Unknown members answer 404, the owner member answers 409, and anyone
+   * other than the owner answers 403.
+   */
+
+  http.get(`${API_BASE}/v1/permissions/catalog`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      permissions: [
+        {
+          key: "TABLES_READ",
+          group: "Tables",
+          description: "Open and view tables.",
+        },
+        {
+          key: "TABLES_WRITE",
+          group: "Tables",
+          description: "Create, move and close tables.",
+        },
+        {
+          key: "CATALOG_READ",
+          group: "Catalog",
+          description: "View products and categories.",
+        },
+        {
+          key: "CATALOG_WRITE",
+          group: "Catalog",
+          description: "Create, edit and activate products.",
+        },
+        {
+          key: "STOCK_READ",
+          group: "Stock",
+          description: "View stock quantities and movements.",
+        },
+        {
+          key: "STOCK_ADJUST",
+          group: "Stock",
+          description: "Adjust stock quantities.",
+        },
+        {
+          key: "QR_MENUS_READ",
+          group: "QR Menus",
+          description: "View QR menus.",
+        },
+        {
+          key: "QR_MENUS_WRITE",
+          group: "QR Menus",
+          description: "Create and publish QR menus.",
+        },
+        {
+          key: "BILLS_READ",
+          group: "Bills",
+          description: "Open and view bills.",
+        },
+        { key: "BILLS_OPEN", group: "Bills", description: "Open new bills." },
+        {
+          key: "BILLS_ADD_ITEMS",
+          group: "Bills",
+          description: "Add items to bills.",
+        },
+        {
+          key: "BILLS_REMOVE_ITEMS",
+          group: "Bills",
+          description: "Remove items from bills.",
+        },
+        {
+          key: "BILLS_SEND_KITCHEN",
+          group: "Bills",
+          description: "Send bills to the kitchen.",
+        },
+        {
+          key: "BILLS_MOVE",
+          group: "Bills",
+          description: "Move bills between tables.",
+        },
+        { key: "BILLS_MERGE", group: "Bills", description: "Merge bills." },
+        {
+          key: "BILLS_DISCOUNT",
+          group: "Bills",
+          description: "Apply bill and line discounts.",
+        },
+        {
+          key: "BILLS_PAYMENT",
+          group: "Bills",
+          description: "Record payments.",
+        },
+        {
+          key: "BILLS_VOID_PAYMENT",
+          group: "Bills",
+          description: "Void payments.",
+        },
+        { key: "BILLS_CLOSE", group: "Bills", description: "Close bills." },
+        { key: "BILLS_CANCEL", group: "Bills", description: "Cancel bills." },
+        {
+          key: "RECEIPTS_READ",
+          group: "Receipts",
+          description: "View and print receipts.",
+        },
+        {
+          key: "RECEIPTS_CREATE",
+          group: "Receipts",
+          description: "Create receipts.",
+        },
+        {
+          key: "RECEIPTS_REPRINT",
+          group: "Receipts",
+          description: "Reprint receipts.",
+        },
+        {
+          key: "FISCAL_READ",
+          group: "Fiscal",
+          description: "View fiscal records.",
+        },
+        {
+          key: "FISCAL_WRITE",
+          group: "Fiscal",
+          description: "Record fiscal results.",
+        },
+        {
+          key: "INVOICES_READ",
+          group: "Invoices",
+          description: "View invoice requests.",
+        },
+        {
+          key: "INVOICES_WRITE",
+          group: "Invoices",
+          description: "Request invoices.",
+        },
+        {
+          key: "TABLE_REQUESTS_READ",
+          group: "Table Requests",
+          description: "View table requests.",
+        },
+        {
+          key: "TABLE_REQUESTS_CREATE",
+          group: "Table Requests",
+          description: "Create table requests.",
+        },
+        {
+          key: "TABLE_REQUESTS_HANDLE",
+          group: "Table Requests",
+          description: "Accept, complete and reject table requests.",
+        },
+        {
+          key: "REPORTS_READ",
+          group: "Reports",
+          description: "View business reports.",
+        },
+      ],
+      defaults: {},
+    });
+  }),
+  http.get(`${API_BASE}/v1/permissions/roles/:role`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const roleParam = String(params.role).toUpperCase();
+    const roleKey = roleParam === "CASHIER" ? "cashier" : "waiter";
+    const state = permissionsState[roleKey];
+    return HttpResponse.json({
+      role: roleParam,
+      permissions: state.permissions,
+      enforceWorkingHours: state.enforceWorkingHours,
+      isCustomized: state.isCustomized,
+    });
+  }),
+  http.put(
+    `${API_BASE}/v1/permissions/roles/:role`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Missing token.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const roleParam = String(params.role).toUpperCase();
+      const roleKey = roleParam === "CASHIER" ? "cashier" : "waiter";
+      const body = (await request.json().catch(() => ({}))) as {
+        permissions?: string[];
+        enforceWorkingHours?: boolean;
+      };
+      permissionsState[roleKey].permissions = body.permissions ?? [];
+      permissionsState[roleKey].enforceWorkingHours =
+        body.enforceWorkingHours ?? false;
+      permissionsState[roleKey].isCustomized = true;
+      return HttpResponse.json({
+        role: roleParam,
+        permissions: permissionsState[roleKey].permissions,
+        enforceWorkingHours: permissionsState[roleKey].enforceWorkingHours,
+        isCustomized: true,
+      });
+    },
+  ),
+  http.get(`${API_BASE}/v1/permissions/working-hours`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      enabled: permissionsState.workingHours.enabled,
+      startTime: permissionsState.workingHours.startTime,
+      endTime: permissionsState.workingHours.endTime,
+      daysOfWeek: permissionsState.workingHours.daysOfWeek,
+      timezone: permissionsState.workingHours.timezone,
+    });
+  }),
+  http.put(`${API_BASE}/v1/permissions/working-hours`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      enabled?: boolean;
+      startTime?: string | null;
+      endTime?: string | null;
+      daysOfWeek?: number[];
+    };
+    permissionsState.workingHours.enabled = body.enabled ?? false;
+    permissionsState.workingHours.startTime = body.startTime ?? null;
+    permissionsState.workingHours.endTime = body.endTime ?? null;
+    permissionsState.workingHours.daysOfWeek = body.daysOfWeek ?? [];
+    return HttpResponse.json({
+      enabled: permissionsState.workingHours.enabled,
+      startTime: permissionsState.workingHours.startTime,
+      endTime: permissionsState.workingHours.endTime,
+      daysOfWeek: permissionsState.workingHours.daysOfWeek,
+      timezone: permissionsState.workingHours.timezone,
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/staff-members/:staffMemberId/permissions`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Missing token.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.staffMemberId) === "staff-owner") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "CONFLICT",
+              message: "The business owner cannot be overridden.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.staffMemberId) === "staff-unknown") {
+        return HttpResponse.json(
+          { error: { code: "NOT_FOUND", message: "Staff member not found." } },
+          { status: 404 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        permissionsOverride?: string[] | null;
+        bypassWorkingHours?: boolean;
+      };
+      return HttpResponse.json({
+        memberId: String(params.staffMemberId),
+        userId: "user-2",
+        role: "WAITER",
+        permissionsOverride: body.permissionsOverride ?? null,
+        effectivePermissions: body.permissionsOverride ?? ["BILLS_READ"],
+        bypassWorkingHours: body.bypassWorkingHours ?? false,
       });
     },
   ),

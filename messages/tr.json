@@ -1448,6 +1448,10 @@
     "eyebrow": "Personel yönetimi",
     "title": "Personel",
     "body": "Cafenizdeki personeli yönetin.",
+    "permissionsEyebrow": "Rol izinleri ve çalışma saatleri",
+    "permissionsTitle": "Rol izinleri",
+    "permissionsBody": "Kasiyer ve garsonların neler yapabileceğini ve kafenin çalışma saatlerini ayarlayın.",
+    "permissionsAction": "Rol izinlerini yönet",
     "inviteTitle": "Personel davet et",
     "inviteSubtitle": "Yeni bir ekip üyesini cafe'nize ekleyin",
     "inviteAction": "Davet et",
@@ -1901,5 +1905,67 @@
       "CASHIER": "Kasiyer",
       "WAITER": "Garson"
     }
+  },
+  "Permissions": {
+    "loading": "İzinler yükleniyor…",
+    "error": "İzinler yüklenemedi.",
+    "errorBody": "Çalışma alanını yenileyin ve tekrar deneyin.",
+    "eyebrow": "Rol izinleri ve çalışma saatleri",
+    "title": "Rol izinleri",
+    "body": "Kasiyer ve garsonların neler yapabileceğini ve kafenin çalışma saatlerini ayarlayın.",
+    "roleBody": "İşaretli öğeler bu role izin verilir.",
+    "roleCashier": "Kasiyer",
+    "roleWaiter": "Garson",
+    "customized": "Bu işletme için özelleştirildi",
+    "saving": "Kaydediliyor…",
+    "saveAction": "Kaydet",
+    "enforceWorkingHoursLabel": "Çalışma saatlerini zorla",
+    "enforceWorkingHoursDescription": "Açıldığında ve işletme saatleri belirlendiğinde, bu role sahip üyeler shift penceresi dışında POS'ı kullanamaz.",
+    "workingHours": {
+      "title": "Çalışma saatleri",
+      "body": "Kafenin shift penceresini ayarlayın. Çalışma saatlerini zorlama rolündeki personel bu pencere içinde yalnızca POS'ı kullanabilir.",
+      "saveAction": "Saatleri kaydet",
+      "enabledLabel": "Çalışma saatlerini etkinleştir",
+      "enabledDescription": "Kapalı olduğunda hiçbir rol çalışma saatleri tarafından engellenmez.",
+      "startTimeLabel": "Başlangıç",
+      "endTimeLabel": "Bitiş",
+      "daysLabel": "Günler",
+      "timezoneLabel": "Saat dilimi"
+    },
+    "members": {
+      "title": "Personel izin geçersiz kılmaları",
+      "body": "Bir personel üyesinin rol izinlerini geçersiz kılın veya rol varsayılanlarını devralması için ayarlanmamış bırakın.",
+      "listTitle": "Personel üyeleri",
+      "listEmpty": "Henüz personel üyesi yok.",
+      "columns": {
+        "name": "İsim",
+        "role": "Rol",
+        "override": "İzinler",
+        "actions": "İşlemler"
+      },
+      "editAction": "İzinleri düzenle",
+      "customOverride": "Özel",
+      "inheritsRole": "{role} izinlerini devralıyor",
+      "dialogTitle": "{name} için izinleri düzenle",
+      "dialogBody": "Bu üyenin sahip olacağı izinleri işaretleyin. Tümünü işaretlemeyi bırakırsanız rol varsayılanlarını devralır.",
+      "permissionsLabel": "İzinler",
+      "inheritHint": "İşaretli izinler yalnızca bu üye için rol varsayılanlarını geçersiz kılar.",
+      "bypassWorkingHoursLabel": "Çalışma saatlerini atla",
+      "bypassWorkingHoursDescription": "Açıldığında, bu üye iş saatleri dışında POS'ı kullanabilir.",
+      "saveAction": "Geçersiz kılmayı kaydet",
+      "cancelAction": "İptal"
+    },
+    "errors": {
+      "generic": "Bir hata oluştu.",
+      "validation": "Lütfen formu kontrol edip tekrar deneyin.",
+      "ownerOnly": "İzinleri yalnızca işletme sahibi değiştirebilir.",
+      "notFound": "İstenen öğe bulunamadı.",
+      "conflict": "Bu değişiklik mevcut durumla çakışıyor. Yenileyin ve tekrar deneyin.",
+      "outsideWorkingHours": "Bu işlem iş saatleri dışında izin verilmez.",
+      "network": "Sunucuya erişilemedi. Bağlantınızı kontrol edin.",
+      "server": "Beklenmeyen bir hata oluştu."
+    },
+    "noBusiness": "Etkin işletme yok",
+    "noBusinessBody": "İzinleri yönetmek için önce bir işletme seçin."
   }
 }
