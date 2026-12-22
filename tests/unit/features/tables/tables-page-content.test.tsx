@@ -398,3 +398,58 @@ describe("TablesPageContent service snapshot", () => {
     expect(screen.queryByText(/Ada Lovelace/)).toBeNull();
   });
 });
+
+describe("TablesPageContent open-bill workspace (Web PLAN 16.8)", () => {
+  const openBill = {
+    id: "bill-1",
+    tableId: "table-1",
+    billType: "DINE_IN",
+    status: "OPEN",
+    currency: "TRY",
+    totalKurus: 3000,
+    paidTotalKurus: 0,
+    remainingTotalKurus: 3000,
+    version: 1,
+    items: [],
+    payments: [],
+    openedAt: "2026-01-01T10:00:00.000Z",
+    openDurationSeconds: null,
+    openedByUserName: null,
+    closedAt: null,
+    closedByUserName: null,
+  };
+
+  it("renders a compact open-bill workspace on phones with a 48px Continue action", async () => {
+    mockUseListBills.mockReturnValue({
+      data: { data: [openBill], meta: { nextCursor: null, hasMore: false } },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    const { fireEvent } = await import("@testing-library/react");
+    renderPage();
+    await screen.findByRole("heading", { name: /Tables/i });
+
+    const tableButton = await screen.findByRole("button", {
+      name: /^Table 1/i,
+    });
+    fireEvent.click(tableButton);
+
+    const link = await screen.findByRole("link", {
+      name: /Continue in bill workspace/i,
+    });
+    expect(link).toBeTruthy();
+    expect(link.className).toContain("min-h-12");
+
+    const container = link.parentElement;
+    expect(container).not.toBeNull();
+    const containerClasses = container!.className.split(/\s+/);
+    expect(containerClasses).toContain("mt-4");
+    expect(containerClasses).toContain("p-3");
+    expect(containerClasses).toContain("sm:mt-6");
+    expect(containerClasses).toContain("sm:p-4");
+    expect(containerClasses).toContain("pb-safe");
+    expect(link.className).toContain("mt-2");
+  });
+});

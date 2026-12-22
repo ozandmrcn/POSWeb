@@ -409,25 +409,25 @@ export function TablesPageContent() {
                 {selectedTable.name}
               </h2>
               {selectedBill ? (
-                <div className="mt-6 rounded-2xl border bg-background p-4">
+                <div className="mt-4 sm:mt-6 rounded-2xl border bg-background p-3 sm:p-4 pb-safe">
                   <p className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                     {t("openBill")}
                   </p>
-                  <p className="mt-2 text-3xl font-semibold">
+                  <p className="mt-2 text-2xl sm:text-3xl font-semibold">
                     {new Intl.NumberFormat(locale, {
                       style: "currency",
                       currency: selectedBill.currency,
                     }).format(selectedBill.totalKurus / 100)}
                   </p>
-                  <p className="mt-1 text-base text-muted-foreground">
+                  <p className="mt-2 text-base text-muted-foreground">
                     {t("items", { count: selectedBill.items?.length ?? 0 })}
                   </p>
-                  <div className="mt-4">
+                  <div className="mt-2 sm:mt-4">
                     <ServiceSnapshot bill={selectedBill} />
                   </div>
                   <Link
                     href={`/${locale}/bills?billId=${selectedBill.id}`}
-                    className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    className="mt-2 sm:mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
                     {t("continueBill")}
                   </Link>
