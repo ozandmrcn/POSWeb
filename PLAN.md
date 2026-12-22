@@ -2513,7 +2513,7 @@ e-documents on closed bills, defaulting to hidden.
   - Not verified: live backend (MSW/mock only), mandatory viewport matrix in browser (Playwright browsers unavailable locally), both themes on order entry page, real devices, hosted environment.
   - Backend gaps: `KITCHEN_TICKET` receipt kind not in OpenAPI (only `BILL_SUMMARY`/`PAYMENT_SLIP`); transfer bill endpoint not yet published (shown as unavailable).
   - Docs consulted: `docs/openapi.json` (checked 2026-12-22), `docs/POS-OPERATING-SYSTEM-DESIGN.md`, `AGENTS.md`, `docs/DECISIONS.md`.
-- [ ] Web PLAN 16.10 Payment **0–9 Numpad** with keyboard input toggle.
+- [x] Web PLAN 16.10 Payment **0–9 Numpad** with keyboard input toggle.
   - Add a touch-friendly 0–9 numeric keypad inside the bill payment workspace with a toggle to switch to native keyboard entry. Keep input text at least `16` px (prevent iOS Safari focus zoom), touch targets `≥ 44×44` px, and convert lira strings to integer kurus without floating-point errors. Never recompute authoritative remaining balance or change on the client.
 
 ### System, PWA, QR, and mobile fixes
