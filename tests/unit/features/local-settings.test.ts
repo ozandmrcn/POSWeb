@@ -33,6 +33,7 @@ describe("local launcher settings", () => {
       barcodeEnabled: false,
       requestSound: false,
       fiscalDocuments: false,
+      fullscreenEnabled: false,
       navbarApps: ["settings"] as LauncherApp[],
     };
 
@@ -45,9 +46,10 @@ describe("local launcher settings", () => {
       qrMenus: true,
       discounts: false,
       receiptActions: false,
+      fullscreenEnabled: false,
     });
     expect(localLauncherCookieString(settings)).toContain(
-      "pos_launcher_apps=stock=0,qrMenus=1,discounts=0,receiptActions=0,barcodeEnabled=0,requestSound=0,fiscalDocuments=0,navbar=requests|settings",
+      "pos_launcher_apps=stock=0,qrMenus=1,discounts=0,receiptActions=0,barcodeEnabled=0,requestSound=0,fiscalDocuments=0,fullscreenEnabled=0,navbar=requests|settings",
     );
     expect(localLauncherCookieString(settings)).toContain("SameSite=Lax");
   });

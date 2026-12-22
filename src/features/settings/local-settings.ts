@@ -9,7 +9,8 @@ export type OptionalLauncherApp =
   | "discounts"
   | "barcodeEnabled"
   | "requestSound"
-  | "fiscalDocuments";
+  | "fiscalDocuments"
+  | "fullscreenEnabled";
 export type LauncherApp =
   | "tables"
   | "bills"
@@ -33,6 +34,7 @@ export interface LocalLauncherSettings {
   barcodeEnabled: boolean;
   requestSound: boolean;
   fiscalDocuments: boolean;
+  fullscreenEnabled: boolean;
   navbarApps: NavbarApp[];
 }
 
@@ -48,6 +50,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   barcodeEnabled: true,
   requestSound: true,
   fiscalDocuments: false,
+  fullscreenEnabled: false,
   navbarApps: [
     "tables",
     "bills",
@@ -102,7 +105,8 @@ export function parseLocalLauncherSettings(
       key === "receiptActions" ||
       key === "barcodeEnabled" ||
       key === "requestSound" ||
-      key === "fiscalDocuments"
+      key === "fiscalDocuments" ||
+      key === "fullscreenEnabled"
     ) {
       settings[key] = state !== "0";
     }
@@ -114,7 +118,7 @@ export function localLauncherCookieValue(
   settings: LocalLauncherSettings,
 ): string {
   const normalized = normalizeLocalLauncherSettings(settings);
-  return `stock=${normalized.stock ? "1" : "0"},qrMenus=${normalized.qrMenus ? "1" : "0"},discounts=${normalized.discounts ? "1" : "0"},receiptActions=${normalized.receiptActions ? "1" : "0"},barcodeEnabled=${normalized.barcodeEnabled ? "1" : "0"},requestSound=${normalized.requestSound ? "1" : "0"},fiscalDocuments=${normalized.fiscalDocuments ? "1" : "0"},navbar=${normalized.navbarApps.join("|")}`;
+  return `stock=${normalized.stock ? "1" : "0"},qrMenus=${normalized.qrMenus ? "1" : "0"},discounts=${normalized.discounts ? "1" : "0"},receiptActions=${normalized.receiptActions ? "1" : "0"},barcodeEnabled=${normalized.barcodeEnabled ? "1" : "0"},requestSound=${normalized.requestSound ? "1" : "0"},fiscalDocuments=${normalized.fiscalDocuments ? "1" : "0"},fullscreenEnabled=${normalized.fullscreenEnabled ? "1" : "0"},navbar=${normalized.navbarApps.join("|")}`;
 }
 
 function isLauncherApp(value: string): value is LauncherApp {

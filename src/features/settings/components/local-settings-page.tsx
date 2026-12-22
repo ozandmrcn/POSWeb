@@ -38,6 +38,7 @@ import {
   type LauncherApp,
   type OptionalLauncherApp,
 } from "@/features/settings/local-settings";
+import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
@@ -233,6 +234,26 @@ export function LocalSettingsPage() {
             })}
           />
         </div>
+      </section>
+
+      <section aria-labelledby="display-settings-title" className="space-y-4">
+        <div>
+          <h2 id="display-settings-title" className="text-2xl font-semibold">
+            {t("displayTitle")}
+          </h2>
+          <p className="mt-1 text-base text-muted-foreground">
+            {t("displayBody")}
+          </p>
+        </div>
+        <FullscreenToggle
+          active={settings.fullscreenEnabled}
+          onToggle={(next) => {
+            const updated = { ...settings, fullscreenEnabled: next };
+            saveLocalLauncherSettings(updated);
+            setSettings(updated);
+          }}
+          toggleLabel={t("toggleLabel", { app: t("fullscreenLabel") })}
+        />
       </section>
 
       <section aria-labelledby="navbar-settings-title" className="space-y-4">
