@@ -1199,6 +1199,8 @@
     "discountRemoveError": "The discount could not be removed.",
     "unknownTable": "Unknown",
     "amountUnavailable": "Unavailable",
+    "addedBy": "Added by {name}",
+    "multipleActors": "Added by multiple staff",
     "emptyTitle": "No open bills",
     "emptyBody": "Open a bill from Tables to start taking an order.",
     "billListTitle": "Open bills",
@@ -1439,7 +1441,21 @@
     "deleting": "Removing…",
     "deleteConfirmAction": "Remove table",
     "writeDenied": "You are not allowed to make changes in this workspace.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "unknownDuration": "Unknown"
+  },
+  "ServiceSnapshot": {
+    "title": "Service snapshot",
+    "openedAt": "Opened at",
+    "openDuration": "Open duration",
+    "openedBy": "Opened by",
+    "closedAt": "Closed at",
+    "closedBy": "Closed by",
+    "stillOpen": "Still open",
+    "unknown": "Unknown",
+    "durationMinutes": "{count} min",
+    "durationHours": "{hours} h {minutes} min",
+    "durationSeconds": "{count} s"
   },
   "StaffPage": {
     "loading": "Loading staff…",

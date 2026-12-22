@@ -109,6 +109,11 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
       changeDueKurus: 500,
       unappliedPaymentKurus: 500,
       version: 2,
+      openedAt: "2026-01-01T10:00:00.000Z",
+      openDurationSeconds: 1845,
+      openedByUserName: "Ada Lovelace",
+      closedAt: null,
+      closedByUserName: null,
       items: [
         {
           id: "item-tea-1",
@@ -120,6 +125,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1500,
+          addedByUserName: "Ada Lovelace",
         },
         {
           id: "item-tea-2",
@@ -131,6 +137,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1500,
+          addedByUserName: "Ada Lovelace",
         },
         {
           id: "item-coffee-1",
@@ -142,6 +149,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1200,
+          addedByUserName: "Bob Smith",
         },
       ],
       payments: [
@@ -750,5 +758,16 @@ describe("BillsPageContent payment amount", () => {
     expect(closeButton.hasAttribute("disabled")).toBe(false);
     fireEvent.click(closeButton);
     await waitFor(() => expect(mockCloseBillMutate).toHaveBeenCalled());
+  });
+});
+
+describe("BillsPageContent service snapshot", () => {
+  it("renders server-provided open duration, opener and line actors", async () => {
+    renderPage();
+
+    expect(await screen.findByText("Opened by")).toBeTruthy();
+    expect(screen.getByText(/30 min/)).toBeTruthy();
+    expect(screen.getByText(/Added by Ada Lovelace/)).toBeTruthy();
+    expect(screen.getByText(/Added by Bob Smith/)).toBeTruthy();
   });
 });

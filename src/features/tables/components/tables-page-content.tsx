@@ -14,6 +14,7 @@ import { useRouter } from "@/i18n/navigation";
 import {
   Check,
   CircleAlert,
+  Clock,
   Pencil,
   Plus,
   ReceiptText,
@@ -21,6 +22,7 @@ import {
   Users,
 } from "lucide-react";
 import { Banner } from "@/components/banner";
+import { ServiceSnapshot } from "@/components/service-snapshot";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +39,7 @@ import type {
   UpdateTableRequest,
 } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
+import { formatDuration } from "@/lib/duration";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
@@ -57,6 +60,12 @@ function tableSeats(table: Table): number | null {
   return typeof table.seats === "number" ? table.seats : null;
 }
 
+function optionalString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0
+    ? value.trim()
+    : null;
+}
+
 function tableIsWritable(
   role: string | null | undefined,
   status: string | null | undefined,
@@ -70,6 +79,7 @@ function isAccessReadOnlyError(error: unknown): boolean {
 
 export function TablesPageContent() {
   const t = useTranslations("TablesPage");
+  const snapshotT = useTranslations("ServiceSnapshot");
   const locale = useLocale();
   const router = useRouter();
   const sessionState = useSessionState();
@@ -274,6 +284,15 @@ export function TablesPageContent() {
                 const selected = table.id === selectedTableId;
                 const seats = tableSeats(table);
                 const numericName = /^\d+$/.test(table.name.trim());
+                const duration = bill
+                  ? formatDuration(
+                      table.openDurationSeconds ?? bill.openDurationSeconds,
+                      (key, values) => snapshotT(key, values),
+                    )
+                  : null;
+                const actor = bill
+                  ? optionalString(bill.openedByUserName)
+                  : null;
                 return (
                   <article
                     key={table.id}
@@ -311,11 +330,34 @@ export function TablesPageContent() {
                           {table.name.trim()}
                         </span>
                       )}
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-                        <Users aria-hidden="true" className="size-3.5" />
-                        {seats
-                          ? t("seats", { count: seats })
-                          : t("seatsUnknown")}
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+                        <Users
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0"
+                        />
+                        <span className="truncate">
+                          {seats
+                            ? t("seats", { count: seats })
+                            : t("seatsUnknown")}
+                        </span>
+                        {bill && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <Clock
+                              aria-hidden="true"
+                              className="size-3 shrink-0"
+                            />
+                            <span className="truncate">
+                              {duration ?? t("unknownDuration")}
+                            </span>
+                            {actor && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="truncate">{actor}</span>
+                              </>
+                            )}
+                          </>
+                        )}
                       </div>
                     </button>
                     {canWrite && (
@@ -380,6 +422,9 @@ export function TablesPageContent() {
                   <p className="mt-1 text-base text-muted-foreground">
                     {t("items", { count: selectedBill.items?.length ?? 0 })}
                   </p>
+                  <div className="mt-4">
+                    <ServiceSnapshot bill={selectedBill} />
+                  </div>
                   <Link
                     href={`/${locale}/bills?billId=${selectedBill.id}`}
                     className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

@@ -269,3 +269,132 @@ describe("TablesPageContent read-only and role behavior", () => {
     });
   });
 });
+
+describe("TablesPageContent service snapshot", () => {
+  const table2 = {
+    id: "table-2",
+    name: "Table 2",
+    seats: 2,
+    isActive: true,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+  };
+
+  it("renders server-provided open duration and opener on an occupied table card", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "table-1",
+            name: "Table 1",
+            seats: 4,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: 1845,
+          },
+          table2,
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "bill-1",
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "OPEN",
+            currency: "TRY",
+            totalKurus: 3000,
+            paidTotalKurus: 0,
+            remainingTotalKurus: 3000,
+            version: 1,
+            items: [],
+            payments: [],
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: 1845,
+            openedByUserName: "Ada Lovelace",
+            closedAt: null,
+            closedByUserName: null,
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+
+    renderPage();
+
+    expect(await screen.findByText(/30 min/)).toBeTruthy();
+    expect(screen.getByText(/Ada Lovelace/)).toBeTruthy();
+  });
+
+  it("renders clean fallbacks for older records without duration or actor", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "table-1",
+            name: "Table 1",
+            seats: 4,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: null,
+          },
+          table2,
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "bill-1",
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "OPEN",
+            currency: "TRY",
+            totalKurus: 3000,
+            paidTotalKurus: 0,
+            remainingTotalKurus: 3000,
+            version: 1,
+            items: [],
+            payments: [],
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: null,
+            openedByUserName: null,
+            closedAt: null,
+            closedByUserName: null,
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      refetch: vi.fn(),
+    });
+
+    renderPage();
+
+    expect(await screen.findByText(/Unknown/)).toBeTruthy();
+    expect(screen.queryByText(/Ada Lovelace/)).toBeNull();
+  });
+});

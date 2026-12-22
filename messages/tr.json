@@ -1199,6 +1199,8 @@
     "discountRemoveError": "İndirim kaldırılamadı.",
     "unknownTable": "Bilinmeyen",
     "amountUnavailable": "Mevcut değil",
+    "addedBy": "{name} tarafından eklendi",
+    "multipleActors": "Birden fazla personel eklendi",
     "emptyTitle": "Açık hesap yok",
     "emptyBody": "Sipariş almaya başlamak için Masalar ekranından bir hesap açın.",
     "billListTitle": "Açık hesaplar",
@@ -1439,7 +1441,21 @@
     "deleting": "Kaldırılıyor…",
     "deleteConfirmAction": "Masayı kaldır",
     "writeDenied": "Bu çalışma alanında değişiklik yapmaya izniniz yok.",
-    "cancel": "Vazgeç"
+    "cancel": "Vazgeç",
+    "unknownDuration": "Bilinmiyor"
+  },
+  "ServiceSnapshot": {
+    "title": "Hizmet özeti",
+    "openedAt": "Açılış zamanı",
+    "openDuration": "Açılış süresi",
+    "openedBy": "Açılış yapan",
+    "closedAt": "Kapanış zamanı",
+    "closedBy": "Kapanış yapan",
+    "stillOpen": "Hâlâ açık",
+    "unknown": "Bilinmiyor",
+    "durationMinutes": "{count} dk",
+    "durationHours": "{hours} saat {minutes} dk",
+    "durationSeconds": "{count} sn"
   },
   "StaffPage": {
     "loading": "Personel yükleniyor…",
