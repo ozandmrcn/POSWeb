@@ -21,7 +21,11 @@ import {
   Check,
   Loader2,
 } from "lucide-react";
-import { validateImageFile, resizeImageFile } from "@/lib/image-utils";
+import {
+  validateImageFile,
+  validateImageFileAsync,
+  resizeImageFile,
+} from "@/lib/image-utils";
 import { ProductImage } from "@/components/product-image";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
@@ -101,11 +105,17 @@ export function ProductImageManager({
     if (apiErr?.status === 503 || apiErr?.code === "FEATURE_DISABLED") {
       return t("imageFeatureDisabled");
     }
-    if (apiErr?.status === 413) {
+    if (apiErr?.status === 413 || apiErr?.code === "IMAGE_TOO_LARGE") {
       return t("imageTooLarge");
     }
-    if (apiErr?.status === 415) {
+    if (apiErr?.status === 415 || apiErr?.code === "UNSUPPORTED_IMAGE_TYPE") {
       return t("imageInvalidType");
+    }
+    if (apiErr?.code === "EMPTY_IMAGE_FILE") {
+      return t("imageEmptyFile");
+    }
+    if (apiErr?.code === "INVALID_IMAGE_FILE") {
+      return t("imageCorruptFile");
     }
     return t("imageUploadFailed");
   }
@@ -155,8 +165,21 @@ export function ProductImageManager({
       setUploadError(
         validation.reason === "type"
           ? t("imageInvalidType")
-          : t("imageTooLarge"),
+          : validation.reason === "size"
+            ? t("imageTooLarge")
+            : validation.reason === "empty"
+              ? t("imageEmptyFile")
+              : validation.reason === "heic"
+                ? t("imageHeicUnsupported")
+                : t("imageUploadFailed"),
       );
+      return;
+    }
+
+    // Async validation for corrupt images
+    const asyncValidation = await validateImageFileAsync(file);
+    if (!asyncValidation.ok) {
+      setUploadError(t("imageCorruptFile"));
       return;
     }
 
