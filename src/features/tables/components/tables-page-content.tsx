@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import type {
   CreateTableRequest,
+  Receipt,
   Table,
   UpdateTableRequest,
 } from "@/lib/api/types";
@@ -32,6 +33,7 @@ import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
+import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
 import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
@@ -89,7 +91,16 @@ export function TablesPageContent() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [menuTableId, setMenuTableId] = useState<string | null>(null);
+  /*
+   * `occupied` is remembered from the tap: closing or moving the bill must not
+   * turn an open bill menu into the edit/remove dialog of a free table.
+   */
+  const [menu, setMenu] = useState<{
+    tableId: string;
+    occupied: boolean;
+  } | null>(null);
+  const menuTableId = menu?.tableId ?? null;
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
   const openBillByTable = useMemo(
@@ -132,7 +143,7 @@ export function TablesPageContent() {
     [openBills.data?.data, menuTableId],
   );
 
-  const closeMenu = () => setMenuTableId(null);
+  const closeMenu = () => setMenu(null);
 
   if (loading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -271,17 +282,23 @@ export function TablesPageContent() {
                 key={table.id}
                 table={table}
                 bill={openBillByTable.get(table.id)}
+                businessId={businessId}
                 durationAsOf={openBills.dataUpdatedAt}
                 showOptions={canWrite}
                 onOpen={() => router.push(`/tables/${table.id}/order`)}
-                onOptions={() => setMenuTableId(table.id)}
+                onOptions={() =>
+                  setMenu({
+                    tableId: table.id,
+                    occupied: openBillByTable.has(table.id),
+                  })
+                }
               />
             ))}
           </div>
         )}
       </section>
 
-      {menuBill && canWrite && (
+      {menu?.occupied && menuBill && canWrite && (
         <TableBillActionsMenu
           bill={menuBill}
           businessId={businessId}
@@ -291,12 +308,16 @@ export function TablesPageContent() {
           mergeTargets={mergeTargetsForTable}
           tableNames={tableNames}
           showPrint={receiptActions}
+          onPrint={setReceipt}
+          onPrintFailed={() => setActionError(t("paidButPrintFailed"))}
           onActionComplete={closeMenu}
         />
       )}
 
+      <ReceiptPrintSheet receipt={receipt} />
+
       <Dialog
-        open={Boolean(menuTable) && !menuBill && canWrite}
+        open={Boolean(menuTable) && !menu?.occupied && canWrite}
         onOpenChange={(open) => {
           if (!open) closeMenu();
         }}

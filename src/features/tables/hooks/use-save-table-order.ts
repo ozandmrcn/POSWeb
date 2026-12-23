@@ -14,17 +14,14 @@
  */
 "use client";
 
-import { useRef } from "react";
+import { useState } from "react";
 import {
   useMutation,
   useQueryClient,
   type MutationFunctionContext,
 } from "@tanstack/react-query";
-import {
-  ApiError,
-  createIdempotencyKey,
-  type ApiClient,
-} from "@/lib/api/client";
+import type { ApiClient } from "@/lib/api/client";
+import { createReplayGuard } from "@/lib/api/replay-guard";
 import type { Bill } from "@/lib/api/types";
 import {
   createAuthenticatedClient,
@@ -57,13 +54,6 @@ export interface SaveTableOrderInput {
   onProgress: (update: (draft: OrderDraft) => OrderDraft) => void;
 }
 
-/** A request whose outcome is unknown and must be replayed unchanged. */
-interface UnknownAttempt {
-  signature: string;
-  idempotencyKey: string;
-  version?: number;
-}
-
 function withoutAddition(draft: OrderDraft, key: string): OrderDraft {
   const additions = { ...draft.additions };
   delete additions[key];
@@ -73,39 +63,7 @@ function withoutAddition(draft: OrderDraft, key: string): OrderDraft {
 export function useSaveTableOrder(options: SaveTableOrderOptions) {
   const queryClient = useQueryClient();
   const { businessId } = options;
-  const unknownAttempt = useRef<UnknownAttempt | null>(null);
-
-  /*
-   * The backend compares the idempotency key with the whole request including
-   * `If-Match`. After a lost response the same key must therefore be sent with
-   * the same version: it then answers the first result instead of a conflict.
-   */
-  async function attempt(
-    signature: string,
-    version: number | undefined,
-    send: (key: string, version: number | undefined) => Promise<Bill>,
-  ): Promise<Bill> {
-    const previous = unknownAttempt.current;
-    const current: UnknownAttempt =
-      previous?.signature === signature
-        ? previous
-        : { signature, idempotencyKey: createIdempotencyKey(), version };
-    unknownAttempt.current = current;
-    try {
-      const bill = await send(current.idempotencyKey, current.version);
-      unknownAttempt.current = null;
-      return bill;
-    } catch (error) {
-      // A 4xx is a definite answer; anything else may have been applied.
-      if (
-        error instanceof ApiError &&
-        error.status >= 400 &&
-        error.status < 500
-      )
-        unknownAttempt.current = null;
-      throw error;
-    }
-  }
+  const [attempt] = useState(createReplayGuard);
 
   return useMutation({
     mutationKey: [...tableKeys.all(businessId), "saveOrder"],

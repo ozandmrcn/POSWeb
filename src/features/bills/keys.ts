@@ -40,6 +40,12 @@ export const billKeys = {
     ] as const,
   detail: (businessId: string | null, billId: string) =>
     [...billKeys.all(businessId), "detail", billId] as const,
+  /*
+   * Outside the "bills" prefix on purpose: the opener never changes, and every
+   * saved order would otherwise ask for it again on each occupied table.
+   */
+  opener: (businessId: string | null, billId: string) =>
+    ["business", businessId, "billOpeners", billId] as const,
   open: (businessId: string | null) =>
     [...billKeys.all(businessId), "open"] as const,
   addItem: (businessId: string | null) =>

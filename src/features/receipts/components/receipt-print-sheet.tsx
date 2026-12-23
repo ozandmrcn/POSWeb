@@ -1,34 +1,22 @@
 /*
- * Prints one receipt snapshot. The caller sets `receipt` after an explicit
- * user action; the sheet then opens the browser print dialog once.
- *
- * The text is rendered directly under <body>: the print stylesheet hides
- * everything except this element, and inside the scrolling app shell or a
- * dialog it would be clipped to the visible area.
+ * Prints one receipt snapshot, once, after the caller sets `receipt` in an
+ * explicit user action.
  */
 "use client";
 
-import { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
+import { TextPrintSheet } from "@/components/text-print-sheet";
 import type { Receipt } from "@/lib/api/types";
 import { receiptText } from "../receipt-text";
 
 export function ReceiptPrintSheet({ receipt }: { receipt: Receipt | null }) {
   const t = useTranslations("BillsPage");
   const locale = useLocale();
-  const printed = useRef<Receipt | null>(null);
-
-  useEffect(() => {
-    if (!receipt || printed.current === receipt) return;
-    printed.current = receipt;
-    window.print();
-  }, [receipt]);
-
   if (!receipt) return null;
-  return createPortal(
-    <pre className="receipt-print-text" aria-hidden="true">
-      {receiptText(receipt, locale, {
+  return (
+    <TextPrintSheet
+      job={receipt}
+      text={receiptText(receipt, locale, {
         billSummary: t("summaryTitle"),
         paymentSlip: t("receiptTitle"),
         receiptNumber: t("receiptNumberLabel"),
@@ -48,7 +36,6 @@ export function ReceiptPrintSheet({ receipt }: { receipt: Receipt | null }) {
         other: t("other"),
         nonFiscal: t("receiptNonFiscal"),
       })}
-    </pre>,
-    document.body,
+    />
   );
 }

@@ -157,6 +157,19 @@ change visible together. Cash/card actions are large 48px POS controls in the th
 loading, conflict and failure states must preserve the bill context. The shell and theme remain stable
 while the payment workspace changes mode, and the frontend never invents totals or payment status.
 
+A table is paid on `/tables/{id}/pay`, designed for tablets first. Opened from the app it is the largest
+dialog of the product; reloading the address shows the same screen as a full page (intercepting route
+plus parallel `@modal` slot). Products are on the left, amounts and keypad in the middle, payment types
+on the right; tablet portrait uses two columns and phones one.
+
+- Tapping a product marks its amount for the next payment. Tapping a payment type takes the marked, typed
+  or split amount, or everything that is left when nothing is chosen.
+- Payments are a local draft with undo. Nothing is recorded before Save or one of the Pay buttons.
+- Clicking outside closes the dialog. It asks first only when there are unsaved payments.
+- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, change table, merge, transfer,
+  send to kitchen. Quick pay takes the whole remaining amount with one tap. On phones, printing is only
+  in this menu.
+
 Until a dashboard contract exists, preview data must be labelled as preview/demo. The UI must reserve
 space for loading, empty, read-only, feature-disabled, error and stale-data states rather than hiding
 them in ad hoc text.

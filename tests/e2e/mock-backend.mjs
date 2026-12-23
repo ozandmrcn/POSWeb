@@ -1295,7 +1295,8 @@ const server = createServer(async (request, response) => {
         (!tableId || bill.tableId === tableId),
     );
     sendJson(response, 200, {
-      data,
+      // Like the real list: only write answers carry the opener's name.
+      data: data.map((bill) => ({ ...bill, openedByUserName: null })),
       meta: { nextCursor: null, hasMore: false },
     });
     return;
@@ -1534,6 +1535,30 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  const billLogsMatch = path.match(/^\/v1\/bills\/([^/]+)\/logs$/);
+  if (billLogsMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billLogsMatch[1]);
+    sendJson(response, 200, {
+      data: existing
+        ? [
+            {
+              id: `log-${existing.id}`,
+              billId: existing.id,
+              action: "BILL_OPENED",
+              actorUserId: existing.openedByUserId,
+              actorUserName: existing.openedByUserName,
+              details: null,
+              createdAt: existing.openedAt,
+            },
+          ]
+        : [],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
   const billSendMatch = path.match(/^\/v1\/bills\/([^/]+)\/send$/);
   if (billSendMatch && request.method === "POST") {
     const auth = requireAuth(request, response);
@@ -1583,13 +1608,22 @@ const server = createServer(async (request, response) => {
       return;
     }
     const body = await readJson(request);
+    if (staleVersion(request, existing)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill changed.");
+      return;
+    }
     const amountKurus = Number(body.amountKurus ?? 0);
+    if (amountKurus > existing.remainingTotalKurus && body.method !== "CASH") {
+      sendError(response, 409, "PAYMENT_EXCEEDS_REMAINING", "Too much.");
+      return;
+    }
+    sequence += 1;
     const payment = {
-      id: `payment-e2e-${sequence + 1}`,
+      id: `payment-e2e-${sequence}`,
       method: body.method ?? "CASH",
       amountKurus,
-      tenderedKurus: amountKurus,
-      changeDueKurus: 0,
+      tenderedKurus: body.tenderedKurus ?? amountKurus,
+      changeDueKurus: (body.tenderedKurus ?? amountKurus) - amountKurus,
       terminalReference: null,
       createdByUserId: "user-e2e-1",
       createdAt: new Date().toISOString(),

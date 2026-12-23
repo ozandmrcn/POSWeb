@@ -1,0 +1,582 @@
+/*
+ * Payment screen of one table, tablet first: products on the left, amounts and
+ * keypad in the middle, payment methods on the right. In tablet portrait the
+ * methods move under the keypad; on phones everything is one column.
+ *
+ * Taps only build a local draft (payment-draft.ts). A payment exists after one
+ * of the footer buttons, so closing the screen records nothing. The same
+ * component is a dialog when opened from the app and a full page after a
+ * reload of `/tables/{id}/pay` (intercepted route, see tables/layout.tsx).
+ */
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { Check, CircleCheck, Minus, Plus, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Banner } from "@/components/banner";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
+import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { useGetTable } from "@/features/tables/hooks/use-get-table";
+import { useRouter } from "@/i18n/navigation";
+import { createIdempotencyKey } from "@/lib/api/client";
+import type { Receipt } from "@/lib/api/types";
+import { formatMoney, parseKurus } from "@/lib/money";
+import { useSessionState } from "@/lib/session/use-session-state";
+import { cn } from "@/lib/utils";
+import { useBillOpener } from "../hooks/use-bill-opener";
+import { useListBills } from "../hooks/use-list-bills";
+import { useSettleBill, type SettleBillResult } from "../hooks/use-settle-bill";
+import {
+  EMPTY_PAYMENT_DRAFT,
+  addPayment,
+  buildPayableLines,
+  draftedKurus,
+  dueKurus,
+  openUnits,
+  removePayment,
+  setMark,
+  setSplit,
+  type PaymentDraft,
+  type PaymentMethod,
+} from "../payment-draft";
+import { settleErrorKey } from "../settle-error";
+import { PaymentKeypad } from "./payment-keypad";
+import { PaymentMethodTiles } from "./payment-method-tiles";
+
+const columnClassName =
+  "flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl border bg-card p-3";
+const smallButtonClassName =
+  "grid size-11 shrink-0 place-items-center rounded-xl border bg-card transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 [@media(hover:hover)]:hover:bg-muted";
+
+export function PaymentWorkspace({
+  tableId,
+  variant,
+}: {
+  tableId: string;
+  variant: "dialog" | "page";
+}) {
+  const t = useTranslations("PaymentWorkspace");
+  const locale = useLocale();
+  const router = useRouter();
+  const signedIn = useSessionState().status === "signed-in";
+  const me = useMe({ enabled: signedIn });
+  const businessId =
+    typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const enabled = signedIn && Boolean(businessId);
+  const { receiptActions } = useLocalLauncherSettings();
+  const table = useGetTable(tableId, { businessId, enabled });
+  const bills = useListBills({
+    businessId,
+    enabled,
+    status: "OPEN",
+    tableId,
+    limit: 1,
+  });
+  const settle = useSettleBill({ businessId });
+
+  const [draft, setDraft] = useState(EMPTY_PAYMENT_DRAFT);
+  const [history, setHistory] = useState<readonly PaymentDraft[]>([]);
+  const [entry, setEntry] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [result, setResult] = useState<SettleBillResult | null>(null);
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+
+  // Closing removes the bill from the list before the closing screen shows.
+  const bill = bills.data?.data[0] ?? settle.variables?.bill ?? null;
+  const opener = useBillOpener(bill, { businessId });
+  const lines = useMemo(() => (bill ? buildPayableLines(bill) : []), [bill]);
+
+  const saving = settle.isPending;
+  const dirty = draft.payments.length > 0;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  const leave = () => {
+    // The page can stay mounted in the background; drop what was given up.
+    setDraft(EMPTY_PAYMENT_DRAFT);
+    setHistory([]);
+    setEntry("");
+    setConfirmLeave(false);
+    if (result?.bill.status === "CLOSED") router.replace("/tables");
+    else if (variant === "dialog") router.back();
+    else router.replace(`/tables/${tableId}/order`);
+  };
+  const requestLeave = () => {
+    if (saving) return;
+    // Cash may already be in the drawer: do not drop unsaved parts silently.
+    if (dirty) setConfirmLeave(true);
+    else leave();
+  };
+
+  const role = me.data?.userRole;
+  const allowed =
+    me.data?.businessStatus === "ACTIVE" &&
+    (role === "OWNER" || role === "CASHIER");
+  const money = (kurus: number) =>
+    formatMoney(kurus, bill?.currency ?? "TRY", locale);
+
+  const left = Math.max(
+    (bill?.remainingTotalKurus ?? 0) - draftedKurus(draft),
+    0,
+  );
+  const due = dueKurus(draft, lines, left);
+  const typed = entry === "" ? null : parseKurus(entry);
+  const canClose = Boolean(bill && bill.items.length > 0) && left === 0;
+
+  const change = (next: PaymentDraft) => {
+    setHistory((past) => [...past, draft]);
+    setDraft(next);
+    setEntry("");
+    setError(null);
+  };
+  const undo = () => {
+    if (entry !== "") {
+      setEntry("");
+      return;
+    }
+    const previous = history.at(-1);
+    if (!previous) return;
+    setHistory(history.slice(0, -1));
+    setDraft(previous);
+    setError(null);
+  };
+
+  const pay = (method: PaymentMethod) => {
+    const next = addPayment(draft, {
+      id: createIdempotencyKey(),
+      method,
+      dueKurus: due,
+      typedKurus: typed,
+    });
+    if (next) change(next);
+    else setError(t("amountTooHigh", { amount: money(due) }));
+  };
+
+  const submit = async (options: { close: boolean; print: boolean }) => {
+    if (!bill || saving) return;
+    setError(null);
+    // Undo must not bring back a payment that is recorded from here on.
+    setHistory([]);
+    try {
+      const settled = await settle.mutateAsync({
+        bill,
+        payments: draft.payments,
+        ...options,
+        onRecorded: (id) => setDraft((current) => removePayment(current, id)),
+      });
+      setDraft(EMPTY_PAYMENT_DRAFT);
+      setResult(settled);
+      if (settled.receipt) setReceipt(settled.receipt);
+      if (options.print) return;
+      if (options.close) router.replace("/tables");
+      else if (variant === "dialog") router.back();
+      else router.replace(`/tables/${tableId}/order`);
+    } catch (failure) {
+      setError(t(settleErrorKey(failure)));
+    }
+  };
+
+  const activePayments = (bill?.payments ?? []).filter(
+    (payment) => !payment.voidedAt,
+  );
+
+  let body;
+  if (result) {
+    body = (
+      <div className="grid flex-1 place-items-center p-6 text-center">
+        <div className="grid max-w-md justify-items-center gap-3">
+          <CircleCheck aria-hidden="true" className="size-14 text-primary" />
+          <p role="status" className="text-2xl font-semibold">
+            {result.bill.status === "CLOSED" ? t("closed") : t("saved")}
+          </p>
+          {result.receiptFailed && (
+            <Banner variant="error" title={t("receiptFailed")} />
+          )}
+          <Button type="button" size="lg" className="min-w-40" onClick={leave}>
+            {t("done")}
+          </Button>
+        </div>
+      </div>
+    );
+  } else if (me.isError || table.isError || bills.isError) {
+    body = <Banner variant="error" title={t("loadError")} className="m-4" />;
+  } else if (!me.data || !table.data || !bills.data) {
+    body = <PosOsLoader label={t("loading")} fullScreen={false} />;
+  } else if (!allowed) {
+    body = (
+      <Banner variant="warning" title={t("errors.denied")} className="m-4" />
+    );
+  } else if (!bill || bill.items.length === 0) {
+    body = <Banner variant="info" title={t("noBill")} className="m-4" />;
+  } else {
+    body = (
+      <>
+        <div className="pos-os-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
+          <div className="grid min-w-0 gap-3 md:h-full md:min-h-[36rem] md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] lg:min-h-[28rem] lg:grid-cols-3 lg:grid-rows-1">
+            <section
+              aria-label={t("products")}
+              className={cn(columnClassName, "md:row-span-2 lg:row-span-1")}
+            >
+              <h2 className="text-lg font-semibold">{t("products")}</h2>
+              <p className="text-sm text-muted-foreground">
+                {t("productsHint")}
+              </p>
+              <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:flex-1 md:overflow-y-auto">
+                {lines.map((line) => {
+                  const open = left === 0 ? 0 : openUnits(draft, line);
+                  const marked = draft.marks[line.id] ?? 0;
+                  return (
+                    <li
+                      key={line.id}
+                      className={cn(
+                        "min-w-0 rounded-2xl border bg-background",
+                        marked > 0 && "border-primary bg-primary/10",
+                        open === 0 && "opacity-60",
+                      )}
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={marked > 0}
+                        disabled={saving || open === 0}
+                        onClick={() =>
+                          change(setMark(draft, line, marked > 0 ? 0 : open))
+                        }
+                        className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-2xl px-3 py-2 text-left text-base focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "grid size-6 shrink-0 place-items-center rounded-full border",
+                            (marked > 0 || open === 0) &&
+                              "border-primary bg-primary text-primary-foreground",
+                          )}
+                        >
+                          {(marked > 0 || open === 0) && (
+                            <Check className="size-4" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold break-words">
+                            {line.quantity} × {line.name}
+                          </span>
+                          <span className="block text-sm break-words text-muted-foreground">
+                            {open === 0
+                              ? t("covered")
+                              : open < line.quantity
+                                ? t("unitsLeft", { count: open })
+                                : line.note}
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-semibold tabular-nums">
+                          {money(line.shareKurus)}
+                        </span>
+                      </button>
+                      {marked > 0 && open > 1 && (
+                        <div className="flex items-center gap-2 px-3 pb-3">
+                          <button
+                            type="button"
+                            aria-label={t("fewer", { name: line.name })}
+                            disabled={saving}
+                            onClick={() =>
+                              change(setMark(draft, line, marked - 1))
+                            }
+                            className={smallButtonClassName}
+                          >
+                            <Minus aria-hidden="true" className="size-5" />
+                          </button>
+                          <span className="min-w-14 text-center font-semibold tabular-nums">
+                            {marked} / {open}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={t("more", { name: line.name })}
+                            disabled={saving || marked >= open}
+                            onClick={() =>
+                              change(setMark(draft, line, marked + 1))
+                            }
+                            className={smallButtonClassName}
+                          >
+                            <Plus aria-hidden="true" className="size-5" />
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+
+            <section aria-label={t("amounts")} className={columnClassName}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-lg font-semibold">{t("total")}</h2>
+                <span className="text-lg font-semibold tabular-nums">
+                  {money(bill.totalKurus)}
+                </span>
+              </div>
+              <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:min-h-12 md:flex-1 md:overflow-y-auto">
+                {activePayments.map((payment) => (
+                  <li
+                    key={payment.id}
+                    className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted px-3 text-sm"
+                  >
+                    <span>
+                      {t(`method.${payment.method}`)} · {t("recorded")}
+                    </span>
+                    <span className="font-semibold tabular-nums">
+                      {money(payment.amountKurus)}
+                    </span>
+                  </li>
+                ))}
+                {draft.payments.map((payment) => (
+                  <li
+                    key={payment.id}
+                    data-draft-payment={payment.method}
+                    className="flex min-h-12 items-center gap-2 rounded-xl border border-primary/60 pl-3 text-base"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {t(`method.${payment.method}`)}
+                      </span>
+                      {payment.tenderedKurus !== null && (
+                        <span className="block text-sm text-muted-foreground">
+                          {t("changeDue", {
+                            tendered: money(payment.tenderedKurus),
+                            change: money(
+                              payment.tenderedKurus - payment.amountKurus,
+                            ),
+                          })}
+                        </span>
+                      )}
+                    </span>
+                    <span className="font-semibold tabular-nums">
+                      {money(payment.amountKurus)}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={t("removePayment", {
+                        method: t(`method.${payment.method}`),
+                      })}
+                      disabled={saving}
+                      onClick={() => change(removePayment(draft, payment.id))}
+                      className="grid size-11 shrink-0 place-items-center rounded-xl text-destructive focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      <X aria-hidden="true" className="size-5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="border-t pt-2">
+                <p className="flex items-baseline justify-between gap-3 text-base text-muted-foreground">
+                  {t("left")}
+                  <span className="font-semibold tabular-nums">
+                    {money(left)}
+                  </span>
+                </p>
+                <p className="flex items-baseline justify-between gap-3 text-lg font-semibold">
+                  {t("toPay")}
+                  <output
+                    data-to-pay="true"
+                    className="text-2xl font-bold break-all tabular-nums"
+                  >
+                    {entry === "" ? money(due) : entry}
+                  </output>
+                </p>
+              </div>
+              <PaymentKeypad
+                entry={entry}
+                onEntry={(next) => {
+                  setEntry(next);
+                  setError(null);
+                }}
+                split={draft.split}
+                onSplit={(people) => change(setSplit(draft, people))}
+                onAll={() => change(setSplit(draft, null))}
+                canUndo={entry !== "" || history.length > 0}
+                onUndo={undo}
+                disabled={saving}
+              />
+            </section>
+
+            <section
+              aria-label={t("methods")}
+              className={cn(columnClassName, "lg:content-start")}
+            >
+              <h2 className="text-lg font-semibold">{t("methods")}</h2>
+              <PaymentMethodTiles
+                disabled={saving || left === 0}
+                onSelect={pay}
+                className="lg:auto-rows-[7rem]"
+              />
+            </section>
+          </div>
+        </div>
+
+        <footer className="grid shrink-0 gap-2 border-t bg-card px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+          {error && <Banner variant="error" title={error} />}
+          <div className="grid grid-cols-2 gap-2 md:flex md:justify-end">
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              className="h-auto min-h-12 whitespace-normal"
+              disabled={saving || !dirty}
+              onClick={() => void submit({ close: false, print: false })}
+            >
+              {saving ? t("saving") : t("save")}
+            </Button>
+            {receiptActions && (
+              <>
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  className="h-auto min-h-12 whitespace-normal"
+                  disabled={saving || !dirty}
+                  onClick={() => void submit({ close: false, print: true })}
+                >
+                  {t("payPrint")}
+                </Button>
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="outline"
+                  className="h-auto min-h-12 whitespace-normal"
+                  disabled={saving || !canClose}
+                  onClick={() => void submit({ close: true, print: true })}
+                >
+                  {t("payPrintClose")}
+                </Button>
+              </>
+            )}
+            <Button
+              type="button"
+              size="lg"
+              className="h-auto min-h-12 whitespace-normal md:px-8"
+              disabled={saving || !canClose}
+              onClick={() => void submit({ close: true, print: false })}
+            >
+              {t("payClose")}
+            </Button>
+          </div>
+        </footer>
+      </>
+    );
+  }
+
+  const title = table.data?.name ?? t("title");
+  const subtitle = opener ? t("openedBy", { name: opener }) : t("title");
+  const closeButton = (
+    <Button
+      type="button"
+      size="icon-lg"
+      variant="outline"
+      className="rounded-2xl"
+      aria-label={t("close")}
+      disabled={saving}
+      onClick={requestLeave}
+    >
+      <X aria-hidden="true" className="size-6" />
+    </Button>
+  );
+  const headerClassName =
+    "flex shrink-0 items-center justify-between gap-3 px-4 py-3";
+
+  return (
+    <>
+      {variant === "dialog" ? (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) requestLeave();
+          }}
+        >
+          <DialogContent
+            closeLabel={t("close")}
+            showCloseButton={false}
+            data-payment-workspace="dialog"
+            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
+          >
+            <header className={headerClassName}>
+              <div className="min-w-0">
+                <DialogTitle className="truncate text-xl leading-tight font-semibold">
+                  {title}
+                </DialogTitle>
+                <DialogDescription className="truncate">
+                  {subtitle}
+                </DialogDescription>
+              </div>
+              {closeButton}
+            </header>
+            {body}
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <main
+          data-payment-workspace="page"
+          className="fixed inset-0 z-40 flex min-w-0 flex-col bg-background"
+        >
+          <header className={headerClassName}>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl leading-tight font-semibold">
+                {title}
+              </h1>
+              <p className="truncate text-sm text-muted-foreground">
+                {subtitle}
+              </p>
+            </div>
+            {closeButton}
+          </header>
+          {body}
+        </main>
+      )}
+
+      <Dialog open={confirmLeave} onOpenChange={setConfirmLeave}>
+        <DialogContent closeLabel={t("close")}>
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-xl leading-tight font-semibold">
+              {t("leaveTitle")}
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              {t("leaveBody")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              size="lg"
+              variant="destructive"
+              onClick={leave}
+            >
+              {t("leaveDiscard")}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => setConfirmLeave(false)}
+            >
+              {t("leaveStay")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <ReceiptPrintSheet receipt={receipt} />
+    </>
+  );
+}

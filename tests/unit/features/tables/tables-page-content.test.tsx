@@ -445,7 +445,7 @@ describe("TablesPageContent table cards", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("Table 1");
-    expect(dialog.textContent).toContain("Move to another table");
+    expect(dialog.textContent).toContain("Change table");
     // Untranslated keys would render as "TablesPage.<key>".
     expect(dialog.textContent).not.toContain("TablesPage.");
   });

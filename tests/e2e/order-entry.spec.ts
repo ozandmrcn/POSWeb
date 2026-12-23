@@ -124,6 +124,13 @@ for (const locale of ["en", "tr"] as const) {
     await page.locator('[data-os-dock="true"] a[href$="/menu"]').click();
     await page.getByRole("button", { name: copy.leave }).click();
     await page.waitForURL((url) => url.pathname === `/${locale}/menu`);
+
+    // The discarded product is gone when the table is opened again.
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Table 2" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: copy.save, exact: true }),
+    ).toBeDisabled();
   });
 }
 

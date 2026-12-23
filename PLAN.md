@@ -2580,3 +2580,13 @@ e-documents on closed bills, defaulting to hidden.
 - Not verified: live backend, real devices, physical printers, camera barcode scanning, hosted environment.
 - Backend gaps: no endpoint changes the quantity of a saved line. Lowering a saved multi-unit line removes it and adds the rest again, so a line already sent to the kitchen may be sent again. Receipts, move, merge and cancel are OWNER/CASHIER only, so waiters do not see them. A bill emptied by a waiter keeps the table occupied until an owner or cashier cancels it.
 - Docs consulted: `docs/openapi.json`, `docs/POS-OPERATING-SYSTEM-DESIGN.md`, backend bill/receipt role guards (checked 2026-12-23).
+
+### Table payment screen, quick pay and actions menu (2026-12-23, owner request)
+- Changed: the "…" menu is a tile grid with payment first; new payment screen on `/tables/{id}/pay` (dialog from the app, full page after a reload); quick pay with pay, pay & close, pay & print, pay, print & close; send to kitchen with a printable ticket; on phones the print button moved into the "…" menu.
+- Fixed: the opener's name appeared and then vanished. The first entry of the bill's audit log is now used when the bill has no name. Closing a bill from the menu no longer flashes the edit/remove dialog of a free table, and discarded drafts do not return when Next.js keeps a page mounted.
+- Checks: lint, format, typecheck, i18n parity and build pass; unit 91 files / 691 tests pass; e2e against the mock backend, production build: 590 passed, 106 skipped, 8 failed because the mock backend still held tables from an earlier run; those 8 pass against a fresh mock backend.
+- Mutation check: dropping the remembered name, and allowing a card payment above the amount due, each fail a test; restored and green.
+- Viewports run (Playwright): 320x568, 768x1024, 1024x768, 1280x800, in `en` and `tr`, dark theme only. The other mandatory sizes and the light theme were not run for this change.
+- Not verified: live backend, real devices, physical printers, hosted environment.
+- Backend gaps: (1) `listBills` and `findBill` in `apps/order/src/bills.service.ts` do not select `openedByUserName`, `openedByUserId`, `closedByUserName` or `cancelledByUserName`, so reads answer null; the client needs one extra log request per open table until that is fixed. (2) Payment types are a fixed list (CASH, CARD, MEAL_VOUCHER, OTHER); there is no way to define own types, tips, unpaid or open-account payments. (3) A payment does not store which products it was for, so after Save only the amounts are known. (4) There is no transfer endpoint.
+- Docs consulted: `docs/openapi.json`, Next.js 16.5.1 bundled docs (intercepting and parallel routes), backend payment, close and receipt code (checked 2026-12-23).

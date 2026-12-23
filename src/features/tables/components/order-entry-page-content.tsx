@@ -8,8 +8,8 @@
  *
  * Phone: products with a sticky order bar; the order opens as a bottom sheet.
  * From md: products and the order side by side; from lg the categories become
- * a third column. Payment, cancelling, moving and merging stay in the "…"
- * menu and the bill workspace.
+ * a third column. Payment has its own screen; the other bill actions are in
+ * the "…" menu.
  */
 "use client";
 
@@ -29,6 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useBillOpener } from "@/features/bills/hooks/use-bill-opener";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useLookupProductByBarcode } from "@/features/menu/hooks/use-get-product-by-barcode";
 import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
@@ -146,6 +147,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   });
 
   const bill = tableBills.data?.data[0] ?? null;
+  const opener = useBillOpener(bill, { businessId });
   const lines = useMemo(
     () => buildOrderLines(bill?.items ?? [], draft),
     [bill?.items, draft],
@@ -232,7 +234,6 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const totalKurus =
     (bill?.totalKurus ?? 0) + (dirty ? estimatePendingKurus(lines) : 0);
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const opener = bill?.openedByUserName as unknown;
 
   const change = (update: (current: OrderDraft) => OrderDraft) => {
     setNotice(null);
@@ -354,7 +355,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       onSave={() => void handleSave()}
       onContinueToPayment={
         canManage && bill && bill.items.length > 0 && !dirty
-          ? () => router.push(`/bills?billId=${bill.id}`)
+          ? () => router.push(`/tables/${tableId}/pay`)
           : undefined
       }
     />
@@ -384,7 +385,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             {bill ? (
               <>
-                {typeof opener === "string" && opener && (
+                {opener && (
                   <>
                     <span className="truncate">{opener}</span>
                     <span aria-hidden="true">·</span>
@@ -407,7 +408,8 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
             type="button"
             size="icon-lg"
             variant="outline"
-            className="rounded-2xl"
+            // Phones have no room for it; there it is in the "…" menu.
+            className="hidden rounded-2xl md:inline-flex"
             aria-label={t("print")}
             title={t("print")}
             // A receipt shows the saved bill, so unsaved changes come first.
@@ -542,7 +544,14 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
               type="button"
               size="lg"
               variant="destructive"
-              onClick={() => leaveTarget && router.push(leaveTarget)}
+              onClick={() => {
+                if (!leaveTarget) return;
+                // The page can stay mounted in the background; without this
+                // the discarded products would be back on the next visit.
+                setDraft(EMPTY_ORDER_DRAFT);
+                setLeaveTarget(null);
+                router.push(leaveTarget);
+              }}
             >
               {t("leaveDiscard")}
             </Button>
@@ -583,6 +592,10 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
             )
           }
           showPrint={receiptActions}
+          onPrint={setPrintReceipt}
+          onPrintFailed={() =>
+            setNotice({ variant: "error", text: t("printError") })
+          }
           // Moving, merging or cancelling frees this table: back to the floor.
           onActionComplete={() => router.push("/tables")}
         />
