@@ -1441,7 +1441,9 @@
       "BILL_MOVED": "Hesap taşındı",
       "BILL_MERGED": "Adisyon aktarıldı",
       "BILL_CLOSED": "Hesap kapatıldı",
-      "BILL_CANCELLED": "Hesap iptal edildi"
+      "BILL_CANCELLED": "Hesap iptal edildi",
+      "TABLES_LINKED": "Masalar birleştirildi",
+      "TABLES_UNLINKED": "Masalar ayrıldı"
     }
   },
   "TablesPage": {
@@ -2306,6 +2308,36 @@
       "outsideHours": "Çalışma saatleriniz dışında ödeme alamazsınız.",
       "denied": "Burada ödeme almaya izniniz yok.",
       "unknown": "Ödemenin tamamı kaydedilemedi. Kaydedilmeyenler listede duruyor; tekrar deneyin."
+    }
+  },
+  "ReportsTabs": {
+    "label": "Rapor bölümleri",
+    "bills": "Hesaplar",
+    "tableActivity": "Masa hareketleri"
+  },
+  "TableActivityPage": {
+    "title": "Masa hareketleri",
+    "body": "Masaları kimin değiştirdiği, aktardığı, birleştirdiği veya ayırdığı; en yeni önce.",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "table": "Masa",
+    "allTables": "Tüm masalar",
+    "loading": "Masa hareketleri yükleniyor…",
+    "error": "Masa hareketleri yüklenemedi.",
+    "retry": "Tekrar dene",
+    "denied": "Masa hareketlerini görme izniniz yok.",
+    "reversed": "Bitiş tarihi başlangıç tarihinden önce.",
+    "emptyTitle": "Masa hareketi yok",
+    "emptyBody": "Masa değişiklikleri, aktarmalar ve birleştirilen masalar burada görünür.",
+    "unknownTable": "Bilinmeyen masa",
+    "unknownActor": "Bilinmeyen kişi",
+    "loadMore": "Daha fazla yükle",
+    "loadingMore": "Daha fazlası yükleniyor…",
+    "action": {
+      "BILL_MOVED": "Masa değiştirildi",
+      "BILL_TRANSFERRED": "Adisyon aktarıldı",
+      "TABLES_LINKED": "Masalar birleştirildi",
+      "TABLES_UNLINKED": "Masalar ayrıldı"
     }
   }
 }

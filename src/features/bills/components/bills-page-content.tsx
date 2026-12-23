@@ -2379,7 +2379,11 @@ export function BillsPageContent() {
                   </div>
                 )}
                 {canReadAuditLog && bill && (
-                  <BillAuditLog businessId={businessId} billId={bill.id} />
+                  <BillAuditLog
+                    businessId={businessId}
+                    billId={bill.id}
+                    tableNames={tableNameById}
+                  />
                 )}
                 {voidPaymentId !== null && (
                   <div

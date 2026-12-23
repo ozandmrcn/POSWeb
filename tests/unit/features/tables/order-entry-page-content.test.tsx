@@ -42,9 +42,6 @@ vi.mock("@/features/auth/hooks/use-me", () => ({
     data: { businessId: "business-1", userRole: role, businessStatus },
   }),
 }));
-vi.mock("@/features/bills/hooks/use-bill-opener", () => ({
-  useBillOpener: () => "Ada Lovelace",
-}));
 vi.mock("@/features/tables/hooks/use-get-table", () => ({
   useGetTable: () => ({ data: { id: "t1", name: "Garden 4", isActive: true } }),
 }));

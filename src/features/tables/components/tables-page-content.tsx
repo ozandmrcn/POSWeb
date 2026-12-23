@@ -284,7 +284,6 @@ export function TablesPageContent() {
                 key={table.id}
                 table={table}
                 bill={openBillByTable.get(table.id)}
-                businessId={businessId}
                 durationAsOf={openBills.dataUpdatedAt}
                 showOptions={canWrite}
                 onOpen={() => router.push(`/tables/${table.id}/order`)}

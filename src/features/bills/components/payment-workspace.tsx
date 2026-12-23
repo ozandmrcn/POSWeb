@@ -34,7 +34,7 @@ import type { Receipt } from "@/lib/api/types";
 import { formatMoney, parseKurus } from "@/lib/money";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { cn } from "@/lib/utils";
-import { useBillOpener } from "../hooks/use-bill-opener";
+import { billOpenerName } from "../bill-display";
 import { useListBills } from "../hooks/use-list-bills";
 import { useSettleBill, type SettleBillResult } from "../hooks/use-settle-bill";
 import {
@@ -95,7 +95,7 @@ export function PaymentWorkspace({
 
   // Closing removes the bill from the list before the closing screen shows.
   const bill = bills.data?.data[0] ?? settle.variables?.bill ?? null;
-  const opener = useBillOpener(bill, { businessId });
+  const opener = billOpenerName(bill);
   const lines = useMemo(() => (bill ? buildPayableLines(bill) : []), [bill]);
 
   const saving = settle.isPending;

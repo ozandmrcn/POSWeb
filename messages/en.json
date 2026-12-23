@@ -1441,7 +1441,9 @@
       "BILL_MOVED": "Bill moved",
       "BILL_MERGED": "Bill transferred",
       "BILL_CLOSED": "Bill closed",
-      "BILL_CANCELLED": "Bill cancelled"
+      "BILL_CANCELLED": "Bill cancelled",
+      "TABLES_LINKED": "Tables merged",
+      "TABLES_UNLINKED": "Tables separated"
     }
   },
   "TablesPage": {
@@ -2306,6 +2308,36 @@
       "outsideHours": "You cannot take payments outside your working hours.",
       "denied": "You do not have permission to take payments here.",
       "unknown": "Not everything could be saved. What is not saved is still listed; try again."
+    }
+  },
+  "ReportsTabs": {
+    "label": "Reports sections",
+    "bills": "Bills",
+    "tableActivity": "Table activity"
+  },
+  "TableActivityPage": {
+    "title": "Table activity",
+    "body": "Who moved, transferred, merged or separated tables, newest first.",
+    "from": "From",
+    "to": "To",
+    "table": "Table",
+    "allTables": "All tables",
+    "loading": "Loading table activity…",
+    "error": "Table activity could not be loaded.",
+    "retry": "Try again",
+    "denied": "You are not allowed to see table activity.",
+    "reversed": "The end date is before the start date.",
+    "emptyTitle": "No table activity",
+    "emptyBody": "Moves, transfers and merged tables appear here.",
+    "unknownTable": "Unknown table",
+    "unknownActor": "Unknown person",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more…",
+    "action": {
+      "BILL_MOVED": "Table changed",
+      "BILL_TRANSFERRED": "Bill transferred",
+      "TABLES_LINKED": "Tables merged",
+      "TABLES_UNLINKED": "Tables separated"
     }
   }
 }

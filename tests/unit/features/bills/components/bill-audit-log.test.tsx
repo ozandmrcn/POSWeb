@@ -206,6 +206,41 @@ describe("BillAuditLog", () => {
     expect(screen.getByText("Ada Lovelace")).toBeTruthy();
   });
 
+  it("names the tables and shows an unknown action as it is", () => {
+    renderLog(
+      "en",
+      enMessages,
+      page({
+        data: {
+          data: [
+            logEntry({
+              id: "log-1",
+              action: "BILL_MOVED",
+              details: { fromTableName: "Masa 3", toTableName: "Masa 7" },
+            }),
+            logEntry({
+              id: "log-2",
+              action: "TABLES_LINKED",
+              details: {
+                tables: [
+                  { tableId: "t1", tableName: "Masa 1" },
+                  { tableId: "t2", tableName: "Masa 20" },
+                ],
+              },
+            }),
+            logEntry({ id: "log-3", action: "BILL_SPLIT_LATER" }),
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        },
+      }),
+    );
+
+    expect(screen.getByText("Masa 3 → Masa 7")).toBeTruthy();
+    expect(screen.getByText("Tables merged")).toBeTruthy();
+    expect(screen.getByText("Masa 1 + Masa 20")).toBeTruthy();
+    expect(screen.getByText("BILL_SPLIT_LATER")).toBeTruthy();
+  });
+
   it("sends the next cursor when Load more is clicked", async () => {
     const first = page({
       data: {

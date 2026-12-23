@@ -10,14 +10,13 @@ import { Clock, MoreHorizontal, Plus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { LiveDuration } from "@/components/live-duration";
 import { formatMoney } from "@/lib/money";
-import { useBillOpener } from "@/features/bills/hooks/use-bill-opener";
+import { billOpenerName } from "@/features/bills/bill-display";
 import type { Bill, Table } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export function TableCard({
   table,
   bill,
-  businessId,
   durationAsOf,
   showOptions,
   onOpen,
@@ -25,7 +24,6 @@ export function TableCard({
 }: {
   table: Table;
   bill: Bill | undefined;
-  businessId: string | null;
   /** When the bill's `openDurationSeconds` was received (epoch ms). */
   durationAsOf: number;
   showOptions: boolean;
@@ -35,7 +33,7 @@ export function TableCard({
   const t = useTranslations("TablesPage");
   const locale = useLocale();
   const seats = typeof table.seats === "number" ? table.seats : null;
-  const opener = useBillOpener(bill, { businessId });
+  const opener = billOpenerName(bill);
   const total = bill ? formatMoney(bill.totalKurus, bill.currency, locale) : "";
 
   return (

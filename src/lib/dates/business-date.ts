@@ -66,3 +66,56 @@ function dateInputToUtcTime(value: string): number | null {
 
   return time;
 }
+
+/**
+ * First and last instant of a business day, for filters that take timestamps.
+ * Null when the input is not a real date (for example a cleared date field).
+ */
+export function businessDayBounds(
+  day: string,
+  timeZone: string = DEFAULT_BUSINESS_TIMEZONE,
+): { start: string; end: string } | null {
+  const utcMidnight = dateInputToUtcTime(day);
+  if (utcMidnight === null) return null;
+  const start = zonedMidnight(utcMidnight, timeZone);
+  // The next midnight, not +24 hours: a day with a clock change is shorter
+  // or longer.
+  const end = zonedMidnight(utcMidnight + 86_400_000, timeZone) - 1;
+  return {
+    start: new Date(start).toISOString(),
+    end: new Date(end).toISOString(),
+  };
+}
+
+/** The instant at which the clocks of `timeZone` show this UTC wall time. */
+function zonedMidnight(utcMidnight: number, timeZone: string): number {
+  // The offset is taken twice: the first guess can be on the other side of a
+  // clock change.
+  const guess = utcMidnight - zoneOffset(utcMidnight, timeZone);
+  return utcMidnight - zoneOffset(guess, timeZone);
+}
+
+function zoneOffset(instant: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "numeric",
+    second: "numeric",
+  }).formatToParts(instant);
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return (
+    Date.UTC(
+      value("year"),
+      value("month") - 1,
+      value("day"),
+      value("hour"),
+      value("minute"),
+      value("second"),
+    ) - instant
+  );
+}

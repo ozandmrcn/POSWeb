@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
+import { describeActivityTables } from "@/features/tables/activity-tables";
 import { ApiError } from "@/lib/api/client";
 import type { BillAuditLog } from "@/lib/api/types";
 import { useListBillLogs } from "../hooks/use-list-bill-logs";
@@ -38,9 +39,15 @@ function isForbiddenError(error: unknown): boolean {
 interface BillAuditLogProps {
   businessId: string | null;
   billId: string;
+  /** Current names, for entries that only carry table ids. */
+  tableNames?: ReadonlyMap<string, string>;
 }
 
-export function BillAuditLog({ businessId, billId }: BillAuditLogProps) {
+export function BillAuditLog({
+  businessId,
+  billId,
+  tableNames,
+}: BillAuditLogProps) {
   const t = useTranslations("BillsPage");
   const locale = useLocale();
   const unknownActor = t("auditLogUnknownActor");
@@ -139,29 +146,37 @@ export function BillAuditLog({ businessId, billId }: BillAuditLogProps) {
       ) : (
         <>
           <div className="mt-4 space-y-2">
-            {logEntries.map((entry) => (
-              <div
-                key={entry.id}
-                className="min-w-0 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">
-                    {/* Message keys are the backend action enum names, so
-                        the translation files mirror the API contract. */}
-                    {t(`auditLogAction.${entry.action}`)}
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted-foreground truncate">
-                    {actorName(entry, unknownActor)}
-                  </p>
-                </div>
-                <time
-                  className="shrink-0 text-sm text-muted-foreground text-right sm:text-left"
-                  dateTime={entry.createdAt}
+            {logEntries.map((entry) => {
+              const label = `auditLogAction.${entry.action}` as const;
+              const tables = describeActivityTables(entry, tableNames);
+              return (
+                <div
+                  key={entry.id}
+                  className="min-w-0 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
                 >
-                  {new Date(entry.createdAt).toLocaleString(locale)}
-                </time>
-              </div>
-            ))}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">
+                      {/* Message keys are the backend action enum names, so
+                        the translation files mirror the API contract. An
+                        action of a newer backend shows its raw name. */}
+                      {t.has(label) ? t(label) : entry.action}
+                    </p>
+                    {tables && (
+                      <p className="mt-0.5 text-sm break-words">{tables}</p>
+                    )}
+                    <p className="mt-0.5 text-sm text-muted-foreground truncate">
+                      {actorName(entry, unknownActor)}
+                    </p>
+                  </div>
+                  <time
+                    className="shrink-0 text-sm text-muted-foreground text-right sm:text-left"
+                    dateTime={entry.createdAt}
+                  >
+                    {new Date(entry.createdAt).toLocaleString(locale)}
+                  </time>
+                </div>
+              );
+            })}
           </div>
           {hasMore && (
             <div className="mt-4">

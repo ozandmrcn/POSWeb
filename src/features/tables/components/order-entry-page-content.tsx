@@ -29,7 +29,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useMe } from "@/features/auth/hooks/use-me";
-import { useBillOpener } from "@/features/bills/hooks/use-bill-opener";
+import { billOpenerName } from "@/features/bills/bill-display";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useLookupProductByBarcode } from "@/features/menu/hooks/use-get-product-by-barcode";
 import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
@@ -147,7 +147,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   });
 
   const bill = tableBills.data?.data[0] ?? null;
-  const opener = useBillOpener(bill, { businessId });
+  const opener = billOpenerName(bill);
   const lines = useMemo(
     () => buildOrderLines(bill?.items ?? [], draft),
     [bill?.items, draft],

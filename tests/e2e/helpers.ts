@@ -101,9 +101,13 @@ export async function floorDevice(request: APIRequestContext, key: string) {
   });
   const { accessToken } = (await login.json()) as { accessToken: string };
   const headers = { Authorization: `Bearer ${accessToken}` };
-  const post = async (path: string, data: object) => {
+  const post = async (path: string, data: object, version?: number) => {
     const response = await request.post(`${MOCK_ORIGIN}${path}`, {
-      headers: { ...headers, "Idempotency-Key": crypto.randomUUID() },
+      headers: {
+        ...headers,
+        "Idempotency-Key": crypto.randomUUID(),
+        ...(version === undefined ? {} : { "If-Match": String(version) }),
+      },
       data,
     });
     expect(response.ok()).toBe(true);
@@ -127,6 +131,15 @@ export async function floorDevice(request: APIRequestContext, key: string) {
       }),
     pay: (billId: string, amountKurus: number) =>
       post(`/v1/bills/${billId}/payments`, { method: "CARD", amountKurus }),
+    transfer: (
+      source: { id: string; version: number },
+      target: { id: string; version: number },
+    ) =>
+      post(
+        `/v1/bills/${source.id}/merge`,
+        { targetBillId: target.id, targetVersion: target.version },
+        source.version,
+      ),
     link: (
       positions: [number, ...number[]],
       bills: { id: string; version: number }[],

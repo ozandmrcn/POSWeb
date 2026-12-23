@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /*
  * Settling a bill against an in-memory API (MSW): payment order, versions,
- * replay after a lost answer, receipt failures, and the opener lookup.
+ * replay after a lost answer, and receipt failures.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import {
@@ -16,7 +16,6 @@ import {
   expect,
   it,
 } from "vitest";
-import { useBillOpener } from "@/features/bills/hooks/use-bill-opener";
 import {
   useSettleBill,
   type SettleBillInput,
@@ -83,13 +82,6 @@ const handlers = [
     return receiptStatus === 200
       ? HttpResponse.json({ id: "r1", kind })
       : fail(receiptStatus, "INTERNAL_ERROR");
-  }),
-  http.get(`${API}/bills/:id/logs`, ({ request }) => {
-    calls.push(`logs ${new URL(request.url).search}`);
-    return HttpResponse.json({
-      data: [{ action: "BILL_OPENED", actorUserName: "Ayşe Yılmaz" }],
-      meta: { nextCursor: null, hasMore: true },
-    });
   }),
 ];
 
@@ -214,34 +206,5 @@ describe("useSettleBill", () => {
     });
     expect(settled).toMatchObject({ receipt: null, receiptFailed: true });
     expect(settled.bill.status).toBe("CLOSED");
-  });
-});
-
-describe("useBillOpener", () => {
-  const withName = (openedByUserName: string | null) =>
-    ({ id: "b1", openedByUserName }) as unknown as Bill;
-
-  it("keeps the name when a refetch answers without it", () => {
-    const { options, wrapper } = environment();
-    const { result, rerender } = renderHook(
-      ({ name }) => useBillOpener(withName(name), options),
-      { wrapper, initialProps: { name: "Ada" as string | null } },
-    );
-    expect(result.current).toBe("Ada");
-    rerender({ name: null });
-    expect(result.current).toBe("Ada");
-    expect(calls).toEqual([]);
-  });
-
-  it("reads the name from the first log entry otherwise", async () => {
-    const { options, wrapper } = environment();
-    const { result } = renderHook(
-      () => useBillOpener(withName(null), options),
-      {
-        wrapper,
-      },
-    );
-    await waitFor(() => expect(result.current).toBe("Ayşe Yılmaz"));
-    expect(calls).toEqual(["logs ?limit=1"]);
   });
 });

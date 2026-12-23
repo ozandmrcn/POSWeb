@@ -18,6 +18,14 @@ export interface TableListParams {
   isActive?: boolean;
 }
 
+/** Filters of `GET /v1/table-activity`; the cursor is the page parameter. */
+export interface TableActivityParams {
+  from?: string;
+  to?: string;
+  tableId?: string;
+  limit?: number;
+}
+
 export const tableKeys = {
   all: (businessId: string | null) =>
     ["business", businessId, "tables"] as const,
@@ -31,6 +39,15 @@ export const tableKeys = {
     ] as const,
   detail: (businessId: string | null, tableId: string) =>
     [...tableKeys.all(businessId), "detail", tableId] as const,
+  activity: (businessId: string | null, params: TableActivityParams = {}) =>
+    [
+      ...tableKeys.all(businessId),
+      "activity",
+      params.from ?? null,
+      params.to ?? null,
+      params.tableId ?? null,
+      params.limit ?? null,
+    ] as const,
   create: (businessId: string | null) =>
     [...tableKeys.all(businessId), "create"] as const,
   update: (businessId: string | null) =>
