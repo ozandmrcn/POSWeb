@@ -49,16 +49,13 @@ async function signIn(page: Page, locale: Locale) {
   await page.getByLabel(labels.email).fill("realtime@demo.cafe");
   await page.getByRole("textbox", { name: labels.password }).fill("Demo!2345");
   await page.getByRole("button", { name: labels.submit }).click();
-  await page.waitForURL(`**/${locale}/signed-in`, { timeout: 15_000 });
-  const signedInTitle =
-    locale === "en" ? "You are signed in" : "Giriş yaptınız";
-  await expect(page.getByRole("heading", { name: signedInTitle })).toBeVisible({
-    timeout: 15_000,
-  });
+  await page.waitForURL(`**/${locale}/dashboard`, { timeout: 15_000 });
 }
 
 async function mockProductRoutes(page: Page, locale: Locale) {
-  await page.route("**/v1/products*", async (route) => {
+  // Matches the list and a single product: the "*" glob stops at "/", so it
+  // would let the PATCH fall through to the shared mock, which answers 404.
+  await page.route(/\/v1\/products(\/[^/?]+)?(\?|$)/, async (route) => {
     if (route.request().method() === "GET") {
       console.log(`[MOCK] Product list request: ${route.request().url()}`);
       await route.fulfill({
@@ -237,7 +234,11 @@ for (const locale of ["en", "tr"] as Locale[]) {
         .first()
         .click();
 
-      const productEditorDialog = page.getByRole("dialog");
+      // Named, because the success toast also has the dialog role.
+      const productEditorDialog = page.getByRole("dialog", {
+        name: locale === "en" ? "Edit" : "Düzenle",
+        exact: true,
+      });
       await expect(productEditorDialog).toBeVisible();
       await productEditorDialog
         .getByLabel(locale === "en" ? "Name" : "Ad")
@@ -246,7 +247,13 @@ for (const locale of ["en", "tr"] as Locale[]) {
         .getByRole("button", { name: locale === "en" ? "Save" : "Kaydet" })
         .click();
 
-      await expect(productEditorDialog).toBeHidden({ timeout: 15_000 });
+      // The dialog also unmounts while saving, so wait for the success toast.
+      await expect(
+        page
+          .getByText(locale === "en" ? "Product updated" : "Ürün güncellendi")
+          .first(),
+      ).toBeVisible({ timeout: 15_000 });
+      await expect(productEditorDialog).toBeHidden();
       await expect(page).toHaveURL(new RegExp(`/${locale}/menu$`));
     });
   });

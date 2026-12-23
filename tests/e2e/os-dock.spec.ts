@@ -25,7 +25,7 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
   await page.getByLabel("E-posta").fill("realtime@demo.cafe");
   await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
   await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/signed-in");
+  await page.waitForURL("**/tr/dashboard");
 
   for (const route of APP_ROUTES) {
     await page.goto(`/tr${route}`);
@@ -34,8 +34,10 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
     await expect(dock).toBeVisible();
     await expect(page.locator('[data-app-nav="side"]')).toHaveCount(0);
 
-    const links = dock.locator("a");
-    await expect(links).toHaveCount(6);
+    // Home plus the seven default navbar apps an OWNER sees. The dev server
+    // adds a notification test link that production builds do not have.
+    const links = dock.locator('a:not([href*="notification-test"])');
+    await expect(links).toHaveCount(8);
     const linkCount = await links.count();
     for (let i = 0; i < linkCount; i++) {
       const box = await links.nth(i).boundingBox();

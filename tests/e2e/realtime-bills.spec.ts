@@ -15,7 +15,7 @@ async function signInAndOpenTables(page: Page) {
   await page.getByLabel("Email").fill("realtime@demo.cafe");
   await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/signed-in");
+  await page.waitForURL("**/en/dashboard");
   await page.goto("/en/tables");
   await expect(page.getByText("Table 1")).toBeVisible();
   await expect(page.getByText("Table 2")).toBeVisible();
@@ -63,14 +63,14 @@ test("two clients stay in sync via /ws bill.updated", async ({
       pageB.getByRole("button", { name: /^Table 1.*Occupied/i }),
     ).toBeVisible({ timeout: 10000 });
 
-    // Move the bill from Table 1 to Table 2. The Move button is disabled
-    // until a target table is chosen in the combobox, so pick Table 2 first.
+    // Move the bill from Table 1 to Table 2 through the move dialog.
     await pageA.goto(`/en/bills?billId=${openedBill.id}`);
-    await expect(pageA.getByRole("button", { name: /Move/i })).toBeVisible();
-    await pageA
-      .getByRole("combobox", { name: /Move to another table/i })
+    await pageA.getByRole("button", { name: "Move bill" }).click();
+    const moveDialog = pageA.getByRole("dialog");
+    await moveDialog
+      .getByRole("combobox", { name: "Move to another table" })
       .selectOption("Table 2");
-    await pageA.getByRole("button", { name: /Move/i }).click();
+    await moveDialog.locator('button[type="submit"]').click();
 
     // Client B sees Table 1 Free and Table 2 Occupied without reloading.
     await expect(

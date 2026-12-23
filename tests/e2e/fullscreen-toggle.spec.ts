@@ -1,7 +1,7 @@
 /*
  * E2E verification for Web PLAN 16.12: the fullscreen toggle on the settings
  * page enters fullscreen through the browser Fullscreen API on an explicit
- * user action and exits on Escape. The control requires no backend endpoint,
+ * user action and follows a browser-driven exit. The control requires no backend endpoint,
  * so the spec only signs in and opens the settings page.
  */
 import { expect, test, type Page } from "@playwright/test";
@@ -37,15 +37,16 @@ for (const locale of ["en", "tr"] as const) {
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
     await toggle.click();
-    const fullscreen = await page.evaluate(() => !!document.fullscreenElement);
-    expect(fullscreen).toBe(true);
+    // Entering and leaving fullscreen are asynchronous browser transitions.
+    const isFullscreen = () =>
+      page.evaluate(() => document.fullscreenElement !== null);
+    await expect.poll(isFullscreen).toBe(true);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
-    await page.keyboard.press("Escape");
-    const fullscreenAfter = await page.evaluate(
-      () => !!document.fullscreenElement,
-    );
-    expect(fullscreenAfter).toBe(false);
+    // Escape is handled by the browser's own UI, which headless Chromium does
+    // not have. Leaving through the API fires the same `fullscreenchange`.
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(isFullscreen).toBe(false);
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
     await expectNoHorizontalOverflow(page);
