@@ -2598,3 +2598,56 @@ e-documents on closed bills, defaulting to hidden.
 - Mutation check: with the old route code the payment spec fails under `next dev`.
 - Known: `next dev` still logs "Could not validate that a segment in your UI has instant navigation" for the dialog route. Adding `tables/default.tsx` silences it but breaks the production build.
 - Not verified: live backend, real devices, physical printers, hosted environment.
+
+## Phase 17: Bill transfer, linked tables and table activity
+
+- [ ] 17.1 Correct the menu (no backend change needed).
+  - "Transfer bill" (Adisyon aktar) uses the existing `POST /v1/bills/{billId}/merge` and lists tables
+    with an open bill. A confirmation names both tables and the amount.
+  - "Merge tables" (Masaları birleştir) is shown as not available until 17.4.
+  - Audit labels: `BILL_MERGED` reads "Bill transferred" / "Adisyon aktarıldı".
+  - Tests: menu order and states, transfer from the floor and the order screen, e2e in both locales.
+
+- [ ] 17.2 Adopt backend 18.1 to 18.3.
+  - Refresh `docs/openapi.json` and the generated types.
+  - Remove the audit-log workaround in `use-bill-opener.ts` once reads return the name.
+  - The bill audit log shows the details: "Masa 3 → Masa 7". Unknown future actions get a neutral
+    label instead of a missing translation.
+  - Table activity screen under Reports: who, what, from, to, when; date and table filters, load more.
+    Gate it by `TABLE_ACTIVITY_READ`.
+
+- [ ] 17.3 Read linked tables (backend 18.4).
+  - Find a table's bill through `openBillId` / `tableIds`, not `bill.tableId`, on the floor, order and
+    payment screens.
+  - `reconcileBillUpdated` compares `bill.tableId` with the list filter; use `tableIds`, otherwise a
+    live update removes the shared bill from the other table's screen.
+  - Handle `table-group.updated`.
+  - Tests: two browsers on two linked tables see the same items; an update from one reaches the other.
+
+- [ ] 17.4 Link and unlink (backend 18.5 to 18.7).
+  - "Merge tables" opens a table picker (free and occupied, multi-select) with a summary: which tables,
+    which bills are combined.
+  - On a linked table the menu shows "Separate tables" (Masaları ayır) instead. The confirmation shows
+    the backend preview per table ("Table 1: ₺130, Table 20: ₺50") and says that products added while
+    linked stay on this table. Never calculate the split on the client.
+  - Map `UNLINK_PAYMENT_EXCEEDS_BILL`: explain that the bill must be paid together or the payment voided.
+  - Waiters: the "…" menu is hidden from them today. Show it with only the actions they may use.
+  - Hide or disable move and transfer while linked; map `TABLES_LINKED`.
+  - Gate by the `TABLES_LINK` permission and still handle `403`.
+
+- [ ] 17.5 Show linked tables on the floor.
+  - Groups come first, in one frame with their tables side by side, a link icon and the joined name
+    ("Table 1 + Table 20"). One total for the group, not repeated as separate amounts.
+  - Tapping any member opens the same order. Order, payment, receipt and kitchen ticket show the joined
+    name.
+  - A group has no size limit: members wrap, and a long joined name is shortened with the full list one
+    tap away.
+  - Do not rely on color alone. Phones: members wrap inside the frame, no overflow at 320 px, 44 px
+    targets. Check both themes.
+  - Document the group card in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
+
+- [ ] 17.6 End-to-end pass: extend the mock backend with groups, then cover link, order from both
+  tables, pay from the second table, automatic separation after closing, separate from either table
+  with every bill returning home, the refused separation, a stale version, a waiter with the default
+  permission and one without it. Update the parity and endpoint coverage docs.
+
