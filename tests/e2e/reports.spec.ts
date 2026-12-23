@@ -49,9 +49,12 @@ test("reports history expands bill details showing items, totals, receipts and a
     page.getByRole("heading", { name: "Rapor geçmişi" }),
   ).toBeVisible();
 
-  // Click "Show details" on the first bill (the expand button is the whole card)
-  const firstBillCard = page.locator("article").first();
-  await firstBillCard.getByRole("button").first().click();
+  // Expand the seeded bill that has a receipt (the button is the whole card).
+  // Other specs close bills on the shared mock, so it may not be the newest.
+  const seededBillCard = page
+    .locator("article")
+    .filter({ hasText: "2 Oca 2026" });
+  await seededBillCard.getByRole("button").first().click();
 
   // Details sections are visible
   await expect(

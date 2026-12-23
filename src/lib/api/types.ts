@@ -349,6 +349,9 @@ export type DailyReport = Schemas["DailyReportDto"];
 export type BillTypeCount = Schemas["BillTypeCountDto"];
 export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
 export type DailyReportRange = Schemas["DailyReportRangeDto"];
+export type HourlySales = Schemas["HourlySalesDto"];
+export type HourlyBucket = Schemas["HourlyBucketDto"];
+export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];
 
