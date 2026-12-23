@@ -2601,30 +2601,42 @@ e-documents on closed bills, defaulting to hidden.
 
 ## Phase 17: Bill transfer, linked tables and table activity
 
-- [ ] 17.1 Correct the menu (no backend change needed).
+- [x] 17.1 Correct the menu (no backend change needed).
   - "Transfer bill" (Adisyon aktar) uses the existing `POST /v1/bills/{billId}/merge` and lists tables
     with an open bill. A confirmation names both tables and the amount.
   - "Merge tables" (Masaları birleştir) is shown as not available until 17.4.
   - Audit labels: `BILL_MERGED` reads "Bill transferred" / "Adisyon aktarıldı".
   - Tests: menu order and states, transfer from the floor and the order screen, e2e in both locales.
+  - Done 2026-12-24, commit `0060ec8` (snapshot refresh `3cb1a2b`, backend `3b2b427`): transfer form with a
+    confirmation, from the floor and the order screen.
+  - Checks: 695 unit tests, build, full e2e 614 passed / 106 skipped. Mutation: a fixed `targetVersion` failed
+    the transfer test. All results of this phase are against the mock backend.
 
-- [ ] 17.2 Adopt backend 18.1 to 18.3.
+- [x] 17.2 Adopt backend 18.1 to 18.3.
   - Refresh `docs/openapi.json` and the generated types.
   - Remove the audit-log workaround in `use-bill-opener.ts` once reads return the name.
   - The bill audit log shows the details: "Masa 3 → Masa 7". Unknown future actions get a neutral
     label instead of a missing translation.
   - Table activity screen under Reports: who, what, from, to, when; date and table filters, load more.
     Gate it by `TABLE_ACTIVITY_READ`.
+  - Done 2026-12-24, commit `3866105`: log details, table activity screen, opener workaround removed. An
+    unknown action shows its raw name, as the backend contract asks (not a neutral label).
+  - Checks: 698 unit tests, full e2e with 17.3. Mutation in `describeActivityTables` failed 3 tests.
+  - Backend gap: `GET /v1/auth/me` has no effective permissions, so menus use role defaults and handle `403`.
 
-- [ ] 17.3 Read linked tables (backend 18.4).
+- [x] 17.3 Read linked tables (backend 18.4).
   - Find a table's bill through `openBillId` / `tableIds`, not `bill.tableId`, on the floor, order and
     payment screens.
   - `reconcileBillUpdated` compares `bill.tableId` with the list filter; use `tableIds`, otherwise a
     live update removes the shared bill from the other table's screen.
   - Handle `table-group.updated`.
   - Tests: two browsers on two linked tables see the same items; an update from one reaches the other.
+  - Done 2026-12-24, commit `b3b1f44`: `billTableIds` / `billsByTable` on every screen, `table-group.updated`
+    and `table-group.dissolved` handled.
+  - Checks: 700 unit tests, full e2e 634 passed / 106 skipped, two browsers in sync. Mutation: comparing
+    `bill.tableId` failed 2 tests.
 
-- [ ] 17.4 Link and unlink (backend 18.5 to 18.7).
+- [x] 17.4 Link and unlink (backend 18.5 to 18.7).
   - "Merge tables" opens a table picker (free and occupied, multi-select) with a summary: which tables,
     which bills are combined.
   - On a linked table the menu shows "Separate tables" (Masaları ayır) instead. The confirmation shows
@@ -2634,8 +2646,11 @@ e-documents on closed bills, defaulting to hidden.
   - Waiters: the "…" menu is hidden from them today. Show it with only the actions they may use.
   - Hide or disable move and transfer while linked; map `TABLES_LINKED`.
   - Gate by the `TABLES_LINK` permission and still handle `403`.
+  - Done 2026-12-24, commit "feat(tables): merge and separate tables (17.4)": picker with summary, backend
+    preview, refusals explained, waiter menu with merge/separate and send to kitchen only.
+  - Mutation: sending only one table of a chosen group failed the merge test.
 
-- [ ] 17.5 Show linked tables on the floor.
+- [x] 17.5 Show linked tables on the floor.
   - Groups come first, in one frame with their tables side by side, a link icon and the joined name
     ("Table 1 + Table 20"). One total for the group, not repeated as separate amounts.
   - Tapping any member opens the same order. Order, payment, receipt and kitchen ticket show the joined
@@ -2645,9 +2660,18 @@ e-documents on closed bills, defaulting to hidden.
   - Do not rely on color alone. Phones: members wrap inside the frame, no overflow at 320 px, 44 px
     targets. Check both themes.
   - Document the group card in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
+  - Done 2026-12-24, commit "feat(tables): show linked tables as one card (17.5)". Owner request the same day:
+    the card is part of the floor grid and covers one cell per linked table, at every width.
+  - Measured with 2, 3 and 4 linked tables at the 11 mandatory viewports and two landscape phones; floor, menu,
+    order, payment and activity checked in both locales and themes for overflow and 44 px targets.
+  - Mutation: listing linked tables again as single cards failed the card test.
+  - Backend gap: a receipt snapshot holds no table name, so the joined name is not on receipts.
 
-- [ ] 17.6 End-to-end pass: extend the mock backend with groups, then cover link, order from both
+- [x] 17.6 End-to-end pass: extend the mock backend with groups, then cover link, order from both
   tables, pay from the second table, automatic separation after closing, separate from either table
   with every bill returning home, the refused separation, a stale version, a waiter with the default
   permission and one without it. Update the parity and endpoint coverage docs.
-
+  - Done 2026-12-24, commit "test(tables): cover linked tables end to end (17.6)": `linked-tables.spec.ts`, 40 runs
+    in 4 projects. Final checks: 719 unit tests, build, full e2e 666 passed / 106 skipped.
+  - Not verified: live backend, real devices, printers, hosted environment, 200% zoom on a real browser.
+  - Docs consulted 2026-12-24: backend `API-CONVENTIONS.md` (linked tables), `docs/openapi.json`.
