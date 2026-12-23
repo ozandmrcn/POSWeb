@@ -41,7 +41,7 @@ async function signInAndOpenTables(page: Page, locale: "en" | "tr") {
   await page.getByLabel(emailLabel).fill("realtime@demo.cafe");
   await page.getByRole("textbox", { name: passwordLabel }).fill("Demo!2345");
   await page.getByRole("button", { name: submitLabel }).click();
-  await page.waitForURL(`**/${locale}/signed-in`);
+  await page.waitForURL(`**/${locale}/dashboard`);
 
   await page.goto(`/${locale}/tables`);
   await expect(page.getByText("Table 24")).toBeVisible();

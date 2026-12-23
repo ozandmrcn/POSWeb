@@ -58,8 +58,13 @@ function labels(locale: "en" | "tr") {
     : { email: "Email", password: "Password", submit: "Sign in" };
 }
 
-async function signInAndOpenTables(page: Page, locale: "en" | "tr") {
+async function signInAndOpenTables(
+  page: Page,
+  locale: "en" | "tr",
+  options: { startFree?: boolean } = {},
+) {
   const l = labels(locale);
+  let occupied = !options.startFree;
 
   await page.route("**/v1/tables*", async (route: Route) => {
     if (route.request().method() === "GET") {
@@ -85,7 +90,7 @@ async function signInAndOpenTables(page: Page, locale: "en" | "tr") {
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        data: [OPEN_BILL],
+        data: occupied ? [OPEN_BILL] : [],
         meta: { nextCursor: null, hasMore: false },
       }),
     });
@@ -99,6 +104,37 @@ async function signInAndOpenTables(page: Page, locale: "en" | "tr") {
 
   await page.goto(`/${locale}/tables`);
   await expect(page.getByText("Snapshot Table")).toBeVisible();
+  return {
+    occupy: () => {
+      occupied = true;
+    },
+  };
+}
+
+/*
+ * Tapping an occupied table opens its order screen (PLAN 16.9), so the detail
+ * pane shows a bill only when the selected free table becomes occupied from
+ * another device. The spec selects the free table, lets the bill appear on the
+ * server and returns to the tab after the cache's stale time.
+ */
+async function openPaneWithBill(page: Page, locale: "en" | "tr") {
+  await page.clock.install();
+  const tables = await signInAndOpenTables(page, locale, { startFree: true });
+  await page
+    .getByRole("button", { name: /Snapshot Table\b/ })
+    .first()
+    .click();
+  const detailPane = page.locator('[data-tables-detail-pane="true"]');
+  await expect(
+    detailPane.getByRole("heading", { name: "Snapshot Table" }),
+  ).toBeVisible();
+
+  tables.occupy();
+  await page.clock.fastForward(31_000);
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("visibilitychange")),
+  );
+  return detailPane;
 }
 
 for (const locale of ["en", "tr"] as const) {
@@ -116,18 +152,43 @@ for (const locale of ["en", "tr"] as const) {
   test(`${locale} table detail pane shows service snapshot with opener`, async ({
     page,
   }) => {
-    await signInAndOpenTables(page, locale);
-
-    await page
-      .getByRole("button", { name: /Snapshot Table\b/ })
-      .first()
-      .click();
-    const detailPane = page.locator('[data-tables-detail-pane="true"]');
-    await expect(detailPane).toBeVisible();
+    const detailPane = await openPaneWithBill(page, locale);
 
     const duration = locale === "tr" ? "1 saat 30 dk" : "1 h 30 min";
     await expect(detailPane.getByText(duration)).toBeVisible();
     await expect(detailPane.getByText("Ada Lovelace")).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
+}
+
+for (const locale of ["en", "tr"] as const) {
+  const continueLabel =
+    locale === "tr"
+      ? /Hesap çalışma alanında devam et/
+      : /Continue in bill workspace/;
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [430, 932],
+  ] as const) {
+    test(`${locale} ${width}x${height}: compact open-bill Continue container`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openPaneWithBill(page, locale);
+
+      const continueLink = page.getByRole("link", { name: continueLabel });
+      await expect(continueLink).toBeVisible();
+      const box = await continueLink.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+
+      const containerClasses = await continueLink
+        .locator("..")
+        .evaluate((el) => el.className);
+      expect(containerClasses.split(/\s+/)).toContain("mt-4");
+      expect(containerClasses.split(/\s+/)).toContain("p-3");
+      await expectNoHorizontalOverflow(page);
+    });
+  }
 }

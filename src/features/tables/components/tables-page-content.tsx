@@ -369,10 +369,10 @@ export function TablesPageContent() {
                         className="flex-1 min-w-0 min-h-24 flex-col items-start justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       >
                         <div
-                          className={`flex w-full min-w-0 gap-2 ${numericName ? "justify-end" : "items-start justify-between"}`}
+                          className={`flex w-full min-w-0 flex-wrap gap-x-2 gap-y-1 ${numericName ? "justify-end" : "items-start justify-between"}`}
                         >
                           {!numericName && (
-                            <span className="min-w-0 truncate text-sm font-semibold sm:text-base">
+                            <span className="max-w-full min-w-0 truncate text-sm font-semibold sm:text-base">
                               {table.name}
                             </span>
                           )}
