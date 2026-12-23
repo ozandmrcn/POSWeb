@@ -23,8 +23,8 @@ Backend facts this plan relies on (from the backend README/PLAN, re-check before
 | Tablet landscape | 1024x768, 1180x820 |
 | Desktop | 1280x800, 1440x900 |
 
-POS layout target: phone = one column + bottom navigation; tablet portrait = two panes + side rail;
-tablet landscape = three panes (tables / bill / menu) + side rail; desktop = full sidebar.
+POS layout target (one bottom dock everywhere, no sidebar): phone = one column; tablet portrait = two
+panes; tablet landscape = three panes (tables / bill / menu); desktop = same with more density.
 
 ## Phase 0: Foundation
 - [x] 0.1 (decision) Confirm the proposed defaults below and record them in `docs/DECISIONS.md`.

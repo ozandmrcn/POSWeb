@@ -15,43 +15,69 @@ One Next.js project serves four surfaces:
 The web client only consumes the backend API. It never owns business rules, prices, VAT, roles,
 stock, receipt numbers or payment state.
 
+## Work fast without losing quality
+- **Match the process to the task.** A question or review needs no plan and no checks. A small fix needs
+  the related code, its test and `npm run check`. The full routine below is for `PLAN.md` items and
+  new features.
+- **Search the large files; never read them whole.** Together they would fill most of a context window.
+
+  | File | Size | How to use it |
+  |---|---|---|
+  | `PLAN.md` | 250 KB | open items: search `^\s*- \[ \]`; then read only that item and its phase intro |
+  | `docs/openapi.json` | 290 KB | search the path or schema name, read that block |
+  | `src/lib/api/schema.d.ts` | 10,000 lines | generated; search the operation or schema name |
+  | `docs/API-ENDPOINT-COVERAGE.md` | 200 KB | search the endpoint |
+  | `docs/OVERNIGHT-LOG.md` | 75 KB | history only; skip unless asked |
+  | `messages/*.json`, `tests/unit/api/handlers.ts`, `tests/e2e/mock-backend.mjs`, `bills-page-content.tsx` | 2,300–4,600 lines | search the namespace, route or component |
+- **Start from the code map** (see Structure), then read the closest existing example and copy its pattern.
+- **Test narrowly while working, fully before the commit:** one unit file with
+  `npm test -- <path>`, one spec with `npm run e2e -- <spec>`, then `npm run check` once at the end.
+- **Run independent commands at the same time.** Never run `build` next to `typecheck` or another build:
+  they share `.next`.
+- **Fix the cause.** Reproduce a bug (ideally as a failing test) before changing code. After two failed
+  attempts at the same fix, stop and re-read the evidence instead of trying variations.
+
 ## Locations
 - This repo (web): `C:\Users\ozanp\Desktop\POSWeb` — GitHub: https://github.com/ozandmrcn/POSWeb
 - Backend repo: `C:\Users\ozanp\Desktop\POSBackend` (NestJS, PostgreSQL, RabbitMQ or monolith mode).
-- The backend is the source of truth for every API contract. Read these files there before
-  touching any feature that calls the API:
-  - `README.md` (API map, access levels, auth, data model)
-  - `PLAN.md` (what is implemented, verified and unverified)
-  - `AGENTS.md` (backend rules and scope)
-  - `docs\API-CONVENTIONS.md` (response/error shapes, pagination, concurrency, money)
-  - `docs\CLIENT-PRINTING.md` (receipts, fiscal results, browser/bridge printing)
-  - `docs\PHASE13-DESIGN.md` and `docs\PHASE15-DESIGN.md` (receipts/fiscal, stock and QR menus)
-  - the Swagger JSON served by the running backend (`/docs` outside production) is the contract.
-- Web docs to read before the matching work:
-  - `docs/DECISIONS.md` (recorded decisions D1 onward; a decision named in an item must be recorded here)
-  - `docs/ARCHITECTURE.md` (session boundaries, data flow, money, responsive rules)
-  - `docs/POS-OPERATING-SYSTEM-DESIGN.md` (before changing any authenticated POS screen)
-  - `docs/ROLE-AWARE-POS-ROADMAP.md` (before role, launcher or dashboard work)
-  - `docs/openapi.json`, `docs/openapi.README.md`, `docs/API-ENDPOINT-COVERAGE.md` and, once it
-    exists, `docs/BACKEND-PARITY-MATRIX.md` (what the UI covers and what it does not)
+- The backend is the source of truth for every API contract. The Swagger JSON of the running backend
+  (`/docs-json`, outside production) is the contract; `docs/openapi.json` is our snapshot of it.
+- Read only what the task needs:
+
+  | Task touches | Read first (backend files are under `POSBackend`) |
+  |---|---|
+  | any API call | the endpoint in `docs/openapi.json`; backend `docs\API-CONVENTIONS.md` (errors, pagination, concurrency, money) |
+  | an unclear or new backend feature | backend `README.md` (API map, access levels, data model), the item in backend `PLAN.md`, backend `AGENTS.md` (rules, scope) |
+  | receipts, printing, fiscal | backend `docs\CLIENT-PRINTING.md`, `docs\PHASE13-DESIGN.md` |
+  | stock, QR menus | backend `docs\PHASE15-DESIGN.md` |
+  | bill transfer, linked tables, table activity | backend `docs\PHASE18-DESIGN.md` |
+  | sessions, data flow | `docs/ARCHITECTURE.md` |
+  | an authenticated POS screen | `docs/POS-OPERATING-SYSTEM-DESIGN.md` |
+  | roles, launcher, dashboard | `docs/ROLE-AWARE-POS-ROADMAP.md` |
+  | a decision (`Dnn`) | `docs/DECISIONS.md` |
+  | what the UI covers | `docs/BACKEND-PARITY-MATRIX.md`, `docs/API-ENDPOINT-COVERAGE.md` (check the backend commit they name; they can lag) |
 - Never edit the backend from this repo. If the API is missing something or contradicts its docs,
   stop and report it; the owner decides whether the backend changes.
 
 ## Before every task
-1. Read `PLAN.md` and find the first unchecked item, unless the user names another. Skip items marked
-   `(human)`, postponed items, and items blocked by a decision that is not yet recorded.
+1. Pick the work. If the user names a task, do that. Otherwise take the first unchecked `PLAN.md` item
+   (search, do not read the whole file). Skip items marked `(human)`, postponed items, and items blocked
+   by a decision that is not yet recorded.
 2. Audit first. Read the existing code related to the item. Do not assume files, components or APIs
    exist, and do not rebuild what already exists: record what is already done and build only the real gap.
-3. For API work, re-read the relevant backend README/Swagger section and `docs/openapi.json`. Do not
-   write calls from memory. If the OpenAPI snapshot is older than the backend commit, say so.
+3. For API work, read the endpoint in `docs/openapi.json`. Do not write calls from memory. Compare the
+   commit in `docs/openapi.README.md` with `git -C ../POSBackend log -1 --format=%h`; if the snapshot is
+   older, say so. A missing endpoint may already exist in the backend: check before reporting a gap.
 4. If the item names an owner decision (a `Dnn`) that is not recorded in `docs/DECISIONS.md`, or needs
    a new dependency, stop and ask.
 5. State a short plan (files to change, tests to add, viewports to verify), then implement.
 6. Running unattended (overnight supervisor) and no one can answer: do not guess. Write the blocker in
-   the item's PLAN note, leave the item unticked, and stop.
+   the item's PLAN note, leave the item unticked, and stop. If every open item is blocked, stop with one
+   short message; do not create report files in the repo root.
 
 ## Rules you must never break
 - Do ONE `PLAN.md` item per task, then stop and report (the owner may approve an exception in the task).
+  Product work the owner asks for outside the plan gets a short dated note in the current phase of `PLAN.md`.
 - Never delete, skip or weaken a test to make it pass.
 - Never commit secrets. Keep `.env.example` up to date.
 - Never trust or send `tenantId`, role, price or payment status as client authority. The backend
@@ -131,7 +157,7 @@ Actions (CI only), Vercel (hosting and CD through its Git integration).
     src/app/[locale]/(app)/         authenticated POS app
     src/app/[locale]/(admin)/       admin panel (noindex, separate login, design references)
     src/app/[locale]/(public)/      unauthenticated customer pages, no shell (QR menu)
-    src/app/[locale]/payment/       payment return page (`/{locale}/payment`)
+    src/app/[locale]/(app)/payment/ payment return page (`/{locale}/payment`)
     src/app/api/                    thin route handlers (user and admin auth cookies only)
     src/proxy.ts                    locale routing (Next.js 16 replacement for middleware)
     src/components/ui/              shadcn/ui primitives
@@ -147,10 +173,39 @@ Actions (CI only), Vercel (hosting and CD through its Git integration).
     messages/en.json, messages/tr.json
     tests/unit/                     Vitest and component tests, MSW handlers in tests/unit/api
     tests/e2e/                      Playwright specs and the mock backend (mock-backend.mjs)
+    scripts/                        parallel check, isolated e2e, translation key parity
     docs/                           decisions, architecture, design briefs, OpenAPI snapshot
+    .claude/                        Claude Code skills, edit guards and the format-on-edit hook
 Keep the groups splittable: marketing and public code never import from `(app)` or `(admin)`, so the
 app can move to its own subdomain/project later. If the real tree differs from this list, trust the
 code and report the drift.
+
+### Code map (where to start)
+| Topic | Start here |
+|---|---|
+| route access by role and access level | `src/components/layout/pos-route-guard.tsx` |
+| POS shell and dock, admin shell | `src/components/layout/app-shell.tsx`, `admin-shell.tsx` |
+| dashboard launcher | `src/features/dashboard/components/pos-os-home.tsx` |
+| floor, order screen, table payment | `src/features/tables/components/` (`tables-page-content`, `order-entry-page-content`, `payment-dialog-route`) |
+| bills, payment, realtime | `src/features/bills/` (`payment-workspace`, `quick-pay-form`, `realtime.ts`) |
+| overview, analytics (`/analytics`), history (`/reports`) | `src/features/reports/components/` |
+| sessions, `401` replay | `src/lib/session/session.ts`, `src/lib/api/replay-guard.ts` |
+| HTTP client, `ApiError`, idempotency keys | `src/lib/api/client.ts` |
+| error codes | `ApiErrorCode` in `src/lib/api/types.ts`; each feature maps codes to its own translations |
+| money, dates, durations | `src/lib/money.ts`, `src/lib/dates/business-date.ts`, `src/lib/duration.ts` |
+| tokens and themes | `src/app/globals.css`, `src/lib/theme.ts` |
+
+### Adding or changing an endpoint
+1. Shapes: alias the generated schema in `src/lib/api/types.ts`; add new error codes to `ApiErrorCode`.
+2. Key: extend `features/<area>/keys.ts`. The key starts with `["business", businessId, ...]` and
+   contains every query parameter.
+3. Hook: one file in `features/<area>/hooks`. Copy `use-list-bills.ts` for a read, `use-move-bill.ts`
+   for a mutation with `If-Match` and `Idempotency-Key`, `use-adjust-stock.ts` for one without a
+   version. Wrap calls in `manager.withSessionRetry`.
+4. On success seed the cache with the returned object, then invalidate by the `all` prefix.
+5. Tests: MSW handler in `tests/unit/api/handlers.ts` and a hook test for success, the error code and the
+   headers sent. If a screen uses it, extend `tests/e2e/mock-backend.mjs` too.
+6. Translate new codes and copy in both message files.
 
 ## Dimensions and responsive design (most important UI rule)
 Design identity: follow the approved D8 identity (copper palette) and the tokens in `globals.css`;
@@ -164,37 +219,23 @@ cookie and is applied before first paint by the inline head script. Every new su
 checked in both themes for contrast and must not rely on a color that exists in only one.
 
 ### POS operating-system product direction
-The authenticated app is not a generic analytics dashboard. Treat it as the operating system of the
-cafe: when a user opens it, they should feel that they have entered the cafe's own operating
-environment, with a stable shell, a clear workspace, and purpose-built tools.
-
-- The dashboard is the launcher and home of the POS operating system, not a placeholder card grid:
-  application cards, system context, recent apps and a persistent dock.
-- The app shell is the system chrome. Navigation is a stable core dock on phones and the matching
-  persistent rail/sidebar on larger screens; feature-specific tabs stay inside each app workspace.
-  Do not reintroduce a generic SaaS header on tool screens. Optional applications (Stock, QR Menus)
-  and local settings are filtered by backend role.
-- Every major screen has its own job and visual emphasis while sharing the same system language:
-  dashboard = launcher; tables = live floor map; bills = transaction workspace; menu = catalog
-  studio; stock = inventory ledger; QR menus = customer menu publishing; reports = business
-  intelligence; staff = people hub; profile/settings = identity and configuration; subscription =
-  account and access center. Do not clone one generic page layout for every route.
-- Use progressive disclosure. The first view answers "what needs attention now?" and exposes the
-  primary next action; secondary detail lives in panels, drawers or dedicated workspaces.
-- Inspiration may come from the supplied Menulux page and screenshot (strong card hierarchy,
-  product-specific surfaces, clear calls to action), but do not copy their branding, text,
-  illustrations or layout one-for-one.
-- Motion is part of the product language: short, purposeful entrance, state-change and panel
-  transitions. Never animate critical content in a way that delays work, causes layout shift or hides
-  a state. Every animation respects `prefers-reduced-motion: reduce`.
-- Tablet is a first-class operating surface, not a scaled phone: tablet portrait is a focused two-pane
-  workspace; tablet landscape uses the three-pane POS rhythm where the feature supports it; desktop
-  adds density and a labelled sidebar without changing the mental model.
-- Use honest data states. Preview data must be clearly labelled and must not look like backend truth.
-  When an endpoint is connected, server data wins; loading, empty, read-only, feature-disabled and
-  error states belong to the same designed surface.
-- If a new screen does not fit `docs/POS-OPERATING-SYSTEM-DESIGN.md`, document its role and unique
-  interaction model there before coding.
+`docs/POS-OPERATING-SYSTEM-DESIGN.md` is the full brief; read it before changing a POS screen. In short:
+- The app is the cafe's operating system, not a generic analytics dashboard. The dashboard is the
+  launcher; every screen has its own job and layout (tables = live floor map, bills = transaction
+  workspace, menu = catalog studio, stock = ledger, analytics = intelligence, reports = history). Do not
+  clone one page layout for every route.
+- **Navigation is one floating bottom dock on every viewport**, with no global sidebar or rail in the POS
+  app and no generic SaaS header on tool screens; tests enforce this. Only the admin panel has a sidebar.
+  Feature tabs stay inside each workspace. Optional apps are filtered by backend role.
+- The first view answers "what needs attention now?" and shows the primary next action; secondary detail
+  lives in panels, drawers or dedicated workspaces.
+- Tablet is a first-class surface, not a scaled phone.
+- Motion is short and purposeful, never delays work, shifts layout or hides a state, and respects
+  `prefers-reduced-motion: reduce`.
+- Label preview data clearly; it must not look like backend truth. Loading, empty, read-only,
+  feature-disabled and error states belong to the same designed surface.
+- The Menulux reference is inspiration only: do not copy its branding, text, illustrations or layout.
+- If a new screen does not fit the brief, document its role and interaction model there before coding.
 
 ### Mobile first means
 - Base styles (no prefix) are the phone layout. Larger screens are added with `sm:`/`md:`/`lg:`
@@ -207,9 +248,9 @@ environment, with a stable shell, a clear workspace, and purpose-built tools.
 |---|---|---|---|
 | base | 0 | phones (320–639) | one column, bottom dock, full-screen sheets |
 | `sm` | 640 | large phones landscape, small tablets | one column, wider cards, two-up grids |
-| `md` | 768 | tablets portrait (768, 810, 820) | two panes (list + detail), side rail navigation |
-| `lg` | 1024 | tablets landscape (1024, 1180, 1194), small laptops | three panes (tables / bill / menu), side rail |
-| `xl` | 1280 | laptops, desktop | full sidebar, denser tables |
+| `md` | 768 | tablets portrait (768, 810, 820) | two panes (list + detail), bottom dock |
+| `lg` | 1024 | tablets landscape (1024, 1180, 1194), small laptops | three panes (tables / bill / menu), bottom dock |
+| `xl` | 1280 | laptops, desktop | bottom dock, denser tables, side panes stay visible |
 | `2xl` | 1536 | large desktop | same as `xl`, content max-width applies |
 
 ### Mandatory verification viewports (CSS px, W x H)
@@ -223,7 +264,8 @@ projects cover four of these viewports; the report must say which viewports were
 
 ### Rules
 - **Touch targets:** at least 44x44 CSS px for every interactive element, 48 px for primary POS
-  actions (add item, close bill, pay). Keep at least 8 px between adjacent targets.
+  actions (add item, close bill, pay). Keep at least 8 px between adjacent targets. The joined payment
+  keypad (keys at least 56 px high, no gaps) is an owner-approved exception.
 - **Spacing and sizing:** 4 px base grid. Use `rem` for type and spacing; avoid fixed pixel widths and
   heights for containers. Prefer fluid layouts (flex, grid, `min-w-0`, `max-w-*`, `clamp()`).
 - **Type:** body text at least 16 px. Form inputs are at least 16 px, otherwise iOS Safari zooms on
@@ -259,8 +301,8 @@ projects cover four of these viewports; the report must say which viewports were
   `messages/tr.json` with identical keys. Missing keys fail CI (`npm run i18n:check`).
 - Use ICU plurals and locale-aware dates and numbers. Money is always shown with `Intl.NumberFormat`
   in the **currency the API returns** (TRY today). Do not convert or localize the currency itself.
-- Backend error `code` values map to translated messages in one place. Never show raw backend
-  messages to users.
+- Backend error `code` values map to translated messages. Each feature has one mapping, not one per
+  component. Never show raw backend messages to users.
 - Set `<html lang>` and `hreflang` alternates on marketing pages.
 
 ## Authentication and sessions
@@ -304,7 +346,7 @@ projects cover four of these viewports; the report must say which viewports were
   `IDEMPOTENCY_KEY_REUSED`, `PRODUCT_INACTIVE`, `STOCK_TRACKING_DISABLED`, `PAYMENT_EXCEEDS_REMAINING`,
   `BILL_NOT_FULLY_PAID`, `IMAGE_TOO_LARGE`, `UNSUPPORTED_IMAGE_TYPE`, `EMPTY_IMAGE_FILE`,
   `INVALID_IMAGE_FILE`, `IMAGE_GENERATION_LIMIT_EXCEEDED`) map to translated messages. The full list is
-  in the OpenAPI snapshot and `docs/API-CONVENTIONS.md`; a new code is mapped in the same change.
+  in the OpenAPI snapshot and backend `docs\API-CONVENTIONS.md`; a new code is mapped in the same change.
 - Idempotency: create one `Idempotency-Key` (UUID) per user intent and reuse it on retry, never per
   click. It is required for bill close/cancel, discounts, payments and voids, receipts, fiscal records,
   invoices and checkout start; the backend replays it for 24 hours, and the same key with a different
@@ -336,8 +378,8 @@ projects cover four of these viewports; the report must say which viewports were
   the backend decision is final. Resizing is the client's job when needed.
 
 ### Receipts, fiscal records and invoices
-- Receipts (`BILL_SUMMARY`, `KITCHEN_TICKET`, `PAYMENT_SLIP`) are immutable backend snapshots with
-  gapless numbers. Render the stored text, mark reprints as copies, and keep the backend's non-fiscal
+- Receipts (`BILL_SUMMARY`, `PAYMENT_SLIP`) are immutable backend snapshots with gapless numbers. A
+  kitchen ticket is not a receipt; it is the response of sending a bill to the kitchen. Render the stored text, mark reprints as copies, and keep the backend's non-fiscal
   wording unchanged.
 - Fiscal results are append-only records of a client or bridge print. The backend fiscal endpoint
   answers `503` until an ÖKC adapter exists; show that as a designed state.
@@ -392,7 +434,8 @@ Tick the item in `PLAN.md` only when its "Done when" is met, and add a note that
 5. **Not verified**: live backend, real devices, physical printers, hosted environment, anything skipped.
 6. Backend gaps or questions found (reported, not fixed here).
 7. Docs consulted, with the check date.
-Never write "verified" for something that only ran against mocks; say "against the mock backend".
+Keep the note under about 10 short lines: `PLAN.md` is already very large, and the commit holds the
+details. Never write "verified" for something that only ran against mocks; say "against the mock backend".
 
 ## Environment
 - Local web port is **3001** (the backend uses 3000).
@@ -432,17 +475,35 @@ Run from the repo root.
 - Format: `npm run format`; check only: `npm run format:check`
 - Typecheck: `npm run typecheck`
 - Unit/component tests: `npm test`; one file: `npm test -- <path>`; watch: `npm run test:watch`
-- E2E tests (Playwright): `npm run test:e2e`; one spec: `npx playwright test <path> --workers=1`
+- **All checks in parallel: `npm run check`** (lint, format, typecheck, i18n parity, unit tests; about
+  1 minute instead of 3). With the build: `npm run check -- --build`. Only failures print output.
+- **E2E on its own ports: `npm run e2e`**; one spec: `npm run e2e -- <path>`; one viewport:
+  `npm run e2e -- <path> --project=phone-320`. It builds, starts a fresh mock backend, and works while
+  `npm run dev` is open. Add `--no-build` only when nothing but a spec or the mock changed.
+- E2E as CI runs it (dev server on 3001): `npm run test:e2e`
 - Generate API types from `docs/openapi.json`: `npm run api:types`
 - Check translation key parity: `npm run i18n:check`
 
-Pre-commit list (run all that apply, always the first six for code changes):
-`npm run lint -- --max-warnings=0`, `npm run format:check`, `npm run typecheck`,
-`npm run i18n:check`, `npm test`, `npm run build`; plus `npm run test:e2e` when UI changed.
+Pre-commit list for code changes: `npm run check -- --build` (it covers lint with zero warnings,
+`format:check`, `typecheck`, `i18n:check`, unit tests and the build), plus `npm run e2e` when UI changed.
+Docs-only changes need `npm run format:check`.
 
 ## Known gotchas
-- Stop any stale Next.js process on port 3001 before e2e, or the configured mock backend cannot start.
-  Use `--workers=1` when a spec hits rate limits.
+- `npm run test:e2e` reuses whatever listens on port 3001. If that is a dev server using `.env`, the
+  specs run against the **real backend**. Prefer `npm run e2e`. Never stop a server you did not start.
+- The mock backend keeps its state for the whole run and all specs share it. Create the data a spec needs
+  and do not assume a table is free. Use `--workers=1` when a spec hits rate limits.
+- `npm run e2e` leaves a build in `.next` that points at the mock. Run `npm run build` before
+  `npm run start`.
+- On the owner's machine `npm` can fail in Git Bash with exit code 126 (`~/bin/bash` is not a Windows
+  program). Use PowerShell, or run `node scripts/check.mjs` and `node scripts/e2e.mjs` directly.
+- PowerShell `>` and `Tee-Object` can write UTF-16. Do not redirect command output into the repo.
+- Some unit tests read source files as text (layout, tokens, components, route splitting). A changed class
+  name can fail them; update the assertion only when the change is intended.
+- Under `next dev`, intercepted routes can repeat the interception marker in the route params. The payment
+  dialog therefore reads the table id from the address; keep it that way.
+- Do not add `tables/default.tsx` to silence the dev-only "instant navigation" log; it breaks the
+  production build.
 - The "Message key parity failed" line in unit-test output comes from an intentional negative fixture
   in `tests/unit/i18n`; it is not a failure of `npm run i18n:check`.
 - Next.js 16: `src/proxy.ts` replaces `middleware.ts`. With Cache Components, do not read cookies or
