@@ -135,7 +135,8 @@ turn the home screen back into a generic report grid.
 
 Tables is only the floor map: there is no detail pane. Every table, free or occupied, opens its own
 order screen (`/tables/{id}/order`) with one tap. An occupied card shows the table name, who opened
-the bill, the total and a clock that ticks every second; "…" holds the less frequent actions.
+the bill, the total and a clock that ticks every second, and a "Paid" label once nothing is left to pay
+while the bill is still open; "…" holds the less frequent actions.
 
 Linked tables share one bill and are shown as one group card at the start of the floor grid:
 
@@ -183,8 +184,9 @@ on the right; tablet portrait uses two columns and phones one.
   or split amount, or everything that is left when nothing is chosen.
 - Payments are a local draft with undo. Nothing is recorded before Save or one of the Pay buttons.
 - Clicking outside closes the dialog. It asks first only when there are unsaved payments.
-- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, change table, merge (or
-  separate), transfer, send to kitchen. A waiter sees only merge or separate and send to kitchen. Quick pay takes the whole remaining amount with one tap. On phones, printing is only
+- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, move table, merge (or
+  separate), transfer, send to kitchen. A waiter sees only merge or separate and send to kitchen. Quick pay takes the whole remaining amount with one tap;
+  with nothing left to pay it closes the table. On phones, printing is only
   in this menu.
 
 Until a dashboard contract exists, preview data must be labelled as preview/demo. The UI must reserve

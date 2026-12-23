@@ -28,6 +28,7 @@ import {
   Undo2,
   Zap,
 } from "lucide-react";
+import { ActionTile } from "@/components/action-tile";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,7 +52,6 @@ import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
 import { KitchenTicketView } from "./kitchen-ticket-view";
 import { LinkTablesForm } from "./link-tables-form";
@@ -208,7 +208,8 @@ export function TableBillActionsMenu({
     {
       key: "quickPay",
       icon: Zap,
-      disabled: bill.remainingTotalKurus <= 0,
+      // Also with nothing left to pay: it is the quick way to close.
+      disabled: !hasItems,
       onClick: () => show("quickPay"),
     },
     { key: "cancelBill", icon: Undo2, onClick: () => show("cancel") },
@@ -274,15 +275,17 @@ export function TableBillActionsMenu({
             {tableName}
           </DialogTitle>
           <DialogDescription className="text-base">
-            {view === "quickPay"
-              ? t("quickPayBody", {
-                  amount: formatMoney(
-                    bill.remainingTotalKurus,
-                    bill.currency,
-                    locale,
-                  ),
-                })
-              : t("tableActionsBody")}
+            {view !== "quickPay"
+              ? t("tableActionsBody")
+              : bill.remainingTotalKurus <= 0
+                ? t("quickPayNothingLeft")
+                : t("quickPayBody", {
+                    amount: formatMoney(
+                      bill.remainingTotalKurus,
+                      bill.currency,
+                      locale,
+                    ),
+                  })}
           </DialogDescription>
         </DialogHeader>
 
@@ -291,39 +294,19 @@ export function TableBillActionsMenu({
 
         {shownView === null ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-            {allowedTiles.map((tile) => {
-              const Icon = tile.icon;
-              const hint = "hint" in tile ? tile.hint : undefined;
-              return (
-                <button
-                  key={tile.key}
-                  type="button"
-                  data-table-action={tile.key}
-                  disabled={busy || ("disabled" in tile && tile.disabled)}
-                  onClick={tile.onClick}
-                  className={cn(
-                    "flex min-h-24 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-background p-2 text-center text-base leading-tight font-semibold transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-28 [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-muted",
-                    tile.key === "pay" && "border-primary bg-primary/10",
-                  )}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className={cn(
-                      "size-7 shrink-0",
-                      tile.key === "cancelBill"
-                        ? "text-destructive"
-                        : "text-primary",
-                    )}
-                  />
-                  <span className="max-w-full break-words">{t(tile.key)}</span>
-                  {hint && (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      {hint}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            {allowedTiles.map((tile) => (
+              <ActionTile
+                key={tile.key}
+                data-table-action={tile.key}
+                icon={tile.icon}
+                label={t(tile.key)}
+                hint={"hint" in tile ? tile.hint : undefined}
+                primary={tile.key === "pay"}
+                destructive={tile.key === "cancelBill"}
+                disabled={busy || ("disabled" in tile && tile.disabled)}
+                onClick={tile.onClick}
+              />
+            ))}
           </div>
         ) : (
           <>

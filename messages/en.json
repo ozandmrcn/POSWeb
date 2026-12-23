@@ -1472,7 +1472,6 @@
     "occupied": "Occupied",
     "free": "Free",
     "seats": "{count} seats",
-    "seatsUnknown": "Seat count not set",
     "editTitle": "Edit table",
     "addTitle": "Add table",
     "editorEyebrow": "Table settings",
@@ -1510,7 +1509,7 @@
     "versionConflict": "This bill changed on another device. Check the latest version and try again.",
     "cancelError": "The bill could not be cancelled.",
     "moveError": "The bill could not be moved.",
-    "moveTable": "Change table",
+    "moveTable": "Move table",
     "cancelReasonError": "Enter a reason of 1 to 500 characters.",
     "cancelReason": "Reason for cancelling",
     "cancelling": "Cancelling…",
@@ -1564,7 +1563,10 @@
     "unknownTable": "Unknown table",
     "retry": "Try again",
     "cardMemberOccupied": "{name}, Merged, {total}",
-    "cardMemberFree": "{name}, Merged, Free"
+    "cardMemberFree": "{name}, Merged, Free",
+    "cardPaid": "{name}, Occupied, {total}, Paid",
+    "cardMemberPaid": "{name}, Merged, {total}, Paid",
+    "quickPayNothingLeft": "Nothing is left to pay. You can close the table."
   },
   "OrderEntryPage": {
     "loading": "Loading the order…",
@@ -2335,7 +2337,9 @@
       "outsideHours": "You cannot take payments outside your working hours.",
       "denied": "You do not have permission to take payments here.",
       "unknown": "Not everything could be saved. What is not saved is still listed; try again."
-    }
+    },
+    "closeTable": "Close table",
+    "printClose": "Print & close"
   },
   "ReportsTabs": {
     "label": "Reports sections",

@@ -1472,7 +1472,6 @@
     "occupied": "Dolu",
     "free": "Boş",
     "seats": "{count} kişilik",
-    "seatsUnknown": "Kapasite belirtilmedi",
     "editTitle": "Masayı düzenle",
     "addTitle": "Masa ekle",
     "editorEyebrow": "Masa ayarları",
@@ -1510,7 +1509,7 @@
     "versionConflict": "Bu hesap başka bir cihazda değişti. Son hâlini kontrol edip tekrar deneyin.",
     "cancelError": "Hesap iptal edilemedi.",
     "moveError": "Hesap taşınamadı.",
-    "moveTable": "Masayı değiştir",
+    "moveTable": "Masayı taşı",
     "cancelReasonError": "1 ile 500 karakter arasında bir neden yazın.",
     "cancelReason": "İptal nedeni",
     "cancelling": "İptal ediliyor…",
@@ -1564,7 +1563,10 @@
     "unknownTable": "Bilinmeyen masa",
     "retry": "Tekrar dene",
     "cardMemberOccupied": "{name}, Birleşik, {total}",
-    "cardMemberFree": "{name}, Birleşik, Boş"
+    "cardMemberFree": "{name}, Birleşik, Boş",
+    "cardPaid": "{name}, Dolu, {total}, Ödendi",
+    "cardMemberPaid": "{name}, Birleşik, {total}, Ödendi",
+    "quickPayNothingLeft": "Ödenecek tutar kalmadı. Masayı kapatabilirsiniz."
   },
   "OrderEntryPage": {
     "loading": "Sipariş yükleniyor…",
@@ -2335,7 +2337,9 @@
       "outsideHours": "Çalışma saatleriniz dışında ödeme alamazsınız.",
       "denied": "Burada ödeme almaya izniniz yok.",
       "unknown": "Ödemenin tamamı kaydedilemedi. Kaydedilmeyenler listede duruyor; tekrar deneyin."
-    }
+    },
+    "closeTable": "Masayı kapat",
+    "printClose": "Yazdır ve kapat"
   },
   "ReportsTabs": {
     "label": "Rapor bölümleri",

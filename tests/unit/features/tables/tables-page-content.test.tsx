@@ -458,7 +458,7 @@ describe("TablesPageContent table cards", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("Table 1");
-    expect(dialog.textContent).toContain("Change table");
+    expect(dialog.textContent).toContain("Move table");
     // Untranslated keys would render as "TablesPage.<key>".
     expect(dialog.textContent).not.toContain("TablesPage.");
   });
@@ -535,6 +535,52 @@ describe("TablesPageContent table cards", () => {
     expect(sent[0]!.key).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
+
+  it("shows the seats of a free table only when they are set", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          { id: "table-1", name: "Table 1", seats: 4, isActive: true },
+          { id: "table-2", name: "Table 2", seats: null, isActive: true },
+        ],
+      },
+    });
+    const { container } = renderPage();
+    const cards = [...container.querySelectorAll("article")];
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "Table 1Free4 seats",
+      "Table 2Free",
+    ]);
+    expect(
+      cards.map((card) => card.querySelectorAll(".lucide-users").length),
+    ).toEqual([1, 0]);
+  });
+
+  it.each([
+    // paid, remaining, labelled
+    [3000, 0, true],
+    [1000, 2000, false],
+    // Nothing ordered, or everything discounted: no payment was taken.
+    [0, 0, false],
+  ])(
+    "labels a bill with %i paid and %i left: %s",
+    async (paid, left, shown) => {
+      mockUseListBills.mockReturnValue({
+        data: {
+          data: [
+            { ...openBill, paidTotalKurus: paid, remainingTotalKurus: left },
+          ],
+        },
+        dataUpdatedAt: Date.now(),
+      });
+      renderPage();
+      const card = await screen.findByRole("button", {
+        name: /^Table 1, Occupied/,
+      });
+      expect(screen.queryAllByText("Paid")).toHaveLength(shown ? 1 : 0);
+      expect(/Paid$/.test(card.getAttribute("aria-label")!)).toBe(shown);
+    },
+  );
 
   it("shows linked tables first, in one card with one total", async () => {
     const group = { id: "g1", version: 1, tableIds: ["table-1", "table-20"] };

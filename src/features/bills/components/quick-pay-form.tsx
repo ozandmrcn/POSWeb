@@ -1,13 +1,17 @@
 /*
  * Quick pay: one tap on a method takes the whole remaining amount. The select
- * decides what happens around it (keep open, close, print).
+ * decides what happens around it (keep open, close, print). With nothing left
+ * to pay there is no method to choose, so it only closes the bill.
  */
 "use client";
 
 import { useState } from "react";
+import { CircleCheck, Printer } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { ActionTile } from "@/components/action-tile";
 import { Banner } from "@/components/banner";
 import type { Bill } from "@/lib/api/types";
+import { cn } from "@/lib/utils";
 import { useSettleBill, type SettleBillResult } from "../hooks/use-settle-bill";
 import type { PaymentMethod } from "../payment-draft";
 import { settleErrorKey } from "../settle-error";
@@ -40,7 +44,8 @@ export function QuickPayForm({
   const [recorded, setRecorded] = useState(false);
   const remaining = bill.remainingTotalKurus;
 
-  const pay = async (method: PaymentMethod) => {
+  /** Without a method only the steps of the mode run. */
+  const settleBill = async (method: PaymentMethod | null, steps: Mode) => {
     if (settle.isPending) return;
     setError(null);
     try {
@@ -48,7 +53,7 @@ export function QuickPayForm({
         await settle.mutateAsync({
           bill,
           payments:
-            recorded || remaining <= 0
+            recorded || !method || remaining <= 0
               ? []
               : [
                   {
@@ -60,7 +65,7 @@ export function QuickPayForm({
                     units: {},
                   },
                 ],
-          ...MODES[mode],
+          ...MODES[steps],
           onRecorded: () => setRecorded(true),
         }),
       );
@@ -68,6 +73,37 @@ export function QuickPayForm({
       setError(t(settleErrorKey(failure)));
     }
   };
+
+  const status = (
+    <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      {settle.isPending ? t("saving") : null}
+    </p>
+  );
+
+  if (remaining <= 0)
+    return (
+      <div className="grid gap-3">
+        {error && <Banner variant="error" title={error} />}
+        <div className={cn("grid gap-2 sm:gap-3", showPrint && "grid-cols-2")}>
+          <ActionTile
+            icon={CircleCheck}
+            label={t("closeTable")}
+            primary
+            disabled={settle.isPending}
+            onClick={() => void settleBill(null, "payClose")}
+          />
+          {showPrint && (
+            <ActionTile
+              icon={Printer}
+              label={t("printClose")}
+              disabled={settle.isPending}
+              onClick={() => void settleBill(null, "payPrintClose")}
+            />
+          )}
+        </div>
+        {status}
+      </div>
+    );
 
   return (
     <div className="grid gap-3">
@@ -91,11 +127,9 @@ export function QuickPayForm({
       </label>
       <PaymentMethodTiles
         disabled={settle.isPending}
-        onSelect={(method) => void pay(method)}
+        onSelect={(method) => void settleBill(method, mode)}
       />
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
-        {settle.isPending ? t("saving") : null}
-      </p>
+      {status}
     </div>
   );
 }

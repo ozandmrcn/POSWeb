@@ -36,3 +36,13 @@ export function billsByTable(bills: readonly Bill[]): Map<string, Bill> {
     ),
   );
 }
+
+/**
+ * Fully paid but not closed yet, from the amounts the backend returned. A new
+ * order on the table raises the remaining amount and ends this state.
+ */
+export function isBillPaid(bill: Bill | undefined): boolean {
+  return Boolean(
+    bill && bill.paidTotalKurus > 0 && bill.remainingTotalKurus <= 0,
+  );
+}

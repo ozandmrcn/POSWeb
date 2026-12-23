@@ -120,6 +120,7 @@ function openMenu({
   role = "CASHIER",
   linked = false,
   locale = "en" as "en" | "tr",
+  openBill = undefined as Bill | undefined,
 } = {}) {
   const tables = linked
     ? [table("1", GROUP), table("20", GROUP), table("3")]
@@ -140,7 +141,7 @@ function openMenu({
     >
       <QueryClientProvider client={createQueryClient()}>
         <TableBillActionsMenu
-          bill={openBills[0]!}
+          bill={openBill ?? openBills[0]!}
           table={tables[0]!}
           tables={tables}
           openBills={openBills}
@@ -312,4 +313,35 @@ it("offers separating on a linked table without a bill", async () => {
   expect(await screen.findAllByRole("listitem")).toHaveLength(2);
   // Without a bill there are no products to keep anywhere.
   expect(screen.queryByRole("combobox")).toBeNull();
+});
+
+it("closes a fully paid table from quick pay without another payment", async () => {
+  const paid = {
+    ...bill("b1", ["1"], 6),
+    paidTotalKurus: 5000,
+    remainingTotalKurus: 0,
+  };
+  server.use(
+    http.post(`${V1}/bills/b1/payments`, async ({ request }) => {
+      await record(request);
+      return refuse(409, "PAYMENT_EXCEEDS_REMAINING");
+    }),
+    http.post(`${V1}/bills/b1/close`, ({ request }) => {
+      writes.push({
+        path: new URL(request.url).pathname,
+        body: null,
+        ifMatch: request.headers.get("if-match"),
+      });
+      return HttpResponse.json({ ...paid, status: "CLOSED", version: 7 });
+    }),
+  );
+  openMenu({ openBill: paid });
+  fireEvent.click(button("Quick pay"));
+  expect(screen.getByText(/Nothing is left to pay/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Cash" })).toBeNull();
+  expect(button("Print & close")).toBeTruthy();
+  fireEvent.click(button("Close table"));
+  await waitFor(() => expect(done).toHaveBeenCalledWith(false));
+  expect(writes.map(({ path }) => path)).toEqual(["/v1/bills/b1/close"]);
+  expect(writes[0]!.ifMatch).toContain("6");
 });

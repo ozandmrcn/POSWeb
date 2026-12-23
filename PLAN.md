@@ -2675,3 +2675,10 @@ e-documents on closed bills, defaulting to hidden.
     in 4 projects. Final checks: 719 unit tests, build, full e2e 666 passed / 106 skipped.
   - Not verified: live backend, real devices, printers, hosted environment, 200% zoom on a real browser.
   - Docs consulted 2026-12-24: backend `API-CONVENTIONS.md` (linked tables), `docs/openapi.json`.
+
+- Owner request 2026-12-24 (outside the items): a table card, single or linked, shows "Paid" / "Ödendi" while
+  its open bill has a payment and the backend reports nothing left to pay. Mutation: ignoring the paid amount
+  failed the unit test. Against the mock backend, at the four Playwright viewports.
+- Owner requests 2026-12-24 (outside the items): the menu action is "Move table" / "Masayı taşı"; a free table
+  without a seat count shows no seat line; quick pay stays available with nothing left to pay and then closes
+  the table without recording a payment. Mutation: disabling it at zero failed its unit test.

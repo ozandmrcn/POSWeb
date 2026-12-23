@@ -12,7 +12,8 @@ import type { CSSProperties } from "react";
 import { Clock, MoreHorizontal, Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { LiveDuration } from "@/components/live-duration";
-import { billOpenerName } from "@/features/bills/bill-display";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { billOpenerName, isBillPaid } from "@/features/bills/bill-display";
 import type { Bill, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -72,6 +73,7 @@ export function TableGroupCard({
   const name = tables.map((table) => table.name).join(" + ");
   const opener = billOpenerName(bill);
   const total = bill ? formatMoney(bill.totalKurus, bill.currency, locale) : "";
+  const paid = isBillPaid(bill);
 
   return (
     <article
@@ -103,10 +105,19 @@ export function TableGroupCard({
       <div className="flex min-w-0 items-center justify-between gap-3">
         {bill ? (
           <>
-            <span className="shrink-0 text-lg font-bold tracking-tight tabular-nums sm:text-2xl">
-              {total}
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="text-lg font-bold tracking-tight tabular-nums sm:text-2xl">
+                {total}
+              </span>
+              {paid && <StatusBadge status="paid" />}
             </span>
-            <span className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+            <span
+              className={cn(
+                "flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground",
+                // A phone has no room for both; the label matters more.
+                paid && "max-sm:hidden",
+              )}
+            >
               {opener && <span className="truncate">{opener}</span>}
               <Clock aria-hidden="true" className="size-4 shrink-0" />
               {typeof bill.openDurationSeconds === "number" ? (
@@ -134,7 +145,10 @@ export function TableGroupCard({
             type="button"
             aria-label={
               bill
-                ? t("cardMemberOccupied", { name: table.name, total })
+                ? t(paid ? "cardMemberPaid" : "cardMemberOccupied", {
+                    name: table.name,
+                    total,
+                  })
                 : t("cardMemberFree", { name: table.name })
             }
             onClick={() => onOpen(table.id)}

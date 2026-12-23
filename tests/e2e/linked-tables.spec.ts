@@ -270,3 +270,69 @@ test("a group covers one floor cell per linked table", async ({
     expect(Math.abs(first.y - frame.y)).toBeLessThan(1);
   else expect(Math.abs(first.y - second.y)).toBeLessThan(1);
 });
+
+for (const [locale, label] of [
+  ["en", "Paid"],
+  ["tr", "Ödendi"],
+] as const)
+  test(`${locale} marks fully paid tables until something is ordered`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    const key = `paid-label-${locale}-${testInfo.project.name}-${testInfo.retry}`;
+    const device = await floorDevice(request, key);
+    const { bill } = await device.link([1, 3], [await device.order(1, 1)]);
+    const single = await device.order(2, 1);
+    await device.pay(single.id, 5200);
+    await signInToFloor(page, locale, "cashier", key);
+    await page.goto(`/${locale}/tables`);
+    const group = page.locator("[data-table-group]");
+    const cards = page.locator("[data-table-card]");
+    const paidCard = cards.filter({ hasText: "Table 2" });
+    await expect(paidCard.getByText(label)).toBeVisible();
+    await expect(group.getByText(label)).toHaveCount(0);
+
+    await device.pay(bill.id, 5200);
+    await expect(group.getByText(label)).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    // The label fits in: neither card grows out of its row.
+    const free = (await cards.filter({ hasText: "Terrace" }).boundingBox())!;
+    for (const card of [group, paidCard])
+      expect((await card.boundingBox())!.height).toBeLessThan(
+        Math.max(free.height, 160) + 1.5,
+      );
+    await testInfo.attach("floor", { body: await page.screenshot() });
+
+    await device.addTea(bill.id);
+    await expect(group.getByText(label)).toHaveCount(0);
+  });
+
+test("a fully paid table closes from quick pay", async ({
+  page,
+  request,
+}, testInfo) => {
+  const key = `paid-close-${testInfo.project.name}-${testInfo.retry}`;
+  const device = await floorDevice(request, key);
+  const bill = await device.order(1, 1);
+  await device.pay(bill.id, 5200);
+  await signInToFloor(page, "tr", "cashier", key);
+  await page.goto("/tr/tables");
+  await page.getByRole("button", { name: "Table 1 seçenekleri" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Hızlı öde" }).click();
+  await expectNoHorizontalOverflow(page);
+  // Two tiles side by side, as in the menu before.
+  const [close, print] = [
+    (await dialog.getByRole("button", { name: "Masayı kapat" }).boundingBox())!,
+    (await dialog
+      .getByRole("button", { name: "Yazdır ve kapat" })
+      .boundingBox())!,
+  ];
+  expect(close.height).toBeGreaterThanOrEqual(96);
+  expect(Math.abs(close.y - print.y)).toBeLessThan(1);
+  await testInfo.attach("close", { body: await page.screenshot() });
+  await dialog.getByRole("button", { name: "Masayı kapat" }).click();
+  await expect(
+    page.getByRole("button", { name: "Table 1, Boş" }),
+  ).toBeVisible();
+});
