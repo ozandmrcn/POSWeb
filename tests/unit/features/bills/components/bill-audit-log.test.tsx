@@ -18,6 +18,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import enMessages from "../../../../../messages/en.json";
 import trMessages from "../../../../../messages/tr.json";
 import { BillAuditLog } from "@/features/bills/components/bill-audit-log";
+import { ApiError } from "@/lib/api/client";
 import type { BillAuditLog as BillAuditLogDto } from "@/lib/api/types";
 import type { ListBillAuditLogsResponse } from "@/lib/api/types";
 
@@ -99,9 +100,8 @@ describe("BillAuditLog", () => {
   it("shows the loader while the first page loads", () => {
     renderLog("en", enMessages, page({ data: undefined, isLoading: true }));
 
-    expect(
-      screen.getByRole("status", { name: /Loading history…/ }),
-    ).toBeTruthy();
+    // role="status" has no accessible name from its text, so match the text.
+    expect(screen.getByText(enMessages.BillsPage.auditLogLoading)).toBeTruthy();
   });
 
   it("renders each audit log entry with action, actor and time", () => {
@@ -163,12 +163,13 @@ describe("BillAuditLog", () => {
   });
 
   it("shows access denied without a retry button on 403", () => {
-    const forbidden = new Error("forbidden") as Error & {
-      status: number;
-      code: string;
-    };
-    forbidden.status = 403;
-    forbidden.code = "FORBIDDEN";
+    // The component only treats real ApiError instances as 403, as the client
+    // produces them.
+    const forbidden = new ApiError({
+      status: 403,
+      code: "FORBIDDEN",
+      message: "forbidden",
+    });
     renderLog("en", enMessages, page({ isError: true, error: forbidden }));
 
     expect(
@@ -222,8 +223,15 @@ describe("BillAuditLog", () => {
     const second = page({
       data: { data: [], meta: { nextCursor: null, hasMore: false } },
     });
-    // @ts-expect-error Type mismatch between mock LogPage and UseQueryResult
-    mockedUseListBillLogs.mockReturnValueOnce(first).mockReturnValue(second);
+    // Pick the page by the cursor the hook receives, not by call order: the
+    // component re-renders several times before Load more is clicked. The
+    // LogPage mock is a structural subset of the query result, so it is cast
+    // at this boundary.
+    const pageFor = (options: { cursor?: string | null } | undefined) =>
+      (options?.cursor === "page-2" ? second : first) as unknown as ReturnType<
+        typeof useListBillLogs
+      >;
+    mockedUseListBillLogs.mockImplementation((options) => pageFor(options));
 
     const ui = (
       <BillAuditLog businessId="biz-1" billId="bill-1" />

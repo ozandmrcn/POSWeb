@@ -21,43 +21,6 @@ import { useListBillLogs } from "../hooks/use-list-bill-logs";
 
 const LOG_PAGE_LIMIT = 50;
 
-type AuditLogMessageKey =
-  | "billOpened"
-  | "itemAdded"
-  | "itemRemoved"
-  | "itemsBulkRemoved"
-  | "billSent"
-  | "discountApplied"
-  | "discountRemoved"
-  | "paymentRecorded"
-  | "paymentVoided"
-  | "billMoved"
-  | "billsMerged"
-  | "billClosed"
-  | "billCancelled";
-
-function actionLabel(
-  action: BillAuditLog["action"],
-  translate: (key: AuditLogMessageKey) => string,
-): string {
-  const labels: Record<BillAuditLog["action"], AuditLogMessageKey> = {
-    BILL_OPENED: "billOpened",
-    ITEM_ADDED: "itemAdded",
-    ITEM_REMOVED: "itemRemoved",
-    ITEMS_BULK_REMOVED: "itemsBulkRemoved",
-    BILL_SENT: "billSent",
-    DISCOUNT_APPLIED: "discountApplied",
-    DISCOUNT_REMOVED: "discountRemoved",
-    PAYMENT_RECORDED: "paymentRecorded",
-    PAYMENT_VOIDED: "paymentVoided",
-    BILL_MOVED: "billMoved",
-    BILL_MERGED: "billsMerged",
-    BILL_CLOSED: "billClosed",
-    BILL_CANCELLED: "billCancelled",
-  };
-  return translate(labels[action]);
-}
-
 function actorName(entry: BillAuditLog, unknownActor: string): string {
   const raw = entry.actorUserName as unknown;
   const name =
@@ -183,9 +146,9 @@ export function BillAuditLog({ businessId, billId }: BillAuditLogProps) {
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">
-                    {actionLabel(entry.action, (key) =>
-                      t(`auditLogAction.${key}`),
-                    )}
+                    {/* Message keys are the backend action enum names, so
+                        the translation files mirror the API contract. */}
+                    {t(`auditLogAction.${entry.action}`)}
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground truncate">
                     {actorName(entry, unknownActor)}
