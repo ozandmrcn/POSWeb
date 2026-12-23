@@ -1,5 +1,13 @@
 import { defineConfig } from "@playwright/test";
 
+// `npm run e2e` (scripts/e2e.mjs) sets these to serve a production build on
+// its own ports, so a dev server on 3001 can stay open. Without them the
+// config behaves as in CI: a dev server on 3001 and the mock on 3199.
+const isolated = process.env.E2E_ISOLATED === "1";
+const webPort = Number(process.env.E2E_PORT ?? 3001);
+const mockPort = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
+const reuseExistingServer = !process.env.CI && !isolated;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -8,7 +16,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:3001",
+    baseURL: `http://localhost:${webPort}`,
     trace: "on-first-retry",
   },
   projects: [
@@ -33,22 +41,25 @@ export default defineConfig({
   // and the Next dev server pointed at it via NEXT_PUBLIC_API_URL for e2e
   // only. The mock is required because /api/auth/* route handlers run on
   // the Next server, where browser-side MSW cannot intercept their
-  // backend calls (plan 3.3). Locally, stop any dev server already
-  // running on 3001 first, or reuseExistingServer would keep it (and its
-  // old env) instead of starting the configured one.
+  // backend calls (plan 3.3). Outside isolated mode, stop any dev server
+  // already running on 3001 first, or reuseExistingServer would keep it (and
+  // its old env, possibly the real backend) instead of the configured one.
   webServer: [
     {
       command: "node tests/e2e/mock-backend.mjs",
-      url: "http://localhost:3199/health",
-      reuseExistingServer: !process.env.CI,
+      url: `http://localhost:${mockPort}/health`,
+      reuseExistingServer,
       timeout: 30000,
+      env: { MOCK_BACKEND_PORT: String(mockPort) },
     },
     {
-      command: "npm run dev",
-      url: "http://localhost:3001",
-      reuseExistingServer: !process.env.CI,
+      command: isolated
+        ? `node node_modules/next/dist/bin/next start -p ${webPort}`
+        : "npm run dev",
+      url: `http://localhost:${webPort}`,
+      reuseExistingServer,
       timeout: 120000,
-      env: { NEXT_PUBLIC_API_URL: "http://localhost:3199" },
+      env: { NEXT_PUBLIC_API_URL: `http://localhost:${mockPort}` },
     },
   ],
 });
