@@ -12,8 +12,14 @@ import { cn } from "@/lib/utils";
 const ENTRY_PATTERN = /^\d{0,7}([.,]\d{0,2})?$/;
 const SPLIT_CHOICES = [2, 3, 4, 5, 6];
 
+/*
+ * One joined block like a card terminal (owner request): the keys touch and
+ * the hairlines are the container showing through. So a key must stay opaque,
+ * also when disabled, and its focus ring is drawn inside.
+ */
+const padClassName = "grid gap-px overflow-hidden rounded-2xl border bg-border";
 const keyClassName =
-  "grid min-h-12 min-w-0 place-items-center rounded-xl border bg-background px-1 text-lg font-semibold tabular-nums transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 lg:min-h-14 [@media(hover:hover)]:hover:bg-muted";
+  "grid min-h-14 min-w-0 place-items-center bg-background px-1 text-lg font-semibold tabular-nums transition-colors active:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:text-muted-foreground/60 [@media(hover:hover)]:hover:bg-accent";
 const actionClassName = cn(keyClassName, "bg-muted text-sm sm:text-base");
 
 export function PaymentKeypad({
@@ -59,7 +65,7 @@ export function PaymentKeypad({
       <div
         role="group"
         aria-label={t("keypad")}
-        className="grid grid-cols-4 gap-2"
+        className={cn(padClassName, "grid-cols-4")}
       >
         {["7", "8", "9"].map(digit)}
         <button
@@ -79,7 +85,7 @@ export function PaymentKeypad({
           onClick={() => onSplit(split === null ? 2 : null)}
           className={cn(
             actionClassName,
-            split !== null && "border-primary text-primary",
+            split !== null && "text-primary inset-ring-2 inset-ring-primary",
           )}
         >
           1/n
@@ -103,7 +109,7 @@ export function PaymentKeypad({
           disabled={disabled || entry === ""}
           aria-label={t("backspace")}
           onClick={() => onEntry(entry.slice(0, -1))}
-          className={cn(keyClassName, "col-span-2")}
+          className={cn(actionClassName, "col-span-2")}
         >
           <Delete aria-hidden="true" className="size-6" />
         </button>
@@ -112,7 +118,7 @@ export function PaymentKeypad({
         <div
           role="group"
           aria-label={t("splitPeople")}
-          className="grid grid-cols-5 gap-2"
+          className={cn(padClassName, "grid-cols-5")}
         >
           {SPLIT_CHOICES.map((people) => (
             <button
@@ -124,7 +130,7 @@ export function PaymentKeypad({
               className={cn(
                 actionClassName,
                 split === people &&
-                  "border-primary bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary",
+                  "bg-primary text-primary-foreground [@media(hover:hover)]:hover:bg-primary",
               )}
             >
               1/{people}

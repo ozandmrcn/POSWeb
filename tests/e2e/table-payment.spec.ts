@@ -102,6 +102,8 @@ for (const locale of ["en", "tr"] as const) {
     await page.waitForURL(`**/${locale}/tables/${tableId}/pay`);
     const dialog = page.locator('[data-payment-workspace="dialog"]');
     await expect(dialog).toBeVisible();
+    // The dialog loads this table's bill, not only an empty frame.
+    await expect(dialog.getByRole("button", { name: copy.cash })).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
     // Reloading the same address shows it as a full page.

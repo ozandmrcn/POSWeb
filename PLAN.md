@@ -2590,3 +2590,11 @@ e-documents on closed bills, defaulting to hidden.
 - Not verified: live backend, real devices, physical printers, hosted environment.
 - Backend gaps: (1) `listBills` and `findBill` in `apps/order/src/bills.service.ts` do not select `openedByUserName`, `openedByUserId`, `closedByUserName` or `cancelledByUserName`, so reads answer null; the client needs one extra log request per open table until that is fixed. (2) Payment types are a fixed list (CASH, CARD, MEAL_VOUCHER, OTHER); there is no way to define own types, tips, unpaid or open-account payments. (3) A payment does not store which products it was for, so after Save only the amounts are known. (4) There is no transfer endpoint.
 - Docs consulted: `docs/openapi.json`, Next.js 16.5.1 bundled docs (intercepting and parallel routes), backend payment, close and receipt code (checked 2026-12-23).
+
+### Payment dialog in dev mode and joined keypad (2026-12-23, owner report)
+- Fixed: under `next dev` the payment dialog showed "The bill could not be loaded" until a reload. Next.js 16.5.1 repeats the interception marker in the route params there (`(.)(.)(.)<id>`), so the dialog now takes the table id from the address.
+- Changed: the keypad is one joined block without gaps. This departs from the 8 px rule between touch targets at the owner's request; the keys are at least 56 px high.
+- Checks: lint, format, typecheck, i18n parity and build pass; unit 92 files / 694 tests pass; e2e against the mock backend, production build: 598 passed, 106 skipped, 0 failed. The payment and order specs also pass under `next dev` (tablet landscape).
+- Mutation check: with the old route code the payment spec fails under `next dev`.
+- Known: `next dev` still logs "Could not validate that a segment in your UI has instant navigation" for the dialog route. Adding `tables/default.tsx` silences it but breaks the production build.
+- Not verified: live backend, real devices, physical printers, hosted environment.

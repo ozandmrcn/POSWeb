@@ -1,5 +1,5 @@
 /* Payment dialog over the floor map or the order screen (intercepted route). */
-import { PaymentWorkspace } from "@/features/bills/components/payment-workspace";
+import { PaymentDialogRoute } from "@/features/tables/components/payment-dialog-route";
 
 export const instant = false;
 
@@ -8,6 +8,8 @@ export default async function TablePaymentPage({
 }: {
   params: Promise<{ tableId: string }>;
 }) {
-  const { tableId } = await params;
-  return <PaymentWorkspace tableId={tableId} variant="dialog" />;
+  // Only marks the page as per-request: its value is unreliable in `next dev`,
+  // so the dialog reads the id from the address.
+  await params;
+  return <PaymentDialogRoute />;
 }

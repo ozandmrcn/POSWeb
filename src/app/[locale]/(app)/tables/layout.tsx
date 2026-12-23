@@ -5,7 +5,10 @@
  * as a full page (`[tableId]/pay`). Every other address empties the slot.
  */
 import type { ReactNode } from "react";
-import { PaymentModalSlot } from "@/features/tables/components/payment-modal-slot";
+
+// The route guard above renders this layout only after the session is restored,
+// so Next.js cannot check it for instant navigation. Same as the pages.
+export const instant = false;
 
 export default function TablesLayout({
   children,
@@ -17,7 +20,7 @@ export default function TablesLayout({
   return (
     <>
       {children}
-      <PaymentModalSlot>{modal}</PaymentModalSlot>
+      {modal}
     </>
   );
 }
