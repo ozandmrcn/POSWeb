@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Shared MSW handlers for the API client unit tests (Web PLAN 3.1).
  *
  * Handlers mock the backend at the HTTP layer on the same origin the
@@ -36,6 +36,55 @@ const barcodeProducts: Record<
   },
 };
 const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
+
+/*
+ * Mutable state for permissions tests (shared across handlers).
+ * This module-level state is reset by `resetPermissionsState()` between tests.
+ */
+const permissionsState = {
+  cashier: {
+    role: "CASHIER",
+    permissions: ["BILLS_READ", "BILLS_OPEN", "BILLS_ADD_ITEMS"],
+    enforceWorkingHours: false,
+    isCustomized: false,
+  },
+  waiter: {
+    role: "WAITER",
+    permissions: ["BILLS_READ", "BILLS_OPEN", "BILLS_ADD_ITEMS"],
+    enforceWorkingHours: false,
+    isCustomized: false,
+  },
+  workingHours: {
+    enabled: true,
+    startTime: "09:00" as string | null,
+    endTime: "17:00" as string | null,
+    daysOfWeek: [1, 2, 3, 4, 5],
+    timezone: "Europe/Istanbul",
+  },
+};
+
+// Reset function for test isolation
+export function resetPermissionsState() {
+  permissionsState.cashier.permissions = [
+    "BILLS_READ",
+    "BILLS_OPEN",
+    "BILLS_ADD_ITEMS",
+  ];
+  permissionsState.cashier.enforceWorkingHours = false;
+  permissionsState.cashier.isCustomized = false;
+  permissionsState.waiter.permissions = [
+    "BILLS_READ",
+    "BILLS_OPEN",
+    "BILLS_ADD_ITEMS",
+  ];
+  permissionsState.waiter.enforceWorkingHours = false;
+  permissionsState.waiter.isCustomized = false;
+  permissionsState.workingHours.enabled = true;
+  permissionsState.workingHours.startTime = "09:00";
+  permissionsState.workingHours.endTime = "17:00";
+  permissionsState.workingHours.daysOfWeek = [1, 2, 3, 4, 5];
+  permissionsState.workingHours.timezone = "Europe/Istanbul";
+}
 
 export const handlers = [
   http.get(`${API_BASE}/v1/health`, () => HttpResponse.json({ status: "ok" })),
@@ -1188,6 +1237,216 @@ export const handlers = [
         { status: 401 },
       );
     }
+    const url = new URL(request.url);
+    const status = url.searchParams.get("status");
+    const cursor = url.searchParams.get("cursor");
+
+    // PLAN 16.5 history screen: support CLOSED/CANCELLED lists with a simple
+    // two-page cursor so the screen's load-more path is testable. Without a
+    // status the historical single OPEN fixture keeps other tests intact.
+    if (status === "CLOSED") {
+      if (cursor === "page-2") {
+        return HttpResponse.json({
+          data: [
+            {
+              id: "bill-closed-2",
+              tableId: "table-2",
+              billType: "TAKEAWAY",
+              status: "CLOSED",
+              paymentMethod: "CARD",
+              currency: "TRY",
+              version: 1,
+              items: [
+                {
+                  id: "item-2",
+                  productId: "prod-2",
+                  productName: "Espresso",
+                  unitPriceKurus: 4000,
+                  vatRatePercent: 10,
+                  quantity: 1,
+                  note: null,
+                  lineTotalKurus: 4000,
+                },
+              ],
+              subtotalKurus: 4000,
+              discounts: [],
+              discountTotalKurus: 0,
+              payments: [
+                {
+                  id: "payment-2",
+                  method: "CARD",
+                  amountKurus: 4000,
+                  tenderedKurus: null,
+                  changeDueKurus: 0,
+                  unappliedPaymentKurus: 0,
+                  terminalReference: null,
+                  createdByUserId: "user-1",
+                  createdAt: "2026-01-02T09:00:00.000Z",
+                  occurredAt: null,
+                  voidedAt: null,
+                  voidReason: null,
+                  voidedByUserId: null,
+                },
+              ],
+              paidTotalKurus: 4000,
+              changeDueKurus: 0,
+              remainingTotalKurus: 0,
+              totalKurus: 4000,
+              vatBreakdown: [
+                {
+                  vatRatePercent: 10,
+                  grossKurus: 4000,
+                  vatKurus: 364,
+                  netKurus: 3636,
+                },
+              ],
+              openedAt: "2026-01-02T08:50:00.000Z",
+              closedAt: "2026-01-02T09:05:00.000Z",
+              openedOccurredAt: null,
+              closedOccurredAt: "2026-01-02T09:05:00.000Z",
+              cancellationReason: null,
+              cancelledByUserId: null,
+              cancelledAt: null,
+              createdAt: "2026-01-02T08:50:00.000Z",
+              updatedAt: "2026-01-02T09:05:00.000Z",
+            },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        });
+      }
+      return HttpResponse.json({
+        data: [
+          {
+            id: "bill-closed-1",
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "CLOSED",
+            paymentMethod: "CASH",
+            currency: "TRY",
+            version: 2,
+            items: [
+              {
+                id: "item-1",
+                productId: "prod-1",
+                productName: "Latte",
+                unitPriceKurus: 9500,
+                vatRatePercent: 10,
+                quantity: 2,
+                note: null,
+                lineTotalKurus: 19000,
+              },
+            ],
+            subtotalKurus: 19000,
+            discounts: [
+              {
+                id: "discount-1",
+                billItemId: null,
+                kind: "FIXED",
+                percentBasisPoints: null,
+                fixedAmountKurus: 1000,
+                appliedAmountKurus: 1000,
+                reason: "Loyalty",
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T10:30:00.000Z",
+              },
+            ],
+            discountTotalKurus: 1000,
+            payments: [
+              {
+                id: "payment-1",
+                method: "CASH",
+                amountKurus: 18000,
+                tenderedKurus: 20000,
+                changeDueKurus: 2000,
+                unappliedPaymentKurus: 0,
+                terminalReference: null,
+                createdByUserId: "user-1",
+                createdAt: "2026-01-01T11:00:00.000Z",
+                occurredAt: null,
+                voidedAt: null,
+                voidReason: null,
+                voidedByUserId: null,
+              },
+            ],
+            paidTotalKurus: 18000,
+            changeDueKurus: 2000,
+            remainingTotalKurus: 0,
+            totalKurus: 18000,
+            vatBreakdown: [
+              {
+                vatRatePercent: 10,
+                grossKurus: 18000,
+                vatKurus: 1636,
+                netKurus: 16364,
+              },
+            ],
+            openedAt: "2026-01-01T10:00:00.000Z",
+            closedAt: "2026-01-01T11:05:00.000Z",
+            openedOccurredAt: null,
+            closedOccurredAt: "2026-01-01T11:05:00.000Z",
+            cancellationReason: null,
+            cancelledByUserId: null,
+            cancelledAt: null,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T11:05:00.000Z",
+          },
+        ],
+        meta: { nextCursor: "page-2", hasMore: true },
+      });
+    }
+    if (status === "CANCELLED") {
+      return HttpResponse.json({
+        data: [
+          {
+            id: "bill-cancelled-1",
+            tableId: "table-3",
+            billType: "DINE_IN",
+            status: "CANCELLED",
+            paymentMethod: null,
+            currency: "TRY",
+            version: 1,
+            items: [
+              {
+                id: "item-3",
+                productId: "prod-3",
+                productName: "Water",
+                unitPriceKurus: 1000,
+                vatRatePercent: 10,
+                quantity: 1,
+                note: null,
+                lineTotalKurus: 1000,
+              },
+            ],
+            subtotalKurus: 1000,
+            discounts: [],
+            discountTotalKurus: 0,
+            payments: [],
+            paidTotalKurus: 0,
+            changeDueKurus: 0,
+            remainingTotalKurus: 1000,
+            totalKurus: 1000,
+            vatBreakdown: [
+              {
+                vatRatePercent: 10,
+                grossKurus: 1000,
+                vatKurus: 91,
+                netKurus: 909,
+              },
+            ],
+            openedAt: "2026-01-03T12:00:00.000Z",
+            closedAt: null,
+            openedOccurredAt: null,
+            closedOccurredAt: null,
+            cancellationReason: "Customer left",
+            cancelledByUserId: "user-1",
+            cancelledAt: "2026-01-03T12:30:00.000Z",
+            createdAt: "2026-01-03T12:00:00.000Z",
+            updatedAt: "2026-01-03T12:30:00.000Z",
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      });
+    }
     return HttpResponse.json({
       data: [
         {
@@ -1283,6 +1542,51 @@ export const handlers = [
       cancelledAt: null,
       createdAt: "2026-01-01T10:00:00.000Z",
       updatedAt: "2026-01-01T10:00:00.000Z",
+    });
+  }),
+  http.get(`${API_BASE}/v1/bills/:billId/logs`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "log-1",
+          billId: params.billId,
+          action: "BILL_OPENED",
+          actorUserId: "user-1",
+          actorUserName: "Owner",
+          details: null,
+          createdAt: "2026-01-01T10:00:00.000Z",
+        },
+        {
+          id: "log-2",
+          billId: params.billId,
+          action: "ITEM_ADDED",
+          actorUserId: "user-1",
+          actorUserName: "Owner",
+          details: null,
+          createdAt: "2026-01-01T10:01:00.000Z",
+        },
+        {
+          id: "log-3",
+          billId: params.billId,
+          action: "BILL_CLOSED",
+          actorUserId: "user-1",
+          actorUserName: "Owner",
+          details: null,
+          createdAt: "2026-01-01T10:05:00.000Z",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
     });
   }),
   http.post(`${API_BASE}/v1/bills`, async ({ request }) => {
@@ -2094,6 +2398,202 @@ export const handlers = [
       ],
       totalVatKurus: 3109,
       totalDiscountKurus: 0,
+    });
+  }),
+  /* Hourly sales (Web PLAN 16.6): 24 hourly buckets plus current table
+   * occupancy for the active business. */
+  http.get(`${API_BASE}/v1/reports/hourly`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const url = new URL(request.url);
+    const date = url.searchParams.get("date") ?? "2026-01-01";
+    return HttpResponse.json({
+      date,
+      timezone: "Europe/Istanbul",
+      buckets: [
+        {
+          hour: 0,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 1,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 2,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 3,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 4,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 5,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 6,
+          totalKurus: 4500,
+          billCount: 1,
+          discountTotalKurus: 0,
+          vatTotalKurus: 409,
+        },
+        {
+          hour: 7,
+          totalKurus: 12000,
+          billCount: 2,
+          discountTotalKurus: 0,
+          vatTotalKurus: 1091,
+        },
+        {
+          hour: 8,
+          totalKurus: 34000,
+          billCount: 5,
+          discountTotalKurus: 1000,
+          vatTotalKurus: 3000,
+        },
+        {
+          hour: 9,
+          totalKurus: 58000,
+          billCount: 8,
+          discountTotalKurus: 2000,
+          vatTotalKurus: 5091,
+        },
+        {
+          hour: 10,
+          totalKurus: 72000,
+          billCount: 10,
+          discountTotalKurus: 2500,
+          vatTotalKurus: 6364,
+        },
+        {
+          hour: 11,
+          totalKurus: 91000,
+          billCount: 12,
+          discountTotalKurus: 3000,
+          vatTotalKurus: 8091,
+        },
+        {
+          hour: 12,
+          totalKurus: 134000,
+          billCount: 18,
+          discountTotalKurus: 4000,
+          vatTotalKurus: 11818,
+        },
+        {
+          hour: 13,
+          totalKurus: 128000,
+          billCount: 17,
+          discountTotalKurus: 3800,
+          vatTotalKurus: 11273,
+        },
+        {
+          hour: 14,
+          totalKurus: 89000,
+          billCount: 11,
+          discountTotalKurus: 2500,
+          vatTotalKurus: 7909,
+        },
+        {
+          hour: 15,
+          totalKurus: 67000,
+          billCount: 9,
+          discountTotalKurus: 2000,
+          vatTotalKurus: 5909,
+        },
+        {
+          hour: 16,
+          totalKurus: 54000,
+          billCount: 7,
+          discountTotalKurus: 1500,
+          vatTotalKurus: 4773,
+        },
+        {
+          hour: 17,
+          totalKurus: 48000,
+          billCount: 6,
+          discountTotalKurus: 1200,
+          vatTotalKurus: 4227,
+        },
+        {
+          hour: 18,
+          totalKurus: 39000,
+          billCount: 5,
+          discountTotalKurus: 1000,
+          vatTotalKurus: 3455,
+        },
+        {
+          hour: 19,
+          totalKurus: 31000,
+          billCount: 4,
+          discountTotalKurus: 800,
+          vatTotalKurus: 2727,
+        },
+        {
+          hour: 20,
+          totalKurus: 22000,
+          billCount: 3,
+          discountTotalKurus: 500,
+          vatTotalKurus: 1955,
+        },
+        {
+          hour: 21,
+          totalKurus: 14000,
+          billCount: 2,
+          discountTotalKurus: 300,
+          vatTotalKurus: 1227,
+        },
+        {
+          hour: 22,
+          totalKurus: 8000,
+          billCount: 1,
+          discountTotalKurus: 200,
+          vatTotalKurus: 727,
+        },
+        {
+          hour: 23,
+          totalKurus: 3000,
+          billCount: 1,
+          discountTotalKurus: 100,
+          vatTotalKurus: 273,
+        },
+      ],
+      tableOccupancy: {
+        totalTables: 8,
+        occupiedTables: 3,
+        freeTables: 5,
+      },
     });
   }),
   /* Staff/profile endpoints for the 3.1h hook tests. */
@@ -3779,6 +4279,310 @@ export const handlers = [
         completedAt: null,
         rejectedAt: null,
         cancelledAt: null,
+      });
+    },
+  ),
+
+  /*
+   * Permissions endpoints for the 16.1 hook tests. Requires an Authorization
+   * header like the real backend. Deterministic permission data follows
+   * `docs/openapi.json`. Role updates echo the requested permissions and
+   * flip `isCustomized` to true; working-hours updates echo the request.
+   * Unknown members answer 404, the owner member answers 409, and anyone
+   * other than the owner answers 403.
+   */
+
+  http.get(`${API_BASE}/v1/permissions/catalog`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      permissions: [
+        {
+          key: "TABLES_READ",
+          group: "Tables",
+          description: "Open and view tables.",
+        },
+        {
+          key: "TABLES_WRITE",
+          group: "Tables",
+          description: "Create, move and close tables.",
+        },
+        {
+          key: "CATALOG_READ",
+          group: "Catalog",
+          description: "View products and categories.",
+        },
+        {
+          key: "CATALOG_WRITE",
+          group: "Catalog",
+          description: "Create, edit and activate products.",
+        },
+        {
+          key: "STOCK_READ",
+          group: "Stock",
+          description: "View stock quantities and movements.",
+        },
+        {
+          key: "STOCK_ADJUST",
+          group: "Stock",
+          description: "Adjust stock quantities.",
+        },
+        {
+          key: "QR_MENUS_READ",
+          group: "QR Menus",
+          description: "View QR menus.",
+        },
+        {
+          key: "QR_MENUS_WRITE",
+          group: "QR Menus",
+          description: "Create and publish QR menus.",
+        },
+        {
+          key: "BILLS_READ",
+          group: "Bills",
+          description: "Open and view bills.",
+        },
+        { key: "BILLS_OPEN", group: "Bills", description: "Open new bills." },
+        {
+          key: "BILLS_ADD_ITEMS",
+          group: "Bills",
+          description: "Add items to bills.",
+        },
+        {
+          key: "BILLS_REMOVE_ITEMS",
+          group: "Bills",
+          description: "Remove items from bills.",
+        },
+        {
+          key: "BILLS_SEND_KITCHEN",
+          group: "Bills",
+          description: "Send bills to the kitchen.",
+        },
+        {
+          key: "BILLS_MOVE",
+          group: "Bills",
+          description: "Move bills between tables.",
+        },
+        { key: "BILLS_MERGE", group: "Bills", description: "Merge bills." },
+        {
+          key: "BILLS_DISCOUNT",
+          group: "Bills",
+          description: "Apply bill and line discounts.",
+        },
+        {
+          key: "BILLS_PAYMENT",
+          group: "Bills",
+          description: "Record payments.",
+        },
+        {
+          key: "BILLS_VOID_PAYMENT",
+          group: "Bills",
+          description: "Void payments.",
+        },
+        { key: "BILLS_CLOSE", group: "Bills", description: "Close bills." },
+        { key: "BILLS_CANCEL", group: "Bills", description: "Cancel bills." },
+        {
+          key: "RECEIPTS_READ",
+          group: "Receipts",
+          description: "View and print receipts.",
+        },
+        {
+          key: "RECEIPTS_CREATE",
+          group: "Receipts",
+          description: "Create receipts.",
+        },
+        {
+          key: "RECEIPTS_REPRINT",
+          group: "Receipts",
+          description: "Reprint receipts.",
+        },
+        {
+          key: "FISCAL_READ",
+          group: "Fiscal",
+          description: "View fiscal records.",
+        },
+        {
+          key: "FISCAL_WRITE",
+          group: "Fiscal",
+          description: "Record fiscal results.",
+        },
+        {
+          key: "INVOICES_READ",
+          group: "Invoices",
+          description: "View invoice requests.",
+        },
+        {
+          key: "INVOICES_WRITE",
+          group: "Invoices",
+          description: "Request invoices.",
+        },
+        {
+          key: "TABLE_REQUESTS_READ",
+          group: "Table Requests",
+          description: "View table requests.",
+        },
+        {
+          key: "TABLE_REQUESTS_CREATE",
+          group: "Table Requests",
+          description: "Create table requests.",
+        },
+        {
+          key: "TABLE_REQUESTS_HANDLE",
+          group: "Table Requests",
+          description: "Accept, complete and reject table requests.",
+        },
+        {
+          key: "REPORTS_READ",
+          group: "Reports",
+          description: "View business reports.",
+        },
+      ],
+      defaults: {},
+    });
+  }),
+  http.get(`${API_BASE}/v1/permissions/roles/:role`, ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const roleParam = String(params.role).toUpperCase();
+    const roleKey = roleParam === "CASHIER" ? "cashier" : "waiter";
+    const state = permissionsState[roleKey];
+    return HttpResponse.json({
+      role: roleParam,
+      permissions: state.permissions,
+      enforceWorkingHours: state.enforceWorkingHours,
+      isCustomized: state.isCustomized,
+    });
+  }),
+  http.put(
+    `${API_BASE}/v1/permissions/roles/:role`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Missing token.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const roleParam = String(params.role).toUpperCase();
+      const roleKey = roleParam === "CASHIER" ? "cashier" : "waiter";
+      const body = (await request.json().catch(() => ({}))) as {
+        permissions?: string[];
+        enforceWorkingHours?: boolean;
+      };
+      permissionsState[roleKey].permissions = body.permissions ?? [];
+      permissionsState[roleKey].enforceWorkingHours =
+        body.enforceWorkingHours ?? false;
+      permissionsState[roleKey].isCustomized = true;
+      return HttpResponse.json({
+        role: roleParam,
+        permissions: permissionsState[roleKey].permissions,
+        enforceWorkingHours: permissionsState[roleKey].enforceWorkingHours,
+        isCustomized: true,
+      });
+    },
+  ),
+  http.get(`${API_BASE}/v1/permissions/working-hours`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      enabled: permissionsState.workingHours.enabled,
+      startTime: permissionsState.workingHours.startTime,
+      endTime: permissionsState.workingHours.endTime,
+      daysOfWeek: permissionsState.workingHours.daysOfWeek,
+      timezone: permissionsState.workingHours.timezone,
+    });
+  }),
+  http.put(`${API_BASE}/v1/permissions/working-hours`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: { code: "AUTHENTICATION_REQUIRED", message: "Missing token." },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      enabled?: boolean;
+      startTime?: string | null;
+      endTime?: string | null;
+      daysOfWeek?: number[];
+    };
+    permissionsState.workingHours.enabled = body.enabled ?? false;
+    permissionsState.workingHours.startTime = body.startTime ?? null;
+    permissionsState.workingHours.endTime = body.endTime ?? null;
+    permissionsState.workingHours.daysOfWeek = body.daysOfWeek ?? [];
+    return HttpResponse.json({
+      enabled: permissionsState.workingHours.enabled,
+      startTime: permissionsState.workingHours.startTime,
+      endTime: permissionsState.workingHours.endTime,
+      daysOfWeek: permissionsState.workingHours.daysOfWeek,
+      timezone: permissionsState.workingHours.timezone,
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/staff-members/:staffMemberId/permissions`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Missing token.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      if (String(params.staffMemberId) === "staff-owner") {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "CONFLICT",
+              message: "The business owner cannot be overridden.",
+            },
+          },
+          { status: 409 },
+        );
+      }
+      if (String(params.staffMemberId) === "staff-unknown") {
+        return HttpResponse.json(
+          { error: { code: "NOT_FOUND", message: "Staff member not found." } },
+          { status: 404 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        permissionsOverride?: string[] | null;
+        bypassWorkingHours?: boolean;
+      };
+      return HttpResponse.json({
+        memberId: String(params.staffMemberId),
+        userId: "user-2",
+        role: "WAITER",
+        permissionsOverride: body.permissionsOverride ?? null,
+        effectivePermissions: body.permissionsOverride ?? ["BILLS_READ"],
+        bypassWorkingHours: body.bypassWorkingHours ?? false,
       });
     },
   ),

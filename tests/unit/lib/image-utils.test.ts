@@ -9,6 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   validateImageFile,
+  validateImageFileAsync,
   resizeImageFile,
   MAX_IMAGE_FILE_BYTES,
 } from "@/lib/image-utils";
@@ -59,6 +60,72 @@ describe("validateImageFile", () => {
       type: "image/jpeg",
     });
     expect(validateImageFile(file)).toEqual({ ok: true });
+  });
+
+  it("rejects empty files (0 bytes)", () => {
+    const file = new File([], "empty.jpg", { type: "image/jpeg" });
+    expect(validateImageFile(file)).toEqual({ ok: false, reason: "empty" });
+  });
+
+  it("rejects HEIC files", () => {
+    const file = new File(["x".repeat(1000)], "test.heic", {
+      type: "image/heic",
+    });
+    expect(validateImageFile(file)).toEqual({ ok: false, reason: "heic" });
+  });
+
+  it("rejects HEIF files", () => {
+    const file = new File(["x".repeat(1000)], "test.heif", {
+      type: "image/heif",
+    });
+    expect(validateImageFile(file)).toEqual({ ok: false, reason: "heic" });
+  });
+});
+
+describe("validateImageFileAsync", () => {
+  const mockCreateImageBitmap = vi.fn();
+
+  beforeEach(() => {
+    Object.defineProperty(window, "createImageBitmap", {
+      writable: true,
+      configurable: true,
+      value: mockCreateImageBitmap,
+    });
+    mockCreateImageBitmap.mockReset();
+    mockCreateImageBitmap.mockResolvedValue({
+      width: 1000,
+      height: 1000,
+      close: vi.fn(),
+    } as unknown as ImageBitmap);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("returns sync validation error without calling createImageBitmap", async () => {
+    const file = new File([], "empty.jpg", { type: "image/jpeg" });
+    const result = await validateImageFileAsync(file);
+    expect(result).toEqual({ ok: false, reason: "empty" });
+    expect(mockCreateImageBitmap).not.toHaveBeenCalled();
+  });
+
+  it("accepts valid files when createImageBitmap succeeds", async () => {
+    const file = new File(["x".repeat(1000)], "test.jpg", {
+      type: "image/jpeg",
+    });
+    const result = await validateImageFileAsync(file);
+    expect(result).toEqual({ ok: true });
+    expect(mockCreateImageBitmap).toHaveBeenCalledWith(file);
+  });
+
+  it("rejects corrupt files when createImageBitmap throws", async () => {
+    mockCreateImageBitmap.mockRejectedValue(new Error("Invalid image"));
+    const file = new File(["x".repeat(1000)], "test.jpg", {
+      type: "image/jpeg",
+    });
+    const result = await validateImageFileAsync(file);
+    expect(result).toEqual({ ok: false, reason: "corrupt" });
   });
 });
 

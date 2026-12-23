@@ -23,8 +23,11 @@ import {
   Utensils,
 } from "lucide-react";
 import { Banner } from "@/components/banner";
+import { ServiceSnapshot } from "@/components/service-snapshot";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
+import { PaymentNumpad } from "@/features/bills/components/payment-numpad";
+import { BillAuditLog } from "@/features/bills/components/bill-audit-log";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
@@ -56,6 +59,7 @@ import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
+import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
 import { useBuildFiscalDocument } from "@/features/receipts/hooks/use-build-fiscal-document";
 import { useRecordFiscalResult } from "@/features/receipts/hooks/use-record-fiscal-result";
@@ -71,6 +75,21 @@ import {
 function itemNote(item: BillItem): string | null {
   const note = item.note as unknown;
   return typeof note === "string" && note.length > 0 ? note : null;
+}
+
+function optionalString(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0
+    ? value.trim()
+    : null;
+}
+
+function itemActor(group: BillItemGroup): string | null {
+  const actors = new Set(
+    group.sourceItems
+      .map((item) => optionalString(item.addedByUserName))
+      .filter((name): name is string => name !== null),
+  );
+  return actors.size === 1 ? [...actors][0] : null;
 }
 
 interface BillItemGroup {
@@ -198,94 +217,6 @@ function billStatusLabel(
   return translate("statusOpen");
 }
 
-function receiptText(
-  receipt: Receipt,
-  locale: string,
-  labels: {
-    billSummary: string;
-    paymentSlip: string;
-    receiptNumber: string;
-    date: string;
-    itemName: string;
-    itemQuantity: string;
-    itemUnitPrice: string;
-    itemTotal: string;
-    subtotal: string;
-    discount: string;
-    paid: string;
-    changeDue: string;
-    total: string;
-    cash: string;
-    card: string;
-    mealVoucher: string;
-    other: string;
-    nonFiscal: string;
-  },
-): string {
-  const snapshot = receipt.snapshot;
-  const width = 42;
-  const divider = "-".repeat(width);
-  const amount = (value: number) =>
-    new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value / 100);
-  const truncate = (value: string, max: number) =>
-    value.length > max ? `${value.slice(0, max - 1)}…` : value;
-  const row = (label: string, value: string) =>
-    `${truncate(label, width - value.length - 1).padEnd(width - value.length)}${value}`;
-  const method = (
-    value: NonNullable<Receipt["snapshot"]["payments"]>[number]["method"],
-  ) => {
-    if (value === "CASH") return labels.cash;
-    if (value === "CARD") return labels.card;
-    if (value === "MEAL_VOUCHER") return labels.mealVoucher;
-    return labels.other;
-  };
-  const line = (item: NonNullable<Receipt["snapshot"]["lines"]>[number]) => {
-    const name = truncate(item.productName, 14).padEnd(14);
-    const quantity = String(item.quantity).padStart(4);
-    const unit = amount(item.unitPriceKurus).padStart(10);
-    const total = amount(item.lineTotalKurus).padStart(10);
-    return `${name} ${quantity} ${unit} ${total}`;
-  };
-  const tableHeader = `${labels.itemName.padEnd(14)} ${labels.itemQuantity.padStart(4)} ${labels.itemUnitPrice.padStart(10)} ${labels.itemTotal.padStart(10)}`;
-  const kind =
-    receipt.kind === "BILL_SUMMARY" ? labels.billSummary : labels.paymentSlip;
-  const lines = [
-    "=".repeat(width),
-    typeof snapshot.legalProfile?.legalName === "string"
-      ? snapshot.legalProfile.legalName
-      : null,
-    row(labels.receiptNumber, String(receipt.receiptNo)),
-    row(labels.date, new Date(snapshot.printedAt).toLocaleString(locale)),
-    row(kind, snapshot.currency),
-    divider,
-    tableHeader,
-    divider,
-    ...(snapshot.lines ?? []).map(line),
-    divider,
-    row(labels.subtotal, amount(snapshot.subtotalKurus)),
-    row(labels.discount, `-${amount(snapshot.discountTotalKurus)}`),
-    row(labels.paid, amount(snapshot.paidTotalKurus)),
-    ...(snapshot.changeDueKurus > 0
-      ? [row(labels.changeDue, amount(snapshot.changeDueKurus))]
-      : []),
-    "=".repeat(width),
-    row(labels.total, amount(snapshot.totalKurus)),
-    divider,
-    ...(snapshot.payments ?? [])
-      .filter((payment) => payment.voidedAt === null)
-      .map((payment) =>
-        row(method(payment.method), amount(payment.amountKurus)),
-      ),
-    "=".repeat(width),
-    labels.nonFiscal,
-    "=".repeat(width),
-  ].filter((line): line is string => Boolean(line));
-  return lines.join("\n");
-}
-
 function BillReceiptPanel({
   billId,
   businessId,
@@ -302,7 +233,6 @@ function BillReceiptPanel({
   showReceiptActions: boolean;
 }) {
   const t = useTranslations("BillsPage");
-  const locale = useLocale();
   const receipts = useListReceiptsForBill({
     businessId,
     billId,
@@ -311,11 +241,6 @@ function BillReceiptPanel({
   const createReceipt = useCreateReceipt({ businessId });
   const reprintReceipt = useReprintReceipt({ businessId });
   const [printReceipt, setPrintReceipt] = useState<Receipt | null>(null);
-
-  useEffect(() => {
-    if (!printReceipt) return;
-    window.print();
-  }, [printReceipt]);
 
   const handlePrint = async () => {
     const created = await createReceipt.mutateAsync({
@@ -387,30 +312,7 @@ function BillReceiptPanel({
       {receipts.data?.data.length === 0 && (
         <p className="mt-4 text-sm text-muted-foreground">{t("noReceipts")}</p>
       )}
-      {printReceipt && (
-        <pre className="receipt-print-text" aria-hidden="true">
-          {receiptText(printReceipt, locale, {
-            billSummary: t("summaryTitle"),
-            paymentSlip: t("receiptTitle"),
-            receiptNumber: t("receiptNumberLabel"),
-            date: t("receiptDate"),
-            itemName: t("receiptItemName"),
-            itemQuantity: t("receiptItemQuantity"),
-            itemUnitPrice: t("receiptItemUnitPrice"),
-            itemTotal: t("receiptItemTotal"),
-            subtotal: t("receiptSubtotal"),
-            discount: t("receiptDiscount"),
-            paid: t("receiptPaid"),
-            changeDue: t("receiptChangeDue"),
-            total: t("receiptTotal"),
-            cash: t("cash"),
-            card: t("card"),
-            mealVoucher: t("mealVoucher"),
-            other: t("other"),
-            nonFiscal: t("receiptNonFiscal"),
-          })}
-        </pre>
-      )}
+      <ReceiptPrintSheet receipt={printReceipt} />
     </section>
   );
 }
@@ -1662,6 +1564,11 @@ export function BillsPageContent() {
       me.data?.userRole === "CASHIER" ||
       me.data?.userRole === "WAITER") &&
     me.data?.businessStatus === "ACTIVE";
+  const canReadAuditLog =
+    (me.data?.userRole === "OWNER" ||
+      me.data?.userRole === "CASHIER" ||
+      me.data?.userRole === "WAITER") &&
+    me.data?.businessStatus === "ACTIVE";
   const billIsOpen = bill?.status === "OPEN";
   const itemControlsBusy =
     Boolean(itemActionKey) ||
@@ -2052,97 +1959,122 @@ export function BillsPageContent() {
                     </h2>
                   </div>
                 </div>
+                <div className="mt-4">
+                  <ServiceSnapshot bill={bill} />
+                </div>
                 <div className="mt-5 grid gap-2">
-                  {groupedBillItems.map((group) => (
-                    <article
-                      key={group.key}
-                      className="rounded-2xl border bg-background p-2.5 sm:p-3"
-                    >
-                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <ProductImage
-                            src={group.imageUrl}
-                            alt={group.productName}
-                            sizes="48px"
-                            className="size-12 shrink-0 rounded-xl"
-                          />
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold">
-                              {group.productName}
-                            </p>
-                            <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
-                              <button
-                                type="button"
-                                aria-label={t("decreaseItem", {
-                                  name: group.productName,
-                                })}
-                                onClick={() => void handleDecreaseGroup(group)}
-                                disabled={
-                                  !billIsOpen ||
-                                  group.quantity <= 1 ||
-                                  !group.sourceItems.some(
-                                    (item) => item.quantity === 1,
-                                  ) ||
-                                  itemControlsBusy
-                                }
-                                className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Minus aria-hidden="true" className="size-4" />
-                              </button>
-                              <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
-                                {group.quantity}
-                              </span>
-                              <button
-                                type="button"
-                                aria-label={t("increaseItem", {
-                                  name: group.productName,
-                                })}
-                                onClick={() => void handleIncreaseGroup(group)}
-                                disabled={
-                                  !billIsOpen ||
-                                  !group.productId ||
-                                  itemControlsBusy
-                                }
-                                className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <Plus aria-hidden="true" className="size-4" />
-                              </button>
-                              <span className="truncate text-sm text-muted-foreground">
-                                ×{" "}
-                                {formatMoney(
-                                  group.unitPriceKurus,
-                                  bill.currency,
-                                )}
-                              </span>
-                            </div>
-                            {group.note && (
-                              <p className="mt-2 text-sm text-muted-foreground">
-                                {group.note}
+                  {groupedBillItems.map((group) => {
+                    const actor = itemActor(group);
+                    const hasActor = group.sourceItems.some(
+                      (item) => optionalString(item.addedByUserName) !== null,
+                    );
+                    return (
+                      <article
+                        key={group.key}
+                        className="rounded-2xl border bg-background p-2.5 sm:p-3"
+                      >
+                        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <ProductImage
+                              src={group.imageUrl}
+                              alt={group.productName}
+                              sizes="48px"
+                              className="size-12 shrink-0 rounded-xl"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-semibold">
+                                {group.productName}
                               </p>
+                              <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2">
+                                <button
+                                  type="button"
+                                  aria-label={t("decreaseItem", {
+                                    name: group.productName,
+                                  })}
+                                  onClick={() =>
+                                    void handleDecreaseGroup(group)
+                                  }
+                                  disabled={
+                                    !billIsOpen ||
+                                    group.quantity <= 1 ||
+                                    !group.sourceItems.some(
+                                      (item) => item.quantity === 1,
+                                    ) ||
+                                    itemControlsBusy
+                                  }
+                                  className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Minus
+                                    aria-hidden="true"
+                                    className="size-4"
+                                  />
+                                </button>
+                                <span className="min-w-8 text-center text-sm font-semibold tabular-nums">
+                                  {group.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label={t("increaseItem", {
+                                    name: group.productName,
+                                  })}
+                                  onClick={() =>
+                                    void handleIncreaseGroup(group)
+                                  }
+                                  disabled={
+                                    !billIsOpen ||
+                                    !group.productId ||
+                                    itemControlsBusy
+                                  }
+                                  className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                  <Plus aria-hidden="true" className="size-4" />
+                                </button>
+                                <span className="truncate text-sm text-muted-foreground">
+                                  ×{" "}
+                                  {formatMoney(
+                                    group.unitPriceKurus,
+                                    bill.currency,
+                                  )}
+                                </span>
+                              </div>
+                              {group.note && (
+                                <p className="mt-2 text-sm text-muted-foreground">
+                                  {group.note}
+                                </p>
+                              )}
+                              {actor ? (
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  {t("addedBy", { name: actor })}
+                                </p>
+                              ) : hasActor ? (
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                  {t("multipleActors")}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center justify-end gap-2 sm:ml-auto">
+                            <span className="font-semibold">
+                              {formatMoney(group.lineTotalKurus, bill.currency)}
+                            </span>
+                            {billIsOpen && (
+                              <button
+                                type="button"
+                                aria-label={t("removeItem", {
+                                  name: group.productName,
+                                })}
+                                onClick={() => void handleTrashGroup(group)}
+                                disabled={itemControlsBusy}
+                                className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                              >
+                                <Trash2 aria-hidden="true" className="size-4" />
+                              </button>
                             )}
                           </div>
                         </div>
-                        <div className="flex shrink-0 items-center justify-end gap-2 sm:ml-auto">
-                          <span className="font-semibold">
-                            {formatMoney(group.lineTotalKurus, bill.currency)}
-                          </span>
-                          {billIsOpen && (
-                            <button
-                              type="button"
-                              aria-label={t("removeItem", {
-                                name: group.productName,
-                              })}
-                              onClick={() => void handleTrashGroup(group)}
-                              disabled={itemControlsBusy}
-                              className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-                            >
-                              <Trash2 aria-hidden="true" className="size-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </article>
-                  ))}
+                      </article>
+                    );
+                  })}
                   {bill.items.length === 0 && (
                     <div className="rounded-2xl border border-dashed p-5 text-center text-base text-muted-foreground">
                       {t("noItems")}
@@ -2446,6 +2378,9 @@ export function BillsPageContent() {
                     </div>
                   </div>
                 )}
+                {canReadAuditLog && bill && (
+                  <BillAuditLog businessId={businessId} billId={bill.id} />
+                )}
                 {voidPaymentId !== null && (
                   <div
                     className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center sm:p-6"
@@ -2511,24 +2446,21 @@ export function BillsPageContent() {
                 {canManageBill && billIsOpen && (
                   <div className="mt-4 grid gap-3 rounded-2xl border bg-background p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="text-sm font-medium">
-                          {t("paymentAmount")}
-                        </span>
-                        <input
+                      {/* Full row: in the tablet two-pane layout half a column
+                          is narrower than three 44px keys. */}
+                      <div className="min-w-0 sm:col-span-2">
+                        <PaymentNumpad
                           value={paymentAmount}
-                          onChange={(event) =>
-                            setPaymentAmount(event.target.value)
-                          }
-                          inputMode="decimal"
+                          onChange={(value) => setPaymentAmount(value)}
                           placeholder={
                             remainingAmount(bill) === null
                               ? undefined
                               : (remainingAmount(bill)! / 100).toFixed(2)
                           }
-                          className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          disabled={recordPayment.isPending}
+                          label={t("paymentAmount")}
                         />
-                      </label>
+                      </div>
                       <label className="block">
                         <span className="text-sm font-medium">
                           {t("paymentMethod")}

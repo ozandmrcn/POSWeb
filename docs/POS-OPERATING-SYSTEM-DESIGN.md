@@ -49,7 +49,7 @@ The global navigation has one stable identity across all routes and viewports:
 
 - All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent floating
   bottom OS dock (`data-os-dock="true"`) rendered by `AppShell` with Home (`/dashboard`), Tables,
-  Bills, Menu, Reports and Profile. Keeping six core destinations guarantees at least 44×44 px
+  Bills, Menu, Analytics and Profile. Keeping six core destinations guarantees at least 44×44 px
   touch targets even on 320 px phones without horizontal overflow.
 - Secondary and account destinations (Staff, Subscription and Workspaces) are launched from the
   Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
@@ -70,13 +70,34 @@ Each screen is a first-party tool, not a recolored copy of the dashboard.
 | Screen           | Mental model               | Primary question                              | Signature interaction                         |
 | ---------------- | -------------------------- | --------------------------------------------- | --------------------------------------------- |
 | Dashboard        | Command center             | What needs attention now?                     | Scan the shift, floor pulse and quick actions |
-| Tables           | Live floor map             | Which table needs service?                    | See status at a glance and open a bill        |
+| Tables           | Live floor map             | Which table needs service?                    | Tap a table to open its order screen          |
 | Bills            | Transaction workspace      | What is on this account?                      | Add, review, move, pay or close safely        |
 | Menu             | Catalog studio             | What can we sell today?                       | Browse, search and manage categories/products |
-| Reports          | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
+| Analytics        | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
+| Reports          | Chronological history      | What happened, and what was issued?           | Walk closed bills, receipts and audit history |
 | Staff            | People hub                 | Who is working and what can they do?          | Manage members, roles and invitations         |
 | Profile/settings | Identity and configuration | Who am I and how is this business configured? | Update profile and business settings          |
 | Subscription     | Account and access center  | What access does this business have?          | Understand status and manage subscription     |
+
+### Overview, Analytics, and Reports
+
+These three names are distinct, not synonyms:
+
+- **Overview** (PLAN 16.6) is the live operating view: current table occupancy and the hourly sales
+  progression. Its primary question is "what is happening right now?", so it leads with the floor
+  and a left-to-right `00`–`23` hourly progression, never with a historical range.
+- **Analytics** (`/analytics`, PLAN 16.4) is the current read-only intelligence workspace. Its
+  primary question is "how did this day or range perform?", so it owns the daily and range report
+  summaries, breakdowns and ranked products from `GET /v1/reports/daily` and `/v1/reports/range`.
+- **Reports** (PLAN 16.5, which may reclaim the legacy `/reports` path) is chronological history:
+  past closed bills, issued receipts, explicit reprints marked as copies, and append-only correction,
+  void or audit views only where the backend contract supports them. Its primary question is
+  "what happened, and what was issued?".
+
+Analytics keeps the old `/reports` URL as a temporary redirect for existing links. The Reports
+screen must not be a second copy of the analytics charts, and Overview must not present historical
+range data as current occupancy. Preview or fallback data is always labelled and never presented
+as backend truth.
 
 ## Dashboard composition
 
@@ -85,7 +106,7 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
 
 1. System header: product identity, current time/date, active business context when available and
    device/system status.
-2. Application launcher: large first-party app cards for Tables, Bills, Menu, Reports, Staff and
+2. Application launcher: large first-party app cards for Tables, Bills, Menu, Analytics, Staff and
    Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
    The launcher is a fixed-height OS pager rather than a vertically scrolling grid: cards are grouped
    into two-row pages, touch swipes move between pages, and translated dot indicators show the active
@@ -110,6 +131,24 @@ The dashboard should not lead with revenue, table occupancy, charts or a hero CT
 their first-party applications. A later dashboard contract may add small widgets, but widgets must not
 turn the home screen back into a generic report grid.
 
+### Tables and the order screen
+
+Tables is only the floor map: there is no detail pane. Every table, free or occupied, opens its own
+order screen (`/tables/{id}/order`) with one tap. An occupied card shows the table name, who opened
+the bill, the total and a clock that ticks every second; "…" holds the less frequent actions.
+
+The order screen is the waiter's tool and is designed for a phone in one hand first:
+
+- Phone: search, categories and large product tiles, with the item count, total and Save in a bar above
+  the dock. The bar opens the order as a bottom sheet.
+- Tablet and desktop: products on the left, the order always visible on the right; from `lg` the
+  categories become their own column.
+- Phone held sideways: total and Save share one row, and search and categories share another.
+- Changes are a local draft until Save. Opening a free table and leaving creates nothing. Leaving with
+  unsaved changes asks first. While there are unsaved changes the total is labelled as an estimate,
+  because only the backend knows the exact amount.
+- Barcode entry and receipt printing follow the device settings. Printing is always a user action.
+
 ### Payment as a POS application
 
 Payment is a focused transaction app inside Bills, not a generic form or SaaS checkout page. Its
@@ -127,18 +166,18 @@ them in ad hoc text.
 The rules in `AGENTS.md` are binding. This brief adds the product composition:
 
 - Phone: one focused column, floating bottom OS dock, full-screen sheets/drawers, primary actions in
-  the thumb zone. Never make a user decode a dense desktop dashboard on a phone. For split master/detail
-  tools that collapse to a single column (such as `/tables`), the active detail workspace uses reverse
-  sticky (`sticky bottom-0`) directly above the bottom OS dock so it stays reachable during scroll
-  and settles cleanly at the end of the list without covering the last item when scrolled to the bottom.
+  the thumb zone. Never make a user decode a dense desktop dashboard on a phone. When a tool has a
+  running result (such as the order screen), its summary and primary action use reverse sticky
+  (`sticky bottom-0`) directly above the bottom OS dock, so they stay reachable during scroll and
+  never cover the last item when scrolled to the bottom.
 - Tablet portrait: two-pane composition where useful, with the shared bottom OS dock and a clear
   list/detail or floor/activity relationship. Cards can become wider and more visual.
 - Tablet landscape: three-pane POS rhythm where the screen supports it: floor/tables, active bill or
   task, and menu/detail, above the shared bottom OS dock. Preserve readable touch targets and avoid
   cramped desktop tables.
 - Desktop: denser information and more simultaneous context above the same floating bottom OS dock,
-  keeping the same route mental models and primary actions without a left sidebar. Side detail panes
-  (such as `/tables` table workspace) stay sticky (`sticky top-...`) while scrolling the main grid.
+  keeping the same route mental models and primary actions without a left sidebar. Side panes
+  (such as the order on the order screen) stay visible while the main grid scrolls.
 - All sizes: Turkish copy may grow significantly, 320px must not scroll horizontally, zoom must remain
   enabled, and orientation changes must not destroy the current task.
 
@@ -148,7 +187,7 @@ The rules in `AGENTS.md` are binding. This brief adds the product composition:
 - Prefer layered surfaces, clear status color, intentional rounded geometry and strong grouping over
   decorative noise.
 - Use the display/body type pairing already established by the design tokens.
-- Give every screen one visual signature (floor map, transaction list, catalog grid, report chart,
+- Give every screen one visual signature (floor map, transaction list, catalog grid, analytics chart,
   people list, etc.) so the product feels unique screen by screen.
 - Motion should communicate hierarchy and state: short entrance reveals, subtle hover/press feedback
   where a hover device exists, and clear transition between sheets/panels. No animation may block a

@@ -153,7 +153,7 @@ describe("shell ownership and stub routes", () => {
       "src/app/[locale]/(app)/tables/page.tsx",
       "src/app/[locale]/(app)/bills/page.tsx",
       "src/app/[locale]/(app)/menu/page.tsx",
-      "src/app/[locale]/(app)/reports/page.tsx",
+      "src/app/[locale]/(app)/analytics/page.tsx",
       "src/app/[locale]/(app)/staff/page.tsx",
       "src/app/[locale]/(app)/profile/page.tsx",
       "src/app/[locale]/(app)/subscription/page.tsx",
@@ -165,6 +165,43 @@ describe("shell ownership and stub routes", () => {
     for (const page of stubPages) {
       expect(existsSync(resolve(process.cwd(), page)), page).toBe(true);
     }
+  });
+
+  test("keeps the analytics canonical route and no longer redirects /reports", () => {
+    const analyticsPage = readFileSync(
+      resolve(process.cwd(), "src/app/[locale]/(app)/analytics/page.tsx"),
+      "utf8",
+    );
+    const nextConfig = readFileSync(
+      resolve(process.cwd(), "next.config.ts"),
+      "utf8",
+    );
+    expect(analyticsPage).toContain("ReportsPageContent");
+    expect(analyticsPage).toContain("generateMetadata");
+    // PLAN 16.5 reclaimed /reports for the Reports history screen, so the
+    // 16.4 /reports -> /analytics redirect must stay removed.
+    expect(nextConfig).not.toContain('destination: "/:locale/analytics"');
+    expect(nextConfig).not.toContain('source: "/:locale/reports"');
+  });
+
+  test("keeps the dock on /analytics and lists Reports history separately in the launcher", () => {
+    const appShell = readFileSync(
+      resolve(process.cwd(), "src/components/layout/app-shell.tsx"),
+      "utf8",
+    );
+    const launcher = readFileSync(
+      resolve(
+        process.cwd(),
+        "src/features/dashboard/components/pos-os-home.tsx",
+      ),
+      "utf8",
+    );
+    expect(appShell).toContain('href: "/analytics"');
+    expect(appShell).not.toContain('href: "/reports"');
+    // The launcher offers both the Reports history screen (PLAN 16.5) and
+    // the Analytics canonical route.
+    expect(launcher).toContain('href: "/reports"');
+    expect(launcher).toContain('href: "/analytics"');
   });
 
   test("keeps shell message keys in parity between en and tr", () => {

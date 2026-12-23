@@ -2,8 +2,8 @@
 /*
  * Tables workspace UI tests (Web PLAN 5.5). The screen gates write actions
  * by role and business status: OWNER/CASHIER on an ACTIVE business can
- * create/edit/delete tables and open bills; WAITER or READ_ONLY status hides
- * writes and shows the read-only banner.
+ * create/edit/delete tables; WAITER only takes orders, and a READ_ONLY status
+ * shows the read-only banner. Every table opens its order screen.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, cleanup } from "@testing-library/react";
@@ -40,7 +40,6 @@ const mockUseListBills = vi.fn();
 const mockUseCreateTable = vi.fn();
 const mockUseUpdateTable = vi.fn();
 const mockUseDeleteTable = vi.fn();
-const mockUseOpenBill = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => mockUseSessionState(),
@@ -70,10 +69,6 @@ vi.mock("@/features/tables/hooks/use-delete-table", () => ({
   useDeleteTable: () => mockUseDeleteTable(),
 }));
 
-vi.mock("@/features/bills/hooks/use-open-bill", () => ({
-  useOpenBill: () => mockUseOpenBill(),
-}));
-
 const API_BASE = "http://localhost:3000";
 
 vi.stubEnv("NEXT_PUBLIC_API_URL", API_BASE);
@@ -99,6 +94,7 @@ beforeEach(() => {
     isLoading: false,
     isError: false,
     isFetching: false,
+    dataUpdatedAt: Date.now(),
     refetch: vi.fn(),
   });
   mockUseListTables.mockReturnValue({
@@ -126,6 +122,7 @@ beforeEach(() => {
     isLoading: false,
     isError: false,
     isFetching: false,
+    dataUpdatedAt: Date.now(),
     refetch: vi.fn(),
   });
   mockUseListBills.mockReturnValue({
@@ -136,6 +133,7 @@ beforeEach(() => {
     isLoading: false,
     isError: false,
     isFetching: false,
+    dataUpdatedAt: Date.now(),
     refetch: vi.fn(),
   });
   mockUseCreateTable.mockReturnValue({
@@ -153,13 +151,6 @@ beforeEach(() => {
     reset: vi.fn(),
   });
   mockUseDeleteTable.mockReturnValue({
-    mutateAsync: vi.fn(),
-    isPending: false,
-    isError: false,
-    error: null,
-    reset: vi.fn(),
-  });
-  mockUseOpenBill.mockReturnValue({
     mutateAsync: vi.fn(),
     isPending: false,
     isError: false,
@@ -210,6 +201,7 @@ describe("TablesPageContent read-only and role behavior", () => {
       isLoading: false,
       isError: false,
       isFetching: false,
+      dataUpdatedAt: Date.now(),
       refetch: vi.fn(),
     });
     renderPage();
@@ -217,6 +209,9 @@ describe("TablesPageContent read-only and role behavior", () => {
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: /Add table/i })).toBeNull();
     });
+    // A waiter may take orders, so the floor is not announced as read-only.
+    expect(screen.queryByText(/Read-only workspace/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /options/i })).toBeNull();
   });
 
   it("shows the read-only banner for a non-ACTIVE business status", async () => {
@@ -236,6 +231,7 @@ describe("TablesPageContent read-only and role behavior", () => {
       isLoading: false,
       isError: false,
       isFetching: false,
+      dataUpdatedAt: Date.now(),
       refetch: vi.fn(),
     });
     renderPage();
@@ -244,28 +240,223 @@ describe("TablesPageContent read-only and role behavior", () => {
       expect(screen.getByText(/Read-only workspace/i)).not.toBeNull(),
     );
   });
+});
 
-  it("navigates directly to /bills?billId=... when opening a new bill on a table", async () => {
-    pushMock.mockClear();
-    mockUseOpenBill.mockReturnValue({
-      mutateAsync: vi.fn(async () => ({ id: "bill-new-1" })),
-      isPending: false,
+describe("TablesPageContent service snapshot", () => {
+  const table2 = {
+    id: "table-2",
+    name: "Table 2",
+    seats: 2,
+    isActive: true,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+  };
+
+  it("renders server-provided open duration and opener on an occupied table card", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "table-1",
+            name: "Table 1",
+            seats: 4,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: 1845,
+          },
+          table2,
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "bill-1",
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "OPEN",
+            currency: "TRY",
+            totalKurus: 3000,
+            paidTotalKurus: 0,
+            remainingTotalKurus: 3000,
+            version: 1,
+            items: [],
+            payments: [],
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: 1845,
+            openedByUserName: "Ada Lovelace",
+            closedAt: null,
+            closedByUserName: null,
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+
+    renderPage();
+
+    expect(await screen.findByText("00:30:45")).toBeTruthy();
+    expect(screen.getByText(/30\.00/)).toBeTruthy();
+    expect(screen.getByText(/Ada Lovelace/)).toBeTruthy();
+  });
+
+  it("renders clean fallbacks for older records without duration or actor", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "table-1",
+            name: "Table 1",
+            seats: 4,
+            isActive: true,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: null,
+          },
+          table2,
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          {
+            id: "bill-1",
+            tableId: "table-1",
+            billType: "DINE_IN",
+            status: "OPEN",
+            currency: "TRY",
+            totalKurus: 3000,
+            paidTotalKurus: 0,
+            remainingTotalKurus: 3000,
+            version: 1,
+            items: [],
+            payments: [],
+            openedAt: "2026-01-01T10:00:00.000Z",
+            openDurationSeconds: null,
+            openedByUserName: null,
+            closedAt: null,
+            closedByUserName: null,
+          },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+
+    renderPage();
+
+    expect(await screen.findByText(/Unknown/)).toBeTruthy();
+    expect(screen.queryByText(/Ada Lovelace/)).toBeNull();
+  });
+});
+
+describe("TablesPageContent table cards", () => {
+  const openBill = {
+    id: "bill-1",
+    tableId: "table-1",
+    billType: "DINE_IN",
+    status: "OPEN",
+    currency: "TRY",
+    totalKurus: 3000,
+    paidTotalKurus: 0,
+    remainingTotalKurus: 3000,
+    version: 1,
+    items: [],
+    payments: [],
+    openedAt: "2026-01-01T10:00:00.000Z",
+    openDurationSeconds: null,
+    openedByUserName: null,
+    closedAt: null,
+    closedByUserName: null,
+  };
+
+  it("navigates to order entry page when clicking an occupied table", async () => {
+    mockUseListBills.mockReturnValue({
+      data: { data: [openBill], meta: { nextCursor: null, hasMore: false } },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
     });
     const { fireEvent } = await import("@testing-library/react");
     renderPage();
+    await screen.findByRole("heading", { name: /Tables/i });
 
-    const tableButtons = await screen.findAllByRole("button", {
-      name: /Table 1/i,
+    const tableButton = await screen.findByRole("button", {
+      name: /^Table 1, Occupied/i,
     });
-    fireEvent.click(tableButtons[0]!);
-
-    const openBillButton = await screen.findByRole("button", {
-      name: /Open new bill/i,
-    });
-    fireEvent.click(openBillButton);
+    fireEvent.click(tableButton);
 
     await waitFor(() => {
-      expect(pushMock).toHaveBeenCalledWith("/bills?billId=bill-new-1");
+      expect(pushMock).toHaveBeenCalledWith("/tables/table-1/order");
     });
+  });
+
+  it("opens the same page for a free table without creating a bill", async () => {
+    pushMock.mockClear();
+    const { fireEvent } = await import("@testing-library/react");
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Table 2, Free" }),
+    );
+    // The router adds the locale; a prefixed path would become /en/en/... (404).
+    expect(pushMock).toHaveBeenCalledWith("/tables/table-2/order");
+    expect(screen.queryByText(/ready for service/i)).toBeNull();
+  });
+
+  it("opens bill actions from the options button of an occupied table", async () => {
+    mockUseListBills.mockReturnValue({
+      data: { data: [openBill], meta: { nextCursor: null, hasMore: false } },
+      isLoading: false,
+      isError: false,
+      dataUpdatedAt: Date.now(),
+    });
+    const { fireEvent } = await import("@testing-library/react");
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Table 1 options" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("Table 1");
+    expect(dialog.textContent).toContain("Move to another table");
+    // Untranslated keys would render as "TablesPage.<key>".
+    expect(dialog.textContent).not.toContain("TablesPage.");
+  });
+
+  it("opens edit and remove from the options button of a free table", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Table 2 options" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Edit table" }));
+    expect(await screen.findByDisplayValue("Table 2")).toBeTruthy();
   });
 });

@@ -1929,7 +1929,15 @@
     "/v1/qr-menus": {
       "post": {
         "operationId": "QrMenusController_create",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "x-qr-menu-origin",
+            "required": false,
+            "in": "header",
+            "description": "Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400.",
+            "schema": { "type": "string" }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1978,7 +1986,7 @@
           },
           "401": { "description": "Missing or invalid access token." },
           "403": {
-            "description": "Owners/cashiers can inspect all QR menus; waiters can inspect published menus."
+            "description": "Only an owner, cashier or waiter can inspect QR menus."
           }
         },
         "security": [{ "bearer": [] }],
@@ -2008,7 +2016,7 @@
           },
           "401": { "description": "Missing or invalid access token." },
           "403": {
-            "description": "Owners/cashiers can inspect all QR menus; waiters can inspect published menus."
+            "description": "Only an owner, cashier or waiter can inspect QR menus."
           },
           "404": { "description": "QR menu not found in this business." }
         },
@@ -2046,7 +2054,9 @@
             }
           },
           "401": { "description": "Missing or invalid access token." },
-          "403": { "description": "Only an owner can update QR menus." },
+          "403": {
+            "description": "Only an owner or cashier can update QR menus."
+          },
           "404": {
             "description": "QR menu or one or more products not found in this business."
           }
@@ -2068,7 +2078,9 @@
         "responses": {
           "204": { "description": "QR menu deleted." },
           "401": { "description": "Missing or invalid access token." },
-          "403": { "description": "Only an owner can delete QR menus." },
+          "403": {
+            "description": "Only an owner or cashier can delete QR menus."
+          },
           "404": { "description": "QR menu not found in this business." }
         },
         "security": [{ "bearer": [] }],
@@ -2084,6 +2096,13 @@
             "name": "qrMenuId",
             "required": true,
             "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "x-qr-menu-origin",
+            "required": false,
+            "in": "header",
+            "description": "Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400.",
             "schema": { "type": "string" }
           }
         ],
@@ -2468,6 +2487,20 @@
             "in": "query",
             "description": "When set to \"missing\", returns only CLOSED bills that have no successful (OK) fiscal result record.",
             "schema": { "type": "string", "enum": ["missing"] }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Only bills opened at or after this time (inclusive), as an ISO-8601 date-time.",
+            "schema": { "format": "date-time", "type": "string" }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Only bills opened at or before this time (inclusive), as an ISO-8601 date-time.",
+            "schema": { "format": "date-time", "type": "string" }
           }
         ],
         "responses": {
@@ -2606,6 +2639,67 @@
         "tags": ["order"]
       }
     },
+    "/v1/bills/{billId}/items/bulk-remove": {
+      "post": {
+        "operationId": "BillsController_bulkRemoveItems",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "A unique key for this bulk removal, retained for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkRemoveBillItemsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "itemIds must contain 1 to 100 unique UUIDs."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only staff of this business can remove items."
+          },
+          "404": { "description": "Bill or one of its items was not found." },
+          "409": {
+            "description": "The bill is closed, the version is stale, or recorded payments prevent the removal."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Remove multiple items from an open bill atomically",
+        "tags": ["order"]
+      }
+    },
     "/v1/bills/{billId}/move": {
       "patch": {
         "operationId": "BillsController_move",
@@ -2657,6 +2751,62 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Move an open bill to another free table",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/merge": {
+      "post": {
+        "operationId": "BillsController_merge",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The source bill version the client last saw.",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required key for safe replay. The same key returns the same result for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MergeBillRequestDto" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BillDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner or cashier can merge bills." },
+          "404": {
+            "description": "Source or target bill not found in this business."
+          },
+          "409": {
+            "description": "A bill is closed, the source or target version is stale (VERSION_CONFLICT carries the current bill), or the bills belong to another business."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Merge one open bill into another open bill",
         "tags": ["order"]
       }
     },
@@ -3052,6 +3202,54 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Send an open bill's unsent items to the kitchen/bar",
+        "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/logs": {
+      "get": {
+        "operationId": "BillsController_listLogs",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page meta.nextCursor",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListBillAuditLogsResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "404": { "description": "Bill not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List chronological audit logs for a bill (who opened, added, removed, closed, etc.)",
         "tags": ["order"]
       }
     },
@@ -3478,6 +3676,283 @@
         "tags": ["order"]
       }
     },
+    "/v1/table-requests": {
+      "post": {
+        "operationId": "TableRequestsController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTableRequestRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableRequestDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      },
+      "get": {
+        "operationId": "TableRequestsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ACCEPTED",
+                "COMPLETED",
+                "REJECTED",
+                "CANCELLED"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": { "type": "string", "enum": ["SERVICE", "ADD_ITEMS"] }
+          },
+          {
+            "name": "tableId",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "billId",
+            "required": false,
+            "in": "query",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": { "maxLength": 512, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTableRequestsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-requests/{requestId}": {
+      "get": {
+        "operationId": "TableRequestsController_get",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableRequestDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-requests/{requestId}/accept": {
+      "post": {
+        "operationId": "TableRequestsController_accept",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "if-match",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableRequestDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-requests/{requestId}/reject": {
+      "post": {
+        "operationId": "TableRequestsController_reject",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "if-match",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableRequestDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-requests/{requestId}/complete": {
+      "post": {
+        "operationId": "TableRequestsController_complete",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "if-match",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableRequestDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-requests/{requestId}/cancel": {
+      "post": {
+        "operationId": "TableRequestsController_cancel",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "if-match",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableRequestDto" }
+              }
+            }
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "tags": ["order"]
+      }
+    },
     "/v1/reports/daily": {
       "get": {
         "operationId": "ReportsController_getDaily",
@@ -3538,6 +4013,34 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Read a day's revenue and product sales over a range",
+        "tags": ["report"]
+      }
+    },
+    "/v1/reports/hourly": {
+      "get": {
+        "operationId": "ReportsController_getHourly",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "description": "The business day to report on, as YYYY-MM-DD",
+            "schema": { "example": "2026-12-05", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HourlySalesDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Hourly sales progression (00-23 in the business timezone) and current table occupancy",
         "tags": ["report"]
       }
     },
@@ -3740,6 +4243,198 @@
         "security": [{ "bearer": [] }],
         "summary": "Change a staff member between CASHIER and WAITER",
         "tags": ["staff"]
+      }
+    },
+    "/v1/staff-members/{staffMemberId}/permissions": {
+      "patch": {
+        "operationId": "StaffMembersController_updatePermissions",
+        "parameters": [
+          {
+            "name": "staffMemberId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMemberPermissionsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPermissionsDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only an owner can update staff member permissions."
+          },
+          "404": { "description": "Staff member not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Set per-member permission overrides or working-hours bypass for a staff member",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/permissions/catalog": {
+      "get": {
+        "operationId": "PermissionsController_getCatalog",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionCatalogResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List all configurable permission keys and their default role mappings",
+        "tags": ["permissions"]
+      }
+    },
+    "/v1/permissions/roles": {
+      "get": {
+        "operationId": "PermissionsController_getRoles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolePermissionsListResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only the business owner can view role permissions."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get per-role permissions and working-hours enforcement for the business",
+        "tags": ["permissions"]
+      }
+    },
+    "/v1/permissions/roles/{role}": {
+      "put": {
+        "operationId": "PermissionsController_updateRole",
+        "parameters": [
+          {
+            "name": "role",
+            "required": true,
+            "in": "path",
+            "schema": { "enum": ["CASHIER", "WAITER"], "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRolePermissionsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolePermissionConfigDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid role or permission key." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only the business owner can update role permissions."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Configure permissions and working-hours enforcement for CASHIER or WAITER",
+        "tags": ["permissions"]
+      }
+    },
+    "/v1/permissions/working-hours": {
+      "get": {
+        "operationId": "PermissionsController_getWorkingHours",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursConfigDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only the business owner can view working hours."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Get business working hours configuration",
+        "tags": ["permissions"]
+      },
+      "put": {
+        "operationId": "PermissionsController_updateWorkingHours",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkingHoursRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkingHoursConfigDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid working hours payload." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "Only the business owner can update working hours."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Configure optional business working hours (evaluated in business timezone)",
+        "tags": ["permissions"]
       }
     },
     "/v1/profile-avatars": {
@@ -5899,7 +6594,25 @@
             "description": "Inactive tables are hidden from the floor plan."
           },
           "createdAt": { "type": "string", "format": "date-time" },
-          "updatedAt": { "type": "string", "format": "date-time" }
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "openBillId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Currently open bill id on this table, or null when idle."
+          },
+          "openedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the currently open bill was opened, or null when idle."
+          },
+          "openDurationSeconds": {
+            "type": "number",
+            "nullable": true,
+            "example": 1845,
+            "description": "Elapsed seconds since the current open bill was opened, or null when idle."
+          }
         },
         "required": [
           "id",
@@ -6038,6 +6751,18 @@
             "type": "number",
             "example": 19000,
             "description": "unitPriceKurus * quantity"
+          },
+          "addedByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "User who added this item to the bill, when known."
+          },
+          "addedByUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true,
+            "description": "Name snapshot of the user who added this item, when known."
           }
         },
         "required": [
@@ -6378,10 +7103,39 @@
             "description": "Optional short label (for example the customer name for a take-away); null when none was given"
           },
           "openedAt": { "type": "string", "format": "date-time" },
+          "openDurationSeconds": {
+            "type": "number",
+            "example": 1845,
+            "description": "Elapsed seconds from openedAt to now (when OPEN) or to closedAt/cancelledAt."
+          },
+          "openedByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "User who opened the bill, when known."
+          },
+          "openedByUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true,
+            "description": "Name snapshot of the user who opened the bill, when known."
+          },
           "closedAt": {
             "type": "object",
             "format": "date-time",
             "nullable": true
+          },
+          "closedByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "User who closed the bill, when known."
+          },
+          "closedByUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true,
+            "description": "Name snapshot of the user who closed the bill, when known."
           },
           "openedOccurredAt": {
             "type": "object",
@@ -6405,6 +7159,12 @@
             "format": "uuid",
             "nullable": true,
             "description": "The user who cancelled the bill, if it was cancelled"
+          },
+          "cancelledByUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true,
+            "description": "Name snapshot of the user who cancelled the bill, when known."
           },
           "cancelledAt": {
             "type": "object",
@@ -6483,6 +7243,19 @@
         },
         "required": ["quantity"]
       },
+      "BulkRemoveBillItemsRequestDto": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Bill item UUIDs to remove atomically.",
+            "type": "array",
+            "items": { "type": "string", "format": "uuid" }
+          }
+        },
+        "required": ["itemIds"]
+      },
       "MoveBillRequestDto": {
         "type": "object",
         "properties": {
@@ -6493,6 +7266,22 @@
           }
         },
         "required": ["tableId"]
+      },
+      "MergeBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "targetBillId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The target open bill to merge this bill into."
+          },
+          "targetVersion": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The target bill version the client last saw (from If-Match)."
+          }
+        },
+        "required": ["targetBillId"]
       },
       "CancelBillRequestDto": {
         "type": "object",
@@ -6650,6 +7439,62 @@
           "bill": { "$ref": "#/components/schemas/BillDto" }
         },
         "required": ["stations", "bill"]
+      },
+      "BillAuditLogDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "billId": { "type": "string", "format": "uuid" },
+          "action": {
+            "type": "string",
+            "enum": [
+              "BILL_OPENED",
+              "ITEM_ADDED",
+              "ITEM_REMOVED",
+              "ITEMS_BULK_REMOVED",
+              "BILL_SENT",
+              "DISCOUNT_APPLIED",
+              "DISCOUNT_REMOVED",
+              "PAYMENT_RECORDED",
+              "PAYMENT_VOIDED",
+              "BILL_MOVED",
+              "BILL_MERGED",
+              "BILL_CLOSED",
+              "BILL_CANCELLED"
+            ]
+          },
+          "actorUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actorUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true
+          },
+          "details": { "type": "object", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "billId",
+          "action",
+          "actorUserId",
+          "actorUserName",
+          "createdAt"
+        ]
+      },
+      "ListBillAuditLogsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillAuditLogDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/OrderListMetaDto" }
+        },
+        "required": ["data", "meta"]
       },
       "CreateReceiptRequestDto": {
         "type": "object",
@@ -7319,6 +8164,126 @@
         },
         "required": ["data"]
       },
+      "TableRequestItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": { "type": "string", "format": "uuid" },
+          "barcode": {
+            "type": "string",
+            "example": "8690000000001",
+            "maxLength": 64
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": ["quantity"]
+      },
+      "CreateTableRequestRequestDto": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["SERVICE", "ADD_ITEMS"] },
+          "tableId": { "type": "string", "format": "uuid" },
+          "billId": { "type": "string", "format": "uuid", "nullable": true },
+          "note": {
+            "type": "string",
+            "example": "Masa su istiyor",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableRequestItemDto" }
+          }
+        },
+        "required": ["type", "tableId", "note"]
+      },
+      "TableRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "tableId": { "type": "string", "format": "uuid" },
+          "billId": { "type": "object", "format": "uuid", "nullable": true },
+          "type": { "type": "string", "enum": ["SERVICE", "ADD_ITEMS"] },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACCEPTED",
+              "COMPLETED",
+              "REJECTED",
+              "CANCELLED"
+            ]
+          },
+          "note": { "type": "object", "nullable": true },
+          "items": {
+            "nullable": true,
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableRequestItemDto" }
+          },
+          "createdByUserId": { "type": "string", "format": "uuid" },
+          "handledByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "rejectionReason": { "type": "object", "nullable": true },
+          "version": { "type": "number" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "acceptedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejectedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "tableId",
+          "billId",
+          "type",
+          "status",
+          "note",
+          "items",
+          "createdByUserId",
+          "handledByUserId",
+          "rejectionReason",
+          "version",
+          "createdAt",
+          "acceptedAt",
+          "completedAt",
+          "rejectedAt",
+          "cancelledAt"
+        ]
+      },
+      "ListTableRequestsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableRequestDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/OrderListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
       "BillTypeCountDto": {
         "type": "object",
         "properties": {
@@ -7481,6 +8446,88 @@
           "totalDiscountKurus"
         ]
       },
+      "HourlyBucketDto": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 23,
+            "example": 14,
+            "description": "Hour of the day in the business timezone (00-23)"
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 19000,
+            "description": "Closed-bill revenue in kuruş for this hour"
+          },
+          "billCount": {
+            "type": "number",
+            "example": 1,
+            "description": "Closed bills in this hour"
+          },
+          "discountTotalKurus": {
+            "type": "number",
+            "example": 1900,
+            "description": "Total removed by discounts in this hour, in kuruş"
+          },
+          "vatTotalKurus": {
+            "type": "number",
+            "example": 1727,
+            "description": "Total VAT in this hour, in kuruş"
+          }
+        },
+        "required": [
+          "hour",
+          "totalKurus",
+          "billCount",
+          "discountTotalKurus",
+          "vatTotalKurus"
+        ]
+      },
+      "TableOccupancyDto": {
+        "type": "object",
+        "properties": {
+          "totalTables": {
+            "type": "number",
+            "example": 6,
+            "description": "Active tables in the business"
+          },
+          "occupiedTables": {
+            "type": "number",
+            "example": 2,
+            "description": "Active tables with an open bill"
+          },
+          "freeTables": {
+            "type": "number",
+            "example": 4,
+            "description": "Active tables without an open bill"
+          }
+        },
+        "required": ["totalTables", "occupiedTables", "freeTables"]
+      },
+      "HourlySalesDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-05",
+            "description": "Requested business day, YYYY-MM-DD"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Istanbul",
+            "description": "IANA timezone used for bucketing"
+          },
+          "buckets": {
+            "description": "24 hourly buckets (00-23), zeros for hours without sales",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HourlyBucketDto" }
+          },
+          "tableOccupancy": { "$ref": "#/components/schemas/TableOccupancyDto" }
+        },
+        "required": ["date", "timezone", "buckets", "tableOccupancy"]
+      },
       "CreateStaffInviteRequestDto": {
         "type": "object",
         "properties": {
@@ -7588,6 +8635,396 @@
           }
         },
         "required": ["role"]
+      },
+      "UpdateMemberPermissionsRequestDto": {
+        "type": "object",
+        "properties": {
+          "permissionsOverride": {
+            "type": "array",
+            "nullable": true,
+            "description": "Set explicit permissions for this staff member, or null to inherit their role permissions.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TABLES_READ",
+                "TABLES_WRITE",
+                "CATALOG_READ",
+                "CATALOG_WRITE",
+                "STOCK_READ",
+                "STOCK_ADJUST",
+                "QR_MENUS_READ",
+                "QR_MENUS_WRITE",
+                "BILLS_READ",
+                "BILLS_OPEN",
+                "BILLS_ADD_ITEMS",
+                "BILLS_REMOVE_ITEMS",
+                "BILLS_SEND_KITCHEN",
+                "BILLS_MOVE",
+                "BILLS_MERGE",
+                "BILLS_DISCOUNT",
+                "BILLS_PAYMENT",
+                "BILLS_VOID_PAYMENT",
+                "BILLS_CLOSE",
+                "BILLS_CANCEL",
+                "RECEIPTS_READ",
+                "RECEIPTS_CREATE",
+                "RECEIPTS_REPRINT",
+                "FISCAL_READ",
+                "FISCAL_WRITE",
+                "INVOICES_READ",
+                "INVOICES_WRITE",
+                "TABLE_REQUESTS_READ",
+                "TABLE_REQUESTS_CREATE",
+                "TABLE_REQUESTS_HANDLE",
+                "REPORTS_READ"
+              ]
+            }
+          },
+          "bypassWorkingHours": {
+            "type": "boolean",
+            "description": "When true, this member can log in and use POS routes even outside working hours."
+          }
+        }
+      },
+      "MemberPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "memberId": { "type": "string", "format": "uuid" },
+          "userId": { "type": "string", "format": "uuid" },
+          "role": { "type": "string", "enum": ["CASHIER", "WAITER"] },
+          "permissionsOverride": {
+            "type": "array",
+            "nullable": true,
+            "description": "Explicit member override, or null when inheriting role permissions.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TABLES_READ",
+                "TABLES_WRITE",
+                "CATALOG_READ",
+                "CATALOG_WRITE",
+                "STOCK_READ",
+                "STOCK_ADJUST",
+                "QR_MENUS_READ",
+                "QR_MENUS_WRITE",
+                "BILLS_READ",
+                "BILLS_OPEN",
+                "BILLS_ADD_ITEMS",
+                "BILLS_REMOVE_ITEMS",
+                "BILLS_SEND_KITCHEN",
+                "BILLS_MOVE",
+                "BILLS_MERGE",
+                "BILLS_DISCOUNT",
+                "BILLS_PAYMENT",
+                "BILLS_VOID_PAYMENT",
+                "BILLS_CLOSE",
+                "BILLS_CANCEL",
+                "RECEIPTS_READ",
+                "RECEIPTS_CREATE",
+                "RECEIPTS_REPRINT",
+                "FISCAL_READ",
+                "FISCAL_WRITE",
+                "INVOICES_READ",
+                "INVOICES_WRITE",
+                "TABLE_REQUESTS_READ",
+                "TABLE_REQUESTS_CREATE",
+                "TABLE_REQUESTS_HANDLE",
+                "REPORTS_READ"
+              ]
+            }
+          },
+          "effectivePermissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TABLES_READ",
+                "TABLES_WRITE",
+                "CATALOG_READ",
+                "CATALOG_WRITE",
+                "STOCK_READ",
+                "STOCK_ADJUST",
+                "QR_MENUS_READ",
+                "QR_MENUS_WRITE",
+                "BILLS_READ",
+                "BILLS_OPEN",
+                "BILLS_ADD_ITEMS",
+                "BILLS_REMOVE_ITEMS",
+                "BILLS_SEND_KITCHEN",
+                "BILLS_MOVE",
+                "BILLS_MERGE",
+                "BILLS_DISCOUNT",
+                "BILLS_PAYMENT",
+                "BILLS_VOID_PAYMENT",
+                "BILLS_CLOSE",
+                "BILLS_CANCEL",
+                "RECEIPTS_READ",
+                "RECEIPTS_CREATE",
+                "RECEIPTS_REPRINT",
+                "FISCAL_READ",
+                "FISCAL_WRITE",
+                "INVOICES_READ",
+                "INVOICES_WRITE",
+                "TABLE_REQUESTS_READ",
+                "TABLE_REQUESTS_CREATE",
+                "TABLE_REQUESTS_HANDLE",
+                "REPORTS_READ"
+              ]
+            }
+          },
+          "bypassWorkingHours": { "type": "boolean" }
+        },
+        "required": [
+          "memberId",
+          "userId",
+          "role",
+          "permissionsOverride",
+          "effectivePermissions",
+          "bypassWorkingHours"
+        ]
+      },
+      "PermissionCatalogItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "TABLES_READ",
+              "TABLES_WRITE",
+              "CATALOG_READ",
+              "CATALOG_WRITE",
+              "STOCK_READ",
+              "STOCK_ADJUST",
+              "QR_MENUS_READ",
+              "QR_MENUS_WRITE",
+              "BILLS_READ",
+              "BILLS_OPEN",
+              "BILLS_ADD_ITEMS",
+              "BILLS_REMOVE_ITEMS",
+              "BILLS_SEND_KITCHEN",
+              "BILLS_MOVE",
+              "BILLS_MERGE",
+              "BILLS_DISCOUNT",
+              "BILLS_PAYMENT",
+              "BILLS_VOID_PAYMENT",
+              "BILLS_CLOSE",
+              "BILLS_CANCEL",
+              "RECEIPTS_READ",
+              "RECEIPTS_CREATE",
+              "RECEIPTS_REPRINT",
+              "FISCAL_READ",
+              "FISCAL_WRITE",
+              "INVOICES_READ",
+              "INVOICES_WRITE",
+              "TABLE_REQUESTS_READ",
+              "TABLE_REQUESTS_CREATE",
+              "TABLE_REQUESTS_HANDLE",
+              "REPORTS_READ"
+            ]
+          },
+          "group": { "type": "string", "example": "Bills" },
+          "description": {
+            "type": "string",
+            "example": "Apply or remove bill/line discounts"
+          }
+        },
+        "required": ["key", "group", "description"]
+      },
+      "PermissionCatalogResponseDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PermissionCatalogItemDto" }
+          },
+          "defaults": {
+            "type": "object",
+            "description": "Default permissions per role before business customization."
+          }
+        },
+        "required": ["permissions", "defaults"]
+      },
+      "RolePermissionConfigDto": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string", "enum": ["CASHIER", "WAITER"] },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TABLES_READ",
+                "TABLES_WRITE",
+                "CATALOG_READ",
+                "CATALOG_WRITE",
+                "STOCK_READ",
+                "STOCK_ADJUST",
+                "QR_MENUS_READ",
+                "QR_MENUS_WRITE",
+                "BILLS_READ",
+                "BILLS_OPEN",
+                "BILLS_ADD_ITEMS",
+                "BILLS_REMOVE_ITEMS",
+                "BILLS_SEND_KITCHEN",
+                "BILLS_MOVE",
+                "BILLS_MERGE",
+                "BILLS_DISCOUNT",
+                "BILLS_PAYMENT",
+                "BILLS_VOID_PAYMENT",
+                "BILLS_CLOSE",
+                "BILLS_CANCEL",
+                "RECEIPTS_READ",
+                "RECEIPTS_CREATE",
+                "RECEIPTS_REPRINT",
+                "FISCAL_READ",
+                "FISCAL_WRITE",
+                "INVOICES_READ",
+                "INVOICES_WRITE",
+                "TABLE_REQUESTS_READ",
+                "TABLE_REQUESTS_CREATE",
+                "TABLE_REQUESTS_HANDLE",
+                "REPORTS_READ"
+              ]
+            }
+          },
+          "enforceWorkingHours": {
+            "type": "boolean",
+            "description": "When true (and business workingHoursEnabled is true), this role is blocked outside working hours."
+          },
+          "isCustomized": {
+            "type": "boolean",
+            "description": "True when the business has saved custom settings for this role."
+          }
+        },
+        "required": [
+          "role",
+          "permissions",
+          "enforceWorkingHours",
+          "isCustomized"
+        ]
+      },
+      "RolePermissionsListResponseDto": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/RolePermissionConfigDto" }
+          }
+        },
+        "required": ["roles"]
+      },
+      "UpdateRolePermissionsRequestDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TABLES_READ",
+                "TABLES_WRITE",
+                "CATALOG_READ",
+                "CATALOG_WRITE",
+                "STOCK_READ",
+                "STOCK_ADJUST",
+                "QR_MENUS_READ",
+                "QR_MENUS_WRITE",
+                "BILLS_READ",
+                "BILLS_OPEN",
+                "BILLS_ADD_ITEMS",
+                "BILLS_REMOVE_ITEMS",
+                "BILLS_SEND_KITCHEN",
+                "BILLS_MOVE",
+                "BILLS_MERGE",
+                "BILLS_DISCOUNT",
+                "BILLS_PAYMENT",
+                "BILLS_VOID_PAYMENT",
+                "BILLS_CLOSE",
+                "BILLS_CANCEL",
+                "RECEIPTS_READ",
+                "RECEIPTS_CREATE",
+                "RECEIPTS_REPRINT",
+                "FISCAL_READ",
+                "FISCAL_WRITE",
+                "INVOICES_READ",
+                "INVOICES_WRITE",
+                "TABLE_REQUESTS_READ",
+                "TABLE_REQUESTS_CREATE",
+                "TABLE_REQUESTS_HANDLE",
+                "REPORTS_READ"
+              ]
+            }
+          },
+          "enforceWorkingHours": {
+            "type": "boolean",
+            "description": "Optional. When true, members with this role cannot log in or use POS routes outside business working hours."
+          }
+        },
+        "required": ["permissions"]
+      },
+      "WorkingHoursConfigDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Master switch for business working-hours enforcement."
+          },
+          "startTime": {
+            "type": "object",
+            "nullable": true,
+            "example": "09:00",
+            "description": "Shift start time in HH:mm (business timezone)."
+          },
+          "endTime": {
+            "type": "object",
+            "nullable": true,
+            "example": "23:00",
+            "description": "Shift end time in HH:mm (business timezone). May be earlier than startTime for overnight shifts."
+          },
+          "daysOfWeek": {
+            "example": [1, 2, 3, 4, 5, 6, 7],
+            "description": "Allowed ISO weekdays (1 = Monday .. 7 = Sunday).",
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Europe/Istanbul",
+            "description": "Business IANA timezone used to evaluate working hours."
+          }
+        },
+        "required": [
+          "enabled",
+          "startTime",
+          "endTime",
+          "daysOfWeek",
+          "timezone"
+        ]
+      },
+      "UpdateWorkingHoursRequestDto": {
+        "type": "object",
+        "properties": {
+          "enabled": { "type": "boolean", "example": true },
+          "startTime": {
+            "type": "object",
+            "nullable": true,
+            "example": "09:00",
+            "description": "Required when enabled=true. Format HH:mm (00:00..23:59)."
+          },
+          "endTime": {
+            "type": "object",
+            "nullable": true,
+            "example": "23:00",
+            "description": "Required when enabled=true. Format HH:mm (00:00..23:59)."
+          },
+          "daysOfWeek": {
+            "example": [1, 2, 3, 4, 5, 6, 7],
+            "description": "Allowed ISO weekdays (1 = Monday .. 7 = Sunday).",
+            "type": "array",
+            "items": { "type": "number" }
+          }
+        },
+        "required": ["enabled"]
       },
       "ProfileAvatarDto": {
         "type": "object",

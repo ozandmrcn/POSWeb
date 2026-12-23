@@ -6,6 +6,7 @@
  * integrator is configured.
  */
 import { expect, test } from "@playwright/test";
+import { openCounterSale } from "./helpers";
 
 test("queues an invoice request from a closed counter bill", async ({
   page,
@@ -17,12 +18,13 @@ test("queues an invoice request from a closed counter bill", async ({
   await page.waitForURL("**/en/dashboard");
   await page.goto("/en/bills");
 
-  await page.getByRole("button", { name: "New counter sale" }).click();
+  await openCounterSale(page, "New counter sale");
   await expect(page.getByRole("heading", { name: "Counter" })).toBeVisible();
   const barcode = page.getByLabel("Product barcode");
   await barcode.fill("8690000000012");
   await barcode.press("Enter");
   await expect(page.getByText("Barcode coffee")).toBeVisible();
+  await page.getByRole("button", { name: "Keyboard" }).click();
   await page.getByLabel("Payment amount").fill("10");
   await page.getByRole("button", { name: "Take payment" }).click();
   await page.getByRole("button", { name: "Close bill" }).click();

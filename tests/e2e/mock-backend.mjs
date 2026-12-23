@@ -56,8 +56,318 @@ const e2eTables = [
   },
 ];
 
-const e2eBills = new Map();
+const e2eBills = new Map([
+  [
+    "bill-e2e-closed-1",
+    {
+      id: "bill-e2e-closed-1",
+      businessId: "biz-e2e-1",
+      tableId: "table-1",
+      billType: "DINE_IN",
+      status: "CLOSED",
+      paymentMethod: "CASH",
+      currency: "TRY",
+      version: 2,
+      items: [
+        {
+          id: "item-e2e-1",
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          unitPriceKurus: 1000,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 2,
+          note: null,
+          lineTotalKurus: 2000,
+        },
+      ],
+      subtotalKurus: 2000,
+      discounts: [
+        {
+          id: "discount-e2e-1",
+          billItemId: null,
+          kind: "FIXED",
+          percentBasisPoints: null,
+          fixedAmountKurus: 200,
+          appliedAmountKurus: 200,
+          reason: "Loyalty",
+          createdByUserId: "u-1",
+          createdAt: "2026-01-01T10:30:00.000Z",
+        },
+      ],
+      discountTotalKurus: 200,
+      payments: [
+        {
+          id: "payment-e2e-1",
+          method: "CASH",
+          amountKurus: 1800,
+          tenderedKurus: 2000,
+          changeDueKurus: 200,
+          unappliedPaymentKurus: 0,
+          terminalReference: null,
+          createdByUserId: "u-1",
+          createdAt: "2026-01-01T11:00:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+      ],
+      paidTotalKurus: 1800,
+      changeDueKurus: 200,
+      remainingTotalKurus: 0,
+      totalKurus: 1800,
+      unappliedPaymentKurus: 0,
+      vatBreakdown: [
+        { vatRatePercent: 10, grossKurus: 1800, vatKurus: 164, netKurus: 1636 },
+      ],
+      openedAt: "2026-01-01T10:00:00.000Z",
+      closedAt: "2026-01-01T11:05:00.000Z",
+      openedOccurredAt: null,
+      closedOccurredAt: "2026-01-01T11:05:00.000Z",
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-01T10:00:00.000Z",
+      updatedAt: "2026-01-01T11:05:00.000Z",
+    },
+  ],
+  [
+    "bill-e2e-closed-2",
+    {
+      id: "bill-e2e-closed-2",
+      businessId: "biz-e2e-1",
+      tableId: "table-2",
+      billType: "TAKEAWAY",
+      status: "CLOSED",
+      paymentMethod: "CARD",
+      currency: "TRY",
+      version: 1,
+      items: [
+        {
+          id: "item-e2e-2",
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          unitPriceKurus: 1000,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1000,
+        },
+      ],
+      subtotalKurus: 1000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [
+        {
+          id: "payment-e2e-2",
+          method: "CARD",
+          amountKurus: 1000,
+          tenderedKurus: null,
+          changeDueKurus: 0,
+          unappliedPaymentKurus: 0,
+          terminalReference: "TERM-123",
+          createdByUserId: "u-1",
+          createdAt: "2026-01-02T09:05:00.000Z",
+          occurredAt: null,
+          voidedAt: null,
+          voidReason: null,
+          voidedByUserId: null,
+        },
+      ],
+      paidTotalKurus: 1000,
+      changeDueKurus: 0,
+      remainingTotalKurus: 0,
+      totalKurus: 1000,
+      unappliedPaymentKurus: 0,
+      vatBreakdown: [
+        { vatRatePercent: 10, grossKurus: 1000, vatKurus: 91, netKurus: 909 },
+      ],
+      openedAt: "2026-01-02T08:30:00.000Z",
+      closedAt: "2026-01-02T09:05:00.000Z",
+      openedOccurredAt: null,
+      closedOccurredAt: "2026-01-02T09:05:00.000Z",
+      cancellationReason: null,
+      cancelledByUserId: null,
+      cancelledAt: null,
+      createdAt: "2026-01-02T08:30:00.000Z",
+      updatedAt: "2026-01-02T09:05:00.000Z",
+    },
+  ],
+  [
+    "bill-e2e-cancelled-1",
+    {
+      id: "bill-e2e-cancelled-1",
+      businessId: "biz-e2e-1",
+      tableId: "table-1",
+      billType: "DINE_IN",
+      status: "CANCELLED",
+      paymentMethod: null,
+      currency: "TRY",
+      version: 1,
+      items: [
+        {
+          id: "item-e2e-3",
+          productId: "product-e2e-coffee",
+          productName: "QR coffee",
+          unitPriceKurus: 1000,
+          vatRatePercent: 10,
+          station: "BAR",
+          quantity: 1,
+          note: null,
+          lineTotalKurus: 1000,
+        },
+      ],
+      subtotalKurus: 1000,
+      discounts: [],
+      discountTotalKurus: 0,
+      payments: [],
+      paidTotalKurus: 0,
+      changeDueKurus: 0,
+      remainingTotalKurus: 1000,
+      totalKurus: 1000,
+      unappliedPaymentKurus: 0,
+      vatBreakdown: [],
+      openedAt: "2026-01-03T12:00:00.000Z",
+      closedAt: null,
+      openedOccurredAt: null,
+      closedOccurredAt: null,
+      cancellationReason: "Customer left",
+      cancelledByUserId: "u-1",
+      cancelledAt: "2026-01-03T12:30:00.000Z",
+      createdAt: "2026-01-03T12:00:00.000Z",
+      updatedAt: "2026-01-03T12:30:00.000Z",
+    },
+  ],
+]);
 const e2eInvoiceRequests = new Map();
+const e2eReceipts = new Map([
+  [
+    "receipt-e2e-1",
+    {
+      id: "receipt-e2e-1",
+      receiptNo: 1,
+      kind: "BILL_SUMMARY",
+      snapshot: {
+        billId: "bill-e2e-closed-1",
+        status: "CLOSED",
+        billType: "DINE_IN",
+        label: null,
+        currency: "TRY",
+        subtotalKurus: 2000,
+        discountTotalKurus: 200,
+        paidTotalKurus: 1800,
+        changeDueKurus: 200,
+        totalKurus: 1800,
+        lines: [
+          {
+            productId: "product-e2e-coffee",
+            productName: "QR coffee",
+            unitPriceKurus: 1000,
+            vatRatePercent: 10,
+            station: "BAR",
+            quantity: 2,
+            note: null,
+            lineTotalKurus: 2000,
+          },
+        ],
+        discounts: [
+          {
+            id: "discount-e2e-1",
+            billItemId: null,
+            kind: "FIXED",
+            percentBasisPoints: null,
+            fixedAmountKurus: 200,
+            appliedAmountKurus: 200,
+            reason: "Loyalty",
+            createdByUserId: "u-1",
+            createdAt: "2026-01-01T10:30:00.000Z",
+          },
+        ],
+        payments: [
+          {
+            id: "payment-e2e-1",
+            method: "CASH",
+            amountKurus: 1800,
+            tenderedKurus: 2000,
+            changeDueKurus: 200,
+            terminalReference: null,
+            createdByUserId: "u-1",
+            createdAt: "2026-01-01T11:00:00.000Z",
+            voidedAt: null,
+            voidReason: null,
+          },
+        ],
+        legalProfile: null,
+        printedAt: "2026-01-01T11:00:00.000Z",
+      },
+      renderedText: "=== receipt text ===",
+      createdByUserId: "u-1",
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: "2026-01-01T11:00:00.000Z",
+      updatedAt: "2026-01-01T11:00:00.000Z",
+    },
+  ],
+  [
+    "receipt-e2e-2",
+    {
+      id: "receipt-e2e-2",
+      receiptNo: 2,
+      kind: "BILL_SUMMARY",
+      snapshot: {
+        billId: "bill-e2e-closed-2",
+        status: "CLOSED",
+        billType: "TAKEAWAY",
+        label: null,
+        currency: "TRY",
+        subtotalKurus: 1000,
+        discountTotalKurus: 0,
+        paidTotalKurus: 1000,
+        changeDueKurus: 0,
+        totalKurus: 1000,
+        lines: [
+          {
+            productId: "product-e2e-coffee",
+            productName: "QR coffee",
+            unitPriceKurus: 1000,
+            vatRatePercent: 10,
+            station: "BAR",
+            quantity: 1,
+            note: null,
+            lineTotalKurus: 1000,
+          },
+        ],
+        discounts: [],
+        payments: [
+          {
+            id: "payment-e2e-2",
+            method: "CARD",
+            amountKurus: 1000,
+            tenderedKurus: null,
+            changeDueKurus: 0,
+            terminalReference: "TERM-123",
+            createdByUserId: "u-1",
+            createdAt: "2026-01-02T09:05:00.000Z",
+            voidedAt: null,
+            voidReason: null,
+          },
+        ],
+        legalProfile: null,
+        printedAt: "2026-01-02T09:05:00.000Z",
+      },
+      renderedText: "=== receipt text ===",
+      createdByUserId: "u-1",
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: "2026-01-02T09:05:00.000Z",
+      updatedAt: "2026-01-02T09:05:00.000Z",
+    },
+  ],
+]);
 const e2eQrMenus = new Map();
 const e2eProducts = [
   {
@@ -78,6 +388,36 @@ const e2eProducts = [
     updatedAt: "2026-01-01T09:00:00.000Z",
   },
 ];
+const e2eCategories = [
+  { id: "category-e2e-hot", name: "Hot drinks" },
+  { id: "category-e2e-dessert", name: "Desserts" },
+].map((category) => ({
+  ...category,
+  station: "NONE",
+  isActive: true,
+  createdAt: "2026-01-01T09:00:00.000Z",
+  updatedAt: "2026-01-01T09:00:00.000Z",
+}));
+for (const [id, name, unitPriceKurus, categoryId, barcode] of [
+  ["product-e2e-tea", "Turkish tea", 5200, "category-e2e-hot", "8690000000029"],
+  ["product-e2e-salep", "Salep", 14000, "category-e2e-hot", "8690000000036"],
+  [
+    "product-e2e-cake",
+    "Chocolate cake with hazelnut",
+    19200,
+    "category-e2e-dessert",
+    "8690000000043",
+  ],
+]) {
+  e2eProducts.push({
+    ...e2eProducts[0],
+    id,
+    name,
+    unitPriceKurus,
+    categoryId,
+    barcodes: [barcode],
+  });
+}
 const e2eQrImageDataUrl =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 const e2ePublicQrMenu = {
@@ -121,6 +461,12 @@ function broadcastBillUpdated(businessId, bill, previousTableId = null) {
       pushWsPacket(client, packet);
     }
   }
+}
+
+/** True when `If-Match` was sent and no longer names the bill's version. */
+function staleVersion(request, bill) {
+  const sent = request.headers["if-match"];
+  return Boolean(sent) && Number(sent.replace(/\D/g, "")) !== bill.version;
 }
 
 function requireAuth(request, response) {
@@ -484,6 +830,201 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/reports/hourly" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const date = url.searchParams.get("date");
+    if (!date) {
+      sendError(
+        response,
+        400,
+        "VALIDATION_FAILED",
+        "A report date is required.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      date,
+      timezone: "Europe/Istanbul",
+      buckets: [
+        {
+          hour: 0,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 1,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 2,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 3,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 4,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 5,
+          totalKurus: 0,
+          billCount: 0,
+          discountTotalKurus: 0,
+          vatTotalKurus: 0,
+        },
+        {
+          hour: 6,
+          totalKurus: 4500,
+          billCount: 1,
+          discountTotalKurus: 0,
+          vatTotalKurus: 409,
+        },
+        {
+          hour: 7,
+          totalKurus: 12000,
+          billCount: 2,
+          discountTotalKurus: 0,
+          vatTotalKurus: 1091,
+        },
+        {
+          hour: 8,
+          totalKurus: 34000,
+          billCount: 5,
+          discountTotalKurus: 1000,
+          vatTotalKurus: 3000,
+        },
+        {
+          hour: 9,
+          totalKurus: 58000,
+          billCount: 8,
+          discountTotalKurus: 2000,
+          vatTotalKurus: 5091,
+        },
+        {
+          hour: 10,
+          totalKurus: 72000,
+          billCount: 10,
+          discountTotalKurus: 2500,
+          vatTotalKurus: 6364,
+        },
+        {
+          hour: 11,
+          totalKurus: 91000,
+          billCount: 12,
+          discountTotalKurus: 3000,
+          vatTotalKurus: 8091,
+        },
+        {
+          hour: 12,
+          totalKurus: 134000,
+          billCount: 18,
+          discountTotalKurus: 4000,
+          vatTotalKurus: 11818,
+        },
+        {
+          hour: 13,
+          totalKurus: 128000,
+          billCount: 17,
+          discountTotalKurus: 3800,
+          vatTotalKurus: 11273,
+        },
+        {
+          hour: 14,
+          totalKurus: 89000,
+          billCount: 11,
+          discountTotalKurus: 2500,
+          vatTotalKurus: 7909,
+        },
+        {
+          hour: 15,
+          totalKurus: 67000,
+          billCount: 9,
+          discountTotalKurus: 2000,
+          vatTotalKurus: 5909,
+        },
+        {
+          hour: 16,
+          totalKurus: 54000,
+          billCount: 7,
+          discountTotalKurus: 1500,
+          vatTotalKurus: 4773,
+        },
+        {
+          hour: 17,
+          totalKurus: 48000,
+          billCount: 6,
+          discountTotalKurus: 1200,
+          vatTotalKurus: 4227,
+        },
+        {
+          hour: 18,
+          totalKurus: 39000,
+          billCount: 5,
+          discountTotalKurus: 1000,
+          vatTotalKurus: 3455,
+        },
+        {
+          hour: 19,
+          totalKurus: 31000,
+          billCount: 4,
+          discountTotalKurus: 800,
+          vatTotalKurus: 2727,
+        },
+        {
+          hour: 20,
+          totalKurus: 22000,
+          billCount: 3,
+          discountTotalKurus: 500,
+          vatTotalKurus: 1955,
+        },
+        {
+          hour: 21,
+          totalKurus: 14000,
+          billCount: 2,
+          discountTotalKurus: 300,
+          vatTotalKurus: 1227,
+        },
+        {
+          hour: 22,
+          totalKurus: 8000,
+          billCount: 1,
+          discountTotalKurus: 200,
+          vatTotalKurus: 727,
+        },
+        {
+          hour: 23,
+          totalKurus: 3000,
+          billCount: 1,
+          discountTotalKurus: 100,
+          vatTotalKurus: 273,
+        },
+      ],
+      tableOccupancy: {
+        totalTables: 8,
+        occupiedTables: 3,
+        freeTables: 5,
+      },
+    });
+    return;
+  }
+
   if (path === "/v1/businesses" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -512,6 +1053,26 @@ const server = createServer(async (request, response) => {
       data: e2eTables,
       meta: { nextCursor: null, hasMore: false },
     });
+    return;
+  }
+
+  // Order specs run in parallel, so each uses its own "table-order-*" id that
+  // is not on the shared floor list.
+  const singleTableMatch = path.match(/^\/v1\/tables\/([^/]+)$/);
+  if (singleTableMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const id = singleTableMatch[1];
+    const table =
+      e2eTables.find((item) => item.id === id) ??
+      (id.startsWith("table-order-")
+        ? { ...e2eTables[0], id, name: "Garden 4" }
+        : null);
+    if (!table) {
+      sendError(response, 404, "NOT_FOUND", "Table not found.");
+      return;
+    }
+    sendJson(response, 200, table);
     return;
   }
 
@@ -608,7 +1169,7 @@ const server = createServer(async (request, response) => {
     const auth = requireAuth(request, response);
     if (!auth) return;
     sendJson(response, 200, {
-      data: [],
+      data: e2eCategories,
       meta: { nextCursor: null, hasMore: false },
     });
     return;
@@ -740,6 +1301,117 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  const receiptsListMatch = path.match(
+    /^\/v1\/receipts\/bills\/([^/]+)\/receipts$/,
+  );
+  if (receiptsListMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const billId = receiptsListMatch[1];
+    // columns parameter is accepted but not used in mock
+    url.searchParams.get("columns");
+    const data = [...e2eReceipts.values()].filter(
+      (receipt) => receipt.snapshot.billId === billId,
+    );
+    sendJson(response, 200, {
+      data,
+      total: data.length,
+    });
+    return;
+  }
+
+  if (receiptsListMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const billId = receiptsListMatch[1];
+    const bill = e2eBills.get(billId);
+    if (!bill) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const kind = body.kind ?? "BILL_SUMMARY";
+    if (kind === "PAYMENT_SLIP" && bill.status !== "CLOSED") {
+      sendError(response, 409, "BILL_NOT_CLOSED", "Bill is not closed.");
+      return;
+    }
+    if (kind === "PAYMENT_SLIP" && bill.remainingTotalKurus > 0) {
+      sendError(
+        response,
+        409,
+        "BILL_NOT_FULLY_PAID",
+        "Bill is not fully paid.",
+      );
+      return;
+    }
+    sequence += 1;
+    const receiptNo = e2eReceipts.size + 1;
+    const now = new Date().toISOString();
+    const receipt = {
+      id: `receipt-e2e-${sequence}`,
+      receiptNo,
+      kind,
+      snapshot: {
+        billId: bill.id,
+        status: bill.status,
+        billType: bill.billType,
+        label: bill.label,
+        currency: bill.currency,
+        subtotalKurus: bill.subtotalKurus,
+        discountTotalKurus: bill.discountTotalKurus,
+        paidTotalKurus: bill.paidTotalKurus,
+        changeDueKurus: bill.changeDueKurus,
+        totalKurus: bill.totalKurus,
+        lines: bill.items.map((item) => ({
+          productId: item.productId,
+          productName: item.productName,
+          unitPriceKurus: item.unitPriceKurus,
+          vatRatePercent: item.vatRatePercent,
+          station: item.station,
+          quantity: item.quantity,
+          note: item.note,
+          lineTotalKurus: item.lineTotalKurus,
+        })),
+        discounts: bill.discounts,
+        payments: bill.payments,
+        legalProfile: null,
+        printedAt: now,
+      },
+      renderedText: `=== receipt ${receiptNo} (${kind}) ===`,
+      createdByUserId: auth.user.id,
+      printCount: 1,
+      reprintedAt: null,
+      reprintedByUserId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    e2eReceipts.set(receipt.id, receipt);
+    sendJson(response, 200, receipt);
+    return;
+  }
+
+  const receiptReprintMatch = path.match(/^\/v1\/receipts\/([^/]+)\/reprint$/);
+  if (receiptReprintMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const receiptId = receiptReprintMatch[1];
+    const receipt = e2eReceipts.get(receiptId);
+    if (!receipt) {
+      sendError(response, 404, "NOT_FOUND", "Receipt not found.");
+      return;
+    }
+    const updatedReceipt = {
+      ...receipt,
+      printCount: receipt.printCount + 1,
+      reprintedAt: new Date().toISOString(),
+      reprintedByUserId: auth.user.id,
+      updatedAt: new Date().toISOString(),
+    };
+    e2eReceipts.set(receiptId, updatedReceipt);
+    sendJson(response, 200, updatedReceipt);
+    return;
+  }
+
   if (path === "/v1/bills" && request.method === "POST") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -765,6 +1437,9 @@ const server = createServer(async (request, response) => {
       totalKurus: 0,
       vatBreakdown: [],
       openedAt: new Date().toISOString(),
+      openDurationSeconds: 0,
+      openedByUserId: auth.user.id,
+      openedByUserName: auth.user.displayName ?? auth.user.name ?? "Demo Owner",
       closedAt: null,
       cancelledAt: null,
       cancellationReason: null,
@@ -787,16 +1462,24 @@ const server = createServer(async (request, response) => {
       return;
     }
     const body = await readJson(request);
+    if (staleVersion(request, existing)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill changed.");
+      return;
+    }
+    sequence += 1;
+    const product =
+      e2eProducts.find((entry) => entry.id === body.productId) ??
+      e2eProducts[0];
     const item = {
-      id: `item-e2e-${sequence + 1}`,
-      productId: "product-e2e-coffee",
-      productName: body.barcode ? "Barcode coffee" : "Mock coffee",
-      unitPriceKurus: 1000,
+      id: `item-e2e-${sequence}`,
+      productId: product.id,
+      productName: body.barcode ? "Barcode coffee" : product.name,
+      unitPriceKurus: product.unitPriceKurus,
       vatRatePercent: 10,
       station: "BAR",
       quantity: Number(body.quantity ?? 1),
       note: body.note ?? null,
-      lineTotalKurus: Number(body.quantity ?? 1) * 1000,
+      lineTotalKurus: Number(body.quantity ?? 1) * product.unitPriceKurus,
     };
     const totalKurus = existing.items.reduce(
       (total, line) => total + line.lineTotalKurus,
@@ -805,6 +1488,42 @@ const server = createServer(async (request, response) => {
     const updated = {
       ...existing,
       items: [...existing.items, item],
+      subtotalKurus: totalKurus,
+      totalKurus,
+      remainingTotalKurus: totalKurus - existing.paidTotalKurus,
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const bulkRemoveMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/items\/bulk-remove$/,
+  );
+  if (bulkRemoveMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(bulkRemoveMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    if (staleVersion(request, existing)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill changed.");
+      return;
+    }
+    const items = existing.items.filter(
+      (item) => !body.itemIds.includes(item.id),
+    );
+    const totalKurus = items.reduce(
+      (total, line) => total + line.lineTotalKurus,
+      0,
+    );
+    const updated = {
+      ...existing,
+      items,
       subtotalKurus: totalKurus,
       totalKurus,
       remainingTotalKurus: totalKurus - existing.paidTotalKurus,
@@ -1000,6 +1719,33 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  const billCancelMatch = path.match(/^\/v1\/bills\/([^/]+)\/cancel$/);
+  if (billCancelMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(billCancelMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (existing.status !== "OPEN") {
+      sendError(response, 409, "VERSION_CONFLICT", "Bill is not open.");
+      return;
+    }
+    const body = await readJson(request);
+    const updated = {
+      ...existing,
+      status: "CANCELLED",
+      cancellationReason: body.reason ?? "Cancelled",
+      cancelledByUserId: auth.user.id,
+      cancelledAt: new Date().toISOString(),
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
   const invoiceListMatch = path.match(/^\/v1\/bills\/([^/]+)\/invoices$/);
   if (invoiceListMatch && request.method === "GET") {
     const auth = requireAuth(request, response);
@@ -1169,6 +1915,115 @@ const server = createServer(async (request, response) => {
     e2eBills.set(updated.id, updated);
     broadcastBillUpdated(auth.user.businessId, updated, previousTableId);
     sendJson(response, 200, updated);
+    return;
+  }
+
+  const mergeMatch = path.match(/^\/v1\/bills\/([^/]+)\/merge$/);
+  if (mergeMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const sourceBill = e2eBills.get(mergeMatch[1]);
+    if (!sourceBill) {
+      sendError(response, 404, "NOT_FOUND", "Source bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    const targetBillId = body.targetBillId;
+    const targetBill = e2eBills.get(targetBillId);
+    if (!targetBill) {
+      sendError(response, 404, "NOT_FOUND", "Target bill not found.");
+      return;
+    }
+    if (sourceBill.status !== "OPEN" || targetBill.status !== "OPEN") {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "One or both bills are not open.",
+      );
+      return;
+    }
+    if (sourceBill.businessId !== targetBill.businessId) {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "Bills belong to different businesses.",
+      );
+      return;
+    }
+    if (
+      body.targetVersion !== undefined &&
+      targetBill.version !== body.targetVersion
+    ) {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "Target bill version is stale.",
+        {
+          bill: targetBill,
+        },
+      );
+      return;
+    }
+    const ifMatch = request.headers.get("if-match");
+    if (ifMatch && Number(ifMatch) !== sourceBill.version) {
+      sendError(
+        response,
+        409,
+        "VERSION_CONFLICT",
+        "Source bill version is stale.",
+        {
+          bill: sourceBill,
+        },
+      );
+      return;
+    }
+    const mergedItems = [...targetBill.items, ...sourceBill.items];
+    const mergedSubtotal = mergedItems.reduce(
+      (sum, item) => sum + item.lineTotalKurus,
+      0,
+    );
+    const mergedDiscountTotal =
+      (targetBill.discountTotalKurus ?? 0) +
+      (sourceBill.discountTotalKurus ?? 0);
+    const mergedPayments = [...targetBill.payments, ...sourceBill.payments];
+    const mergedPaidTotal = mergedPayments.reduce(
+      (sum, p) => sum + p.amountKurus,
+      0,
+    );
+    const mergedTotal = Math.max(mergedSubtotal - mergedDiscountTotal, 0);
+    const mergedRemaining = Math.max(mergedTotal - mergedPaidTotal, 0);
+    const updatedTarget = {
+      ...targetBill,
+      items: mergedItems,
+      subtotalKurus: mergedSubtotal,
+      discountTotalKurus: mergedDiscountTotal,
+      discounts: [
+        ...(targetBill.discounts ?? []),
+        ...(sourceBill.discounts ?? []),
+      ],
+      payments: mergedPayments,
+      paidTotalKurus: mergedPaidTotal,
+      totalKurus: mergedTotal,
+      remainingTotalKurus: mergedRemaining,
+      changeDueKurus: mergedPayments
+        .filter((p) => p.method === "CASH")
+        .reduce(
+          (sum, p) => sum + (p.tenderedKurus ?? p.amountKurus) - p.amountKurus,
+          0,
+        ),
+      version: targetBill.version + 1,
+      sentItemIds: [
+        ...(targetBill.sentItemIds ?? []),
+        ...(sourceBill.sentItemIds ?? []),
+      ],
+    };
+    e2eBills.set(targetBillId, updatedTarget);
+    e2eBills.delete(mergeMatch[1]);
+    broadcastBillUpdated(auth.user.businessId, updatedTarget, null);
+    sendJson(response, 200, updatedTarget);
     return;
   }
 

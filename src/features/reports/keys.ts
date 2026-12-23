@@ -18,6 +18,10 @@ export interface ReportRangeParams {
   to: string;
 }
 
+export interface ReportHourlyParams {
+  date: string;
+}
+
 export const reportKeys = {
   all: (businessId: string | null) =>
     ["business", businessId, "reports"] as const,
@@ -25,4 +29,6 @@ export const reportKeys = {
     [...reportKeys.all(businessId), "daily", date] as const,
   range: (businessId: string | null, params: ReportRangeParams) =>
     [...reportKeys.all(businessId), "range", params.from, params.to] as const,
+  hourly: (businessId: string | null, date: string) =>
+    [...reportKeys.all(businessId), "hourly", date] as const,
 };

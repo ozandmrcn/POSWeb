@@ -18,6 +18,8 @@ export interface BillListParams {
   tableId?: string;
   billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
   fiscal?: "missing";
+  from?: string;
+  to?: string;
 }
 
 export const billKeys = {
@@ -33,6 +35,8 @@ export const billKeys = {
       params.tableId ?? null,
       params.billType ?? null,
       params.fiscal ?? null,
+      params.from ?? null,
+      params.to ?? null,
     ] as const,
   detail: (businessId: string | null, billId: string) =>
     [...billKeys.all(businessId), "detail", billId] as const,
@@ -46,6 +50,8 @@ export const billKeys = {
     [...billKeys.all(businessId), "bulkRemoveItems"] as const,
   move: (businessId: string | null) =>
     [...billKeys.all(businessId), "move"] as const,
+  merge: (businessId: string | null) =>
+    [...billKeys.all(businessId), "merge"] as const,
   cancel: (businessId: string | null) =>
     [...billKeys.all(businessId), "cancel"] as const,
   close: (businessId: string | null) =>
@@ -62,4 +68,16 @@ export const billKeys = {
     void: (businessId: string | null) =>
       [...billKeys.all(businessId), "payment", "void"] as const,
   },
+  logs: (
+    businessId: string | null,
+    billId: string,
+    params: { cursor?: string; limit?: number } = {},
+  ) =>
+    [
+      ...billKeys.all(businessId),
+      "logs",
+      billId,
+      params.cursor ?? null,
+      params.limit ?? null,
+    ] as const,
 };

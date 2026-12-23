@@ -14,16 +14,24 @@
 
 export const MAX_IMAGE_FILE_BYTES = 2 * 1024 * 1024; // 2 MiB (backend contract)
 
-export type ImageFileError = "type" | "size";
+export type ImageFileError = "type" | "size" | "empty" | "heic" | "corrupt";
+
+export type ImageFileValidationResult =
+  { ok: true } | { ok: false; reason: ImageFileError };
 
 /*
- * Validate a File object against the backend contract:
- * - Must be JPEG, PNG, or WebP
+ * Validate a File object against the backend contract (synchronous checks):
+ * - Must not be empty
+ * - Must be JPEG, PNG, or WebP (not HEIC/HEIF)
  * - Must be ≤ 2 MiB
  */
-export function validateImageFile(
-  file: File,
-): { ok: true } | { ok: false; reason: ImageFileError } {
+export function validateImageFile(file: File): ImageFileValidationResult {
+  if (file.size === 0) {
+    return { ok: false, reason: "empty" };
+  }
+  if (file.type === "image/heic" || file.type === "image/heif") {
+    return { ok: false, reason: "heic" };
+  }
   if (
     !file.type ||
     !["image/jpeg", "image/png", "image/webp"].includes(file.type)
@@ -34,6 +42,29 @@ export function validateImageFile(
     return { ok: false, reason: "size" };
   }
   return { ok: true };
+}
+
+/*
+ * Asynchronously validate that the file is a decodable image.
+ * Attempts to create an ImageBitmap; if it fails, the file is likely
+ * truncated or corrupt. This catches cases the synchronous check misses.
+ * Returns the same result shape as validateImageFile.
+ */
+export async function validateImageFileAsync(
+  file: File,
+): Promise<ImageFileValidationResult> {
+  const syncResult = validateImageFile(file);
+  if (!syncResult.ok) {
+    return syncResult;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    bitmap.close();
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: "corrupt" };
+  }
 }
 
 /*

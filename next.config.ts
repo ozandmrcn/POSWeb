@@ -9,6 +9,13 @@ import createNextIntlPlugin from "next-intl/plugin";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    // Web PLAN 16.5: /reports is reclaimed as the Reports history screen, so
+    // the 16.4 redirect to /analytics is removed. Analytics keeps its own
+    // canonical route; old /reports links now land on the history screen,
+    // which is the route the design brief assigns to this history.
+    return [];
+  },
   // Next 16 blocks HMR/font requests when the dev server is opened from a
   // phone over the LAN. Override this comma-separated list when the machine's
   // local interface addresses change; production does not use these origins.

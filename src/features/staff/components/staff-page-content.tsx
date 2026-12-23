@@ -10,6 +10,7 @@ import {
   Mail,
   Plus,
   Shield,
+  SlidersHorizontal,
   User,
   UserCheck,
   UserMinus,
@@ -19,6 +20,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Banner } from "@/components/banner";
+import { Link } from "@/i18n/navigation";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import type { ApiError } from "@/lib/api/client";
 import type { StaffMember } from "@/lib/api/types";
@@ -171,6 +173,29 @@ export function StaffPageContent() {
       </header>
 
       {actionError && <Banner variant="error" title={actionError} />}
+
+      <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
+        <div className="flex min-w-0 items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              {t("permissionsEyebrow")}
+            </p>
+            <h2 className="mt-1 truncate text-xl font-semibold">
+              {t("permissionsTitle")}
+            </h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              {t("permissionsBody")}
+            </p>
+          </div>
+          <Link
+            href="/staff/permissions"
+            className="touch-target-primary inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <SlidersHorizontal aria-hidden="true" className="size-5" />
+            <span>{t("permissionsAction")}</span>
+          </Link>
+        </div>
+      </section>
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
         <div className="flex min-w-0 items-center justify-between gap-4">

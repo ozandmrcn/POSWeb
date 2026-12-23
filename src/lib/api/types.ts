@@ -55,6 +55,7 @@ export type ApiErrorCode =
   | "OCCURRED_AT_OUT_OF_WINDOW"
   | "AUTHENTICATION_REQUIRED"
   | "FORBIDDEN"
+  | "OUTSIDE_WORKING_HOURS"
   | "ACCESS_READ_ONLY"
   | "NOT_FOUND"
   | "REGISTRATION_REJECTED"
@@ -78,8 +79,10 @@ export type ApiErrorCode =
   | "BILL_NOT_FULLY_PAID"
   | "BILL_NOT_CLOSED"
   | "FISCAL_RECORD_ALREADY_EXISTS"
+  | "PRINTER_OUT_OF_PAPER"
   | "INVOICE_REQUEST_ALREADY_EXISTS"
   | "INVOICE_NOT_RETRYABLE"
+  | "EDOCUMENT_UNAVAILABLE"
   | "INVALID_CREDENTIALS"
   | "INVALID_PASSWORD_RESET"
   | "INVALID_REFRESH_TOKEN"
@@ -281,6 +284,13 @@ export type SendBillResponse = Schemas["SendBillResponseDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
 /* ------------------------------------------------------------------ */
+/* Bill audit log                                                     */
+/* ------------------------------------------------------------------ */
+
+export type BillAuditLog = Schemas["BillAuditLogDto"];
+export type ListBillAuditLogsResponse = Schemas["ListBillAuditLogsResponseDto"];
+
+/* ------------------------------------------------------------------ */
 /* Stock                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -339,8 +349,32 @@ export type DailyReport = Schemas["DailyReportDto"];
 export type BillTypeCount = Schemas["BillTypeCountDto"];
 export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
 export type DailyReportRange = Schemas["DailyReportRangeDto"];
+export type HourlySales = Schemas["HourlySalesDto"];
+export type HourlyBucket = Schemas["HourlyBucketDto"];
+export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];
+
+/* ------------------------------------------------------------------ */
+/* Permissions (backend Phase 16, Web PLAN 16.1)                      */
+/* ------------------------------------------------------------------ */
+
+/* Key of one configurable permission. Derived from the schema enum so a
+ * backend change to the key list fails typecheck instead of drifting. */
+export type PermissionKey = Schemas["PermissionCatalogItemDto"]["key"];
+
+export type PermissionCatalog = Schemas["PermissionCatalogResponseDto"];
+export type PermissionCatalogItem = Schemas["PermissionCatalogItemDto"];
+export type RolePermissionConfig = Schemas["RolePermissionConfigDto"];
+export type RolePermissionsListResponse =
+  Schemas["RolePermissionsListResponseDto"];
+export type UpdateRolePermissionsRequest =
+  Schemas["UpdateRolePermissionsRequestDto"];
+export type WorkingHoursConfig = Schemas["WorkingHoursConfigDto"];
+export type UpdateWorkingHoursRequest = Schemas["UpdateWorkingHoursRequestDto"];
+export type MemberPermissions = Schemas["MemberPermissionsDto"];
+export type UpdateMemberPermissionsRequest =
+  Schemas["UpdateMemberPermissionsRequestDto"];
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];

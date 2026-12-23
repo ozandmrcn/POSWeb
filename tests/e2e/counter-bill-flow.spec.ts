@@ -5,6 +5,7 @@
  * open, add a barcode line, take payment and close the bill.
  */
 import { expect, test } from "@playwright/test";
+import { openCounterSale } from "./helpers";
 
 test("counter sale goes from barcode to payment and close without a table", async ({
   page,
@@ -19,13 +20,7 @@ test("counter sale goes from barcode to payment and close without a table", asyn
   await expect(
     page.getByRole("button", { name: "New counter sale" }),
   ).toBeVisible();
-  const openResponse = page.waitForResponse(
-    (response) =>
-      response.url().includes("/v1/bills") &&
-      response.request().method() === "POST",
-  );
-  await page.getByRole("button", { name: "New counter sale" }).click();
-  expect((await openResponse).status()).toBe(201);
+  await openCounterSale(page, "New counter sale");
 
   await expect(page.getByRole("heading", { name: "Counter" })).toBeVisible();
   await page.getByRole("button", { name: "Open camera scanner" }).click();
@@ -62,6 +57,7 @@ test("counter sale goes from barcode to payment and close without a table", asyn
   ).toHaveCount(0);
   await addTenPercentDiscount();
 
+  await page.getByRole("button", { name: "Keyboard" }).click();
   await page.getByLabel("Payment amount").fill("9");
   await page.getByRole("button", { name: "Take payment" }).click();
   await expect(page.getByText("Remaining").first().locator("..")).toContainText(

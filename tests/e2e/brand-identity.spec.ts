@@ -84,7 +84,12 @@ async function getVisibleInteractiveElements(
       );
     });
     return visible.map((el) => {
-      const rect = el.getBoundingClientRect();
+      // A radio or checkbox inside a label is activated by the whole label, so
+      // the label is its touch target.
+      const target =
+        el.matches("input[type='radio'], input[type='checkbox']") &&
+        el.closest("label");
+      const rect = (target || el).getBoundingClientRect();
       return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
     });
   });

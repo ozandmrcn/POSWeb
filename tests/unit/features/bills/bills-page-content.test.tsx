@@ -109,6 +109,11 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
       changeDueKurus: 500,
       unappliedPaymentKurus: 500,
       version: 2,
+      openedAt: "2026-01-01T10:00:00.000Z",
+      openDurationSeconds: 1845,
+      openedByUserName: "Ada Lovelace",
+      closedAt: null,
+      closedByUserName: null,
       items: [
         {
           id: "item-tea-1",
@@ -120,6 +125,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1500,
+          addedByUserName: "Ada Lovelace",
         },
         {
           id: "item-tea-2",
@@ -131,6 +137,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1500,
+          addedByUserName: "Ada Lovelace",
         },
         {
           id: "item-coffee-1",
@@ -142,6 +149,7 @@ vi.mock("@/features/bills/hooks/use-get-bill", () => ({
           quantity: 1,
           note: null,
           lineTotalKurus: 1200,
+          addedByUserName: "Bob Smith",
         },
       ],
       payments: [
@@ -308,6 +316,18 @@ afterEach(() => {
 });
 
 describe("BillsPageContent payment amount", () => {
+  // The payment amount opens in the 0-9 numpad (PLAN 16.10), which has no
+  // text input. These tests cover the native keyboard path, so they switch the
+  // mode toggle first and then return the labelled input.
+  async function enterAmountWithKeyboard() {
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: enMessages.BillsPage.modeKeyboard,
+      }),
+    );
+    return screen.findByLabelText(enMessages.BillsPage.paymentAmount);
+  }
+
   it("hides the bill summary when receipt actions are disabled locally", async () => {
     document.cookie =
       "pos_launcher_apps=receiptActions=0; Max-Age=3600; Path=/";
@@ -590,10 +610,9 @@ describe("BillsPageContent payment amount", () => {
   it("does not print when a payment is recorded", async () => {
     renderPage();
 
-    fireEvent.change(
-      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
-      { target: { value: "10" } },
-    );
+    fireEvent.change(await enterAmountWithKeyboard(), {
+      target: { value: "10" },
+    });
     fireEvent.click(
       screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
     );
@@ -659,9 +678,7 @@ describe("BillsPageContent payment amount", () => {
   it("sends an excess CASH amount directly for backend change calculation", async () => {
     renderPage();
 
-    const amountInput = await screen.findByLabelText(
-      enMessages.BillsPage.paymentAmount,
-    );
+    const amountInput = await enterAmountWithKeyboard();
     expect(screen.queryByLabelText("Cash received (for change)")).toBeNull();
     fireEvent.change(amountInput, { target: { value: "35" } });
 
@@ -692,9 +709,7 @@ describe("BillsPageContent payment amount", () => {
     );
     fireEvent.change(methodSelect, { target: { value: "CARD" } });
 
-    const amountInput = screen.getByLabelText(
-      enMessages.BillsPage.paymentAmount,
-    );
+    const amountInput = await enterAmountWithKeyboard();
     fireEvent.change(amountInput, { target: { value: "35" } });
 
     fireEvent.click(
@@ -720,12 +735,11 @@ describe("BillsPageContent payment amount", () => {
         target: { value: "MEAL_VOUCHER" },
       },
     );
-    fireEvent.change(
-      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
-      {
-        target: { value: "35" },
+    fireEvent.change(await enterAmountWithKeyboard(), {
+      target: {
+        value: "35",
       },
-    );
+    });
     fireEvent.click(
       screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
     );
@@ -750,5 +764,16 @@ describe("BillsPageContent payment amount", () => {
     expect(closeButton.hasAttribute("disabled")).toBe(false);
     fireEvent.click(closeButton);
     await waitFor(() => expect(mockCloseBillMutate).toHaveBeenCalled());
+  });
+});
+
+describe("BillsPageContent service snapshot", () => {
+  it("renders server-provided open duration, opener and line actors", async () => {
+    renderPage();
+
+    expect(await screen.findByText("Opened by")).toBeTruthy();
+    expect(screen.getByText(/30 min/)).toBeTruthy();
+    expect(screen.getByText(/Added by Ada Lovelace/)).toBeTruthy();
+    expect(screen.getByText(/Added by Bob Smith/)).toBeTruthy();
   });
 });

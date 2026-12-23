@@ -7,21 +7,29 @@
 "use client";
 
 import {
+  ArrowRight,
   CalendarDays,
   CheckCircle2,
   CircleAlert,
   CreditCard,
+  LoaderCircle,
+  LogIn,
+  UserRound,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { Link } from "@/i18n/navigation";
 import type { ApiError } from "@/lib/api/client";
 import type { BillingCurrency, Plan } from "@/lib/api/types";
+import { mapAuthError } from "@/features/auth/auth-errors";
+import { useAuthErrorText } from "@/features/auth/components/use-auth-error-text";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBusinesses } from "@/features/businesses/hooks/use-list-businesses";
 import { useOwnedBusiness } from "@/features/businesses/hooks/use-owned-business";
+import { useSwitchBusiness } from "@/features/businesses/hooks/use-switch-business";
 import { usePlans } from "../hooks/use-plans";
 import { useCancelSubscription } from "../hooks/use-cancel-subscription";
 import { CheckoutForm } from "./checkout-form";
@@ -51,6 +59,7 @@ export function SubscriptionPageContent() {
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
+  const errorText = useAuthErrorText();
   const activeBusinessId = getStringId(me.data?.businessId);
   const businesses = useListBusinesses({ enabled: signedIn });
   const activeBusiness = useOwnedBusiness({
@@ -59,15 +68,31 @@ export function SubscriptionPageContent() {
     enabled: signedIn && Boolean(activeBusinessId),
   });
   const plans = usePlans(activeBusinessId);
+  const switchBusiness = useSwitchBusiness();
   const [selectedPlanCode, setSelectedPlanCode] = useState<string | null>(null);
   const [renewalMode, setRenewalMode] = useState(false);
   const [cancelConfirming, setCancelConfirming] = useState(false);
   const [cancelError, setCancelError] = useState<"manual" | "generic" | null>(
     null,
   );
+  const [switchError, setSwitchError] = useState<string | null>(null);
   const cancelSubscription = useCancelSubscription({
     businessId: activeBusinessId,
   });
+
+  const onSwitch = async (businessId: string) => {
+    setSwitchError(null);
+    try {
+      await switchBusiness.mutateAsync({ businessId });
+      // The switch issues a fresh access token for the target business.
+      // Refetching me reloads the active business under the new identity and
+      // every keyed query (owned business, plans) follows on the same page,
+      // so the user never leaves the subscription workspace.
+      await me.refetch();
+    } catch (error) {
+      setSwitchError(errorText(mapAuthError(error, "business")));
+    }
+  };
 
   if (
     !signedIn ||
@@ -108,6 +133,16 @@ export function SubscriptionPageContent() {
         <p className="max-w-prose text-base text-muted-foreground">
           {t("body")}
         </p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link
+            href="/profile"
+            className="touch-target inline-flex items-center justify-center gap-2 rounded-xl border bg-background px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <UserRound aria-hidden="true" className="size-5" />
+            <span>{t("goToProfile")}</span>
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
       </header>
 
       <section className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
@@ -226,22 +261,55 @@ export function SubscriptionPageContent() {
         <div className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
           <h2 className="text-xl font-semibold">{t("businessesTitle")}</h2>
           <div className="mt-4 flex min-w-0 flex-col gap-2">
-            {rows.map((business) => (
-              <div
-                key={business.businessId}
-                className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background px-3 py-3"
-              >
-                <span className="min-w-0 truncate text-base font-medium">
-                  {business.businessName}
-                </span>
-                <span className="shrink-0 text-sm text-muted-foreground">
-                  {t(`statuses.${business.status}`)}
-                </span>
-              </div>
-            ))}
+            {rows.map((business) => {
+              const active = business.businessId === activeBusinessId;
+              return (
+                <div
+                  key={
+                    business.businessId ?? `fallback-${business.businessName}`
+                  }
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-background px-3 py-3"
+                >
+                  <span className="min-w-0 truncate text-base font-medium">
+                    {business.businessName}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {active ? (
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-status-free">
+                        <CheckCircle2 aria-hidden="true" className="size-4" />
+                        {t("activeWorkspace")}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={switchBusiness.isPending}
+                        onClick={() => void onSwitch(business.businessId)}
+                        className="touch-target inline-flex items-center gap-2 rounded-xl border px-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                      >
+                        {switchBusiness.isPending ? (
+                          <LoaderCircle
+                            aria-hidden="true"
+                            className="size-4 animate-spin"
+                          />
+                        ) : (
+                          <LogIn aria-hidden="true" className="size-4" />
+                        )}
+                        <span>{t("switchWorkspace")}</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+
+      {switchError && (
+        <div className="mt-4">
+          <Banner variant="error" title={switchError} />
+        </div>
+      )}
 
       <section className="min-w-0">
         <div className="mb-4">

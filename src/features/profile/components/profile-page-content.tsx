@@ -45,6 +45,7 @@ import {
   useListStaffMembers,
   useGetOwnerStaffProfile,
 } from "@/features/staff/hooks/staff-profile-hooks";
+import { validateImageFile, validateImageFileAsync } from "@/lib/image-utils";
 
 export function ProfilePageContent() {
   const t = useTranslations("ProfilePage");
@@ -183,11 +184,50 @@ export function ProfilePageContent() {
   const handleUpload = async (file: File) => {
     setAvatarError(null);
     setAvatarSuccess(null);
+    const validation = validateImageFile(file);
+    if (!validation.ok) {
+      setAvatarError(
+        validation.reason === "type"
+          ? t("avatarInvalidType")
+          : validation.reason === "size"
+            ? t("avatarTooLarge")
+            : validation.reason === "empty"
+              ? t("avatarEmptyFile")
+              : validation.reason === "heic"
+                ? t("avatarHeicUnsupported")
+                : t("avatarUploadFailed"),
+      );
+      return;
+    }
+
+    // Async validation for corrupt images
+    const asyncValidation = await validateImageFileAsync(file);
+    if (!asyncValidation.ok) {
+      setAvatarError(t("avatarCorruptFile"));
+      return;
+    }
+
     try {
       await uploadAvatar.mutateAsync(file);
       setAvatarSuccess(t("avatarUploaded"));
-    } catch {
-      setAvatarError(t("avatarUploadFailed"));
+    } catch (err) {
+      const apiErr = err as { status?: number; code?: string };
+      if (apiErr?.status === 503 || apiErr?.code === "FEATURE_DISABLED") {
+        setAvatarError(t("avatarFeatureDisabled"));
+      } else if (apiErr?.status === 413 || apiErr?.code === "IMAGE_TOO_LARGE") {
+        setAvatarError(t("avatarTooLarge"));
+      } else if (
+        apiErr?.status === 415 ||
+        apiErr?.code === "UNSUPPORTED_IMAGE_TYPE"
+      ) {
+        setAvatarError(t("avatarInvalidType"));
+      } else if (apiErr?.code === "EMPTY_IMAGE_FILE") {
+        setAvatarError(t("avatarEmptyFile"));
+      } else if (apiErr?.code === "INVALID_IMAGE_FILE") {
+        setAvatarError(t("avatarCorruptFile"));
+      } else {
+        setAvatarError(t("avatarUploadFailed"));
+      }
     }
   };
 

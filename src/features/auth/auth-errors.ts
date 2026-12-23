@@ -34,6 +34,7 @@ export type AuthErrorKey =
   | "sessionExpired"
   | "featureDisabled"
   | "passwordResetInvalid"
+  | "outsideWorkingHours"
   | "server";
 
 export interface MappedAuthError {
@@ -50,6 +51,9 @@ export function mapAuthError(
     return { key: "network" };
   }
   if (error instanceof ApiError) {
+    if (error.code === "OUTSIDE_WORKING_HOURS") {
+      return { key: "outsideWorkingHours" };
+    }
     if (error.status === 429 || error.code === "RATE_LIMITED") {
       return { key: "rateLimited", seconds: error.retryAfterSeconds };
     }

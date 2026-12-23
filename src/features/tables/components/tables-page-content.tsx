@@ -1,25 +1,17 @@
 /*
- * Tables workspace (Web PLAN 5.1). Table records come from the tables API;
- * occupied state is derived from the backend's OPEN bills because a table
- * itself has no status field. The screen keeps the POS OS layout: a touch
- * grid on phones, a grid plus detail pane from lg, and role/status-aware
- * write actions for owners and cashiers.
+ * Tables workspace: the live floor map (Web PLAN 5.1). Table records come from
+ * the tables API; occupied state is derived from the backend's OPEN bills
+ * because a table itself has no status field. Tapping any table opens its
+ * order screen, where the bill is created only when an order is saved, so
+ * looking at a free table never occupies it. The "…" button holds the bill
+ * actions of an occupied table and the edit/delete actions of a free one.
  */
 "use client";
 
 import { useMemo, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import {
-  Check,
-  CircleAlert,
-  Pencil,
-  Plus,
-  ReceiptText,
-  Trash2,
-  Users,
-} from "lucide-react";
+import { Pencil, Plus, ReceiptText, Trash2 } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
@@ -40,11 +32,13 @@ import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
-import { useOpenBill } from "@/features/bills/hooks/use-open-bill";
+import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
 import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
+import { TableBillActionsMenu } from "./table-bill-actions-menu";
+import { TableCard } from "./table-card";
 
 type EditorState = {
   id?: string;
@@ -70,7 +64,6 @@ function isAccessReadOnlyError(error: unknown): boolean {
 
 export function TablesPageContent() {
   const t = useTranslations("TablesPage");
-  const locale = useLocale();
   const router = useRouter();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
@@ -91,14 +84,14 @@ export function TablesPageContent() {
   const createTable = useCreateTable({ businessId });
   const updateTable = useUpdateTable({ businessId });
   const deleteTable = useDeleteTable({ businessId });
-  const openBill = useOpenBill({ businessId });
-  const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
+  const { receiptActions } = useLocalLauncherSettings();
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [menuTableId, setMenuTableId] = useState<string | null>(null);
 
-  const tableRows = tables.data?.data ?? [];
+  const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
   const openBillByTable = useMemo(
     () =>
       new Map(
@@ -109,14 +102,37 @@ export function TablesPageContent() {
       ),
     [openBills.data?.data],
   );
-  const selectedTable =
-    tableRows.find((table) => table.id === selectedTableId) ?? null;
-  const selectedBill = selectedTableId
-    ? openBillByTable.get(selectedTableId)
-    : undefined;
+  const tableNames = useMemo(
+    () => new Map(tableRows.map((table) => [table.id, table.name])),
+    [tableRows],
+  );
+  const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
+  const menuBill = menuTableId ? openBillByTable.get(menuTableId) : undefined;
   const canWrite = tableIsWritable(me.data?.userRole, me.data?.businessStatus);
+  // Waiters take orders too; only the subscription state makes this read-only.
+  const accessIsActive = me.data?.businessStatus === "ACTIVE";
   const loading =
     !signedIn || me.isLoading || tables.isLoading || openBills.isLoading;
+
+  const freeTables = useMemo(
+    () =>
+      tableRows.filter(
+        (table) => table.isActive && !openBillByTable.has(table.id),
+      ),
+    [tableRows, openBillByTable],
+  );
+
+  const mergeTargetsForTable = useMemo(
+    () =>
+      (openBills.data?.data ?? []).filter(
+        (bill) =>
+          (bill.tableId as string | null) !== (menuTableId ?? "") &&
+          bill.status === "OPEN",
+      ),
+    [openBills.data?.data, menuTableId],
+  );
+
+  const closeMenu = () => setMenuTableId(null);
 
   if (loading) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
@@ -167,29 +183,11 @@ export function TablesPageContent() {
     }
   };
 
-  const startBill = async (tableId: string) => {
-    setActionError(null);
-    setSelectedTableId(tableId);
-    try {
-      const opened = await openBill.mutateAsync({ tableId });
-      if (opened?.id) {
-        router.push(`/bills?billId=${opened.id}`);
-      }
-    } catch (error) {
-      if (isAccessReadOnlyError(error)) {
-        setActionError(t("writeDenied"));
-      } else {
-        setActionError(t("openBillError"));
-      }
-    }
-  };
-
   const removeTable = async () => {
     if (!deleteId) return;
     setActionError(null);
     try {
       await deleteTable.mutateAsync({ tableId: deleteId });
-      if (selectedTableId === deleteId) setSelectedTableId(null);
       setDeleteId(null);
     } catch (error) {
       if (isAccessReadOnlyError(error)) {
@@ -201,7 +199,7 @@ export function TablesPageContent() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 px-3 py-5 sm:px-6 sm:py-8">
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
@@ -229,7 +227,7 @@ export function TablesPageContent() {
         )}
       </header>
 
-      {!canWrite && (
+      {!accessIsActive && (
         <Banner
           variant="warning"
           title={t("readOnlyTitle")}
@@ -238,182 +236,115 @@ export function TablesPageContent() {
       )}
       {actionError && <Banner variant="error" title={actionError} />}
 
-      <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.38fr)]">
-        <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4">
-          <div className="mb-3 flex items-center justify-between gap-3">
+      <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold sm:text-xl">
+              {t("floorTitle")}
+            </h2>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              {t("floorBody")}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
+            {t("tableCount", { count: tableRows.length })}
+          </span>
+        </div>
+
+        {tableRows.length === 0 ? (
+          <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed p-6 text-center">
             <div>
-              <h2 className="text-lg font-semibold sm:text-xl">
-                {t("floorTitle")}
-              </h2>
-              <p className="text-sm text-muted-foreground sm:text-base">
-                {t("floorBody")}
+              <ReceiptText
+                className="mx-auto size-10 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <p className="mt-3 text-lg font-semibold">{t("emptyTitle")}</p>
+              <p className="mt-1 text-base text-muted-foreground">
+                {t("emptyBody")}
               </p>
             </div>
-            <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
-              {t("tableCount", { count: tableRows.length })}
-            </span>
           </div>
+        ) : (
+          <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+            {tableRows.map((table: Table) => (
+              <TableCard
+                key={table.id}
+                table={table}
+                bill={openBillByTable.get(table.id)}
+                durationAsOf={openBills.dataUpdatedAt}
+                showOptions={canWrite}
+                onOpen={() => router.push(`/tables/${table.id}/order`)}
+                onOptions={() => setMenuTableId(table.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
-          {tableRows.length === 0 ? (
-            <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed p-6 text-center">
-              <div>
-                <ReceiptText
-                  className="mx-auto size-10 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <p className="mt-3 text-lg font-semibold">{t("emptyTitle")}</p>
-                <p className="mt-1 text-base text-muted-foreground">
-                  {t("emptyBody")}
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4 2xl:grid-cols-5">
-              {tableRows.map((table) => {
-                const bill = openBillByTable.get(table.id as string | null);
-                const selected = table.id === selectedTableId;
-                const seats = tableSeats(table);
-                const numericName = /^\d+$/.test(table.name.trim());
-                return (
-                  <article
-                    key={table.id}
-                    className={`min-w-0 rounded-xl border p-2.5 transition-colors ${selected ? "border-primary ring-2 ring-primary/20" : "bg-background"} ${!table.isActive ? "opacity-60" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTableId(table.id)}
-                      className="flex min-h-24 w-full min-w-0 flex-col items-start justify-between gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      <div
-                        className={`flex w-full min-w-0 gap-2 ${numericName ? "justify-end" : "items-start justify-between"}`}
-                      >
-                        {!numericName && (
-                          <span className="min-w-0 truncate text-sm font-semibold sm:text-base">
-                            {table.name}
-                          </span>
-                        )}
-                        <span
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-4 ${bill ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}
-                        >
-                          {bill ? (
-                            <CircleAlert
-                              aria-hidden="true"
-                              className="size-3"
-                            />
-                          ) : (
-                            <Check aria-hidden="true" className="size-3" />
-                          )}
-                          {bill ? t("occupied") : t("free")}
-                        </span>
-                      </div>
-                      {numericName && (
-                        <span className="flex min-h-10 w-full flex-1 items-center justify-center text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                          {table.name.trim()}
-                        </span>
-                      )}
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-                        <Users aria-hidden="true" className="size-3.5" />
-                        {seats
-                          ? t("seats", { count: seats })
-                          : t("seatsUnknown")}
-                      </div>
-                    </button>
-                    {canWrite && (
-                      <div className="mt-2 flex justify-end gap-1.5 border-t pt-2">
-                        <button
-                          type="button"
-                          aria-label={t("editTable", { name: table.name })}
-                          onClick={() => {
-                            setFormError(null);
-                            setEditor({
-                              id: table.id,
-                              name: table.name,
-                              seats: seats?.toString() ?? "",
-                              isActive: table.isActive,
-                            });
-                          }}
-                          className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
-                        >
-                          <Pencil aria-hidden="true" className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={t("deleteTable", { name: table.name })}
-                          onClick={() => setDeleteId(table.id)}
-                          disabled={Boolean(bill)}
-                          className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                        </button>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
+      {menuBill && canWrite && (
+        <TableBillActionsMenu
+          bill={menuBill}
+          businessId={businessId}
+          open
+          onOpenChange={closeMenu}
+          freeTables={freeTables}
+          mergeTargets={mergeTargetsForTable}
+          tableNames={tableNames}
+          showPrint={receiptActions}
+          onActionComplete={closeMenu}
+        />
+      )}
+
+      <Dialog
+        open={Boolean(menuTable) && !menuBill && canWrite}
+        onOpenChange={(open) => {
+          if (!open) closeMenu();
+        }}
+      >
+        <DialogContent closeLabel={t("close")}>
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-xl font-semibold">
+              {menuTable?.name}
+            </DialogTitle>
+          </DialogHeader>
+          {menuTable && (
+            <div className="grid gap-2">
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                className="w-full justify-between"
+                onClick={() => {
+                  setFormError(null);
+                  setEditor({
+                    id: menuTable.id,
+                    name: menuTable.name,
+                    seats: tableSeats(menuTable)?.toString() ?? "",
+                    isActive: menuTable.isActive,
+                  });
+                  closeMenu();
+                }}
+              >
+                {t("editAction")}
+                <Pencil aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                size="lg"
+                variant="destructive"
+                className="w-full justify-between"
+                onClick={() => {
+                  setDeleteId(menuTable.id);
+                  closeMenu();
+                }}
+              >
+                {t("deleteConfirmAction")}
+                <Trash2 aria-hidden="true" />
+              </Button>
             </div>
           )}
-        </section>
-
-        <aside
-          data-tables-detail-pane="true"
-          className="sticky bottom-0 z-20 min-w-0 max-h-[45dvh] overflow-y-auto rounded-3xl border bg-card/95 p-5 text-card-foreground shadow-lg backdrop-blur sm:p-6 lg:top-6 lg:bottom-auto lg:max-h-none lg:self-start lg:overflow-visible lg:bg-card lg:shadow-sm lg:backdrop-blur-none"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            {t("detailEyebrow")}
-          </p>
-          {selectedTable ? (
-            <>
-              <h2 className="mt-2 break-words text-2xl font-semibold">
-                {selectedTable.name}
-              </h2>
-              {selectedBill ? (
-                <div className="mt-6 rounded-2xl border bg-background p-4">
-                  <p className="text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    {t("openBill")}
-                  </p>
-                  <p className="mt-2 text-3xl font-semibold">
-                    {new Intl.NumberFormat(locale, {
-                      style: "currency",
-                      currency: selectedBill.currency,
-                    }).format(selectedBill.totalKurus / 100)}
-                  </p>
-                  <p className="mt-1 text-base text-muted-foreground">
-                    {t("items", { count: selectedBill.items?.length ?? 0 })}
-                  </p>
-                  <Link
-                    href={`/${locale}/bills?billId=${selectedBill.id}`}
-                    className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 py-2 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {t("continueBill")}
-                  </Link>
-                </div>
-              ) : (
-                <div className="mt-6 rounded-2xl border border-dashed p-4">
-                  <p className="text-base text-muted-foreground">
-                    {selectedTable.isActive ? t("freeBody") : t("inactiveBody")}
-                  </p>
-                  {canWrite && selectedTable.isActive && (
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="mt-4 w-full"
-                      onClick={() => void startBill(selectedTable.id)}
-                      disabled={openBill.isPending}
-                    >
-                      <ReceiptText aria-hidden="true" />
-                      {openBill.isPending ? t("openingBill") : t("openNewBill")}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-dashed p-5 text-base text-muted-foreground">
-              {t("selectBody")}
-            </div>
-          )}
-        </aside>
-      </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={Boolean(editor)}

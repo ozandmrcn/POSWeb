@@ -41,9 +41,9 @@ The web client already has the following relevant pieces:
   `OWNER` and staff have no role-specific home route.
 - The owner staff-management workspace and invite redemption flow exist.
 - Staff and owner profile hooks already target their separate backend routes.
-- The dashboard launcher includes Tables, Bills, Menu, Reports, Staff, Profile and Subscription.
+- The dashboard launcher includes Tables, Bills, Menu, Analytics, Staff, Profile and Subscription.
 - The bottom OS dock is intentionally stable and currently contains Dashboard, Tables, Bills, Menu,
-  Reports and Profile.
+  Analytics and Profile.
 - Hooks exist for receipts, invoices, stock and QR menus, but QR menus and stock do not yet have
   dedicated dashboard application surfaces. Invoice hooks are intended to live with the bill flow.
 - There is no backend business-settings endpoint for app visibility or receipt policy. A local-only
@@ -108,7 +108,7 @@ The dashboard remains the OS launcher, but the available applications become rol
 | Tables       | Owner, cashier, waiter                        | `/v1/tables`, bill open/move/read routes                    | Core app and dock                                   |
 | Bills        | Owner, cashier, waiter with role limits       | `/v1/bills`, items, discounts, payments, close/cancel/send  | Core app and dock                                   |
 | Menu         | Owner, cashier, waiter read/order use         | categories, products, barcode and image routes              | Core app and dock                                   |
-| Reports      | Owner, cashier                                | `/v1/reports/daily`, `/v1/reports/range`                    | Launcher; role-filtered                             |
+| Analytics    | Owner, cashier                                | `/v1/reports/daily`, `/v1/reports/range`                    | Launcher; role-filtered                             |
 | Staff        | Owner                                         | staff invites, members, role/status routes                  | Owner launcher only                                 |
 | My work      | Cashier, waiter                               | `/v1/auth/me`, staff profile, tables/bills/realtime         | Staff launcher; proposed route                      |
 | Profile      | Every active user                             | owner or staff profile route family                         | Core app and dock                                   |
