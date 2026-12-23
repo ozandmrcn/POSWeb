@@ -2569,3 +2569,14 @@ e-documents on closed bills, defaulting to hidden.
 - Viewports run: 320x568, 768x1024, 1024x768, 1280x800, in `en` and `tr` where the spec covers both.
 - Not verified: live backend, real devices, hosted environment, the remaining mandatory viewports.
 - Gotcha: locally Playwright reuses whatever listens on port 3001. If that is a dev server using `.env`, the specs run against the real backend.
+
+### Table order screen and floor cards (2026-12-23, owner request)
+- Changed: every table opens `/tables/{id}/order` (the duplicated locale in the URL caused a 404); the table detail pane is removed; floor cards are redesigned with the opener, the total and a clock that ticks every second. The order screen is rewritten: categories, search, barcode, quantity/remove/note controls, a local draft written only on Save, a leave warning, and receipt printing. The table "…" menu got its missing translations, real table names and a print sheet that is no longer blank.
+- Settings: the existing `barcodeEnabled` and `receiptActions` device settings also control the order screen.
+- Tests removed on purpose: `tables-sticky-pane.test.ts` and `tables-sticky-pane.spec.ts` covered only the pane the owner asked to remove. `order-entry.spec.ts` and five unit test files cover the new behavior.
+- Checks: lint, format, typecheck, i18n parity and build pass; unit 89 files / 678 tests pass; e2e against the mock backend, production build: 579 passed, 105 skipped by viewport or project conditions.
+- Mutation check: with the locale put back into the table link, two tests in `tables-page-content.test.tsx` fail; restored and green.
+- Viewports run (screenshots, no horizontal overflow): all 11 mandatory sizes, 844x390 landscape, and 640x400 as a stand-in for 200% zoom. Each size ran in one locale and one theme, not every combination.
+- Not verified: live backend, real devices, physical printers, camera barcode scanning, hosted environment.
+- Backend gaps: no endpoint changes the quantity of a saved line. Lowering a saved multi-unit line removes it and adds the rest again, so a line already sent to the kitchen may be sent again. Receipts, move, merge and cancel are OWNER/CASHIER only, so waiters do not see them. A bill emptied by a waiter keeps the table occupied until an owner or cashier cancels it.
+- Docs consulted: `docs/openapi.json`, `docs/POS-OPERATING-SYSTEM-DESIGN.md`, backend bill/receipt role guards (checked 2026-12-23).

@@ -388,6 +388,36 @@ const e2eProducts = [
     updatedAt: "2026-01-01T09:00:00.000Z",
   },
 ];
+const e2eCategories = [
+  { id: "category-e2e-hot", name: "Hot drinks" },
+  { id: "category-e2e-dessert", name: "Desserts" },
+].map((category) => ({
+  ...category,
+  station: "NONE",
+  isActive: true,
+  createdAt: "2026-01-01T09:00:00.000Z",
+  updatedAt: "2026-01-01T09:00:00.000Z",
+}));
+for (const [id, name, unitPriceKurus, categoryId, barcode] of [
+  ["product-e2e-tea", "Turkish tea", 5200, "category-e2e-hot", "8690000000029"],
+  ["product-e2e-salep", "Salep", 14000, "category-e2e-hot", "8690000000036"],
+  [
+    "product-e2e-cake",
+    "Chocolate cake with hazelnut",
+    19200,
+    "category-e2e-dessert",
+    "8690000000043",
+  ],
+]) {
+  e2eProducts.push({
+    ...e2eProducts[0],
+    id,
+    name,
+    unitPriceKurus,
+    categoryId,
+    barcodes: [barcode],
+  });
+}
 const e2eQrImageDataUrl =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 const e2ePublicQrMenu = {
@@ -431,6 +461,12 @@ function broadcastBillUpdated(businessId, bill, previousTableId = null) {
       pushWsPacket(client, packet);
     }
   }
+}
+
+/** True when `If-Match` was sent and no longer names the bill's version. */
+function staleVersion(request, bill) {
+  const sent = request.headers["if-match"];
+  return Boolean(sent) && Number(sent.replace(/\D/g, "")) !== bill.version;
 }
 
 function requireAuth(request, response) {
@@ -1020,6 +1056,26 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Order specs run in parallel, so each uses its own "table-order-*" id that
+  // is not on the shared floor list.
+  const singleTableMatch = path.match(/^\/v1\/tables\/([^/]+)$/);
+  if (singleTableMatch && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const id = singleTableMatch[1];
+    const table =
+      e2eTables.find((item) => item.id === id) ??
+      (id.startsWith("table-order-")
+        ? { ...e2eTables[0], id, name: "Garden 4" }
+        : null);
+    if (!table) {
+      sendError(response, 404, "NOT_FOUND", "Table not found.");
+      return;
+    }
+    sendJson(response, 200, table);
+    return;
+  }
+
   if (path === "/v1/table-requests" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -1113,7 +1169,7 @@ const server = createServer(async (request, response) => {
     const auth = requireAuth(request, response);
     if (!auth) return;
     sendJson(response, 200, {
-      data: [],
+      data: e2eCategories,
       meta: { nextCursor: null, hasMore: false },
     });
     return;
@@ -1381,6 +1437,9 @@ const server = createServer(async (request, response) => {
       totalKurus: 0,
       vatBreakdown: [],
       openedAt: new Date().toISOString(),
+      openDurationSeconds: 0,
+      openedByUserId: auth.user.id,
+      openedByUserName: auth.user.displayName ?? auth.user.name ?? "Demo Owner",
       closedAt: null,
       cancelledAt: null,
       cancellationReason: null,
@@ -1403,16 +1462,24 @@ const server = createServer(async (request, response) => {
       return;
     }
     const body = await readJson(request);
+    if (staleVersion(request, existing)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill changed.");
+      return;
+    }
+    sequence += 1;
+    const product =
+      e2eProducts.find((entry) => entry.id === body.productId) ??
+      e2eProducts[0];
     const item = {
-      id: `item-e2e-${sequence + 1}`,
-      productId: "product-e2e-coffee",
-      productName: body.barcode ? "Barcode coffee" : "Mock coffee",
-      unitPriceKurus: 1000,
+      id: `item-e2e-${sequence}`,
+      productId: product.id,
+      productName: body.barcode ? "Barcode coffee" : product.name,
+      unitPriceKurus: product.unitPriceKurus,
       vatRatePercent: 10,
       station: "BAR",
       quantity: Number(body.quantity ?? 1),
       note: body.note ?? null,
-      lineTotalKurus: Number(body.quantity ?? 1) * 1000,
+      lineTotalKurus: Number(body.quantity ?? 1) * product.unitPriceKurus,
     };
     const totalKurus = existing.items.reduce(
       (total, line) => total + line.lineTotalKurus,
@@ -1421,6 +1488,42 @@ const server = createServer(async (request, response) => {
     const updated = {
       ...existing,
       items: [...existing.items, item],
+      subtotalKurus: totalKurus,
+      totalKurus,
+      remainingTotalKurus: totalKurus - existing.paidTotalKurus,
+      version: existing.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    sendJson(response, 200, updated);
+    return;
+  }
+
+  const bulkRemoveMatch = path.match(
+    /^\/v1\/bills\/([^/]+)\/items\/bulk-remove$/,
+  );
+  if (bulkRemoveMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const existing = e2eBills.get(bulkRemoveMatch[1]);
+    if (!existing) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    const body = await readJson(request);
+    if (staleVersion(request, existing)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill changed.");
+      return;
+    }
+    const items = existing.items.filter(
+      (item) => !body.itemIds.includes(item.id),
+    );
+    const totalKurus = items.reduce(
+      (total, line) => total + line.lineTotalKurus,
+      0,
+    );
+    const updated = {
+      ...existing,
+      items,
       subtotalKurus: totalKurus,
       totalKurus,
       remainingTotalKurus: totalKurus - existing.paidTotalKurus,

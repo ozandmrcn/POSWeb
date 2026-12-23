@@ -46,14 +46,16 @@ test("two clients stay in sync via /ws bill.updated", async ({
     // Wait briefly for Socket.IO handshake on Client B before Client A mutates.
     await expect(pageB.getByText("Occupied")).toHaveCount(0);
 
-    // Client A selects Table 1 and opens a bill.
-    await pageA.getByRole("button", { name: /^Table 1\b/i }).click();
+    // Client A takes an order on Table 1; saving it opens the bill.
+    await pageA.getByRole("button", { name: /^Table 1, / }).click();
+    await pageA.getByRole("button", { name: /^Add Turkish tea/ }).click();
     const [openResponse] = await Promise.all([
       pageA.waitForResponse(
         (res) =>
-          res.url().includes("/v1/bills") && res.request().method() === "POST",
+          new URL(res.url()).pathname === "/v1/bills" &&
+          res.request().method() === "POST",
       ),
-      pageA.getByRole("button", { name: "Open new bill" }).click(),
+      pageA.getByRole("button", { name: "Save", exact: true }).click(),
     ]);
     expect(openResponse.status()).toBe(201);
     const openedBill = (await openResponse.json()) as { id: string };
@@ -62,6 +64,8 @@ test("two clients stay in sync via /ws bill.updated", async ({
     await expect(
       pageB.getByRole("button", { name: /^Table 1.*Occupied/i }),
     ).toBeVisible({ timeout: 10000 });
+
+    await expect(pageA.getByText("Order saved.")).toBeVisible();
 
     // Move the bill from Table 1 to Table 2 through the move dialog.
     await pageA.goto(`/en/bills?billId=${openedBill.id}`);

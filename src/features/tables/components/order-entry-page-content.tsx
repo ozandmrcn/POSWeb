@@ -1,98 +1,99 @@
 /*
- * Dedicated order entry view for a table (Web PLAN 16.9). Separate from the
- * bill payment workspace: it opens a table's open bill (or lets an owner /
- * cashier open one) and exposes the product catalog so lines can be added.
- * Payments, closing and receipts happen in the bill workspace reached through
- * the explicit "Continue to payment" action. Totals, versions and line
- * snapshots come from the server; nothing is recomputed here.
+ * Order screen of one table, built for a waiter holding a phone.
+ *
+ * Opening the screen changes nothing on the backend. Taps build a local draft
+ * and Save sends it: a free table gets its bill at that moment, so a table
+ * that was only looked at stays free. An occupied table shows its saved lines
+ * and the draft holds the increases, decreases and removals.
+ *
+ * Phone: products with a sticky order bar; the order opens as a bottom sheet.
+ * From md: products and the order side by side; from lg the categories become
+ * a third column. Payment, cancelling, moving and merging stay in the "…"
+ * menu and the bill workspace.
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ChevronUp, MoreHorizontal, Printer } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
-import {
-  Plus,
-  ReceiptText,
-  ShoppingBag,
-  Trash2,
-  MoreVertical,
-} from "lucide-react";
 import { Banner } from "@/components/banner";
+import { LiveDuration } from "@/components/live-duration";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
-import { ProductImage } from "@/components/product-image";
-import { formatMoney } from "@/lib/money";
-import type { BillItem } from "@/lib/api/types";
-import { ApiError } from "@/lib/api/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useMe } from "@/features/auth/hooks/use-me";
-import { useSessionState } from "@/lib/session/use-session-state";
-import { useGetTable } from "@/features/tables/hooks/use-get-table";
-import { useOpenBill } from "@/features/bills/hooks/use-open-bill";
-import { useGetBill } from "@/features/bills/hooks/use-get-bill";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
-import { useAddBillItem } from "@/features/bills/hooks/use-add-bill-item";
-import { useRemoveBillItem } from "@/features/bills/hooks/use-remove-bill-item";
-import { useListProducts } from "@/features/menu/hooks/use-list-products";
+import { useLookupProductByBarcode } from "@/features/menu/hooks/use-get-product-by-barcode";
+import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
+import { useListCategories } from "@/features/menu/hooks/use-list-categories";
+import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
+import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
+import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { useRouter } from "@/i18n/navigation";
+import { ApiError } from "@/lib/api/client";
+import type { Receipt } from "@/lib/api/types";
+import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { useSessionState } from "@/lib/session/use-session-state";
+import { useGetTable } from "../hooks/use-get-table";
+import { useListTables } from "../hooks/use-list-tables";
+import { useSaveTableOrder } from "../hooks/use-save-table-order";
+import {
+  EMPTY_ORDER_DRAFT,
+  addProduct,
+  buildOrderLines,
+  canDecrease,
+  decreaseLine,
+  estimatePendingKurus,
+  isDraftEmpty,
+  removeLine,
+  setPendingNote,
+  undoRemoval,
+  type OrderDraft,
+  type OrderLine,
+  type OrderProduct,
+} from "../order-draft";
+import { OrderCatalog } from "./order-catalog";
+import { OrderPanel } from "./order-panel";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
 
-function isAccessReadOnlyError(error: unknown): boolean {
-  return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
-}
+type Notice = { variant: "error" | "success"; text: string };
 
-function isVersionConflict(error: unknown): boolean {
-  return error instanceof ApiError && error.code === "VERSION_CONFLICT";
-}
+/** Characters a product barcode can contain; the backend checks the rest. */
+const BARCODE_PATTERN = /^[\w.-]{1,64}$/;
 
-function groupBillItems(
-  items: BillItem[],
-  imageByProductId: Map<string, string | null>,
-) {
-  const groups = new Map<
-    string,
-    {
-      productId: string | null;
-      productName: string;
-      unitPriceKurus: number;
-      quantity: number;
-      lineTotalKurus: number;
-      note: string | null;
-      imageUrl: string | null;
-      itemIds: string[];
-    }
-  >();
-  for (const item of items) {
-    const productId = item.productId as unknown as string | null;
-    const key = `${productId ?? item.productName}|${item.unitPriceKurus}`;
-    const existing = groups.get(key);
-    if (existing) {
-      existing.quantity += item.quantity;
-      existing.lineTotalKurus += item.lineTotalKurus;
-      existing.itemIds.push(item.id);
-      continue;
-    }
-    groups.set(key, {
-      productId,
-      productName: item.productName,
-      unitPriceKurus: item.unitPriceKurus,
-      quantity: item.quantity,
-      lineTotalKurus: item.lineTotalKurus,
-      note: (() => {
-        const note = item.note as string | null | undefined;
-        return typeof note === "string" && note.length > 0 ? note : null;
-      })(),
-      imageUrl: productId ? (imageByProductId.get(productId) ?? null) : null,
-      itemIds: [item.id],
-    });
+function saveErrorKey(error: unknown) {
+  if (!(error instanceof ApiError)) return "saveError" as const;
+  switch (error.code) {
+    case "VERSION_CONFLICT":
+      return "versionConflict" as const;
+    case "PRODUCT_INACTIVE":
+      return "productInactive" as const;
+    case "TABLE_OCCUPIED":
+      return "tableOccupied" as const;
+    case "TABLE_INACTIVE":
+      return "tableInactive" as const;
+    case "BILL_NOT_OPEN":
+      return "billNotOpen" as const;
+    case "CONFLICT":
+      return "paidConflict" as const;
+    case "OUTSIDE_WORKING_HOURS":
+      return "outsideHours" as const;
+    default:
+      return error.status === 403
+        ? ("writeDenied" as const)
+        : ("saveError" as const);
   }
-  return [...groups.values()];
 }
 
-interface OrderEntryPageContentProps {
-  tableId: string;
-}
-
-export function OrderEntryPageContent({ tableId }: OrderEntryPageContentProps) {
+export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const t = useTranslations("OrderEntryPage");
   const locale = useLocale();
   const router = useRouter();
@@ -101,409 +102,492 @@ export function OrderEntryPageContent({ tableId }: OrderEntryPageContentProps) {
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
-  const canWrite =
-    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
-    me.data?.businessStatus === "ACTIVE";
+  const enabled = signedIn && Boolean(businessId);
+  const { barcodeEnabled, receiptActions } = useLocalLauncherSettings();
 
-  const table = useGetTable(tableId, {
+  const table = useGetTable(tableId, { businessId, enabled });
+  const tableBills = useListBills({
     businessId,
-    enabled: signedIn && Boolean(businessId),
+    enabled,
+    status: "OPEN",
+    tableId,
+    limit: 1,
   });
-  const openBills = useListBills({
+  const products = useListAllProducts({ businessId, enabled });
+  const categories = useListCategories({
     businessId,
-    enabled: signedIn && Boolean(businessId),
+    enabled,
+    isActive: true,
+    limit: 200,
+  });
+  const saveOrder = useSaveTableOrder({ businessId });
+  const createReceipt = useCreateReceipt({ businessId });
+  const lookupBarcode = useLookupProductByBarcode({ businessId });
+
+  const [draft, setDraft] = useState(EMPTY_ORDER_DRAFT);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [printReceipt, setPrintReceipt] = useState<Receipt | null>(null);
+  /** Where to go once the user confirms losing the unsaved changes. */
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+
+  // The menu needs the whole floor; load it only when the menu is opened.
+  const allTables = useListTables({
+    businessId,
+    enabled: enabled && menuOpen,
+    limit: 100,
+  });
+  const allBills = useListBills({
+    businessId,
+    enabled: enabled && menuOpen,
     status: "OPEN",
     limit: 100,
   });
-  const billForTable =
-    openBills.data?.data.find(
-      (bill) => (bill.tableId as string | null) === tableId,
-    ) ?? null;
-  const openBill = useOpenBill({ businessId });
-  const billId = billForTable?.id;
-  const bill = useGetBill(billId, {
-    businessId,
-    enabled: signedIn && Boolean(businessId && billId),
-  });
-  const products = useListProducts({
-    businessId,
-    enabled: signedIn && Boolean(businessId),
-    isActive: true,
-    limit: 100,
-  });
-  const addItem = useAddBillItem({ businessId });
-  const removeItem = useRemoveBillItem({ businessId });
 
-  const [lineNote, setLineNote] = useState("");
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const productImageById = useMemo(
+  const bill = tableBills.data?.data[0] ?? null;
+  const lines = useMemo(
+    () => buildOrderLines(bill?.items ?? [], draft),
+    [bill?.items, draft],
+  );
+  const productById = useMemo(
+    () => new Map((products.data ?? []).map((item) => [item.id, item])),
+    [products.data],
+  );
+  const quantityByProduct = useMemo(() => {
+    const quantities = new Map<string, number>();
+    for (const line of lines) {
+      if (!line.productId || line.quantity === 0) continue;
+      quantities.set(
+        line.productId,
+        (quantities.get(line.productId) ?? 0) + line.quantity,
+      );
+    }
+    return quantities;
+  }, [lines]);
+  const discountedItemIds = useMemo(
     () =>
-      new Map(
-        (products.data?.data ?? []).map((product) => [
-          product.id,
-          typeof product.imageUrl === "string" ? product.imageUrl : null,
-        ]),
-      ),
-    [products.data?.data],
+      new Set(
+        (bill?.discounts ?? []).map((item) => item.billItemId as unknown),
+      ) as ReadonlySet<string>,
+    [bill?.discounts],
   );
 
-  const freeTables = useMemo(() => {
-    const occupiedTableIds = new Set<string>(
-      (openBills.data?.data ?? [])
-        .map((b) => b.tableId as string | null)
-        .filter((id): id is string => typeof id === "string" && id !== null),
-    );
-    return (table.data ? [table.data] : []).filter(
-      (t) => t.isActive && !occupiedTableIds.has(t.id),
-    );
-  }, [openBills.data?.data, table.data]);
+  const dirty = !isDraftEmpty(draft);
+  const saving = saveOrder.isPending;
 
-  const mergeTargets = useMemo(
-    () =>
-      (openBills.data?.data ?? []).filter(
-        (b) => b.id !== billId && b.status === "OPEN",
-      ),
-    [openBills.data?.data, billId],
+  const leaveTo = useCallback(
+    (target: string) => {
+      if (saving) return;
+      if (dirty) setLeaveTarget(target);
+      else router.push(target);
+    },
+    [dirty, router, saving],
   );
 
-  const loading =
-    !signedIn ||
-    me.isLoading ||
-    table.isLoading ||
-    openBills.isLoading ||
-    (billId ? bill.isLoading : false) ||
-    products.isLoading;
+  /*
+   * One wrong tap on the dock must not throw an order away. The dock belongs
+   * to the app shell, so its links are caught before the router sees them.
+   */
+  useEffect(() => {
+    if (!dirty) return;
+    const handleDockClick = (event: MouseEvent) => {
+      const link =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>("[data-os-dock] a")
+          : null;
+      if (!link || link.getAttribute("href")?.includes("#")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      // The router adds the locale itself; passing it twice ends in a 404.
+      leaveTo(link.pathname.replace(`/${locale}/`, "/"));
+    };
+    const handleUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    document.addEventListener("click", handleDockClick, true);
+    window.addEventListener("beforeunload", handleUnload);
+    return () => {
+      document.removeEventListener("click", handleDockClick, true);
+      window.removeEventListener("beforeunload", handleUnload);
+    };
+  }, [dirty, leaveTo, locale]);
 
-  if (loading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
-  }
-
-  if (me.isError || table.isError || openBills.isError || products.isError) {
+  if (me.isError || table.isError || tableBills.isError || products.isError) {
     return (
       <Banner variant="error" title={t("error")} description={t("errorBody")} />
     );
   }
+  if (!table.data || !tableBills.data || !products.data) {
+    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  }
 
-  const currentTable = table.data;
-  const currentBill = bill.data;
-  const hasOpenBill = Boolean(currentBill);
-  const canOpenOrder = canWrite && !hasOpenBill;
+  const role = me.data?.userRole;
+  const accessIsActive = me.data?.businessStatus === "ACTIVE";
+  // Role matrix from the backend: every role takes orders; receipts and bill
+  // management are OWNER/CASHIER only. The backend still answers 403.
+  const canManage = accessIsActive && (role === "OWNER" || role === "CASHIER");
+  const tableUsable = table.data.isActive || bill !== null;
+  const canEdit = accessIsActive && tableUsable;
 
-  const handleOpenOrder = async () => {
-    if (!currentTable || openBill.isPending) return;
-    setActionError(null);
-    try {
-      await openBill.mutateAsync({
-        tableId: currentTable.id,
-        billType: "DINE_IN",
-      });
-    } catch (err) {
-      if (isAccessReadOnlyError(err)) {
-        setActionError(t("writeDenied"));
-      } else {
-        setActionError(t("openBillError"));
+  const currency = bill?.currency ?? products.data[0]?.currency ?? "TRY";
+  const totalKurus =
+    (bill?.totalKurus ?? 0) + (dirty ? estimatePendingKurus(lines) : 0);
+  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const opener = bill?.openedByUserName as unknown;
+
+  const change = (update: (current: OrderDraft) => OrderDraft) => {
+    setNotice(null);
+    setDraft(update);
+  };
+  const pick = (product: OrderProduct) =>
+    change((current) => addProduct(current, product));
+
+  const canIncrease = (line: OrderLine) =>
+    line.pendingQuantity < 0 ||
+    line.savedQuantity === 0 ||
+    (line.productId !== null && productById.has(line.productId));
+  const increase = (line: OrderLine) => {
+    if (line.pendingQuantity < 0) {
+      change((current) => undoRemoval(current, line.key));
+      return;
+    }
+    // New units cost today's price, even when the saved line is older.
+    const product: OrderProduct = productById.get(line.productId ?? "") ?? {
+      id: line.productId ?? "",
+      name: line.productName,
+      unitPriceKurus: line.unitPriceKurus,
+    };
+    change((current) => addProduct(current, product, line.note));
+  };
+
+  const handleBarcode = async (code: string): Promise<boolean> => {
+    const fail = (
+      key: "barcodeNotFound" | "barcodeInactive" | "barcodeError",
+    ) => {
+      setNotice({ variant: "error", text: t(key) });
+      return false;
+    };
+    if (!BARCODE_PATTERN.test(code)) return fail("barcodeNotFound");
+    let product = products.data.find((item) => item.barcodes.includes(code));
+    if (!product) {
+      // Barcodes attached after the catalog was loaded are only known there.
+      try {
+        product = await lookupBarcode.mutateAsync(code);
+      } catch (error) {
+        const unknown =
+          error instanceof ApiError &&
+          (error.status === 404 || error.status === 400);
+        return fail(unknown ? "barcodeNotFound" : "barcodeError");
       }
+    }
+    if (!product.isActive) return fail("barcodeInactive");
+    pick(product);
+    setNotice({
+      variant: "success",
+      text: t("productAdded", { name: product.name }),
+    });
+    return true;
+  };
+
+  const handleSave = async () => {
+    if (!dirty || saving) return;
+    setNotice(null);
+    try {
+      await saveOrder.mutateAsync({
+        tableId,
+        bill,
+        draft,
+        onProgress: setDraft,
+      });
+      setNotice({ variant: "success", text: t("saved") });
+    } catch (error) {
+      setNotice({ variant: "error", text: t(saveErrorKey(error)) });
+    }
+    // The notice is on the page itself, which the sheet covers.
+    setSheetOpen(false);
+  };
+
+  const handlePrint = async () => {
+    if (!bill || createReceipt.isPending) return;
+    setNotice(null);
+    try {
+      setPrintReceipt(
+        await createReceipt.mutateAsync({
+          billId: bill.id,
+          kind: "BILL_SUMMARY",
+        }),
+      );
+    } catch (error) {
+      setNotice({
+        variant: "error",
+        text: t(
+          error instanceof ApiError && error.status === 403
+            ? "writeDenied"
+            : "printError",
+        ),
+      });
     }
   };
 
-  const handleAddItem = async (productId: string) => {
-    const current = currentBill;
-    if (!current || addItem.isPending) return;
-    setActionError(null);
-    try {
-      await addItem.mutateAsync({
-        billId: current.id,
-        productId,
-        quantity: 1,
-        note: lineNote.trim() || undefined,
-        version: current.version,
-      });
-      setLineNote("");
-    } catch (err) {
-      if (isVersionConflict(err)) {
-        void bill.refetch();
-        setActionError(t("versionConflict"));
-      } else if (isAccessReadOnlyError(err)) {
-        setActionError(t("writeDenied"));
-      } else {
-        setActionError(t("addError"));
+  const panel = (
+    <OrderPanel
+      lines={lines}
+      currency={currency}
+      totalKurus={totalKurus}
+      dirty={dirty}
+      canEdit={canEdit}
+      saving={saving}
+      emptyBill={bill !== null}
+      canIncrease={canIncrease}
+      canDecrease={(line) =>
+        canDecrease(
+          line,
+          productById.get(line.productId ?? ""),
+          discountedItemIds,
+        )
       }
-    }
-  };
-
-  const handleRemoveItem = async (itemId: string) => {
-    const current = currentBill;
-    if (!current || removeItem.isPending) return;
-    setActionError(null);
-    try {
-      await removeItem.mutateAsync({
-        billId: current.id,
-        itemId,
-        version: current.version,
-      });
-    } catch (err) {
-      if (isVersionConflict(err)) {
-        void bill.refetch();
-        setActionError(t("versionConflict"));
-      } else if (isAccessReadOnlyError(err)) {
-        setActionError(t("writeDenied"));
-      } else {
-        setActionError(t("removeError"));
+      onIncrease={increase}
+      onDecrease={(line) => change((current) => decreaseLine(current, line))}
+      onRemove={(line) => change((current) => removeLine(current, line))}
+      onNote={(line, note) =>
+        change((current) => setPendingNote(current, line.key, note))
       }
-    }
-  };
-
-  const groupedItems = groupBillItems(
-    currentBill?.items ?? [],
-    productImageById,
+      onSave={() => void handleSave()}
+      onContinueToPayment={
+        canManage && bill && bill.items.length > 0 && !dirty
+          ? () => router.push(`/bills?billId=${bill.id}`)
+          : undefined
+      }
+    />
   );
 
-  const currency = currentBill?.currency ?? "TRY";
-  const formatMoneyBill = (amountKurus: number) =>
-    formatMoney(amountKurus, currency, locale);
-
-  const continueToPayment = () => {
-    if (currentBill) router.push(`/bills?billId=${currentBill.id}`);
-  };
-
-  const handleActionComplete = () => {
-    setMenuOpen(false);
-  };
-
   return (
-    <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7">
-      <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            {t("eyebrow")}
-          </p>
-          <h1 className="mt-2 break-words text-3xl font-semibold sm:text-4xl">
-            {currentTable?.name ?? t("orderEntry")}
+    <main
+      data-order-entry="true"
+      className="mx-auto flex min-h-full w-full max-w-[1600px] min-w-0 flex-col px-3 pt-3 md:h-full md:gap-3 md:px-4"
+    >
+      <header className="flex min-w-0 shrink-0 items-center gap-2">
+        <Button
+          type="button"
+          size="icon-lg"
+          variant="outline"
+          className="rounded-2xl"
+          aria-label={t("back")}
+          disabled={saving}
+          onClick={() => leaveTo("/tables")}
+        >
+          <ArrowLeft aria-hidden="true" className="size-6" />
+        </Button>
+        <div className="min-w-0 flex-1 px-1">
+          <h1 className="truncate text-xl leading-tight font-semibold sm:text-2xl">
+            {table.data.name}
           </h1>
-          <p className="mt-2 max-w-prose text-base text-muted-foreground">
-            {t("body")}
+          <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+            {bill ? (
+              <>
+                {typeof opener === "string" && opener && (
+                  <>
+                    <span className="truncate">{opener}</span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                )}
+                {typeof bill.openDurationSeconds === "number" && (
+                  <LiveDuration
+                    seconds={bill.openDurationSeconds}
+                    asOf={tableBills.dataUpdatedAt}
+                  />
+                )}
+              </>
+            ) : (
+              t("newOrder")
+            )}
           </p>
         </div>
-        <div className="flex items-end gap-2">
-          {canOpenOrder && (
+        {canManage && receiptActions && (
+          <Button
+            type="button"
+            size="icon-lg"
+            variant="outline"
+            className="rounded-2xl"
+            aria-label={t("print")}
+            title={t("print")}
+            // A receipt shows the saved bill, so unsaved changes come first.
+            disabled={
+              !bill ||
+              bill.items.length === 0 ||
+              dirty ||
+              saving ||
+              createReceipt.isPending
+            }
+            onClick={() => void handlePrint()}
+          >
+            <Printer aria-hidden="true" className="size-6" />
+          </Button>
+        )}
+        {canManage && bill && (
+          <Button
+            type="button"
+            size="icon-lg"
+            variant="outline"
+            className="rounded-2xl"
+            aria-label={t("tableActions")}
+            disabled={dirty || saving}
+            onClick={() => setMenuOpen(true)}
+          >
+            <MoreHorizontal aria-hidden="true" className="size-6" />
+          </Button>
+        )}
+      </header>
+
+      {!canEdit && (
+        <Banner
+          variant="warning"
+          title={accessIsActive ? t("tableInactive") : t("readOnly")}
+          className="mt-3 shrink-0 md:mt-0"
+        />
+      )}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 md:flex-row">
+        <OrderCatalog
+          products={products.data}
+          categories={categories.data?.data ?? []}
+          quantityByProduct={quantityByProduct}
+          barcodeEnabled={barcodeEnabled}
+          disabled={!canEdit || saving}
+          onPick={pick}
+          onBarcode={handleBarcode}
+        />
+        <aside
+          aria-label={t("order")}
+          className="hidden min-h-0 w-[20rem] shrink-0 flex-col rounded-3xl border bg-card p-3 shadow-sm md:flex xl:w-[24rem]"
+        >
+          {panel}
+        </aside>
+      </div>
+
+      {/* Results appear next to the thumb, so they are visible at any scroll
+          position. From md only the notice remains here. */}
+      <div
+        data-order-bar="true"
+        className={cn(
+          "sticky bottom-0 z-30 -mx-3 mt-auto flex shrink-0 flex-col gap-2 border-t bg-background/95 px-3 py-2 backdrop-blur md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none",
+          !notice && "md:hidden",
+        )}
+      >
+        {notice && <Banner variant={notice.variant} title={notice.text} />}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            aria-label={t("showOrder")}
+            onClick={() => setSheetOpen(true)}
+            className="flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-2xl border bg-card px-3 text-left active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm text-muted-foreground">
+                {t("lineCount", { count: itemCount })}
+              </span>
+              <span className="block truncate text-base leading-tight font-bold tabular-nums">
+                {dirty && "≈ "}
+                {formatMoney(totalKurus, currency, locale)}
+              </span>
+            </span>
+            <ChevronUp aria-hidden="true" className="size-5 shrink-0" />
+          </button>
+          {canEdit && (
             <Button
               type="button"
               size="lg"
-              disabled={openBill.isPending}
-              onClick={handleOpenOrder}
+              className="h-14 rounded-2xl px-5 text-lg font-semibold"
+              disabled={!dirty || saving}
+              onClick={() => void handleSave()}
             >
-              <ShoppingBag aria-hidden="true" />
-              {openBill.isPending ? t("openingOrder") : t("openOrder")}
+              {saving ? t("saving") : t("save")}
             </Button>
           )}
-          {hasOpenBill && (
-            <>
-              <Button type="button" size="lg" onClick={continueToPayment}>
-                <ReceiptText aria-hidden="true" />
-                {t("continueToPayment")}
-              </Button>
-              {canWrite && (
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  aria-label={t("tableActions")}
-                  onClick={() => setMenuOpen(true)}
-                >
-                  <MoreVertical aria-hidden="true" className="size-4" />
-                </Button>
-              )}
-            </>
-          )}
         </div>
-      </header>
+      </div>
 
-      {actionError && <Banner variant="error" title={actionError} />}
+      <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
+        <DialogContent
+          closeLabel={t("close")}
+          className="flex h-[85dvh] flex-col overflow-hidden rounded-t-3xl md:hidden"
+        >
+          <DialogHeader className="shrink-0 pr-12">
+            <DialogTitle className="text-xl leading-tight font-semibold">
+              {table.data.name}
+            </DialogTitle>
+            <DialogDescription>
+              {t("lineCount", { count: itemCount })}
+            </DialogDescription>
+          </DialogHeader>
+          {panel}
+        </DialogContent>
+      </Dialog>
 
-      {!hasOpenBill && canOpenOrder && (
-        <section className="grid min-h-72 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center shadow-sm">
-          <div>
-            <ShoppingBag
-              className="mx-auto size-12 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <h2 className="mt-4 text-xl font-semibold">
-              {t("noOpenBillTitle")}
-            </h2>
-            <p className="mt-2 max-w-prose text-base text-muted-foreground">
-              {t("noOpenBillBody")}
-            </p>
-          </div>
-        </section>
-      )}
+      <Dialog
+        open={leaveTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setLeaveTarget(null);
+        }}
+      >
+        <DialogContent closeLabel={t("close")}>
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-xl leading-tight font-semibold">
+              {t("leaveTitle")}
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              {t("leaveBody")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              size="lg"
+              variant="destructive"
+              onClick={() => leaveTarget && router.push(leaveTarget)}
+            >
+              {t("leaveDiscard")}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => setLeaveTarget(null)}
+            >
+              {t("leaveStay")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      {hasOpenBill && (
-        <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.3fr)]">
-          <section className="min-w-0 rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
-            <div className="mb-4 flex items-center gap-3">
-              <ShoppingBag aria-hidden="true" className="size-5 text-primary" />
-              <div>
-                <h2 className="text-lg font-semibold">{t("menuTitle")}</h2>
-                <p className="text-sm text-muted-foreground">{t("menuBody")}</p>
-              </div>
-            </div>
-            <div className="relative mt-2">
-              <input
-                value={lineNote}
-                onChange={(event) => setLineNote(event.target.value)}
-                maxLength={120}
-                placeholder={t("notePlaceholder")}
-                className="min-h-12 w-full rounded-2xl border bg-background pl-10 pr-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              <Plus
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
-              />
-            </div>
-            <div className="mt-4 grid max-h-[34rem] gap-2 overflow-y-auto pr-1">
-              {(products.data?.data ?? []).map((product) => (
-                <button
-                  key={product.id}
-                  type="button"
-                  disabled={!currentBill || addItem.isPending || !canWrite}
-                  onClick={() => void handleAddItem(product.id)}
-                  className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border bg-background p-3 text-left transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <span className="flex min-w-0 items-center gap-3">
-                    <ProductImage
-                      src={
-                        typeof product.imageUrl === "string"
-                          ? product.imageUrl
-                          : null
-                      }
-                      alt={product.name}
-                      sizes="56px"
-                      className="w-14 shrink-0"
-                    />
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">
-                        {product.name}
-                      </span>
-                      <span className="mt-1 block text-sm text-muted-foreground">
-                        {formatMoneyBill(product.unitPriceKurus)}
-                      </span>
-                    </span>
-                  </span>
-                  <Plus
-                    aria-hidden="true"
-                    className="size-5 shrink-0 text-primary"
-                  />
-                </button>
-              ))}
-              {(products.data?.data ?? []).length === 0 && (
-                <p className="rounded-2xl border border-dashed p-5 text-center text-base text-muted-foreground">
-                  {t("noProducts")}
-                </p>
-              )}
-            </div>
-          </section>
-
-          <section className="min-w-0 rounded-3xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
-                  {t("currentOrderEyebrow")}
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold">
-                  {currentBill?.tableId
-                    ? t("tableName", {
-                        name:
-                          currentTable?.name ??
-                          (typeof currentBill.tableId === "string"
-                            ? currentBill.tableId
-                            : String(currentBill.tableId ?? "")),
-                      })
-                    : t("orderEntry")}
-                </h2>
-              </div>
-            </div>
-            <div className="mt-4 grid gap-2">
-              {groupedItems.map((group) => (
-                <article
-                  key={group.productId ?? group.productName}
-                  className="rounded-2xl border bg-background p-2.5 sm:p-3"
-                >
-                  <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center justify-between">
-                    <div className="min-w-0 flex-1">
-                      <ProductImage
-                        src={group.imageUrl}
-                        alt={group.productName}
-                        sizes="48px"
-                        className="size-10 shrink-0 rounded-xl"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">
-                          {group.productName}
-                        </p>
-                        {group.note && (
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            {group.note}
-                          </p>
-                        )}
-                        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground tabular-nums">
-                          <span>{group.quantity}</span>
-                          <span>×</span>
-                          <span>{formatMoneyBill(group.unitPriceKurus)}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <span className="font-semibold">
-                        {formatMoneyBill(group.lineTotalKurus)}
-                      </span>
-                      {canWrite && (
-                        <button
-                          type="button"
-                          aria-label={t("removeItem", {
-                            name: group.productName,
-                          })}
-                          onClick={() =>
-                            void handleRemoveItem(group.itemIds[0])
-                          }
-                          disabled={addItem.isPending || removeItem.isPending}
-                          className="touch-target inline-flex items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              ))}
-              {currentBill?.items.length === 0 && (
-                <div className="rounded-2xl border border-dashed p-5 text-center text-base text-muted-foreground">
-                  {t("noItems")}
-                </div>
-              )}
-            </div>
-            <div className="mt-5 rounded-2xl bg-primary/10 p-4">
-              <div className="flex items-center justify-between gap-3 text-xl font-semibold">
-                <span>{t("total")}</span>
-                <span>{formatMoneyBill(currentBill?.totalKurus ?? 0)}</span>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
-
-      {hasOpenBill && currentBill && canWrite && (
+      {menuOpen && bill && canManage && (
         <TableBillActionsMenu
-          bill={currentBill}
+          bill={bill}
           businessId={businessId}
-          open={menuOpen}
+          open
           onOpenChange={setMenuOpen}
-          freeTables={freeTables}
-          mergeTargets={mergeTargets}
-          onActionComplete={handleActionComplete}
+          freeTables={(allTables.data?.data ?? []).filter(
+            (item) =>
+              item.isActive &&
+              item.id !== tableId &&
+              !(allBills.data?.data ?? []).some(
+                (other) => (other.tableId as unknown) === item.id,
+              ),
+          )}
+          mergeTargets={(allBills.data?.data ?? []).filter(
+            (other) => other.id !== bill.id,
+          )}
+          tableNames={
+            new Map(
+              (allTables.data?.data ?? [table.data]).map((item) => [
+                item.id,
+                item.name,
+              ]),
+            )
+          }
+          showPrint={receiptActions}
+          // Moving, merging or cancelling frees this table: back to the floor.
+          onActionComplete={() => router.push("/tables")}
         />
       )}
+      <ReceiptPrintSheet receipt={printReceipt} />
     </main>
   );
 }

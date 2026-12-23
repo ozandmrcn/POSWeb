@@ -70,7 +70,7 @@ Each screen is a first-party tool, not a recolored copy of the dashboard.
 | Screen           | Mental model               | Primary question                              | Signature interaction                         |
 | ---------------- | -------------------------- | --------------------------------------------- | --------------------------------------------- |
 | Dashboard        | Command center             | What needs attention now?                     | Scan the shift, floor pulse and quick actions |
-| Tables           | Live floor map             | Which table needs service?                    | See status at a glance and open a bill        |
+| Tables           | Live floor map             | Which table needs service?                    | Tap a table to open its order screen          |
 | Bills            | Transaction workspace      | What is on this account?                      | Add, review, move, pay or close safely        |
 | Menu             | Catalog studio             | What can we sell today?                       | Browse, search and manage categories/products |
 | Analytics        | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
@@ -131,6 +131,24 @@ The dashboard should not lead with revenue, table occupancy, charts or a hero CT
 their first-party applications. A later dashboard contract may add small widgets, but widgets must not
 turn the home screen back into a generic report grid.
 
+### Tables and the order screen
+
+Tables is only the floor map: there is no detail pane. Every table, free or occupied, opens its own
+order screen (`/tables/{id}/order`) with one tap. An occupied card shows the table name, who opened
+the bill, the total and a clock that ticks every second; "…" holds the less frequent actions.
+
+The order screen is the waiter's tool and is designed for a phone in one hand first:
+
+- Phone: search, categories and large product tiles, with the item count, total and Save in a bar above
+  the dock. The bar opens the order as a bottom sheet.
+- Tablet and desktop: products on the left, the order always visible on the right; from `lg` the
+  categories become their own column.
+- Phone held sideways: total and Save share one row, and search and categories share another.
+- Changes are a local draft until Save. Opening a free table and leaving creates nothing. Leaving with
+  unsaved changes asks first. While there are unsaved changes the total is labelled as an estimate,
+  because only the backend knows the exact amount.
+- Barcode entry and receipt printing follow the device settings. Printing is always a user action.
+
 ### Payment as a POS application
 
 Payment is a focused transaction app inside Bills, not a generic form or SaaS checkout page. Its
@@ -148,18 +166,18 @@ them in ad hoc text.
 The rules in `AGENTS.md` are binding. This brief adds the product composition:
 
 - Phone: one focused column, floating bottom OS dock, full-screen sheets/drawers, primary actions in
-  the thumb zone. Never make a user decode a dense desktop dashboard on a phone. For split master/detail
-  tools that collapse to a single column (such as `/tables`), the active detail workspace uses reverse
-  sticky (`sticky bottom-0`) directly above the bottom OS dock so it stays reachable during scroll
-  and settles cleanly at the end of the list without covering the last item when scrolled to the bottom.
+  the thumb zone. Never make a user decode a dense desktop dashboard on a phone. When a tool has a
+  running result (such as the order screen), its summary and primary action use reverse sticky
+  (`sticky bottom-0`) directly above the bottom OS dock, so they stay reachable during scroll and
+  never cover the last item when scrolled to the bottom.
 - Tablet portrait: two-pane composition where useful, with the shared bottom OS dock and a clear
   list/detail or floor/activity relationship. Cards can become wider and more visual.
 - Tablet landscape: three-pane POS rhythm where the screen supports it: floor/tables, active bill or
   task, and menu/detail, above the shared bottom OS dock. Preserve readable touch targets and avoid
   cramped desktop tables.
 - Desktop: denser information and more simultaneous context above the same floating bottom OS dock,
-  keeping the same route mental models and primary actions without a left sidebar. Side detail panes
-  (such as `/tables` table workspace) stay sticky (`sticky top-...`) while scrolling the main grid.
+  keeping the same route mental models and primary actions without a left sidebar. Side panes
+  (such as the order on the order screen) stay visible while the main grid scrolls.
 - All sizes: Turkish copy may grow significantly, 320px must not scroll horizontally, zoom must remain
   enabled, and orientation changes must not destroy the current task.
 

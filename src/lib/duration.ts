@@ -58,3 +58,19 @@ export function formatDuration(
   }
   return translate("durationSeconds", { count: parts.seconds });
 }
+
+/** Formats elapsed seconds as a `HH:MM:SS` clock for live counters. */
+export function formatClock(seconds: number): string {
+  const {
+    hours,
+    minutes,
+    seconds: rest,
+  } = splitDuration(seconds) ?? {
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  };
+  return [hours, minutes, rest]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}

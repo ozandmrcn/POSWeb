@@ -11,7 +11,12 @@
  */
 "use client";
 
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { ApiClient } from "@/lib/api/client";
 import type { Product } from "@/lib/api/types";
 import {
@@ -55,5 +60,23 @@ export function useGetProductByBarcode(
   return useQuery({
     ...getProductByBarcodeQueryOptions(code ?? "", options),
     enabled: (options.enabled ?? true) && Boolean(code),
+  });
+}
+
+/**
+ * Event-driven variant for scanners: the lookup starts from a scan or Enter,
+ * not from render, and shares the cache entry of the query above.
+ */
+export function useLookupProductByBarcode(
+  options: GetProductByBarcodeOptions = {},
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) =>
+      queryClient.fetchQuery({
+        ...getProductByBarcodeQueryOptions(code, options),
+        // An unknown barcode is an answer, not a failure worth repeating.
+        retry: false,
+      }),
   });
 }

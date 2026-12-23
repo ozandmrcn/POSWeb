@@ -9,6 +9,8 @@
  * yet, so it renders as a disabled unavailable state rather than pretending to
  * work. Printing is always explicit and user-triggered (a non-fiscal
  * `BILL_SUMMARY` snapshot), never automatic.
+ * The print sheet stays mounted with the menu, so the menu is not closed after
+ * printing.
  */
 "use client";
 
@@ -26,12 +28,13 @@ import {
 } from "@/components/ui/dialog";
 import { formatMoney } from "@/lib/money";
 import { parseKurus } from "@/lib/money";
-import type { Bill, Table } from "@/lib/api/types";
+import type { Bill, Receipt, Table } from "@/lib/api/types";
 import { ApiError } from "@/lib/api/client";
 import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMoveBill } from "@/features/bills/hooks/use-move-bill";
 import { useRecordBillPayment } from "@/features/bills/hooks/use-record-bill-payment";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
+import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
 import type { CashSettlement } from "@/features/bills/hooks/use-record-bill-payment";
 
@@ -52,6 +55,10 @@ interface TableBillActionsMenuProps {
   onOpenChange: (open: boolean) => void;
   freeTables: Table[];
   mergeTargets: Bill[];
+  /** Table names by id; bills only carry the table id. */
+  tableNames: ReadonlyMap<string, string>;
+  /** Device preference: hides the print action when receipts are off. */
+  showPrint: boolean;
   onActionComplete: () => void;
 }
 
@@ -66,12 +73,15 @@ export function TableBillActionsMenu({
   onOpenChange,
   freeTables,
   mergeTargets,
+  tableNames,
+  showPrint,
   onActionComplete,
 }: TableBillActionsMenuProps) {
   const t = useTranslations("TablesPage");
   const locale = useLocale();
   const [action, setAction] = useState<MenuAction>(null);
   const [error, setError] = useState<string | null>(null);
+  const [printReceipt, setPrintReceipt] = useState<Receipt | null>(null);
 
   const cancelBill = useCancelBill({ businessId });
   const moveBill = useMoveBill({ businessId });
@@ -94,7 +104,10 @@ export function TableBillActionsMenu({
   const formatMoneyBill = (amountKurus: number) =>
     formatMoney(amountKurus, bill.currency ?? "TRY", locale);
 
-  const tableName = typeof bill.tableId === "string" ? bill.tableId : null;
+  const tableName =
+    typeof bill.tableId === "string"
+      ? (tableNames.get(bill.tableId) ?? null)
+      : null;
 
   const handleCancel = async (reason: string) => {
     setError(null);
@@ -206,11 +219,7 @@ export function TableBillActionsMenu({
       });
       // Receipt printing is always an explicit user action. The user opened
       // this menu and chose print, so print the returned snapshot now.
-      if (receipt) {
-        void window.print();
-      }
-      onActionComplete();
-      onOpenChange(false);
+      setPrintReceipt(receipt);
     } catch (err) {
       if (isAccessReadOnlyError(err)) {
         setError(t("writeDenied"));
@@ -259,15 +268,10 @@ export function TableBillActionsMenu({
             {t("tableActions")}
           </p>
           <DialogTitle className="text-xl font-semibold">
-            {tableName
-              ? t("tableName", { name: tableName })
-              : t("currentOrder")}
+            {tableName ?? t("currentOrder")}
           </DialogTitle>
           <DialogDescription>
-            {formatMoneyBill(bill.totalKurus ?? 0)} ·{" "}
-            {t("versionLabel", {
-              version: bill.version,
-            })}
+            {formatMoneyBill(bill.totalKurus ?? 0)}
           </DialogDescription>
         </DialogHeader>
 
@@ -332,16 +336,18 @@ export function TableBillActionsMenu({
                   {t("quickPay")}
                   {remaining > 0 ? ` (${formatMoneyBill(remaining)})` : null}
                 </Button>
-                <Button
-                  type="button"
-                  size="lg"
-                  disabled={busy || printDisabled}
-                  className="min-h-12 w-full justify-between"
-                  onClick={handlePrint}
-                >
-                  <ReceiptText className="size-4 mr-2" aria-hidden="true" />
-                  {t("printReceipt")}
-                </Button>
+                {showPrint && (
+                  <Button
+                    type="button"
+                    size="lg"
+                    disabled={busy || printDisabled}
+                    className="min-h-12 w-full justify-between"
+                    onClick={handlePrint}
+                  >
+                    {t("printReceipt")}
+                    <ReceiptText className="size-4" aria-hidden="true" />
+                  </Button>
+                )}
                 <Button
                   type="button"
                   size="lg"
@@ -416,6 +422,7 @@ export function TableBillActionsMenu({
             {action === "merge" && (
               <MergeForm
                 targets={mergeTargets}
+                tableNames={tableNames}
                 currency={currency}
                 onSubmit={handleMerge}
                 busy={mergeBill.isPending}
@@ -442,6 +449,7 @@ export function TableBillActionsMenu({
             </DialogFooter>
           </>
         )}
+        <ReceiptPrintSheet receipt={printReceipt} />
       </DialogContent>
     </Dialog>
   );
@@ -483,16 +491,6 @@ function CancelForm({
         {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
       <div className="flex justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => {
-            // reset handled by parent back navigation
-          }}
-        >
-          {t("cancel")}
-        </Button>
         <Button
           type="submit"
           size="lg"
@@ -539,16 +537,6 @@ function MoveForm({
         <p className="text-sm text-muted-foreground">{t("noFreeTables")}</p>
       )}
       <div className="flex justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => {
-            // reset handled by parent back navigation
-          }}
-        >
-          {t("cancel")}
-        </Button>
         <Button
           type="button"
           size="lg"
@@ -651,16 +639,6 @@ function PayForm({
         )}
       </div>
       <div className="flex justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => {
-            // reset handled by parent back navigation
-          }}
-        >
-          {t("cancel")}
-        </Button>
         <Button type="submit" size="lg" disabled={busy}>
           {busy ? t("recordingPayment") : t("recordPayment")}
         </Button>
@@ -671,11 +649,13 @@ function PayForm({
 
 function MergeForm({
   targets,
+  tableNames,
   currency,
   onSubmit,
   busy,
 }: {
   targets: Bill[];
+  tableNames: ReadonlyMap<string, string>;
   currency: string;
   onSubmit: (targetBillId: string, targetVersion?: number) => void;
   busy: boolean;
@@ -700,12 +680,12 @@ function MergeForm({
           <option value="">{t("mergeTarget")}</option>
           {targets.map((target) => {
             const targetTableName =
-              typeof target.tableId === "string" ? target.tableId : null;
+              typeof target.tableId === "string"
+                ? tableNames.get(target.tableId)
+                : undefined;
             return (
               <option key={target.id} value={target.id}>
-                {targetTableName
-                  ? t("tableName", { name: targetTableName })
-                  : t("currentOrder")}
+                {targetTableName ?? t("currentOrder")}
                 {` · ${formatMoneyBill(target.totalKurus ?? 0)}`}
               </option>
             );
@@ -716,16 +696,6 @@ function MergeForm({
         <p className="text-sm text-muted-foreground">{t("noMergeTargets")}</p>
       )}
       <div className="flex justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => {
-            // reset handled by parent back navigation
-          }}
-        >
-          {t("cancel")}
-        </Button>
         <Button
           type="button"
           size="lg"

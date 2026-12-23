@@ -14,7 +14,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { expectNoHorizontalOverflow } from "./overflow";
 
-const MOCK_BACKEND = "http://localhost:3199";
+const MOCK_BACKEND = `http://localhost:${process.env.MOCK_BACKEND_PORT ?? 3199}`;
 
 const TEXT = {
   en: {
