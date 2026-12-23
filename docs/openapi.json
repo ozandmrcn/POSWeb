@@ -3953,6 +3953,228 @@
         "tags": ["order"]
       }
     },
+    "/v1/table-activity": {
+      "get": {
+        "operationId": "TableActivityController_list",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "Only entries created at or after this time",
+            "schema": { "format": "date-time", "type": "string" }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Only entries created at or before this time",
+            "schema": { "format": "date-time", "type": "string" }
+          },
+          {
+            "name": "tableId",
+            "required": false,
+            "in": "query",
+            "description": "Only entries that touched this table",
+            "schema": { "format": "uuid", "type": "string" }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BILL_MOVED",
+                "BILL_TRANSFERRED",
+                "TABLES_LINKED",
+                "TABLES_UNLINKED"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Opaque cursor from the previous page meta.nextCursor",
+            "schema": { "maxLength": 512, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTableActivityResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "The role lacks the TABLE_ACTIVITY_READ permission."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List table activity (bill moves, transfers, links), newest first",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-groups": {
+      "post": {
+        "operationId": "TableGroupsController_link",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required key for safe replay. The same key returns the same result for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTableGroupRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableGroupResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": {
+            "description": "The role lacks the TABLES_LINK permission."
+          },
+          "404": { "description": "A table is not in this business." },
+          "409": {
+            "description": "VERSION_CONFLICT when an open bill or a group changed since the client read it."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Link tables so they share one open bill (open bills on them are combined)",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-groups/{groupId}/unlink-preview": {
+      "get": {
+        "operationId": "TableGroupsController_previewUnlink",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "keepTableId",
+            "required": true,
+            "in": "query",
+            "description": "The member that keeps the shared bill with everything added while linked.",
+            "schema": { "format": "uuid", "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UnlinkPreviewDto" }
+              }
+            }
+          },
+          "403": {
+            "description": "The role lacks the TABLES_LINK permission."
+          },
+          "404": { "description": "No active group with this id." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Show what unlinking would leave on every table; clients never compute the split",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-groups/{groupId}/unlink": {
+      "post": {
+        "operationId": "TableGroupsController_unlink",
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Required key for safe replay. The same key returns the same result for 24 hours.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The group version the client last read.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlinkTableGroupRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlinkTableGroupResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The role lacks the TABLES_LINK permission."
+          },
+          "404": { "description": "No active group with this id." },
+          "409": {
+            "description": "VERSION_CONFLICT when the group changed; UNLINK_PAYMENT_EXCEEDS_BILL (details.tableIds) when a resulting bill would be paid above its total."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Unlink a group: every table gets its own bill back, the kept table keeps what was added while linked",
+        "tags": ["order"]
+      }
+    },
     "/v1/reports/daily": {
       "get": {
         "operationId": "ReportsController_getDaily",
@@ -6578,6 +6800,23 @@
         },
         "required": ["name"]
       },
+      "TableGroupRefDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "number",
+            "example": 1,
+            "description": "Group version, sent back as If-Match when unlinking"
+          },
+          "tableIds": {
+            "description": "Every table in the group, including this one",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          }
+        },
+        "required": ["id", "version", "tableIds"]
+      },
       "TableDto": {
         "type": "object",
         "properties": {
@@ -6612,6 +6851,12 @@
             "nullable": true,
             "example": 1845,
             "description": "Elapsed seconds since the current open bill was opened, or null when idle."
+          },
+          "group": {
+            "nullable": true,
+            "description": "The linked-table group this table is in, or null. Every member reports the shared bill as openBillId.",
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/TableGroupRefDto" }]
           }
         },
         "required": [
@@ -7015,6 +7260,11 @@
             "nullable": true,
             "description": "The table this bill is open on; null for TAKEAWAY/COUNTER bills without a table"
           },
+          "tableIds": {
+            "description": "Every table this bill serves: all members while its tables are linked, [tableId] otherwise, [] without a table",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          },
           "status": {
             "type": "string",
             "enum": ["OPEN", "CLOSED", "CANCELLED"],
@@ -7177,6 +7427,7 @@
         "required": [
           "id",
           "tableId",
+          "tableIds",
           "status",
           "paymentMethod",
           "currency",
@@ -7460,7 +7711,9 @@
               "BILL_MOVED",
               "BILL_MERGED",
               "BILL_CLOSED",
-              "BILL_CANCELLED"
+              "BILL_CANCELLED",
+              "TABLES_LINKED",
+              "TABLES_UNLINKED"
             ]
           },
           "actorUserId": {
@@ -8284,6 +8537,230 @@
         },
         "required": ["data", "meta"]
       },
+      "TableActivityDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "action": {
+            "type": "string",
+            "enum": [
+              "BILL_MOVED",
+              "BILL_TRANSFERRED",
+              "TABLES_LINKED",
+              "TABLES_UNLINKED"
+            ]
+          },
+          "actorUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actorUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true
+          },
+          "billId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The bill the action moved or transferred, when there is one"
+          },
+          "groupId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The table group, for link and unlink actions"
+          },
+          "tableIds": {
+            "description": "Every table the action touched",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          },
+          "details": {
+            "type": "object",
+            "nullable": true,
+            "description": "Table ids with name snapshots taken when the action happened, and other action details"
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "action",
+          "actorUserId",
+          "actorUserName",
+          "billId",
+          "groupId",
+          "tableIds",
+          "createdAt"
+        ]
+      },
+      "ListTableActivityResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableActivityDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/OrderListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "BillVersionRefDto": {
+        "type": "object",
+        "properties": {
+          "billId": { "type": "string", "format": "uuid" },
+          "version": { "type": "number", "minimum": 1, "example": 3 }
+        },
+        "required": ["billId", "version"]
+      },
+      "CreateTableGroupRequestDto": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The table where the action started. It becomes the anchor of the shared bill."
+          },
+          "tableIds": {
+            "description": "The other tables to link. A table already in a group brings its whole group.",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          },
+          "billVersions": {
+            "description": "The id and version of every open bill on these tables that the client saw. Any difference answers 409 VERSION_CONFLICT.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillVersionRefDto" }
+          }
+        },
+        "required": ["tableId", "tableIds"]
+      },
+      "TableGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": {
+            "type": "number",
+            "example": 1,
+            "description": "Send it back as If-Match when unlinking"
+          },
+          "tableIds": {
+            "description": "Every table in the group, in the order they joined",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          },
+          "createdByUserId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true
+          },
+          "createdByUserName": {
+            "type": "object",
+            "example": "Ada Lovelace",
+            "nullable": true
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "version",
+          "tableIds",
+          "createdByUserId",
+          "createdByUserName",
+          "createdAt"
+        ]
+      },
+      "TableGroupResponseDto": {
+        "type": "object",
+        "properties": {
+          "group": { "$ref": "#/components/schemas/TableGroupDto" },
+          "bill": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [{ "$ref": "#/components/schemas/BillDto" }]
+          }
+        },
+        "required": ["group", "bill"]
+      },
+      "UnlinkPreviewTableDto": {
+        "type": "object",
+        "properties": {
+          "tableId": { "type": "string", "format": "uuid" },
+          "outcome": {
+            "type": "string",
+            "enum": ["KEEPS_BILL", "CLOSES_BILL", "NEW_BILL", "FREE"],
+            "description": "KEEPS_BILL: the kept table keeps the shared bill. CLOSES_BILL: nothing is left for the kept table, so the shared bill closes. NEW_BILL: the table gets its own bill back. FREE: the table has nothing of its own and is free."
+          },
+          "totalKurus": { "type": "number", "example": 9500 },
+          "paidTotalKurus": { "type": "number", "example": 5000 },
+          "remainingTotalKurus": { "type": "number", "example": 4500 }
+        },
+        "required": [
+          "tableId",
+          "outcome",
+          "totalKurus",
+          "paidTotalKurus",
+          "remainingTotalKurus"
+        ]
+      },
+      "UnlinkPreviewDto": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "string", "format": "uuid" },
+          "groupVersion": {
+            "type": "number",
+            "description": "Send it back as If-Match when unlinking"
+          },
+          "keepTableId": { "type": "string", "format": "uuid" },
+          "allowed": {
+            "type": "boolean",
+            "description": "False when unlinking would answer 409 UNLINK_PAYMENT_EXCEEDS_BILL."
+          },
+          "refusedTableIds": {
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          },
+          "tables": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/UnlinkPreviewTableDto" }
+          }
+        },
+        "required": [
+          "groupId",
+          "groupVersion",
+          "keepTableId",
+          "allowed",
+          "refusedTableIds",
+          "tables"
+        ]
+      },
+      "UnlinkTableGroupRequestDto": {
+        "type": "object",
+        "properties": {
+          "keepTableId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The member that keeps the shared bill with everything added while linked."
+          }
+        },
+        "required": ["keepTableId"]
+      },
+      "UnlinkTableGroupResponseDto": {
+        "type": "object",
+        "properties": {
+          "groupId": { "type": "string", "format": "uuid" },
+          "tableIds": {
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          },
+          "bills": {
+            "description": "The shared bill (now on keepTableId, or CLOSED) and each new bill. Empty when the group had no bill.",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BillDto" }
+          }
+        },
+        "required": ["groupId", "tableIds", "bills"]
+      },
       "BillTypeCountDto": {
         "type": "object",
         "properties": {
@@ -8648,6 +9125,7 @@
               "enum": [
                 "TABLES_READ",
                 "TABLES_WRITE",
+                "TABLES_LINK",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -8676,6 +9154,7 @@
                 "TABLE_REQUESTS_READ",
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
+                "TABLE_ACTIVITY_READ",
                 "REPORTS_READ"
               ]
             }
@@ -8701,6 +9180,7 @@
               "enum": [
                 "TABLES_READ",
                 "TABLES_WRITE",
+                "TABLES_LINK",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -8729,6 +9209,7 @@
                 "TABLE_REQUESTS_READ",
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
+                "TABLE_ACTIVITY_READ",
                 "REPORTS_READ"
               ]
             }
@@ -8740,6 +9221,7 @@
               "enum": [
                 "TABLES_READ",
                 "TABLES_WRITE",
+                "TABLES_LINK",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -8768,6 +9250,7 @@
                 "TABLE_REQUESTS_READ",
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
+                "TABLE_ACTIVITY_READ",
                 "REPORTS_READ"
               ]
             }
@@ -8791,6 +9274,7 @@
             "enum": [
               "TABLES_READ",
               "TABLES_WRITE",
+              "TABLES_LINK",
               "CATALOG_READ",
               "CATALOG_WRITE",
               "STOCK_READ",
@@ -8819,6 +9303,7 @@
               "TABLE_REQUESTS_READ",
               "TABLE_REQUESTS_CREATE",
               "TABLE_REQUESTS_HANDLE",
+              "TABLE_ACTIVITY_READ",
               "REPORTS_READ"
             ]
           },
@@ -8855,6 +9340,7 @@
               "enum": [
                 "TABLES_READ",
                 "TABLES_WRITE",
+                "TABLES_LINK",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -8883,6 +9369,7 @@
                 "TABLE_REQUESTS_READ",
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
+                "TABLE_ACTIVITY_READ",
                 "REPORTS_READ"
               ]
             }
@@ -8923,6 +9410,7 @@
               "enum": [
                 "TABLES_READ",
                 "TABLES_WRITE",
+                "TABLES_LINK",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -8951,6 +9439,7 @@
                 "TABLE_REQUESTS_READ",
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
+                "TABLE_ACTIVITY_READ",
                 "REPORTS_READ"
               ]
             }

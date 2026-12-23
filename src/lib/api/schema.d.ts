@@ -1420,6 +1420,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/table-activity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List table activity (bill moves, transfers, links), newest first */
+    get: operations["TableActivityController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Link tables so they share one open bill (open bills on them are combined) */
+    post: operations["TableGroupsController_link"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-groups/{groupId}/unlink-preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Show what unlinking would leave on every table; clients never compute the split */
+    get: operations["TableGroupsController_previewUnlink"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-groups/{groupId}/unlink": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Unlink a group: every table gets its own bill back, the kept table keeps what was added while linked */
+    post: operations["TableGroupsController_unlink"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/v1/reports/daily": {
     parameters: {
       query?: never;
@@ -2916,6 +2984,17 @@ export interface components {
       /** @example 4 */
       seats?: number;
     };
+    TableGroupRefDto: {
+      /** Format: uuid */
+      id: string;
+      /**
+       * @description Group version, sent back as If-Match when unlinking
+       * @example 1
+       */
+      version: number;
+      /** @description Every table in the group, including this one */
+      tableIds: unknown[][];
+    };
     TableDto: {
       /**
        * Format: uuid
@@ -2950,6 +3029,8 @@ export interface components {
        * @example 1845
        */
       openDurationSeconds?: number | null;
+      /** @description The linked-table group this table is in, or null. Every member reports the shared bill as openBillId. */
+      group?: components["schemas"]["TableGroupRefDto"] | null;
     };
     OrderListMetaDto: {
       /** @description Pass as `cursor` to read the next page */
@@ -3239,6 +3320,8 @@ export interface components {
        * @description The table this bill is open on; null for TAKEAWAY/COUNTER bills without a table
        */
       tableId: Record<string, never> | null;
+      /** @description Every table this bill serves: all members while its tables are linked, [tableId] otherwise, [] without a table */
+      tableIds: unknown[][];
       /**
        * @example OPEN
        * @enum {string}
@@ -3532,7 +3615,9 @@ export interface components {
         | "BILL_MOVED"
         | "BILL_MERGED"
         | "BILL_CLOSED"
-        | "BILL_CANCELLED";
+        | "BILL_CANCELLED"
+        | "TABLES_LINKED"
+        | "TABLES_UNLINKED";
       /** Format: uuid */
       actorUserId: Record<string, never> | null;
       /** @example Ada Lovelace */
@@ -4032,6 +4117,116 @@ export interface components {
       data: components["schemas"]["TableRequestDto"][];
       meta: components["schemas"]["OrderListMetaDto"];
     };
+    TableActivityDto: {
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      action:
+        "BILL_MOVED" | "BILL_TRANSFERRED" | "TABLES_LINKED" | "TABLES_UNLINKED";
+      /** Format: uuid */
+      actorUserId: Record<string, never> | null;
+      /** @example Ada Lovelace */
+      actorUserName: Record<string, never> | null;
+      /**
+       * Format: uuid
+       * @description The bill the action moved or transferred, when there is one
+       */
+      billId: Record<string, never> | null;
+      /**
+       * Format: uuid
+       * @description The table group, for link and unlink actions
+       */
+      groupId: Record<string, never> | null;
+      /** @description Every table the action touched */
+      tableIds: unknown[][];
+      /** @description Table ids with name snapshots taken when the action happened, and other action details */
+      details?: Record<string, never> | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    ListTableActivityResponseDto: {
+      data: components["schemas"]["TableActivityDto"][];
+      meta: components["schemas"]["OrderListMetaDto"];
+    };
+    BillVersionRefDto: {
+      /** Format: uuid */
+      billId: string;
+      /** @example 3 */
+      version: number;
+    };
+    CreateTableGroupRequestDto: {
+      /**
+       * Format: uuid
+       * @description The table where the action started. It becomes the anchor of the shared bill.
+       */
+      tableId: string;
+      /** @description The other tables to link. A table already in a group brings its whole group. */
+      tableIds: unknown[][];
+      /** @description The id and version of every open bill on these tables that the client saw. Any difference answers 409 VERSION_CONFLICT. */
+      billVersions?: components["schemas"]["BillVersionRefDto"][];
+    };
+    TableGroupDto: {
+      /** Format: uuid */
+      id: string;
+      /**
+       * @description Send it back as If-Match when unlinking
+       * @example 1
+       */
+      version: number;
+      /** @description Every table in the group, in the order they joined */
+      tableIds: unknown[][];
+      /** Format: uuid */
+      createdByUserId: Record<string, never> | null;
+      /** @example Ada Lovelace */
+      createdByUserName: Record<string, never> | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    TableGroupResponseDto: {
+      group: components["schemas"]["TableGroupDto"];
+      bill: components["schemas"]["BillDto"] | null;
+    };
+    UnlinkPreviewTableDto: {
+      /** Format: uuid */
+      tableId: string;
+      /**
+       * @description KEEPS_BILL: the kept table keeps the shared bill. CLOSES_BILL: nothing is left for the kept table, so the shared bill closes. NEW_BILL: the table gets its own bill back. FREE: the table has nothing of its own and is free.
+       * @enum {string}
+       */
+      outcome: "KEEPS_BILL" | "CLOSES_BILL" | "NEW_BILL" | "FREE";
+      /** @example 9500 */
+      totalKurus: number;
+      /** @example 5000 */
+      paidTotalKurus: number;
+      /** @example 4500 */
+      remainingTotalKurus: number;
+    };
+    UnlinkPreviewDto: {
+      /** Format: uuid */
+      groupId: string;
+      /** @description Send it back as If-Match when unlinking */
+      groupVersion: number;
+      /** Format: uuid */
+      keepTableId: string;
+      /** @description False when unlinking would answer 409 UNLINK_PAYMENT_EXCEEDS_BILL. */
+      allowed: boolean;
+      refusedTableIds: unknown[][];
+      tables: components["schemas"]["UnlinkPreviewTableDto"][];
+    };
+    UnlinkTableGroupRequestDto: {
+      /**
+       * Format: uuid
+       * @description The member that keeps the shared bill with everything added while linked.
+       */
+      keepTableId: string;
+    };
+    UnlinkTableGroupResponseDto: {
+      /** Format: uuid */
+      groupId: string;
+      tableIds: unknown[][];
+      /** @description The shared bill (now on keepTableId, or CLOSED) and each new bill. Empty when the group had no bill. */
+      bills: components["schemas"]["BillDto"][];
+    };
     BillTypeCountDto: {
       /**
        * @example DINE_IN
@@ -4281,6 +4476,7 @@ export interface components {
         | (
             | "TABLES_READ"
             | "TABLES_WRITE"
+            | "TABLES_LINK"
             | "CATALOG_READ"
             | "CATALOG_WRITE"
             | "STOCK_READ"
@@ -4309,6 +4505,7 @@ export interface components {
             | "TABLE_REQUESTS_READ"
             | "TABLE_REQUESTS_CREATE"
             | "TABLE_REQUESTS_HANDLE"
+            | "TABLE_ACTIVITY_READ"
             | "REPORTS_READ"
           )[]
         | null;
@@ -4327,6 +4524,7 @@ export interface components {
         | (
             | "TABLES_READ"
             | "TABLES_WRITE"
+            | "TABLES_LINK"
             | "CATALOG_READ"
             | "CATALOG_WRITE"
             | "STOCK_READ"
@@ -4355,12 +4553,14 @@ export interface components {
             | "TABLE_REQUESTS_READ"
             | "TABLE_REQUESTS_CREATE"
             | "TABLE_REQUESTS_HANDLE"
+            | "TABLE_ACTIVITY_READ"
             | "REPORTS_READ"
           )[]
         | null;
       effectivePermissions: (
         | "TABLES_READ"
         | "TABLES_WRITE"
+        | "TABLES_LINK"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4389,6 +4589,7 @@ export interface components {
         | "TABLE_REQUESTS_READ"
         | "TABLE_REQUESTS_CREATE"
         | "TABLE_REQUESTS_HANDLE"
+        | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
       )[];
       bypassWorkingHours: boolean;
@@ -4398,6 +4599,7 @@ export interface components {
       key:
         | "TABLES_READ"
         | "TABLES_WRITE"
+        | "TABLES_LINK"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4426,6 +4628,7 @@ export interface components {
         | "TABLE_REQUESTS_READ"
         | "TABLE_REQUESTS_CREATE"
         | "TABLE_REQUESTS_HANDLE"
+        | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ";
       /** @example Bills */
       group: string;
@@ -4443,6 +4646,7 @@ export interface components {
       permissions: (
         | "TABLES_READ"
         | "TABLES_WRITE"
+        | "TABLES_LINK"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4471,6 +4675,7 @@ export interface components {
         | "TABLE_REQUESTS_READ"
         | "TABLE_REQUESTS_CREATE"
         | "TABLE_REQUESTS_HANDLE"
+        | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
       )[];
       /** @description When true (and business workingHoursEnabled is true), this role is blocked outside working hours. */
@@ -4485,6 +4690,7 @@ export interface components {
       permissions: (
         | "TABLES_READ"
         | "TABLES_WRITE"
+        | "TABLES_LINK"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4513,6 +4719,7 @@ export interface components {
         | "TABLE_REQUESTS_READ"
         | "TABLE_REQUESTS_CREATE"
         | "TABLE_REQUESTS_HANDLE"
+        | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
       )[];
       /** @description Optional. When true, members with this role cannot log in or use POS routes outside business working hours. */
@@ -9136,6 +9343,197 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["TableRequestDto"];
         };
+      };
+    };
+  };
+  TableActivityController_list: {
+    parameters: {
+      query?: {
+        /** @description Only entries created at or after this time */
+        from?: string;
+        /** @description Only entries created at or before this time */
+        to?: string;
+        /** @description Only entries that touched this table */
+        tableId?: string;
+        action?:
+          | "BILL_MOVED"
+          | "BILL_TRANSFERRED"
+          | "TABLES_LINKED"
+          | "TABLES_UNLINKED";
+        limit?: number;
+        /** @description Opaque cursor from the previous page meta.nextCursor */
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListTableActivityResponseDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The role lacks the TABLE_ACTIVITY_READ permission. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableGroupsController_link: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
+        "Idempotency-Key": string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTableGroupRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableGroupResponseDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The role lacks the TABLES_LINK permission. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description A table is not in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description VERSION_CONFLICT when an open bill or a group changed since the client read it. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableGroupsController_previewUnlink: {
+    parameters: {
+      query: {
+        /** @description The member that keeps the shared bill with everything added while linked. */
+        keepTableId: string;
+      };
+      header?: never;
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnlinkPreviewDto"];
+        };
+      };
+      /** @description The role lacks the TABLES_LINK permission. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No active group with this id. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableGroupsController_unlink: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
+        "Idempotency-Key": string;
+        /** @description The group version the client last read. */
+        "If-Match": string;
+      };
+      path: {
+        groupId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UnlinkTableGroupRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnlinkTableGroupResponseDto"];
+        };
+      };
+      /** @description The role lacks the TABLES_LINK permission. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description No active group with this id. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description VERSION_CONFLICT when the group changed; UNLINK_PAYMENT_EXCEEDS_BILL (details.tableIds) when a resulting bill would be paid above its total. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

@@ -63,6 +63,8 @@ export type ApiErrorCode =
   | "VERSION_CONFLICT"
   | "TABLE_OCCUPIED"
   | "TABLE_INACTIVE"
+  | "TABLES_LINKED"
+  | "UNLINK_PAYMENT_EXCEEDS_BILL"
   | "TABLE_REQUEST_TABLE_MISMATCH"
   | "TABLE_REQUEST_INVALID_ITEMS"
   | "TABLE_REQUEST_BILL_NOT_OPEN"
@@ -246,10 +248,20 @@ export type ProductImagePreview = Schemas["ProductImagePreviewDto"];
 /* Tables, bills and payments                                          */
 /* ------------------------------------------------------------------ */
 
-export type Table = Schemas["TableDto"];
+/*
+ * The document describes `tableIds` as arrays of arrays, which is only a
+ * Swagger annotation mistake: the wire carries plain UUID strings.
+ */
+type WithTableIds<T> = Omit<T, "tableIds"> & { tableIds: string[] };
+
+/** The linked-table group a table is in; `version` is the unlink If-Match. */
+export type TableGroupRef = WithTableIds<Schemas["TableGroupRefDto"]>;
+export type Table = Omit<Schemas["TableDto"], "group"> & {
+  group?: TableGroupRef | null;
+};
 export type CreateTableRequest = Schemas["CreateTableRequestDto"];
 export type UpdateTableRequest = Schemas["UpdateTableRequestDto"];
-export type ListTablesResponse = Schemas["ListTablesResponseDto"];
+export type ListTablesResponse = ListResponse<Table>;
 
 export type BillStatus = Schemas["BillDto"]["status"];
 
@@ -269,7 +281,11 @@ export type VatBreakdownLine = Schemas["VatBreakdownLineDto"];
  * refreshed from the backend Swagger document; the server remains the source
  * of truth and the UI never derives this amount locally.
  */
-export type Bill = Schemas["BillDto"] & { unappliedPaymentKurus?: number };
+export type Bill = Omit<Schemas["BillDto"], "tableIds"> & {
+  unappliedPaymentKurus?: number;
+  /** Every table an open bill serves; use `billTableIds` to read it. */
+  tableIds?: string[];
+};
 export type BillPayment = Schemas["BillPaymentDto"] & {
   unappliedPaymentKurus?: number;
 };
@@ -286,6 +302,27 @@ export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 /* ------------------------------------------------------------------ */
 /* Bill audit log                                                     */
 /* ------------------------------------------------------------------ */
+
+export type TableGroup = WithTableIds<Schemas["TableGroupDto"]>;
+export interface TableGroupResponse {
+  group: TableGroup;
+  bill: Bill | null;
+}
+export type CreateTableGroupRequest = WithTableIds<
+  Schemas["CreateTableGroupRequestDto"]
+>;
+export type UnlinkPreview = Omit<
+  Schemas["UnlinkPreviewDto"],
+  "refusedTableIds"
+> & { refusedTableIds: string[] };
+export type UnlinkTableGroupRequest = Schemas["UnlinkTableGroupRequestDto"];
+export interface UnlinkTableGroupResponse {
+  groupId: string;
+  tableIds: string[];
+  bills: Bill[];
+}
+export type TableActivity = WithTableIds<Schemas["TableActivityDto"]>;
+export type ListTableActivityResponse = ListResponse<TableActivity>;
 
 export type BillAuditLog = Schemas["BillAuditLogDto"];
 export type ListBillAuditLogsResponse = Schemas["ListBillAuditLogsResponseDto"];
