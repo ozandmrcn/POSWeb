@@ -9,8 +9,9 @@
  * It performs no caching of dynamic content and passes all fetches through.
  */
 
-const CACHE_NAME = "posweb-static-v1";
-const STATIC_ASSETS = ["/", "/manifest.webmanifest"];
+// v1 also stored pages; the new name makes `activate` delete that cache.
+const CACHE_NAME = "posweb-static-v2";
+const STATIC_ASSETS = ["/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -78,27 +79,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // For all other requests (HTML pages, etc.), use network-first
-  // This ensures we always get fresh content and never serve stale auth state
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        // Only cache successful static-like responses
-        if (response.ok && response.type === "basic") {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      })
-      .catch(() => {
-        // Offline fallback - only for the root page
-        if (url.pathname === "/") {
-          return caches.match("/");
-        }
-        // For other pages, let the browser handle the offline error
-        return new Response("Offline", { status: 503 });
-      }),
-  );
+  // Everything else (pages, RSC payloads, scripts) goes straight to the network
+  // and is never stored, so no authenticated screen ends up in the Cache API.
 });
 
 self.addEventListener("message", (event) => {
