@@ -41,6 +41,7 @@ import type {
 } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { billTableIds, billsByTable, joinTableNames } from "../bill-display";
 import { useAddBillItem } from "../hooks/use-add-bill-item";
 import { useGetBill } from "../hooks/use-get-bill";
 import { useListBills } from "../hooks/use-list-bills";
@@ -1575,14 +1576,12 @@ export function BillsPageContent() {
     addItem.isPending ||
     removeItem.isPending ||
     bulkRemoveItems.isPending;
+  const occupiedTables = billsByTable(bill ? [...billRows, bill] : billRows);
   const freeTables = (tables.data?.data ?? []).filter(
-    (table) =>
-      table.isActive &&
-      table.id !== (bill?.tableId as string | null) &&
-      !billRows.some(
-        (openBill) => (openBill.tableId as string | null) === table.id,
-      ),
+    (table) => table.isActive && !occupiedTables.has(table.id),
   );
+  // A linked table can take a new order, but no bill can move onto it.
+  const moveTargets = freeTables.filter((table) => !table.group);
 
   return (
     <main className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7">
@@ -1669,8 +1668,9 @@ export function BillsPageContent() {
                         {row.tableId
                           ? t("tableName", {
                               name:
-                                tableNameById.get(
-                                  row.tableId as unknown as string,
+                                joinTableNames(
+                                  billTableIds(row),
+                                  tableNameById,
                                 ) ?? t("unknownTable"),
                             })
                           : billTypeLabel(row.billType, (key) => t(key))}
@@ -1951,8 +1951,9 @@ export function BillsPageContent() {
                       {bill.tableId
                         ? t("tableName", {
                             name:
-                              tableNameById.get(
-                                bill.tableId as unknown as string,
+                              joinTableNames(
+                                billTableIds(bill),
+                                tableNameById,
                               ) ?? t("unknownTable"),
                           })
                         : billTypeLabel(bill.billType, (key) => t(key))}
@@ -2594,7 +2595,7 @@ export function BillsPageContent() {
                           className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <option value="">{t("chooseTable")}</option>
-                          {freeTables.map((table) => (
+                          {moveTargets.map((table) => (
                             <option key={table.id} value={table.id}>
                               {table.name}
                             </option>

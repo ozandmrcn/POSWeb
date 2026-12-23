@@ -4,16 +4,18 @@
  * Connects to the backend `/ws` namespace with the access token in the
  * Socket.IO auth handshake payload (never in the query string, which the
  * gateway rejects). Reconciles `bill.updated` broadcasts—including
- * `previousTableId` on table moves—into TanStack Query's detail and
- * list caches for the active business without overwriting newer HTTP
- * responses.
+ * `previousTableId` on table moves—and linked-table changes into TanStack
+ * Query's detail and list caches for the active business without overwriting
+ * newer HTTP responses.
  */
 
 import type { QueryClient } from "@tanstack/react-query";
 import { io, type Socket } from "socket.io-client";
-import type { Bill, ListResponse } from "@/lib/api/types";
+import type { Bill, ListResponse, TableGroup } from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { billKeys } from "./keys";
+import { billTableIds } from "./bill-display";
+import { tableKeys } from "@/features/tables/keys";
 import { requestKeys } from "@/features/requests/keys";
 import { notifyNewTableRequest } from "@/features/requests/notifications";
 import { beginRealtimeConnection } from "./realtime-status";
@@ -38,6 +40,30 @@ export function reconcileTableRequestUpdated(
   void queryClient.invalidateQueries({
     queryKey: requestKeys.all(businessId),
   });
+}
+
+export interface TableGroupUpdatedPayload {
+  group: TableGroup;
+  bill: Bill | null;
+}
+
+/**
+ * Tables were linked, or a group ended (`table-group.dissolved` has no bill).
+ * The shared bill is shown at once; table rows are refetched, because the
+ * event names the group but not what every former member holds now.
+ */
+export function reconcileTableGroupChanged(
+  queryClient: QueryClient,
+  businessId: string,
+  bill: Bill | null = null,
+): void {
+  if (bill)
+    reconcileBillUpdated(queryClient, businessId, {
+      bill,
+      previousTableId: null,
+    });
+  void queryClient.invalidateQueries({ queryKey: tableKeys.all(businessId) });
+  void queryClient.invalidateQueries({ queryKey: billKeys.all(businessId) });
 }
 
 export type RealtimeSocket = Pick<
@@ -113,7 +139,8 @@ export function reconcileBillUpdated(
 
     const matchesStatus = statusFilter === null || bill.status === statusFilter;
     const matchesTable =
-      tableIdFilter === null || bill.tableId === tableIdFilter;
+      tableIdFilter === null ||
+      billTableIds(bill).includes(String(tableIdFilter));
     const matchesFilter = matchesStatus && matchesTable;
 
     const existingIndex = oldList.data.findIndex((item) => item.id === bill.id);
@@ -217,6 +244,15 @@ export function connectBillRealtime({
     }
   };
 
+  const handleTableGroupUpdated = (payload: TableGroupUpdatedPayload) => {
+    if (!disposed)
+      reconcileTableGroupChanged(queryClient, businessId, payload.bill);
+  };
+
+  const handleTableGroupDissolved = () => {
+    if (!disposed) reconcileTableGroupChanged(queryClient, businessId);
+  };
+
   const handleDisconnect = (reason: string) => {
     connectionStatus.setStatus("disconnected");
     // The gateway calls client.disconnect(true) when the JWT is expired or
@@ -236,6 +272,8 @@ export function connectBillRealtime({
   };
 
   socket.on("bill.updated", handleBillUpdated);
+  socket.on("table-group.updated", handleTableGroupUpdated);
+  socket.on("table-group.dissolved", handleTableGroupDissolved);
   socket.on("table-request.created", handleTableRequestUpdated);
   socket.on("table-request.updated", handleTableRequestUpdated);
   socket.on("connect", handleConnect);
@@ -260,6 +298,8 @@ export function connectBillRealtime({
     disposed = true;
     unsubscribeSession();
     socket.off("bill.updated", handleBillUpdated);
+    socket.off("table-group.updated", handleTableGroupUpdated);
+    socket.off("table-group.dissolved", handleTableGroupDissolved);
     socket.off("table-request.created", handleTableRequestUpdated);
     socket.off("table-request.updated", handleTableRequestUpdated);
     socket.off("connect", handleConnect);

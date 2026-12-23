@@ -26,6 +26,7 @@ import {
   session as defaultSession,
   type SessionManager,
 } from "@/lib/session/session";
+import { tableKeys } from "@/features/tables/keys";
 import { billKeys } from "../keys";
 
 export interface CancelBillOptions {
@@ -76,6 +77,11 @@ export function useCancelBill(options: CancelBillOptions = {}) {
     onSuccess: async (_data, variables) => {
       await queryClient.invalidateQueries({
         queryKey: billKeys.all(options.businessId ?? null),
+      });
+      // Table rows name their open bill, and a shared bill that ends also
+      // ends its table group.
+      await queryClient.invalidateQueries({
+        queryKey: tableKeys.all(options.businessId ?? null),
       });
       await queryClient.invalidateQueries({
         queryKey: billKeys.detail(options.businessId ?? null, variables.billId),

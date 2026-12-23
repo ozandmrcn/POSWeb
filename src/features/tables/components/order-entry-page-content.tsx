@@ -29,7 +29,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useMe } from "@/features/auth/hooks/use-me";
-import { billOpenerName } from "@/features/bills/bill-display";
+import {
+  billOpenerName,
+  billTableIds,
+  billsByTable,
+} from "@/features/bills/bill-display";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useLookupProductByBarcode } from "@/features/menu/hooks/use-get-product-by-barcode";
 import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
@@ -575,14 +579,12 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           freeTables={(allTables.data?.data ?? []).filter(
             (item) =>
               item.isActive &&
+              !item.group &&
               item.id !== tableId &&
-              !(allBills.data?.data ?? []).some(
-                (other) => (other.tableId as unknown) === item.id,
-              ),
+              !billsByTable(allBills.data?.data ?? []).has(item.id),
           )}
           transferTargets={(allBills.data?.data ?? []).filter(
-            (other) =>
-              other.id !== bill.id && typeof other.tableId === "string",
+            (other) => other.id !== bill.id && billTableIds(other).length > 0,
           )}
           tableNames={
             new Map(

@@ -35,6 +35,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { billTableIds, joinTableNames } from "@/features/bills/bill-display";
 import { QuickPayForm } from "@/features/bills/components/quick-pay-form";
 import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
@@ -106,8 +107,7 @@ export function TableBillActionsMenu({
   const hasItems = (bill.items?.length ?? 0) > 0;
   const tableId = typeof bill.tableId === "string" ? bill.tableId : null;
   const nameOf = (item: Bill) =>
-    (typeof item.tableId === "string" && tableNames.get(item.tableId)) ||
-    t("currentOrder");
+    joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder");
   const tableName = nameOf(bill);
 
   /** Runs one write; false means the message is already on screen. */

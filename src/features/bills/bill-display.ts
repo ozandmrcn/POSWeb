@@ -6,3 +6,33 @@ export function billOpenerName(bill: Bill | null | undefined): string | null {
   const name: unknown = bill?.openedByUserName;
   return typeof name === "string" && name.trim() ? name.trim() : null;
 }
+
+/**
+ * Every table a bill serves. An open bill of linked tables serves all of them
+ * while `tableId` names only one, so a table's bill must be found through this.
+ * Empty for counter and takeaway bills.
+ */
+export function billTableIds(bill: Bill): readonly string[] {
+  if (bill.tableIds?.length) return bill.tableIds;
+  const tableId: unknown = bill.tableId;
+  return typeof tableId === "string" ? [tableId] : [];
+}
+
+/** "Table 1 + Table 20"; null when no name is known. */
+export function joinTableNames(
+  tableIds: readonly string[],
+  names: ReadonlyMap<string, string>,
+): string | null {
+  return (
+    tableIds.flatMap((tableId) => names.get(tableId) ?? []).join(" + ") || null
+  );
+}
+
+/** Open bills by table id; linked tables all lead to their shared bill. */
+export function billsByTable(bills: readonly Bill[]): Map<string, Bill> {
+  return new Map(
+    bills.flatMap((bill) =>
+      billTableIds(bill).map((tableId) => [tableId, bill] as const),
+    ),
+  );
+}

@@ -32,6 +32,7 @@ import type {
 import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { billTableIds, billsByTable } from "@/features/bills/bill-display";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
@@ -104,13 +105,7 @@ export function TablesPageContent() {
 
   const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
   const openBillByTable = useMemo(
-    () =>
-      new Map(
-        (openBills.data?.data ?? []).map((bill) => [
-          bill.tableId as string | null,
-          bill,
-        ]),
-      ),
+    () => billsByTable(openBills.data?.data ?? []),
     [openBills.data?.data],
   );
   const tableNames = useMemo(
@@ -128,7 +123,9 @@ export function TablesPageContent() {
   const freeTables = useMemo(
     () =>
       tableRows.filter(
-        (table) => table.isActive && !openBillByTable.has(table.id),
+        // A bill cannot move onto a linked table, even without a bill there.
+        (table) =>
+          table.isActive && !table.group && !openBillByTable.has(table.id),
       ),
     [tableRows, openBillByTable],
   );
@@ -138,11 +135,9 @@ export function TablesPageContent() {
       (openBills.data?.data ?? []).filter(
         (bill) =>
           // Counter and takeaway bills have no table to transfer to.
-          typeof bill.tableId === "string" &&
-          bill.tableId !== menuTableId &&
-          bill.status === "OPEN",
+          billTableIds(bill).length > 0 && bill.id !== menuBill?.id,
       ),
-    [openBills.data?.data, menuTableId],
+    [openBills.data?.data, menuBill?.id],
   );
 
   const closeMenu = () => setMenu(null);

@@ -28,6 +28,7 @@ import {
   type SessionManager,
 } from "@/lib/session/session";
 import { createReceiptMutationOptions } from "@/features/receipts/hooks/use-create-receipt";
+import { tableKeys } from "@/features/tables/keys";
 import { billKeys } from "../keys";
 import type { DraftPayment } from "../payment-draft";
 import { reconcileBillUpdated } from "../realtime";
@@ -135,7 +136,11 @@ export function useSettleBill(options: SettleBillOptions) {
       }
     },
     // Also after a failure: recorded parts and conflicts must become visible.
+    // Closing a shared bill also ends its table group.
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: billKeys.all(businessId) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: billKeys.all(businessId) }),
+        queryClient.invalidateQueries({ queryKey: tableKeys.all(businessId) }),
+      ]),
   });
 }

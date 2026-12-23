@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { Bill, ListResponse } from "@/lib/api/types";
 import { billKeys } from "@/features/bills/keys";
+import { tableKeys } from "@/features/tables/keys";
 import { useBillRealtime } from "@/features/bills/hooks/use-bill-realtime";
 import {
   reconcileBillUpdated,
@@ -224,6 +225,93 @@ describe("reconcileBillUpdated", () => {
     expect(queryClient.getQueryData<ListResponse<Bill>>(openKey)?.data).toEqual(
       [moved],
     );
+  });
+});
+
+describe("linked tables", () => {
+  const tables = ["table-1", "table-2"];
+  const lists = (queryClient: ReturnType<typeof createQueryClient>) =>
+    tables.map(
+      (tableId) =>
+        queryClient.getQueryData<ListResponse<Bill>>(
+          billKeys.list(BUSINESS_ID, { status: "OPEN", tableId }),
+        )?.data,
+    );
+
+  it("keeps the shared bill on every member table", () => {
+    const queryClient = createQueryClient();
+    const shared = makeBill({ tableIds: tables });
+    for (const tableId of tables)
+      queryClient.setQueryData(
+        billKeys.list(BUSINESS_ID, { status: "OPEN", tableId }),
+        makeListResponse([shared]),
+      );
+
+    const updated = makeBill({ tableIds: tables, version: 2 });
+    reconcileBillUpdated(queryClient, BUSINESS_ID, {
+      bill: updated,
+      previousTableId: null,
+    });
+    expect(lists(queryClient)).toEqual([[updated], [updated]]);
+
+    // Separated again: the bill stays on one table only.
+    const separated = makeBill({ tableIds: ["table-1"], version: 3 });
+    reconcileBillUpdated(queryClient, BUSINESS_ID, {
+      bill: separated,
+      previousTableId: null,
+    });
+    expect(lists(queryClient)).toEqual([[separated], []]);
+  });
+
+  it("applies table-group events and stops after unmount", () => {
+    const queryClient = createQueryClient();
+    const tablesKey = tableKeys.list(BUSINESS_ID);
+    const manager = makeManager();
+    manager.adoptTokens({ accessToken: "token-1", expiresIn: 900 });
+    const socket = new FakeSocket("token-1");
+    const { unmount } = renderHook(
+      () =>
+        useBillRealtime({
+          businessId: BUSINESS_ID,
+          manager,
+          origin: "http://localhost:3000",
+          socketFactory: () => socket as unknown as RealtimeSocket,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        ),
+      },
+    );
+    queryClient.setQueryData(
+      billKeys.list(BUSINESS_ID, { status: "OPEN", tableId: "table-2" }),
+      makeListResponse([]),
+    );
+    const isStale = () =>
+      queryClient.getQueryState(tablesKey)?.isInvalidated ?? false;
+
+    const shared = makeBill({ tableIds: tables, version: 2 });
+    queryClient.setQueryData(tablesKey, makeListResponse([]));
+    act(() =>
+      socket.emitEvent("table-group.updated", { group: {}, bill: shared }),
+    );
+    expect(lists(queryClient)[1]).toEqual([shared]);
+    expect(isStale()).toBe(true);
+
+    queryClient.setQueryData(tablesKey, makeListResponse([]));
+    act(() =>
+      socket.emitEvent("table-group.dissolved", {
+        billId: null,
+        tableIds: tables,
+      }),
+    );
+    expect(isStale()).toBe(true);
+
+    unmount();
+    for (const event of ["table-group.updated", "table-group.dissolved"])
+      expect(socket.handlers.get(event)?.size).toBe(0);
   });
 });
 
