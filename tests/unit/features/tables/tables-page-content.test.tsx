@@ -219,7 +219,15 @@ describe("TablesPageContent read-only and role behavior", () => {
     });
     // A waiter may take orders, so the floor is not announced as read-only.
     expect(screen.queryByText(/Read-only workspace/i)).toBeNull();
-    expect(screen.queryByRole("button", { name: /options/i })).toBeNull();
+    // The "…" menu holds only what a waiter may do.
+    fireEvent.click(screen.getByRole("button", { name: "Table 1 options" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("button", { name: "Merge tables" }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).queryByRole("button", { name: /Edit|Remove/ }),
+    ).toBeNull();
   });
 
   it("shows the read-only banner for a non-ACTIVE business status", async () => {

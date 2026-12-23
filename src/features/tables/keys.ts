@@ -26,6 +26,14 @@ export interface TableActivityParams {
   limit?: number;
 }
 
+/** Everything the unlink preview depends on. */
+export interface UnlinkPreviewParams {
+  groupId: string;
+  groupVersion: number;
+  billVersion: number | null;
+  keepTableId: string;
+}
+
 export const tableKeys = {
   all: (businessId: string | null) =>
     ["business", businessId, "tables"] as const,
@@ -48,6 +56,19 @@ export const tableKeys = {
       params.tableId ?? null,
       params.limit ?? null,
     ] as const,
+  unlinkPreview: (businessId: string | null, params: UnlinkPreviewParams) =>
+    [
+      ...tableKeys.all(businessId),
+      "unlinkPreview",
+      params.groupId,
+      params.groupVersion,
+      params.billVersion,
+      params.keepTableId,
+    ] as const,
+  link: (businessId: string | null) =>
+    [...tableKeys.all(businessId), "link"] as const,
+  unlink: (businessId: string | null) =>
+    [...tableKeys.all(businessId), "unlink"] as const,
   create: (businessId: string | null) =>
     [...tableKeys.all(businessId), "create"] as const,
   update: (businessId: string | null) =>

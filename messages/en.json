@@ -1444,7 +1444,9 @@
       "BILL_CANCELLED": "Bill cancelled",
       "TABLES_LINKED": "Tables merged",
       "TABLES_UNLINKED": "Tables separated"
-    }
+    },
+    "tablesLinked": "These tables are merged. Separate them on the tables screen first.",
+    "moveOccupied": "That table has an open bill. Choose another table."
   },
   "TablesPage": {
     "loading": "Loading your floor…",
@@ -1529,7 +1531,6 @@
     "printTicket": "Print ticket",
     "paymentRecorded": "Payment saved.",
     "paidButPrintFailed": "The payment is saved, but the receipt could not be created.",
-    "notAvailableShort": "Not yet available",
     "noTransferTargetsShort": "No other occupied table",
     "transferBody": "Choose the occupied table that takes over this bill.",
     "transferTarget": "Transfer to",
@@ -1537,7 +1538,31 @@
     "transferChange": "Change table",
     "transferConfirm": "The bill of {from} ({amount}) will be added to the bill of {to}, and {from} becomes free. This cannot be undone.",
     "transferring": "Transferring…",
-    "transferError": "The bill could not be transferred."
+    "transferError": "The bill could not be transferred.",
+    "separateTables": "Separate tables",
+    "separateFirstShort": "Separate the tables first",
+    "tablesLinked": "These tables are merged. Separate them first.",
+    "tableOccupied": "This table has an open bill.",
+    "linkDenied": "You are not allowed to merge or separate tables. The business owner can change this in the permissions.",
+    "mergeTablesBody": "Merged tables share one bill until you separate them or close the bill.",
+    "mergeWith": "Merge with",
+    "noTablesToMerge": "There is no other table to merge with.",
+    "mergeSummary": "{tables} will share one bill.",
+    "mergeNoBills": "None of these tables has an open bill yet.",
+    "mergeBills": "Combined bills: {bills}",
+    "merging": "Merging…",
+    "mergeTablesError": "The tables could not be merged.",
+    "keepTable": "Table that keeps the products added together",
+    "keepTableBody": "Products added while the tables were merged stay on {table}. Every other table gets its own products back.",
+    "separateRefusedTitle": "The tables cannot be separated yet",
+    "separateRefusedBody": "More was paid than {tables} would have to pay after separating. Take the payment for the merged bill together, or void the payment first.",
+    "separateError": "The tables could not be separated.",
+    "separating": "Separating…",
+    "loadingPreview": "Calculating each table…",
+    "previewPaid": "Paid {paid} · left {remaining}",
+    "becomesFree": "Becomes free",
+    "unknownTable": "Unknown table",
+    "retry": "Try again"
   },
   "OrderEntryPage": {
     "loading": "Loading the order…",

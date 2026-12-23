@@ -1504,6 +1504,10 @@ export function BillsPageContent() {
     } catch (error) {
       if (isVersionConflict(error)) await refreshAfterConflict();
       else if (isAccessReadOnlyError(error)) setActionError(t("writeDenied"));
+      else if (error instanceof ApiError && error.code === "TABLES_LINKED")
+        setActionError(t("tablesLinked"));
+      else if (error instanceof ApiError && error.code === "TABLE_OCCUPIED")
+        setActionError(t("moveOccupied"));
       else setActionError(t("moveError"));
     }
   };
@@ -2526,7 +2530,10 @@ export function BillsPageContent() {
                           size="lg"
                           variant="outline"
                           onClick={() => setMoveDialogOpen(true)}
-                          disabled={moveBill.isPending}
+                          // A shared bill stays with its linked tables.
+                          disabled={
+                            moveBill.isPending || billTableIds(bill).length > 1
+                          }
                         >
                           <MoveRight aria-hidden="true" />
                           {moveBill.isPending ? t("moving") : t("moveBill")}

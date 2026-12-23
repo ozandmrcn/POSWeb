@@ -223,10 +223,11 @@ describe("saved order", () => {
     expect((button(/^Add Latte/) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("offers printing and bill actions to managers only", async () => {
+  it("offers printing to managers and the actions menu to every role", async () => {
     await open();
     expect(screen.queryByRole("button", { name: "Print receipt" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Table actions" })).toBeNull();
+    // A waiter may merge tables and send the order to the kitchen.
+    expect(button("Table actions")).toBeTruthy();
     cleanup();
     role = "CASHIER";
     await open();

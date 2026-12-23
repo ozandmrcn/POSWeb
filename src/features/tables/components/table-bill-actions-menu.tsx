@@ -6,7 +6,8 @@
  * stale screen ends in `409 VERSION_CONFLICT` instead of overwriting.
  *
  * "Transfer" empties this bill into another open bill. "Merge tables" keeps
- * both tables on one bill and is not available yet.
+ * every table on one bill until "Separate tables"; meanwhile the bill cannot be
+ * moved or transferred. A waiter only sees the actions of that role.
  *
  * Receipts are handed to the parent (`onPrint`): paying and closing removes
  * the bill, and with it this menu, before the browser can print.
@@ -21,6 +22,7 @@ import {
   ArrowRightLeft,
   CreditCard,
   Merge,
+  Split,
   Printer,
   Send,
   Undo2,
@@ -35,7 +37,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { billTableIds, joinTableNames } from "@/features/bills/bill-display";
+import {
+  billTableIds,
+  billsByTable,
+  joinTableNames,
+} from "@/features/bills/bill-display";
 import { QuickPayForm } from "@/features/bills/components/quick-pay-form";
 import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
@@ -43,25 +49,36 @@ import { useMoveBill } from "@/features/bills/hooks/use-move-bill";
 import { useSendBill } from "@/features/bills/hooks/use-send-bill";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
-import { ApiError } from "@/lib/api/client";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
 import { KitchenTicketView } from "./kitchen-ticket-view";
+import { LinkTablesForm } from "./link-tables-form";
 import { TransferBillForm } from "./transfer-bill-form";
+import { UnlinkTablesForm } from "./unlink-tables-form";
 
-type MenuView = "quickPay" | "cancel" | "move" | "transfer" | "ticket" | null;
+type MenuView =
+  | "quickPay"
+  | "cancel"
+  | "move"
+  | "transfer"
+  | "merge"
+  | "separate"
+  | "ticket"
+  | null;
 
 interface TableBillActionsMenuProps {
   bill: Bill;
+  /** The table the menu was opened on; a shared bill has several. */
+  table: Table;
+  /** The whole floor and its open bills, for targets and names. */
+  tables: readonly Table[];
+  openBills: readonly Bill[];
+  role: string | null | undefined;
   businessId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  freeTables: Table[];
-  /** Open bills of other tables. */
-  transferTargets: Bill[];
-  /** Table names by id; bills only carry the table id. */
-  tableNames: ReadonlyMap<string, string>;
   /** Device preference: hides the print actions when receipts are off. */
   showPrint: boolean;
   onPrint: (receipt: Receipt) => void;
@@ -73,12 +90,13 @@ interface TableBillActionsMenuProps {
 
 export function TableBillActionsMenu({
   bill,
+  table,
+  tables,
+  openBills,
+  role,
   businessId,
   open,
   onOpenChange,
-  freeTables,
-  transferTargets,
-  tableNames,
   showPrint,
   onPrint,
   onPrintFailed,
@@ -105,7 +123,19 @@ export function TableBillActionsMenu({
     sendBill.isPending;
 
   const hasItems = (bill.items?.length ?? 0) > 0;
-  const tableId = typeof bill.tableId === "string" ? bill.tableId : null;
+  const group = table.group ?? null;
+  const occupied = billsByTable(openBills);
+  // A bill cannot move onto a linked table, even one without a bill.
+  const freeTables = tables.filter(
+    (item) => item.isActive && !item.group && !occupied.has(item.id),
+  );
+  // Counter and takeaway bills have no table to transfer to.
+  const transferTargets = openBills.filter(
+    (item) => item.id !== bill.id && billTableIds(item).length > 0,
+  );
+  const tableNames = new Map(tables.map((item) => [item.id, item.name]));
+  // The tables may be separated on another device while the form is open.
+  const shownView = view === "separate" && !group ? null : view;
   const nameOf = (item: Bill) =>
     joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder");
   const tableName = nameOf(bill);
@@ -126,11 +156,7 @@ export function TableBillActionsMenu({
       await write();
       return true;
     } catch (failure) {
-      if (failure instanceof ApiError && failure.code === "VERSION_CONFLICT")
-        setError(t("versionConflict"));
-      else if (failure instanceof ApiError && failure.status === 403)
-        setError(t("writeDenied"));
-      else setError(t(fallback));
+      setError(t(tableActionErrorKey(failure, fallback)));
       return false;
     }
   };
@@ -173,10 +199,10 @@ export function TableBillActionsMenu({
     {
       key: "pay",
       icon: CreditCard,
-      disabled: !hasItems || !tableId,
+      disabled: !hasItems,
       onClick: () => {
         onOpenChange(false);
-        router.push(`/tables/${tableId}/pay`);
+        router.push(`/tables/${table.id}/pay`);
       },
     },
     {
@@ -199,23 +225,30 @@ export function TableBillActionsMenu({
     {
       key: "moveTable",
       icon: ArrowRightLeft,
-      disabled: freeTables.length === 0,
-      hint: freeTables.length === 0 ? t("noFreeTablesShort") : undefined,
+      disabled: Boolean(group) || freeTables.length === 0,
+      hint: group
+        ? t("separateFirstShort")
+        : freeTables.length === 0
+          ? t("noFreeTablesShort")
+          : undefined,
       onClick: () => show("move"),
     },
-    {
-      key: "mergeTables",
-      icon: Merge,
-      disabled: true,
-      hint: t("notAvailableShort"),
-      onClick: () => undefined,
-    },
+    group
+      ? {
+          key: "separateTables",
+          icon: Split,
+          onClick: () => show("separate"),
+        }
+      : { key: "mergeTables", icon: Merge, onClick: () => show("merge") },
     {
       key: "transferBill",
       icon: ArrowDownUp,
-      disabled: transferTargets.length === 0,
-      hint:
-        transferTargets.length === 0 ? t("noTransferTargetsShort") : undefined,
+      disabled: Boolean(group) || transferTargets.length === 0,
+      hint: group
+        ? t("separateFirstShort")
+        : transferTargets.length === 0
+          ? t("noTransferTargetsShort")
+          : undefined,
       onClick: () => show("transfer"),
     },
     {
@@ -225,6 +258,10 @@ export function TableBillActionsMenu({
       onClick: () => void handleSend(),
     },
   ] as const;
+  const allowedTiles = tiles.filter((tile) =>
+    mayUseTableAction(role, tile.key),
+  );
+  const finish = () => onOpenChange(false);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -252,9 +289,9 @@ export function TableBillActionsMenu({
         {error && <Banner variant="error" title={error} />}
         {notice && <Banner variant="success" title={notice} />}
 
-        {view === null ? (
+        {shownView === null ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-            {tiles.map((tile) => {
+            {allowedTiles.map((tile) => {
               const Icon = tile.icon;
               const hint = "hint" in tile ? tile.hint : undefined;
               return (
@@ -369,6 +406,25 @@ export function TableBillActionsMenu({
                   )
                 }
                 busy={mergeBill.isPending}
+              />
+            )}
+            {view === "merge" && (
+              <LinkTablesForm
+                table={table}
+                tables={tables}
+                openBills={openBills}
+                businessId={businessId}
+                onDone={finish}
+              />
+            )}
+            {view === "separate" && group && (
+              <UnlinkTablesForm
+                tableId={table.id}
+                group={group}
+                bill={bill}
+                tableNames={tableNames}
+                businessId={businessId}
+                onDone={finish}
               />
             )}
             {view === "ticket" && (

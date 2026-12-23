@@ -4,14 +4,15 @@
  * because a table itself has no status field. Tapping any table opens its
  * order screen, where the bill is created only when an order is saved, so
  * looking at a free table never occupies it. The "…" button holds the bill
- * actions of an occupied table and the edit/delete actions of a free one.
+ * actions of an occupied table and the edit/delete actions of a free one;
+ * linked tables all lead to the bill they share.
  */
 "use client";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Pencil, Plus, ReceiptText, Trash2 } from "lucide-react";
+import { Plus, ReceiptText } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,9 @@ import type {
   Table,
   UpdateTableRequest,
 } from "@/lib/api/types";
-import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
-import { billTableIds, billsByTable } from "@/features/bills/bill-display";
+import { billsByTable } from "@/features/bills/bill-display";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
@@ -40,6 +40,8 @@ import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
+import { tableActionErrorKey } from "../table-actions";
+import { FreeTableMenu } from "./free-table-menu";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
 import { TableCard } from "./table-card";
 
@@ -59,10 +61,6 @@ function tableIsWritable(
   status: string | null | undefined,
 ) {
   return (role === "OWNER" || role === "CASHIER") && status === "ACTIVE";
-}
-
-function isAccessReadOnlyError(error: unknown): boolean {
-  return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
 }
 
 export function TablesPageContent() {
@@ -91,6 +89,7 @@ export function TablesPageContent() {
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   /*
    * `occupied` is remembered from the tap: closing or moving the bill must not
@@ -104,14 +103,11 @@ export function TablesPageContent() {
   const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
-  const openBillByTable = useMemo(
-    () => billsByTable(openBills.data?.data ?? []),
+  const billRows = useMemo(
+    () => openBills.data?.data ?? [],
     [openBills.data?.data],
   );
-  const tableNames = useMemo(
-    () => new Map(tableRows.map((table) => [table.id, table.name])),
-    [tableRows],
-  );
+  const openBillByTable = useMemo(() => billsByTable(billRows), [billRows]);
   const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
   const menuBill = menuTableId ? openBillByTable.get(menuTableId) : undefined;
   const canWrite = tableIsWritable(me.data?.userRole, me.data?.businessStatus);
@@ -119,26 +115,6 @@ export function TablesPageContent() {
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   const loading =
     !signedIn || me.isLoading || tables.isLoading || openBills.isLoading;
-
-  const freeTables = useMemo(
-    () =>
-      tableRows.filter(
-        // A bill cannot move onto a linked table, even without a bill there.
-        (table) =>
-          table.isActive && !table.group && !openBillByTable.has(table.id),
-      ),
-    [tableRows, openBillByTable],
-  );
-
-  const transferTargets = useMemo(
-    () =>
-      (openBills.data?.data ?? []).filter(
-        (bill) =>
-          // Counter and takeaway bills have no table to transfer to.
-          billTableIds(bill).length > 0 && bill.id !== menuBill?.id,
-      ),
-    [openBills.data?.data, menuBill?.id],
-  );
 
   const closeMenu = () => setMenu(null);
 
@@ -183,26 +159,18 @@ export function TablesPageContent() {
       }
       setEditor(null);
     } catch (error) {
-      if (isAccessReadOnlyError(error)) {
-        setFormError(t("writeDenied"));
-      } else {
-        setFormError(t("saveError"));
-      }
+      setFormError(t(tableActionErrorKey(error, "saveError")));
     }
   };
 
   const removeTable = async () => {
     if (!deleteId) return;
-    setActionError(null);
+    setDeleteError(null);
     try {
       await deleteTable.mutateAsync({ tableId: deleteId });
       setDeleteId(null);
     } catch (error) {
-      if (isAccessReadOnlyError(error)) {
-        setActionError(t("writeDenied"));
-      } else {
-        setActionError(t("deleteError"));
-      }
+      setDeleteError(t(tableActionErrorKey(error, "deleteError")));
     }
   };
 
@@ -280,7 +248,8 @@ export function TablesPageContent() {
                 table={table}
                 bill={openBillByTable.get(table.id)}
                 durationAsOf={openBills.dataUpdatedAt}
-                showOptions={canWrite}
+                // Waiters too: they may merge and separate tables.
+                showOptions={accessIsActive}
                 onOpen={() => router.push(`/tables/${table.id}/order`)}
                 onOptions={() =>
                   setMenu({
@@ -294,15 +263,16 @@ export function TablesPageContent() {
         )}
       </section>
 
-      {menu?.occupied && menuBill && canWrite && (
+      {menu?.occupied && menuBill && menuTable && accessIsActive && (
         <TableBillActionsMenu
           bill={menuBill}
+          table={menuTable}
+          tables={tableRows}
+          openBills={billRows}
+          role={me.data?.userRole}
           businessId={businessId}
           open
           onOpenChange={closeMenu}
-          freeTables={freeTables}
-          transferTargets={transferTargets}
-          tableNames={tableNames}
           showPrint={receiptActions}
           onPrint={setReceipt}
           onPrintFailed={() => setActionError(t("paidButPrintFailed"))}
@@ -312,56 +282,31 @@ export function TablesPageContent() {
 
       <ReceiptPrintSheet receipt={receipt} />
 
-      <Dialog
-        open={Boolean(menuTable) && !menu?.occupied && canWrite}
-        onOpenChange={(open) => {
-          if (!open) closeMenu();
-        }}
-      >
-        <DialogContent closeLabel={t("close")}>
-          <DialogHeader className="pr-10">
-            <DialogTitle className="text-xl font-semibold">
-              {menuTable?.name}
-            </DialogTitle>
-          </DialogHeader>
-          {menuTable && (
-            <div className="grid gap-2">
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                className="w-full justify-between"
-                onClick={() => {
-                  setFormError(null);
-                  setEditor({
-                    id: menuTable.id,
-                    name: menuTable.name,
-                    seats: tableSeats(menuTable)?.toString() ?? "",
-                    isActive: menuTable.isActive,
-                  });
-                  closeMenu();
-                }}
-              >
-                {t("editAction")}
-                <Pencil aria-hidden="true" />
-              </Button>
-              <Button
-                type="button"
-                size="lg"
-                variant="destructive"
-                className="w-full justify-between"
-                onClick={() => {
-                  setDeleteId(menuTable.id);
-                  closeMenu();
-                }}
-              >
-                {t("deleteConfirmAction")}
-                <Trash2 aria-hidden="true" />
-              </Button>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {menuTable && !menu?.occupied && accessIsActive && (
+        <FreeTableMenu
+          table={menuTable}
+          tables={tableRows}
+          openBills={billRows}
+          role={me.data?.userRole}
+          businessId={businessId}
+          onClose={closeMenu}
+          onEdit={() => {
+            setFormError(null);
+            setEditor({
+              id: menuTable.id,
+              name: menuTable.name,
+              seats: tableSeats(menuTable)?.toString() ?? "",
+              isActive: menuTable.isActive,
+            });
+            closeMenu();
+          }}
+          onDelete={() => {
+            setDeleteError(null);
+            setDeleteId(menuTable.id);
+            closeMenu();
+          }}
+        />
+      )}
 
       <Dialog
         open={Boolean(editor)}
@@ -486,6 +431,7 @@ export function TablesPageContent() {
             </DialogTitle>
             <DialogDescription>{t("deleteConfirm")}</DialogDescription>
           </DialogHeader>
+          {deleteError && <Banner variant="error" title={deleteError} />}
           <DialogFooter className="-mx-5 -mb-5 mt-2 rounded-b-[2rem] bg-destructive/5 p-5 sm:-mx-7 sm:-mb-7 sm:p-7">
             <Button
               type="button"

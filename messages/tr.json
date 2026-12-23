@@ -1444,7 +1444,9 @@
       "BILL_CANCELLED": "Hesap iptal edildi",
       "TABLES_LINKED": "Masalar birleştirildi",
       "TABLES_UNLINKED": "Masalar ayrıldı"
-    }
+    },
+    "tablesLinked": "Bu masalar birleşik. Önce masalar ekranından ayırın.",
+    "moveOccupied": "O masada açık bir adisyon var. Başka bir masa seçin."
   },
   "TablesPage": {
     "loading": "Salon yükleniyor…",
@@ -1529,7 +1531,6 @@
     "printTicket": "Hazırlık fişini yazdır",
     "paymentRecorded": "Ödeme kaydedildi.",
     "paidButPrintFailed": "Ödeme kaydedildi ama fiş oluşturulamadı.",
-    "notAvailableShort": "Henüz mevcut değil",
     "noTransferTargetsShort": "Başka dolu masa yok",
     "transferBody": "Bu adisyonu devralacak dolu masayı seçin.",
     "transferTarget": "Aktarılacak masa",
@@ -1537,7 +1538,31 @@
     "transferChange": "Masayı değiştir",
     "transferConfirm": "{from} adisyonu ({amount}) {to} adisyonuna eklenecek ve {from} boşalacak. Bu işlem geri alınamaz.",
     "transferring": "Aktarılıyor…",
-    "transferError": "Adisyon aktarılamadı."
+    "transferError": "Adisyon aktarılamadı.",
+    "separateTables": "Masaları ayır",
+    "separateFirstShort": "Önce masaları ayırın",
+    "tablesLinked": "Bu masalar birleşik. Önce masaları ayırın.",
+    "tableOccupied": "Bu masada açık bir adisyon var.",
+    "linkDenied": "Masaları birleştirme veya ayırma izniniz yok. İşletme sahibi bunu izinlerden değiştirebilir.",
+    "mergeTablesBody": "Birleşen masalar, siz ayırana veya adisyon kapanana kadar tek adisyon kullanır.",
+    "mergeWith": "Birleştirilecek masalar",
+    "noTablesToMerge": "Birleştirilecek başka masa yok.",
+    "mergeSummary": "{tables} tek adisyon kullanacak.",
+    "mergeNoBills": "Bu masalarda henüz açık adisyon yok.",
+    "mergeBills": "Birleşecek adisyonlar: {bills}",
+    "merging": "Birleştiriliyor…",
+    "mergeTablesError": "Masalar birleştirilemedi.",
+    "keepTable": "Birlikte eklenen ürünlerin kalacağı masa",
+    "keepTableBody": "Masalar birleşikken eklenen ürünler {table} masasında kalır. Diğer masalar kendi ürünlerini geri alır.",
+    "separateRefusedTitle": "Masalar şu anda ayrılamaz",
+    "separateRefusedBody": "Ayırınca {tables} için ödenen tutar hesabı aşar. Birleşik adisyonun ödemesini birlikte alın ya da önce ödemeyi iptal edin.",
+    "separateError": "Masalar ayrılamadı.",
+    "separating": "Ayrılıyor…",
+    "loadingPreview": "Masaların tutarı hesaplanıyor…",
+    "previewPaid": "Ödenen {paid} · kalan {remaining}",
+    "becomesFree": "Boşalır",
+    "unknownTable": "Bilinmeyen masa",
+    "retry": "Tekrar dene"
   },
   "OrderEntryPage": {
     "loading": "Sipariş yükleniyor…",
