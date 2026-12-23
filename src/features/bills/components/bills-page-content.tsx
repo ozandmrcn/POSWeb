@@ -26,6 +26,7 @@ import { Banner } from "@/components/banner";
 import { ServiceSnapshot } from "@/components/service-snapshot";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
+import { PaymentNumpad } from "@/features/bills/components/payment-numpad";
 import { BillAuditLog } from "@/features/bills/components/bill-audit-log";
 import { ProductImage } from "@/components/product-image";
 import { Button } from "@/components/ui/button";
@@ -2561,24 +2562,21 @@ export function BillsPageContent() {
                 {canManageBill && billIsOpen && (
                   <div className="mt-4 grid gap-3 rounded-2xl border bg-background p-4">
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block">
-                        <span className="text-sm font-medium">
-                          {t("paymentAmount")}
-                        </span>
-                        <input
+                      {/* Full row: in the tablet two-pane layout half a column
+                          is narrower than three 44px keys. */}
+                      <div className="min-w-0 sm:col-span-2">
+                        <PaymentNumpad
                           value={paymentAmount}
-                          onChange={(event) =>
-                            setPaymentAmount(event.target.value)
-                          }
-                          inputMode="decimal"
+                          onChange={(value) => setPaymentAmount(value)}
                           placeholder={
                             remainingAmount(bill) === null
                               ? undefined
                               : (remainingAmount(bill)! / 100).toFixed(2)
                           }
-                          className="mt-1 min-h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          disabled={recordPayment.isPending}
+                          label={t("paymentAmount")}
                         />
-                      </label>
+                      </div>
                       <label className="block">
                         <span className="text-sm font-medium">
                           {t("paymentMethod")}

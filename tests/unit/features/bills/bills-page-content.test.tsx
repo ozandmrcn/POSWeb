@@ -316,6 +316,18 @@ afterEach(() => {
 });
 
 describe("BillsPageContent payment amount", () => {
+  // The payment amount opens in the 0-9 numpad (PLAN 16.10), which has no
+  // text input. These tests cover the native keyboard path, so they switch the
+  // mode toggle first and then return the labelled input.
+  async function enterAmountWithKeyboard() {
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: enMessages.BillsPage.modeKeyboard,
+      }),
+    );
+    return screen.findByLabelText(enMessages.BillsPage.paymentAmount);
+  }
+
   it("hides the bill summary when receipt actions are disabled locally", async () => {
     document.cookie =
       "pos_launcher_apps=receiptActions=0; Max-Age=3600; Path=/";
@@ -598,10 +610,9 @@ describe("BillsPageContent payment amount", () => {
   it("does not print when a payment is recorded", async () => {
     renderPage();
 
-    fireEvent.change(
-      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
-      { target: { value: "10" } },
-    );
+    fireEvent.change(await enterAmountWithKeyboard(), {
+      target: { value: "10" },
+    });
     fireEvent.click(
       screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
     );
@@ -667,9 +678,7 @@ describe("BillsPageContent payment amount", () => {
   it("sends an excess CASH amount directly for backend change calculation", async () => {
     renderPage();
 
-    const amountInput = await screen.findByLabelText(
-      enMessages.BillsPage.paymentAmount,
-    );
+    const amountInput = await enterAmountWithKeyboard();
     expect(screen.queryByLabelText("Cash received (for change)")).toBeNull();
     fireEvent.change(amountInput, { target: { value: "35" } });
 
@@ -700,9 +709,7 @@ describe("BillsPageContent payment amount", () => {
     );
     fireEvent.change(methodSelect, { target: { value: "CARD" } });
 
-    const amountInput = screen.getByLabelText(
-      enMessages.BillsPage.paymentAmount,
-    );
+    const amountInput = await enterAmountWithKeyboard();
     fireEvent.change(amountInput, { target: { value: "35" } });
 
     fireEvent.click(
@@ -728,12 +735,11 @@ describe("BillsPageContent payment amount", () => {
         target: { value: "MEAL_VOUCHER" },
       },
     );
-    fireEvent.change(
-      screen.getByLabelText(enMessages.BillsPage.paymentAmount),
-      {
-        target: { value: "35" },
+    fireEvent.change(await enterAmountWithKeyboard(), {
+      target: {
+        value: "35",
       },
-    );
+    });
     fireEvent.click(
       screen.getByRole("button", { name: enMessages.BillsPage.recordPayment }),
     );

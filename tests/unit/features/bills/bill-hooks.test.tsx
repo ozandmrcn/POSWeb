@@ -93,6 +93,9 @@ describe("billKeys", () => {
       null,
       "bills",
       "list",
+      // cursor, limit, status, tableId, billType, fiscal, from, to
+      null,
+      null,
       null,
       null,
       null,
@@ -773,10 +776,16 @@ describe("bill mutation hooks", () => {
         { wrapper: makeWrapper() },
       );
 
-      await act(async () => {
-        await result.current.refetch();
-      });
-      expect(result.current.error).toMatchObject({ status: 401 });
+      // The query fetches on mount; waitFor covers the async observer update
+      // that lands after act() returns.
+      // The query client retries a failed query once after ~1s, so the error
+      // arrives after the default 1s waitFor timeout.
+      await waitFor(
+        () => {
+          expect(result.current.error).toMatchObject({ status: 401 });
+        },
+        { timeout: 3000 },
+      );
     });
 
     it("surfaces a 403 from the backend", async () => {
@@ -808,10 +817,14 @@ describe("bill mutation hooks", () => {
         { wrapper: makeWrapper() },
       );
 
-      await act(async () => {
-        await result.current.refetch();
-      });
-      expect(result.current.error).toMatchObject({ status: 403 });
+      // The query client retries a failed query once after ~1s, so the error
+      // arrives after the default 1s waitFor timeout.
+      await waitFor(
+        () => {
+          expect(result.current.error).toMatchObject({ status: 403 });
+        },
+        { timeout: 3000 },
+      );
     });
 
     it("surfaces a 404 when the bill is not found", async () => {
@@ -843,10 +856,14 @@ describe("bill mutation hooks", () => {
         { wrapper: makeWrapper() },
       );
 
-      await act(async () => {
-        await result.current.refetch();
-      });
-      expect(result.current.error).toMatchObject({ status: 404 });
+      // The query client retries a failed query once after ~1s, so the error
+      // arrives after the default 1s waitFor timeout.
+      await waitFor(
+        () => {
+          expect(result.current.error).toMatchObject({ status: 404 });
+        },
+        { timeout: 3000 },
+      );
     });
   });
 });

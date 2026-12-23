@@ -19,3 +19,17 @@ export function formatMoney(
     currency,
   }).format(amountKurus / 100);
 }
+
+/**
+ * Convert a lira text input (for example "5.00" or "5,00") into integer
+ * kurus without floating-point errors. Returns `null` when the input is not a
+ * valid non-negative amount with up to two decimals. This is a UX hint only;
+ * the authoritative amount is always the server's answer.
+ */
+export function parseKurus(value: string): number | null {
+  const normalized = value.trim().replace(",", ".");
+  if (!/^\d+(\.\d{0,2})?$/.test(normalized)) return null;
+  const [whole, fraction = ""] = normalized.split(".");
+  const amount = Number(`${whole}${fraction.padEnd(2, "0")}`);
+  return Number.isSafeInteger(amount) ? amount : null;
+}

@@ -50,6 +50,8 @@ export const billKeys = {
     [...billKeys.all(businessId), "bulkRemoveItems"] as const,
   move: (businessId: string | null) =>
     [...billKeys.all(businessId), "move"] as const,
+  merge: (businessId: string | null) =>
+    [...billKeys.all(businessId), "merge"] as const,
   cancel: (businessId: string | null) =>
     [...billKeys.all(businessId), "cancel"] as const,
   close: (businessId: string | null) =>

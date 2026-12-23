@@ -5,6 +5,7 @@
  * recomputed on the client.
  */
 import { expect, test } from "@playwright/test";
+import { openCounterSale } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 function labels(locale: "en" | "tr") {
@@ -30,11 +31,10 @@ async function openCounterBill(
   await page.waitForURL(`**/${locale}/dashboard`);
 
   await page.goto(`/${locale}/bills`);
-  await page
-    .getByRole("button", {
-      name: choice(locale, { en: "New counter sale", tr: "Yeni kasa satışı" }),
-    })
-    .click();
+  await openCounterSale(
+    page,
+    choice(locale, { en: "New counter sale", tr: "Yeni kasa satışı" }),
+  );
   await expect(
     page.getByRole("heading", {
       name: choice(locale, { en: "Counter", tr: "Kasa" }),
