@@ -44,6 +44,7 @@ import { tableActionErrorKey } from "../table-actions";
 import { FreeTableMenu } from "./free-table-menu";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
 import { TableCard } from "./table-card";
+import { TableGroupCard, floorGridClassName } from "./table-group-card";
 
 type EditorState = {
   id?: string;
@@ -108,6 +109,21 @@ export function TablesPageContent() {
     [openBills.data?.data],
   );
   const openBillByTable = useMemo(() => billsByTable(billRows), [billRows]);
+  /** Members per group, in group order, by the first member still listed. */
+  const groups = useMemo(() => {
+    const byId = new Map(tableRows.map((table) => [table.id, table]));
+    const seen = new Map<string, Table[]>();
+    for (const { group } of tableRows)
+      if (group && !seen.has(group.id))
+        seen.set(
+          group.id,
+          group.tableIds.flatMap((id) => byId.get(id) ?? []),
+        );
+    return [...seen];
+  }, [tableRows]);
+  const singleTables = tableRows.filter((table) => !table.group);
+  const openOptions = (tableId: string) =>
+    setMenu({ tableId, occupied: openBillByTable.has(tableId) });
   const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
   const menuBill = menuTableId ? openBillByTable.get(menuTableId) : undefined;
   const canWrite = tableIsWritable(me.data?.userRole, me.data?.businessStatus);
@@ -241,8 +257,20 @@ export function TablesPageContent() {
             </div>
           </div>
         ) : (
-          <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
-            {tableRows.map((table: Table) => (
+          <div className={floorGridClassName}>
+            {/* Linked tables come first and take one cell per member. */}
+            {groups.map(([groupId, members]) => (
+              <TableGroupCard
+                key={groupId}
+                tables={members}
+                bill={openBillByTable.get(members[0]!.id)}
+                durationAsOf={openBills.dataUpdatedAt}
+                showOptions={accessIsActive}
+                onOpen={(tableId) => router.push(`/tables/${tableId}/order`)}
+                onOptions={() => openOptions(members[0]!.id)}
+              />
+            ))}
+            {singleTables.map((table) => (
               <TableCard
                 key={table.id}
                 table={table}
@@ -251,12 +279,7 @@ export function TablesPageContent() {
                 // Waiters too: they may merge and separate tables.
                 showOptions={accessIsActive}
                 onOpen={() => router.push(`/tables/${table.id}/order`)}
-                onOptions={() =>
-                  setMenu({
-                    tableId: table.id,
-                    occupied: openBillByTable.has(table.id),
-                  })
-                }
+                onOptions={() => openOptions(table.id)}
               />
             ))}
           </div>

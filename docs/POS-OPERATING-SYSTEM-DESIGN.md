@@ -137,6 +137,23 @@ Tables is only the floor map: there is no detail pane. Every table, free or occu
 order screen (`/tables/{id}/order`) with one tap. An occupied card shows the table name, who opened
 the bill, the total and a clock that ticks every second; "…" holds the less frequent actions.
 
+Linked tables share one bill and are shown as one group card at the start of the floor grid:
+
+- The card is part of the grid and covers one cell per member: two linked tables are as wide as two
+  tables plus the gap. When a row is too short it becomes a block with as few spare cells as
+  possible (four tables on three columns are 2 x 2). Other
+  tables fill the cells beside it.
+- One frame holds a link icon, the joined name ("Table 1 + Table 20"), one total, one clock, one "…"
+  button and a button per member. The amount is never repeated per table. The icon and the name carry
+  the meaning; the frame color only supports them.
+- Every member opens the same order at its own address. The order and payment screens and the kitchen
+  ticket use the joined name.
+- A group has no size limit. Members wrap inside the frame (at least 48 px high), and a long joined name
+  is cut to one line; tapping it shows all of it in place.
+- Merging lets the user pick free and occupied tables and shows which bills are combined. Separating
+  shows the backend's amount for every table first. A refused separation explains the payment that
+  blocks it. Moving and transferring wait until the tables are separated.
+
 The order screen is the waiter's tool and is designed for a phone in one hand first:
 
 - Phone: search, categories and large product tiles, with the item count, total and Save in a bar above
@@ -166,8 +183,8 @@ on the right; tablet portrait uses two columns and phones one.
   or split amount, or everything that is left when nothing is chosen.
 - Payments are a local draft with undo. Nothing is recorded before Save or one of the Pay buttons.
 - Clicking outside closes the dialog. It asks first only when there are unsaved payments.
-- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, change table, merge, transfer,
-  send to kitchen. Quick pay takes the whole remaining amount with one tap. On phones, printing is only
+- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, change table, merge (or
+  separate), transfer, send to kitchen. A waiter sees only merge or separate and send to kitchen. Quick pay takes the whole remaining amount with one tap. On phones, printing is only
   in this menu.
 
 Until a dashboard contract exists, preview data must be labelled as preview/demo. The UI must reserve

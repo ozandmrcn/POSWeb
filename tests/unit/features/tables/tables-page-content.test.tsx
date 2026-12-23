@@ -536,6 +536,50 @@ describe("TablesPageContent table cards", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
+  it("shows linked tables first, in one card with one total", async () => {
+    const group = { id: "g1", version: 1, tableIds: ["table-1", "table-20"] };
+    const row = (id: string, name: string, linked: boolean) => ({
+      id,
+      name,
+      seats: 4,
+      isActive: true,
+      group: linked ? group : null,
+    });
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          row("table-2", "Table 2", false),
+          row("table-20", "Table 20", true),
+          row("table-1", "Table 1", true),
+        ],
+      },
+    });
+    mockUseListBills.mockReturnValue({
+      data: { data: [{ ...openBill, tableIds: group.tableIds }] },
+      dataUpdatedAt: Date.now(),
+    });
+    const { container } = renderPage();
+    const cards = container.querySelectorAll<HTMLElement>("article");
+    expect(cards).toHaveLength(2);
+    const card = within(cards[0]!);
+    expect(cards[0]!.textContent!.match(/30\.00/g)).toHaveLength(1);
+    const names = card.getByRole("button", { name: "Table 1 + Table 20" });
+    expect(names.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(names);
+    expect(names.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(card.getByRole("button", { name: /^Table 20, Merged/ }));
+    expect(pushMock).toHaveBeenCalledWith("/tables/table-20/order");
+
+    fireEvent.click(card.getByRole("button", { name: /options/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("heading", { name: "Table 1 + Table 20" }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("button", { name: "Separate tables" }),
+    ).toBeTruthy();
+  });
+
   it("opens edit and remove from the options button of a free table", async () => {
     renderPage();
     fireEvent.click(

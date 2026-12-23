@@ -1562,7 +1562,9 @@
     "previewPaid": "Ödenen {paid} · kalan {remaining}",
     "becomesFree": "Boşalır",
     "unknownTable": "Bilinmeyen masa",
-    "retry": "Tekrar dene"
+    "retry": "Tekrar dene",
+    "cardMemberOccupied": "{name}, Birleşik, {total}",
+    "cardMemberFree": "{name}, Birleşik, Boş"
   },
   "OrderEntryPage": {
     "loading": "Sipariş yükleniyor…",

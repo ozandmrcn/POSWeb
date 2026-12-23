@@ -27,7 +27,9 @@ import {
 import { useMe } from "@/features/auth/hooks/use-me";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { LinkedTableNames } from "@/features/tables/components/linked-table-names";
 import { useGetTable } from "@/features/tables/hooks/use-get-table";
+import { useJoinedTableName } from "@/features/tables/hooks/use-joined-table-name";
 import { useRouter } from "@/i18n/navigation";
 import { createIdempotencyKey } from "@/lib/api/client";
 import type { Receipt } from "@/lib/api/types";
@@ -76,6 +78,7 @@ export function PaymentWorkspace({
   const enabled = signedIn && Boolean(businessId);
   const { receiptActions } = useLocalLauncherSettings();
   const table = useGetTable(tableId, { businessId, enabled });
+  const joinedName = useJoinedTableName(table.data, businessId);
   const bills = useListBills({
     businessId,
     enabled,
@@ -480,7 +483,8 @@ export function PaymentWorkspace({
     );
   }
 
-  const title = table.data?.name ?? t("title");
+  const name = joinedName ?? t("title");
+  const title = table.data?.group ? <LinkedTableNames name={name} /> : name;
   const subtitle = opener ? t("openedBy", { name: opener }) : t("title");
   const closeButton = (
     <Button

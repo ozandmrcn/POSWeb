@@ -44,6 +44,7 @@ import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useGetTable } from "../hooks/use-get-table";
+import { useJoinedTableName } from "../hooks/use-joined-table-name";
 import { useListTables } from "../hooks/use-list-tables";
 import { useSaveTableOrder } from "../hooks/use-save-table-order";
 import {
@@ -61,6 +62,7 @@ import {
   type OrderLine,
   type OrderProduct,
 } from "../order-draft";
+import { LinkedTableNames } from "./linked-table-names";
 import { OrderCatalog } from "./order-catalog";
 import { OrderPanel } from "./order-panel";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
@@ -146,6 +148,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
     limit: 100,
   });
 
+  const joinedName = useJoinedTableName(table.data, businessId);
   const bill = tableBills.data?.data[0] ?? null;
   const opener = billOpenerName(bill);
   const lines = useMemo(
@@ -222,6 +225,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
     return <PosOsLoader label={t("loading")} fullScreen={false} />;
   }
 
+  const title = joinedName ?? table.data.name;
   const role = me.data?.userRole;
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   // Role matrix from the backend: every role takes orders; receipts and bill
@@ -380,7 +384,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
         </Button>
         <div className="min-w-0 flex-1 px-1">
           <h1 className="truncate text-xl leading-tight font-semibold sm:text-2xl">
-            {table.data.name}
+            {table.data.group ? <LinkedTableNames name={title} /> : title}
           </h1>
           <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             {bill ? (
@@ -513,8 +517,8 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           className="flex h-[85dvh] flex-col overflow-hidden rounded-t-3xl md:hidden"
         >
           <DialogHeader className="shrink-0 pr-12">
-            <DialogTitle className="text-xl leading-tight font-semibold">
-              {table.data.name}
+            <DialogTitle className="line-clamp-2 text-xl leading-tight font-semibold">
+              {title}
             </DialogTitle>
             <DialogDescription>
               {t("lineCount", { count: itemCount })}
