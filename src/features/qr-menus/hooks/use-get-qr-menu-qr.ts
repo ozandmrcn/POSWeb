@@ -9,6 +9,16 @@
  * client and MSW mocks carry. It uses the session-authenticated client with
  * `withSessionRetry` as a replayable GET. Disabled until an id is supplied.
  * The key slot is the active business id, never the menu id.
+ *
+ * The request sends `x-qr-menu-origin: window.location.origin` so the backend
+ * (POSBackend 17.5) resolves `menuUrl` from the current origin when it is on
+ * the explicit allow-list (`PUBLIC_WEB_URL` or a `CORS_ORIGINS` entry). That
+ * makes dev/preview QR links reflect `window.location.origin` instead of
+ * leaking any stale origin (for example a Tailscale URL). An untrusted origin
+ * is answered `400 VALIDATION_FAILED`; callers fall back to the relative
+ * `menuPath`. `POST /v1/qr-menus` deliberately omits the hint so the created
+ * menu's `menuUrl` -- and the printed QR link built from it -- stays pinned
+ * to `PUBLIC_WEB_URL`.
  */
 "use client";
 
@@ -39,7 +49,11 @@ export function getQrMenuQrQueryOptions(
     queryKey: qrMenuKeys.qr(options.businessId ?? null, qrMenuId),
     queryFn: ({ signal }) =>
       manager.withSessionRetry(
-        () => client.get<QrMenu>(`/v1/qr-menus/${qrMenuId}/qr`, { signal }),
+        () =>
+          client.get<QrMenu>(`/v1/qr-menus/${qrMenuId}/qr`, {
+            signal,
+            headers: { "x-qr-menu-origin": window.location.origin },
+          }),
         { method: "GET" },
       ),
   });

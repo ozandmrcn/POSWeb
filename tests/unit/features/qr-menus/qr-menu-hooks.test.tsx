@@ -545,6 +545,32 @@ describe("useGetQrMenuQr", () => {
     expect(disabled.result.current.data).toBeUndefined();
     expect(disabled.result.current.isSuccess).toBe(false);
   });
+
+  it("sends the x-qr-menu-origin hint set to window.location.origin", async () => {
+    const manager = signedInManager();
+    let capturedOrigin: string | null = null;
+    const client = createApiClient({
+      baseUrl: API_BASE,
+      getAccessToken: () => manager.getAccessToken(),
+      fetchFn: async (input, init) => {
+        capturedOrigin =
+          new Headers(init?.headers).get("x-qr-menu-origin") ?? null;
+        return fetch(input, init);
+      },
+    });
+    const { result } = renderHook(
+      () =>
+        useGetQrMenuQr(QR_MENU_ID, {
+          client,
+          manager,
+          businessId: BUSINESS_ID,
+        }),
+      { wrapper: makeWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(capturedOrigin).toBe(window.location.origin);
+  });
 });
 
 describe("useGetPublicQrMenu", () => {

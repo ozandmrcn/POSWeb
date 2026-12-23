@@ -94,6 +94,26 @@ export function QrMenusPageContent() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [printingMenuId, setPrintingMenuId] = useState<string | null>(null);
 
+  /*
+   * The "Show to customer" link is the in-app QR preview link: opening it
+   * navigates to `${window.location.origin}${menu.menuPath}`, so it always
+   * resolves to the current origin (localhost in local dev, the app origin in
+   * production) and never leaks a stale origin such as a Tailscale URL. The
+   * window read happens in the click handler, not during render, so the
+   * component stays SSR-safe and the relative `href` still resolves against
+   * the current origin.
+   *
+   * Printed, copied and downloaded links keep using `menu.menuUrl` (falling
+   * back to the relative `menuPath`), which the backend pins to
+   * `PUBLIC_WEB_URL` (falling back to `CORS_ORIGINS[0]`) whenever no origin
+   * hint is sent; see `use-get-qr-menu-qr` for the `x-qr-menu-origin` hint
+   * contract. `POST /v1/qr-menus` deliberately omits the hint so the printed
+   * QR link stays pinned to `PUBLIC_WEB_URL`.
+   */
+  const showMenuToCustomer = (menuPath: string) => {
+    window.open(`${window.location.origin}${menuPath}`, "_blank");
+  };
+
   const readOnly =
     me.data?.businessStatus === "CANCELLED" ||
     me.data?.businessStatus === "EXPIRED";
@@ -414,13 +434,13 @@ export function QrMenusPageContent() {
                     {copyState === menu.id ? t("copiedShort") : t("copyLink")}
                   </Button>
                   <a
-                    href={
-                      typeof menu.menuUrl === "string"
-                        ? menu.menuUrl
-                        : menu.menuPath
-                    }
+                    href={menu.menuPath}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      showMenuToCustomer(menu.menuPath);
+                    }}
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-sm font-medium"
                   >
                     <ExternalLink aria-hidden="true" />
