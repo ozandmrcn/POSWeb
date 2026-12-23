@@ -4,7 +4,7 @@
  * (below the md breakpoint) and waits for it to be visible.
  * openCounterSale starts a counter bill and waits until it is selected.
  */
-import { expect, type Page } from "@playwright/test";
+import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 const MD_BREAKPOINT = 768;
 
@@ -60,4 +60,84 @@ export async function openCounterSale(
   expect(response.status()).toBe(201);
   const bill = (await response.json()) as { id: string };
   await page.waitForURL((url) => url.searchParams.get("billId") === bill.id);
+}
+
+/*
+ * Floor specs: every key is a private cafe in the mock backend with "Table 1",
+ * "Table 2", "Table 20" and "Terrace corner 4" (tests/e2e/mock-floor.mjs).
+ */
+const MOCK_ORIGIN = `http://localhost:${process.env.MOCK_BACKEND_PORT ?? 3199}`;
+const FLOOR_PASSWORD = "Demo!2345";
+type FloorRole = "owner" | "cashier" | "waiter" | "nolink";
+
+const floorEmail = (role: FloorRole, key: string) =>
+  `floor.${role}.${key}@demo.cafe`;
+
+/** Table id of the floor, by position (1 to 4). */
+export const floorTable = (key: string, position: number) =>
+  `${key}-t${position}`;
+
+export async function signInToFloor(
+  page: Page,
+  locale: "en" | "tr",
+  role: FloorRole,
+  key: string,
+): Promise<void> {
+  const copy =
+    locale === "tr"
+      ? { email: "E-posta", password: "Parola", submit: "Giriş yap" }
+      : { email: "Email", password: "Password", submit: "Sign in" };
+  await page.goto(`/${locale}/login`);
+  await page.getByLabel(copy.email).fill(floorEmail(role, key));
+  await page.getByRole("textbox", { name: copy.password }).fill(FLOOR_PASSWORD);
+  await page.getByRole("button", { name: copy.submit }).click();
+  await page.waitForURL(`**/${locale}/dashboard`);
+}
+
+/** Another device of the same cafe, talking to the backend directly. */
+export async function floorDevice(request: APIRequestContext, key: string) {
+  const login = await request.post(`${MOCK_ORIGIN}/v1/auth/login`, {
+    data: { email: floorEmail("owner", key), password: FLOOR_PASSWORD },
+  });
+  const { accessToken } = (await login.json()) as { accessToken: string };
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const post = async (path: string, data: object) => {
+    const response = await request.post(`${MOCK_ORIGIN}${path}`, {
+      headers: { ...headers, "Idempotency-Key": crypto.randomUUID() },
+      data,
+    });
+    expect(response.ok()).toBe(true);
+    return response.json();
+  };
+  return {
+    /** Opens a bill with `teas` teas of 52 lira each. */
+    order: async (position: number, teas: number) => {
+      const bill = await post("/v1/bills", {
+        tableId: floorTable(key, position),
+      });
+      return post(`/v1/bills/${bill.id}/items`, {
+        productId: "product-e2e-tea",
+        quantity: teas,
+      });
+    },
+    addTea: (billId: string) =>
+      post(`/v1/bills/${billId}/items`, {
+        productId: "product-e2e-tea",
+        quantity: 1,
+      }),
+    pay: (billId: string, amountKurus: number) =>
+      post(`/v1/bills/${billId}/payments`, { method: "CARD", amountKurus }),
+    link: (
+      positions: [number, ...number[]],
+      bills: { id: string; version: number }[],
+    ) =>
+      post("/v1/table-groups", {
+        tableId: floorTable(key, positions[0]),
+        tableIds: positions.slice(1).map((item) => floorTable(key, item)),
+        billVersions: bills.map((bill) => ({
+          billId: bill.id,
+          version: bill.version,
+        })),
+      }),
+  };
 }

@@ -133,11 +133,13 @@ export function TablesPageContent() {
     [tableRows, openBillByTable],
   );
 
-  const mergeTargetsForTable = useMemo(
+  const transferTargets = useMemo(
     () =>
       (openBills.data?.data ?? []).filter(
         (bill) =>
-          (bill.tableId as string | null) !== (menuTableId ?? "") &&
+          // Counter and takeaway bills have no table to transfer to.
+          typeof bill.tableId === "string" &&
+          bill.tableId !== menuTableId &&
           bill.status === "OPEN",
       ),
     [openBills.data?.data, menuTableId],
@@ -305,7 +307,7 @@ export function TablesPageContent() {
           open
           onOpenChange={closeMenu}
           freeTables={freeTables}
-          mergeTargets={mergeTargetsForTable}
+          transferTargets={transferTargets}
           tableNames={tableNames}
           showPrint={receiptActions}
           onPrint={setReceipt}

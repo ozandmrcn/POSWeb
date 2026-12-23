@@ -6,7 +6,15 @@
  * shows the read-only banner. Every table opens its order screen.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, cleanup } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import {
@@ -405,7 +413,6 @@ describe("TablesPageContent table cards", () => {
       dataUpdatedAt: Date.now(),
       refetch: vi.fn(),
     });
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     await screen.findByRole("heading", { name: /Tables/i });
 
@@ -421,7 +428,6 @@ describe("TablesPageContent table cards", () => {
 
   it("opens the same page for a free table without creating a bill", async () => {
     pushMock.mockClear();
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", { name: "Table 2, Free" }),
@@ -438,7 +444,6 @@ describe("TablesPageContent table cards", () => {
       isError: false,
       dataUpdatedAt: Date.now(),
     });
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", { name: "Table 1 options" }),
@@ -450,8 +455,80 @@ describe("TablesPageContent table cards", () => {
     expect(dialog.textContent).not.toContain("TablesPage.");
   });
 
+  it("transfers a bill after a confirmation with both tables and the amount", async () => {
+    const sent: {
+      body: unknown;
+      ifMatch: string | null;
+      key: string | null;
+    }[] = [];
+    session.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    server.use(
+      http.post(`${API_BASE}/v1/bills/bill-1/merge`, async ({ request }) => {
+        sent.push({
+          body: await request.json(),
+          ifMatch: request.headers.get("if-match"),
+          key: request.headers.get("idempotency-key"),
+        });
+        return HttpResponse.json({ ...openBill, id: "bill-2" });
+      }),
+    );
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          openBill,
+          { ...openBill, id: "bill-2", tableId: "table-2", version: 7 },
+          // A counter sale has no table and is not a transfer target.
+          { ...openBill, id: "bill-3", tableId: null, billType: "COUNTER" },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      dataUpdatedAt: Date.now(),
+    });
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Table 1 options" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      [...dialog.querySelectorAll("[data-table-action]")].map((tile) =>
+        tile.getAttribute("data-table-action"),
+      ),
+    ).toEqual([
+      "pay",
+      "quickPay",
+      "cancelBill",
+      "printReceipt",
+      "moveTable",
+      "mergeTables",
+      "transferBill",
+      "sendToKitchen",
+    ]);
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Transfer bill" }),
+    );
+    const target = within(dialog).getByRole("combobox");
+    expect(within(target).getAllByRole("option")).toHaveLength(2);
+    fireEvent.change(target, { target: { value: "bill-2" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(dialog.textContent).toMatch(
+      /bill of Table 1 \(.*30\.00\) will be added to the bill of Table 2/,
+    );
+    expect(sent).toEqual([]);
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Transfer bill" }),
+    );
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({
+      body: { targetBillId: "bill-2", targetVersion: 7 },
+    });
+    expect(sent[0]!.ifMatch).toContain("1");
+    expect(sent[0]!.key).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
   it("opens edit and remove from the options button of a free table", async () => {
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", { name: "Table 2 options" }),

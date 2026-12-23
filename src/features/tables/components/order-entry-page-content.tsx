@@ -580,8 +580,9 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
                 (other) => (other.tableId as unknown) === item.id,
               ),
           )}
-          mergeTargets={(allBills.data?.data ?? []).filter(
-            (other) => other.id !== bill.id,
+          transferTargets={(allBills.data?.data ?? []).filter(
+            (other) =>
+              other.id !== bill.id && typeof other.tableId === "string",
           )}
           tableNames={
             new Map(
@@ -596,7 +597,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           onPrintFailed={() =>
             setNotice({ variant: "error", text: t("printError") })
           }
-          // Moving, merging or cancelling frees this table: back to the floor.
+          // Moving, transferring or cancelling frees this table: back to the floor.
           onActionComplete={() => router.push("/tables")}
         />
       )}

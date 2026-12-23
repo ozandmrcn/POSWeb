@@ -1439,7 +1439,7 @@
       "PAYMENT_RECORDED": "Ödeme kaydedildi",
       "PAYMENT_VOIDED": "Ödeme iptal edildi",
       "BILL_MOVED": "Hesap taşındı",
-      "BILL_MERGED": "Hesaplar birleştirildi",
+      "BILL_MERGED": "Adisyon aktarıldı",
       "BILL_CLOSED": "Hesap kapatıldı",
       "BILL_CANCELLED": "Hesap iptal edildi"
     }
@@ -1495,16 +1495,9 @@
     "quickPay": "Hızlı öde",
     "printReceipt": "Yazdır",
     "mergeTables": "Masaları birleştir",
-    "noMergeTargetsShort": "Birleştirilecek açık hesap yok",
     "transferBill": "Adisyon aktar",
-    "transferUnavailableShort": "Henüz mevcut değil",
     "back": "Geri",
-    "mergeDialogBody": "Bu hesabın birleştirileceği açık hesabı seçin.",
-    "mergeTarget": "Hedef hesap",
-    "noMergeTargets": "Birleştirilecek başka açık hesap yok.",
-    "merging": "Birleştiriliyor…",
     "printError": "Fiş yazdırılamadı.",
-    "mergeError": "Hesaplar birleştirilemedi.",
     "cardOccupied": "{name}, Dolu, {total}",
     "cardFree": "{name}, Boş",
     "tableOptions": "{name} seçenekleri",
@@ -1533,7 +1526,16 @@
     "stationOther": "Diğer",
     "printTicket": "Hazırlık fişini yazdır",
     "paymentRecorded": "Ödeme kaydedildi.",
-    "paidButPrintFailed": "Ödeme kaydedildi ama fiş oluşturulamadı."
+    "paidButPrintFailed": "Ödeme kaydedildi ama fiş oluşturulamadı.",
+    "notAvailableShort": "Henüz mevcut değil",
+    "noTransferTargetsShort": "Başka dolu masa yok",
+    "transferBody": "Bu adisyonu devralacak dolu masayı seçin.",
+    "transferTarget": "Aktarılacak masa",
+    "transferContinue": "Devam et",
+    "transferChange": "Masayı değiştir",
+    "transferConfirm": "{from} adisyonu ({amount}) {to} adisyonuna eklenecek ve {from} boşalacak. Bu işlem geri alınamaz.",
+    "transferring": "Aktarılıyor…",
+    "transferError": "Adisyon aktarılamadı."
   },
   "OrderEntryPage": {
     "loading": "Sipariş yükleniyor…",

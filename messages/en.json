@@ -1439,7 +1439,7 @@
       "PAYMENT_RECORDED": "Payment recorded",
       "PAYMENT_VOIDED": "Payment voided",
       "BILL_MOVED": "Bill moved",
-      "BILL_MERGED": "Bills merged",
+      "BILL_MERGED": "Bill transferred",
       "BILL_CLOSED": "Bill closed",
       "BILL_CANCELLED": "Bill cancelled"
     }
@@ -1495,16 +1495,9 @@
     "quickPay": "Quick pay",
     "printReceipt": "Print",
     "mergeTables": "Merge tables",
-    "noMergeTargetsShort": "No open bills to merge into",
     "transferBill": "Transfer bill",
-    "transferUnavailableShort": "Not yet available",
     "back": "Back",
-    "mergeDialogBody": "Choose the open bill to merge this bill into.",
-    "mergeTarget": "Target bill",
-    "noMergeTargets": "There are no other open bills to merge into.",
-    "merging": "Merging…",
     "printError": "The receipt could not be printed.",
-    "mergeError": "The bills could not be merged.",
     "cardOccupied": "{name}, Occupied, {total}",
     "cardFree": "{name}, Free",
     "tableOptions": "{name} options",
@@ -1533,7 +1526,16 @@
     "stationOther": "Other",
     "printTicket": "Print ticket",
     "paymentRecorded": "Payment saved.",
-    "paidButPrintFailed": "The payment is saved, but the receipt could not be created."
+    "paidButPrintFailed": "The payment is saved, but the receipt could not be created.",
+    "notAvailableShort": "Not yet available",
+    "noTransferTargetsShort": "No other occupied table",
+    "transferBody": "Choose the occupied table that takes over this bill.",
+    "transferTarget": "Transfer to",
+    "transferContinue": "Continue",
+    "transferChange": "Change table",
+    "transferConfirm": "The bill of {from} ({amount}) will be added to the bill of {to}, and {from} becomes free. This cannot be undone.",
+    "transferring": "Transferring…",
+    "transferError": "The bill could not be transferred."
   },
   "OrderEntryPage": {
     "loading": "Loading the order…",
