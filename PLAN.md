@@ -2561,3 +2561,11 @@ e-documents on closed bills, defaulting to hidden.
   - Not verified: live backend integration (MSW/mock only), real iOS Safari / Android Chrome HEIC handling and photo-library picker behavior (requires physical device), real-device corrupt-image detection, hosted environment.
   - Backend gaps: none — the backend already returns the documented error codes per `POSBackend/docs/API-CONVENTIONS.md` lines 107-110.
   - Docs consulted: `docs/openapi.json` (upload endpoints), `POSBackend/docs/API-CONVENTIONS.md` (error codes), `AGENTS.md`, `src/lib/image-utils.ts`, `src/features/menu/components/product-image-manager.tsx`, `src/features/profile/components/profile-page-content.tsx` (checked 2026-12-22).
+
+### Stabilization note (2026-12-23, owner request: all checks green, everything committed)
+- Changed: `7fbc16d` payment numpad (16.10) and its tablet layout; `e8c96ad` audit log labels; `e7705a5` service worker no longer reloads the first visit or caches pages; `753fb4e` reports history and overview screens (16.5, 16.6); `a058090` QR preview origin (16.14); `4aa904e` table names at 320 px; `fe329c5` specs aligned with the current dashboard, dock and navigation.
+- Checks at `753fb4e`: lint, format, typecheck, i18n parity and build pass; unit 85 files / 644 tests pass. E2E against the mock backend, production build: 601 passed, 111 skipped by viewport conditions. Dev server (as CI): 600 passed, 1 timed out while compiling routes (`os-dock`, phone-320); it passes with the longer limit added afterwards.
+- Mutation check: with the previous service worker and registration restored, `service-worker.spec.ts` fails because the page reloads.
+- Viewports run: 320x568, 768x1024, 1024x768, 1280x800, in `en` and `tr` where the spec covers both.
+- Not verified: live backend, real devices, hosted environment, the remaining mandatory viewports.
+- Gotcha: locally Playwright reuses whatever listens on port 3001. If that is a dev server using `.env`, the specs run against the real backend.

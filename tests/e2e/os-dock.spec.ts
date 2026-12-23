@@ -21,6 +21,8 @@ const APP_ROUTES = [
 test("all authenticated POS routes share the bottom OS dock with no left sidebar", async ({
   page,
 }) => {
+  // One test opens every POS route, and a cold dev server compiles each one.
+  test.slow();
   await page.goto("/tr/login");
   await page.getByLabel("E-posta").fill("realtime@demo.cafe");
   await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
