@@ -211,7 +211,7 @@ export function PaymentPageContent() {
   }
 
   return (
-    <main className="min-h-dvh w-full bg-background pt-cutout px-cutout">
+    <main className="min-h-dvh w-full bg-background">
       <div className="mx-auto flex min-h-dvh w-full max-w-5xl min-w-0 flex-col px-4 py-4 sm:px-6 sm:py-6">
         <div className="flex min-h-12 items-center justify-between gap-4 border-b pb-4 text-sm">
           <Link

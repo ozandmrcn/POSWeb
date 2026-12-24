@@ -29,6 +29,8 @@ const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
 const users = new Map();
 const sessions = new Map();
 const accessIndex = new Map();
+// Unused staff invites by code; a redeemed code is removed.
+const staffInvites = new Map();
 let sequence = 0;
 
 // Seeded active business + owner for two-client POS realtime e2e (Web PLAN 5.4).
@@ -1063,6 +1065,92 @@ const server = createServer(async (request, response) => {
           ]
         : [],
       meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/staff-members" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [...users.values()]
+        .filter((user) => user.businessId === auth.user.businessId)
+        .map((user) => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.userRole,
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+        })),
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/staff-invites" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (auth.user.userRole !== "OWNER") {
+      sendError(response, 403, "FORBIDDEN", "Only an owner can invite staff.");
+      return;
+    }
+    const body = await readJson(request);
+    sequence += 1;
+    const code = `mock-invite-code-${String(sequence).padStart(8, "0")}`;
+    staffInvites.set(code, {
+      role: body.role,
+      businessId: auth.user.businessId,
+      businessName: auth.user.businessName,
+      businessStatus: auth.user.businessStatus,
+    });
+    sendJson(response, 201, {
+      id: `invite-${sequence}`,
+      code,
+      role: body.role,
+      expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    });
+    return;
+  }
+
+  // Like the backend: public, creates a new email, and checks the password of
+  // a known one. The mock user holds one business, so joining replaces it.
+  if (path === "/v1/staff-invites/redeem" && request.method === "POST") {
+    const body = await readJson(request);
+    const invite = staffInvites.get(body.code);
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    const existing = users.get(email);
+    if (!invite || (existing && existing.password !== body.password)) {
+      sendError(
+        response,
+        400,
+        "INVALID_INVITE",
+        "Invalid or expired invite code. [mock-backend]",
+      );
+      return;
+    }
+    staffInvites.delete(body.code);
+    sequence += 1;
+    const user = existing ?? {
+      id: `user-${sequence}`,
+      name: body.name,
+      email,
+      password: body.password,
+    };
+    user.userRole = invite.role;
+    user.businessId = invite.businessId;
+    user.businessName = invite.businessName;
+    user.businessStatus = invite.businessStatus;
+    users.set(email, user);
+    sendJson(response, 201, {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: invite.role,
+      isActive: true,
+      createdAt: new Date().toISOString(),
     });
     return;
   }

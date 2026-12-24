@@ -272,7 +272,7 @@ export function PaymentWorkspace({
     body = (
       <>
         <div className="pos-os-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
-          <div className="grid grid-cols-1 min-w-0 gap-3 md:h-full md:min-h-[36rem] md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] lg:min-h-[28rem] lg:grid-cols-3 lg:grid-rows-1">
+          <div className="grid min-w-0 gap-3 md:h-full md:min-h-[36rem] md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] lg:min-h-[28rem] lg:grid-cols-3 lg:grid-rows-1">
             <section
               aria-label={t("products")}
               className={cn(columnClassName, "md:row-span-2 lg:row-span-1")}
@@ -637,7 +637,7 @@ export function PaymentWorkspace({
             closeLabel={t("close")}
             showCloseButton={false}
             data-payment-workspace="dialog"
-            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 pt-cutout md:h-[94dvh] md:max-h-[94dvh] md:[@media(max-height:46rem)]:h-[98dvh] md:[@media(max-height:46rem)]:max-h-[98dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
+            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:[@media(max-height:46rem)]:h-[98dvh] md:[@media(max-height:46rem)]:max-h-[98dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
           >
             <header className={headerClassName}>
               <div className="min-w-0">
@@ -658,7 +658,7 @@ export function PaymentWorkspace({
         // would otherwise cover the footer buttons.
         <main
           data-payment-workspace="page"
-          className="fixed inset-0 z-50 flex min-w-0 flex-col bg-background pt-cutout px-cutout"
+          className="fixed inset-0 z-50 flex min-w-0 flex-col bg-background"
         >
           <header className={headerClassName}>
             <div className="min-w-0">

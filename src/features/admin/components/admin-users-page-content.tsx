@@ -218,7 +218,7 @@ export function AdminUsersPageContent({
       </header>
 
       <section className="min-w-0 rounded-2xl border bg-card p-4 text-card-foreground shadow-sm sm:p-6">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="grid gap-2">
             <label htmlFor="admin-user-business" className="font-medium">
               {t("selectBusinessLabel")}

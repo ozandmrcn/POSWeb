@@ -145,7 +145,7 @@ export function SubscriptionPageContent() {
         </div>
       </header>
 
-      <section className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
+      <section className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(18rem,0.9fr)]">
         <div className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
           <div className="flex min-w-0 items-start justify-between gap-4">
             <div className="min-w-0">
@@ -318,7 +318,7 @@ export function SubscriptionPageContent() {
             {t("plansBody")}
           </p>
         </div>
-        <div className="grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {plans.data?.data.map((plan) => (
             <PlanCard
               key={plan.code}

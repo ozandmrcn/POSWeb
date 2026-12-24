@@ -2612,13 +2612,6 @@ e-documents on closed bills, defaulting to hidden.
 - Tests: new `tests/e2e/locale-layout.spec.ts` (en and tr).
 - Not verified: the final version has not run in any test yet; the full check and e2e suite, the mutation check, light theme, live backend and real devices are open.
 
-### Screens that fit every phone, camera cutouts (2026-12-24, owner report)
-- Fixed: cards on `/qr-menus`, `/stock` and `/settings` grew with their longest text and were cut off on the right. Every responsive grid now names its phone column. The menu, staff and member-permission tables are labelled cards below `md` (`stack-table` in `globals.css`).
-- Camera cutouts: `pt-cutout`, `top-cutout` and `px-cutout` add the safe-area inset minus the padding a surface already has, so a 32 px cutout moves a screen by 16 px. Without a cutout nothing changes.
-- Tests written, not run: `tests/unit/a11y/phone-layout.test.ts`, `tests/e2e/phone-fit.spec.ts`.
-- Looked at in a browser against the mock backend with lengthened names, links and amounts: POS, marketing, admin and public screens at 320 px, the main ones also at 412, 768 and 800x360; `tr`, a few in `en`, dark theme.
-- Not verified: real devices (the cutout was simulated), light theme, live backend, unit and e2e suites, build.
-
 ## Phase 17: Bill transfer, linked tables and table activity
 
 - [x] 17.1 Correct the menu (no backend change needed).
@@ -2748,6 +2741,16 @@ the floating dock now lies over the workspace, which is padded by the dock heigh
 unchanged. The order bar has no background from `sm`. New test in `os-dock.spec.ts`; it failed with the old
 layout recreated in CSS (both tablet projects). Against the mock backend: `os-dock` passes on all four
 projects. Not verified: the other POS specs (runs were stopped), light theme, real devices.
+
+Owner request (2026-12-24, outside the items): staff invites are easier to share and use. `/staff` shows a
+card with one-tap copy of the code and link and a QR code (drawn with the installed `@zxing/browser`). The
+link `/invite-redeem#code=...` opens a welcome with create account / sign in / decline that also works while
+signed in; codes can be pasted or scanned, and the workspace chooser links there. The code stays in the URL
+fragment and in memory, never in a request or storage. Missing: the business name and role before joining,
+and joining without the password again; the backend has no endpoint for either (reported to the owner).
+Tests written, not run: `staff-invite.spec.ts`, `pending-invite`, `invite-share-card`, `invite-redeem-page`,
+`invite-redeem-form`, `staff-page-content`, `business-access-panel`. Lint, types, format and i18n parity ran.
+Not verified: any viewport, live backend, real phones, the camera scanner.
 
 - [x] 18.1 Load the whole floor (no backend change needed).
   - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until

@@ -243,7 +243,7 @@ export function ReportsPageContent() {
         <p className="mt-3 max-w-prose text-base leading-7 text-muted-foreground">
           {t("body")}
         </p>
-        <div className="mt-5 grid grid-cols-1 gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+        <div className="mt-5 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
           <p className="rounded-2xl border bg-background/60 px-3 py-2">
             {t("businessDateNote")}
           </p>
@@ -289,7 +289,7 @@ export function ReportsPageContent() {
           id="daily-report-panel"
           role="tabpanel"
           aria-labelledby="daily-report-tab"
-          className="grid grid-cols-1 min-w-0 gap-4 md:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] md:items-start lg:gap-6"
+          className="grid min-w-0 gap-4 md:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] md:items-start lg:gap-6"
         >
           <div className="min-w-0">
             <div className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6 md:sticky md:top-4">
@@ -366,7 +366,7 @@ export function ReportsPageContent() {
                   </div>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("totalRevenue")}
@@ -499,7 +499,7 @@ export function ReportsPageContent() {
           id="range-report-panel"
           role="tabpanel"
           aria-labelledby="range-report-tab"
-          className="grid grid-cols-1 min-w-0 gap-4 md:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] md:items-start lg:gap-6"
+          className="grid min-w-0 gap-4 md:grid-cols-[minmax(15rem,18rem)_minmax(0,1fr)] md:items-start lg:gap-6"
         >
           <div className="min-w-0">
             <div className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6 md:sticky md:top-4">
@@ -607,7 +607,7 @@ export function ReportsPageContent() {
                   </div>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <article className="rounded-2xl border bg-secondary/70 p-4">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       {t("grandTotal")}

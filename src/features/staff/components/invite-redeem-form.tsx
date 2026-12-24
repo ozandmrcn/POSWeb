@@ -1,8 +1,8 @@
 /*
- * Invite redemption form (Web PLAN 7.2).
+ * Invite registration form (Web PLAN 7.2).
  *
- * Redeems a staff invite code as a new account: the form collects the
- * invite code plus name, email and password, calls `useRedeemStaffInvite`
+ * Joins a business as a new account: the form collects name, email and
+ * password for the invite in `code`, calls `useRedeemStaffInvite`
  * (`POST /v1/staff-invites/redeem` with `withAuth: false`, so no session
  * is required), then auto-logs in through `useLogin` and redirects to
  * `/signed-in`. On any failure a generic error banner is shown so backend
@@ -31,18 +31,26 @@ import {
   AuthTextField,
 } from "@/features/auth/components/form-fields";
 import { useRedeemStaffInvite } from "../hooks/staff-profile-hooks";
+import { useInviteErrorText } from "./use-invite-error-text";
 
 interface InviteRedeemValues {
-  code: string;
   name: string;
   email: string;
   password: string;
 }
 
-export function InviteRedeemForm() {
+export function InviteRedeemForm({
+  code,
+  onJoined,
+}: {
+  code: string;
+  /** Called once the invite is used, before leaving the page. */
+  onJoined?: () => void;
+}) {
   const t = useTranslations("InviteRedeem");
   const tCommon = useTranslations("Auth.common");
   const tValidation = useTranslations("Auth.validation");
+  const inviteErrorText = useInviteErrorText();
   const router = useRouter();
   const redeem = useRedeemStaffInvite();
   const login = useLogin();
@@ -52,10 +60,6 @@ export function InviteRedeemForm() {
   const schema = useMemo(
     () =>
       z.object({
-        code: z
-          .string()
-          .trim()
-          .min(1, { message: t("codeInvalid") }),
         name: z
           .string()
           .trim()
@@ -86,7 +90,7 @@ export function InviteRedeemForm() {
             }),
           }),
       }),
-    [t, tValidation],
+    [tValidation],
   );
 
   const {
@@ -106,20 +110,22 @@ export function InviteRedeemForm() {
     submittingRef.current = true;
     setFormError(null);
     try {
-      await redeem.mutateAsync(values);
+      await redeem.mutateAsync({ ...values, code });
       const credentials = { email: values.email, password: values.password };
       resetField("password");
       try {
         await login.mutateAsync(credentials);
+        onJoined?.();
         router.push("/signed-in");
       } catch {
+        onJoined?.();
         router.push({
           pathname: "/login",
           query: { notice: "account-created" },
         });
       }
-    } catch {
-      setFormError(t("generic"));
+    } catch (error) {
+      setFormError(inviteErrorText(error));
       resetField("password");
     } finally {
       submittingRef.current = false;
@@ -133,14 +139,6 @@ export function InviteRedeemForm() {
       className="flex min-w-0 flex-col gap-5"
     >
       {formError && <Banner variant="error" title={formError} />}
-      <AuthTextField
-        label={t("code")}
-        error={errors.code?.message}
-        type="text"
-        autoComplete="off"
-        disabled={pending}
-        inputProps={register("code")}
-      />
       <AuthTextField
         label={t("name")}
         error={errors.name?.message}

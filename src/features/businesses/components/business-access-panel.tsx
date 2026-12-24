@@ -17,6 +17,7 @@ import {
   LogIn,
   Plus,
   RefreshCw,
+  Ticket,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -183,6 +184,7 @@ export function BusinessAccessPanel() {
             {createBusiness.isPending ? t("creating") : t("createAction")}
           </Button>
         </form>
+        <JoinWithInvite body={t("joinBody")} label={t("joinAction")} />
       </section>
     );
   }
@@ -205,7 +207,7 @@ export function BusinessAccessPanel() {
       </div>
       <p className="text-base text-muted-foreground">{t("chooseBody")}</p>
       {actionError && <Banner variant="error" title={actionError} />}
-      <div className="grid grid-cols-1 min-w-0 gap-3 sm:grid-cols-2">
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2">
         {rows.map((business, index) => {
           const active = business.businessId === activeBusinessId;
           const key = business.businessId ?? `fallback-${index}`;
@@ -236,7 +238,24 @@ export function BusinessAccessPanel() {
           );
         })}
       </div>
+      <JoinWithInvite body={t("joinBody")} label={t("joinAction")} />
     </section>
+  );
+}
+
+/** Staff do not create a business: they join one with a code or a QR code. */
+function JoinWithInvite({ body, label }: { body: string; label: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3 border-t border-border/70 pt-4">
+      <p className="text-base text-muted-foreground">{body}</p>
+      <Link
+        href="/invite-redeem"
+        className={buttonVariants({ variant: "outline", size: "lg" })}
+      >
+        <Ticket aria-hidden="true" />
+        {label}
+      </Link>
+    </div>
   );
 }
 

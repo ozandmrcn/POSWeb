@@ -92,7 +92,7 @@ export function LinkTablesForm({
       ) : (
         <fieldset className="min-w-0">
           <legend className="text-sm font-medium">{t("mergeWith")}</legend>
-          <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="mt-1 grid gap-2 sm:grid-cols-2">
             {choices.map((choice) => (
               <label
                 key={choice.id}

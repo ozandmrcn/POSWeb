@@ -48,7 +48,7 @@ export default function PricingPage() {
         </p>
       )}
       {plans !== null && plans.length > 0 && (
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {plans.map((plan) => (
             <li
               key={plan.id}

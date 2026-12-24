@@ -318,7 +318,7 @@ export function QrMenusPageContent() {
             <legend className="text-sm font-medium">
               {t("productsLabel")}
             </legend>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {availableProducts.map((product) => {
                 const checked = productIds.includes(product.id);
                 return (
@@ -371,7 +371,7 @@ export function QrMenusPageContent() {
       ) : (
         <section
           aria-label={t("listLabel")}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {items.map((menu) => {
             const image = menuImage(menu);
@@ -417,16 +417,14 @@ export function QrMenusPageContent() {
                   }
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 block truncate py-2.5 text-base font-medium text-primary underline-offset-4 hover:underline"
+                  className="mt-4 block truncate text-base font-medium text-primary underline-offset-4 hover:underline"
                 >
                   {menu.menuPath}
                 </a>
-                <p className="text-sm text-muted-foreground">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {t("productCount", { count: menu.productIds.length })}
                 </p>
-                {/* Two columns on a 320 px phone are narrower than the longest
-                    Turkish label, so the labels may wrap to a second line. */}
-                <div className="qr-menu-print-controls mt-4 grid grid-cols-2 gap-2 *:h-auto *:min-h-11 *:min-w-0 *:py-1.5 *:whitespace-normal print:hidden">
+                <div className="qr-menu-print-controls mt-4 grid grid-cols-2 gap-2 print:hidden">
                   <Button
                     type="button"
                     variant="outline"
@@ -443,12 +441,9 @@ export function QrMenusPageContent() {
                       event.preventDefault();
                       showMenuToCustomer(menu.menuPath);
                     }}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-center text-sm font-medium"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-sm font-medium"
                   >
-                    <ExternalLink
-                      aria-hidden="true"
-                      className="size-4 shrink-0"
-                    />
+                    <ExternalLink aria-hidden="true" />
                     {t("showToCustomer")}
                   </a>
                   {image && (
@@ -457,10 +452,7 @@ export function QrMenusPageContent() {
                       download={`${menu.name}.png`}
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-sm font-medium"
                     >
-                      <Download
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                      />
+                      <Download aria-hidden="true" />
                       {t("download")}
                     </a>
                   )}

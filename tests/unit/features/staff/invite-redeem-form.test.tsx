@@ -66,6 +66,7 @@ vi.mock("@/features/auth/hooks/auth-client", async () => {
 });
 
 const API_BASE = "http://localhost:3000";
+const CODE = "invite-code-abcdefghijkl";
 const enMessages = JSON.parse(
   readFileSync("messages/en.json", "utf8"),
 ) as never;
@@ -110,27 +111,31 @@ async function fill(input: HTMLElement, value: string) {
 
 describe("InviteRedeemForm validation (en)", () => {
   it("shows translated validation messages for empty fields", async () => {
-    renderForm(<InviteRedeemForm />);
+    renderForm(<InviteRedeemForm code={CODE} />);
     fireEvent.submit(
-      screen.getByRole("button", { name: "Redeem invite" }).closest("form")!,
+      screen
+        .getByRole("button", { name: "Create account and join" })
+        .closest("form")!,
     );
 
-    expect(await screen.findByText("Enter your invite code.")).toBeTruthy();
     expect(
-      screen.getByText("Name must be at least 2 characters."),
+      await screen.findByText("Name must be at least 2 characters."),
     ).toBeTruthy();
   });
 });
 
 describe("InviteRedeemForm validation (tr)", () => {
   it("shows translated validation messages", async () => {
-    renderForm(<InviteRedeemForm />, "tr");
+    renderForm(<InviteRedeemForm code={CODE} />, "tr");
     fireEvent.submit(
-      screen.getByRole("button", { name: "Davetiye kullan" }).closest("form")!,
+      screen
+        .getByRole("button", { name: "Kayıt ol ve katıl" })
+        .closest("form")!,
     );
 
-    expect(await screen.findByText("Davet kodunuzu girin.")).toBeTruthy();
-    expect(screen.getByText("Ad en az 2 karakter olmalıdır.")).toBeTruthy();
+    expect(
+      await screen.findByText("Ad en az 2 karakter olmalıdır."),
+    ).toBeTruthy();
   });
 });
 
@@ -149,12 +154,13 @@ describe("InviteRedeemForm errors", () => {
         ),
       ),
     );
-    renderForm(<InviteRedeemForm />);
-    await fill(screen.getByLabelText("Invite code"), "CAFE-1234");
+    renderForm(<InviteRedeemForm code={CODE} />);
     await fill(screen.getByLabelText("Full name"), "Test Owner");
     await fill(screen.getByLabelText("Email"), "owner@example.test");
     await fill(screen.getByLabelText("Password"), "correct-password");
-    fireEvent.click(screen.getByRole("button", { name: "Redeem invite" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create account and join" }),
+    );
 
     expect(
       await screen.findByText("Failed to redeem invite. Please try again."),
@@ -171,12 +177,11 @@ describe("InviteRedeemForm errors", () => {
         ),
       ),
     );
-    renderForm(<InviteRedeemForm />, "tr");
-    await fill(screen.getByLabelText("Davet kodu"), "CAFE-1234");
+    renderForm(<InviteRedeemForm code={CODE} />, "tr");
     await fill(screen.getByLabelText("Ad Soyad"), "Test Owner");
     await fill(screen.getByLabelText("E-posta"), "owner@example.test");
     await fill(screen.getByLabelText("Parola"), "correct-password");
-    fireEvent.click(screen.getByRole("button", { name: "Davetiye kullan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kayıt ol ve katıl" }));
 
     expect(
       await screen.findByText("Davet başarısız oldu. Lütfen tekrar deneyin."),
@@ -188,10 +193,12 @@ describe("InviteRedeemForm errors", () => {
 describe("InviteRedeemForm success flow (en)", () => {
   it("redeems invite, auto-logs in and navigates to /signed-in", async () => {
     let redeemCalls = 0;
+    let redeemBody: unknown = null;
     let loginCalls = 0;
     server.use(
-      http.post(`${API_BASE}/v1/staff-invites/redeem`, async () => {
+      http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {
         redeemCalls += 1;
+        redeemBody = await request.json();
         return HttpResponse.json(
           {
             id: "staff-2",
@@ -214,15 +221,20 @@ describe("InviteRedeemForm success flow (en)", () => {
         });
       }),
     );
-    renderForm(<InviteRedeemForm />);
-    await fill(screen.getByLabelText("Invite code"), "CAFE-1234");
+    renderForm(<InviteRedeemForm code={CODE} />);
     await fill(screen.getByLabelText("Full name"), "Test Owner");
     await fill(screen.getByLabelText("Email"), "owner@example.test");
     await fill(screen.getByLabelText("Password"), "correct-password");
-    fireEvent.click(screen.getByRole("button", { name: "Redeem invite" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create account and join" }),
+    );
 
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/signed-in"));
     expect(redeemCalls).toBe(1);
+    expect(redeemBody).toMatchObject({
+      code: CODE,
+      email: "owner@example.test",
+    });
     expect(loginCalls).toBe(1);
     expect(session.getAccessToken()).toBe("access-1");
   });
@@ -248,12 +260,13 @@ describe("InviteRedeemForm success flow (en)", () => {
         ),
       ),
     );
-    renderForm(<InviteRedeemForm />);
-    await fill(screen.getByLabelText("Invite code"), "CAFE-1234");
+    renderForm(<InviteRedeemForm code={CODE} />);
     await fill(screen.getByLabelText("Full name"), "Test Owner");
     await fill(screen.getByLabelText("Email"), "owner@example.test");
     await fill(screen.getByLabelText("Password"), "correct-password");
-    fireEvent.click(screen.getByRole("button", { name: "Redeem invite" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create account and join" }),
+    );
 
     await waitFor(() =>
       expect(nav.push).toHaveBeenCalledWith(

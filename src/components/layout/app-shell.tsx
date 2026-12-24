@@ -207,9 +207,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const floating = floatingDockFor(visibleDockItems.length);
 
   return (
-    // The cutout padding sits on the shell and not on the scroller, so sticky
-    // page headers also stop below the camera.
-    <div className="pos-os-wallpaper relative flex h-dvh flex-col overflow-hidden pt-cutout px-cutout">
+    <div className="pos-os-wallpaper relative flex h-dvh flex-col overflow-hidden">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-base focus:font-medium focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"

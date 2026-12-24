@@ -92,6 +92,7 @@ describe("BusinessAccessPanel", () => {
       }),
     ).toBeTruthy();
     expect(screen.getByLabelText("Business name")).toBeTruthy();
+    expect(screen.getByText("Join with an invite")).toBeTruthy();
   });
 
   it("shows business workspaces when the account has memberships", async () => {
@@ -139,5 +140,6 @@ describe("BusinessAccessPanel", () => {
       expect(screen.getByRole("button", { name: /Cafe Yesil/ })).toBeTruthy();
       expect(screen.getByRole("button", { name: /Cafe Mavi/ })).toBeTruthy();
     });
+    expect(screen.getByText("Join with an invite")).toBeTruthy();
   });
 });

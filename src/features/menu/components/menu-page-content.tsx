@@ -534,7 +534,7 @@ export function MenuPageContent() {
               onChange={(e) =>
                 setCategoryFilter(e.target.value as CategoryStatus)
               }
-              className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="all">{t("showAll")}</option>
               <option value="active">{t("active")}</option>
@@ -564,8 +564,8 @@ export function MenuPageContent() {
             <p>{t("noCategories")}</p>
           </div>
         ) : (
-          <div className="relative min-w-0 overflow-x-auto">
-            <table className="stack-table min-w-full border-collapse">
+          <div className="min-w-0 overflow-x-auto">
+            <table className="min-w-full border-collapse">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground uppercase">
                   <th className="p-3 text-left">{t("name")}</th>
@@ -581,7 +581,7 @@ export function MenuPageContent() {
                     className="border-b transition-colors hover:bg-muted/50"
                   >
                     <td className="p-3 font-medium">{cat.name}</td>
-                    <td data-label={t("station")} className="p-3">
+                    <td className="p-3">
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold",
@@ -602,11 +602,11 @@ export function MenuPageContent() {
                               : t("none")}
                       </span>
                     </td>
-                    <td data-label={t("active")} className="p-3">
+                    <td className="p-3">
                       {cat.isActive ? t("active") : t("inactive")}
                     </td>
                     {canWrite && (
-                      <td data-row-actions className="p-3 text-right gap-2">
+                      <td className="p-3 text-right gap-2">
                         <button
                           type="button"
                           onClick={() =>
@@ -618,7 +618,7 @@ export function MenuPageContent() {
                             })
                           }
                           aria-label={t("editCategory", { name: cat.name })}
-                          className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
+                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -639,7 +639,7 @@ export function MenuPageContent() {
                           type="button"
                           onClick={() => handleDeleteCategory(cat.id)}
                           aria-label={t("deleteCategory", { name: cat.name })}
-                          className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -791,7 +791,7 @@ export function MenuPageContent() {
         </div>
 
         {canWrite && (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 mb-3">
+          <div className="grid gap-2 sm:grid-cols-3 mb-3">
             <div>
               <label className="text-sm font-medium">{t("filterActive")}</label>
               <select
@@ -799,7 +799,7 @@ export function MenuPageContent() {
                 onChange={(e) =>
                   setProductFilterActive(e.target.value as CategoryStatus)
                 }
-                className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="all">{t("showAll")}</option>
                 <option value="active">{t("active")}</option>
@@ -817,7 +817,7 @@ export function MenuPageContent() {
                 onChange={(e) =>
                   setProductFilterCategory(e.target.value || null)
                 }
-                className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">{t("allCategories")}</option>
                 {catRows.map((cat) => (
@@ -856,17 +856,17 @@ export function MenuPageContent() {
             <p>{t("noProducts")}</p>
           </div>
         ) : (
-          <div className="relative min-w-0 overflow-x-auto">
-            <table className="stack-table min-w-full border-collapse">
+          <div className="min-w-0 overflow-x-auto">
+            <table className="min-w-full border-collapse">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground uppercase">
-                  <th className="p-2 lg:p-3 text-left">{t("name")}</th>
-                  <th className="p-2 lg:p-3 text-left">{t("price")}</th>
-                  <th className="p-2 lg:p-3 text-left">{t("category")}</th>
-                  <th className="p-2 lg:p-3 text-left">{t("barcodes")}</th>
-                  <th className="p-2 lg:p-3 text-left">{t("stock")}</th>
-                  <th className="p-2 lg:p-3 text-left">{t("active")}</th>
-                  {canWrite && <th className="p-2 lg:p-3 text-right" />}
+                  <th className="p-3 text-left">{t("name")}</th>
+                  <th className="p-3 text-left">{t("price")}</th>
+                  <th className="p-3 text-left">{t("category")}</th>
+                  <th className="p-3 text-left">{t("barcodes")}</th>
+                  <th className="p-3 text-left">{t("stock")}</th>
+                  <th className="p-3 text-left">{t("active")}</th>
+                  {canWrite && <th className="p-3 text-right" />}
                 </tr>
               </thead>
               <tbody>
@@ -881,7 +881,7 @@ export function MenuPageContent() {
                       key={prod.id}
                       className="border-b transition-colors hover:bg-muted/50"
                     >
-                      <td className="p-2 lg:p-3 font-medium">
+                      <td className="p-3 font-medium">
                         <div className="flex min-w-0 items-center gap-3">
                           <ProductImage
                             src={
@@ -898,21 +898,16 @@ export function MenuPageContent() {
                           </span>
                         </div>
                       </td>
-                      <td
-                        data-label={t("price")}
-                        className="p-2 lg:p-3 font-mono"
-                      >
+                      <td className="p-3 font-mono">
                         {formatMoney(
                           prod.unitPriceKurus,
                           prod.currency ?? "TRY",
                           locale,
                         )}
                       </td>
-                      <td data-label={t("category")} className="p-2 lg:p-3">
-                        {catName}
-                      </td>
-                      <td data-label={t("barcodes")} className="p-2 lg:p-3">
-                        <div className="flex max-w-56 flex-wrap justify-end gap-1 md:justify-start">
+                      <td className="p-3">{catName}</td>
+                      <td className="p-3">
+                        <div className="flex max-w-56 flex-wrap gap-1">
                           {(prod.barcodes ?? []).length > 0 ? (
                             prod.barcodes.map((code) => (
                               <span
@@ -927,7 +922,7 @@ export function MenuPageContent() {
                           )}
                         </div>
                       </td>
-                      <td data-label={t("stock")} className="p-2 lg:p-3">
+                      <td className="p-3">
                         {prod.trackStock ? (
                           <span
                             className={cn(
@@ -949,14 +944,11 @@ export function MenuPageContent() {
                           </span>
                         )}
                       </td>
-                      <td data-label={t("active")} className="p-2 lg:p-3">
+                      <td className="p-3">
                         {prod.isActive ? t("active") : t("inactive")}
                       </td>
                       {canWrite && (
-                        <td
-                          data-row-actions
-                          className="p-2 lg:p-3 text-right gap-2"
-                        >
+                        <td className="p-3 text-right gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -980,7 +972,7 @@ export function MenuPageContent() {
                               setBarcodeError(null);
                             }}
                             aria-label={t("editProduct", { name: prod.name })}
-                            className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
+                            className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -1001,7 +993,7 @@ export function MenuPageContent() {
                             type="button"
                             onClick={() => handleDeleteProduct(prod.id)}
                             aria-label={t("deleteProduct", { name: prod.name })}
-                            className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                            className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"

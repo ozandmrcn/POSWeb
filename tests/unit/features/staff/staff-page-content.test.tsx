@@ -116,7 +116,12 @@ beforeEach(() => {
     refetch: vi.fn(),
   });
   mockUseCreateStaffInvite.mockReturnValue({
-    mutateAsync: vi.fn().mockResolvedValue({ code: "CAFE-1234" }),
+    mutateAsync: vi.fn().mockResolvedValue({
+      id: "invite-1",
+      code: "CAFE-1234",
+      role: "WAITER",
+      expiresAt: "2026-01-02T10:00:00.000Z",
+    }),
     isPending: false,
     isError: false,
     error: null,

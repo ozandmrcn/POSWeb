@@ -58,7 +58,7 @@ export default function HomePage() {
           calls to action, then the brand illustration. On phones everything
           stacks in one column; the illustration keeps its reserved box. */}
       <section className="overflow-hidden rounded-3xl border bg-secondary text-secondary-foreground">
-        <div className="grid grid-cols-1 items-center gap-8 p-6 sm:p-10 lg:grid-cols-2">
+        <div className="grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col items-start gap-6">
             <h1 className="text-4xl leading-tight font-semibold break-words sm:text-5xl">
               {t("heroTitle")}
@@ -99,7 +99,7 @@ export default function HomePage() {
         <h2 className="text-3xl font-semibold break-words">
           {t("featuresTitle")}
         </h2>
-        <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature) => (
             <li
               key={feature.key}
@@ -121,7 +121,7 @@ export default function HomePage() {
           a decorative primary disc (the order itself is the semantics). */}
       <section className="py-10 sm:py-12">
         <h2 className="text-3xl font-semibold break-words">{t("howTitle")}</h2>
-        <ol className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li
               key={step}

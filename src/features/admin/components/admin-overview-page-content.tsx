@@ -127,7 +127,7 @@ export function AdminOverviewPageContent({
         <div
           role="status"
           aria-label={t("loading")}
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={index} className="h-32 rounded-2xl" />
@@ -143,7 +143,7 @@ export function AdminOverviewPageContent({
         <>
           <section
             aria-labelledby="admin-overview-metrics"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             <h3 id="admin-overview-metrics" className="sr-only">
               {t("metricsTitle")}
@@ -180,7 +180,7 @@ export function AdminOverviewPageContent({
 
           <section
             aria-labelledby="admin-overview-status"
-            className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]"
+            className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]"
           >
             <div className="min-w-0 rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
               <div className="flex items-start justify-between gap-4">
@@ -200,7 +200,7 @@ export function AdminOverviewPageContent({
                   className="size-6 shrink-0 text-primary"
                 />
               </div>
-              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {STATUS_ORDER.map((status) => {
                   const Icon = STATUS_ICONS[status];
                   return (

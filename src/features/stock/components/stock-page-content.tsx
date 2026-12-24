@@ -234,7 +234,7 @@ export function StockPageContent() {
           </p>
         )}
         {trackedProducts.length > 0 && (
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {trackedProducts.map((product) => (
               <button
                 key={product.id}
@@ -273,7 +273,7 @@ export function StockPageContent() {
             description={t("emptyBody")}
           />
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {lowItems.map((item) => (
               <article
                 key={item.productId}
@@ -281,7 +281,7 @@ export function StockPageContent() {
               >
                 <button
                   type="button"
-                  className="block min-h-11 max-w-full truncate text-left text-lg font-semibold underline-offset-4 hover:underline"
+                  className="min-h-11 truncate text-left text-lg font-semibold underline-offset-4 hover:underline"
                   onClick={() => openAdjustment(item.productId)}
                   disabled={!canAdjust}
                 >
