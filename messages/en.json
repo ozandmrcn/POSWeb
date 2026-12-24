@@ -305,6 +305,10 @@
         "title": "Staff",
         "description": "Coordinate the people behind service."
       },
+      "staffWorkspace": {
+        "title": "My work",
+        "description": "Open the cashier/waiter work center."
+      },
       "profile": {
         "title": "Profile",
         "description": "Your identity and preferences."

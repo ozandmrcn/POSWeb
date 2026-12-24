@@ -305,6 +305,10 @@
         "title": "Personel",
         "description": "Servis ekibini birlikte yönetin."
       },
+      "staffWorkspace": {
+        "title": "Çalışma merkezim",
+        "description": "Kasiyer/garson çalışma merkezini açın."
+      },
       "profile": {
         "title": "Profil",
         "description": "Kimliğiniz ve tercihleriniz."
