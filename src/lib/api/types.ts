@@ -90,6 +90,8 @@ export type ApiErrorCode =
   | "INVALID_REFRESH_TOKEN"
   | "INVALID_SESSION"
   | "INVALID_INVITE"
+  | "ALREADY_MEMBER"
+  | "MEMBERSHIP_INACTIVE"
   | "EMPTY_IMAGE_FILE"
   | "INVALID_IMAGE_FILE"
   | "IMAGE_TOO_LARGE"
@@ -263,6 +265,19 @@ export type CreateTableRequest = Schemas["CreateTableRequestDto"];
 export type UpdateTableRequest = Schemas["UpdateTableRequestDto"];
 export type ListTablesResponse = ListResponse<Table>;
 
+/** A named part of the cafe ("Terrace"); the UI copy says "Area" / "Salon". */
+export type TableArea = Schemas["TableAreaDto"];
+export type ListTableAreasResponse = ListResponse<TableArea>;
+export type CreateTableAreaRequest = Schemas["CreateTableAreaRequestDto"];
+export type UpdateTableAreaRequest = Schemas["UpdateTableAreaRequestDto"];
+/** Same annotation mistake as `WithTableIds`: the wire carries UUID strings. */
+export interface ReorderTableAreasRequest {
+  areaIds: string[];
+}
+export type AssignTableAreaRequest = WithTableIds<
+  Schemas["AssignTableAreaRequestDto"]
+>;
+
 export type BillStatus = Schemas["BillDto"]["status"];
 
 /** Legacy single payment method on close until payment records exist. */
@@ -414,6 +429,11 @@ export type UpdateMemberPermissionsRequest =
   Schemas["UpdateMemberPermissionsRequestDto"];
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
+export type StaffInviteCodeRequest = Schemas["StaffInviteCodeRequestDto"];
+export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"];
+export type AcceptStaffInviteResponse = Schemas["AcceptStaffInviteResponseDto"];
+export type PendingStaffInvite = Schemas["PendingStaffInviteDto"];
+export type ListStaffInvitesResponse = Schemas["ListStaffInvitesResponseDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
 export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];
@@ -427,3 +447,34 @@ export type GenerateProfileImageRequest =
 export type ProfileImagePreview = Schemas["ProfileImagePreviewDto"];
 export type ConfirmProfileImagePreviewRequest =
   Schemas["ConfirmProfileImagePreviewRequestDto"];
+
+/* Phase 20.1 / backend Phase 21: Cloud printing & stations */
+export type Station = Schemas["StationDto"];
+export type ListStationsResponse = Schemas["ListStationsResponseDto"];
+export type CreateStationRequest = Schemas["CreateStationRequestDto"];
+export type UpdateStationRequest = Schemas["UpdateStationRequestDto"];
+export type ReorderStationsRequest = Schemas["ReorderStationsRequestDto"];
+export type AssignStationProductsRequest =
+  Schemas["AssignStationProductsRequestDto"];
+export type AssignStationProductsResponse =
+  Schemas["AssignStationProductsResponseDto"];
+export type PrintRoute = Schemas["PrintRouteDto"];
+export type SetPrintRouteRequest = Schemas["SetPrintRouteRequestDto"];
+export type DevicePrinter = Schemas["DevicePrinterDto"];
+export type PrintDevice = Schemas["PrintDeviceDto"];
+export type PrintDeviceStatus = Schemas["PrintDeviceStatusDto"];
+export type StationRouteStatus = Schemas["StationRouteStatusDto"];
+export type StationStatus = Schemas["StationStatusDto"];
+export type PrinterStatusResponse = Schemas["PrinterStatusResponseDto"];
+export type ListPrintDevicesResponse = Schemas["ListPrintDevicesResponseDto"];
+export type PairPrintDeviceRequest = Schemas["PairPrintDeviceRequestDto"];
+export type PairPrintDeviceResponse = Schemas["PairPrintDeviceResponseDto"];
+export type RenamePrintDeviceRequest = Schemas["RenamePrintDeviceRequestDto"];
+export type PrintJob = Schemas["PrintJobDto"];
+export type PrintJobPayload = Schemas["PrintJobPayloadDto"];
+export type PrintJobHistoryResponse = Schemas["PrintJobHistoryResponseDto"];
+export type PrintBillRequest = Schemas["PrintBillRequestDto"];
+export type PrintBillResponse = Schemas["PrintBillResponseDto"];
+export type PrintSettings = Schemas["PrintSettingsDto"];
+export type UpdatePrintSettingsRequest =
+  Schemas["UpdatePrintSettingsRequestDto"];

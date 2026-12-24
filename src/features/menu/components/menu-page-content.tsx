@@ -17,8 +17,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
+import { useListStations } from "@/features/printing/hooks/printing-hooks";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
 import { useCreateCategory } from "@/features/menu/hooks/use-create-category";
 import { useUpdateCategory } from "@/features/menu/hooks/use-update-category";
@@ -38,7 +40,7 @@ type CategoryStatus = "all" | "active" | "inactive";
 type CategoryEditor = {
   id: string | null;
   name: string;
-  station: "NONE" | "KITCHEN" | "BAR";
+  stationId: string | null;
   isActive: boolean;
 };
 
@@ -48,6 +50,7 @@ type ProductEditor = {
   priceLira: string;
   vatRatePercent: number;
   categoryId: string | null;
+  stationId: string | null;
   trackStock: boolean;
   stockQuantity: number;
   lowStockThreshold: number | null;
@@ -119,6 +122,7 @@ function getCategoryId(cat: { categoryId: unknown }): string | null {
 export function MenuPageContent() {
   const t = useTranslations("MenuPage");
   const locale = useLocale();
+  const router = useRouter();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
@@ -160,6 +164,31 @@ export function MenuPageContent() {
     isLoading: catListLoading,
     isError: catListError,
   } = useListCategories({ businessId, limit: 100, isActive: catIsActive });
+  const stationsQuery = useListStations({
+    businessId,
+    includeArchived: true,
+    enabled: signedIn && Boolean(businessId),
+  });
+  const allStations = stationsQuery.data?.data ?? [];
+  const activeStations = allStations.filter((s) => !s.archivedAt);
+  const stationById = new Map(allStations.map((s) => [s.id, s]));
+  const formatStationName = (
+    stationId: string | null | undefined,
+    legacyStation?: string,
+  ) => {
+    if (stationId) {
+      const found = stationById.get(stationId);
+      if (found) {
+        return found.archivedAt
+          ? t("archivedStation", { name: found.name })
+          : found.name;
+      }
+      return t("noStation");
+    }
+    if (legacyStation === "KITCHEN") return t("kitchen");
+    if (legacyStation === "BAR") return t("bar");
+    return t("none");
+  };
   const {
     data: prodListData,
     isLoading: prodListLoading,
@@ -204,9 +233,12 @@ export function MenuPageContent() {
     setError(null);
     try {
       await createCatMutate({
-        input: { name: catEditor.name.trim(), station: catEditor.station },
+        input: {
+          name: catEditor.name.trim(),
+          stationId: catEditor.stationId,
+        },
       });
-      setCatEditor({ id: null, name: "", station: "NONE", isActive: true });
+      setCatEditor({ id: null, name: "", stationId: null, isActive: true });
       setLoading((s) => ({ ...s, cat: false }));
       toast.add({
         title: t("saved"),
@@ -231,11 +263,11 @@ export function MenuPageContent() {
         categoryId: catEditor.id ?? "",
         input: {
           name: catEditor.name.trim(),
-          station: catEditor.station,
+          stationId: catEditor.stationId,
           isActive: catEditor.isActive,
         },
       });
-      setCatEditor({ id: null, name: "", station: "NONE", isActive: true });
+      setCatEditor({ id: null, name: "", stationId: null, isActive: true });
       setLoading((s) => ({ ...s, cat: false }));
       toast.add({
         title: t("saved"),
@@ -289,6 +321,7 @@ export function MenuPageContent() {
           ...(prodEditor.categoryId
             ? { categoryId: prodEditor.categoryId }
             : {}),
+          ...(prodEditor.stationId ? { stationId: prodEditor.stationId } : {}),
           trackStock: prodEditor.trackStock,
           ...(prodEditor.trackStock
             ? {
@@ -339,6 +372,7 @@ export function MenuPageContent() {
           unitPriceKurus: priceKurus,
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           categoryId: prodEditor.categoryId as Record<string, never> | null,
+          stationId: prodEditor.stationId,
           trackStock: prodEditor.trackStock,
           lowStockThreshold: prodEditor.lowStockThreshold as Record<
             string,
@@ -464,7 +498,7 @@ export function MenuPageContent() {
                 setCatEditor({
                   id: null,
                   name: "",
-                  station: "NONE",
+                  stationId: null,
                   isActive: true,
                 })
               }
@@ -481,6 +515,7 @@ export function MenuPageContent() {
                   priceLira: "",
                   vatRatePercent: 0,
                   categoryId: null,
+                  stationId: null,
                   trackStock: false,
                   stockQuantity: 0,
                   lowStockThreshold: null,
@@ -516,7 +551,7 @@ export function MenuPageContent() {
                 setCatEditor({
                   id: null,
                   name: "",
-                  station: "NONE",
+                  stationId: null,
                   isActive: true,
                 })
               }
@@ -534,7 +569,7 @@ export function MenuPageContent() {
               onChange={(e) =>
                 setCategoryFilter(e.target.value as CategoryStatus)
               }
-              className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="all">{t("showAll")}</option>
               <option value="active">{t("active")}</option>
@@ -553,7 +588,7 @@ export function MenuPageContent() {
                   setCatEditor({
                     id: null,
                     name: "",
-                    station: "NONE",
+                    stationId: null,
                     isActive: true,
                   })
                 }
@@ -564,8 +599,8 @@ export function MenuPageContent() {
             <p>{t("noCategories")}</p>
           </div>
         ) : (
-          <div className="min-w-0 overflow-x-auto">
-            <table className="min-w-full border-collapse">
+          <div className="relative min-w-0 overflow-x-auto">
+            <table className="stack-table min-w-full border-collapse">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground uppercase">
                   <th className="p-3 text-left">{t("name")}</th>
@@ -581,44 +616,35 @@ export function MenuPageContent() {
                     className="border-b transition-colors hover:bg-muted/50"
                   >
                     <td className="p-3 font-medium">{cat.name}</td>
-                    <td className="p-3">
+                    <td data-label={t("station")} className="p-3">
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold",
-                          cat.station === "KITCHEN" &&
-                            "bg-amber-500/15 text-amber-700",
-                          cat.station === "BAR" &&
-                            "bg-purple-500/15 text-purple-700",
-                          cat.station === "NONE" &&
-                            "bg-emerald-500/15 text-emerald-700",
+                          cat.stationId || cat.station !== "NONE"
+                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                            : "bg-muted text-muted-foreground",
                         )}
                       >
-                        {cat.station === "NONE"
-                          ? t("none")
-                          : cat.station === "KITCHEN"
-                            ? t("kitchen")
-                            : cat.station === "BAR"
-                              ? t("bar")
-                              : t("none")}
+                        {formatStationName(cat.stationId, cat.station)}
                       </span>
                     </td>
-                    <td className="p-3">
+                    <td data-label={t("active")} className="p-3">
                       {cat.isActive ? t("active") : t("inactive")}
                     </td>
                     {canWrite && (
-                      <td className="p-3 text-right gap-2">
+                      <td data-row-actions className="p-3 text-right gap-2">
                         <button
                           type="button"
                           onClick={() =>
                             setCatEditor({
                               id: cat.id,
                               name: cat.name,
-                              station: cat.station,
+                              stationId: cat.stationId ?? null,
                               isActive: cat.isActive,
                             })
                           }
                           aria-label={t("editCategory", { name: cat.name })}
-                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
+                          className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -639,7 +665,7 @@ export function MenuPageContent() {
                           type="button"
                           onClick={() => handleDeleteCategory(cat.id)}
                           aria-label={t("deleteCategory", { name: cat.name })}
-                          className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -702,18 +728,33 @@ export function MenuPageContent() {
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
                     {t("stationLabel")}
                     <select
-                      value={catEditor.station}
-                      onChange={(e) =>
+                      value={catEditor.stationId ?? ""}
+                      onChange={(e) => {
+                        if (e.target.value === "__new__") {
+                          setCatEditor(null);
+                          router.push("/printers");
+                          return;
+                        }
                         setCatEditor({
                           ...catEditor,
-                          station: e.target.value as "NONE" | "KITCHEN" | "BAR",
-                        })
-                      }
+                          stationId: e.target.value || null,
+                        });
+                      }}
                       className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <option value="NONE">{t("none")}</option>
-                      <option value="KITCHEN">{t("kitchen")}</option>
-                      <option value="BAR">{t("bar")}</option>
+                      <option value="">{t("noStation")}</option>
+                      {activeStations.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                      {catEditor.stationId &&
+                        stationById.get(catEditor.stationId)?.archivedAt && (
+                          <option value={catEditor.stationId}>
+                            {formatStationName(catEditor.stationId)}
+                          </option>
+                        )}
+                      <option value="__new__">{t("newStation")}</option>
                     </select>
                   </label>
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
@@ -778,6 +819,7 @@ export function MenuPageContent() {
                   priceLira: "",
                   vatRatePercent: 0,
                   categoryId: null,
+                  stationId: null,
                   trackStock: false,
                   stockQuantity: 0,
                   lowStockThreshold: null,
@@ -791,7 +833,7 @@ export function MenuPageContent() {
         </div>
 
         {canWrite && (
-          <div className="grid gap-2 sm:grid-cols-3 mb-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 mb-3">
             <div>
               <label className="text-sm font-medium">{t("filterActive")}</label>
               <select
@@ -799,7 +841,7 @@ export function MenuPageContent() {
                 onChange={(e) =>
                   setProductFilterActive(e.target.value as CategoryStatus)
                 }
-                className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="all">{t("showAll")}</option>
                 <option value="active">{t("active")}</option>
@@ -817,7 +859,7 @@ export function MenuPageContent() {
                 onChange={(e) =>
                   setProductFilterCategory(e.target.value || null)
                 }
-                className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="mt-1 block min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <option value="">{t("allCategories")}</option>
                 {catRows.map((cat) => (
@@ -843,6 +885,7 @@ export function MenuPageContent() {
                     priceLira: "",
                     vatRatePercent: 0,
                     categoryId: null,
+                    stationId: null,
                     trackStock: false,
                     stockQuantity: 0,
                     lowStockThreshold: null,
@@ -856,17 +899,17 @@ export function MenuPageContent() {
             <p>{t("noProducts")}</p>
           </div>
         ) : (
-          <div className="min-w-0 overflow-x-auto">
-            <table className="min-w-full border-collapse">
+          <div className="relative min-w-0 overflow-x-auto">
+            <table className="stack-table min-w-full border-collapse">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground uppercase">
-                  <th className="p-3 text-left">{t("name")}</th>
-                  <th className="p-3 text-left">{t("price")}</th>
-                  <th className="p-3 text-left">{t("category")}</th>
-                  <th className="p-3 text-left">{t("barcodes")}</th>
-                  <th className="p-3 text-left">{t("stock")}</th>
-                  <th className="p-3 text-left">{t("active")}</th>
-                  {canWrite && <th className="p-3 text-right" />}
+                  <th className="p-2 lg:p-3 text-left">{t("name")}</th>
+                  <th className="p-2 lg:p-3 text-left">{t("price")}</th>
+                  <th className="p-2 lg:p-3 text-left">{t("category")}</th>
+                  <th className="p-2 lg:p-3 text-left">{t("barcodes")}</th>
+                  <th className="p-2 lg:p-3 text-left">{t("stock")}</th>
+                  <th className="p-2 lg:p-3 text-left">{t("active")}</th>
+                  {canWrite && <th className="p-2 lg:p-3 text-right" />}
                 </tr>
               </thead>
               <tbody>
@@ -881,7 +924,7 @@ export function MenuPageContent() {
                       key={prod.id}
                       className="border-b transition-colors hover:bg-muted/50"
                     >
-                      <td className="p-3 font-medium">
+                      <td className="p-2 lg:p-3 font-medium">
                         <div className="flex min-w-0 items-center gap-3">
                           <ProductImage
                             src={
@@ -898,16 +941,21 @@ export function MenuPageContent() {
                           </span>
                         </div>
                       </td>
-                      <td className="p-3 font-mono">
+                      <td
+                        data-label={t("price")}
+                        className="p-2 lg:p-3 font-mono"
+                      >
                         {formatMoney(
                           prod.unitPriceKurus,
                           prod.currency ?? "TRY",
                           locale,
                         )}
                       </td>
-                      <td className="p-3">{catName}</td>
-                      <td className="p-3">
-                        <div className="flex max-w-56 flex-wrap gap-1">
+                      <td data-label={t("category")} className="p-2 lg:p-3">
+                        {catName}
+                      </td>
+                      <td data-label={t("barcodes")} className="p-2 lg:p-3">
+                        <div className="flex max-w-56 flex-wrap justify-end gap-1 md:justify-start">
                           {(prod.barcodes ?? []).length > 0 ? (
                             prod.barcodes.map((code) => (
                               <span
@@ -922,7 +970,7 @@ export function MenuPageContent() {
                           )}
                         </div>
                       </td>
-                      <td className="p-3">
+                      <td data-label={t("stock")} className="p-2 lg:p-3">
                         {prod.trackStock ? (
                           <span
                             className={cn(
@@ -944,11 +992,14 @@ export function MenuPageContent() {
                           </span>
                         )}
                       </td>
-                      <td className="p-3">
+                      <td data-label={t("active")} className="p-2 lg:p-3">
                         {prod.isActive ? t("active") : t("inactive")}
                       </td>
                       {canWrite && (
-                        <td className="p-3 text-right gap-2">
+                        <td
+                          data-row-actions
+                          className="p-2 lg:p-3 text-right gap-2"
+                        >
                           <button
                             type="button"
                             onClick={() => {
@@ -960,6 +1011,7 @@ export function MenuPageContent() {
                                 ),
                                 vatRatePercent: prod.vatRatePercent ?? 10,
                                 categoryId: catId,
+                                stationId: prod.stationId ?? null,
                                 trackStock: prod.trackStock ?? false,
                                 stockQuantity: prod.stockQuantity ?? 0,
                                 lowStockThreshold:
@@ -972,7 +1024,7 @@ export function MenuPageContent() {
                               setBarcodeError(null);
                             }}
                             aria-label={t("editProduct", { name: prod.name })}
-                            className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-muted"
+                            className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -993,7 +1045,7 @@ export function MenuPageContent() {
                             type="button"
                             onClick={() => handleDeleteProduct(prod.id)}
                             aria-label={t("deleteProduct", { name: prod.name })}
-                            className="min-h-10 w-10 rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                            className="inline-grid size-11 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
@@ -1102,6 +1154,38 @@ export function MenuPageContent() {
                           {cat.name}
                         </option>
                       ))}
+                    </select>
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("stationLabel")}
+                    <select
+                      value={prodEditor.stationId ?? ""}
+                      onChange={(e) => {
+                        if (e.target.value === "__new__") {
+                          setProdEditor(null);
+                          router.push("/printers");
+                          return;
+                        }
+                        setProdEditor({
+                          ...prodEditor,
+                          stationId: e.target.value || null,
+                        });
+                      }}
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("useCategoryStation")}</option>
+                      {activeStations.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                      {prodEditor.stationId &&
+                        stationById.get(prodEditor.stationId)?.archivedAt && (
+                          <option value={prodEditor.stationId}>
+                            {formatStationName(prodEditor.stationId)}
+                          </option>
+                        )}
+                      <option value="__new__">{t("newStation")}</option>
                     </select>
                   </label>
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">

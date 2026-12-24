@@ -1,7 +1,7 @@
 /*
- * "…" menu of a table without a bill: managers edit or remove it, and every
- * role may merge it with other tables or separate it again before the first
- * order is taken.
+ * "…" menu of a table without a bill: edit or remove it, merge it with other
+ * tables or separate it again before the first order is taken. Each action
+ * needs its own permission.
  */
 "use client";
 
@@ -15,7 +15,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { PermissionHolder } from "@/features/permissions/may-user";
 import type { Bill, Table } from "@/lib/api/types";
+import { useTableLabels } from "../hooks/use-table-labels";
 import { mayUseTableAction } from "../table-actions";
 import { LinkTablesForm } from "./link-tables-form";
 import { UnlinkTablesForm } from "./unlink-tables-form";
@@ -24,7 +26,7 @@ export function FreeTableMenu({
   table,
   tables,
   openBills,
-  role,
+  me,
   businessId,
   onClose,
   onEdit,
@@ -33,7 +35,7 @@ export function FreeTableMenu({
   table: Table;
   tables: readonly Table[];
   openBills: readonly Bill[];
-  role: string | null | undefined;
+  me: PermissionHolder;
   businessId: string | null;
   onClose: () => void;
   onEdit: () => void;
@@ -42,6 +44,7 @@ export function FreeTableMenu({
   const t = useTranslations("TablesPage");
   const [linking, setLinking] = useState(false);
   const group = table.group ?? null;
+  const { labels } = useTableLabels(tables, businessId);
   const actions = [
     group
       ? {
@@ -56,7 +59,7 @@ export function FreeTableMenu({
         },
     { key: "editAction" as const, icon: Pencil, onClick: onEdit },
     { key: "deleteConfirmAction" as const, icon: Trash2, onClick: onDelete },
-  ].filter((action) => mayUseTableAction(role, action.key));
+  ].filter((action) => mayUseTableAction(me, action.key));
 
   return (
     <Dialog
@@ -68,7 +71,7 @@ export function FreeTableMenu({
       <DialogContent closeLabel={t("close")}>
         <DialogHeader className="pr-10">
           <DialogTitle className="text-xl leading-tight font-semibold break-words">
-            {table.name}
+            {labels.get(table.id) ?? table.name}
           </DialogTitle>
         </DialogHeader>
         {linking ? (
@@ -78,7 +81,7 @@ export function FreeTableMenu({
                 tableId={table.id}
                 group={group}
                 bill={null}
-                tableNames={new Map(tables.map((item) => [item.id, item.name]))}
+                tableNames={labels}
                 businessId={businessId}
                 onDone={onClose}
               />

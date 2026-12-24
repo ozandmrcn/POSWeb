@@ -20,6 +20,7 @@ import {
   History,
   LayoutGrid,
   PackageSearch,
+  Printer,
   QrCode,
   Settings2,
   UserRound,
@@ -33,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
+import { PrinterStatusIndicator } from "@/features/printing/components/printer-status-indicator";
 import {
   dismissDashboardNotification,
   getDashboardNotifications,
@@ -64,6 +66,7 @@ type AppDefinition = {
     | "profile"
     | "subscription"
     | "settings"
+    | "printers"
     | "requests";
   href:
     | "/tables"
@@ -74,6 +77,7 @@ type AppDefinition = {
     | "/staff-workspace"
     | "/stock"
     | "/qr-menus"
+    | "/printers"
     | "/profile"
     | "/subscription"
     | "/settings"
@@ -130,6 +134,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/qr-menus",
     icon: QrCode,
     tone: "bg-secondary text-secondary-foreground",
+  },
+  {
+    key: "printers",
+    href: "/printers",
+    icon: Printer,
+    tone: "bg-primary/15 text-primary",
   },
   {
     key: "requests",
@@ -379,6 +389,7 @@ export function PosOsHome() {
             </div>
             <div className="hidden items-center gap-2 lg:flex">
               <SystemStatusPanel indicatorsOnly />
+              <PrinterStatusIndicator />
               <Link
                 href="/signed-in"
                 aria-label={t("sessionLink")}
@@ -392,7 +403,10 @@ export function PosOsHome() {
             </div>
           </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:hidden">
-            <SystemStatusPanel indicatorsOnly />
+            <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start sm:gap-4">
+              <SystemStatusPanel indicatorsOnly />
+              <PrinterStatusIndicator />
+            </div>
             <div className="flex items-center justify-center gap-2">
               <Link
                 href="/signed-in"
@@ -407,7 +421,7 @@ export function PosOsHome() {
             </div>
           </div>
         </header>
-        <div className="grid min-w-0 flex-1 gap-5 md:min-h-0 md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] md:max-lg:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+        <div className="grid grid-cols-1 min-w-0 flex-1 gap-5 md:min-h-0 md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] md:max-lg:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <section
             aria-labelledby="pos-apps-title"
             className="flex min-w-0 flex-col md:min-h-0 md:overflow-hidden"

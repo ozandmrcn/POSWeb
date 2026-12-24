@@ -23,8 +23,9 @@ import { Banner } from "@/components/banner";
 import { Link } from "@/i18n/navigation";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import type { ApiError } from "@/lib/api/client";
-import type { StaffMember } from "@/lib/api/types";
+import type { StaffInvite, StaffMember } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useGetBusiness } from "@/features/businesses/hooks/use-get-business";
 import { useSessionState } from "@/lib/session/use-session-state";
 import {
   useListStaffMembers,
@@ -33,6 +34,8 @@ import {
   useReactivateStaffMember,
   useChangeStaffRole,
 } from "../hooks/staff-profile-hooks";
+import { InviteShareCard } from "./invite-share-card";
+import { PendingInvitesSection } from "./pending-invites-section";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -72,7 +75,7 @@ export function StaffPageContent() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteRole, setInviteRole] = useState<InviteRole>("WAITER");
   const [inviteError, setInviteError] = useState<string | null>(null);
-  const [inviteSuccess, setInviteSuccess] = useState<string | null>(null);
+  const [inviteSuccess, setInviteSuccess] = useState<StaffInvite | null>(null);
 
   // confirm state for deactivate/reactivate
   const [deactivateConfirmId, setDeactivateConfirmId] = useState<string | null>(
@@ -88,6 +91,11 @@ export function StaffPageContent() {
   const list = useListStaffMembers({
     businessId: activeBusinessId,
     enabled: signedIn && Boolean(activeBusinessId),
+  });
+  const business = useGetBusiness(activeBusinessId ?? "", {
+    businessId: activeBusinessId,
+    enabled:
+      signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
   });
   const createInvite = useCreateStaffInvite({ businessId: activeBusinessId });
   const deactivate = useDeactivateStaffMember({ businessId: activeBusinessId });
@@ -111,7 +119,7 @@ export function StaffPageContent() {
     setInviteSuccess(null);
     try {
       const result = await createInvite.mutateAsync({ role: inviteRole });
-      setInviteSuccess(t("inviteCreated", { code: result.code }));
+      setInviteSuccess(result);
       setInviteOpen(false);
     } catch (error) {
       const key = getStaffErrorKey(error, "status");
@@ -222,9 +230,7 @@ export function StaffPageContent() {
         </div>
 
         {inviteSuccess && (
-          <div className="mt-4">
-            <Banner variant="success" title={inviteSuccess} />
-          </div>
+          <InviteShareCard key={inviteSuccess.id} invite={inviteSuccess} />
         )}
 
         {inviteOpen && (
@@ -277,6 +283,15 @@ export function StaffPageContent() {
             )}
           </div>
         )}
+
+        {me.data?.userRole === "OWNER" && (
+          <PendingInvitesSection
+            businessId={activeBusinessId}
+            activeInviteId={inviteSuccess?.id ?? null}
+            onInviteCancelled={() => setInviteSuccess(null)}
+            readOnly={business.data?.accessLevel === "READ_ONLY"}
+          />
+        )}
       </section>
 
       <section className="min-w-0">
@@ -297,7 +312,7 @@ export function StaffPageContent() {
           {/* `relative` keeps the visually hidden labels of the table inside
               this scroll box; without it they widen the whole page. */}
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-0" role="table">
+            <table className="stack-table w-full min-w-0" role="table">
               <thead>
                 <tr className="border-b bg-accent/50">
                   <th
@@ -454,7 +469,7 @@ function StaffRow({
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-base font-medium">
+            <p className="text-base font-medium break-words">
               {member.name}
               {isOwner && (
                 <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
@@ -466,13 +481,13 @@ function StaffRow({
           </div>
         </div>
       </td>
-      <td className="px-4 py-3">
-        <p className="truncate text-sm text-muted-foreground">
-          <Mail className="inline size-3.5 mr-1" aria-hidden="true" />
+      <td data-label={t("columns.email")} className="px-4 py-3">
+        <p className="min-w-0 text-sm [overflow-wrap:anywhere] text-muted-foreground">
+          <Mail className="mr-1 hidden size-3.5 md:inline" aria-hidden="true" />
           {member.email}
         </p>
       </td>
-      <td className="px-4 py-3">
+      <td data-label={t("columns.role")} className="px-4 py-3">
         <select
           value={member.role}
           onChange={(e) => {
@@ -492,7 +507,7 @@ function StaffRow({
           ))}
         </select>
       </td>
-      <td className="px-4 py-3">
+      <td data-label={t("columns.status")} className="px-4 py-3">
         <span
           className={`inline-flex items-center gap-1 text-sm font-medium ${statusTone}`}
         >
@@ -504,11 +519,14 @@ function StaffRow({
           {statusText}
         </span>
       </td>
-      <td className="px-4 py-3 text-sm text-muted-foreground">
+      <td
+        data-label={t("columns.created")}
+        className="px-4 py-3 text-sm text-muted-foreground"
+      >
         {formatDate(member.createdAt, locale)}
       </td>
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-2">
+      <td data-row-actions className="px-4 py-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 md:flex-nowrap md:justify-start">
           {!isOwner && !pendingAction && (
             <>
               {member.isActive ? (
@@ -535,7 +553,7 @@ function StaffRow({
             </>
           )}
           {showDeactivateConfirm && (
-            <div className="flex items-center gap-1 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
+            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
               <span className="text-sm text-destructive">
                 {t("confirmDeactivate")}
               </span>
@@ -557,7 +575,7 @@ function StaffRow({
             </div>
           )}
           {showReactivateConfirm && (
-            <div className="flex items-center gap-1 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
+            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
               <span className="text-sm text-status-free">
                 {t("confirmReactivate")}
               </span>

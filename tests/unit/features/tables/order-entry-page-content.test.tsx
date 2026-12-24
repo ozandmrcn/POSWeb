@@ -24,18 +24,23 @@ import {
   saveLocalLauncherSettings,
 } from "@/features/settings/local-settings";
 import { ApiError } from "@/lib/api/client";
+import { staffMember } from "../permissions/role-permissions";
 
 const push = vi.fn();
 const save = vi.fn();
 const lookup = vi.fn();
 const createReceipt = vi.fn();
-let role: string;
+let role: "OWNER" | "CASHIER" | "WAITER";
 let businessStatus: string;
 let bill: Record<string, unknown> | null;
 
 const replace = vi.fn();
 let saleBill: Record<string, unknown> | undefined;
 
+let search = "";
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(search),
+}));
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push, replace }),
 }));
@@ -44,7 +49,7 @@ vi.mock("@/lib/session/use-session-state", () => ({
 }));
 vi.mock("@/features/auth/hooks/use-me", () => ({
   useMe: () => ({
-    data: { businessId: "business-1", userRole: role, businessStatus },
+    data: { businessId: "business-1", ...staffMember(role), businessStatus },
   }),
 }));
 vi.mock("@/features/tables/hooks/use-get-table", () => ({
@@ -103,6 +108,9 @@ vi.mock("@/features/tables/hooks/use-save-table-order", () => ({
 vi.mock("@/features/receipts/hooks/use-create-receipt", () => ({
   useCreateReceipt: () => ({ mutateAsync: createReceipt, isPending: false }),
 }));
+vi.mock("@/features/printing/components/bill-print-status-strip", () => ({
+  BillPrintStatusStrip: () => null,
+}));
 
 const SAVED_BILL = {
   id: "bill-1",
@@ -130,6 +138,7 @@ const SAVED_BILL = {
 beforeEach(() => {
   role = "WAITER";
   businessStatus = "ACTIVE";
+  search = "";
   bill = null;
   saleBill = undefined;
   save.mockResolvedValue(null);
@@ -279,6 +288,13 @@ describe("saved order", () => {
     expect(screen.getByText(/look at this order/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     expect((button(/^Add Latte/) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("goes back to the area tab it was opened from", async () => {
+    search = "?area=a1";
+    await open();
+    fireEvent.click(button("Back to tables"));
+    expect(push).toHaveBeenCalledWith("/tables?area=a1");
   });
 
   it("offers printing to managers and the actions menu to every role", async () => {

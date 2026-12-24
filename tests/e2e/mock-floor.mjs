@@ -1,16 +1,77 @@
 /*
  * Floor part of the mock backend: transfers, linked tables, unlinking and the
- * table activity log (backend Phase 18, docs/API-CONVENTIONS.md there).
+ * table activity log (backend Phase 18, docs/API-CONVENTIONS.md there), table
+ * areas and the permissions of `/v1/auth/me` (backend Phase 19).
  *
  * Every spec signs in as `floor.<role>.<key>@demo.cafe` and gets a private
- * business with four tables, so parallel projects never share a floor.
- * Roles: owner, cashier, waiter, and nolink (a waiter whose business took the
- * TABLES_LINK permission away). Bills live in the shared bill map, because the
+ * business with four tables and no area, so parallel projects never share a
+ * floor. Roles: owner, cashier, waiter, areas (a cashier who was given every
+ * area permission) and nolink (a waiter whose TABLES_LINK was taken away after
+ * `/v1/auth/me` was loaded, so the menu still offers it and the server refuses).
+ * Bills live in the shared bill map, because the
  * ordinary item and payment routes keep working on them.
  */
 const PASSWORD = "Demo!2345";
 const TABLE_NAMES = ["Table 1", "Table 2", "Table 20", "Terrace corner 4"];
-const EMAIL = /^floor\.(owner|cashier|waiter|nolink)\.([\w-]+)@demo\.cafe$/;
+const EMAIL =
+  /^floor\.(owner|cashier|waiter|areas|nolink)\.([\w-]+)@demo\.cafe$/;
+
+const AREA_PERMISSIONS = [
+  "TABLE_AREAS_CREATE",
+  "TABLE_AREAS_UPDATE",
+  "TABLE_AREAS_DELETE",
+  "TABLE_AREAS_REORDER",
+  "TABLE_AREAS_ASSIGN",
+];
+const WAITER_PERMISSIONS = [
+  "TABLES_READ",
+  "TABLES_LINK",
+  "CATALOG_READ",
+  "QR_MENUS_READ",
+  "BILLS_READ",
+  "BILLS_OPEN",
+  "BILLS_ADD_ITEMS",
+  "BILLS_REMOVE_ITEMS",
+  "BILLS_SEND_KITCHEN",
+  "RECEIPTS_READ",
+  "TABLE_REQUESTS_READ",
+  "TABLE_REQUESTS_CREATE",
+];
+const CASHIER_PERMISSIONS = [
+  ...WAITER_PERMISSIONS,
+  "TABLES_WRITE",
+  "CATALOG_WRITE",
+  "STOCK_READ",
+  "STOCK_ADJUST",
+  "QR_MENUS_WRITE",
+  "BILLS_MOVE",
+  "BILLS_MERGE",
+  "BILLS_DISCOUNT",
+  "BILLS_PAYMENT",
+  "BILLS_VOID_PAYMENT",
+  "BILLS_CLOSE",
+  "BILLS_CANCEL",
+  "RECEIPTS_CREATE",
+  "RECEIPTS_REPRINT",
+  "FISCAL_READ",
+  "FISCAL_WRITE",
+  "INVOICES_READ",
+  "INVOICES_WRITE",
+  "TABLE_REQUESTS_HANDLE",
+  "TABLE_ACTIVITY_READ",
+  "REPORTS_READ",
+];
+const ROLE_PERMISSIONS = {
+  OWNER: [...CASHIER_PERMISSIONS, ...AREA_PERMISSIONS],
+  CASHIER: CASHIER_PERMISSIONS,
+  WAITER: WAITER_PERMISSIONS,
+};
+
+/** `permissions` of `/v1/auth/me`; empty without an active business. */
+export const permissionsOf = (user) => [
+  ...(ROLE_PERMISSIONS[user.userRole] ?? []),
+  ...(user.extraPermissions ?? []),
+];
 
 const sum = (rows, field) => rows.reduce((total, row) => total + row[field], 0);
 
@@ -56,7 +117,9 @@ export function createFloor({
       name: role === "owner" ? "Floor Owner" : "Floor Staff",
       email,
       password: PASSWORD,
-      userRole: role === "nolink" ? "WAITER" : role.toUpperCase(),
+      userRole:
+        { nolink: "WAITER", areas: "CASHIER" }[role] ?? role.toUpperCase(),
+      extraPermissions: role === "areas" ? AREA_PERMISSIONS : [],
       canLink: role !== "nolink",
       businessId,
       businessName: "Floor Cafe",
@@ -66,11 +129,13 @@ export function createFloor({
     floors.set(businessId, {
       groups: [],
       activity: [],
+      areas: [],
       tables: TABLE_NAMES.map((name, index) => ({
         id: `${key}-t${index + 1}`,
         name,
         seats: 4,
         isActive: true,
+        areaId: null,
         createdAt: "2026-01-01T09:00:00.000Z",
         updatedAt: "2026-01-01T09:00:00.000Z",
       })),
@@ -87,6 +152,17 @@ export function createFloor({
     openBills(businessId).find((bill) => bill.tableIds.includes(tableId));
   const nameOf = (floor, tableId) =>
     floor.tables.find((table) => table.id === tableId)?.name ?? null;
+  const areaNameOf = (floor, tableId) => {
+    const table = floor.tables.find((item) => item.id === tableId);
+    return floor.areas.find((area) => area.id === table?.areaId)?.name ?? null;
+  };
+  /** Snapshots of a log entry: both names as they are at this moment. */
+  const loggedTables = (floor, tableIds) =>
+    tableIds.map((tableId) => ({
+      tableId,
+      tableName: nameOf(floor, tableId),
+      areaName: areaNameOf(floor, tableId),
+    }));
 
   function save(bill) {
     bills.set(bill.id, bill);
@@ -233,10 +309,7 @@ export function createFloor({
       details: {
         groupId: group.id,
         anchorTableId: body.tableId,
-        tables: tableIds.map((id) => ({
-          tableId: id,
-          tableName: nameOf(floor, id),
-        })),
+        tables: loggedTables(floor, tableIds),
       },
     });
     broadcast(businessId, "table-group.updated", { group, bill: shared });
@@ -328,7 +401,12 @@ export function createFloor({
       billId: bill?.id ?? null,
       billIds: results.map((item) => item.id),
       tableIds: group.tableIds,
-      details: { reason: "UNLINKED", groupId: group.id, keepTableId },
+      details: {
+        reason: "UNLINKED",
+        groupId: group.id,
+        keepTableId,
+        tables: loggedTables(floors.get(businessId), group.tableIds),
+      },
     });
     const answer = {
       groupId: group.id,
@@ -339,16 +417,97 @@ export function createFloor({
     return sendJson(response, 200, answer);
   }
 
+  /** Table areas: list, create, order, assign, rename and delete. */
+  async function areas(request, response, path, user, floor) {
+    const list = () =>
+      sendJson(response, 200, {
+        data: floor.areas.map((area, sortOrder) => ({ ...area, sortOrder })),
+        meta: { nextCursor: null, hasMore: false },
+      });
+    if (request.method === "GET") return list();
+
+    const target = path.split("/")[3] ?? null;
+    const needed = {
+      "POST ": "TABLE_AREAS_CREATE",
+      "PUT order": "TABLE_AREAS_REORDER",
+      "POST assign": "TABLE_AREAS_ASSIGN",
+    }[`${request.method} ${target ?? ""}`];
+    const permission =
+      needed ??
+      (request.method === "DELETE"
+        ? "TABLE_AREAS_DELETE"
+        : "TABLE_AREAS_UPDATE");
+    if (!permissionsOf(user).includes(permission))
+      return sendError(response, 403, "FORBIDDEN", "Not allowed.");
+    const notFound = () =>
+      sendError(response, 404, "NOT_FOUND", "Area or table not found.");
+    const body = request.method === "DELETE" ? {} : await readJson(request);
+    const known = (id) => floor.areas.find((area) => area.id === id);
+
+    if (permission === "TABLE_AREAS_CREATE") {
+      const now = new Date().toISOString();
+      const area = {
+        id: nextId("area"),
+        name: body.name.trim(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      floor.areas.push(area);
+      return sendJson(response, 201, {
+        ...area,
+        sortOrder: floor.areas.length - 1,
+      });
+    }
+    if (permission === "TABLE_AREAS_REORDER") {
+      const { areaIds } = body;
+      if (areaIds.length !== floor.areas.length || !areaIds.every(known))
+        return sendError(response, 409, "CONFLICT", "The areas changed.");
+      floor.areas = areaIds.map(known);
+      return list();
+    }
+    if (permission === "TABLE_AREAS_ASSIGN") {
+      const rows = floor.tables.filter((table) =>
+        body.tableIds.includes(table.id),
+      );
+      if (
+        rows.length !== body.tableIds.length ||
+        (body.areaId !== null && !known(body.areaId))
+      )
+        return notFound();
+      for (const table of rows) table.areaId = body.areaId;
+      return sendJson(response, 200, {
+        data: rows.map((table) => tableDto(floor, user.businessId, table)),
+      });
+    }
+    const area = known(target);
+    if (!area) return notFound();
+    if (permission === "TABLE_AREAS_UPDATE") {
+      area.name = body.name.trim();
+      return sendJson(response, 200, {
+        ...area,
+        sortOrder: floor.areas.indexOf(area),
+      });
+    }
+    // The tables and their bills stay; they only lose the area.
+    floor.areas = floor.areas.filter((item) => item !== area);
+    for (const table of floor.tables)
+      if (table.areaId === area.id) table.areaId = null;
+    response.writeHead(204);
+    return response.end();
+  }
+
   /** Answers the routes of a floor business; false leaves them to the caller. */
   async function handle(request, response, path, url) {
     const isGroupRoute = path.startsWith("/v1/table-groups");
     const isActivity = path === "/v1/table-activity";
+    const isAreaRoute = path.startsWith("/v1/table-areas");
     const tableMatch = /^\/v1\/tables(?:\/([^/]+))?$/.exec(path);
     const isBillList = path === "/v1/bills" && request.method === "GET";
     const billWrite = /^\/v1\/bills\/([^/]+)\/(merge|move)$/.exec(path);
     if (
       !isGroupRoute &&
       !isActivity &&
+      !isAreaRoute &&
       !isBillList &&
       !billWrite &&
       !(tableMatch && request.method === "GET")
@@ -361,7 +520,8 @@ export function createFloor({
     const { user } = auth;
     const floor = floors.get(user.businessId);
     if (!floor) {
-      if (!isActivity) return false;
+      // The shared cafe has no areas and no activity.
+      if (!isActivity && !isAreaRoute) return false;
       sendJson(response, 200, {
         data: [],
         meta: { nextCursor: null, hasMore: false },
@@ -373,6 +533,11 @@ export function createFloor({
         data,
         meta: { nextCursor: null, hasMore: false },
       });
+
+    if (isAreaRoute) {
+      await areas(request, response, path, user, floor);
+      return true;
+    }
 
     if (tableMatch) {
       const rows = floor.tables.map((table) =>
@@ -452,8 +617,10 @@ export function createFloor({
           details: {
             fromTableId: source.tableId,
             fromTableName: nameOf(floor, source.tableId),
+            fromAreaName: areaNameOf(floor, source.tableId),
             toTableId: target.tableId,
             toTableName: nameOf(floor, target.tableId),
+            toAreaName: areaNameOf(floor, target.tableId),
           },
         });
         sendJson(response, 200, next);
@@ -473,8 +640,10 @@ export function createFloor({
           details: {
             fromTableId: source.tableId,
             fromTableName: nameOf(floor, source.tableId),
+            fromAreaName: areaNameOf(floor, source.tableId),
             toTableId: next.tableId,
             toTableName: nameOf(floor, next.tableId),
+            toAreaName: areaNameOf(floor, next.tableId),
           },
         });
         sendJson(response, 200, next);

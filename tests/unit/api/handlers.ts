@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Shared MSW handlers for the API client unit tests (Web PLAN 3.1).
  *
  * Handlers mock the backend at the HTTP layer on the same origin the
@@ -85,6 +85,14 @@ export function resetPermissionsState() {
   permissionsState.workingHours.daysOfWeek = [1, 2, 3, 4, 5];
   permissionsState.workingHours.timezone = "Europe/Istanbul";
 }
+
+const tableArea = (id: string, name: string, sortOrder = 0) => ({
+  id,
+  name,
+  sortOrder,
+  createdAt: "2026-01-01T10:00:00.000Z",
+  updatedAt: "2026-01-01T10:00:00.000Z",
+});
 
 export const handlers = [
   http.get(`${API_BASE}/v1/health`, () => HttpResponse.json({ status: "ok" })),
@@ -1220,6 +1228,46 @@ export const handlers = [
     }
     return new HttpResponse(null, { status: 204 });
   }),
+  /*
+   * Table areas (Web PLAN 18.2). The default cafe has none, like a cafe that
+   * never used the feature; a test that needs areas overrides the list.
+   */
+  http.get(`${API_BASE}/v1/table-areas`, () =>
+    HttpResponse.json({
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+    }),
+  ),
+  http.post(`${API_BASE}/v1/table-areas`, async ({ request }) => {
+    const { name } = (await request.json()) as { name: string };
+    return HttpResponse.json(tableArea("area-new", name), { status: 201 });
+  }),
+  http.put(`${API_BASE}/v1/table-areas/order`, async ({ request }) => {
+    const { areaIds } = (await request.json()) as { areaIds: string[] };
+    return HttpResponse.json({
+      data: areaIds.map((id, index) => tableArea(id, `Area ${id}`, index)),
+    });
+  }),
+  http.post(`${API_BASE}/v1/table-areas/assign`, async ({ request }) => {
+    const body = (await request.json()) as {
+      areaId: string | null;
+      tableIds: string[];
+    };
+    return HttpResponse.json({
+      data: body.tableIds.map((id) => ({ id, name: id, areaId: body.areaId })),
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/table-areas/:areaId`,
+    async ({ request, params }) => {
+      const { name } = (await request.json()) as { name: string };
+      return HttpResponse.json(tableArea(String(params.areaId), name));
+    },
+  ),
+  http.delete(
+    `${API_BASE}/v1/table-areas/:areaId`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
   /*
    * Bill endpoints for the 3.1f hook tests. All require an Authorization
    * header like the real backend. Deterministic bill, item, discount and
@@ -2597,6 +2645,47 @@ export const handlers = [
     });
   }),
   /* Staff/profile endpoints for the 3.1h hook tests. */
+  http.get(`${API_BASE}/v1/stations`, () => HttpResponse.json({ data: [] })),
+  http.get(`${API_BASE}/v1/stations`, () => HttpResponse.json({ data: [] })),
+  http.get(`${API_BASE}/v1/staff-invites`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "invite-1",
+          role: "WAITER",
+          createdAt: "2026-12-20T10:00:00.000Z",
+          expiresAt: "2026-12-27T10:00:00.000Z",
+          createdByName: "Ayse Yilmaz",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.delete(`${API_BASE}/v1/staff-invites/:inviteId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.post(`${API_BASE}/v1/staff-invites`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(
@@ -2616,6 +2705,61 @@ export const handlers = [
         code: "CAFE-1234",
         role: body.role ?? "WAITER",
         expiresAt: "2026-01-02T10:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(`${API_BASE}/v1/staff-invites/preview`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { code?: string };
+    if (!body.code || body.code.length < 20) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "INVALID_INVITE",
+            message: "Invalid or expired invite code.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        businessName: "Cafe Mavi",
+        role: "WAITER",
+        expiresAt: "2026-12-31T10:00:00.000Z",
+      },
+      { status: 200 },
+    );
+  }),
+  http.post(`${API_BASE}/v1/staff-invites/accept`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { code?: string };
+    if (!body.code || body.code.length < 20) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "INVALID_INVITE",
+            message: "Invalid or expired invite code.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        businessId: "business-1",
+        businessName: "Cafe Mavi",
+        role: "WAITER",
       },
       { status: 201 },
     );

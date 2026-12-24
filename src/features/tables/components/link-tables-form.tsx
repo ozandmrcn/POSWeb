@@ -9,9 +9,10 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
-import { billsByTable, joinTableNames } from "@/features/bills/bill-display";
+import { billsByTable } from "@/features/bills/bill-display";
 import type { Bill, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
+import { useTableLabels } from "../hooks/use-table-labels";
 import { useLinkTables } from "../hooks/use-link-tables";
 import { tableActionErrorKey } from "../table-actions";
 
@@ -35,7 +36,8 @@ export function LinkTablesForm({
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
-  const names = new Map(tables.map((item) => [item.id, item.name]));
+  const { labels, joinLabels } = useTableLabels(tables, businessId);
+  const ownName = labels.get(table.id) ?? table.name;
   const billByTable = billsByTable(openBills);
   const amount = (bill: Bill) =>
     formatMoney(bill.totalKurus, bill.currency, locale);
@@ -53,7 +55,7 @@ export function LinkTablesForm({
       return {
         id: item.id,
         tableIds,
-        name: joinTableNames(tableIds, names) ?? item.name,
+        name: joinLabels(tableIds) ?? item.name,
         bill: billByTable.get(item.id),
       };
     });
@@ -61,7 +63,7 @@ export function LinkTablesForm({
   const chosen = choices.filter((choice) => selected.has(choice.id));
   const ownBill = billByTable.get(table.id);
   const combined = [
-    ...(ownBill ? [{ name: table.name, bill: ownBill }] : []),
+    ...(ownBill ? [{ name: ownName, bill: ownBill }] : []),
     ...chosen.flatMap(({ name, bill }) => (bill ? [{ name, bill }] : [])),
   ];
 
@@ -92,7 +94,7 @@ export function LinkTablesForm({
       ) : (
         <fieldset className="min-w-0">
           <legend className="text-sm font-medium">{t("mergeWith")}</legend>
-          <div className="mt-1 grid gap-2 sm:grid-cols-2">
+          <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {choices.map((choice) => (
               <label
                 key={choice.id}
@@ -131,9 +133,7 @@ export function LinkTablesForm({
         >
           <p className="font-semibold break-words">
             {t("mergeSummary", {
-              tables: [table.name, ...chosen.map(({ name }) => name)].join(
-                " + ",
-              ),
+              tables: [ownName, ...chosen.map(({ name }) => name)].join(" + "),
             })}
           </p>
           <p className="mt-1 text-sm break-words text-muted-foreground">

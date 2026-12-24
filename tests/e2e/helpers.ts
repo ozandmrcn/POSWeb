@@ -52,7 +52,7 @@ export async function openMobileMenuIfNeeded(page: Page): Promise<void> {
 const MOCK_ORIGIN = `http://localhost:${process.env.MOCK_BACKEND_PORT ?? 3199}`;
 const WEB_ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3001}`;
 const DEMO_PASSWORD = "Demo!2345";
-type FloorRole = "owner" | "cashier" | "waiter" | "nolink";
+type FloorRole = "owner" | "cashier" | "waiter" | "areas" | "nolink";
 
 const floorEmail = (role: FloorRole, key: string) =>
   `floor.${role}.${key}@demo.cafe`;
@@ -127,6 +127,23 @@ export async function floorDevice(request: APIRequestContext, key: string) {
         productId: "product-e2e-tea",
         quantity: teas,
       });
+    },
+    /** Adds an area with the given tables and answers its id. */
+    area: async (name: string, positions: number[]): Promise<string> => {
+      const { id } = await post("/v1/table-areas", { name });
+      if (positions.length > 0)
+        await post("/v1/table-areas/assign", {
+          areaId: id,
+          tableIds: positions.map((position) => floorTable(key, position)),
+        });
+      return id;
+    },
+    renameArea: async (areaId: string, name: string) => {
+      const response = await request.patch(
+        `${MOCK_ORIGIN}/v1/table-areas/${areaId}`,
+        { headers, data: { name } },
+      );
+      expect(response.ok()).toBe(true);
     },
     addTea: (billId: string) =>
       post(`/v1/bills/${billId}/items`, {

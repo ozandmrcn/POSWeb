@@ -7,14 +7,25 @@
  * actions of an occupied table and the edit/delete actions of a free one;
  * linked tables all lead to the bill they share. Counter and takeaway sales have
  * no table; each open one is a card in front of the tables, newest first.
+ *
+ * Areas (terrace, garden) are tabs above the grid. They only choose which cards
+ * show: menus and pickers always get the whole floor.
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Plus, ReceiptText, ShoppingBag, Store } from "lucide-react";
+import {
+  Armchair,
+  Plus,
+  ReceiptText,
+  Settings2,
+  ShoppingBag,
+  Store,
+} from "lucide-react";
 import { Banner } from "@/components/banner";
+import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +36,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ApiError } from "@/lib/api/client";
 import type {
   CreateTableRequest,
   Receipt,
@@ -35,10 +47,22 @@ import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { billsByTable } from "@/features/bills/bill-display";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
+import { mayUser } from "@/features/permissions/may-user";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { areaPermissions } from "../area-permissions";
+import {
+  areaNamesOf,
+  areaOf,
+  areasById,
+  floorTabs,
+  selectedTab,
+  tablesOfTab,
+} from "../floor-areas";
 import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
+import { openFloorArea, useFloorArea } from "../hooks/use-floor-area";
+import { useListTableAreas } from "../hooks/use-list-table-areas";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
 import { tableActionErrorKey } from "../table-actions";
@@ -49,6 +73,8 @@ import {
   saleRouteId,
   saleTypeOf,
 } from "../order-target";
+import { AREA_SETTINGS_PATH } from "./area-settings";
+import { AreaTabs, areaTabId } from "./area-tabs";
 import { FreeTableMenu } from "./free-table-menu";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
 import { TableCard } from "./table-card";
@@ -59,17 +85,13 @@ type EditorState = {
   name: string;
   seats: string;
   isActive: boolean;
+  /** The saved area of an edited table; only a change is sent. */
+  savedAreaId: string | null;
+  areaId: string | null;
 };
 
 function tableSeats(table: Table): number | null {
   return typeof table.seats === "number" ? table.seats : null;
-}
-
-function tableIsWritable(
-  role: string | null | undefined,
-  status: string | null | undefined,
-) {
-  return (role === "OWNER" || role === "CASHIER") && status === "ACTIVE";
 }
 
 export function TablesPageContent() {
@@ -83,14 +105,20 @@ export function TablesPageContent() {
   const tables = useListTables({
     businessId,
     enabled: signedIn && Boolean(businessId),
-    limit: 100,
+    limit: "all",
   });
   const openBills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
     status: "OPEN",
-    limit: 100,
+    limit: "all",
   });
+  const areas = useListTableAreas({
+    businessId,
+    enabled: signedIn && Boolean(businessId),
+  });
+  const { areaId, withArea } = useFloorArea();
+  const panelId = useId();
   const createTable = useCreateTable({ businessId });
   const updateTable = useUpdateTable({ businessId });
   const deleteTable = useDeleteTable({ businessId });
@@ -126,28 +154,58 @@ export function TablesPageContent() {
     [billRows],
   );
   const menuSale = sales.find((bill) => bill.id === saleMenuId);
+  const areaRows = useMemo(() => areas.data?.data ?? [], [areas.data?.data]);
+  const areaById = useMemo(() => areasById(areaRows), [areaRows]);
+  // Without the area list no tab can be trusted: show every table instead.
+  const areasFailed = areas.isError && !areas.data;
+  const tabs = useMemo(
+    () => (areasFailed ? [] : floorTabs(tableRows, areaRows)),
+    [areasFailed, areaRows, tableRows],
+  );
+  const openTab = selectedTab(tabs, areaId);
+  const openAreaId = openTab?.id ?? null;
+  const shownTables = useMemo(
+    () => tablesOfTab(tableRows, openAreaId),
+    [openAreaId, tableRows],
+  );
+  /** Area line of a card: on "All", or for a group that spans areas. */
+  const areaLabel = (members: readonly Table[]) => {
+    const names = areaNamesOf(members, areaById);
+    return areaRows.length === 0 || (openAreaId !== null && names.length === 1)
+      ? null
+      : names.map((name) => name ?? t("noArea")).join(" + ");
+  };
   /** Members per group, in group order, by the first member still listed. */
   const groups = useMemo(() => {
     const byId = new Map(tableRows.map((table) => [table.id, table]));
     const seen = new Map<string, Table[]>();
-    for (const { group } of tableRows)
+    for (const { group } of shownTables)
       if (group && !seen.has(group.id))
         seen.set(
           group.id,
           group.tableIds.flatMap((id) => byId.get(id) ?? []),
         );
     return [...seen];
-  }, [tableRows]);
-  const singleTables = tableRows.filter((table) => !table.group);
+  }, [shownTables, tableRows]);
+  const singleTables = shownTables.filter((table) => !table.group);
   const openOptions = (tableId: string) =>
     setMenu({ tableId, occupied: openBillByTable.has(tableId) });
   const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
   const menuBill = menuTableId ? openBillByTable.get(menuTableId) : undefined;
-  const canWrite = tableIsWritable(me.data?.userRole, me.data?.businessStatus);
   // Waiters take orders too; only the subscription state makes this read-only.
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
+  const canWrite = accessIsActive && mayUser(me.data, "TABLES_WRITE");
+  const canArea = areaPermissions(me.data);
+  // Counter work is a till task, not a permission of its own.
+  const canStartSale =
+    accessIsActive &&
+    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER");
   const loading =
-    !signedIn || me.isLoading || tables.isLoading || openBills.isLoading;
+    !signedIn ||
+    me.isLoading ||
+    tables.isLoading ||
+    openBills.isLoading ||
+    areas.isLoading;
 
   const closeMenu = () => setMenu(null);
 
@@ -160,6 +218,10 @@ export function TablesPageContent() {
       <Banner variant="error" title={t("error")} description={t("errorBody")} />
     );
   }
+
+  // An area deleted meanwhile is no choice any more.
+  const editorAreaId =
+    editor?.areaId && areaById.has(editor.areaId) ? editor.areaId : null;
 
   const submitEditor = async () => {
     if (!editor) return;
@@ -177,21 +239,42 @@ export function TablesPageContent() {
       return;
     }
     setFormError(null);
+    // Any `areaId`, even null, needs its own permission: send only a change,
+    // and nothing when the areas (and with them the field) are missing.
+    const area =
+      canArea.assign &&
+      areaRows.length > 0 &&
+      editorAreaId !== editor.savedAreaId
+        ? { areaId: editorAreaId }
+        : {};
     try {
       if (editor.id) {
         const input = {
           name,
           seats: seats ?? null,
           isActive: editor.isActive,
+          ...area,
         } as UpdateTableRequest;
         await updateTable.mutateAsync({ tableId: editor.id, input });
       } else {
-        const input: CreateTableRequest =
-          seats === undefined ? { name } : { name, seats };
+        const input: CreateTableRequest = {
+          name,
+          ...(seats !== undefined && { seats }),
+          ...area,
+        };
         await createTable.mutateAsync({ input });
       }
       setEditor(null);
     } catch (error) {
+      if (
+        area.areaId &&
+        error instanceof ApiError &&
+        error.code === "NOT_FOUND"
+      ) {
+        void areas.refetch();
+        setFormError(t("areaGone"));
+        return;
+      }
       setFormError(t(tableActionErrorKey(error, "saveError")));
     }
   };
@@ -222,7 +305,7 @@ export function TablesPageContent() {
           </p>
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
-          {canWrite &&
+          {canStartSale &&
             (["COUNTER", "TAKEAWAY"] as const).map((billType) => (
               <Button
                 key={billType}
@@ -231,7 +314,9 @@ export function TablesPageContent() {
                 variant="outline"
                 className="h-auto min-h-12 whitespace-normal"
                 onClick={() =>
-                  router.push(`/tables/${newSaleRouteId(billType)}/order`)
+                  router.push(
+                    withArea(`/tables/${newSaleRouteId(billType)}/order`),
+                  )
                 }
               >
                 {billType === "COUNTER" ? (
@@ -249,7 +334,13 @@ export function TablesPageContent() {
               className="col-span-2 min-h-12"
               onClick={() => {
                 setFormError(null);
-                setEditor({ name: "", seats: "", isActive: true });
+                setEditor({
+                  name: "",
+                  seats: "",
+                  isActive: true,
+                  savedAreaId: null,
+                  areaId: openAreaId,
+                });
               }}
             >
               <Plus aria-hidden="true" />
@@ -278,68 +369,124 @@ export function TablesPageContent() {
               {t("floorBody")}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
-            {t("tableCount", { count: tableRows.length })}
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
+              {t("tableCount", { count: tableRows.length })}
+            </span>
+            {canArea.any && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-label={t("manageAreas")}
+                className="min-h-11 min-w-11"
+                onClick={() => router.push(AREA_SETTINGS_PATH)}
+              >
+                <Settings2 aria-hidden="true" />
+                <span className="max-sm:hidden">{t("manageAreas")}</span>
+              </Button>
+            )}
+          </div>
         </div>
 
-        {tableRows.length === 0 && sales.length === 0 ? (
-          <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed p-6 text-center">
-            <div>
-              <ReceiptText
-                className="mx-auto size-10 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <p className="mt-3 text-lg font-semibold">{t("emptyTitle")}</p>
-              <p className="mt-1 text-base text-muted-foreground">
-                {t("emptyBody")}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className={floorGridClassName}>
-            {sales.map((bill) => (
-              <TableCard
-                key={bill.id}
-                table={{
-                  name: saleName(bill, t(`saleType.${saleTypeOf(bill)}`)),
-                  isActive: true,
-                }}
-                bill={bill}
-                durationAsOf={openBills.dataUpdatedAt}
-                showOptions={accessIsActive}
-                onOpen={() =>
-                  router.push(`/tables/${saleRouteId(bill.id)}/order`)
-                }
-                onOptions={() => setSaleMenuId(bill.id)}
-              />
-            ))}
-            {/* Linked tables come first and take one cell per member. */}
-            {groups.map(([groupId, members]) => (
-              <TableGroupCard
-                key={groupId}
-                tables={members}
-                bill={openBillByTable.get(members[0]!.id)}
-                durationAsOf={openBills.dataUpdatedAt}
-                showOptions={accessIsActive}
-                onOpen={(tableId) => router.push(`/tables/${tableId}/order`)}
-                onOptions={() => openOptions(members[0]!.id)}
-              />
-            ))}
-            {singleTables.map((table) => (
-              <TableCard
-                key={table.id}
-                table={table}
-                bill={openBillByTable.get(table.id)}
-                durationAsOf={openBills.dataUpdatedAt}
-                // Waiters too: they may merge and separate tables.
-                showOptions={accessIsActive}
-                onOpen={() => router.push(`/tables/${table.id}/order`)}
-                onOptions={() => openOptions(table.id)}
-              />
-            ))}
-          </div>
+        {areasFailed && (
+          <Banner
+            variant="warning"
+            title={t("areasError")}
+            description={t("areasErrorBody")}
+            className="mb-3"
+          />
         )}
+        {tabs.length > 0 && (
+          <AreaTabs
+            tabs={tabs}
+            selectedId={openAreaId}
+            panelId={panelId}
+            onSelect={openFloorArea}
+          />
+        )}
+
+        <div
+          id={panelId}
+          {...(openTab && {
+            role: "tabpanel",
+            "aria-labelledby": areaTabId(openAreaId),
+          })}
+        >
+          {tableRows.length === 0 && sales.length === 0 && !openTab ? (
+            <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed p-6 text-center">
+              <div>
+                <ReceiptText
+                  className="mx-auto size-10 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <p className="mt-3 text-lg font-semibold">{t("emptyTitle")}</p>
+                <p className="mt-1 text-base text-muted-foreground">
+                  {t("emptyBody")}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className={floorGridClassName}>
+                {sales.map((bill) => (
+                  <TableCard
+                    key={bill.id}
+                    table={{
+                      name: saleName(bill, t(`saleType.${saleTypeOf(bill)}`)),
+                      isActive: true,
+                    }}
+                    bill={bill}
+                    durationAsOf={openBills.dataUpdatedAt}
+                    showOptions={accessIsActive}
+                    onOpen={() =>
+                      router.push(
+                        withArea(`/tables/${saleRouteId(bill.id)}/order`),
+                      )
+                    }
+                    onOptions={() => setSaleMenuId(bill.id)}
+                  />
+                ))}
+                {/* Linked tables come first and take one cell per member. */}
+                {groups.map(([groupId, members]) => (
+                  <TableGroupCard
+                    key={groupId}
+                    tables={members}
+                    area={areaLabel(members)}
+                    bill={openBillByTable.get(members[0]!.id)}
+                    durationAsOf={openBills.dataUpdatedAt}
+                    showOptions={accessIsActive}
+                    onOpen={(tableId) =>
+                      router.push(withArea(`/tables/${tableId}/order`))
+                    }
+                    onOptions={() => openOptions(members[0]!.id)}
+                  />
+                ))}
+                {singleTables.map((table) => (
+                  <TableCard
+                    key={table.id}
+                    table={table}
+                    area={areaLabel([table])}
+                    bill={openBillByTable.get(table.id)}
+                    durationAsOf={openBills.dataUpdatedAt}
+                    // Waiters too: they may merge and separate tables.
+                    showOptions={accessIsActive}
+                    onOpen={() =>
+                      router.push(withArea(`/tables/${table.id}/order`))
+                    }
+                    onOptions={() => openOptions(table.id)}
+                  />
+                ))}
+              </div>
+              {shownTables.length === 0 && openTab && (
+                <EmptyState
+                  icon={Armchair}
+                  title={t("areaEmptyTitle")}
+                  description={t("areaEmptyBody")}
+                />
+              )}
+            </>
+          )}
+        </div>
       </section>
 
       {menu?.occupied && menuBill && menuTable && accessIsActive && (
@@ -348,7 +495,7 @@ export function TablesPageContent() {
           table={menuTable}
           tables={tableRows}
           openBills={billRows}
-          role={me.data?.userRole}
+          me={me.data}
           businessId={businessId}
           open
           onOpenChange={closeMenu}
@@ -365,7 +512,7 @@ export function TablesPageContent() {
           table={null}
           tables={tableRows}
           openBills={billRows}
-          role={me.data?.userRole}
+          me={me.data}
           businessId={businessId}
           open
           onOpenChange={() => setSaleMenuId(null)}
@@ -383,16 +530,19 @@ export function TablesPageContent() {
           table={menuTable}
           tables={tableRows}
           openBills={billRows}
-          role={me.data?.userRole}
+          me={me.data}
           businessId={businessId}
           onClose={closeMenu}
           onEdit={() => {
             setFormError(null);
+            const menuArea = areaOf(menuTable, areaById);
             setEditor({
               id: menuTable.id,
               name: menuTable.name,
               seats: tableSeats(menuTable)?.toString() ?? "",
               isActive: menuTable.isActive,
+              savedAreaId: menuArea?.id ?? null,
+              areaId: menuArea?.id ?? null,
             });
             closeMenu();
           }}
@@ -433,7 +583,7 @@ export function TablesPageContent() {
                   {formError}
                 </p>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-2 text-base font-medium">
                   {t("nameLabel")}
                   <input
@@ -457,6 +607,33 @@ export function TablesPageContent() {
                     className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </label>
+                {areaRows.length > 0 && canArea.assign && (
+                  <label className="flex flex-col gap-2 text-base font-medium sm:col-span-2">
+                    {t("areaLabel")}
+                    <select
+                      value={editorAreaId ?? ""}
+                      onChange={(event) =>
+                        setEditor({
+                          ...editor,
+                          areaId: event.target.value || null,
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("noArea")}</option>
+                      {areaRows.map((area) => (
+                        <option key={area.id} value={area.id}>
+                          {area.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {areaRows.length > 0 && !canArea.assign && !editor.id && (
+                  <p className="text-base text-muted-foreground sm:col-span-2">
+                    {t("areaKept")}
+                  </p>
+                )}
                 {editor.id && (
                   <div className="rounded-2xl border bg-background p-4 sm:col-span-2">
                     <div className="flex items-center justify-between gap-4">

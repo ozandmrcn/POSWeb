@@ -225,6 +225,7 @@ test("a merge with an outdated bill is refused, then works", async ({
   await expect(page.locator("[data-table-group]")).toContainText("104.00");
 });
 
+// The permission was taken away while the page was open, so it is still offered.
 test("a waiter without the permission gets an explanation", async ({
   page,
 }, testInfo) => {

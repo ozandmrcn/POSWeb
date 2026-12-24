@@ -159,6 +159,26 @@ Linked tables share one bill and are shown as one group card at the start of the
   shows the backend's amount for every table first. A refused separation explains the payment that
   blocks it. Moving and transferring wait until the tables are separated.
 
+Table areas ("Area" / "Salon": terrace, garden; owner decision, 2026-12-24) are tabs above the floor grid:
+
+- "All" comes first and lists every table. It is not a record: it exists only while at least one table has
+  no area, also when the cafe has no area at all. After it come the areas in the owner's order, each with
+  its table count. An area without tables keeps its tab and explains that it is empty.
+- On "All" every card names its area, or "No area", once the cafe has an area. Inside an area only a group
+  that also has members elsewhere names its areas.
+- A linked group is one card, shown whole in every area that has one of its members. Counter and takeaway
+  sales belong to no area and lead every tab.
+- The open tab is in the address (`?area=`), so the order and payment screens return to it. An unknown,
+  deleted or no longer applicable tab opens the first one. Two areas may share a name, so tabs are
+  told apart by id, and an id is never shown.
+- When only the area list fails, every table is shown with a message: service must not stop.
+- The tabs are one row that scrolls inside its own labelled container (44 px targets, arrow keys). The open
+  tab has a check mark and a filled background. Long names are shortened.
+- Areas are managed in Settings > Areas; the floor links there for users with an area permission. Unlike the
+  other settings, areas belong to the whole cafe, and the section says so.
+- Where a table is chosen or printed, its area is written in front of it, "Terrace · Table 1", as soon as the
+  cafe has an area. Logs show the area name stored at that moment, not the current one.
+
 Counter and takeaway sales (owner decision, 2026-12-24; they replace the removed Bills app):
 
 - "Counter sale" and "Takeaway" in the Tables header (OWNER/CASHIER) open the order screen without a table.

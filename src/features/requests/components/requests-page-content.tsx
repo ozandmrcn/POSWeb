@@ -16,6 +16,7 @@ import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
+import { useTableLabels } from "@/features/tables/hooks/use-table-labels";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useListTableRequests } from "../hooks/use-list-table-requests";
 import { useCreateTableRequest } from "../hooks/use-create-table-request";
@@ -80,13 +81,13 @@ export function RequestsPageContent() {
     businessId,
     enabled: signedIn && Boolean(businessId),
     isActive: true,
-    limit: 100,
+    limit: "all",
   });
   const openBills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
     status: "OPEN",
-    limit: 100,
+    limit: "all",
   });
   const requests = useListTableRequests({
     businessId,
@@ -102,11 +103,8 @@ export function RequestsPageContent() {
   const reject = useRejectTableRequest({ businessId });
   const complete = useCompleteTableRequest({ businessId });
   const cancel = useCancelTableRequest({ businessId });
-  const tableNames = useMemo(
-    () =>
-      new Map((tables.data?.data ?? []).map((table) => [table.id, table.name])),
-    [tables.data?.data],
-  );
+  const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
+  const { labels: tableNames } = useTableLabels(tableRows, businessId);
 
   const loading =
     !signedIn || me.isLoading || tables.isLoading || requests.isLoading;
@@ -240,7 +238,7 @@ export function RequestsPageContent() {
               <p className="text-sm text-muted-foreground">{t("createBody")}</p>
             </div>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
               <span className="text-sm font-medium">{t("table")}</span>
               <select
@@ -249,9 +247,9 @@ export function RequestsPageContent() {
                 className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
               >
                 <option value="">{t("chooseTable")}</option>
-                {(tables.data?.data ?? []).map((table) => (
+                {tableRows.map((table) => (
                   <option key={table.id} value={table.id}>
-                    {table.name}
+                    {tableNames.get(table.id) ?? table.name}
                   </option>
                 ))}
               </select>
@@ -329,7 +327,7 @@ export function RequestsPageContent() {
         </section>
       )}
 
-      <section className="grid gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
+      <section className="grid grid-cols-1 gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
         <label className="block">
           <span className="text-sm font-medium">{t("statusFilter")}</span>
           <select
@@ -361,7 +359,7 @@ export function RequestsPageContent() {
         </label>
       </section>
 
-      <section className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {rows.map((request) => (
           <article
             key={request.id}

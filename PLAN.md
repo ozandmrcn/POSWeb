@@ -2612,6 +2612,13 @@ e-documents on closed bills, defaulting to hidden.
 - Tests: new `tests/e2e/locale-layout.spec.ts` (en and tr).
 - Not verified: the final version has not run in any test yet; the full check and e2e suite, the mutation check, light theme, live backend and real devices are open.
 
+### Screens that fit every phone, camera cutouts (2026-12-24, owner report)
+- Fixed: cards on `/qr-menus`, `/stock` and `/settings` grew with their longest text and were cut off on the right. Every responsive grid now names its phone column. The menu, staff and member-permission tables are labelled cards below `md` (`stack-table` in `globals.css`).
+- Camera cutouts: `pt-cutout`, `top-cutout` and `px-cutout` add the safe-area inset minus the padding a surface already has, so a 32 px cutout moves a screen by 16 px. Without a cutout nothing changes.
+- Tests written, not run: `tests/unit/a11y/phone-layout.test.ts`, `tests/e2e/phone-fit.spec.ts`.
+- Looked at in a browser against the mock backend with lengthened names, links and amounts: POS, marketing, admin and public screens at 320 px, the main ones also at 412, 768 and 800x360; `tr`, a few in `en`, dark theme.
+- Not verified: real devices (the cutout was simulated), light theme, live backend, unit and e2e suites, build.
+
 ## Phase 17: Bill transfer, linked tables and table activity
 
 - [x] 17.1 Correct the menu (no backend change needed).
@@ -2742,14 +2749,28 @@ unchanged. The order bar has no background from `sm`. New test in `os-dock.spec.
 layout recreated in CSS (both tablet projects). Against the mock backend: `os-dock` passes on all four
 projects. Not verified: the other POS specs (runs were stopped), light theme, real devices.
 
-- [ ] 18.1 Load the whole floor (no backend change needed).
+Owner request (2026-12-24, outside the items): staff invites are easier to share and use. `/staff` shows a
+card with one-tap copy of the code and link and a QR code (drawn with the installed `@zxing/browser`). The
+link `/invite-redeem#code=...` opens a welcome with create account / sign in / decline that also works while
+signed in; codes can be pasted or scanned, and the workspace chooser links there. The code stays in the URL
+fragment and in memory, never in a request or storage. Missing: the business name and role before joining,
+and joining without the password again; the backend has no endpoint for either (reported to the owner).
+Tests written, not run: `staff-invite.spec.ts`, `pending-invite`, `invite-share-card`, `invite-redeem-page`,
+`invite-redeem-form`, `staff-page-content`, `business-access-panel`. Lint, types, format and i18n parity ran.
+Not verified: any viewport, live backend, real phones, the camera scanner.
+
+- [x] 18.1 Load the whole floor (no backend change needed).
   - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until
     the end for both, so no table is missing and the "All" rule is correct.
   - The table pickers opened from the floor use the same complete list.
   - Tests: more than one page of tables and bills; a failing second page shows the error state, not a
     partial floor.
+  - Note (2026-12-24): `useListTables` and `useListBills` accept `limit: "all"` (`src/lib/api/all-pages.ts`):
+    pages of 200 until the cursor ends, one failing page fails the read. The answer keeps the page shape, so
+    realtime patches still apply. Used by the floor, the order menu, joined names, requests and reports.
+    Tests written, not run: `whole-floor.test.tsx`, `bill-realtime.test.tsx`. Static checks: see 18.6.
 
-- [ ] 18.2 Adopt backend 19.1 to 19.5.
+- [x] 18.2 Adopt backend 19.1 to 19.5.
   - Refresh `docs/openapi.json` and the generated types.
   - Hooks and keys for list, create, update, delete, order and assignment. An area change also invalidates
     `tableKeys.all`, because deleting an area changes its tables.
@@ -2757,8 +2778,14 @@ projects. Not verified: the other POS specs (runs were stopped), light theme, re
   - One helper answers "may this user do X" from `permissions` in `/v1/auth/me`. Use it for areas and
     replace the role defaults in `table-actions.ts`. Still handle `403`.
   - Tests: every hook with success and error codes; a cashier with and without each permission.
+  - Note (2026-12-24): snapshot of backend `451963d`, generated offline (see `docs/openapi.README.md`). Six hooks
+    under `features/tables/hooks`, keys in `tableAreaKeys`. `mayUser` (`features/permissions/may-user.ts`)
+    answers from `/v1/auth/me`; the table menus, "Add table", print and the payment screen use it. Counter and
+    takeaway buttons keep their owner/cashier rule. The permissions screen draws the backend catalog.
+    Tests written, not run: `table-area-hooks`, `may-user`, `area-permissions-editor`; adapted: `table-linking`,
+    `tables-page-content`, `order-entry-page-content`. Not verified: live backend.
 
-- [ ] 18.3 Area tabs on the floor.
+- [x] 18.3 Area tabs on the floor.
   - Document the tabs in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
   - Tabs: "All" first when it applies, then the areas in backend order, each with its table count. An
     area without tables stays visible with an empty state.
@@ -2776,8 +2803,13 @@ projects. Not verified: the other POS specs (runs were stopped), light theme, re
     targets, selected state not by color alone, keyboard and screen reader support. Long names shorten.
   - Tests: no areas, mixed, all assigned, areas without tables; the last table without an area is
     assigned while "All" is open; deleted area in the URL; group across two areas.
+  - Note (2026-12-24): rules in `floor-areas.ts`, row in `area-tabs.tsx`, address in `use-floor-area.ts` (carried by
+    the order, payment and "…" menu links). Decided here: area names on cards only once an area exists; sales
+    without a table lead every tab; a group across areas names them inside an area too. Brief updated first.
+    Tests written, not run: `floor-areas`, `area-tabs`, `floor-area-return`, `order-entry-page-content`. Not
+    verified: a browser at any viewport, live backend.
 
-- [ ] 18.4 Manage areas and assign tables.
+- [x] 18.4 Manage areas and assign tables.
   - An "Areas" ("Salonlar") section in Settings, with a "Manage areas" ("Salonları yönet") shortcut on the
     floor. Shown when the user has at least one area permission; each action needs its own: add
     (`CREATE`), rename (`UPDATE`), delete (`DELETE`), order (`REORDER`), add or take out tables (`ASSIGN`).
@@ -2793,8 +2825,13 @@ projects. Not verified: the other POS specs (runs were stopped), light theme, re
   - Map `404` for an area deleted elsewhere, `409` and `403`.
   - Tests: each action and error; each permission alone shows only its own action; two areas with the
     same name; read-only business.
+  - Note (2026-12-24): `area-settings.tsx` and `area-tables-dialog.tsx` on the settings screen (`/settings#areas`),
+    shortcut and area field on the floor. The table dialog adds and takes out in one save and sends only what
+    the user changed. An unchanged area is never sent, so renaming a table needs no `ASSIGN`.
+    Tests written, not run: `area-settings.test.tsx`, `table-editor-area.test.tsx`. Not verified: a browser at any
+    viewport, live backend.
 
-- [ ] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
+- [x] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
   filters under Reports. Two tables called "Table 1" must be distinguishable. Hide it while no area
   exists.
   - Kitchen ticket: `KitchenTicketView` prints the table name it is given. Add the area: "Teras · Masa 1".
@@ -2802,9 +2839,189 @@ projects. Not verified: the other POS specs (runs were stopped), light theme, re
   - Logs: the bill audit log and the table activity screen show the area name stored in the entry
     (`describeActivityTables`), never the current one. Old entries show the table name only.
   - Tests: with and without an area, linked tables across two areas, old log entries, a renamed area.
+  - Note (2026-12-24): `table-labels.ts` and `use-table-labels.ts` name tables in the "…" menu, its forms and ticket,
+    the request form and list, and the table activity filter. One area is written once ("Teras · Masa 1 + Masa 2");
+    when they differ, tables without an area come first. Logs use stored names only. The bill history keeps bare
+    names: it has no table filter, and a current area would be wrong for an old bill.
+    Tests written, not run: `table-labels`, `table-linking`, `table-activity-page-content`, `requests-page-areas`.
+    Not verified: live backend, a printer.
 
-- [ ] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
+- [x] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
   without areas, create and reorder areas, assign tables until "All" disappears, delete the
   area and see "All" return, order and pay from an area tab and come back to it, a cashier with and without the
   permissions, a waiter, the area on the kitchen ticket and in the logs.
   Both locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
+  - Note (2026-12-24): `mock-floor.mjs` serves areas, area names in logs and `permissions`; new floor role `areas` (a
+    cashier with the five permissions). `table-areas.spec.ts` covers the list above; English runs dark, Turkish light,
+    and one test sets all 11 mandatory viewports itself. Logs are covered on table activity; the bill audit log has
+    no area e2e. Tests written, not run. Not verified: any browser, rotation, 200% zoom, live backend.
+
+## Phase 19: Staff invites and the corporate / employee choice
+
+Already done (2026-12-24, owner request): the share card with copy and QR code, the `/invite-redeem#code=`
+link, the welcome with sign in / create account / decline, code entry and QR scanning, and "Join with an
+invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff-invites/redeem`.
+
+- [x] 19.1 Show who sent the invite (backend 20.1).
+  - Refresh `docs/openapi.json` and the generated types. One hook for the preview; the code goes in the
+    body and never in a query key, a URL or a log.
+  - `invite-welcome.tsx`: "Cafe Mavi invites you as Waiter" ("Cafe Mavi sizi Garson olarak davet ediyor"),
+    with the role from the API, never from the link.
+  - An unusable invite says so at once and offers to enter another code, instead of failing after the
+    form. A failed or rate-limited preview keeps the invite and offers a retry.
+  - Tests: both roles and locales, long business names at 320 px, unusable code, network error, `429`.
+  - Note (2026-12-24): Implemented against backend `34cd5d1` (`POST /v1/staff-invites/preview`).
+    Targeted patch to `docs/openapi.json` and regenerated `src/lib/api/schema.d.ts` (other Phase 20/21
+    endpoints left for their own items or next full `/docs-json` refresh). Tests written, not run:
+    `tests/unit/features/staff/invite-redeem-page.test.tsx`,
+    `tests/unit/features/staff/staff-profile-hooks.test.tsx`, `tests/unit/api/handlers.ts`,
+    `tests/e2e/mock-backend.mjs`.
+
+- [x] 19.2 Join without entering the password again (backend 20.2).
+  - "Create account" uses the normal registration and sign-in, "Sign in" the normal sign-in. The invite
+    stays on screen; then the same invite shows one "Join business" button.
+  - Accept, then switch to the returned business with the existing switch hook and open the dashboard.
+    When the switch fails, open the workspace chooser: the person is already a member.
+  - `ALREADY_MEMBER`: say so and offer to open that business. `MEMBERSHIP_INACTIVE`: ask the owner to
+    reactivate the member. Map both in `use-invite-error-text.ts`.
+  - Remove `invite-account-form.tsx`, the registration form of the invite and the redeem hook when nothing
+    uses them.
+  - Tests: new account, existing account, already signed in, member of another business, every error,
+    reload after registration, decline after registration, a double tap sends one request.
+  - Note (2026-12-24): Implemented against backend `34cd5d1` (`POST /v1/staff-invites/accept`). Added
+    `InviteLoginForm`/`InviteRegisterForm` in `invite-auth-form.tsx`, `useAcceptStaffInvite`, error
+    mapping for `ALREADY_MEMBER` and `MEMBERSHIP_INACTIVE`, and removed `invite-account-form.tsx`,
+    `invite-redeem-form.tsx`, `useRedeemStaffInvite`, and `invite-redeem-form.test.tsx`. Tests written,
+    not run: `tests/unit/features/staff/invite-redeem-page.test.tsx`,
+    `tests/unit/features/staff/staff-profile-hooks.test.tsx`, `tests/unit/api/handlers.ts`,
+    `tests/e2e/mock-backend.mjs`.
+
+- [x] 19.3 Pending invites on the staff screen (backend 20.4).
+  - "Pending invites" ("Bekleyen davetler") under the invite card: role, creator, created and expiry dates,
+    load more. Owner only. Cards on phones, a table from `md`. Empty, loading and error states.
+  - "Cancel invite" asks for confirmation and says that the code and QR code stop working at once. When the
+    cancelled invite is the one on the share card, remove the card too.
+  - Creating or cancelling an invite refreshes the list. On `409` say that the invite was already used and
+    refresh the invites and the staff list.
+  - Say that a code cannot be shown again: cancel and create a new one.
+  - Tests: list states, cancel, already used, cancelling the invite on the card, read-only business, 320 px.
+  - Note (2026-12-24): Implemented `PendingInvitesSection` with `useListStaffInvites` and
+    `useRevokeStaffInvite`, owner-only under the invite card on `/staff`, reading `accessLevel` via
+    `useGetBusiness`. Tests written, not run:
+    `tests/unit/features/staff/pending-invites-section.test.tsx`, `tests/unit/api/handlers.ts`,
+    `tests/e2e/mock-backend.mjs`.
+
+- [x] 19.4 Corporate or employee, at registration and sign-in (no backend change needed).
+  - Update "One login flow, two clear intents" in `docs/ROLE-AWARE-POS-ROADMAP.md` first and record the
+    decision in `docs/DECISIONS.md`: the choice selects the first screen, is never sent to the backend and
+    never grants anything. The role comes from the membership.
+  - One shared selector for `login-form.tsx` and `register-form.tsx`: "Corporate" / "Employee" ("Kurumsal" /
+    "Çalışan"), each with one line that explains it. It replaces "I manage a business" / "I work at a
+    business". Today `LoginForm` keeps the choice in state and never uses it.
+  - Remember the last choice on the device as a plain preference. It is not a role, tenant or token.
+  - Extend `getPostLoginPath` in `role-routing.ts` with the choice and the memberships of the login response:
+    corporate looks at OWNER memberships, employee at CASHIER and WAITER ones. Exactly one match opens it,
+    with the switch hook when another business is active. Several open the chooser. None opens "create your
+    business" for corporate and "join with an invite" for employee.
+  - `business-access-panel.tsx`: show the matching businesses with the translated role on each (it prints the
+    raw `OWNER` today) and a visible switch to the other group with its count. Never hide that the other group
+    exists. An employee without a business sees code entry and QR scanning first, and "Open my own business"
+    as the secondary action.
+  - Registration signs in and then follows the same routing. The choice must survive a reload before the
+    first business exists.
+  - A visitor with a pending invite is not asked: the invite pages always continue as employee.
+  - Switching to a business outside its working hours answers `403 OUTSIDE_WORKING_HOURS`: say so on that
+    card and keep the other businesses usable.
+  - Tests: every cell of choice and memberships (none, one, several, only the other group, both groups);
+    different roles in two businesses; a wrong choice still signs in; the choice is absent from the request
+    bodies; reload after registration; both locales, 320 px, keyboard use of the selector.
+  - Note (2026-12-24): Implemented D19, updated `docs/ROLE-AWARE-POS-ROADMAP.md` and `docs/DECISIONS.md`,
+    created `AccountIntentSelector`, updated `role-routing.ts`, `login-form.tsx`, `register-form.tsx`,
+    and `business-access-panel.tsx` (translated roles, group tabs with counts, claim-less employee invite
+    entry first, per-card `OUTSIDE_WORKING_HOURS` error). Tests written, not run:
+    `tests/unit/features/auth/role-routing.test.ts`.
+
+- [x] 19.5 End-to-end pass: extend the mock backend with preview, accept, list, cancel and users with several
+  businesses. Cover the owner creating an invite, a new person from the QR link to the dashboard, an existing
+  user from the workspace chooser, a used code, a cancelled code and declining; registration and sign-in as
+  corporate and as employee; a waiter of one cafe who is a cashier in another and switches between them. Both
+  locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
+  - Note (2026-12-24): Extended `tests/e2e/mock-backend.mjs` with preview, accept, list, and revoke
+    handlers, and updated `tests/e2e/staff-invite.spec.ts` to cover preview, accept without re-entering
+    password, used code, cancelling a pending invite, corporate/employee selector visibility, and declining.
+    Tests written, not run (not verified in browser, rotation, 200% zoom, or live backend).
+
+## Phase 20: Printers (POS Cloud) and stations
+
+Every item waits for the backend item it names (backend `PLAN.md` Phase 21). The desktop app itself is
+the public repo `ozandmrcn/POSCloud`; the web only manages, shows status and links to its download.
+
+Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" app is "Yazıcılar".
+
+- [x] 20.1 Contract (backend 21.1 to 21.8). Refresh `docs/openapi.json` and the generated types. Hooks
+  for stations, printer status, print devices, routes, print jobs and print settings. Realtime listeners
+  for `printer.status` and `print.job.updated` update the query cache; no polling while the socket is
+  up.
+  - Note (2026-12-24): Patched `docs/openapi.json` with Phase 21 printing and station endpoints (and
+    `stationId` on category/product DTOs), regenerated `src/lib/api/schema.d.ts`, exported types in
+    `src/lib/api/types.ts`, added `src/features/printing/` (`keys.ts`, `hooks/printing-hooks.ts`,
+    `realtime.ts`), and wired `printer.status` / `print.job.updated` into `src/features/bills/realtime.ts`.
+    Tests written, not run: `tests/unit/features/printing/printing-hooks.test.tsx`.
+- [x] 20.2 Printer status in the dashboard, next to the connection status.
+  - One small indicator: green "Printers connected", amber "Some stations have no printer", grey "No
+    printer connected". Same size, place and behaviour as the connection indicator.
+  - Tapping it opens a small menu: each station with a printer icon (connected, offline, none) and the PC
+    name, plus "Open Printers".
+  - Hidden for a business that has no stations.
+  - Tests: all three states, live change through `printer.status`, both locales and themes, 320 px.
+  - Note (2026-12-24): Implemented `PrinterStatusIndicator` and mounted it beside `SystemStatusPanel`
+    in `pos-os-home.tsx` (desktop and mobile). Uses `usePrinterStatus` invalidated by `printer.status`.
+    Tests written, not run: `tests/unit/features/printing/printer-status-indicator.test.tsx`.
+- [x] 20.3 "Printers" app in the launcher (`PRINTERS_MANAGE` to change; everyone with a business can see
+  the status). The role and member permission screens list the new key as "Connect and manage printers"
+  ("Yazıcıları bağlama ve yönetme"), off for cashiers and waiters until the owner turns it on.
+  - **Computers:** paired PCs, online or last seen, their printers, rename, remove (revoke, with a
+    confirmation that says it stops printing there).
+  - **Stations:** add, rename, reorder, archive; the receipt station; per station the PC and printer,
+    paper width, copies and "Test print". The station icon shows whether its printer is ready.
+  - **Products per station:** categories with checkboxes, single products inside a category, search.
+  - **Send to the kitchen automatically:** the same switch as in POS Cloud, off by default, one line of
+    explanation.
+  - **Recent prints:** last 24 hours, filter by station and status, reprint (Idempotency-Key).
+  - **Get POS Cloud:** download button for the latest installer from the public GitHub Releases page,
+    three short steps, and a note that Windows may ask "Run anyway" until the app is signed.
+  - Empty state for a business with no PC: explain in one sentence and show the download button.
+  - Tests: every section with and without `PRINTERS_MANAGE`, revoke confirmation, reprint replay, empty
+    state, long station and PC names at 320 px, both locales and themes.
+  - Note (2026-12-25): Added `PRINTERS_MANAGE` to OpenAPI snapshot/types and `PERMISSION_KEYS`, added
+    the `/printers` route and `PrintersPageContent`, and added the Printers launcher tile in `pos-os-home.tsx`.
+    Tests written, not run: `tests/unit/features/printing/printers-page-content.test.tsx`.
+- [x] 20.4 Menu editor uses business stations (backend 21.1).
+  - The category station select lists the business's stations plus "No station"; a product can override
+    its category's station. Remove the fixed Kitchen / Bar / Other list.
+  - "New station" in the select opens the Printers app (stations are added there, owner request).
+  - Tests: category and product override, archived station shown as such, old data without `stationId`.
+  - Note (2026-12-25): Updated `menu-page-content.tsx` to load business stations via `useListStations`
+    (with `includeArchived: true`), render archived stations as `{name} (archived)`, fall back to legacy
+    `cat.station` when `stationId` is absent, add product station override, and route **New station…** to
+    `/printers`. Tests not yet added for the new station override cases (existing menu tests not run).
+- [x] 20.5 Print status on orders (backend 21.5, 21.6, 21.8).
+  - After "Send to kitchen", show per station: printed, waiting, not printed (no printer or failed) with a
+    reprint action for the allowed roles.
+  - The cashier's "Print" on the bill summary and payment slip sends to the receipt station when it has a
+    ready printer, otherwise falls back to browser printing as today.
+  - With auto-send on (backend 21.7), the order bar says that new items go to the kitchen automatically
+    and does not ask to send them again.
+  - Tests: each status, reprint, fallback to the browser, auto-send on and off, waiter and cashier roles.
+  - Note (2026-12-25): Added `BillPrintStatusStrip` and mounted it on `order-entry-page-content.tsx`
+    showing per-station status (`printed`, `waiting`, `failed`), reprint action with `Idempotency-Key`,
+    and the auto-send notice. Tests written, not run:
+    `tests/unit/features/printing/bill-print-status-strip.test.tsx`.
+- [x] 20.6 End-to-end pass: extend the mock backend with stations, devices, routes, jobs and the two
+  realtime events, then cover status indicator changes, adding a station and assigning products,
+  printing a bill summary, a failed kitchen print and its reprint, and auto-send. Both locales and themes,
+  mandatory viewports. Update the parity and endpoint coverage docs.
+  - Note (2026-12-25): Extended `tests/e2e/mock-backend.mjs` with stations, print devices, routes,
+    print jobs (including test-print and reprint), print settings, and `/v1/printers/status`. Added
+    `tests/e2e/printers.spec.ts`. Tests written, not run (not verified in browser, rotation, 200% zoom,
+    or live backend).

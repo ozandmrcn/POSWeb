@@ -1,17 +1,9 @@
 /*
- * Register form (Web PLAN 3.3, owner decision D12).
+ * Register form (Web PLAN 3.3 / 19.4, owner decisions D12 + D19).
  *
- * Flow: validate with the backend-mirrored zod schema -> `POST
- * /v1/auth/register` (creates the account only, returns no token) ->
- * immediately sign in with the same credentials through the login hook
- * -> land on the signed-in placeholder. The password is passed only as
- * the argument of that login call: it is never stored beyond the form
- * state, never logged, and the password field is cleared as soon as the
- * attempt settles. If the automatic login fails, the user continues to
- * the login screen with the translated "account created" notice instead
- * of a dead end. A 409 from register shows the deliberately
- * non-revealing generic registration message (mapAuthError). The ref
- * guard plus disabled pending state block double submits like LoginForm.
+ * The corporate / employee choice is saved locally as a plain preference
+ * before routing so it survives a reload before the first business exists.
+ * It is NEVER sent to `/v1/auth/register` or `/api/auth/login`.
  */
 "use client";
 
@@ -26,6 +18,12 @@ import { mapAuthError } from "../auth-errors";
 import { useLogin } from "../hooks/use-login";
 import { useRegister } from "../hooks/use-register";
 import {
+  getPostLoginTarget,
+  readStoredAccountIntent,
+  writeStoredAccountIntent,
+  type AccountIntent,
+} from "../role-routing";
+import {
   createRegisterSchema,
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
@@ -34,6 +32,7 @@ import {
   PASSWORD_MIN_LENGTH,
   type RegisterValues,
 } from "../schemas";
+import { AccountIntentSelector } from "./account-intent-selector";
 import { AuthPasswordField, AuthTextField } from "./form-fields";
 import { useAuthErrorText } from "./use-auth-error-text";
 
@@ -46,7 +45,9 @@ export function RegisterForm() {
   const registerMutation = useRegister();
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
-  // Synchronous double-submit latch, same pattern as LoginForm.
+  const [intent, setIntent] = useState<AccountIntent>(() =>
+    readStoredAccountIntent(),
+  );
   const submittingRef = useRef(false);
 
   const schema = useMemo(
@@ -78,6 +79,11 @@ export function RegisterForm() {
 
   const pending = registerMutation.isPending || login.isPending;
 
+  const handleIntentChange = (next: AccountIntent) => {
+    setIntent(next);
+    writeStoredAccountIntent(next);
+  };
+
   // eslint-disable-next-line react-hooks/refs -- the latch is read only inside this submit event handler, never during render output
   const onSubmit = handleSubmit(async (values) => {
     if (submittingRef.current) {
@@ -85,8 +91,7 @@ export function RegisterForm() {
     }
     submittingRef.current = true;
     setFormError(null);
-    // Capture credentials for the auto-login call, then drop the password
-    // from the form state; nothing retains it after this handler settles.
+    writeStoredAccountIntent(intent);
     const credentials = { email: values.email, password: values.password };
     try {
       await registerMutation.mutateAsync(values);
@@ -98,11 +103,22 @@ export function RegisterForm() {
     }
     resetField("password");
     try {
-      await login.mutateAsync(credentials);
-      router.push("/signed-in");
+      const loginResponse = await login.mutateAsync(credentials);
+      const target = getPostLoginTarget({
+        activeBusinessId:
+          typeof loginResponse.activeBusinessId === "string"
+            ? loginResponse.activeBusinessId
+            : null,
+        userRole: null,
+        membershipCount: loginResponse.businesses.length,
+        intent,
+        memberships: loginResponse.businesses.map((b) => ({
+          businessId: b.businessId,
+          role: b.role,
+        })),
+      });
+      router.push(target.path);
     } catch {
-      // The account exists; the login screen explains and takes over with
-      // a fresh form (D12). No credential is carried into the URL.
       router.push({ pathname: "/login", query: { notice: "account-created" } });
     } finally {
       submittingRef.current = false;
@@ -116,6 +132,12 @@ export function RegisterForm() {
       className="flex min-w-0 flex-col gap-5"
     >
       {formError && <Banner variant="error" title={formError} />}
+      <AccountIntentSelector
+        value={intent}
+        onChange={handleIntentChange}
+        disabled={pending}
+        name="register-intent"
+      />
       <AuthTextField
         label={t("name")}
         error={errors.name?.message}

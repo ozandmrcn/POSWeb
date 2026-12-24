@@ -18,6 +18,7 @@ import { useMe } from "@/features/auth/hooks/use-me";
 import { describeActivityTables } from "@/features/tables/activity-tables";
 import { useListTableActivity } from "@/features/tables/hooks/use-list-table-activity";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
+import { useTableLabels } from "@/features/tables/hooks/use-table-labels";
 import { ApiError } from "@/lib/api/client";
 import {
   DEFAULT_BUSINESS_TIMEZONE,
@@ -45,7 +46,7 @@ export function TableActivityPageContent() {
   const tables = useListTables({
     businessId,
     enabled: Boolean(businessId),
-    limit: 100,
+    limit: "all",
   });
   const activity = useListTableActivity({
     businessId,
@@ -56,10 +57,12 @@ export function TableActivityPageContent() {
     enabled: !reversed,
   });
 
+  const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
+  // The filter names the area a table is in now; an entry never does.
+  const { labels } = useTableLabels(tableRows, businessId);
   const tableNames = useMemo(
-    () =>
-      new Map((tables.data?.data ?? []).map((table) => [table.id, table.name])),
-    [tables.data?.data],
+    () => new Map(tableRows.map((table) => [table.id, table.name])),
+    [tableRows],
   );
   const entries = activity.data?.pages.flatMap((page) => page.data) ?? [];
   const denied =
@@ -163,7 +166,7 @@ export function TableActivityPageContent() {
           {t("body")}
         </p>
       </header>
-      <div className="my-5 grid gap-3 sm:grid-cols-3">
+      <div className="my-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="min-w-0 text-sm font-medium">
           <label htmlFor="activity-from">{t("from")}</label>
           <DateInput
@@ -194,9 +197,9 @@ export function TableActivityPageContent() {
             className={fieldClassName}
           >
             <option value="">{t("allTables")}</option>
-            {(tables.data?.data ?? []).map((table) => (
+            {tableRows.map((table) => (
               <option key={table.id} value={table.id}>
-                {table.name}
+                {labels.get(table.id) ?? table.name}
               </option>
             ))}
           </select>

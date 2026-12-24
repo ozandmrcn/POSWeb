@@ -331,3 +331,16 @@ Notes:
   limited and would make camera scanning unavailable on supported POS devices.
 - **Revisit if:** the web POS becomes a dedicated native app or browser support becomes reliable across
   all supported tablet and desktop targets.
+
+## D19 - Corporate / Employee choice at sign-in and registration (owner decision, 2026-12-24)
+
+- **Decision:** Both `login-form.tsx` and `register-form.tsx` share a two-option selector:
+  **Corporate** (`corporate`) and **Employee** (`employee`). The choice only selects the first screen
+  and default workspace group; it is never sent to the backend and never grants or removes access.
+  The last choice is saved on the device as a plain UI preference (`posweb.accountIntent`). Role and
+  business authority always come from the backend membership.
+- **Reason:** One account can own one cafe and work as a cashier or waiter at another. Grouping
+  workspaces by owner vs. staff intent keeps onboarding and switching clear without separate accounts.
+- **Rejected alternative:** Separate login endpoints or storing a role flag on the client, which
+  would drift from backend membership truth.
+- **Revisit if:** the backend introduces distinct account types or server-persisted UI preferences.

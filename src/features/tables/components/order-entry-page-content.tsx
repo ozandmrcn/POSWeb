@@ -21,6 +21,7 @@ import { ArrowLeft, ChevronUp, MoreHorizontal, Printer } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { LiveDuration } from "@/components/live-duration";
+import { BillPrintStatusStrip } from "@/features/printing/components/bill-print-status-strip";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +38,7 @@ import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useLookupProductByBarcode } from "@/features/menu/hooks/use-get-product-by-barcode";
 import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
+import { mayUser } from "@/features/permissions/may-user";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
@@ -46,6 +48,7 @@ import type { Receipt } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { useFloorArea } from "../hooks/use-floor-area";
 import { useListTables } from "../hooks/use-list-tables";
 import { useOrderTarget } from "../hooks/use-order-target";
 import { useSaveTableOrder } from "../hooks/use-save-table-order";
@@ -109,6 +112,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const enabled = signedIn && Boolean(businessId);
+  const { withArea } = useFloorArea();
   const { barcodeEnabled, receiptActions } = useLocalLauncherSettings();
 
   const routeTarget = parseOrderTarget(tableId);
@@ -143,13 +147,13 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const allTables = useListTables({
     businessId,
     enabled: enabled && menuOpen,
-    limit: 100,
+    limit: "all",
   });
   const allBills = useListBills({
     businessId,
     enabled: enabled && menuOpen,
     status: "OPEN",
-    limit: 100,
+    limit: "all",
   });
 
   const { bill, table } = target;
@@ -229,11 +233,10 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   }
 
   const title = target.name;
-  const role = me.data?.userRole;
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
-  // Role matrix from the backend: every role takes orders; receipts and bill
-  // management are OWNER/CASHIER only. The backend still answers 403.
-  const canManage = accessIsActive && (role === "OWNER" || role === "CASHIER");
+  // Offered by permission; the backend still answers 403.
+  const canPay = accessIsActive && mayUser(me.data, "BILLS_PAYMENT");
+  const canPrint = accessIsActive && mayUser(me.data, "RECEIPTS_CREATE");
   const usable =
     bill !== null || (table?.isActive ?? routeTarget.kind === "newSale");
   const canEdit = accessIsActive && usable;
@@ -315,7 +318,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
         // This page can stay mounted; the next new sale must start empty.
         setOpenedBillId(null);
         setSheetOpen(false);
-        router.replace(`/tables/${saleRouteId(saved.id)}/order`);
+        router.replace(withArea(`/tables/${saleRouteId(saved.id)}/order`));
         return;
       }
       setNotice({ variant: "success", text: t("saved") });
@@ -373,8 +376,8 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       }
       onSave={() => void handleSave()}
       onContinueToPayment={
-        canManage && bill && bill.items.length > 0 && !dirty
-          ? () => router.push(`/tables/${tableId}/pay`)
+        canPay && bill && bill.items.length > 0 && !dirty
+          ? () => router.push(withArea(`/tables/${tableId}/pay`))
           : undefined
       }
     />
@@ -393,7 +396,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           className="rounded-2xl"
           aria-label={t("back")}
           disabled={saving}
-          onClick={() => leaveTo("/tables")}
+          onClick={() => leaveTo(withArea("/tables"))}
         >
           <ArrowLeft aria-hidden="true" className="size-6" />
         </Button>
@@ -422,7 +425,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
             )}
           </p>
         </div>
-        {canManage && receiptActions && (
+        {canPrint && receiptActions && (
           <Button
             type="button"
             size="icon-lg"
@@ -458,6 +461,8 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           </Button>
         )}
       </header>
+      <BillPrintStatusStrip businessId={businessId} billId={bill?.id ?? null} />
+      <BillPrintStatusStrip businessId={businessId} billId={bill?.id ?? null} />
 
       {!canEdit && (
         <Banner
@@ -599,7 +604,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           table={table}
           tables={allTables.data?.data ?? (table ? [table] : [])}
           openBills={allBills.data?.data ?? [bill]}
-          role={role}
+          me={me.data}
           businessId={businessId}
           open
           onOpenChange={setMenuOpen}
@@ -609,7 +614,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
             setNotice({ variant: "error", text: t("printError") })
           }
           // Moving, transferring or cancelling frees this table: back to the floor.
-          onActionComplete={() => router.push("/tables")}
+          onActionComplete={() => router.push(withArea("/tables"))}
         />
       )}
       <ReceiptPrintSheet receipt={printReceipt} />

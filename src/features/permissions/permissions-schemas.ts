@@ -20,6 +20,11 @@ export const PERMISSION_KEYS = [
   "TABLES_READ",
   "TABLES_WRITE",
   "TABLES_LINK",
+  "TABLE_AREAS_CREATE",
+  "TABLE_AREAS_UPDATE",
+  "TABLE_AREAS_DELETE",
+  "TABLE_AREAS_REORDER",
+  "TABLE_AREAS_ASSIGN",
   "CATALOG_READ",
   "CATALOG_WRITE",
   "STOCK_READ",
@@ -50,6 +55,7 @@ export const PERMISSION_KEYS = [
   "TABLE_REQUESTS_HANDLE",
   "TABLE_ACTIVITY_READ",
   "REPORTS_READ",
+  "PRINTERS_MANAGE",
 ] as const satisfies PermissionKey[];
 
 export type PermissionKeySchema = (typeof PERMISSION_KEYS)[number];

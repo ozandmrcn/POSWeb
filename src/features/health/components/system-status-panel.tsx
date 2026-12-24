@@ -143,7 +143,12 @@ export function SystemStatusPanel({
       </div>
 
       <>
-        <dl className={cn("mt-5 grid gap-4", !compact && "sm:grid-cols-2")}>
+        <dl
+          className={cn(
+            "mt-5 grid grid-cols-1 gap-4",
+            !compact && "sm:grid-cols-2",
+          )}
+        >
           <div>
             <dt className="text-sm text-muted-foreground">
               {t("connectedUser")}

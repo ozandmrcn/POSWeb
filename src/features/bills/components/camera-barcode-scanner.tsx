@@ -40,6 +40,11 @@ interface CameraBarcodeScannerProps {
   open: boolean;
   onClose: () => void;
   onDetected: (barcode: string) => void;
+  /**
+   * Message namespace with the `camera*` copy. The decoder reads QR codes too,
+   * so another screen can reuse the scanner with its own wording.
+   */
+  namespace?: "BillsPage" | "InviteScanner";
 }
 
 function stopVideoTracks(video: HTMLVideoElement | null) {
@@ -54,8 +59,9 @@ export function CameraBarcodeScanner({
   open,
   onClose,
   onDetected,
+  namespace = "BillsPage",
 }: CameraBarcodeScannerProps) {
-  const t = useTranslations("BillsPage");
+  const t = useTranslations(namespace);
 
   return (
     <Dialog
@@ -70,7 +76,12 @@ export function CameraBarcodeScanner({
         dimParentDialog
         className="block rounded-t-3xl bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-card-foreground shadow-2xl sm:p-7 md:rounded-3xl md:p-7"
       >
-        <ScannerBody open={open} onClose={onClose} onDetected={onDetected} />
+        <ScannerBody
+          open={open}
+          onClose={onClose}
+          onDetected={onDetected}
+          namespace={namespace}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -80,8 +91,13 @@ export function CameraBarcodeScanner({
  * Mounted with the dialog popup, so the video element exists when the effect
  * starts the camera and every opening begins with a fresh state.
  */
-function ScannerBody({ open, onClose, onDetected }: CameraBarcodeScannerProps) {
-  const t = useTranslations("BillsPage");
+function ScannerBody({
+  open,
+  onClose,
+  onDetected,
+  namespace = "BillsPage",
+}: CameraBarcodeScannerProps) {
+  const t = useTranslations(namespace);
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
   const onCloseRef = useRef(onClose);

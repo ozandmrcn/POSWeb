@@ -13,7 +13,8 @@
 
 /** Query parameters of `GET /v1/tables` (OpenAPI snapshot). */
 export interface TableListParams {
-  limit?: number;
+  /** "all" is the complete list, read page by page. */
+  limit?: number | "all";
   cursor?: string;
   isActive?: boolean;
 }
@@ -33,6 +34,24 @@ export interface UnlinkPreviewParams {
   billVersion: number | null;
   keepTableId: string;
 }
+
+/** Areas (`/v1/table-areas`); assigning tables also changes `tableKeys`. */
+export const tableAreaKeys = {
+  all: (businessId: string | null) =>
+    ["business", businessId, "table-areas"] as const,
+  list: (businessId: string | null) =>
+    [...tableAreaKeys.all(businessId), "list"] as const,
+  create: (businessId: string | null) =>
+    [...tableAreaKeys.all(businessId), "create"] as const,
+  update: (businessId: string | null) =>
+    [...tableAreaKeys.all(businessId), "update"] as const,
+  delete: (businessId: string | null) =>
+    [...tableAreaKeys.all(businessId), "delete"] as const,
+  reorder: (businessId: string | null) =>
+    [...tableAreaKeys.all(businessId), "reorder"] as const,
+  assign: (businessId: string | null) =>
+    [...tableAreaKeys.all(businessId), "assign"] as const,
+};
 
 export const tableKeys = {
   all: (businessId: string | null) =>

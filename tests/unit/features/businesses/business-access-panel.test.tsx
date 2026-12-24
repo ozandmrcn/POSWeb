@@ -4,7 +4,13 @@
  * the claim-less and multi-business states; MSW remains the API boundary.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { http, HttpResponse } from "msw";
@@ -39,6 +45,7 @@ vi.stubEnv("NEXT_PUBLIC_API_URL", API_BASE);
 
 beforeAll(() => server.listen());
 afterEach(() => {
+  cleanup();
   server.resetHandlers();
   session.clearSession({ broadcast: false });
 });
@@ -92,6 +99,7 @@ describe("BusinessAccessPanel", () => {
       }),
     ).toBeTruthy();
     expect(screen.getByLabelText("Business name")).toBeTruthy();
+    expect(screen.getByText("Join with an invite")).toBeTruthy();
   });
 
   it("shows business workspaces when the account has memberships", async () => {
@@ -137,7 +145,12 @@ describe("BusinessAccessPanel", () => {
     ).toBeTruthy();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /Cafe Yesil/ })).toBeTruthy();
-      expect(screen.getByRole("button", { name: /Cafe Mavi/ })).toBeTruthy();
+      expect(screen.getByRole("tab", { name: /Corporate \(1\)/ })).toBeTruthy();
+      expect(screen.getByRole("tab", { name: /Employee \(1\)/ })).toBeTruthy();
     });
+    fireEvent.click(screen.getByRole("tab", { name: /Employee \(1\)/ }));
+    expect(screen.getByRole("button", { name: /Cafe Mavi/ })).toBeTruthy();
+    expect(screen.getByText("Cashier")).toBeTruthy();
+    expect(screen.getByText("Join with an invite")).toBeTruthy();
   });
 });

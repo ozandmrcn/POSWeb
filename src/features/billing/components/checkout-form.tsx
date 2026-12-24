@@ -146,7 +146,7 @@ export function CheckoutForm({
     <form
       onSubmit={onSubmit}
       noValidate
-      className="mt-6 grid min-w-0 gap-4 sm:grid-cols-2"
+      className="mt-6 grid grid-cols-1 min-w-0 gap-4 sm:grid-cols-2"
     >
       {errorKey && (
         <div className="sm:col-span-2">

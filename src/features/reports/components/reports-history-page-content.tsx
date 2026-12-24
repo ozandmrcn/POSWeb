@@ -663,7 +663,7 @@ function BillHistoryDetails({
           </p>
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section>
           <h4 className="text-sm font-semibold">{t("itemsOrdered")}</h4>
           <div className="mt-2">
@@ -677,7 +677,7 @@ function BillHistoryDetails({
           </div>
         </section>
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section>
           <h4 className="text-sm font-semibold">{t("discounts")}</h4>
           <div className="mt-2">
@@ -744,7 +744,7 @@ export function ReportsHistoryPageContent() {
     businessId,
     enabled: Boolean(businessId),
     isActive: true,
-    limit: 100,
+    limit: "all",
   });
 
   const tableNameById = useMemo(

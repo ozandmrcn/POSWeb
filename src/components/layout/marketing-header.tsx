@@ -51,7 +51,7 @@ export function MarketingHeader() {
         {t("skipToContent")}
       </a>
       <header
-        className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur"
+        className="sticky top-0 z-40 border-b bg-background/95 pt-cutout backdrop-blur"
         onKeyDown={(event) => {
           if (event.key === "Escape") setMenuOpen(false);
         }}

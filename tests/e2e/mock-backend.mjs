@@ -16,7 +16,7 @@
  * so a UI that leaks raw backend text fails loudly.
  */
 import { createServer } from "node:http";
-import { createFloor } from "./mock-floor.mjs";
+import { createFloor, permissionsOf } from "./mock-floor.mjs";
 
 /** A UUIDv7 like the backend's line ids: the web reads the time from it. */
 function timeOrderedId(number) {
@@ -29,6 +29,13 @@ const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
 const users = new Map();
 const sessions = new Map();
 const accessIndex = new Map();
+// Unused staff invites by code; a redeemed code is removed.
+const staffInvites = new Map();
+const printStations = new Map();
+const printDevices = new Map();
+const printRoutes = new Map();
+const printJobs = [];
+const printSettings = new Map();
 let sequence = 0;
 
 // Seeded active business + owner for two-client POS realtime e2e (Web PLAN 5.4).
@@ -526,7 +533,7 @@ function applyCors(request, response) {
   response.setHeader("Access-Control-Allow-Origin", allowed);
   response.setHeader(
     "Access-Control-Allow-Methods",
-    "GET, POST, PATCH, DELETE, OPTIONS",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   );
   response.setHeader(
     "Access-Control-Allow-Headers",
@@ -761,6 +768,7 @@ const server = createServer(async (request, response) => {
       activeSessionId: sessionId,
       avatarUrl: null,
       defaultAvatarId: null,
+      permissions: permissionsOf(user),
     });
     return;
   }
@@ -1063,6 +1071,543 @@ const server = createServer(async (request, response) => {
           ]
         : [],
       meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  if (path === "/v1/staff-members" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [...users.values()]
+        .filter((user) => user.businessId === auth.user.businessId)
+        .map((user) => ({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.userRole,
+          isActive: true,
+          createdAt: "2026-01-01T10:00:00.000Z",
+        })),
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  // Phase 21 cloud printing & stations mock routes
+  if (path === "/v1/printers/status" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    const devices = [...printDevices.values()]
+      .filter((d) => d.businessId === bid)
+      .map((d) => ({ ...d, online: d.online ?? true }));
+    const deviceById = new Map(devices.map((d) => [d.id, d]));
+    const stations = [...printStations.values()]
+      .filter((s) => s.businessId === bid && !s.archivedAt)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((s) => {
+        const route = printRoutes.get(s.id) ?? null;
+        const dev = route ? deviceById.get(route.deviceId) : null;
+        const ready = Boolean(
+          route &&
+          dev &&
+          dev.online &&
+          dev.printers.some((p) => p.name === route.printerName),
+        );
+        return {
+          stationId: s.id,
+          name: s.name,
+          isReceiptStation: s.isReceiptStation,
+          route: route
+            ? { deviceId: route.deviceId, printerName: route.printerName }
+            : null,
+          ready,
+        };
+      });
+    sendJson(response, 200, { devices, stations });
+    return;
+  }
+
+  if (path === "/v1/stations" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    const includeArchived = url.searchParams.get("includeArchived") === "true";
+    const data = [...printStations.values()]
+      .filter((s) => s.businessId === bid && (includeArchived || !s.archivedAt))
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    sendJson(response, 200, { data });
+    return;
+  }
+
+  if (path === "/v1/stations" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    sequence += 1;
+    const now = new Date().toISOString();
+    const id = `station-${sequence}`;
+    const bid = auth.user.businessId;
+    if (body.isReceiptStation) {
+      for (const s of printStations.values()) {
+        if (s.businessId === bid) s.isReceiptStation = false;
+      }
+    }
+    const existingCount = [...printStations.values()].filter(
+      (s) => s.businessId === bid && !s.archivedAt,
+    ).length;
+    const station = {
+      id,
+      businessId: bid,
+      name: String(body.name ?? "Station").trim(),
+      sortOrder: existingCount,
+      isReceiptStation: Boolean(body.isReceiptStation),
+      archivedAt: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    printStations.set(id, station);
+    sendJson(response, 201, station);
+    return;
+  }
+
+  if (path === "/v1/stations/order" && request.method === "PUT") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const ids = Array.isArray(body.stationIds) ? body.stationIds : [];
+    ids.forEach((id, index) => {
+      const s = printStations.get(id);
+      if (s && s.businessId === auth.user.businessId) s.sortOrder = index;
+    });
+    const data = [...printStations.values()]
+      .filter((s) => s.businessId === auth.user.businessId && !s.archivedAt)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    sendJson(response, 200, { data });
+    return;
+  }
+
+  const stationRouteMatch = /^\/v1\/stations\/([^/]+)\/route$/.exec(path);
+  if (stationRouteMatch && request.method === "PUT") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const stationId = stationRouteMatch[1];
+    const body = await readJson(request);
+    const route = {
+      stationId,
+      deviceId: body.deviceId,
+      printerName: body.printerName,
+      paperWidth: body.paperWidth ?? 80,
+      copies: body.copies ?? 1,
+      updatedAt: new Date().toISOString(),
+    };
+    printRoutes.set(stationId, route);
+    sendJson(response, 200, route);
+    return;
+  }
+  if (stationRouteMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    printRoutes.delete(stationRouteMatch[1]);
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  const stationTestPrintMatch = /^\/v1\/stations\/([^/]+)\/test-print$/.exec(
+    path,
+  );
+  if (stationTestPrintMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const st = printStations.get(stationTestPrintMatch[1]);
+    if (!st) {
+      sendError(response, 404, "NOT_FOUND", "Station not found.");
+      return;
+    }
+    sequence += 1;
+    const route = printRoutes.get(st.id) ?? null;
+    const job = {
+      id: `job-${sequence}`,
+      businessId: auth.user.businessId,
+      stationId: st.id,
+      stationName: st.name,
+      deviceId: route?.deviceId ?? null,
+      printerName: route?.printerName ?? null,
+      paperWidth: route?.paperWidth ?? 80,
+      copies: route?.copies ?? 1,
+      kind: "TEST",
+      status: route ? "QUEUED" : "UNROUTED",
+      billId: null,
+      receiptId: null,
+      payload: null,
+      attempts: 0,
+      errorCode: null,
+      reprintOfId: null,
+      late: false,
+      createdAt: new Date().toISOString(),
+      deliveredAt: null,
+      printedAt: null,
+    };
+    printJobs.unshift(job);
+    sendJson(response, 201, job);
+    return;
+  }
+
+  const stationProductsMatch = /^\/v1\/stations\/([^/]+)\/products$/.exec(path);
+  if (stationProductsMatch && request.method === "PUT") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    sendJson(response, 200, {
+      stationId: stationProductsMatch[1],
+      categoryIds: body.categoryIds ?? [],
+      productIds: body.productIds ?? [],
+    });
+    return;
+  }
+
+  const stationIdMatch = /^\/v1\/stations\/([^/]+)$/.exec(path);
+  if (stationIdMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const st = printStations.get(stationIdMatch[1]);
+    if (!st || st.businessId !== auth.user.businessId) {
+      sendError(response, 404, "NOT_FOUND", "Station not found.");
+      return;
+    }
+    const body = await readJson(request);
+    if (typeof body.name === "string") st.name = body.name.trim();
+    if (typeof body.isReceiptStation === "boolean") {
+      if (body.isReceiptStation) {
+        for (const s of printStations.values()) {
+          if (s.businessId === auth.user.businessId) s.isReceiptStation = false;
+        }
+      }
+      st.isReceiptStation = body.isReceiptStation;
+    }
+    st.updatedAt = new Date().toISOString();
+    sendJson(response, 200, st);
+    return;
+  }
+  if (stationIdMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const st = printStations.get(stationIdMatch[1]);
+    if (st && st.businessId === auth.user.businessId) {
+      st.archivedAt = new Date().toISOString();
+    }
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  if (path === "/v1/print-devices" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const data = [...printDevices.values()].filter(
+      (d) => d.businessId === auth.user.businessId,
+    );
+    sendJson(response, 200, { data });
+    return;
+  }
+  if (path === "/v1/print-devices" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    sequence += 1;
+    const id = `device-${sequence}`;
+    const device = {
+      id,
+      businessId: auth.user.businessId,
+      name: String(body.name ?? "POS PC").trim(),
+      platform: String(body.platform ?? "windows"),
+      appVersion: String(body.appVersion ?? "1.0.0"),
+      printers: [{ name: "EPSON TM-T20III", isDefault: true }],
+      createdAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+      online: true,
+    };
+    printDevices.set(id, device);
+    sendJson(response, 201, {
+      deviceId: id,
+      deviceSecret: `mock-secret-${String(sequence).padStart(16, "0")}`,
+    });
+    return;
+  }
+  const deviceIdMatch = /^\/v1\/print-devices\/([^/]+)$/.exec(path);
+  if (deviceIdMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const dev = printDevices.get(deviceIdMatch[1]);
+    if (!dev) {
+      sendError(response, 404, "NOT_FOUND", "Device not found.");
+      return;
+    }
+    const body = await readJson(request);
+    if (typeof body.name === "string") dev.name = body.name.trim();
+    sendJson(response, 200, dev);
+    return;
+  }
+  if (deviceIdMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    printDevices.delete(deviceIdMatch[1]);
+    for (const [stId, r] of printRoutes.entries()) {
+      if (r.deviceId === deviceIdMatch[1]) printRoutes.delete(stId);
+    }
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  if (path === "/v1/print-settings" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const current = printSettings.get(auth.user.businessId) ?? {
+      autoSendToKitchen: false,
+      updatedAt: null,
+    };
+    sendJson(response, 200, current);
+    return;
+  }
+  if (path === "/v1/print-settings" && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const next = {
+      autoSendToKitchen: Boolean(body.autoSendToKitchen),
+      updatedAt: new Date().toISOString(),
+    };
+    printSettings.set(auth.user.businessId, next);
+    sendJson(response, 200, next);
+    return;
+  }
+
+  if (path === "/v1/print-jobs" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const statusFilter = url.searchParams.get("status");
+    const stationFilter = url.searchParams.get("stationId");
+    const billFilter = url.searchParams.get("billId");
+    const data = printJobs.filter((j) => {
+      if (j.businessId !== auth.user.businessId) return false;
+      if (statusFilter && j.status !== statusFilter) return false;
+      if (stationFilter && j.stationId !== stationFilter) return false;
+      if (billFilter && j.billId !== billFilter) return false;
+      return true;
+    });
+    sendJson(response, 200, {
+      data,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  const reprintJobMatch = /^\/v1\/print-jobs\/([^/]+)\/reprint$/.exec(path);
+  if (reprintJobMatch && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const original = printJobs.find((j) => j.id === reprintJobMatch[1]);
+    if (!original) {
+      sendError(response, 404, "NOT_FOUND", "Print job not found.");
+      return;
+    }
+    sequence += 1;
+    const copy = {
+      ...original,
+      id: `job-${sequence}`,
+      status: "QUEUED",
+      reprintOfId: original.id,
+      createdAt: new Date().toISOString(),
+      deliveredAt: null,
+      printedAt: null,
+    };
+    printJobs.unshift(copy);
+    sendJson(response, 201, copy);
+    return;
+  }
+
+  if (path === "/v1/staff-invites" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (auth.user.userRole !== "OWNER") {
+      sendError(response, 403, "FORBIDDEN", "Only an owner can list invites.");
+      return;
+    }
+    const items = [];
+    for (const [, invite] of staffInvites.entries()) {
+      if (invite.businessId === auth.user.businessId) {
+        items.push({
+          id: invite.id,
+          role: invite.role,
+          createdAt: invite.createdAt,
+          expiresAt: invite.expiresAt,
+          createdByName: invite.createdByName ?? auth.user.name ?? "Owner",
+        });
+      }
+    }
+    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    sendJson(response, 200, {
+      data: items,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  const revokeInviteMatch = /^\/v1\/staff-invites\/([^/]+)$/.exec(path);
+  if (revokeInviteMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (auth.user.userRole !== "OWNER") {
+      sendError(
+        response,
+        403,
+        "FORBIDDEN",
+        "Only an owner can cancel invites.",
+      );
+      return;
+    }
+    const targetId = revokeInviteMatch[1];
+    let foundCode = null;
+    for (const [code, invite] of staffInvites.entries()) {
+      if (
+        invite.id === targetId &&
+        invite.businessId === auth.user.businessId
+      ) {
+        foundCode = code;
+        break;
+      }
+    }
+    if (foundCode) {
+      staffInvites.delete(foundCode);
+      response.writeHead(204);
+      response.end();
+      return;
+    }
+    sendError(response, 404, "NOT_FOUND", "Invite not found in this business.");
+    return;
+  }
+
+  if (path === "/v1/staff-invites" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (auth.user.userRole !== "OWNER") {
+      sendError(response, 403, "FORBIDDEN", "Only an owner can invite staff.");
+      return;
+    }
+    const body = await readJson(request);
+    sequence += 1;
+    const code = `mock-invite-code-${String(sequence).padStart(8, "0")}`;
+    const inviteId = `invite-${sequence}`;
+    const createdAt = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+    staffInvites.set(code, {
+      id: inviteId,
+      role: body.role,
+      businessId: auth.user.businessId,
+      businessName: auth.user.businessName,
+      businessStatus: auth.user.businessStatus,
+      createdAt,
+      expiresAt,
+      createdByName: auth.user.name ?? "Owner",
+    });
+    sendJson(response, 201, {
+      id: inviteId,
+      code,
+      role: body.role,
+      expiresAt,
+    });
+    return;
+  }
+
+  if (path === "/v1/staff-invites/preview" && request.method === "POST") {
+    const body = await readJson(request);
+    const invite = staffInvites.get(body.code);
+    if (!invite) {
+      sendError(
+        response,
+        400,
+        "INVALID_INVITE",
+        "Invalid or expired invite code. [mock-backend]",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      businessName: invite.businessName,
+      role: invite.role,
+      expiresAt:
+        invite.expiresAt ?? new Date(Date.now() + 7 * 86_400_000).toISOString(),
+    });
+    return;
+  }
+
+  if (path === "/v1/staff-invites/accept" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const invite = staffInvites.get(body.code);
+    if (!invite) {
+      sendError(
+        response,
+        400,
+        "INVALID_INVITE",
+        "Invalid or expired invite code. [mock-backend]",
+      );
+      return;
+    }
+    staffInvites.delete(body.code);
+    auth.user.userRole = invite.role;
+    auth.user.businessId = invite.businessId;
+    auth.user.businessName = invite.businessName;
+    auth.user.businessStatus = invite.businessStatus;
+    sendJson(response, 201, {
+      businessId: invite.businessId,
+      businessName: invite.businessName,
+      role: invite.role,
+    });
+    return;
+  }
+
+  // Like the backend: public, creates a new email, and checks the password of
+  // a known one. The mock user holds one business, so joining replaces it.
+  if (path === "/v1/staff-invites/redeem" && request.method === "POST") {
+    const body = await readJson(request);
+    const invite = staffInvites.get(body.code);
+    const email = String(body.email ?? "")
+      .trim()
+      .toLowerCase();
+    const existing = users.get(email);
+    if (!invite || (existing && existing.password !== body.password)) {
+      sendError(
+        response,
+        400,
+        "INVALID_INVITE",
+        "Invalid or expired invite code. [mock-backend]",
+      );
+      return;
+    }
+    staffInvites.delete(body.code);
+    sequence += 1;
+    const user = existing ?? {
+      id: `user-${sequence}`,
+      name: body.name,
+      email,
+      password: body.password,
+    };
+    user.userRole = invite.role;
+    user.businessId = invite.businessId;
+    user.businessName = invite.businessName;
+    user.businessStatus = invite.businessStatus;
+    users.set(email, user);
+    sendJson(response, 201, {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: invite.role,
+      isActive: true,
+      createdAt: new Date().toISOString(),
     });
     return;
   }

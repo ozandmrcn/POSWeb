@@ -32,7 +32,9 @@ import {
 import { useMe } from "@/features/auth/hooks/use-me";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { mayUser } from "@/features/permissions/may-user";
 import { LinkedTableNames } from "@/features/tables/components/linked-table-names";
+import { useFloorArea } from "@/features/tables/hooks/use-floor-area";
 import { useOrderTarget } from "@/features/tables/hooks/use-order-target";
 import { parseOrderTarget } from "@/features/tables/order-target";
 import { useRouter } from "@/i18n/navigation";
@@ -86,6 +88,7 @@ export function PaymentWorkspace({
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const enabled = signedIn && Boolean(businessId);
+  const { withArea } = useFloorArea();
   const { receiptActions, discounts } = useLocalLauncherSettings();
   const target = useOrderTarget(parseOrderTarget(tableId), {
     businessId,
@@ -129,9 +132,9 @@ export function PaymentWorkspace({
     setHistory([]);
     setEntry("");
     setConfirmLeave(false);
-    if (result?.bill.status === "CLOSED") router.replace("/tables");
+    if (result?.bill.status === "CLOSED") router.replace(withArea("/tables"));
     else if (variant === "dialog") router.back();
-    else router.replace(`/tables/${tableId}/order`);
+    else router.replace(withArea(`/tables/${tableId}/order`));
   };
   const requestLeave = () => {
     if (saving) return;
@@ -140,10 +143,8 @@ export function PaymentWorkspace({
     else leave();
   };
 
-  const role = me.data?.userRole;
   const allowed =
-    me.data?.businessStatus === "ACTIVE" &&
-    (role === "OWNER" || role === "CASHIER");
+    me.data?.businessStatus === "ACTIVE" && mayUser(me.data, "BILLS_PAYMENT");
   const money = (kurus: number) =>
     formatMoney(kurus, bill?.currency ?? "TRY", locale);
 
@@ -208,9 +209,9 @@ export function PaymentWorkspace({
       setResult(settled);
       if (settled.receipt) setReceipt(settled.receipt);
       if (options.print) return;
-      if (options.close) router.replace("/tables");
+      if (options.close) router.replace(withArea("/tables"));
       else if (variant === "dialog") router.back();
-      else router.replace(`/tables/${tableId}/order`);
+      else router.replace(withArea(`/tables/${tableId}/order`));
     } catch (failure) {
       setError(t(settleErrorKey(failure)));
     }
@@ -273,7 +274,7 @@ export function PaymentWorkspace({
     body = (
       <>
         <div className="pos-os-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
-          <div className="grid min-w-0 gap-3 md:h-full md:min-h-[36rem] md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] lg:min-h-[28rem] lg:grid-cols-3 lg:grid-rows-1">
+          <div className="grid grid-cols-1 min-w-0 gap-3 md:h-full md:min-h-[36rem] md:grid-cols-2 md:grid-rows-[minmax(0,1fr)_auto] lg:min-h-[28rem] lg:grid-cols-3 lg:grid-rows-1">
             <section
               aria-label={t("products")}
               className={cn(columnClassName, "md:row-span-2 lg:row-span-1")}
@@ -638,7 +639,7 @@ export function PaymentWorkspace({
             closeLabel={t("close")}
             showCloseButton={false}
             data-payment-workspace="dialog"
-            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:[@media(max-height:46rem)]:h-[98dvh] md:[@media(max-height:46rem)]:max-h-[98dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
+            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 pt-cutout md:h-[94dvh] md:max-h-[94dvh] md:[@media(max-height:46rem)]:h-[98dvh] md:[@media(max-height:46rem)]:max-h-[98dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
           >
             <header className={headerClassName}>
               <div className="min-w-0">
@@ -659,7 +660,7 @@ export function PaymentWorkspace({
         // would otherwise cover the footer buttons.
         <main
           data-payment-workspace="page"
-          className="fixed inset-0 z-50 flex min-w-0 flex-col bg-background"
+          className="fixed inset-0 z-50 flex min-w-0 flex-col bg-background pt-cutout px-cutout"
         >
           <header className={headerClassName}>
             <div className="min-w-0">

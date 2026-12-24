@@ -930,6 +930,76 @@ export interface paths {
     patch: operations["TablesController_update"];
     trace?: never;
   };
+  "/v1/table-areas": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the table areas, ordered by sortOrder, then id */
+    get: operations["TableAreasController_list"];
+    put?: never;
+    /** Create a table area; it goes to the end of the order */
+    post: operations["TableAreasController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-areas/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set the order of every table area in one step */
+    put: operations["TableAreasController_reorder"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-areas/assign": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Move tables into an area, or out of their area with areaId null; all or nothing */
+    post: operations["TableAreasController_assign"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/table-areas/{areaId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete a table area; its tables stay, without an area, even when occupied or linked */
+    delete: operations["TableAreasController_delete"];
+    options?: never;
+    head?: never;
+    /** Rename a table area */
+    patch: operations["TableAreasController_update"];
+    trace?: never;
+  };
   "/v1/bills": {
     parameters: {
       query?: never;
@@ -1546,10 +1616,62 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** List pending staff invites */
+    get: operations["StaffInvitesController_list"];
     put?: never;
     /** Invite a cashier or a waiter */
     post: operations["StaffInvitesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/staff-invites/{inviteId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Cancel a pending staff invite */
+    delete: operations["StaffInvitesController_revoke"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/staff-invites/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Join a business with an invite code */
+    post: operations["StaffInvitesController_accept"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/staff-invites/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Show who invites and for which role */
+    post: operations["StaffInvitesController_preview"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1907,6 +2029,233 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/stations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the stations, in their order */
+    get: operations["StationsController_list"];
+    put?: never;
+    /** Add a station */
+    post: operations["StationsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set the order of every active station */
+    put: operations["StationsController_reorder"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/{stationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Archive a station */
+    delete: operations["StationsController_archive"];
+    options?: never;
+    head?: never;
+    /** Rename a station or change the receipt station */
+    patch: operations["StationsController_update"];
+    trace?: never;
+  };
+  "/v1/stations/{stationId}/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Move categories and products to this station */
+    put: operations["StationsController_assignProducts"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/{stationId}/route": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Print this station on one device and printer */
+    put: operations["StationsController_setRoute"];
+    post?: never;
+    /** Stop printing this station anywhere */
+    delete: operations["StationsController_removeRoute"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/{stationId}/test-print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Queue a test page on a station */
+    post: operations["PrintJobsController_testPrintStation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/printers/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Devices and stations status in one call */
+    get: operations["PrinterStatusController_getStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-devices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List paired print devices */
+    get: operations["PrintDevicesController_list"];
+    put?: never;
+    /** Pair a POS Cloud PC */
+    post: operations["PrintDevicesController_pair"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-devices/{deviceId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke a device */
+    delete: operations["PrintDevicesController_revoke"];
+    options?: never;
+    head?: never;
+    /** Rename a device */
+    patch: operations["PrintDevicesController_rename"];
+    trace?: never;
+  };
+  "/v1/print-jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Print jobs history */
+    get: operations["PrintJobsController_history"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-jobs/{jobId}/reprint": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Print a job again as a new job */
+    post: operations["PrintJobsController_reprint"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/bills/{billId}/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create the receipt and print it on a station */
+    post: operations["PrintJobsController_printBill"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Print settings of this business */
+    get: operations["PrintSettingsController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update print settings */
+    patch: operations["PrintSettingsController_update"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2065,6 +2414,48 @@ export interface components {
       avatarUrl: Record<string, never> | null;
       /** @description Chosen default avatar id; null when another avatar is used */
       defaultAvatarId: Record<string, never> | null;
+      /** @description Effective permissions in the active business, the same list the backend enforces: every key for an owner, the role or member customization for staff, and [] without a business. Clients show or hide actions with it. */
+      permissions: (
+        | "TABLES_READ"
+        | "TABLES_WRITE"
+        | "TABLES_LINK"
+        | "TABLE_AREAS_CREATE"
+        | "TABLE_AREAS_UPDATE"
+        | "TABLE_AREAS_DELETE"
+        | "TABLE_AREAS_REORDER"
+        | "TABLE_AREAS_ASSIGN"
+        | "CATALOG_READ"
+        | "CATALOG_WRITE"
+        | "STOCK_READ"
+        | "STOCK_ADJUST"
+        | "QR_MENUS_READ"
+        | "QR_MENUS_WRITE"
+        | "BILLS_READ"
+        | "BILLS_OPEN"
+        | "BILLS_ADD_ITEMS"
+        | "BILLS_REMOVE_ITEMS"
+        | "BILLS_SEND_KITCHEN"
+        | "BILLS_MOVE"
+        | "BILLS_MERGE"
+        | "BILLS_DISCOUNT"
+        | "BILLS_PAYMENT"
+        | "BILLS_VOID_PAYMENT"
+        | "BILLS_CLOSE"
+        | "BILLS_CANCEL"
+        | "RECEIPTS_READ"
+        | "RECEIPTS_CREATE"
+        | "RECEIPTS_REPRINT"
+        | "FISCAL_READ"
+        | "FISCAL_WRITE"
+        | "INVOICES_READ"
+        | "INVOICES_WRITE"
+        | "TABLE_REQUESTS_READ"
+        | "TABLE_REQUESTS_CREATE"
+        | "TABLE_REQUESTS_HANDLE"
+        | "TABLE_ACTIVITY_READ"
+        | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
+      )[];
     };
     SwitchBusinessRequestDto: {
       /**
@@ -2238,7 +2629,7 @@ export interface components {
        */
       interval: "MONTHLY" | "YEARLY";
       /**
-       * @description Price in kuruş
+       * @description Price in kuruÅŸ
        * @example 29900
        */
       priceKurus: number;
@@ -2408,6 +2799,8 @@ export interface components {
        * @enum {string}
        */
       station?: "NONE" | "KITCHEN" | "BAR";
+      /** Format: uuid */
+      stationId?: string | null;
     };
     CategoryDto: {
       /**
@@ -2429,6 +2822,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     CatalogListMetaDto: {
       /** @description Pass as `cursor` to read the next page */
@@ -2458,6 +2853,8 @@ export interface components {
        * @enum {string}
        */
       station?: "NONE" | "KITCHEN" | "BAR";
+      /** Format: uuid */
+      stationId?: string | null;
     };
     CreateProductRequestDto: {
       /** @example Latte */
@@ -2499,6 +2896,8 @@ export interface components {
        * @example 5
        */
       lowStockThreshold?: Record<string, never> | null;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     ProductDto: {
       /**
@@ -2558,6 +2957,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     ListProductsResponseDto: {
       data: components["schemas"]["ProductDto"][];
@@ -2599,6 +3000,8 @@ export interface components {
        * @example 5
        */
       lowStockThreshold?: Record<string, never> | null;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     SetDefaultProductImageDto: {
       /**
@@ -2717,7 +3120,7 @@ export interface components {
         | "salata"
         | "corba"
         | "durum";
-      /** @example Çay */
+      /** @example Ã‡ay */
       nameTr: string;
       /** @example Tea */
       nameEn: string;
@@ -2835,7 +3238,7 @@ export interface components {
       meta: components["schemas"]["CatalogListMetaDto"];
     };
     CreateQrMenuRequestDto: {
-      /** @example Ana Menü */
+      /** @example Ana MenÃ¼ */
       name: string;
       /**
        * @description Product IDs included in this QR menu in display order.
@@ -2849,7 +3252,7 @@ export interface components {
        * @description UUIDv7
        */
       id: string;
-      /** @example Ana Menü */
+      /** @example Ana MenÃ¼ */
       name: string;
       /** @example true */
       isActive: boolean;
@@ -2880,7 +3283,7 @@ export interface components {
       data: components["schemas"]["QrMenuDto"][];
     };
     UpdateQrMenuRequestDto: {
-      /** @example Yaz Menüsü */
+      /** @example Yaz MenÃ¼sÃ¼ */
       name?: string;
       /** @description Replaces included product IDs in display order. */
       productIds?: string[];
@@ -2890,7 +3293,7 @@ export interface components {
     PublicQrMenuCategoryDto: {
       /** Format: uuid */
       id: string;
-      /** @example Sıcak İçecekler */
+      /** @example SÄ±cak Ä°Ã§ecekler */
       name: string;
     };
     PublicQrMenuItemDto: {
@@ -2898,7 +3301,7 @@ export interface components {
       id: string;
       /** Format: uuid */
       categoryId?: Record<string, never> | null;
-      /** @example Sıcak İçecekler */
+      /** @example SÄ±cak Ä°Ã§ecekler */
       categoryName?: Record<string, never> | null;
       /** @example Latte */
       name: string;
@@ -2917,7 +3320,7 @@ export interface components {
     PublicQrMenuResponseDto: {
       /** Format: uuid */
       id: string;
-      /** @example Ana Menü */
+      /** @example Ana MenÃ¼ */
       name: string;
       categories: components["schemas"]["PublicQrMenuCategoryDto"][];
       items: components["schemas"]["PublicQrMenuItemDto"][];
@@ -2983,6 +3386,11 @@ export interface components {
       name: string;
       /** @example 4 */
       seats?: number;
+      /**
+       * Format: uuid
+       * @description Area to put the table in. Needs TABLE_AREAS_ASSIGN besides TABLES_WRITE; omit it to create a table without an area.
+       */
+      areaId?: string | null;
     };
     TableGroupRefDto: {
       /** Format: uuid */
@@ -3010,6 +3418,11 @@ export interface components {
       seats: Record<string, never> | null;
       /** @description Inactive tables are hidden from the floor plan. */
       isActive: boolean;
+      /**
+       * Format: uuid
+       * @description Table area (hall, terrace) this table is in, or null for none. Old clients can ignore it.
+       */
+      areaId: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -3059,6 +3472,62 @@ export interface components {
        * @example false
        */
       isActive?: boolean;
+      /**
+       * Format: uuid
+       * @description Move the table to this area, or send null to take it out of its area. An absent field changes nothing. Needs TABLE_AREAS_ASSIGN besides TABLES_WRITE.
+       */
+      areaId?: string | null;
+    };
+    CreateTableAreaRequestDto: {
+      /** @example Terrace */
+      name: string;
+    };
+    TableAreaDto: {
+      /**
+       * Format: uuid
+       * @description UUIDv7
+       */
+      id: string;
+      /** @example Terrace */
+      name: string;
+      /**
+       * @description Position chosen by the owner; lists are ordered by it, then by id.
+       * @example 0
+       */
+      sortOrder: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ListTableAreasResponseDto: {
+      data: components["schemas"]["TableAreaDto"][];
+      meta: components["schemas"]["OrderListMetaDto"];
+    };
+    ReorderTableAreasRequestDto: {
+      /** @description Every area id of the business exactly once, in the new order. A missing, extra or unknown id answers 409 CONFLICT and changes nothing. */
+      areaIds: unknown[][];
+    };
+    TableAreaListDto: {
+      /** @description Every area, in order */
+      data: components["schemas"]["TableAreaDto"][];
+    };
+    AssignTableAreaRequestDto: {
+      /**
+       * Format: uuid
+       * @description Target area, or null to take the tables out of their area
+       */
+      areaId: string | null;
+      /** @description Tables to move, also from another area. One unknown id answers 404 and nothing moves. */
+      tableIds: unknown[][];
+    };
+    AssignTableAreaResponseDto: {
+      /** @description The moved tables after the change, ordered by id */
+      data: components["schemas"]["TableDto"][];
+    };
+    UpdateTableAreaRequestDto: {
+      /** @example Garden */
+      name?: string;
     };
     OpenBillRequestDto: {
       /**
@@ -3338,14 +3807,14 @@ export interface components {
       version: number;
       items: components["schemas"]["BillItemDto"][];
       /**
-       * @description Sum of line totals in kuruş, before discounts
+       * @description Sum of line totals in kuruÅŸ, before discounts
        * @example 19000
        */
       subtotalKurus: number;
       /** @description Active discounts (10.3) */
       discounts: components["schemas"]["BillDiscountDto"][];
       /**
-       * @description Total removed by discounts, in kuruş
+       * @description Total removed by discounts, in kuruÅŸ
        * @example 1900
        */
       discountTotalKurus: number;
@@ -3372,7 +3841,7 @@ export interface components {
        */
       remainingTotalKurus: number;
       /**
-       * @description Sum of line totals minus discounts, in kuruş
+       * @description Sum of line totals minus discounts, in kuruÅŸ
        * @example 17100
        */
       totalKurus: number;
@@ -3880,7 +4349,7 @@ export interface components {
        * @description Opaque sale reference
        */
       saleId: string;
-      /** @example Kahve Dükkanı */
+      /** @example Kahve DÃ¼kkanÄ± */
       businessName?: Record<string, never> | null;
       /** @example Vergi Dairesi */
       taxOffice?: Record<string, never> | null;
@@ -4256,7 +4725,7 @@ export interface components {
        */
       quantity: number;
       /**
-       * @description Revenue in kuruş
+       * @description Revenue in kuruÅŸ
        * @example 114000
        */
       totalKurus: number;
@@ -4270,7 +4739,7 @@ export interface components {
       /** @example TRY */
       currency: string;
       /**
-       * @description Sum of closed bills in kuruş
+       * @description Sum of closed bills in kuruÅŸ
        * @example 114000
        */
       totalKurus: number;
@@ -4290,17 +4759,17 @@ export interface components {
        */
       method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
       /**
-       * @description Total amount in kuruş for this method
+       * @description Total amount in kuruÅŸ for this method
        * @example 57000
        */
       totalKurus: number;
       /**
-       * @description Total VAT in kuruş for this method
+       * @description Total VAT in kuruÅŸ for this method
        * @example 517
        */
       vatKurus: number;
       /**
-       * @description Total discount in kuruş for this method
+       * @description Total discount in kuruÅŸ for this method
        * @example 100
        */
       discountKurus: number;
@@ -4317,7 +4786,7 @@ export interface components {
        */
       to: string;
       /**
-       * @description Grand total in kuruş
+       * @description Grand total in kuruÅŸ
        * @example 114000
        */
       grandTotalKurus: number;
@@ -4331,12 +4800,12 @@ export interface components {
       /** @description Closed bill counts per bill type over the range (12.3, additive) */
       billTypeTotals: components["schemas"]["BillTypeCountDto"][];
       /**
-       * @description Total VAT in kuruş across all bills
+       * @description Total VAT in kuruÅŸ across all bills
        * @example 1727
        */
       totalVatKurus: number;
       /**
-       * @description Total discount in kuruş across all bills
+       * @description Total discount in kuruÅŸ across all bills
        * @example 500
        */
       totalDiscountKurus: number;
@@ -4348,7 +4817,7 @@ export interface components {
        */
       hour: number;
       /**
-       * @description Closed-bill revenue in kuruş for this hour
+       * @description Closed-bill revenue in kuruÅŸ for this hour
        * @example 19000
        */
       totalKurus: number;
@@ -4358,12 +4827,12 @@ export interface components {
        */
       billCount: number;
       /**
-       * @description Total removed by discounts in this hour, in kuruş
+       * @description Total removed by discounts in this hour, in kuruÅŸ
        * @example 1900
        */
       discountTotalKurus: number;
       /**
-       * @description Total VAT in this hour, in kuruş
+       * @description Total VAT in this hour, in kuruÅŸ
        * @example 1727
        */
       vatTotalKurus: number;
@@ -4415,6 +4884,51 @@ export interface components {
       id: string;
       /** @description Single-use invite code. Returned once and stored hashed. */
       code: string;
+      /**
+       * @example CASHIER
+       * @enum {string}
+       */
+      role: "CASHIER" | "WAITER";
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    StaffInviteCodeRequestDto: {
+      /** @description The code returned when the invite was created */
+      code: string;
+    };
+    AcceptStaffInviteResponseDto: {
+      /** Format: uuid */
+      businessId: string;
+      /** @example Cafe Mavi */
+      businessName: string;
+      /**
+       * @example CASHIER
+       * @enum {string}
+       */
+      role: "CASHIER" | "WAITER";
+    };
+    PendingStaffInviteDto: {
+      /** Format: uuid */
+      id: string;
+      /**
+       * @example CASHIER
+       * @enum {string}
+       */
+      role: "CASHIER" | "WAITER";
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt: string;
+      /** @example Ayse Yilmaz */
+      createdByName: string;
+    };
+    ListStaffInvitesResponseDto: {
+      data: components["schemas"]["PendingStaffInviteDto"][];
+      meta: components["schemas"]["StaffListMetaDto"];
+    };
+    StaffInvitePreviewDto: {
+      /** @example Cafe Mavi */
+      businessName: string;
       /**
        * @example CASHIER
        * @enum {string}
@@ -4477,6 +4991,11 @@ export interface components {
             | "TABLES_READ"
             | "TABLES_WRITE"
             | "TABLES_LINK"
+            | "TABLE_AREAS_CREATE"
+            | "TABLE_AREAS_UPDATE"
+            | "TABLE_AREAS_DELETE"
+            | "TABLE_AREAS_REORDER"
+            | "TABLE_AREAS_ASSIGN"
             | "CATALOG_READ"
             | "CATALOG_WRITE"
             | "STOCK_READ"
@@ -4507,6 +5026,7 @@ export interface components {
             | "TABLE_REQUESTS_HANDLE"
             | "TABLE_ACTIVITY_READ"
             | "REPORTS_READ"
+            | "PRINTERS_MANAGE"
           )[]
         | null;
       /** @description When true, this member can log in and use POS routes even outside working hours. */
@@ -4525,6 +5045,11 @@ export interface components {
             | "TABLES_READ"
             | "TABLES_WRITE"
             | "TABLES_LINK"
+            | "TABLE_AREAS_CREATE"
+            | "TABLE_AREAS_UPDATE"
+            | "TABLE_AREAS_DELETE"
+            | "TABLE_AREAS_REORDER"
+            | "TABLE_AREAS_ASSIGN"
             | "CATALOG_READ"
             | "CATALOG_WRITE"
             | "STOCK_READ"
@@ -4555,12 +5080,18 @@ export interface components {
             | "TABLE_REQUESTS_HANDLE"
             | "TABLE_ACTIVITY_READ"
             | "REPORTS_READ"
+            | "PRINTERS_MANAGE"
           )[]
         | null;
       effectivePermissions: (
         | "TABLES_READ"
         | "TABLES_WRITE"
         | "TABLES_LINK"
+        | "TABLE_AREAS_CREATE"
+        | "TABLE_AREAS_UPDATE"
+        | "TABLE_AREAS_DELETE"
+        | "TABLE_AREAS_REORDER"
+        | "TABLE_AREAS_ASSIGN"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4591,6 +5122,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
       bypassWorkingHours: boolean;
     };
@@ -4600,6 +5132,11 @@ export interface components {
         | "TABLES_READ"
         | "TABLES_WRITE"
         | "TABLES_LINK"
+        | "TABLE_AREAS_CREATE"
+        | "TABLE_AREAS_UPDATE"
+        | "TABLE_AREAS_DELETE"
+        | "TABLE_AREAS_REORDER"
+        | "TABLE_AREAS_ASSIGN"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4629,7 +5166,8 @@ export interface components {
         | "TABLE_REQUESTS_CREATE"
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
-        | "REPORTS_READ";
+        | "REPORTS_READ"
+        | "PRINTERS_MANAGE";
       /** @example Bills */
       group: string;
       /** @example Apply or remove bill/line discounts */
@@ -4647,6 +5185,11 @@ export interface components {
         | "TABLES_READ"
         | "TABLES_WRITE"
         | "TABLES_LINK"
+        | "TABLE_AREAS_CREATE"
+        | "TABLE_AREAS_UPDATE"
+        | "TABLE_AREAS_DELETE"
+        | "TABLE_AREAS_REORDER"
+        | "TABLE_AREAS_ASSIGN"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4677,6 +5220,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
       /** @description When true (and business workingHoursEnabled is true), this role is blocked outside working hours. */
       enforceWorkingHours: boolean;
@@ -4691,6 +5235,11 @@ export interface components {
         | "TABLES_READ"
         | "TABLES_WRITE"
         | "TABLES_LINK"
+        | "TABLE_AREAS_CREATE"
+        | "TABLE_AREAS_UPDATE"
+        | "TABLE_AREAS_DELETE"
+        | "TABLE_AREAS_REORDER"
+        | "TABLE_AREAS_ASSIGN"
         | "CATALOG_READ"
         | "CATALOG_WRITE"
         | "STOCK_READ"
@@ -4721,6 +5270,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
       /** @description Optional. When true, members with this role cannot log in or use POS routes outside business working hours. */
       enforceWorkingHours?: boolean;
@@ -4890,6 +5440,209 @@ export interface components {
        * @description previewId returned by the generation route
        */
       previewId: string;
+    };
+    StationDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      sortOrder: number;
+      isReceiptStation: boolean;
+      /** Format: date-time */
+      archivedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ListStationsResponseDto: {
+      data: components["schemas"]["StationDto"][];
+    };
+    CreateStationRequestDto: {
+      name: string;
+      isReceiptStation?: boolean;
+    };
+    UpdateStationRequestDto: {
+      name?: string;
+      isReceiptStation?: boolean;
+    };
+    ReorderStationsRequestDto: {
+      stationIds: string[];
+    };
+    AssignStationProductsRequestDto: {
+      categoryIds: string[];
+      productIds: string[];
+    };
+    AssignStationProductsResponseDto: {
+      /** Format: uuid */
+      stationId: string;
+      categoryIds: string[];
+      productIds: string[];
+    };
+    PrintRouteDto: {
+      /** Format: uuid */
+      stationId: string;
+      /** Format: uuid */
+      deviceId: string;
+      printerName: string;
+      /** @enum {number} */
+      paperWidth: 58 | 80;
+      copies: number;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    SetPrintRouteRequestDto: {
+      /** Format: uuid */
+      deviceId: string;
+      printerName: string;
+      /** @enum {number} */
+      paperWidth?: 58 | 80;
+      copies?: number;
+    };
+    DevicePrinterDto: {
+      name: string;
+      isDefault: boolean;
+    };
+    PrintDeviceDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      platform: string;
+      appVersion: string;
+      printers: components["schemas"]["DevicePrinterDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      lastSeenAt: string | null;
+    };
+    PrintDeviceStatusDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      platform: string;
+      appVersion: string;
+      printers: components["schemas"]["DevicePrinterDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      lastSeenAt: string | null;
+      online: boolean;
+    };
+    StationRouteStatusDto: {
+      /** Format: uuid */
+      deviceId: string;
+      printerName: string;
+    };
+    StationStatusDto: {
+      /** Format: uuid */
+      stationId: string;
+      name: string;
+      isReceiptStation: boolean;
+      route: components["schemas"]["StationRouteStatusDto"] | null;
+      ready: boolean;
+    };
+    PrinterStatusResponseDto: {
+      devices: components["schemas"]["PrintDeviceStatusDto"][];
+      stations: components["schemas"]["StationStatusDto"][];
+    };
+    ListPrintDevicesResponseDto: {
+      data: components["schemas"]["PrintDeviceDto"][];
+    };
+    PairPrintDeviceRequestDto: {
+      name: string;
+      platform: string;
+      appVersion: string;
+    };
+    PairPrintDeviceResponseDto: {
+      /** Format: uuid */
+      deviceId: string;
+      deviceSecret: string;
+    };
+    RenamePrintDeviceRequestDto: {
+      name: string;
+    };
+    PrintJobLineDto: {
+      quantity: number;
+      name: string;
+      note: string | null;
+      lineTotalKurus?: number;
+    };
+    PrintJobPayloadDto: {
+      stationName: string;
+      businessName: string | null;
+      tableName: string | null;
+      billLabel: string | null;
+      staffName: string | null;
+      lines: components["schemas"]["PrintJobLineDto"][];
+      totalKurus?: number;
+      discountTotalKurus?: number;
+      paidKurus?: number;
+      remainingKurus?: number;
+      message?: string;
+      reprint: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      noFiscalValueText: string;
+    };
+    PrintJobDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      stationId: string | null;
+      stationName: string;
+      /** Format: uuid */
+      deviceId: string | null;
+      printerName: string | null;
+      paperWidth: number;
+      copies: number;
+      /** @enum {string} */
+      kind: "KITCHEN_TICKET" | "BILL_SUMMARY" | "PAYMENT_SLIP" | "TEST";
+      /** @enum {string} */
+      status:
+        | "QUEUED"
+        | "DELIVERED"
+        | "PRINTED"
+        | "FAILED"
+        | "EXPIRED"
+        | "CANCELLED"
+        | "UNROUTED";
+      /** Format: uuid */
+      billId: string | null;
+      /** Format: uuid */
+      receiptId: string | null;
+      payload: components["schemas"]["PrintJobPayloadDto"] | null;
+      attempts: number;
+      errorCode: string | null;
+      /** Format: uuid */
+      reprintOfId: string | null;
+      late: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      deliveredAt: string | null;
+      /** Format: date-time */
+      printedAt: string | null;
+    };
+    PrintJobHistoryResponseDto: {
+      data: components["schemas"]["PrintJobDto"][];
+      meta: components["schemas"]["OrderListMetaDto"];
+    };
+    PrintBillRequestDto: {
+      /** @enum {string} */
+      kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
+      /** Format: uuid */
+      stationId?: string;
+    };
+    PrintBillResponseDto: {
+      receipt: components["schemas"]["ReceiptDto"];
+      printJob: components["schemas"]["PrintJobDto"];
+    };
+    PrintSettingsDto: {
+      autoSendToKitchen: boolean;
+      /** Format: date-time */
+      updatedAt: string | null;
+    };
+    UpdatePrintSettingsRequestDto: {
+      autoSendToKitchen: boolean;
     };
   };
   responses: never;
@@ -6685,7 +7438,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The file exceeds 2 MiB. */
+      /** @description The file exceeds 10 MiB. */
       413: {
         headers: {
           [name: string]: unknown;
@@ -7762,6 +8515,258 @@ export interface operations {
         content?: never;
       };
       /** @description Table not found in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableAreasController_list: {
+    parameters: {
+      query?: {
+        /** @description Maximum number of areas to return */
+        limit?: number;
+        /** @description Cursor from a previous response */
+        cursor?: string;
+        /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only areas changed after it, plus deleted ids. Cannot be combined with `cursor`. */
+        updatedSince?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListTableAreasResponseDto"];
+        };
+      };
+      /** @description The list is unchanged since the ETag sent as If-None-Match. */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableAreasController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTableAreaRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableAreaDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing TABLE_AREAS_CREATE. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableAreasController_reorder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderTableAreasRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableAreaListDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing TABLE_AREAS_REORDER. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description CONFLICT: the list misses an area, has an extra one or an unknown id. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableAreasController_assign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignTableAreaRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignTableAreaResponseDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing TABLE_AREAS_ASSIGN. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description An area or table not found in this business; nothing moved. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableAreasController_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        areaId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The area was deleted. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing TABLE_AREAS_DELETE. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Area not found in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  TableAreasController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        areaId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateTableAreaRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TableAreaDto"];
+        };
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing TABLE_AREAS_UPDATE. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Area not found in this business. */
       404: {
         headers: {
           [name: string]: unknown;
@@ -9626,6 +10631,52 @@ export interface operations {
       };
     };
   };
+  StaffInvitesController_list: {
+    parameters: {
+      query?: {
+        /** @description Maximum number of invites to return */
+        limit?: number;
+        /** @description Cursor from a previous response */
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Invites that are not used, expired or cancelled, newest first. Codes are never listed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListStaffInvitesResponseDto"];
+        };
+      };
+      /** @description The query or cursor is invalid. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an owner can list invites. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   StaffInvitesController_create: {
     parameters: {
       query?: never;
@@ -9664,6 +10715,136 @@ export interface operations {
       };
       /** @description Only an owner can invite staff. */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StaffInvitesController_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        inviteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The invite is cancelled. Cancelling again also succeeds. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an owner can cancel invites. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invite not found in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The invite was already used; deactivate the member instead. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StaffInvitesController_accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StaffInviteCodeRequestDto"];
+      };
+    };
+    responses: {
+      /** @description The new membership. Switch to it with POST /v1/auth/switch-business. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AcceptStaffInviteResponseDto"];
+        };
+      };
+      /** @description The request is invalid or the invite is not usable. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description ALREADY_MEMBER (details carry businessId) or MEMBERSHIP_INACTIVE. The invite stays unused. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StaffInvitesController_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StaffInviteCodeRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StaffInvitePreviewDto"];
+        };
+      };
+      /** @description The request is invalid or the invite is not usable. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many attempts. Retry after the delay. */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -10309,7 +11490,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The file exceeds 2 MiB. */
+      /** @description The file exceeds 10 MiB. */
       413: {
         headers: {
           [name: string]: unknown;
@@ -10523,7 +11704,7 @@ export interface operations {
         };
         content?: never;
       };
-      /** @description The file exceeds 2 MiB. */
+      /** @description The file exceeds 10 MiB. */
       413: {
         headers: {
           [name: string]: unknown;
@@ -10722,6 +11903,783 @@ export interface operations {
       };
       /** @description Object storage is not configured. */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_list: {
+    parameters: {
+      query?: {
+        includeArchived?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListStationsResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateStationRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StationDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many stations */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_reorder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderStationsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListStationsResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_archive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Archived */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateStationRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StationDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_assignProducts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignStationProductsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignStationProductsResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_setRoute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetPrintRouteRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintRouteDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_removeRoute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_testPrintStation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintJobDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrinterStatusController_getStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrinterStatusResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListPrintDevicesResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_pair: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PairPrintDeviceRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PairPrintDeviceResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        deviceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Revoked */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_rename: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        deviceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RenamePrintDeviceRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintDeviceDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_history: {
+    parameters: {
+      query?: {
+        status?:
+          | "QUEUED"
+          | "DELIVERED"
+          | "PRINTED"
+          | "FAILED"
+          | "EXPIRED"
+          | "CANCELLED"
+          | "UNROUTED";
+        stationId?: string;
+        billId?: string;
+        from?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintJobHistoryResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_reprint: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        jobId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintJobDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too old */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_printBill: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        billId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PrintBillRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintBillResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing RECEIPTS_CREATE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintSettingsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintSettingsDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintSettingsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePrintSettingsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintSettingsDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
         headers: {
           [name: string]: unknown;
         };

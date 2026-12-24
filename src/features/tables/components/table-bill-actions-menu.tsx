@@ -7,7 +7,7 @@
  *
  * "Transfer" empties this bill into another open bill. "Merge tables" keeps
  * every table on one bill until "Separate tables"; meanwhile the bill cannot be
- * moved or transferred. A waiter only sees the actions of that role.
+ * moved or transferred. Only actions the user has the permission for are shown.
  *
  * A counter or takeaway sale has no table: it can move onto one, but there is
  * nothing to merge or separate.
@@ -42,20 +42,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  billTableIds,
-  billsByTable,
-  joinTableNames,
-} from "@/features/bills/bill-display";
+import { billTableIds, billsByTable } from "@/features/bills/bill-display";
 import { QuickPayForm } from "@/features/bills/components/quick-pay-form";
 import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
 import { useMoveBill } from "@/features/bills/hooks/use-move-bill";
 import { useSendBill } from "@/features/bills/hooks/use-send-bill";
+import type { PermissionHolder } from "@/features/permissions/may-user";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
+import { useTableLabels } from "../hooks/use-table-labels";
+import { useFloorArea } from "../hooks/use-floor-area";
 import { isSaleBill, saleName, saleRouteId, saleTypeOf } from "../order-target";
 import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
 import { KitchenTicketView } from "./kitchen-ticket-view";
@@ -80,7 +79,8 @@ interface TableBillActionsMenuProps {
   /** The whole floor and its open bills, for targets and names. */
   tables: readonly Table[];
   openBills: readonly Bill[];
-  role: string | null | undefined;
+  /** The signed-in user, whose permissions decide which actions show. */
+  me: PermissionHolder;
   businessId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -98,7 +98,7 @@ export function TableBillActionsMenu({
   table,
   tables,
   openBills,
-  role,
+  me,
   businessId,
   open,
   onOpenChange,
@@ -110,6 +110,7 @@ export function TableBillActionsMenu({
   const t = useTranslations("TablesPage");
   const locale = useLocale();
   const router = useRouter();
+  const { withArea } = useFloorArea();
   const [view, setView] = useState<MenuView>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -138,13 +139,14 @@ export function TableBillActionsMenu({
   const transferTargets = openBills.filter(
     (item) => item.id !== bill.id && billTableIds(item).length > 0,
   );
-  const tableNames = new Map(tables.map((item) => [item.id, item.name]));
+  // With the area in front, also on the kitchen ticket.
+  const { labels, joinLabels } = useTableLabels(tables, businessId);
   // The tables may be separated on another device while the form is open.
   const shownView = view === "separate" && !group ? null : view;
   const nameOf = (item: Bill) =>
     isSaleBill(item)
       ? saleName(item, t(`saleType.${saleTypeOf(item)}`))
-      : (joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder"));
+      : (joinLabels(billTableIds(item)) ?? t("currentOrder"));
   const tableName = nameOf(bill);
 
   /** Runs one write; false means the message is already on screen. */
@@ -209,7 +211,9 @@ export function TableBillActionsMenu({
       disabled: !hasItems,
       onClick: () => {
         onOpenChange(false);
-        router.push(`/tables/${table?.id ?? saleRouteId(bill.id)}/pay`);
+        router.push(
+          withArea(`/tables/${table?.id ?? saleRouteId(bill.id)}/pay`),
+        );
       },
     },
     {
@@ -285,9 +289,7 @@ export function TableBillActionsMenu({
       onClick: undefined,
     },
   ] as const;
-  const allowedTiles = tiles.filter((tile) =>
-    mayUseTableAction(role, tile.key),
-  );
+  const allowedTiles = tiles.filter((tile) => mayUseTableAction(me, tile.key));
   const finish = () => onOpenChange(false);
 
   return (
@@ -382,6 +384,7 @@ export function TableBillActionsMenu({
             {view === "move" && (
               <MoveForm
                 tables={freeTables}
+                labels={labels}
                 onSubmit={(target) =>
                   void leaveTable(
                     () =>
@@ -431,7 +434,7 @@ export function TableBillActionsMenu({
                 tableId={table.id}
                 group={group}
                 bill={bill}
-                tableNames={tableNames}
+                tableNames={labels}
                 businessId={businessId}
                 onDone={finish}
               />
@@ -506,10 +509,12 @@ function CancelForm({
 
 function MoveForm({
   tables,
+  labels,
   onSubmit,
   busy,
 }: {
   tables: Table[];
+  labels: ReadonlyMap<string, string>;
   onSubmit: (tableId: string) => void;
   busy: boolean;
 }) {
@@ -529,7 +534,7 @@ function MoveForm({
           <option value="">{t("chooseTable")}</option>
           {tables.map((table) => (
             <option key={table.id} value={table.id}>
-              {table.name}
+              {labels.get(table.id) ?? table.name}
             </option>
           ))}
         </select>

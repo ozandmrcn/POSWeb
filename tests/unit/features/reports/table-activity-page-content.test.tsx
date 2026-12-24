@@ -131,6 +131,39 @@ describe("TableActivityPageContent", () => {
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
+  it("names the area in the filter, but never adds one to an entry", async () => {
+    server.use(
+      http.get("http://localhost:3000/v1/tables", () =>
+        HttpResponse.json({
+          data: [
+            { id: "table-1", name: "Table 1", areaId: "a1" },
+            { id: "table-2", name: "Table 1", areaId: "a2" },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+      http.get("http://localhost:3000/v1/table-areas", () =>
+        HttpResponse.json({
+          data: [
+            { id: "a1", name: "Terrace" },
+            { id: "a2", name: "Garden" },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+    );
+    open();
+    expect(
+      await screen.findByRole("option", { name: "Terrace · Table 1" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("option", { name: "Garden · Table 1" }),
+    ).toBeTruthy();
+    // Stored before areas existed.
+    expect(await screen.findByText("Old name → Table 2")).toBeTruthy();
+    expect(screen.getByText("Table 1, Table 1")).toBeTruthy();
+  });
+
   it("filters by business day and table", async () => {
     open();
     await screen.findByText("Old name → Table 2");

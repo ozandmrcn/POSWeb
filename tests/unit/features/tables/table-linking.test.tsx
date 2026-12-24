@@ -30,6 +30,7 @@ import type { Bill, Table } from "@/lib/api/types";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { session } from "@/lib/session/session";
 import { server } from "../../api/server";
+import { staffMember } from "../permissions/role-permissions";
 
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -117,12 +118,13 @@ afterAll(() => {
 });
 
 function openMenu({
-  role = "CASHIER",
+  role = "CASHIER" as "CASHIER" | "WAITER",
   linked = false,
   locale = "en" as "en" | "tr",
   openBill = undefined as Bill | undefined,
+  areaIds = {} as Record<string, string>,
 } = {}) {
-  const tables = linked
+  const rows = linked
     ? [table("1", GROUP), table("20", GROUP), table("3")]
     : [
         table("1"),
@@ -131,6 +133,10 @@ function openMenu({
         table("8", { id: "g2", version: 1, tableIds: ["8", "9"] }),
         table("9", { id: "g2", version: 1, tableIds: ["8", "9"] }),
       ];
+  const tables = rows.map((row) => ({
+    ...row,
+    areaId: areaIds[row.id] ?? null,
+  }));
   const openBills = linked
     ? [bill("b1", ["1", "20"], 6)]
     : [bill("b1", ["1"], 6), bill("b2", ["2"], 7), bill("b8", ["8", "9"], 8)];
@@ -145,7 +151,7 @@ function openMenu({
           table={tables[0]!}
           tables={tables}
           openBills={openBills}
-          role={role}
+          me={staffMember(role)}
           businessId="business-1"
           open
           onOpenChange={done}
@@ -293,6 +299,74 @@ it("shows a waiter only the actions of that role", () => {
   expect(tiles()).toEqual(["mergeTables", "sendToKitchen"]);
 });
 
+const serveAreas = () =>
+  server.use(
+    http.get(`${V1}/table-areas`, () =>
+      HttpResponse.json({
+        data: [
+          { id: "a1", name: "Terrace" },
+          { id: "a2", name: "Garden" },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      }),
+    ),
+  );
+
+it("names the area wherever another table is chosen", async () => {
+  serveAreas();
+  openMenu({ areaIds: { "1": "a1", "2": "a2", "3": "a2" } });
+  expect(
+    await screen.findByRole("heading", { name: "Terrace · Table 1" }),
+  ).toBeTruthy();
+  const options = () =>
+    screen.getAllByRole("option").map((option) => option.textContent);
+
+  fireEvent.click(button("Move table"));
+  expect(options()).toContain("Garden · Table 3");
+  fireEvent.click(button("Back"));
+
+  fireEvent.click(button("Transfer bill"));
+  // Tables 8 and 9 have no area.
+  expect(options().join()).toMatch(/Garden · Table 2 · .*,Table 8 \+ Table 9/);
+  fireEvent.click(button("Back"));
+
+  fireEvent.click(button("Merge tables"));
+  fireEvent.click(screen.getByRole("checkbox", { name: /^Garden · Table 2/ }));
+  expect(screen.getByRole("status").textContent).toContain(
+    "Terrace · Table 1 + Garden · Table 2",
+  );
+});
+
+it.each([
+  ["a1", "Terrace · Table 1 + Table 20"],
+  ["a2", "Terrace · Table 1 + Garden · Table 20"],
+])("prints the area on the kitchen ticket (%s)", async (areaId, title) => {
+  serveAreas();
+  server.use(
+    http.post(`${V1}/bills/b1/send`, () =>
+      HttpResponse.json({
+        bill: bill("b1", ["1", "20"], 7),
+        stations: [
+          {
+            station: "KITCHEN",
+            items: [{ id: "i1", quantity: 2, productName: "Tea", note: null }],
+          },
+        ],
+      }),
+    ),
+  );
+  const print = vi.fn();
+  vi.stubGlobal("print", print);
+  openMenu({ linked: true, areaIds: { "1": "a1", "20": areaId } });
+  await screen.findByRole("heading", { name: title });
+  fireEvent.click(button("Send to kitchen"));
+  fireEvent.click(await screen.findByRole("button", { name: "Print ticket" }));
+  await waitFor(() =>
+    expect(document.body.textContent).toContain(`${title}\nKitchen\n2 x Tea`),
+  );
+  vi.unstubAllGlobals();
+});
+
 it("offers separating on a linked table without a bill", async () => {
   server.use(preview(true));
   const tables = [table("1", GROUP), table("20", GROUP)];
@@ -303,7 +377,7 @@ it("offers separating on a linked table without a bill", async () => {
           table={tables[0]!}
           tables={tables}
           openBills={[]}
-          role="WAITER"
+          me={staffMember("WAITER")}
           businessId="business-1"
           onClose={vi.fn()}
           onEdit={vi.fn()}
