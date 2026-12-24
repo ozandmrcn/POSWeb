@@ -66,6 +66,20 @@ describe("CameraBarcodeScanner", () => {
     ).toBeTruthy();
   });
 
+  it("explains that the camera needs a secure address", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: undefined,
+    });
+    renderScanner();
+
+    expect(
+      await screen.findByText(enMessages.BillsPage.cameraInsecure),
+    ).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
   it("stops decoder controls and camera tracks when closed", async () => {
     const track = { stop: vi.fn() };
     class TestMediaStream {

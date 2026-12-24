@@ -1447,7 +1447,8 @@
       "TABLES_UNLINKED": "Masalar ayrıldı"
     },
     "tablesLinked": "Bu masalar birleşik. Önce masalar ekranından ayırın.",
-    "moveOccupied": "O masada açık bir adisyon var. Başka bir masa seçin."
+    "moveOccupied": "O masada açık bir adisyon var. Başka bir masa seçin.",
+    "cameraInsecure": "Tarayıcı kameraya yalnızca güvenli adreste (https) izin verir. Uygulamayı https ile açın veya barkodu elle yazın."
   },
   "TablesPage": {
     "loading": "Salon yükleniyor…",

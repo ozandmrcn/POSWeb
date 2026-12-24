@@ -1447,7 +1447,8 @@
       "TABLES_UNLINKED": "Tables separated"
     },
     "tablesLinked": "These tables are merged. Separate them on the tables screen first.",
-    "moveOccupied": "That table has an open bill. Choose another table."
+    "moveOccupied": "That table has an open bill. Choose another table.",
+    "cameraInsecure": "The browser allows the camera only on a secure address (https). Open the app over https, or type the barcode."
   },
   "TablesPage": {
     "loading": "Loading your floor…",

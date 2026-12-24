@@ -10,7 +10,17 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { IScannerControls } from "@zxing/browser";
 
-type ScannerState = "starting" | "ready" | "permission" | "no-camera" | "error";
+type ScannerState =
+  "starting" | "ready" | "permission" | "insecure" | "no-camera" | "error";
+
+/** Browsers hide every camera from pages opened over plain http. */
+function initialState(): ScannerState {
+  if (typeof navigator !== "undefined" && navigator.mediaDevices)
+    return "starting";
+  return typeof window !== "undefined" && window.isSecureContext === false
+    ? "insecure"
+    : "no-camera";
+}
 
 interface CameraBarcodeScannerProps {
   open: boolean;
@@ -36,11 +46,7 @@ export function CameraBarcodeScanner({
   const controlsRef = useRef<IScannerControls | null>(null);
   const onCloseRef = useRef(onClose);
   const onDetectedRef = useRef(onDetected);
-  const [state, setState] = useState<ScannerState>(() =>
-    typeof navigator !== "undefined" && Boolean(navigator.mediaDevices)
-      ? "starting"
-      : "no-camera",
-  );
+  const [state, setState] = useState<ScannerState>(initialState);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -111,13 +117,15 @@ export function CameraBarcodeScanner({
   const message =
     state === "permission"
       ? t("cameraPermission")
-      : state === "no-camera"
-        ? t("cameraNoCamera")
-        : state === "error"
-          ? t("cameraError")
-          : state === "ready"
-            ? t("cameraReady")
-            : t("cameraStarting");
+      : state === "insecure"
+        ? t("cameraInsecure")
+        : state === "no-camera"
+          ? t("cameraNoCamera")
+          : state === "error"
+            ? t("cameraError")
+            : state === "ready"
+              ? t("cameraReady")
+              : t("cameraStarting");
 
   return (
     <div
