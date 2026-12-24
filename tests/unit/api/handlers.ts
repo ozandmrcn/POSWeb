@@ -86,6 +86,14 @@ export function resetPermissionsState() {
   permissionsState.workingHours.timezone = "Europe/Istanbul";
 }
 
+const tableArea = (id: string, name: string, sortOrder = 0) => ({
+  id,
+  name,
+  sortOrder,
+  createdAt: "2026-01-01T10:00:00.000Z",
+  updatedAt: "2026-01-01T10:00:00.000Z",
+});
+
 export const handlers = [
   http.get(`${API_BASE}/v1/health`, () => HttpResponse.json({ status: "ok" })),
 
@@ -1220,6 +1228,46 @@ export const handlers = [
     }
     return new HttpResponse(null, { status: 204 });
   }),
+  /*
+   * Table areas (Web PLAN 18.2). The default cafe has none, like a cafe that
+   * never used the feature; a test that needs areas overrides the list.
+   */
+  http.get(`${API_BASE}/v1/table-areas`, () =>
+    HttpResponse.json({
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+    }),
+  ),
+  http.post(`${API_BASE}/v1/table-areas`, async ({ request }) => {
+    const { name } = (await request.json()) as { name: string };
+    return HttpResponse.json(tableArea("area-new", name), { status: 201 });
+  }),
+  http.put(`${API_BASE}/v1/table-areas/order`, async ({ request }) => {
+    const { areaIds } = (await request.json()) as { areaIds: string[] };
+    return HttpResponse.json({
+      data: areaIds.map((id, index) => tableArea(id, `Area ${id}`, index)),
+    });
+  }),
+  http.post(`${API_BASE}/v1/table-areas/assign`, async ({ request }) => {
+    const body = (await request.json()) as {
+      areaId: string | null;
+      tableIds: string[];
+    };
+    return HttpResponse.json({
+      data: body.tableIds.map((id) => ({ id, name: id, areaId: body.areaId })),
+    });
+  }),
+  http.patch(
+    `${API_BASE}/v1/table-areas/:areaId`,
+    async ({ request, params }) => {
+      const { name } = (await request.json()) as { name: string };
+      return HttpResponse.json(tableArea(String(params.areaId), name));
+    },
+  ),
+  http.delete(
+    `${API_BASE}/v1/table-areas/:areaId`,
+    () => new HttpResponse(null, { status: 204 }),
+  ),
   /*
    * Bill endpoints for the 3.1f hook tests. All require an Authorization
    * header like the real backend. Deterministic bill, item, discount and

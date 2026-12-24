@@ -4,10729 +4,10753 @@
  */
 
 export interface paths {
-  "/v1/auth/register": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Register a business and its owner */
-    post: operations["AuthController_register"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/login": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Log in with email and password */
-    post: operations["AuthController_login"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/refresh": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Rotate the refresh token and issue new tokens */
-    post: operations["AuthController_refresh"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/password/forgot": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Request a password reset code by email */
-    post: operations["AuthController_forgotPassword"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/password/reset": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reset password with an emailed code */
-    post: operations["AuthController_resetPassword"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/password/change": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Change password; keeps this session and revokes the others */
-    post: operations["AuthController_changePassword"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/logout": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** End the session that owns the refresh token */
-    post: operations["AuthController_logout"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get the current user and business */
-    get: operations["AuthController_me"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/auth/switch-business": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Act as another business the account belongs to */
-    post: operations["AuthController_switchBusiness"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/auth/login": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Log in to the admin back office */
-    post: operations["AdminAuthController_login"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/auth/refresh": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Rotate an admin refresh token */
-    post: operations["AdminAuthController_refresh"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/auth/logout": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** End the admin session that owns the refresh token */
-    post: operations["AdminAuthController_logout"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/auth/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get the current admin */
-    get: operations["AdminAuthController_me"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List businesses with optional status filter and cursor pagination */
-    get: operations["AdminBusinessController_listBusinesses"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get business detail with members */
-    get: operations["AdminBusinessController_getBusiness"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/close": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Soft close a business (sets CANCELLED + closedAt) */
-    post: operations["AdminBusinessController_closeBusiness"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/reopen": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reopen a closed business (returns to PENDING_PAYMENT) */
-    post: operations["AdminBusinessController_reopenBusiness"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/users": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create a CASHIER/WAITER user for a business with a one-time password */
-    post: operations["AdminBusinessController_createUser"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/subscriptions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get subscription history for a business */
-    get: operations["AdminBusinessController_subscriptionHistory"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/subscriptions/grant": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Grant a manual subscription to a business */
-    post: operations["AdminBusinessController_grantManualSubscription"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/subscription/cancel": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Cancel a business subscription without closing it */
-    post: operations["AdminBusinessController_cancelSubscription"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/subscriptions/extend": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Extend a live manual subscription */
-    post: operations["AdminBusinessController_extendManualSubscription"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/businesses/{businessId}/subscriptions/revoke": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Revoke a live manual subscription */
-    post: operations["AdminBusinessController_revokeManualSubscription"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/admin/users/{userId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Deactivate a user and revoke all their sessions */
-    delete: operations["AdminUserController_deactivateUser"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/billing/plans": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the available subscription plans */
-    get: operations["PlansController_list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/billing/subscriptions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Start an iyzico subscription checkout form */
-    post: operations["SubscriptionsController_start"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/billing/subscriptions/cancel": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Cancel the current business subscription */
-    post: operations["SubscriptionsController_cancel"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/billing/subscriptions/callback": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Verify an iyzico subscription checkout callback
-     * @description Server-side verification decides access. When WEB_URL is configured the browser is redirected with 303 See Other to that URL with only ?status=success|failed; otherwise the JSON response is kept.
-     */
-    post: operations["SubscriptionsController_callback"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/billing/webhooks/iyzico/subscription": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Receive an iyzico subscription notification */
-    post: operations["SubscriptionWebhookController_receive"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/businesses": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List every business the account belongs to */
-    get: operations["BusinessesController_list"];
-    put?: never;
-    /** Open a new business under the signed-in account */
-    post: operations["BusinessesController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/businesses/{businessId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a business subscription status */
-    get: operations["BusinessesController_getOwnedBusiness"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Rename a business the caller owns */
-    patch: operations["BusinessesController_rename"];
-    trace?: never;
-  };
-  "/v1/businesses/{businessId}/legal-profile": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Set the legal profile of a business the caller owns */
-    patch: operations["BusinessesController_legalProfile"];
-    trace?: never;
-  };
-  "/v1/categories": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the menu categories of the business */
-    get: operations["CategoriesController_list"];
-    put?: never;
-    /** Create a menu category */
-    post: operations["CategoriesController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/categories/{categoryId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a single menu category */
-    get: operations["CategoriesController_get"];
-    put?: never;
-    post?: never;
-    /** Delete an empty category */
-    delete: operations["CategoriesController_delete"];
-    options?: never;
-    head?: never;
-    /** Rename or activate/deactivate a category */
-    patch: operations["CategoriesController_update"];
-    trace?: never;
-  };
-  "/v1/products": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the menu products of the business */
-    get: operations["ProductsController_list"];
-    put?: never;
-    /** Create a menu product */
-    post: operations["ProductsController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/{productId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a single menu product */
-    get: operations["ProductsController_get"];
-    put?: never;
-    post?: never;
-    /** Delete a product */
-    delete: operations["ProductsController_delete"];
-    options?: never;
-    head?: never;
-    /** Update or activate/deactivate a product */
-    patch: operations["ProductsController_update"];
-    trace?: never;
-  };
-  "/v1/products/by-barcode/{code}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a product by one of its barcodes */
-    get: operations["ProductsController_getByBarcode"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/{productId}/image": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Upload or replace the product image */
-    put: operations["ProductsController_uploadImage"];
-    post?: never;
-    /** Remove the product image */
-    delete: operations["ProductsController_deleteImage"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/{productId}/image/default": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Use a shared default library image for the product */
-    put: operations["ProductsController_setDefaultImage"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/{productId}/image/from-preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Attach a generated preview to the product
-     * @description Copies the preview under the product image key and deletes the preview. The preview id must belong to this business and must not be expired.
-     */
-    post: operations["ProductsController_confirmImageFromPreview"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/{productId}/barcodes/{code}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Attach a barcode to the product */
-    put: operations["ProductsController_addBarcode"];
-    post?: never;
-    /** Detach a barcode from the product */
-    delete: operations["ProductsController_removeBarcode"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/product-images": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the shared default product images, optionally matched by name */
-    get: operations["ProductImagesController_list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/products/image-generations": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Generate a product image preview with AI
-     * @description Returns a short-lived preview; attach it with POST /v1/products/{id}/image/from-preview. The prompt only names the product; the server owns the photo template.
-     */
-    post: operations["ProductImageGenerationsController_generate"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/stock/adjustments": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Adjust stock (DELTA or COUNT) for a product with stock tracking enabled, recording an append-only movement. */
-    post: operations["StockController_adjustStock"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/stock/low": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List active products with stock tracking enabled that are at or below their low-stock threshold. */
-    get: operations["StockController_listLowStock"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/stock/movements": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List append-only stock movement history (newest first). */
-    get: operations["StockController_listMovements"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/qr-menus": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List QR menus for the authenticated business. */
-    get: operations["QrMenusController_list"];
-    put?: never;
-    /** Create a named QR menu selecting products and generate its frontend URL + QR PNG. */
-    post: operations["QrMenusController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/qr-menus/{qrMenuId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read one QR menu and its generated link/image. */
-    get: operations["QrMenusController_get"];
-    put?: never;
-    post?: never;
-    /** Delete a QR menu and clean up its R2 QR image when configured. */
-    delete: operations["QrMenusController_delete"];
-    options?: never;
-    head?: never;
-    /** Rename a QR menu, update included products, or toggle isActive. */
-    patch: operations["QrMenusController_update"];
-    trace?: never;
-  };
-  "/v1/qr-menus/{qrMenuId}/qr": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Download the generated PNG QR image for this menu. */
-    get: operations["QrMenusController_getQrPng"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/public/qr-menus/{qrMenuId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Unauthenticated live read of an active QR menu (ETag cacheable, no internal or tenant fields). */
-    get: operations["PublicQrMenusController_getPublicMenu"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/health": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Liveness and readiness probe */
-    get: operations["HealthController_check"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/tables": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the tables of the business */
-    get: operations["TablesController_list"];
-    put?: never;
-    /** Create a table on the floor plan */
-    post: operations["TablesController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/tables/{tableId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a single table */
-    get: operations["TablesController_get"];
-    put?: never;
-    post?: never;
-    /** Delete a table */
-    delete: operations["TablesController_delete"];
-    options?: never;
-    head?: never;
-    /** Rename or activate/deactivate a table */
-    patch: operations["TablesController_update"];
-    trace?: never;
-  };
-  "/v1/bills": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the bills of the business */
-    get: operations["BillsController_list"];
-    put?: never;
-    /** Open a bill (DINE_IN on a table, or TAKEAWAY/COUNTER) */
-    post: operations["BillsController_open"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a single bill with its items and total */
-    get: operations["BillsController_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/items": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Add a product to an open bill */
-    post: operations["BillsController_addItem"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/items/{itemId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove an item from an open bill */
-    delete: operations["BillsController_removeItem"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/items/bulk-remove": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Remove multiple items from an open bill atomically */
-    post: operations["BillsController_bulkRemoveItems"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/move": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Move an open bill to another free table */
-    patch: operations["BillsController_move"];
-    trace?: never;
-  };
-  "/v1/bills/{billId}/merge": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Merge one open bill into another open bill */
-    post: operations["BillsController_merge"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/cancel": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Cancel an open bill with a reason */
-    post: operations["BillsController_cancel"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/close": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Close a fully paid bill */
-    post: operations["BillsController_close"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/discounts": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Discount an open bill or one of its lines */
-    post: operations["BillsController_applyDiscount"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/discounts/{discountId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    /** Remove a discount from an open bill */
-    delete: operations["BillsController_removeDiscount"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/payments": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Record a payment part on an open bill */
-    post: operations["BillsController_recordPayment"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/payments/{paymentId}/void": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Void a recorded payment part on an open bill */
-    post: operations["BillsController_voidPayment"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/send": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Send an open bill's unsent items to the kitchen/bar */
-    post: operations["BillsController_send"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/logs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List chronological audit logs for a bill (who opened, added, removed, closed, etc.) */
-    get: operations["BillsController_listLogs"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/receipts/bills/{billId}/receipts": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List receipts for a bill */
-    get: operations["ReceiptsController_listReceiptsForBill"];
-    put?: never;
-    /** Create a non-fiscal receipt snapshot for a bill (summary for any bill, payment slip for a closed bill). */
-    post: operations["ReceiptsController_createReceipt"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/receipts/{receiptId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a single receipt with its immutable snapshot */
-    get: operations["ReceiptsController_getReceipt"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/receipts/{receiptId}/reprint": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reprint a receipt, incrementing its print count */
-    post: operations["ReceiptsController_reprintReceipt"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/fiscal": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Build fiscal sale data for a closed bill (register sale data; 503 until a vendor adapter is configured in 13.0). */
-    post: operations["FiscalDocumentController_buildFiscalDocument"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/fiscal-records": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Record the fiscal result (OK or FAILED) after a cash register print attempt for a closed bill. */
-    post: operations["FiscalDocumentController_recordFiscalResult"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/invoices": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List e-Document invoice requests for a bill (newest first). */
-    get: operations["InvoiceRequestsController_listInvoicesForBill"];
-    put?: never;
-    /** Queue an asynchronous e-Document invoice request for a closed bill (503 until an e-Document integrator is configured). */
-    post: operations["InvoiceRequestsController_createInvoiceRequest"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/invoices/{invoiceId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get the current state of an e-Document invoice request. */
-    get: operations["InvoiceRequestsController_getInvoiceForBill"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/bills/{billId}/invoices/{invoiceId}/retry": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Re-queue a FAILED e-Document invoice request through the outbox. */
-    post: operations["InvoiceRequestsController_retryInvoiceRequest"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-requests": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["TableRequestsController_list"];
-    put?: never;
-    post: operations["TableRequestsController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-requests/{requestId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations["TableRequestsController_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-requests/{requestId}/accept": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["TableRequestsController_accept"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-requests/{requestId}/reject": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["TableRequestsController_reject"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-requests/{requestId}/complete": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["TableRequestsController_complete"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-requests/{requestId}/cancel": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations["TableRequestsController_cancel"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-activity": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List table activity (bill moves, transfers, links), newest first */
-    get: operations["TableActivityController_list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-groups": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Link tables so they share one open bill (open bills on them are combined) */
-    post: operations["TableGroupsController_link"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-groups/{groupId}/unlink-preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Show what unlinking would leave on every table; clients never compute the split */
-    get: operations["TableGroupsController_previewUnlink"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/table-groups/{groupId}/unlink": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Unlink a group: every table gets its own bill back, the kept table keeps what was added while linked */
-    post: operations["TableGroupsController_unlink"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/reports/daily": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a day's revenue and product sales */
-    get: operations["ReportsController_getDaily"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/reports/range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a day's revenue and product sales over a range */
-    get: operations["ReportsController_getRange"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/reports/hourly": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Hourly sales progression (00-23 in the business timezone) and current table occupancy */
-    get: operations["ReportsController_getHourly"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff-invites": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Invite a cashier or a waiter */
-    post: operations["StaffInvitesController_create"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff-invites/redeem": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create a staff account from an invite code */
-    post: operations["StaffInvitesController_redeem"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff-members": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the staff members of the business */
-    get: operations["StaffMembersController_list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff-members/{staffMemberId}/deactivate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Deactivate a staff member and end their sessions */
-    post: operations["StaffMembersController_deactivate"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff-members/{staffMemberId}/reactivate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reactivate a deactivated staff member */
-    post: operations["StaffMembersController_reactivate"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff-members/{staffMemberId}/role": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Change a staff member between CASHIER and WAITER */
-    patch: operations["StaffMembersController_changeRole"];
-    trace?: never;
-  };
-  "/v1/staff-members/{staffMemberId}/permissions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Set per-member permission overrides or working-hours bypass for a staff member */
-    patch: operations["StaffMembersController_updatePermissions"];
-    trace?: never;
-  };
-  "/v1/permissions/catalog": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List all configurable permission keys and their default role mappings */
-    get: operations["PermissionsController_getCatalog"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/permissions/roles": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get per-role permissions and working-hours enforcement for the business */
-    get: operations["PermissionsController_getRoles"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/permissions/roles/{role}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Configure permissions and working-hours enforcement for CASHIER or WAITER */
-    put: operations["PermissionsController_updateRole"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/permissions/working-hours": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get business working hours configuration */
-    get: operations["PermissionsController_getWorkingHours"];
-    /** Configure optional business working hours (evaluated in business timezone) */
-    put: operations["PermissionsController_updateWorkingHours"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/profile-avatars": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List the shared default profile avatars */
-    get: operations["ProfileAvatarsController_list"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/owner/profile": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get owner profile */
-    get: operations["OwnerProfileController_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Update owner display name */
-    patch: operations["OwnerProfileController_patch"];
-    trace?: never;
-  };
-  "/v1/owner/profile/avatar/default": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Choose the owner default avatar */
-    put: operations["OwnerProfileController_chooseDefaultAvatar"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/owner/profile/avatar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Upload or replace the owner avatar */
-    put: operations["OwnerProfileController_uploadAvatar"];
-    post?: never;
-    /** Remove the owner avatar */
-    delete: operations["OwnerProfileController_deleteAvatar"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff/profile": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get staff profile */
-    get: operations["StaffProfileController_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /** Update staff display name */
-    patch: operations["StaffProfileController_patch"];
-    trace?: never;
-  };
-  "/v1/staff/profile/avatar/default": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Choose the staff default avatar */
-    put: operations["StaffProfileController_chooseDefaultAvatar"];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/staff/profile/avatar": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Upload or replace the staff avatar */
-    put: operations["StaffProfileController_uploadAvatar"];
-    post?: never;
-    /** Remove the staff avatar */
-    delete: operations["StaffProfileController_deleteAvatar"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/owner/staff-profiles/{userId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Read a staff profile of the business */
-    get: operations["OwnerStaffProfileController_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/profile/image-generations": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Generate an avatar preview with AI
-     * @description Returns a short-lived preview; attach it with POST /v1/profile/avatar/from-preview. The prompt only describes the person; the server owns the avatar template.
-     */
-    post: operations["ProfileImageGenerationsController_generate"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/v1/profile/avatar/from-preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Attach a generated avatar preview to the caller profile
-     * @description Copies the preview under the caller own avatar key. A preview from another user, an expired one or an unknown id answers 404.
-     */
-    post: operations["ProfileImageGenerationsController_confirm"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
+    "/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register a business and its owner */
+        post: operations["AuthController_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log in with email and password */
+        post: operations["AuthController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate the refresh token and issue new tokens */
+        post: operations["AuthController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a password reset code by email */
+        post: operations["AuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset password with an emailed code */
+        post: operations["AuthController_resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change password; keeps this session and revokes the others */
+        post: operations["AuthController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the session that owns the refresh token */
+        post: operations["AuthController_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the current user and business */
+        get: operations["AuthController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/switch-business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Act as another business the account belongs to */
+        post: operations["AuthController_switchBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log in to the admin back office */
+        post: operations["AdminAuthController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate an admin refresh token */
+        post: operations["AdminAuthController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the admin session that owns the refresh token */
+        post: operations["AdminAuthController_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the current admin */
+        get: operations["AdminAuthController_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List businesses with optional status filter and cursor pagination */
+        get: operations["AdminBusinessController_listBusinesses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get business detail with members */
+        get: operations["AdminBusinessController_getBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Soft close a business (sets CANCELLED + closedAt) */
+        post: operations["AdminBusinessController_closeBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a closed business (returns to PENDING_PAYMENT) */
+        post: operations["AdminBusinessController_reopenBusiness"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a CASHIER/WAITER user for a business with a one-time password */
+        post: operations["AdminBusinessController_createUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get subscription history for a business */
+        get: operations["AdminBusinessController_subscriptionHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/subscriptions/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Grant a manual subscription to a business */
+        post: operations["AdminBusinessController_grantManualSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/subscription/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a business subscription without closing it */
+        post: operations["AdminBusinessController_cancelSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/subscriptions/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extend a live manual subscription */
+        post: operations["AdminBusinessController_extendManualSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/businesses/{businessId}/subscriptions/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a live manual subscription */
+        post: operations["AdminBusinessController_revokeManualSubscription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deactivate a user and revoke all their sessions */
+        delete: operations["AdminUserController_deactivateUser"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the available subscription plans */
+        get: operations["PlansController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start an iyzico subscription checkout form */
+        post: operations["SubscriptionsController_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/subscriptions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the current business subscription */
+        post: operations["SubscriptionsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/subscriptions/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify an iyzico subscription checkout callback
+         * @description Server-side verification decides access. When WEB_URL is configured the browser is redirected with 303 See Other to that URL with only ?status=success|failed; otherwise the JSON response is kept.
+         */
+        post: operations["SubscriptionsController_callback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/webhooks/iyzico/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive an iyzico subscription notification */
+        post: operations["SubscriptionWebhookController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List every business the account belongs to */
+        get: operations["BusinessesController_list"];
+        put?: never;
+        /** Open a new business under the signed-in account */
+        post: operations["BusinessesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/businesses/{businessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a business subscription status */
+        get: operations["BusinessesController_getOwnedBusiness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a business the caller owns */
+        patch: operations["BusinessesController_rename"];
+        trace?: never;
+    };
+    "/v1/businesses/{businessId}/legal-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set the legal profile of a business the caller owns */
+        patch: operations["BusinessesController_legalProfile"];
+        trace?: never;
+    };
+    "/v1/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the menu categories of the business */
+        get: operations["CategoriesController_list"];
+        put?: never;
+        /** Create a menu category */
+        post: operations["CategoriesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/categories/{categoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a single menu category */
+        get: operations["CategoriesController_get"];
+        put?: never;
+        post?: never;
+        /** Delete an empty category */
+        delete: operations["CategoriesController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename or activate/deactivate a category */
+        patch: operations["CategoriesController_update"];
+        trace?: never;
+    };
+    "/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the menu products of the business */
+        get: operations["ProductsController_list"];
+        put?: never;
+        /** Create a menu product */
+        post: operations["ProductsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a single menu product */
+        get: operations["ProductsController_get"];
+        put?: never;
+        post?: never;
+        /** Delete a product */
+        delete: operations["ProductsController_delete"];
+        options?: never;
+        head?: never;
+        /** Update or activate/deactivate a product */
+        patch: operations["ProductsController_update"];
+        trace?: never;
+    };
+    "/v1/products/by-barcode/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a product by one of its barcodes */
+        get: operations["ProductsController_getByBarcode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{productId}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload or replace the product image */
+        put: operations["ProductsController_uploadImage"];
+        post?: never;
+        /** Remove the product image */
+        delete: operations["ProductsController_deleteImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{productId}/image/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Use a shared default library image for the product */
+        put: operations["ProductsController_setDefaultImage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{productId}/image/from-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attach a generated preview to the product
+         * @description Copies the preview under the product image key and deletes the preview. The preview id must belong to this business and must not be expired.
+         */
+        post: operations["ProductsController_confirmImageFromPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{productId}/barcodes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attach a barcode to the product */
+        put: operations["ProductsController_addBarcode"];
+        post?: never;
+        /** Detach a barcode from the product */
+        delete: operations["ProductsController_removeBarcode"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/product-images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the shared default product images, optionally matched by name */
+        get: operations["ProductImagesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/image-generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a product image preview with AI
+         * @description Returns a short-lived preview; attach it with POST /v1/products/{id}/image/from-preview. The prompt only names the product; the server owns the photo template.
+         */
+        post: operations["ProductImageGenerationsController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stock/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjust stock (DELTA or COUNT) for a product with stock tracking enabled, recording an append-only movement. */
+        post: operations["StockController_adjustStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stock/low": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active products with stock tracking enabled that are at or below their low-stock threshold. */
+        get: operations["StockController_listLowStock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/stock/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List append-only stock movement history (newest first). */
+        get: operations["StockController_listMovements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/qr-menus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List QR menus for the authenticated business. */
+        get: operations["QrMenusController_list"];
+        put?: never;
+        /** Create a named QR menu selecting products and generate its frontend URL + QR PNG. */
+        post: operations["QrMenusController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/qr-menus/{qrMenuId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one QR menu and its generated link/image. */
+        get: operations["QrMenusController_get"];
+        put?: never;
+        post?: never;
+        /** Delete a QR menu and clean up its R2 QR image when configured. */
+        delete: operations["QrMenusController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename a QR menu, update included products, or toggle isActive. */
+        patch: operations["QrMenusController_update"];
+        trace?: never;
+    };
+    "/v1/qr-menus/{qrMenuId}/qr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the generated PNG QR image for this menu. */
+        get: operations["QrMenusController_getQrPng"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/qr-menus/{qrMenuId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unauthenticated live read of an active QR menu (ETag cacheable, no internal or tenant fields). */
+        get: operations["PublicQrMenusController_getPublicMenu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liveness and readiness probe */
+        get: operations["HealthController_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the tables of the business */
+        get: operations["TablesController_list"];
+        put?: never;
+        /** Create a table on the floor plan */
+        post: operations["TablesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tables/{tableId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a single table */
+        get: operations["TablesController_get"];
+        put?: never;
+        post?: never;
+        /** Delete a table */
+        delete: operations["TablesController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename or activate/deactivate a table */
+        patch: operations["TablesController_update"];
+        trace?: never;
+    };
+    "/v1/table-areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the table areas, ordered by sortOrder, then id */
+        get: operations["TableAreasController_list"];
+        put?: never;
+        /** Create a table area; it goes to the end of the order */
+        post: operations["TableAreasController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-areas/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the order of every table area in one step */
+        put: operations["TableAreasController_reorder"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-areas/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move tables into an area, or out of their area with areaId null; all or nothing */
+        post: operations["TableAreasController_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-areas/{areaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a table area; its tables stay, without an area, even when occupied or linked */
+        delete: operations["TableAreasController_delete"];
+        options?: never;
+        head?: never;
+        /** Rename a table area */
+        patch: operations["TableAreasController_update"];
+        trace?: never;
+    };
+    "/v1/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the bills of the business */
+        get: operations["BillsController_list"];
+        put?: never;
+        /** Open a bill (DINE_IN on a table, or TAKEAWAY/COUNTER) */
+        post: operations["BillsController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a single bill with its items and total */
+        get: operations["BillsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a product to an open bill */
+        post: operations["BillsController_addItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an item from an open bill */
+        delete: operations["BillsController_removeItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/items/bulk-remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove multiple items from an open bill atomically */
+        post: operations["BillsController_bulkRemoveItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move an open bill to another free table */
+        patch: operations["BillsController_move"];
+        trace?: never;
+    };
+    "/v1/bills/{billId}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge one open bill into another open bill */
+        post: operations["BillsController_merge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an open bill with a reason */
+        post: operations["BillsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a fully paid bill */
+        post: operations["BillsController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discount an open bill or one of its lines */
+        post: operations["BillsController_applyDiscount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/discounts/{discountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a discount from an open bill */
+        delete: operations["BillsController_removeDiscount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a payment part on an open bill */
+        post: operations["BillsController_recordPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/payments/{paymentId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a recorded payment part on an open bill */
+        post: operations["BillsController_voidPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send an open bill's unsent items to the kitchen/bar */
+        post: operations["BillsController_send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List chronological audit logs for a bill (who opened, added, removed, closed, etc.) */
+        get: operations["BillsController_listLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/receipts/bills/{billId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List receipts for a bill */
+        get: operations["ReceiptsController_listReceiptsForBill"];
+        put?: never;
+        /** Create a non-fiscal receipt snapshot for a bill (summary for any bill, payment slip for a closed bill). */
+        post: operations["ReceiptsController_createReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/receipts/{receiptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a single receipt with its immutable snapshot */
+        get: operations["ReceiptsController_getReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/receipts/{receiptId}/reprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reprint a receipt, incrementing its print count */
+        post: operations["ReceiptsController_reprintReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/fiscal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build fiscal sale data for a closed bill (register sale data; 503 until a vendor adapter is configured in 13.0). */
+        post: operations["FiscalDocumentController_buildFiscalDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/fiscal-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the fiscal result (OK or FAILED) after a cash register print attempt for a closed bill. */
+        post: operations["FiscalDocumentController_recordFiscalResult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List e-Document invoice requests for a bill (newest first). */
+        get: operations["InvoiceRequestsController_listInvoicesForBill"];
+        put?: never;
+        /** Queue an asynchronous e-Document invoice request for a closed bill (503 until an e-Document integrator is configured). */
+        post: operations["InvoiceRequestsController_createInvoiceRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/invoices/{invoiceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the current state of an e-Document invoice request. */
+        get: operations["InvoiceRequestsController_getInvoiceForBill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bills/{billId}/invoices/{invoiceId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-queue a FAILED e-Document invoice request through the outbox. */
+        post: operations["InvoiceRequestsController_retryInvoiceRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TableRequestsController_list"];
+        put?: never;
+        post: operations["TableRequestsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TableRequestsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-requests/{requestId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TableRequestsController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-requests/{requestId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TableRequestsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-requests/{requestId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TableRequestsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-requests/{requestId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TableRequestsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List table activity (bill moves, transfers, links), newest first */
+        get: operations["TableActivityController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Link tables so they share one open bill (open bills on them are combined) */
+        post: operations["TableGroupsController_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-groups/{groupId}/unlink-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show what unlinking would leave on every table; clients never compute the split */
+        get: operations["TableGroupsController_previewUnlink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/table-groups/{groupId}/unlink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlink a group: every table gets its own bill back, the kept table keeps what was added while linked */
+        post: operations["TableGroupsController_unlink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a day's revenue and product sales */
+        get: operations["ReportsController_getDaily"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a day's revenue and product sales over a range */
+        get: operations["ReportsController_getRange"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/reports/hourly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hourly sales progression (00-23 in the business timezone) and current table occupancy */
+        get: operations["ReportsController_getHourly"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite a cashier or a waiter */
+        post: operations["StaffInvitesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-invites/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a staff account from an invite code */
+        post: operations["StaffInvitesController_redeem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the staff members of the business */
+        get: operations["StaffMembersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-members/{staffMemberId}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a staff member and end their sessions */
+        post: operations["StaffMembersController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-members/{staffMemberId}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a deactivated staff member */
+        post: operations["StaffMembersController_reactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff-members/{staffMemberId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a staff member between CASHIER and WAITER */
+        patch: operations["StaffMembersController_changeRole"];
+        trace?: never;
+    };
+    "/v1/staff-members/{staffMemberId}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set per-member permission overrides or working-hours bypass for a staff member */
+        patch: operations["StaffMembersController_updatePermissions"];
+        trace?: never;
+    };
+    "/v1/permissions/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all configurable permission keys and their default role mappings */
+        get: operations["PermissionsController_getCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/permissions/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get per-role permissions and working-hours enforcement for the business */
+        get: operations["PermissionsController_getRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/permissions/roles/{role}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Configure permissions and working-hours enforcement for CASHIER or WAITER */
+        put: operations["PermissionsController_updateRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/permissions/working-hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get business working hours configuration */
+        get: operations["PermissionsController_getWorkingHours"];
+        /** Configure optional business working hours (evaluated in business timezone) */
+        put: operations["PermissionsController_updateWorkingHours"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/profile-avatars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the shared default profile avatars */
+        get: operations["ProfileAvatarsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/owner/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get owner profile */
+        get: operations["OwnerProfileController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update owner display name */
+        patch: operations["OwnerProfileController_patch"];
+        trace?: never;
+    };
+    "/v1/owner/profile/avatar/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the owner default avatar */
+        put: operations["OwnerProfileController_chooseDefaultAvatar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/owner/profile/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload or replace the owner avatar */
+        put: operations["OwnerProfileController_uploadAvatar"];
+        post?: never;
+        /** Remove the owner avatar */
+        delete: operations["OwnerProfileController_deleteAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get staff profile */
+        get: operations["StaffProfileController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update staff display name */
+        patch: operations["StaffProfileController_patch"];
+        trace?: never;
+    };
+    "/v1/staff/profile/avatar/default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the staff default avatar */
+        put: operations["StaffProfileController_chooseDefaultAvatar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/staff/profile/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload or replace the staff avatar */
+        put: operations["StaffProfileController_uploadAvatar"];
+        post?: never;
+        /** Remove the staff avatar */
+        delete: operations["StaffProfileController_deleteAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/owner/staff-profiles/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a staff profile of the business */
+        get: operations["OwnerStaffProfileController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/profile/image-generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate an avatar preview with AI
+         * @description Returns a short-lived preview; attach it with POST /v1/profile/avatar/from-preview. The prompt only describes the person; the server owns the avatar template.
+         */
+        post: operations["ProfileImageGenerationsController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/profile/avatar/from-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attach a generated avatar preview to the caller profile
+         * @description Copies the preview under the caller own avatar key. A preview from another user, an expired one or an unknown id answers 404.
+         */
+        post: operations["ProfileImageGenerationsController_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    RegisterRequestDto: {
-      /** @example Ayse Yilmaz */
-      name: string;
-      /** @example owner@cafemavi.com */
-      email: string;
-      /** @example correct horse battery staple */
-      password: string;
-    };
-    RegisteredUserDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** @example Ayse Yilmaz */
-      name: string;
-      /** @example owner@cafemavi.com */
-      email: string;
-    };
-    RegisterResponseDto: {
-      user: components["schemas"]["RegisteredUserDto"];
-    };
-    LoginRequestDto: {
-      /** @example owner@cafemavi.com */
-      email: string;
-      /** @example correct horse battery */
-      password: string;
-      /**
-       * @description Optional label shown when listing sessions
-       * @example tablet
-       */
-      deviceLabel?: string;
-    };
-    AuthBusinessDto: {
-      /**
-       * Format: uuid
-       * @description Business id
-       */
-      businessId: string;
-      /** @example Cafe Mavi */
-      businessName: string;
-      /** @enum {string} */
-      role: "OWNER" | "CASHIER" | "WAITER";
-      /** @enum {string} */
-      status:
-        "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
-    };
-    AuthTokensDto: {
-      /** @description Short-lived JWT access token */
-      accessToken: string;
-      /** @description Opaque refresh token; store it and use it only once */
-      refreshToken: string;
-      /**
-       * Format: uuid
-       * @description Owning session id
-       */
-      sessionId: string;
-      /**
-       * @description Access token lifetime in seconds
-       * @example 900
-       */
-      expiresIn: number;
-      /**
-       * Format: uuid
-       * @description Business the issued tokens act for; null when the account has no business yet
-       */
-      activeBusinessId: Record<string, never> | null;
-      /** @description Every business this account can switch to */
-      businesses: components["schemas"]["AuthBusinessDto"][];
-    };
-    RefreshRequestDto: {
-      /** @description The opaque refresh token issued earlier */
-      refreshToken: string;
-    };
-    ForgotPasswordRequestDto: {
-      /** @example owner@cafemavi.com */
-      email: string;
-    };
-    ForgotPasswordResponseDto: {
-      /** @example If an account matches this email address, a password reset code has been sent. */
-      message: string;
-    };
-    ResetPasswordRequestDto: {
-      /** @example owner@cafemavi.com */
-      email: string;
-      /** @example 123456 */
-      code: string;
-      /** @example new correct horse battery */
-      newPassword: string;
-    };
-    ResetPasswordResponseDto: {
-      /** @example true */
-      success: boolean;
-    };
-    ChangePasswordRequestDto: {
-      /** @description Current password. Only a maximum length applies, so a short wrong guess still reaches the generic credential check instead of a validation error. */
-      currentPassword: string;
-      /** @description New password; same strength rules as registration */
-      newPassword: string;
-    };
-    LogoutRequestDto: {
-      /** @description The opaque refresh token of the session to end */
-      refreshToken: string;
-    };
-    MeResponseDto: {
-      /**
-       * Format: uuid
-       * @description User id
-       */
-      userId: string;
-      /** @example Ayse Yilmaz */
-      userName: string;
-      /** @example owner@cafemavi.com */
-      userEmail: string;
-      /**
-       * @description Role in the active business; null when the account has no business yet
-       * @enum {string|null}
-       */
-      userRole: "OWNER" | "CASHIER" | "WAITER" | null;
-      /**
-       * Format: uuid
-       * @description Active business id; null when the account has no business yet
-       */
-      businessId: Record<string, never> | null;
-      /** @example Cafe Mavi */
-      businessName: Record<string, never> | null;
-      /**
-       * @description Effective business status; null when the account has no business yet
-       * @enum {string|null}
-       */
-      businessStatus:
-        | "PENDING_PAYMENT"
-        | "ACTIVE"
-        | "PAST_DUE"
-        | "CANCELLED"
-        | "EXPIRED"
-        | null;
-      /**
-       * Format: date-time
-       * @description Paid period end; null when no period was recorded yet
-       */
-      accessEndsAt: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description Active session id
-       */
-      activeSessionId: string;
-      /**
-       * Format: uri
-       * @description Public URL of the uploaded or chosen default avatar; null without one
-       */
-      avatarUrl: Record<string, never> | null;
-      /** @description Chosen default avatar id; null when another avatar is used */
-      defaultAvatarId: Record<string, never> | null;
-    };
-    SwitchBusinessRequestDto: {
-      /**
-       * Format: uuid
-       * @description Business id the caller wants the session to act for
-       */
-      businessId: string;
-    };
-    AdminLoginRequestDto: {
-      /** @example admin@pos.example */
-      email: string;
-      /** @example correct horse battery */
-      password: string;
-      /**
-       * @description Optional label shown when listing admin sessions
-       * @example back office
-       */
-      deviceLabel?: string;
-    };
-    AdminAuthTokensDto: {
-      /** @description Short-lived admin JWT access token */
-      accessToken: string;
-      /** @description Opaque refresh token; store it and use it only once */
-      refreshToken: string;
-      /**
-       * Format: uuid
-       * @description Owning admin session id
-       */
-      sessionId: string;
-      /**
-       * @description Access token lifetime in seconds
-       * @example 900
-       */
-      expiresIn: number;
-      /**
-       * Format: uuid
-       * @description Admin user id
-       */
-      adminId: string;
-      /** @example Ada Yilmaz */
-      adminName: string;
-      /** @example admin@pos.example */
-      adminEmail: string;
-    };
-    AdminMeResponseDto: {
-      /**
-       * Format: uuid
-       * @description Admin user id
-       */
-      adminId: string;
-      /** @example Ada Yilmaz */
-      adminName: string;
-      /** @example admin@pos.example */
-      adminEmail: string;
-      /**
-       * Format: uuid
-       * @description Active admin session id
-       */
-      activeSessionId: string;
-    };
-    AdminBusinessMemberDto: {
-      /** Format: uuid */
-      userId: string;
-      /** @example Ayse Yilmaz */
-      userName: string;
-      /** @example owner@cafemavi.com */
-      userEmail: string;
-      /** @enum {string} */
-      role: "OWNER" | "CASHIER" | "WAITER";
-      /** @example true */
-      isActive: boolean;
-    };
-    AdminBusinessDto: {
-      /** Format: uuid */
-      businessId: string;
-      /** @example Cafe Mavi */
-      businessName: string;
-      /** @enum {string} */
-      status:
-        "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
-      /** @example 2026-01-15T10:30:00.000Z */
-      closedAt: Record<string, never> | null;
-      members: components["schemas"]["AdminBusinessMemberDto"][];
-    };
-    AdminBusinessListMetaDto: {
-      /** Format: uuid */
-      nextCursor: Record<string, never> | null;
-      /** @example false */
-      hasMore: boolean;
-    };
-    AdminBusinessListResponseDto: {
-      data: components["schemas"]["AdminBusinessDto"][];
-      meta: components["schemas"]["AdminBusinessListMetaDto"];
-    };
-    AdminCloseBusinessRequestDto: {
-      /** @description Required reason for closing */
-      reason: string;
-    };
-    AdminReopenBusinessRequestDto: {
-      /** @description Required reason for reopening */
-      reason: string;
-    };
-    AdminCreateUserRequestDto: {
-      /** @example cashier@cafemavi.com */
-      email: string;
-      /** @example Ahmet Kaya */
-      name: string;
-      /** @enum {string} */
-      role: "CASHIER" | "WAITER";
-      /** @description Required reason for creating the user */
-      reason: string;
-    };
-    AdminCreateUserResponseDto: {
-      /** Format: uuid */
-      userId: string;
-      /** @description One-time temporary password. It is returned only at creation. */
-      temporaryPassword: string;
-    };
-    AdminSubscriptionHistoryItemDto: {
-      /** Format: uuid */
-      id: string;
-      /** @enum {string} */
-      source: "IYZICO" | "MANUAL";
-      /** @enum {string} */
-      status: "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
-      planCode: string;
-      currentPeriodEnd: string;
-      createdAt: string;
-    };
-    AdminSubscriptionHistoryMetaDto: {
-      /** Format: uuid */
-      nextCursor: Record<string, never> | null;
-      hasMore: boolean;
-    };
-    AdminSubscriptionHistoryResponseDto: {
-      data: components["schemas"]["AdminSubscriptionHistoryItemDto"][];
-      meta: components["schemas"]["AdminSubscriptionHistoryMetaDto"];
-    };
-    AdminManualSubscriptionRequestDto: {
-      durationDays: number;
-      reason: string;
-      /** Format: date-time */
-      startsAt?: string;
-      /** @default false */
-      replace: boolean;
-    };
-    AdminManualSubscriptionReasonRequestDto: {
-      reason: string;
-    };
-    AdminManualSubscriptionDurationRequestDto: {
-      durationDays: number;
-      reason: string;
-    };
-    AdminDeactivateUserRequestDto: {
-      /** @description Required reason for deactivation */
-      reason: string;
-    };
-    PlanDto: {
-      /**
-       * @description Stable plan code used when starting a subscription
-       * @example standard-monthly
-       */
-      code: string;
-      /** @example Cafe Standard */
-      name: string;
-      /** @example Monthly subscription for one cafe. */
-      description: string;
-      /**
-       * @example MONTHLY
-       * @enum {string}
-       */
-      interval: "MONTHLY" | "YEARLY";
-      /**
-       * @description Price in kuruş
-       * @example 29900
-       */
-      priceKurus: number;
-      /**
-       * @example TRY
-       * @enum {string}
-       */
-      currency: "TRY";
-    };
-    PlanListMetaDto: {
-      /** @description Pass as `cursor` to read the next page */
-      nextCursor: string | null;
-      /** @example false */
-      hasMore: boolean;
-    };
-    ListPlansResponseDto: {
-      data: components["schemas"]["PlanDto"][];
-      meta: components["schemas"]["PlanListMetaDto"];
-    };
-    SubscriptionBillingAddressDto: {
-      /** @example Ataturk Caddesi No: 10 */
-      address: string;
-      /** @example Ayse Yilmaz */
-      contactName: string;
-      /** @example Istanbul */
-      city: string;
-      /** @example Turkey */
-      country: string;
-      /** @example 34000 */
-      zipCode?: string;
-    };
-    StartSubscriptionRequestDto: {
-      /**
-       * Format: uuid
-       * @description Business to pay for. The gateway verifies active OWNER membership before using it.
-       */
-      businessId?: string;
-      /** @example cafe-monthly */
-      planCode: string;
-      /**
-       * @description Extend the current paid period instead of starting a second subscription
-       * @example false
-       */
-      renewal?: boolean;
-      /** @example Ayse */
-      name: string;
-      /** @example Yilmaz */
-      surname: string;
-      /** @example owner@cafemavi.com */
-      email: string;
-      /** @example +905554445555 */
-      gsmNumber: string;
-      /**
-       * @description Sent to iyzico for checkout and never stored or logged.
-       * @example 12345678901
-       */
-      identityNumber: string;
-      billingAddress: components["schemas"]["SubscriptionBillingAddressDto"];
-    };
-    CheckoutSessionDto: {
-      /** Format: uuid */
-      id: string;
-      /** @example cafe-monthly */
-      planCode: string;
-      /** @example c6a48036-327e-4808-89d0-d9049b123538 */
-      token: string;
-      /** @description HTML returned by iyzico for its hosted Checkout Form. */
-      checkoutFormContent: string;
-      /** Format: date-time */
-      tokenExpiresAt: string;
-    };
-    CancelSubscriptionRequestDto: {
-      /**
-       * Format: uuid
-       * @description Business to cancel. The gateway verifies active OWNER membership before using it.
-       */
-      businessId?: string;
-    };
-    CheckoutCallbackRequestDto: {
-      /** @description Checkout token posted by iyzico. */
-      token: string;
-    };
-    CheckoutCallbackResponseDto: {
-      /** @example true */
-      received: boolean;
-    };
-    IyzicoSubscriptionWebhookDto: {
-      /** @description Merchant identifier when included. */
-      merchantId?: string;
-      subscriptionReferenceCode: string;
-      orderReferenceCode: string;
-      customerReferenceCode: string;
-      iyziReferenceCode: string;
-      /** @enum {string} */
-      iyziEventType:
-        "subscription.order.success" | "subscription.order.failure";
-      /** @description Unix timestamp in milliseconds. */
-      iyziEventTime: number;
-    };
-    CreateBusinessRequestDto: {
-      /** @example Cafe Yesil */
-      name: string;
-    };
-    BusinessListMetaDto: {
-      /** @description The account business list is not paginated */
-      nextCursor: string | null;
-      /** @example false */
-      hasMore: boolean;
-    };
-    ListBusinessesResponseDto: {
-      data: components["schemas"]["AuthBusinessDto"][];
-      meta: components["schemas"]["BusinessListMetaDto"];
-    };
-    OwnedBusinessDto: {
-      /** Format: uuid */
-      businessId: string;
-      businessName: string;
-      /** @enum {string} */
-      role: "OWNER";
-      /** @enum {string} */
-      status:
-        "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
-      /** @enum {string} */
-      accessLevel: "FULL" | "READ_ONLY" | "NONE";
-      /** Format: date-time */
-      accessEndsAt?: string | null;
-      /** @description Whether this business is closed. */
-      closed: boolean;
-    };
-    UpdateBusinessRequestDto: {
-      /** @example Cafe Yesil */
-      name: string;
-    };
-    UpdateLegalProfileRequestDto: {
-      /**
-       * @description Legal / trade name of the business.
-       * @example Yesil Kahve Isletmesi
-       */
-      legalName: Record<string, never> | null;
-      /**
-       * @description Tax office (vergi dairesi).
-       * @example Besiktas Vergi Dairesi
-       */
-      taxOffice: Record<string, never> | null;
-      /**
-       * @description Business address.
-       * @example Cadde Sokak No:1, 34000 Istanbul
-       */
-      address: Record<string, never> | null;
-      /**
-       * @description Business phone number.
-       * @example +90 212 555 0123
-       */
-      phone: Record<string, never> | null;
-      /**
-       * @description Receipt footer text printed on non-fiscal documents.
-       * @example Tum fiyatlar KDV dahildir.
-       */
-      receiptFooter: Record<string, never> | null;
-    };
-    CreateCategoryRequestDto: {
-      /** @example Hot Drinks */
-      name: string;
-      /**
-       * @description Kitchen/bar station this category's items print to.
-       * @example KITCHEN
-       * @enum {string}
-       */
-      station?: "NONE" | "KITCHEN" | "BAR";
-    };
-    CategoryDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** @example Hot Drinks */
-      name: string;
-      /**
-       * @description Kitchen/bar station this category's items print to.
-       * @example KITCHEN
-       * @enum {string}
-       */
-      station: "NONE" | "KITCHEN" | "BAR";
-      /** @description Inactive categories are hidden from the menu. */
-      isActive: boolean;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    CatalogListMetaDto: {
-      /** @description Pass as `cursor` to read the next page */
-      nextCursor: string | null;
-      /** @example false */
-      hasMore: boolean;
-      /** @description Opaque delta-sync cursor. After a full download, pass it as `updatedSince` to receive only later changes; in delta mode it is the cursor for the next delta call. */
-      updatedSince?: string | null;
-      /** @description Ids deleted since the incoming sync cursor. Present in delta mode so the client can drop removed rows. */
-      deletedIds?: string[];
-    };
-    ListCategoriesResponseDto: {
-      data: components["schemas"]["CategoryDto"][];
-      meta: components["schemas"]["CatalogListMetaDto"];
-    };
-    UpdateCategoryRequestDto: {
-      /** @example Hot Drinks */
-      name?: string;
-      /**
-       * @description Set to false to hide the category without deleting it.
-       * @example false
-       */
-      isActive?: boolean;
-      /**
-       * @description Kitchen/bar station this category's items print to.
-       * @example BAR
-       * @enum {string}
-       */
-      station?: "NONE" | "KITCHEN" | "BAR";
-    };
-    CreateProductRequestDto: {
-      /** @example Latte */
-      name: string;
-      /**
-       * @description Price in kurus (VAT-inclusive)
-       * @example 9500
-       */
-      unitPriceKurus: number;
-      /**
-       * @description VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation.
-       * @default 10
-       * @example 10
-       * @enum {number}
-       */
-      vatRatePercent: 0 | 1 | 8 | 10 | 20;
-      /**
-       * @default TRY
-       * @enum {string}
-       */
-      currency: "TRY";
-      /**
-       * Format: uuid
-       * @description Category to place the product in; omit to leave uncategorized
-       */
-      categoryId?: string;
-      /**
-       * @description Enable optional per-product stock tracking.
-       * @default false
-       */
-      trackStock: boolean;
-      /**
-       * @description Optional initial stock count when trackStock is true (recorded as initial adjustment).
-       * @example 20
-       */
-      stockQuantity?: number;
-      /**
-       * @description Optional low-stock threshold for reorder warnings.
-       * @example 5
-       */
-      lowStockThreshold?: Record<string, never> | null;
-    };
-    ProductDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * Format: uuid
-       * @description Parent category, or null when uncategorized
-       */
-      categoryId: Record<string, never> | null;
-      /**
-       * @description Kitchen/bar station this product prints to.
-       * @enum {string|null}
-       */
-      station?: "NONE" | "KITCHEN" | "BAR" | null;
-      /** @example Latte */
-      name: string;
-      /**
-       * @description Price in kurus (VAT-inclusive)
-       * @example 9500
-       */
-      unitPriceKurus: number;
-      /**
-       * @description VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation.
-       * @example 10
-       */
-      vatRatePercent: number;
-      /**
-       * @example TRY
-       * @enum {string}
-       */
-      currency: "TRY";
-      /** @description Inactive products are hidden from the menu. */
-      isActive: boolean;
-      /** @description Barcodes attached to the product: EAN-8, UPC-A, EAN-13 or internal codes */
-      barcodes: string[];
-      /**
-       * Format: uri
-       * @description Public URL of the product image; null without one
-       */
-      imageUrl: Record<string, never> | null;
-      /** @description Whether stock tracking is enabled for this product (opt-in, default false). */
-      trackStock: boolean;
-      /**
-       * @description Current tracked stock quantity (may go negative on sales).
-       * @example 0
-       */
-      stockQuantity: number;
-      /**
-       * @description Optional reorder warning threshold when trackStock is true.
-       * @example 5
-       */
-      lowStockThreshold?: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    ListProductsResponseDto: {
-      data: components["schemas"]["ProductDto"][];
-      meta: components["schemas"]["CatalogListMetaDto"];
-    };
-    UpdateProductRequestDto: {
-      /** @example Latte */
-      name?: string;
-      /**
-       * @description Price in kurus (VAT-inclusive)
-       * @example 9500
-       */
-      unitPriceKurus?: number;
-      /**
-       * @description VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation.
-       * @example 10
-       * @enum {number}
-       */
-      vatRatePercent?: 0 | 1 | 8 | 10 | 20;
-      /** @enum {string} */
-      currency?: "TRY";
-      /**
-       * Format: uuid
-       * @description Move to another category, or send null to uncategorize
-       */
-      categoryId?: Record<string, never> | null;
-      /**
-       * @description Set to false to hide the product without deleting it.
-       * @example false
-       */
-      isActive?: boolean;
-      /**
-       * @description Enable or disable optional per-product stock tracking.
-       * @example true
-       */
-      trackStock?: boolean;
-      /**
-       * @description Low-stock threshold (send null to clear).
-       * @example 5
-       */
-      lowStockThreshold?: Record<string, never> | null;
-    };
-    SetDefaultProductImageDto: {
-      /**
-       * @description Id from GET /v1/product-images
-       * @example cay
-       * @enum {string}
-       */
-      id:
-        | "cay"
-        | "turk-kahvesi"
-        | "espresso"
-        | "americano"
-        | "filtre-kahve"
-        | "latte"
-        | "cappuccino"
-        | "mocha"
-        | "flat-white"
-        | "cortado"
-        | "menengic-kahvesi"
-        | "dibek-kahvesi"
-        | "salep"
-        | "sicak-cikolata"
-        | "soguk-kahve"
-        | "buzlu-latte"
-        | "soguk-cay"
-        | "limonata"
-        | "portakal-suyu"
-        | "ayran"
-        | "maden-suyu"
-        | "gazoz"
-        | "cilekli-smoothie"
-        | "milkshake"
-        | "baklava"
-        | "kunefe"
-        | "sutlac"
-        | "kazandibi"
-        | "profiterol"
-        | "tiramisu"
-        | "cheesecake"
-        | "dondurma"
-        | "kek"
-        | "kurabiye"
-        | "brownie"
-        | "waffle"
-        | "tost"
-        | "simit"
-        | "pogaca"
-        | "borek"
-        | "menemen"
-        | "serpme-kahvalti"
-        | "hamburger"
-        | "pizza"
-        | "makarna"
-        | "salata"
-        | "corba"
-        | "durum";
-    };
-    ConfirmProductImagePreviewRequestDto: {
-      /**
-       * Format: uuid
-       * @description previewId returned by the generation route
-       */
-      previewId: string;
-    };
-    DefaultProductImageDto: {
-      /**
-       * @example cay
-       * @enum {string}
-       */
-      id:
-        | "cay"
-        | "turk-kahvesi"
-        | "espresso"
-        | "americano"
-        | "filtre-kahve"
-        | "latte"
-        | "cappuccino"
-        | "mocha"
-        | "flat-white"
-        | "cortado"
-        | "menengic-kahvesi"
-        | "dibek-kahvesi"
-        | "salep"
-        | "sicak-cikolata"
-        | "soguk-kahve"
-        | "buzlu-latte"
-        | "soguk-cay"
-        | "limonata"
-        | "portakal-suyu"
-        | "ayran"
-        | "maden-suyu"
-        | "gazoz"
-        | "cilekli-smoothie"
-        | "milkshake"
-        | "baklava"
-        | "kunefe"
-        | "sutlac"
-        | "kazandibi"
-        | "profiterol"
-        | "tiramisu"
-        | "cheesecake"
-        | "dondurma"
-        | "kek"
-        | "kurabiye"
-        | "brownie"
-        | "waffle"
-        | "tost"
-        | "simit"
-        | "pogaca"
-        | "borek"
-        | "menemen"
-        | "serpme-kahvalti"
-        | "hamburger"
-        | "pizza"
-        | "makarna"
-        | "salata"
-        | "corba"
-        | "durum";
-      /** @example Çay */
-      nameTr: string;
-      /** @example Tea */
-      nameEn: string;
-      /**
-       * Format: uri
-       * @example https://images.example.com/library/product-images/cay.png
-       */
-      imageUrl: string;
-    };
-    ListDefaultProductImagesResponseDto: {
-      data: components["schemas"]["DefaultProductImageDto"][];
-      meta: components["schemas"]["CatalogListMetaDto"];
-    };
-    GenerateProductImageRequestDto: {
-      /**
-       * @description Product name or short description
-       * @example Latte
-       */
-      prompt: string;
-    };
-    ProductImagePreviewDto: {
-      /**
-       * Format: uuid
-       * @description Opaque id used by the confirm route
-       */
-      previewId: string;
-      /**
-       * Format: uri
-       * @description Temporary public URL of the preview object
-       * @example https://images.example.com/tenants/.../previews/...jpg
-       */
-      previewUrl: string;
-      /**
-       * Format: date-time
-       * @description The preview is unusable and deleted after this instant
-       */
-      expiresAt: string;
-    };
-    AdjustStockRequestDto: {
-      /** Format: uuid */
-      productId: string;
-      /**
-       * @description DELTA adds/subtracts quantity (non-zero integer); COUNT sets physical stock count to quantity and records the difference.
-       * @default DELTA
-       * @enum {string}
-       */
-      mode: "DELTA" | "COUNT";
-      /**
-       * @description Signed delta (for DELTA) or counted quantity >= 0 (for COUNT).
-       * @example 10
-       */
-      quantity: number;
-      /** @example Supplier restock */
-      reason: string;
-    };
-    StockMovementDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** Format: uuid */
-      productId: string;
-      /**
-       * @example ADJUSTMENT
-       * @enum {string}
-       */
-      type: "SALE" | "ADJUSTMENT";
-      /**
-       * @description Signed stock change applied by this movement.
-       * @example -2
-       */
-      quantityDelta: number;
-      /**
-       * @description Product stock quantity after applying this movement.
-       * @example 18
-       */
-      balanceAfter: number;
-      /** @example Morning delivery */
-      reason: string;
-      /** @example 0193f806-26f0-7d8b-a74f-11f25b40a9a2 */
-      referenceId?: Record<string, never> | null;
-      /** Format: uuid */
-      actorUserId?: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    AdjustStockResponseDto: {
-      movement: components["schemas"]["StockMovementDto"];
-      /** @example 25 */
-      stockQuantity: number;
-    };
-    LowStockProductDto: {
-      /** Format: uuid */
-      productId: string;
-      /** @example Oat Milk */
-      productName: string;
-      /** Format: uuid */
-      categoryId?: Record<string, never> | null;
-      /** @example 2 */
-      stockQuantity: number;
-      /** @example 5 */
-      lowStockThreshold: number;
-      /**
-       * @description Suggested minimum units to reach threshold (max(0, threshold - stock)).
-       * @example 3
-       */
-      shortfall: number;
-    };
-    ListLowStockResponseDto: {
-      data: components["schemas"]["LowStockProductDto"][];
-    };
-    ListStockMovementsResponseDto: {
-      data: components["schemas"]["StockMovementDto"][];
-      meta: components["schemas"]["CatalogListMetaDto"];
-    };
-    CreateQrMenuRequestDto: {
-      /** @example Ana Menü */
-      name: string;
-      /**
-       * @description Product IDs included in this QR menu in display order.
-       * @example []
-       */
-      productIds?: string[];
-    };
-    QrMenuDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** @example Ana Menü */
-      name: string;
-      /** @example true */
-      isActive: boolean;
-      /**
-       * @description Frontend path encoded into the QR menu URL.
-       * @example /qr-menu/0193f806-26f0-7d8b-a74f-11f25b40a9a2
-       */
-      menuPath: string;
-      /**
-       * @description Full frontend URL resolved from PUBLIC_WEB_URL (or the first origin in CORS_ORIGINS); null if neither is configured.
-       * @example https://posweb-indol.vercel.app/qr-menu/0193f806-26f0-7d8b-a74f-11f25b40a9a2
-       */
-      menuUrl?: Record<string, never> | null;
-      /**
-       * Format: uri
-       * @description Public Cloudflare R2 CDN URL for the generated QR PNG image when object storage is configured; null otherwise.
-       */
-      qrImageUrl?: Record<string, never> | null;
-      /** @description Inline PNG data URL (`data:image/png;base64,...`) for immediate preview/printing even when object storage is disabled. */
-      qrImageDataUrl: string;
-      productIds: string[];
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    ListQrMenusResponseDto: {
-      data: components["schemas"]["QrMenuDto"][];
-    };
-    UpdateQrMenuRequestDto: {
-      /** @example Yaz Menüsü */
-      name?: string;
-      /** @description Replaces included product IDs in display order. */
-      productIds?: string[];
-      /** @description Disable to temporarily unpublish the public menu link. */
-      isActive?: boolean;
-    };
-    PublicQrMenuCategoryDto: {
-      /** Format: uuid */
-      id: string;
-      /** @example Sıcak İçecekler */
-      name: string;
-    };
-    PublicQrMenuItemDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      categoryId?: Record<string, never> | null;
-      /** @example Sıcak İçecekler */
-      categoryName?: Record<string, never> | null;
-      /** @example Latte */
-      name: string;
-      /** @example 9500 */
-      unitPriceKurus: number;
-      /** @example 10 */
-      vatRatePercent: number;
-      /**
-       * @example TRY
-       * @enum {string}
-       */
-      currency: "TRY";
-      /** Format: uri */
-      imageUrl?: Record<string, never> | null;
-    };
-    PublicQrMenuResponseDto: {
-      /** Format: uuid */
-      id: string;
-      /** @example Ana Menü */
-      name: string;
-      categories: components["schemas"]["PublicQrMenuCategoryDto"][];
-      items: components["schemas"]["PublicQrMenuItemDto"][];
-    };
-    TerminusHealthIndicatorResult: {
-      /**
-       * @description The status of this health indicator
-       * @enum {string}
-       */
-      status: "up" | "degraded" | "down";
-      /** @description Time the health indicator took to respond, in ms */
-      responseTime?: number;
-      /** @description Whether this result was served from the cache */
-      cachedResponse?: boolean;
-    };
-    TerminusHealthCheckResult: {
-      /**
-       * @example ok
-       * @enum {string}
-       */
-      status: "error" | "ok" | "degraded" | "shutting_down";
-      /**
-       * @example {
-       *       "database": {
-       *         "status": "up",
-       *         "responseTime": 12
-       *       }
-       *     }
-       */
-      info?: {
-        [
-          key: string
-        ]: components["schemas"]["TerminusHealthIndicatorResult"] & {
-          [key: string]: unknown;
+    schemas: {
+        RegisterRequestDto: {
+            /** @example Ayse Yilmaz */
+            name: string;
+            /** @example owner@cafemavi.com */
+            email: string;
+            /** @example correct horse battery staple */
+            password: string;
         };
-      } | null;
-      /** @example {} */
-      error?: {
-        [
-          key: string
-        ]: components["schemas"]["TerminusHealthIndicatorResult"] & {
-          [key: string]: unknown;
+        RegisteredUserDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @example Ayse Yilmaz */
+            name: string;
+            /** @example owner@cafemavi.com */
+            email: string;
         };
-      } | null;
-      /**
-       * @example {
-       *       "database": {
-       *         "status": "up",
-       *         "responseTime": 12
-       *       }
-       *     }
-       */
-      details: {
-        [
-          key: string
-        ]: components["schemas"]["TerminusHealthIndicatorResult"] & {
-          [key: string]: unknown;
+        RegisterResponseDto: {
+            user: components["schemas"]["RegisteredUserDto"];
         };
-      };
-    };
-    CreateTableRequestDto: {
-      /** @example Table 1 */
-      name: string;
-      /** @example 4 */
-      seats?: number;
-    };
-    TableGroupRefDto: {
-      /** Format: uuid */
-      id: string;
-      /**
-       * @description Group version, sent back as If-Match when unlinking
-       * @example 1
-       */
-      version: number;
-      /** @description Every table in the group, including this one */
-      tableIds: unknown[][];
-    };
-    TableDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** @example Table 1 */
-      name: string;
-      /**
-       * @description Seat hint for the floor plan, or null when unset
-       * @example 4
-       */
-      seats: Record<string, never> | null;
-      /** @description Inactive tables are hidden from the floor plan. */
-      isActive: boolean;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-      /**
-       * Format: uuid
-       * @description Currently open bill id on this table, or null when idle.
-       */
-      openBillId?: Record<string, never> | null;
-      /**
-       * Format: date-time
-       * @description When the currently open bill was opened, or null when idle.
-       */
-      openedAt?: Record<string, never> | null;
-      /**
-       * @description Elapsed seconds since the current open bill was opened, or null when idle.
-       * @example 1845
-       */
-      openDurationSeconds?: number | null;
-      /** @description The linked-table group this table is in, or null. Every member reports the shared bill as openBillId. */
-      group?: components["schemas"]["TableGroupRefDto"] | null;
-    };
-    OrderListMetaDto: {
-      /** @description Pass as `cursor` to read the next page */
-      nextCursor: string | null;
-      /** @example false */
-      hasMore: boolean;
-      /** @description Opaque delta-sync cursor. After a full download, pass it as `updatedSince` to receive only later changes; in delta mode it is the cursor for the next delta call. */
-      updatedSince?: string | null;
-      /** @description Ids deleted since the incoming sync cursor. Present in delta mode so the client can drop removed rows. */
-      deletedIds?: string[];
-    };
-    ListTablesResponseDto: {
-      data: components["schemas"]["TableDto"][];
-      meta: components["schemas"]["OrderListMetaDto"];
-    };
-    UpdateTableRequestDto: {
-      /** @example Table 1 */
-      name?: string;
-      /**
-       * @description Update the seat count, or send null to clear it
-       * @example 4
-       */
-      seats?: Record<string, never> | null;
-      /**
-       * @description Set to false to hide the table without deleting it.
-       * @example false
-       */
-      isActive?: boolean;
-    };
-    OpenBillRequestDto: {
-      /**
-       * Format: uuid
-       * @description The table to open the bill on (required for DINE_IN)
-       */
-      tableId?: Record<string, never>;
-      /**
-       * @description Bill type: DINE_IN requires a table
-       * @example DINE_IN
-       * @enum {string}
-       */
-      billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
-      /**
-       * @description Customer name for a take-away or counter bill
-       * @example John Doe
-       */
-      label?: Record<string, never>;
-      /**
-       * Format: date-time
-       * @description Client-reported open time (11.2). Stored beside server time; rejected when outside the allowed window.
-       */
-      occurredAt?: string;
-    };
-    BillItemDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * Format: uuid
-       * @description The product this line was created from, if still known
-       */
-      productId: Record<string, never> | null;
-      /**
-       * @description Name snapshot at add time
-       * @example Latte
-       */
-      productName: string;
-      /**
-       * @description Price snapshot in kurus (VAT-inclusive)
-       * @example 9500
-       */
-      unitPriceKurus: number;
-      /**
-       * @description VAT rate percent snapshot at add time (VAT-inclusive).
-       * @example 10
-       */
-      vatRatePercent: number;
-      /**
-       * @description Kitchen/bar station this line prints to.
-       * @example KITCHEN
-       * @enum {string|null}
-       */
-      station?: "NONE" | "KITCHEN" | "BAR" | null;
-      /** @example 2 */
-      quantity: number;
-      /**
-       * @description Optional note for this line, trimmed at add time; null when none was given
-       * @example no sugar
-       */
-      note: Record<string, never> | null;
-      /**
-       * @description unitPriceKurus * quantity
-       * @example 19000
-       */
-      lineTotalKurus: number;
-      /**
-       * Format: uuid
-       * @description User who added this item to the bill, when known.
-       */
-      addedByUserId?: Record<string, never> | null;
-      /**
-       * @description Name snapshot of the user who added this item, when known.
-       * @example Ada Lovelace
-       */
-      addedByUserName?: Record<string, never> | null;
-    };
-    BillDiscountDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * Format: uuid
-       * @description The discounted line id, or null for a bill-level discount
-       */
-      billItemId: Record<string, never> | null;
-      /**
-       * @example PERCENT
-       * @enum {string}
-       */
-      kind: "PERCENT" | "FIXED";
-      /**
-       * @description Percent in basis points (10000 = 100%), PERCENT discounts only
-       * @example 1000
-       */
-      percentBasisPoints: Record<string, never> | null;
-      /**
-       * @description Fixed amount in kurus, FIXED discounts only
-       * @example 500
-       */
-      fixedAmountKurus: Record<string, never> | null;
-      /**
-       * @description Amount this discount currently removes, in kurus (server-computed)
-       * @example 1900
-       */
-      appliedAmountKurus: number;
-      /**
-       * @description Why the discount was given
-       * @example Loyalty
-       */
-      reason: string;
-      /**
-       * Format: uuid
-       * @description User who applied the discount
-       */
-      createdByUserId: string;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    BillPaymentDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * @example CASH
-       * @enum {string}
-       */
-      method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
-      /**
-       * @description Amount applied to the bill, in kurus (server-checked)
-       * @example 10000
-       */
-      amountKurus: number;
-      /**
-       * @description Cash handed over, in kurus; CASH payments only
-       * @example 20000
-       */
-      tenderedKurus: Record<string, never> | null;
-      /**
-       * @description Tendered minus applied for cash payments with a tendered amount; not revenue
-       * @example 10000
-       */
-      changeDueKurus: Record<string, never> | null;
-      /**
-       * @description Cash excess created by this payment and not yet applied to a later item; never revenue
-       * @example 9000
-       */
-      unappliedPaymentKurus: number;
-      /**
-       * @description Optional short terminal reference (never a card number)
-       * @example AUTH1234
-       */
-      terminalReference: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description User who recorded the payment
-       */
-      createdByUserId: string;
-      /** Format: date-time */
-      createdAt: string;
-      /**
-       * Format: date-time
-       * @description Client-reported payment time (11.2), when provided
-       */
-      occurredAt: Record<string, never> | null;
-      /**
-       * Format: date-time
-       * @description When this payment was voided; null while it counts
-       */
-      voidedAt: Record<string, never> | null;
-      /** @description Why this payment was voided; set only on a voided payment */
-      voidReason: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description The user who voided this payment, if it was voided
-       */
-      voidedByUserId: Record<string, never> | null;
-    };
-    VatBreakdownLineDto: {
-      /**
-       * @description VAT rate percent for this group
-       * @example 10
-       */
-      vatRatePercent: number;
-      /**
-       * @description Gross total in kurus (VAT-inclusive)
-       * @example 19000
-       */
-      grossKurus: number;
-      /**
-       * @description VAT amount in kurus (half-up)
-       * @example 1727
-       */
-      vatKurus: number;
-      /**
-       * @description Net amount in kurus (gross - VAT)
-       * @example 17273
-       */
-      netKurus: number;
-    };
-    FiscalRecordDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** Format: uuid */
-      billId: string;
-      /** @example ingenico */
-      vendorKey: string;
-      /** @example ING-2026-0001 */
-      deviceSerial: string;
-      /**
-       * @description Fiscal receipt number reported by the register (set on OK).
-       * @example 0042
-       */
-      fiscalReceiptNo?: Record<string, never> | null;
-      /**
-       * @description Z report number reported by the register (set on OK).
-       * @example 0015
-       */
-      zNo?: Record<string, never> | null;
-      /** Format: date-time */
-      issuedAt: string;
-      /**
-       * @example OK
-       * @enum {string}
-       */
-      status: "OK" | "FAILED";
-      /**
-       * @description Register error code (set on FAILED).
-       * @example PRINTER_OUT_OF_PAPER
-       */
-      errorCode?: Record<string, never> | null;
-      /**
-       * @description Optional safe error detail (allowed on FAILED).
-       * @example Paper roll empty
-       */
-      errorMessage?: Record<string, never> | null;
-      /** Format: uuid */
-      createdByUserId: string;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    BillDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * Format: uuid
-       * @description The table this bill is open on; null for TAKEAWAY/COUNTER bills without a table
-       */
-      tableId: Record<string, never> | null;
-      /** @description Every table this bill serves: all members while its tables are linked, [tableId] otherwise, [] without a table */
-      tableIds: unknown[][];
-      /**
-       * @example OPEN
-       * @enum {string}
-       */
-      status: "OPEN" | "CLOSED" | "CANCELLED";
-      /** @enum {string|null} */
-      paymentMethod: "CASH" | "CARD" | null;
-      /** @example TRY */
-      currency: string;
-      /**
-       * @description Increments on every mutation
-       * @example 1
-       */
-      version: number;
-      items: components["schemas"]["BillItemDto"][];
-      /**
-       * @description Sum of line totals in kuruş, before discounts
-       * @example 19000
-       */
-      subtotalKurus: number;
-      /** @description Active discounts (10.3) */
-      discounts: components["schemas"]["BillDiscountDto"][];
-      /**
-       * @description Total removed by discounts, in kuruş
-       * @example 1900
-       */
-      discountTotalKurus: number;
-      /** @description Recorded payment parts (10.4), including voided ones (marked); voided parts never count toward paid totals */
-      payments: components["schemas"]["BillPaymentDto"][];
-      /**
-       * @description Applied non-voided payments plus cash credit already consumed by later items, in kurus
-       * @example 10000
-       */
-      paidTotalKurus: number;
-      /**
-       * @description Sum of change recorded on non-voided payment records, in kurus; never part of bill balance
-       * @example 2900
-       */
-      changeDueKurus: number;
-      /**
-       * @description Unreturned cash overpayment available to offset later bill items; server-computed and never revenue
-       * @example 9000
-       */
-      unappliedPaymentKurus: number;
-      /**
-       * @description Math.max(totalKurus - paidTotalKurus - unappliedPaymentKurus, 0)
-       * @example 17100
-       */
-      remainingTotalKurus: number;
-      /**
-       * @description Sum of line totals minus discounts, in kuruş
-       * @example 17100
-       */
-      totalKurus: number;
-      /** @description VAT breakdown per rate group on the discounted bill total (VAT-inclusive, Phase 10 D5). Additive; consumers without it ignore it. */
-      vatBreakdown?: components["schemas"]["VatBreakdownLineDto"][];
-      /** @description Recorded cash-register fiscal result attempts for this bill (13.4). Additive; consumers without it ignore it. */
-      fiscalRecords?: components["schemas"]["FiscalRecordDto"][];
-      /**
-       * @example DINE_IN
-       * @enum {string}
-       */
-      billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
-      /**
-       * @description Optional short label (for example the customer name for a take-away); null when none was given
-       * @example John Doe
-       */
-      label: Record<string, never> | null;
-      /** Format: date-time */
-      openedAt: string;
-      /**
-       * @description Elapsed seconds from openedAt to now (when OPEN) or to closedAt/cancelledAt.
-       * @example 1845
-       */
-      openDurationSeconds?: number;
-      /**
-       * Format: uuid
-       * @description User who opened the bill, when known.
-       */
-      openedByUserId?: Record<string, never> | null;
-      /**
-       * @description Name snapshot of the user who opened the bill, when known.
-       * @example Ada Lovelace
-       */
-      openedByUserName?: Record<string, never> | null;
-      /** Format: date-time */
-      closedAt: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description User who closed the bill, when known.
-       */
-      closedByUserId?: Record<string, never> | null;
-      /**
-       * @description Name snapshot of the user who closed the bill, when known.
-       * @example Ada Lovelace
-       */
-      closedByUserName?: Record<string, never> | null;
-      /**
-       * Format: date-time
-       * @description Client-reported open time (11.2), when provided.
-       */
-      openedOccurredAt: Record<string, never> | null;
-      /**
-       * Format: date-time
-       * @description Client-reported close time (11.2), when provided; used for report day bucketing.
-       */
-      closedOccurredAt: Record<string, never> | null;
-      /** @description Why the bill was cancelled; set only on a cancelled bill */
-      cancellationReason: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description The user who cancelled the bill, if it was cancelled
-       */
-      cancelledByUserId: Record<string, never> | null;
-      /**
-       * @description Name snapshot of the user who cancelled the bill, when known.
-       * @example Ada Lovelace
-       */
-      cancelledByUserName?: Record<string, never> | null;
-      /** Format: date-time */
-      cancelledAt: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    ListBillsResponseDto: {
-      data: components["schemas"]["BillDto"][];
-      meta: components["schemas"]["OrderListMetaDto"];
-    };
-    AddBillItemRequestDto: {
-      /**
-       * Format: uuid
-       * @description The product to add; omit when barcode is given
-       */
-      productId?: string;
-      /**
-       * @description A barcode of the product (EAN-8/EAN-13/UPC-A with a valid check digit, or an internal code). Exactly one of productId and barcode is required.
-       * @example 4006381333931
-       */
-      barcode?: string;
-      /** @example 2 */
-      quantity: number;
-      /**
-       * @description Optional note for this line. Trimmed before storing; a blank note means no note, and control characters are rejected.
-       * @example no sugar
-       */
-      note?: Record<string, never>;
-    };
-    BulkRemoveBillItemsRequestDto: {
-      /** @description Bill item UUIDs to remove atomically. */
-      itemIds: string[];
-    };
-    MoveBillRequestDto: {
-      /**
-       * Format: uuid
-       * @description The free, active table to move the bill to
-       */
-      tableId: string;
-    };
-    MergeBillRequestDto: {
-      /**
-       * Format: uuid
-       * @description The target open bill to merge this bill into.
-       */
-      targetBillId: string;
-      /** @description The target bill version the client last saw (from If-Match). */
-      targetVersion?: number;
-    };
-    CancelBillRequestDto: {
-      /** @example Customer left */
-      reason: string;
-    };
-    CloseBillRequestDto: {
-      /**
-       * @example CASH
-       * @enum {string}
-       */
-      paymentMethod?: "CASH" | "CARD";
-      /**
-       * Format: date-time
-       * @description Client-reported close time (11.2). Stored beside server time and used for report day bucketing in the business timezone.
-       */
-      occurredAt?: string;
-    };
-    ApplyBillDiscountRequestDto: {
-      /**
-       * Format: uuid
-       * @description The line to discount; omitted means the whole bill
-       */
-      billItemId?: string;
-      /**
-       * @description Percent discount in basis points (10000 = 100%)
-       * @example 1000
-       */
-      percentBasisPoints?: number;
-      /**
-       * @description Fixed discount amount in kurus
-       * @example 500
-       */
-      amountKurus?: number;
-      /** @example Loyalty */
-      reason: string;
-    };
-    RecordBillPaymentRequestDto: {
-      /**
-       * @example CASH
-       * @enum {string}
-       */
-      method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
-      /**
-       * @description Payment amount in kurus; for CASH without tenderedKurus, this is the cash handed over
-       * @example 10000
-       */
-      amountKurus: number;
-      /**
-       * @description For CASH only: RETURN_CHANGE records excess as returned change; KEEP_AS_CREDIT retains it for later items. If omitted, legacy behavior applies: explicit tenderedKurus returns change, otherwise excess becomes credit.
-       * @example RETURN_CHANGE
-       * @enum {string}
-       */
-      cashSettlement?: "RETURN_CHANGE" | "KEEP_AS_CREDIT";
-      /**
-       * @description Cash handed over, in kurus; CASH payments only
-       * @example 20000
-       */
-      tenderedKurus?: number;
-      /**
-       * @description Optional short terminal reference; never a card number (PAN/CVV)
-       * @example AUTH1234
-       */
-      terminalReference?: string;
-      /**
-       * Format: date-time
-       * @description Client-reported payment time (11.2). Stored beside server time; rejected when outside the allowed window.
-       */
-      occurredAt?: string;
-    };
-    VoidBillPaymentRequestDto: {
-      /** @example Recorded twice */
-      reason: string;
-    };
-    SendBillItemDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * @description Name snapshot at add time
-       * @example Latte
-       */
-      productName: string;
-      /** @example 2 */
-      quantity: number;
-      /**
-       * @description Optional note for this line, trimmed at add time
-       * @example no sugar
-       */
-      note?: Record<string, never> | null;
-    };
-    SendBillStationDto: {
-      /**
-       * @description Kitchen/bar station this group prints to.
-       * @example KITCHEN
-       * @enum {string}
-       */
-      station: "KITCHEN" | "BAR";
-      items: components["schemas"]["SendBillItemDto"][];
-    };
-    SendBillResponseDto: {
-      /** @description Ticket lines grouped by kitchen/bar station. */
-      stations: components["schemas"]["SendBillStationDto"][];
-      bill: components["schemas"]["BillDto"];
-    };
-    BillAuditLogDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      billId: string;
-      /** @enum {string} */
-      action:
-        | "BILL_OPENED"
-        | "ITEM_ADDED"
-        | "ITEM_REMOVED"
-        | "ITEMS_BULK_REMOVED"
-        | "BILL_SENT"
-        | "DISCOUNT_APPLIED"
-        | "DISCOUNT_REMOVED"
-        | "PAYMENT_RECORDED"
-        | "PAYMENT_VOIDED"
-        | "BILL_MOVED"
-        | "BILL_MERGED"
-        | "BILL_CLOSED"
-        | "BILL_CANCELLED"
-        | "TABLES_LINKED"
-        | "TABLES_UNLINKED";
-      /** Format: uuid */
-      actorUserId: Record<string, never> | null;
-      /** @example Ada Lovelace */
-      actorUserName: Record<string, never> | null;
-      details?: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    ListBillAuditLogsResponseDto: {
-      data: components["schemas"]["BillAuditLogDto"][];
-      meta: components["schemas"]["OrderListMetaDto"];
-    };
-    CreateReceiptRequestDto: {
-      /**
-       * @example BILL_SUMMARY
-       * @enum {string}
-       */
-      kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
-    };
-    ReceiptLineDto: {
-      /** Format: uuid */
-      productId: Record<string, never> | null;
-      /**
-       * @description Name snapshot at print time
-       * @example Latte
-       */
-      productName: string;
-      /**
-       * @description Price snapshot in kurus (VAT-inclusive)
-       * @example 9500
-       */
-      unitPriceKurus: number;
-      /**
-       * @description VAT rate percent snapshot at print time
-       * @example 10
-       */
-      vatRatePercent: number;
-      /** @example 2 */
-      quantity: number;
-      /** @example no sugar */
-      note?: Record<string, never> | null;
-      /**
-       * @description unitPriceKurus * quantity
-       * @example 19000
-       */
-      lineTotalKurus: number;
-    };
-    ReceiptDiscountDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      billItemId: Record<string, never> | null;
-      /**
-       * @example PERCENT
-       * @enum {string}
-       */
-      kind: "PERCENT" | "FIXED";
-      /** @example 1000 */
-      percentBasisPoints?: Record<string, never> | null;
-      /** @example 500 */
-      fixedAmountKurus?: Record<string, never> | null;
-      /**
-       * @description Amount this discount removes, in kurus
-       * @example 1900
-       */
-      appliedAmountKurus: number;
-      /**
-       * @description Why the discount was given
-       * @example Loyalty
-       */
-      reason: string;
-      /**
-       * Format: uuid
-       * @description User who applied the discount
-       */
-      createdByUserId: string;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    ReceiptPaymentDto: {
-      /** Format: uuid */
-      id: string;
-      /**
-       * @example CASH
-       * @enum {string}
-       */
-      method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
-      /**
-       * @description Amount applied to the bill, in kurus
-       * @example 10000
-       */
-      amountKurus: number;
-      /** @example 20000 */
-      tenderedKurus?: Record<string, never> | null;
-      /** @example 10000 */
-      changeDueKurus?: Record<string, never> | null;
-      /** @example AUTH1234 */
-      terminalReference?: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description User who recorded the payment
-       */
-      createdByUserId: string;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      voidedAt?: Record<string, never> | null;
-      voidReason?: Record<string, never> | null;
-    };
-    ReceiptSnapshotDto: {
-      /** Format: uuid */
-      billId: string;
-      /**
-       * @example CLOSED
-       * @enum {string}
-       */
-      status: "OPEN" | "CLOSED" | "CANCELLED";
-      /**
-       * @example DINE_IN
-       * @enum {string}
-       */
-      billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
-      /** @example John Doe */
-      label: Record<string, never> | null;
-      /** @example TRY */
-      currency: string;
-      /**
-       * @description Sum of line totals in kurus, before discounts
-       * @example 19000
-       */
-      subtotalKurus: number;
-      /**
-       * @description Total removed by discounts, in kurus
-       * @example 1900
-       */
-      discountTotalKurus: number;
-      /**
-       * @description Sum of non-voided payment amounts applied, in kurus
-       * @example 10000
-       */
-      paidTotalKurus: number;
-      /**
-       * @description Sum of cash change over non-voided cash payments, in kurus
-       * @example 2900
-       */
-      changeDueKurus: number;
-      /**
-       * @description Sum of line totals minus discounts, in kurus
-       * @example 17100
-       */
-      totalKurus: number;
-      lines?: components["schemas"]["ReceiptLineDto"][];
-      discounts?: components["schemas"]["ReceiptDiscountDto"][];
-      payments?: components["schemas"]["ReceiptPaymentDto"][];
-      /** @description Legal profile of the business (legalName, taxOffice, address, phone, receiptFooter). No tax or identity number is stored. */
-      legalProfile?: Record<string, never> | null;
-      /**
-       * Format: date-time
-       * @example 2026-12-16T18:32:00Z
-       */
-      printedAt: string;
-    };
-    ReceiptDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /**
-       * @description Gapless receipt number within the business
-       * @example 1
-       */
-      receiptNo: number;
-      /**
-       * @example BILL_SUMMARY
-       * @enum {string}
-       */
-      kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
-      snapshot: components["schemas"]["ReceiptSnapshotDto"];
-      /**
-       * @description Fixed-width plain-text rendering (32 or 42 columns, Turkish-safe). Provided for GET endpoints.
-       * @example === receipt text ===
-       */
-      renderedText: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description User who created the receipt
-       */
-      createdByUserId: string;
-      /**
-       * @description How many times this receipt has been printed
-       * @example 1
-       */
-      printCount: number;
-      /**
-       * Format: date-time
-       * @description When this receipt was last reprinted; null when never reprinted
-       */
-      reprintedAt?: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description The user who last reprinted this receipt
-       */
-      reprintedByUserId?: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    ListReceiptsResponseDto: {
-      data: components["schemas"]["ReceiptDto"][];
-      /** @example 1 */
-      total: number;
-    };
-    FiscalLineDto: {
-      /** @example Latte */
-      productName: string;
-      /** @example 2 */
-      quantity: number;
-      /**
-       * @description Unit price in kurus (VAT-inclusive)
-       * @example 9500
-       */
-      unitPriceKurus: number;
-      /**
-       * @description VAT rate percent
-       * @example 10
-       */
-      vatRatePercent: number;
-      /**
-       * @description unitPriceKurus * quantity
-       * @example 19000
-       */
-      lineTotalKurus: number;
-    };
-    FiscalDiscountDto: {
-      /** @example Loyalty */
-      reason: string;
-      /**
-       * @description Discount amount applied, in kurus
-       * @example 1900
-       */
-      amountKurus: number;
-    };
-    FiscalPaymentDto: {
-      /**
-       * @example CASH
-       * @enum {string}
-       */
-      method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
-      /**
-       * @description Amount applied to the bill, in kurus
-       * @example 10000
-       */
-      amountKurus: number;
-    };
-    FiscalDocumentResultDto: {
-      /**
-       * Format: uuid
-       * @description Opaque sale reference
-       */
-      saleId: string;
-      /** @example Kahve Dükkanı */
-      businessName?: Record<string, never> | null;
-      /** @example Vergi Dairesi */
-      taxOffice?: Record<string, never> | null;
-      /** @example Cadde Sokak No:1 */
-      address?: Record<string, never> | null;
-      /** @example TRY */
-      currency: string;
-      lines: components["schemas"]["FiscalLineDto"][];
-      discounts: components["schemas"]["FiscalDiscountDto"][];
-      payments: components["schemas"]["FiscalPaymentDto"][];
-      vatBreakdown: components["schemas"]["VatBreakdownLineDto"][];
-      /**
-       * @description Sum of line totals in kurus, before discounts
-       * @example 19000
-       */
-      subtotalKurus: number;
-      /**
-       * @description Total removed by discounts, in kurus
-       * @example 1900
-       */
-      discountTotalKurus: number;
-      /**
-       * @description Sum of non-voided payment amounts applied, in kurus
-       * @example 10000
-       */
-      paidTotalKurus: number;
-      /**
-       * @description Sum of cash change over non-voided cash payments, in kurus
-       * @example 2900
-       */
-      changeDueKurus: number;
-      /**
-       * @description Sum of line totals minus discounts, in kurus
-       * @example 17100
-       */
-      totalKurus: number;
-      /**
-       * Format: date-time
-       * @example 2026-12-16T18:32:00Z
-       */
-      printedAt: string;
-      /**
-       * @description Set only by the test mock; never present on real adapter output.
-       * @example TEST - MALI DEGERI YOKTUR
-       */
-      testMarking?: Record<string, never>;
-    };
-    RecordFiscalResultRequestDto: {
-      /**
-       * @description Vendor adapter key (letters, digits, hyphen, underscore).
-       * @example ingenico
-       */
-      vendorKey: string;
-      /**
-       * @description Cash register serial number.
-       * @example ING-2026-0001
-       */
-      deviceSerial: string;
-      /**
-       * @description Required when status is OK; omit on FAILED.
-       * @example 0042
-       */
-      fiscalReceiptNo?: Record<string, never> | null;
-      /**
-       * @description Required when status is OK; omit on FAILED.
-       * @example 0015
-       */
-      zNo?: Record<string, never> | null;
-      /**
-       * Format: date-time
-       * @description Timestamp when the register issued or attempted the receipt.
-       * @example 2026-12-17T00:15:00.000Z
-       */
-      issuedAt: string;
-      /**
-       * @example OK
-       * @enum {string}
-       */
-      status: "OK" | "FAILED";
-      /**
-       * @description Required when status is FAILED; omit on OK.
-       * @example PRINTER_OUT_OF_PAPER
-       */
-      errorCode?: Record<string, never> | null;
-      /**
-       * @description Optional safe error detail when status is FAILED.
-       * @example Paper roll empty
-       */
-      errorMessage?: Record<string, never> | null;
-    };
-    InvoiceBuyerDto: {
-      /**
-       * @description Buyer display or legal name.
-       * @example Ayse Yilmaz
-       */
-      name: string;
-      /**
-       * @description Optional buyer email for e-Archive delivery.
-       * @example ayse@example.com
-       */
-      email?: string;
-      /**
-       * @description Optional buyer address.
-       * @example Moda Cad. No: 12, Kadikoy, Istanbul
-       */
-      address?: string;
-    };
-    CreateInvoiceRequestDto: {
-      buyer: components["schemas"]["InvoiceBuyerDto"];
-      /**
-       * @description Optional e-Document type. Only E_ARCHIVE is supported until Phase 14.0.
-       * @default E_ARCHIVE
-       * @enum {string}
-       */
-      documentType: "E_ARCHIVE";
-    };
-    InvoiceBuyerResponseDto: {
-      /** @example Ayse Yilmaz */
-      name: string;
-      /** @example ayse@example.com */
-      email?: Record<string, never> | null;
-      /** @example Moda Cad. No: 12, Kadikoy, Istanbul */
-      address?: Record<string, never> | null;
-    };
-    InvoiceRequestDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** Format: uuid */
-      billId: string;
-      /**
-       * @example E_ARCHIVE
-       * @enum {string}
-       */
-      documentType: "E_ARCHIVE";
-      /**
-       * @example QUEUED
-       * @enum {string}
-       */
-      status: "QUEUED" | "SENT" | "ACCEPTED" | "FAILED";
-      buyer: components["schemas"]["InvoiceBuyerResponseDto"];
-      /** @example MOCK-EDOC-... */
-      providerReference?: Record<string, never> | null;
-      /**
-       * @description Link to the issued e-Document once accepted by the provider.
-       * @example https://mock-edocuments.invalid/documents/MOCK-EDOC-...
-       */
-      documentUrl?: Record<string, never> | null;
-      /** Format: date-time */
-      issuedAt?: Record<string, never> | null;
-      /**
-       * @description Present when issued by the test/mock provider.
-       * @example TEST - MALI DEGERI YOKTUR
-       */
-      testMarking?: Record<string, never> | null;
-      /** @example EDOCUMENT_UNAVAILABLE */
-      errorCode?: Record<string, never> | null;
-      /** @example The e-Document integrator could not be reached. */
-      errorMessage?: Record<string, never> | null;
-      /** @example 1 */
-      attempts: number;
-      /** Format: date-time */
-      sentAt?: Record<string, never> | null;
-      /** Format: date-time */
-      acceptedAt?: Record<string, never> | null;
-      /** Format: date-time */
-      failedAt?: Record<string, never> | null;
-      /** Format: date-time */
-      retriedAt?: Record<string, never> | null;
-      /** Format: uuid */
-      createdByUserId: string;
-      /** Format: uuid */
-      retriedByUserId?: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      updatedAt: string;
-    };
-    ListInvoiceRequestsResponseDto: {
-      data: components["schemas"]["InvoiceRequestDto"][];
-    };
-    TableRequestItemDto: {
-      /** Format: uuid */
-      productId?: string;
-      /** @example 8690000000001 */
-      barcode?: string;
-      /** @example 2 */
-      quantity: number;
-    };
-    CreateTableRequestRequestDto: {
-      /** @enum {string} */
-      type: "SERVICE" | "ADD_ITEMS";
-      /** Format: uuid */
-      tableId: string;
-      /** Format: uuid */
-      billId?: string | null;
-      /** @example Masa su istiyor */
-      note: string;
-      items?: components["schemas"]["TableRequestItemDto"][];
-    };
-    TableRequestDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      tableId: string;
-      /** Format: uuid */
-      billId: Record<string, never> | null;
-      /** @enum {string} */
-      type: "SERVICE" | "ADD_ITEMS";
-      /** @enum {string} */
-      status: "PENDING" | "ACCEPTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
-      note: Record<string, never> | null;
-      items: components["schemas"]["TableRequestItemDto"][] | null;
-      /** Format: uuid */
-      createdByUserId: string;
-      /** Format: uuid */
-      handledByUserId: Record<string, never> | null;
-      rejectionReason: Record<string, never> | null;
-      version: number;
-      /** Format: date-time */
-      createdAt: string;
-      /** Format: date-time */
-      acceptedAt: Record<string, never> | null;
-      /** Format: date-time */
-      completedAt: Record<string, never> | null;
-      /** Format: date-time */
-      rejectedAt: Record<string, never> | null;
-      /** Format: date-time */
-      cancelledAt: Record<string, never> | null;
-    };
-    ListTableRequestsResponseDto: {
-      data: components["schemas"]["TableRequestDto"][];
-      meta: components["schemas"]["OrderListMetaDto"];
-    };
-    TableActivityDto: {
-      /** Format: uuid */
-      id: string;
-      /** @enum {string} */
-      action:
-        "BILL_MOVED" | "BILL_TRANSFERRED" | "TABLES_LINKED" | "TABLES_UNLINKED";
-      /** Format: uuid */
-      actorUserId: Record<string, never> | null;
-      /** @example Ada Lovelace */
-      actorUserName: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description The bill the action moved or transferred, when there is one
-       */
-      billId: Record<string, never> | null;
-      /**
-       * Format: uuid
-       * @description The table group, for link and unlink actions
-       */
-      groupId: Record<string, never> | null;
-      /** @description Every table the action touched */
-      tableIds: unknown[][];
-      /** @description Table ids with name snapshots taken when the action happened, and other action details */
-      details?: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    ListTableActivityResponseDto: {
-      data: components["schemas"]["TableActivityDto"][];
-      meta: components["schemas"]["OrderListMetaDto"];
-    };
-    BillVersionRefDto: {
-      /** Format: uuid */
-      billId: string;
-      /** @example 3 */
-      version: number;
-    };
-    CreateTableGroupRequestDto: {
-      /**
-       * Format: uuid
-       * @description The table where the action started. It becomes the anchor of the shared bill.
-       */
-      tableId: string;
-      /** @description The other tables to link. A table already in a group brings its whole group. */
-      tableIds: unknown[][];
-      /** @description The id and version of every open bill on these tables that the client saw. Any difference answers 409 VERSION_CONFLICT. */
-      billVersions?: components["schemas"]["BillVersionRefDto"][];
-    };
-    TableGroupDto: {
-      /** Format: uuid */
-      id: string;
-      /**
-       * @description Send it back as If-Match when unlinking
-       * @example 1
-       */
-      version: number;
-      /** @description Every table in the group, in the order they joined */
-      tableIds: unknown[][];
-      /** Format: uuid */
-      createdByUserId: Record<string, never> | null;
-      /** @example Ada Lovelace */
-      createdByUserName: Record<string, never> | null;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    TableGroupResponseDto: {
-      group: components["schemas"]["TableGroupDto"];
-      bill: components["schemas"]["BillDto"] | null;
-    };
-    UnlinkPreviewTableDto: {
-      /** Format: uuid */
-      tableId: string;
-      /**
-       * @description KEEPS_BILL: the kept table keeps the shared bill. CLOSES_BILL: nothing is left for the kept table, so the shared bill closes. NEW_BILL: the table gets its own bill back. FREE: the table has nothing of its own and is free.
-       * @enum {string}
-       */
-      outcome: "KEEPS_BILL" | "CLOSES_BILL" | "NEW_BILL" | "FREE";
-      /** @example 9500 */
-      totalKurus: number;
-      /** @example 5000 */
-      paidTotalKurus: number;
-      /** @example 4500 */
-      remainingTotalKurus: number;
-    };
-    UnlinkPreviewDto: {
-      /** Format: uuid */
-      groupId: string;
-      /** @description Send it back as If-Match when unlinking */
-      groupVersion: number;
-      /** Format: uuid */
-      keepTableId: string;
-      /** @description False when unlinking would answer 409 UNLINK_PAYMENT_EXCEEDS_BILL. */
-      allowed: boolean;
-      refusedTableIds: unknown[][];
-      tables: components["schemas"]["UnlinkPreviewTableDto"][];
-    };
-    UnlinkTableGroupRequestDto: {
-      /**
-       * Format: uuid
-       * @description The member that keeps the shared bill with everything added while linked.
-       */
-      keepTableId: string;
-    };
-    UnlinkTableGroupResponseDto: {
-      /** Format: uuid */
-      groupId: string;
-      tableIds: unknown[][];
-      /** @description The shared bill (now on keepTableId, or CLOSED) and each new bill. Empty when the group had no bill. */
-      bills: components["schemas"]["BillDto"][];
-    };
-    BillTypeCountDto: {
-      /**
-       * @example DINE_IN
-       * @enum {string}
-       */
-      billType: "DINE_IN" | "TAKEAWAY" | "COUNTER";
-      /**
-       * @description Closed bills of this type
-       * @example 12
-       */
-      count: number;
-    };
-    DailyProductSalesDto: {
-      /**
-       * Format: uuid
-       * @description The product, if it was known at sale time
-       */
-      productId: Record<string, never> | null;
-      /**
-       * @description Name snapshot at sale time
-       * @example Latte
-       */
-      productName: string;
-      /**
-       * @description Units sold that day
-       * @example 12
-       */
-      quantity: number;
-      /**
-       * @description Revenue in kuruş
-       * @example 114000
-       */
-      totalKurus: number;
-    };
-    DailyReportDto: {
-      /**
-       * @description Calendar day (UTC)
-       * @example 2026-12-05
-       */
-      date: string;
-      /** @example TRY */
-      currency: string;
-      /**
-       * @description Sum of closed bills in kuruş
-       * @example 114000
-       */
-      totalKurus: number;
-      /**
-       * @description Number of closed bills
-       * @example 12
-       */
-      billCount: number;
-      /** @description Closed bill counts per bill type (12.3, additive; legacy days may be empty) */
-      billTypeCounts: components["schemas"]["BillTypeCountDto"][];
-      products: components["schemas"]["DailyProductSalesDto"][];
-    };
-    PaymentMethodReportDto: {
-      /**
-       * @example CASH
-       * @enum {string}
-       */
-      method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
-      /**
-       * @description Total amount in kuruş for this method
-       * @example 57000
-       */
-      totalKurus: number;
-      /**
-       * @description Total VAT in kuruş for this method
-       * @example 517
-       */
-      vatKurus: number;
-      /**
-       * @description Total discount in kuruş for this method
-       * @example 100
-       */
-      discountKurus: number;
-    };
-    DailyReportRangeDto: {
-      /**
-       * @description Start date inclusive
-       * @example 2026-12-01
-       */
-      from: string;
-      /**
-       * @description End date inclusive
-       * @example 2026-12-31
-       */
-      to: string;
-      /**
-       * @description Grand total in kuruş
-       * @example 114000
-       */
-      grandTotalKurus: number;
-      /**
-       * @description Grand total bill count
-       * @example 12
-       */
-      grandBillCount: number;
-      /** @description Totals per payment method (additive; unknown methods ignored) */
-      paymentMethodTotals: components["schemas"]["PaymentMethodReportDto"][];
-      /** @description Closed bill counts per bill type over the range (12.3, additive) */
-      billTypeTotals: components["schemas"]["BillTypeCountDto"][];
-      /**
-       * @description Total VAT in kuruş across all bills
-       * @example 1727
-       */
-      totalVatKurus: number;
-      /**
-       * @description Total discount in kuruş across all bills
-       * @example 500
-       */
-      totalDiscountKurus: number;
-    };
-    HourlyBucketDto: {
-      /**
-       * @description Hour of the day in the business timezone (00-23)
-       * @example 14
-       */
-      hour: number;
-      /**
-       * @description Closed-bill revenue in kuruş for this hour
-       * @example 19000
-       */
-      totalKurus: number;
-      /**
-       * @description Closed bills in this hour
-       * @example 1
-       */
-      billCount: number;
-      /**
-       * @description Total removed by discounts in this hour, in kuruş
-       * @example 1900
-       */
-      discountTotalKurus: number;
-      /**
-       * @description Total VAT in this hour, in kuruş
-       * @example 1727
-       */
-      vatTotalKurus: number;
-    };
-    TableOccupancyDto: {
-      /**
-       * @description Active tables in the business
-       * @example 6
-       */
-      totalTables: number;
-      /**
-       * @description Active tables with an open bill
-       * @example 2
-       */
-      occupiedTables: number;
-      /**
-       * @description Active tables without an open bill
-       * @example 4
-       */
-      freeTables: number;
-    };
-    HourlySalesDto: {
-      /**
-       * @description Requested business day, YYYY-MM-DD
-       * @example 2026-12-05
-       */
-      date: string;
-      /**
-       * @description IANA timezone used for bucketing
-       * @example Europe/Istanbul
-       */
-      timezone: string;
-      /** @description 24 hourly buckets (00-23), zeros for hours without sales */
-      buckets: components["schemas"]["HourlyBucketDto"][];
-      tableOccupancy: components["schemas"]["TableOccupancyDto"];
-    };
-    CreateStaffInviteRequestDto: {
-      /**
-       * @example CASHIER
-       * @enum {string}
-       */
-      role: "CASHIER" | "WAITER";
-    };
-    StaffInviteDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** @description Single-use invite code. Returned once and stored hashed. */
-      code: string;
-      /**
-       * @example CASHIER
-       * @enum {string}
-       */
-      role: "CASHIER" | "WAITER";
-      /** Format: date-time */
-      expiresAt: string;
-    };
-    RedeemStaffInviteRequestDto: {
-      /** @description The code returned when the invite was created */
-      code: string;
-      /** @example Mehmet Kaya */
-      name: string;
-      /** @example mehmet@cafemavi.com */
-      email: string;
-      /** @example correct horse battery */
-      password: string;
-    };
-    StaffMemberDto: {
-      /**
-       * Format: uuid
-       * @description UUIDv7
-       */
-      id: string;
-      /** @example Mehmet Kaya */
-      name: string;
-      /** @example mehmet@cafemavi.com */
-      email: string;
-      /**
-       * @example CASHIER
-       * @enum {string}
-       */
-      role: "OWNER" | "CASHIER" | "WAITER";
-      /** @description Inactive staff can no longer sign in. */
-      isActive: boolean;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    StaffListMetaDto: {
-      /** @description Pass as `cursor` to read the next page */
-      nextCursor: string | null;
-      /** @example false */
-      hasMore: boolean;
-    };
-    ListStaffMembersResponseDto: {
-      data: components["schemas"]["StaffMemberDto"][];
-      meta: components["schemas"]["StaffListMetaDto"];
-    };
-    ChangeStaffRoleRequestDto: {
-      /**
-       * @example WAITER
-       * @enum {string}
-       */
-      role: "CASHIER" | "WAITER";
-    };
-    UpdateMemberPermissionsRequestDto: {
-      /** @description Set explicit permissions for this staff member, or null to inherit their role permissions. */
-      permissionsOverride?:
-        | (
-            | "TABLES_READ"
-            | "TABLES_WRITE"
-            | "TABLES_LINK"
-            | "CATALOG_READ"
-            | "CATALOG_WRITE"
-            | "STOCK_READ"
-            | "STOCK_ADJUST"
-            | "QR_MENUS_READ"
-            | "QR_MENUS_WRITE"
-            | "BILLS_READ"
-            | "BILLS_OPEN"
-            | "BILLS_ADD_ITEMS"
-            | "BILLS_REMOVE_ITEMS"
-            | "BILLS_SEND_KITCHEN"
-            | "BILLS_MOVE"
-            | "BILLS_MERGE"
-            | "BILLS_DISCOUNT"
-            | "BILLS_PAYMENT"
-            | "BILLS_VOID_PAYMENT"
-            | "BILLS_CLOSE"
-            | "BILLS_CANCEL"
-            | "RECEIPTS_READ"
-            | "RECEIPTS_CREATE"
-            | "RECEIPTS_REPRINT"
-            | "FISCAL_READ"
-            | "FISCAL_WRITE"
-            | "INVOICES_READ"
-            | "INVOICES_WRITE"
-            | "TABLE_REQUESTS_READ"
-            | "TABLE_REQUESTS_CREATE"
-            | "TABLE_REQUESTS_HANDLE"
-            | "TABLE_ACTIVITY_READ"
-            | "REPORTS_READ"
-          )[]
-        | null;
-      /** @description When true, this member can log in and use POS routes even outside working hours. */
-      bypassWorkingHours?: boolean;
-    };
-    MemberPermissionsDto: {
-      /** Format: uuid */
-      memberId: string;
-      /** Format: uuid */
-      userId: string;
-      /** @enum {string} */
-      role: "CASHIER" | "WAITER";
-      /** @description Explicit member override, or null when inheriting role permissions. */
-      permissionsOverride:
-        | (
-            | "TABLES_READ"
-            | "TABLES_WRITE"
-            | "TABLES_LINK"
-            | "CATALOG_READ"
-            | "CATALOG_WRITE"
-            | "STOCK_READ"
-            | "STOCK_ADJUST"
-            | "QR_MENUS_READ"
-            | "QR_MENUS_WRITE"
-            | "BILLS_READ"
-            | "BILLS_OPEN"
-            | "BILLS_ADD_ITEMS"
-            | "BILLS_REMOVE_ITEMS"
-            | "BILLS_SEND_KITCHEN"
-            | "BILLS_MOVE"
-            | "BILLS_MERGE"
-            | "BILLS_DISCOUNT"
-            | "BILLS_PAYMENT"
-            | "BILLS_VOID_PAYMENT"
-            | "BILLS_CLOSE"
-            | "BILLS_CANCEL"
-            | "RECEIPTS_READ"
-            | "RECEIPTS_CREATE"
-            | "RECEIPTS_REPRINT"
-            | "FISCAL_READ"
-            | "FISCAL_WRITE"
-            | "INVOICES_READ"
-            | "INVOICES_WRITE"
-            | "TABLE_REQUESTS_READ"
-            | "TABLE_REQUESTS_CREATE"
-            | "TABLE_REQUESTS_HANDLE"
-            | "TABLE_ACTIVITY_READ"
-            | "REPORTS_READ"
-          )[]
-        | null;
-      effectivePermissions: (
-        | "TABLES_READ"
-        | "TABLES_WRITE"
-        | "TABLES_LINK"
-        | "CATALOG_READ"
-        | "CATALOG_WRITE"
-        | "STOCK_READ"
-        | "STOCK_ADJUST"
-        | "QR_MENUS_READ"
-        | "QR_MENUS_WRITE"
-        | "BILLS_READ"
-        | "BILLS_OPEN"
-        | "BILLS_ADD_ITEMS"
-        | "BILLS_REMOVE_ITEMS"
-        | "BILLS_SEND_KITCHEN"
-        | "BILLS_MOVE"
-        | "BILLS_MERGE"
-        | "BILLS_DISCOUNT"
-        | "BILLS_PAYMENT"
-        | "BILLS_VOID_PAYMENT"
-        | "BILLS_CLOSE"
-        | "BILLS_CANCEL"
-        | "RECEIPTS_READ"
-        | "RECEIPTS_CREATE"
-        | "RECEIPTS_REPRINT"
-        | "FISCAL_READ"
-        | "FISCAL_WRITE"
-        | "INVOICES_READ"
-        | "INVOICES_WRITE"
-        | "TABLE_REQUESTS_READ"
-        | "TABLE_REQUESTS_CREATE"
-        | "TABLE_REQUESTS_HANDLE"
-        | "TABLE_ACTIVITY_READ"
-        | "REPORTS_READ"
-      )[];
-      bypassWorkingHours: boolean;
-    };
-    PermissionCatalogItemDto: {
-      /** @enum {string} */
-      key:
-        | "TABLES_READ"
-        | "TABLES_WRITE"
-        | "TABLES_LINK"
-        | "CATALOG_READ"
-        | "CATALOG_WRITE"
-        | "STOCK_READ"
-        | "STOCK_ADJUST"
-        | "QR_MENUS_READ"
-        | "QR_MENUS_WRITE"
-        | "BILLS_READ"
-        | "BILLS_OPEN"
-        | "BILLS_ADD_ITEMS"
-        | "BILLS_REMOVE_ITEMS"
-        | "BILLS_SEND_KITCHEN"
-        | "BILLS_MOVE"
-        | "BILLS_MERGE"
-        | "BILLS_DISCOUNT"
-        | "BILLS_PAYMENT"
-        | "BILLS_VOID_PAYMENT"
-        | "BILLS_CLOSE"
-        | "BILLS_CANCEL"
-        | "RECEIPTS_READ"
-        | "RECEIPTS_CREATE"
-        | "RECEIPTS_REPRINT"
-        | "FISCAL_READ"
-        | "FISCAL_WRITE"
-        | "INVOICES_READ"
-        | "INVOICES_WRITE"
-        | "TABLE_REQUESTS_READ"
-        | "TABLE_REQUESTS_CREATE"
-        | "TABLE_REQUESTS_HANDLE"
-        | "TABLE_ACTIVITY_READ"
-        | "REPORTS_READ";
-      /** @example Bills */
-      group: string;
-      /** @example Apply or remove bill/line discounts */
-      description: string;
-    };
-    PermissionCatalogResponseDto: {
-      permissions: components["schemas"]["PermissionCatalogItemDto"][];
-      /** @description Default permissions per role before business customization. */
-      defaults: Record<string, never>;
-    };
-    RolePermissionConfigDto: {
-      /** @enum {string} */
-      role: "CASHIER" | "WAITER";
-      permissions: (
-        | "TABLES_READ"
-        | "TABLES_WRITE"
-        | "TABLES_LINK"
-        | "CATALOG_READ"
-        | "CATALOG_WRITE"
-        | "STOCK_READ"
-        | "STOCK_ADJUST"
-        | "QR_MENUS_READ"
-        | "QR_MENUS_WRITE"
-        | "BILLS_READ"
-        | "BILLS_OPEN"
-        | "BILLS_ADD_ITEMS"
-        | "BILLS_REMOVE_ITEMS"
-        | "BILLS_SEND_KITCHEN"
-        | "BILLS_MOVE"
-        | "BILLS_MERGE"
-        | "BILLS_DISCOUNT"
-        | "BILLS_PAYMENT"
-        | "BILLS_VOID_PAYMENT"
-        | "BILLS_CLOSE"
-        | "BILLS_CANCEL"
-        | "RECEIPTS_READ"
-        | "RECEIPTS_CREATE"
-        | "RECEIPTS_REPRINT"
-        | "FISCAL_READ"
-        | "FISCAL_WRITE"
-        | "INVOICES_READ"
-        | "INVOICES_WRITE"
-        | "TABLE_REQUESTS_READ"
-        | "TABLE_REQUESTS_CREATE"
-        | "TABLE_REQUESTS_HANDLE"
-        | "TABLE_ACTIVITY_READ"
-        | "REPORTS_READ"
-      )[];
-      /** @description When true (and business workingHoursEnabled is true), this role is blocked outside working hours. */
-      enforceWorkingHours: boolean;
-      /** @description True when the business has saved custom settings for this role. */
-      isCustomized: boolean;
-    };
-    RolePermissionsListResponseDto: {
-      roles: components["schemas"]["RolePermissionConfigDto"][];
-    };
-    UpdateRolePermissionsRequestDto: {
-      permissions: (
-        | "TABLES_READ"
-        | "TABLES_WRITE"
-        | "TABLES_LINK"
-        | "CATALOG_READ"
-        | "CATALOG_WRITE"
-        | "STOCK_READ"
-        | "STOCK_ADJUST"
-        | "QR_MENUS_READ"
-        | "QR_MENUS_WRITE"
-        | "BILLS_READ"
-        | "BILLS_OPEN"
-        | "BILLS_ADD_ITEMS"
-        | "BILLS_REMOVE_ITEMS"
-        | "BILLS_SEND_KITCHEN"
-        | "BILLS_MOVE"
-        | "BILLS_MERGE"
-        | "BILLS_DISCOUNT"
-        | "BILLS_PAYMENT"
-        | "BILLS_VOID_PAYMENT"
-        | "BILLS_CLOSE"
-        | "BILLS_CANCEL"
-        | "RECEIPTS_READ"
-        | "RECEIPTS_CREATE"
-        | "RECEIPTS_REPRINT"
-        | "FISCAL_READ"
-        | "FISCAL_WRITE"
-        | "INVOICES_READ"
-        | "INVOICES_WRITE"
-        | "TABLE_REQUESTS_READ"
-        | "TABLE_REQUESTS_CREATE"
-        | "TABLE_REQUESTS_HANDLE"
-        | "TABLE_ACTIVITY_READ"
-        | "REPORTS_READ"
-      )[];
-      /** @description Optional. When true, members with this role cannot log in or use POS routes outside business working hours. */
-      enforceWorkingHours?: boolean;
-    };
-    WorkingHoursConfigDto: {
-      /** @description Master switch for business working-hours enforcement. */
-      enabled: boolean;
-      /**
-       * @description Shift start time in HH:mm (business timezone).
-       * @example 09:00
-       */
-      startTime: Record<string, never> | null;
-      /**
-       * @description Shift end time in HH:mm (business timezone). May be earlier than startTime for overnight shifts.
-       * @example 23:00
-       */
-      endTime: Record<string, never> | null;
-      /**
-       * @description Allowed ISO weekdays (1 = Monday .. 7 = Sunday).
-       * @example [
-       *       1,
-       *       2,
-       *       3,
-       *       4,
-       *       5,
-       *       6,
-       *       7
-       *     ]
-       */
-      daysOfWeek: number[];
-      /**
-       * @description Business IANA timezone used to evaluate working hours.
-       * @example Europe/Istanbul
-       */
-      timezone: string;
-    };
-    UpdateWorkingHoursRequestDto: {
-      /** @example true */
-      enabled: boolean;
-      /**
-       * @description Required when enabled=true. Format HH:mm (00:00..23:59).
-       * @example 09:00
-       */
-      startTime?: Record<string, never> | null;
-      /**
-       * @description Required when enabled=true. Format HH:mm (00:00..23:59).
-       * @example 23:00
-       */
-      endTime?: Record<string, never> | null;
-      /**
-       * @description Allowed ISO weekdays (1 = Monday .. 7 = Sunday).
-       * @example [
-       *       1,
-       *       2,
-       *       3,
-       *       4,
-       *       5,
-       *       6,
-       *       7
-       *     ]
-       */
-      daysOfWeek?: number[];
-    };
-    ProfileAvatarDto: {
-      /**
-       * @example latte
-       * @enum {string}
-       */
-      id:
-        | "latte"
-        | "mocha"
-        | "matcha"
-        | "berry"
-        | "citrus"
-        | "ocean"
-        | "lavender"
-        | "sunset";
-      /**
-       * Format: uri
-       * @example https://images.example.com/library/avatars/latte.png
-       */
-      url: string;
-    };
-    ProfileAvatarListMetaDto: {
-      /** @description The default avatar list is not paginated */
-      nextCursor: string | null;
-      /** @example false */
-      hasMore: boolean;
-    };
-    ListProfileAvatarsResponseDto: {
-      data: components["schemas"]["ProfileAvatarDto"][];
-      meta: components["schemas"]["ProfileAvatarListMetaDto"];
-    };
-    ProfileResponseDto: {
-      /** @example Ayse Yilmaz */
-      name: string;
-      /** @example owner@cafemavi.com */
-      email: string;
-      /**
-       * Format: uri
-       * @description Public URL of the uploaded avatar or chosen default; null without one
-       */
-      avatarUrl: Record<string, never> | null;
-      /**
-       * @description Chosen default avatar id; null when another avatar is used
-       * @enum {string|null}
-       */
-      defaultAvatarId:
-        | "latte"
-        | "mocha"
-        | "matcha"
-        | "berry"
-        | "citrus"
-        | "ocean"
-        | "lavender"
-        | "sunset"
-        | null;
-    };
-    UpdateProfileNameDto: {
-      /** @example Ayse Yilmaz */
-      name: string;
-    };
-    SelectDefaultAvatarDto: {
-      /**
-       * @description Id from GET /v1/profile-avatars
-       * @example latte
-       * @enum {string}
-       */
-      defaultAvatarId:
-        | "latte"
-        | "mocha"
-        | "matcha"
-        | "berry"
-        | "citrus"
-        | "ocean"
-        | "lavender"
-        | "sunset";
-    };
-    GenerateProfileImageRequestDto: {
-      /**
-       * @description Short description of the person to show in the avatar
-       * @example Smiling barista with short dark hair
-       */
-      prompt: string;
-    };
-    ProfileImagePreviewDto: {
-      /**
-       * Format: uuid
-       * @description Opaque id used by the confirm route
-       */
-      previewId: string;
-      /**
-       * Format: uri
-       * @description Temporary public URL of the preview object
-       * @example https://images.example.com/previews/avatars/.../....jpg
-       */
-      previewUrl: string;
-      /**
-       * Format: date-time
-       * @description The preview is unusable and deleted after this instant
-       */
-      expiresAt: string;
-    };
-    ConfirmProfileImagePreviewRequestDto: {
-      /**
-       * Format: uuid
-       * @description previewId returned by the generation route
-       */
-      previewId: string;
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+        LoginRequestDto: {
+            /** @example owner@cafemavi.com */
+            email: string;
+            /** @example correct horse battery */
+            password: string;
+            /**
+             * @description Optional label shown when listing sessions
+             * @example tablet
+             */
+            deviceLabel?: string;
+        };
+        AuthBusinessDto: {
+            /**
+             * Format: uuid
+             * @description Business id
+             */
+            businessId: string;
+            /** @example Cafe Mavi */
+            businessName: string;
+            /** @enum {string} */
+            role: "OWNER" | "CASHIER" | "WAITER";
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+        };
+        AuthTokensDto: {
+            /** @description Short-lived JWT access token */
+            accessToken: string;
+            /** @description Opaque refresh token; store it and use it only once */
+            refreshToken: string;
+            /**
+             * Format: uuid
+             * @description Owning session id
+             */
+            sessionId: string;
+            /**
+             * @description Access token lifetime in seconds
+             * @example 900
+             */
+            expiresIn: number;
+            /**
+             * Format: uuid
+             * @description Business the issued tokens act for; null when the account has no business yet
+             */
+            activeBusinessId: Record<string, never> | null;
+            /** @description Every business this account can switch to */
+            businesses: components["schemas"]["AuthBusinessDto"][];
+        };
+        RefreshRequestDto: {
+            /** @description The opaque refresh token issued earlier */
+            refreshToken: string;
+        };
+        ForgotPasswordRequestDto: {
+            /** @example owner@cafemavi.com */
+            email: string;
+        };
+        ForgotPasswordResponseDto: {
+            /** @example If an account matches this email address, a password reset code has been sent. */
+            message: string;
+        };
+        ResetPasswordRequestDto: {
+            /** @example owner@cafemavi.com */
+            email: string;
+            /** @example 123456 */
+            code: string;
+            /** @example new correct horse battery */
+            newPassword: string;
+        };
+        ResetPasswordResponseDto: {
+            /** @example true */
+            success: boolean;
+        };
+        ChangePasswordRequestDto: {
+            /** @description Current password. Only a maximum length applies, so a short wrong guess still reaches the generic credential check instead of a validation error. */
+            currentPassword: string;
+            /** @description New password; same strength rules as registration */
+            newPassword: string;
+        };
+        LogoutRequestDto: {
+            /** @description The opaque refresh token of the session to end */
+            refreshToken: string;
+        };
+        MeResponseDto: {
+            /**
+             * Format: uuid
+             * @description User id
+             */
+            userId: string;
+            /** @example Ayse Yilmaz */
+            userName: string;
+            /** @example owner@cafemavi.com */
+            userEmail: string;
+            /**
+             * @description Role in the active business; null when the account has no business yet
+             * @enum {string|null}
+             */
+            userRole: "OWNER" | "CASHIER" | "WAITER" | null;
+            /**
+             * Format: uuid
+             * @description Active business id; null when the account has no business yet
+             */
+            businessId: Record<string, never> | null;
+            /** @example Cafe Mavi */
+            businessName: Record<string, never> | null;
+            /**
+             * @description Effective business status; null when the account has no business yet
+             * @enum {string|null}
+             */
+            businessStatus: "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED" | null;
+            /**
+             * Format: date-time
+             * @description Paid period end; null when no period was recorded yet
+             */
+            accessEndsAt: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description Active session id
+             */
+            activeSessionId: string;
+            /**
+             * Format: uri
+             * @description Public URL of the uploaded or chosen default avatar; null without one
+             */
+            avatarUrl: Record<string, never> | null;
+            /** @description Chosen default avatar id; null when another avatar is used */
+            defaultAvatarId: Record<string, never> | null;
+            /** @description Effective permissions in the active business, the same list the backend enforces: every key for an owner, the role or member customization for staff, and [] without a business. Clients show or hide actions with it. */
+            permissions: ("TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ")[];
+        };
+        SwitchBusinessRequestDto: {
+            /**
+             * Format: uuid
+             * @description Business id the caller wants the session to act for
+             */
+            businessId: string;
+        };
+        AdminLoginRequestDto: {
+            /** @example admin@pos.example */
+            email: string;
+            /** @example correct horse battery */
+            password: string;
+            /**
+             * @description Optional label shown when listing admin sessions
+             * @example back office
+             */
+            deviceLabel?: string;
+        };
+        AdminAuthTokensDto: {
+            /** @description Short-lived admin JWT access token */
+            accessToken: string;
+            /** @description Opaque refresh token; store it and use it only once */
+            refreshToken: string;
+            /**
+             * Format: uuid
+             * @description Owning admin session id
+             */
+            sessionId: string;
+            /**
+             * @description Access token lifetime in seconds
+             * @example 900
+             */
+            expiresIn: number;
+            /**
+             * Format: uuid
+             * @description Admin user id
+             */
+            adminId: string;
+            /** @example Ada Yilmaz */
+            adminName: string;
+            /** @example admin@pos.example */
+            adminEmail: string;
+        };
+        AdminMeResponseDto: {
+            /**
+             * Format: uuid
+             * @description Admin user id
+             */
+            adminId: string;
+            /** @example Ada Yilmaz */
+            adminName: string;
+            /** @example admin@pos.example */
+            adminEmail: string;
+            /**
+             * Format: uuid
+             * @description Active admin session id
+             */
+            activeSessionId: string;
+        };
+        AdminBusinessMemberDto: {
+            /** Format: uuid */
+            userId: string;
+            /** @example Ayse Yilmaz */
+            userName: string;
+            /** @example owner@cafemavi.com */
+            userEmail: string;
+            /** @enum {string} */
+            role: "OWNER" | "CASHIER" | "WAITER";
+            /** @example true */
+            isActive: boolean;
+        };
+        AdminBusinessDto: {
+            /** Format: uuid */
+            businessId: string;
+            /** @example Cafe Mavi */
+            businessName: string;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+            /** @example 2026-01-15T10:30:00.000Z */
+            closedAt: Record<string, never> | null;
+            members: components["schemas"]["AdminBusinessMemberDto"][];
+        };
+        AdminBusinessListMetaDto: {
+            /** Format: uuid */
+            nextCursor: Record<string, never> | null;
+            /** @example false */
+            hasMore: boolean;
+        };
+        AdminBusinessListResponseDto: {
+            data: components["schemas"]["AdminBusinessDto"][];
+            meta: components["schemas"]["AdminBusinessListMetaDto"];
+        };
+        AdminCloseBusinessRequestDto: {
+            /** @description Required reason for closing */
+            reason: string;
+        };
+        AdminReopenBusinessRequestDto: {
+            /** @description Required reason for reopening */
+            reason: string;
+        };
+        AdminCreateUserRequestDto: {
+            /** @example cashier@cafemavi.com */
+            email: string;
+            /** @example Ahmet Kaya */
+            name: string;
+            /** @enum {string} */
+            role: "CASHIER" | "WAITER";
+            /** @description Required reason for creating the user */
+            reason: string;
+        };
+        AdminCreateUserResponseDto: {
+            /** Format: uuid */
+            userId: string;
+            /** @description One-time temporary password. It is returned only at creation. */
+            temporaryPassword: string;
+        };
+        AdminSubscriptionHistoryItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            source: "IYZICO" | "MANUAL";
+            /** @enum {string} */
+            status: "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+            planCode: string;
+            currentPeriodEnd: string;
+            createdAt: string;
+        };
+        AdminSubscriptionHistoryMetaDto: {
+            /** Format: uuid */
+            nextCursor: Record<string, never> | null;
+            hasMore: boolean;
+        };
+        AdminSubscriptionHistoryResponseDto: {
+            data: components["schemas"]["AdminSubscriptionHistoryItemDto"][];
+            meta: components["schemas"]["AdminSubscriptionHistoryMetaDto"];
+        };
+        AdminManualSubscriptionRequestDto: {
+            durationDays: number;
+            reason: string;
+            /** Format: date-time */
+            startsAt?: string;
+            /** @default false */
+            replace: boolean;
+        };
+        AdminManualSubscriptionReasonRequestDto: {
+            reason: string;
+        };
+        AdminManualSubscriptionDurationRequestDto: {
+            durationDays: number;
+            reason: string;
+        };
+        AdminDeactivateUserRequestDto: {
+            /** @description Required reason for deactivation */
+            reason: string;
+        };
+        PlanDto: {
+            /**
+             * @description Stable plan code used when starting a subscription
+             * @example standard-monthly
+             */
+            code: string;
+            /** @example Cafe Standard */
+            name: string;
+            /** @example Monthly subscription for one cafe. */
+            description: string;
+            /**
+             * @example MONTHLY
+             * @enum {string}
+             */
+            interval: "MONTHLY" | "YEARLY";
+            /**
+             * @description Price in kuruş
+             * @example 29900
+             */
+            priceKurus: number;
+            /**
+             * @example TRY
+             * @enum {string}
+             */
+            currency: "TRY";
+        };
+        PlanListMetaDto: {
+            /** @description Pass as `cursor` to read the next page */
+            nextCursor: string | null;
+            /** @example false */
+            hasMore: boolean;
+        };
+        ListPlansResponseDto: {
+            data: components["schemas"]["PlanDto"][];
+            meta: components["schemas"]["PlanListMetaDto"];
+        };
+        SubscriptionBillingAddressDto: {
+            /** @example Ataturk Caddesi No: 10 */
+            address: string;
+            /** @example Ayse Yilmaz */
+            contactName: string;
+            /** @example Istanbul */
+            city: string;
+            /** @example Turkey */
+            country: string;
+            /** @example 34000 */
+            zipCode?: string;
+        };
+        StartSubscriptionRequestDto: {
+            /**
+             * Format: uuid
+             * @description Business to pay for. The gateway verifies active OWNER membership before using it.
+             */
+            businessId?: string;
+            /** @example cafe-monthly */
+            planCode: string;
+            /**
+             * @description Extend the current paid period instead of starting a second subscription
+             * @example false
+             */
+            renewal?: boolean;
+            /** @example Ayse */
+            name: string;
+            /** @example Yilmaz */
+            surname: string;
+            /** @example owner@cafemavi.com */
+            email: string;
+            /** @example +905554445555 */
+            gsmNumber: string;
+            /**
+             * @description Sent to iyzico for checkout and never stored or logged.
+             * @example 12345678901
+             */
+            identityNumber: string;
+            billingAddress: components["schemas"]["SubscriptionBillingAddressDto"];
+        };
+        CheckoutSessionDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example cafe-monthly */
+            planCode: string;
+            /** @example c6a48036-327e-4808-89d0-d9049b123538 */
+            token: string;
+            /** @description HTML returned by iyzico for its hosted Checkout Form. */
+            checkoutFormContent: string;
+            /** Format: date-time */
+            tokenExpiresAt: string;
+        };
+        CancelSubscriptionRequestDto: {
+            /**
+             * Format: uuid
+             * @description Business to cancel. The gateway verifies active OWNER membership before using it.
+             */
+            businessId?: string;
+        };
+        CheckoutCallbackRequestDto: {
+            /** @description Checkout token posted by iyzico. */
+            token: string;
+        };
+        CheckoutCallbackResponseDto: {
+            /** @example true */
+            received: boolean;
+        };
+        IyzicoSubscriptionWebhookDto: {
+            /** @description Merchant identifier when included. */
+            merchantId?: string;
+            subscriptionReferenceCode: string;
+            orderReferenceCode: string;
+            customerReferenceCode: string;
+            iyziReferenceCode: string;
+            /** @enum {string} */
+            iyziEventType: "subscription.order.success" | "subscription.order.failure";
+            /** @description Unix timestamp in milliseconds. */
+            iyziEventTime: number;
+        };
+        CreateBusinessRequestDto: {
+            /** @example Cafe Yesil */
+            name: string;
+        };
+        BusinessListMetaDto: {
+            /** @description The account business list is not paginated */
+            nextCursor: string | null;
+            /** @example false */
+            hasMore: boolean;
+        };
+        ListBusinessesResponseDto: {
+            data: components["schemas"]["AuthBusinessDto"][];
+            meta: components["schemas"]["BusinessListMetaDto"];
+        };
+        OwnedBusinessDto: {
+            /** Format: uuid */
+            businessId: string;
+            businessName: string;
+            /** @enum {string} */
+            role: "OWNER";
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+            /** @enum {string} */
+            accessLevel: "FULL" | "READ_ONLY" | "NONE";
+            /** Format: date-time */
+            accessEndsAt?: string | null;
+            /** @description Whether this business is closed. */
+            closed: boolean;
+        };
+        UpdateBusinessRequestDto: {
+            /** @example Cafe Yesil */
+            name: string;
+        };
+        UpdateLegalProfileRequestDto: {
+            /**
+             * @description Legal / trade name of the business.
+             * @example Yesil Kahve Isletmesi
+             */
+            legalName: Record<string, never> | null;
+            /**
+             * @description Tax office (vergi dairesi).
+             * @example Besiktas Vergi Dairesi
+             */
+            taxOffice: Record<string, never> | null;
+            /**
+             * @description Business address.
+             * @example Cadde Sokak No:1, 34000 Istanbul
+             */
+            address: Record<string, never> | null;
+            /**
+             * @description Business phone number.
+             * @example +90 212 555 0123
+             */
+            phone: Record<string, never> | null;
+            /**
+             * @description Receipt footer text printed on non-fiscal documents.
+             * @example Tum fiyatlar KDV dahildir.
+             */
+            receiptFooter: Record<string, never> | null;
+        };
+        CreateCategoryRequestDto: {
+            /** @example Hot Drinks */
+            name: string;
+            /**
+             * @description Kitchen/bar station this category's items print to.
+             * @example KITCHEN
+             * @enum {string}
+             */
+            station?: "NONE" | "KITCHEN" | "BAR";
+        };
+        CategoryDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @example Hot Drinks */
+            name: string;
+            /**
+             * @description Kitchen/bar station this category's items print to.
+             * @example KITCHEN
+             * @enum {string}
+             */
+            station: "NONE" | "KITCHEN" | "BAR";
+            /** @description Inactive categories are hidden from the menu. */
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CatalogListMetaDto: {
+            /** @description Pass as `cursor` to read the next page */
+            nextCursor: string | null;
+            /** @example false */
+            hasMore: boolean;
+            /** @description Opaque delta-sync cursor. After a full download, pass it as `updatedSince` to receive only later changes; in delta mode it is the cursor for the next delta call. */
+            updatedSince?: string | null;
+            /** @description Ids deleted since the incoming sync cursor. Present in delta mode so the client can drop removed rows. */
+            deletedIds?: string[];
+        };
+        ListCategoriesResponseDto: {
+            data: components["schemas"]["CategoryDto"][];
+            meta: components["schemas"]["CatalogListMetaDto"];
+        };
+        UpdateCategoryRequestDto: {
+            /** @example Hot Drinks */
+            name?: string;
+            /**
+             * @description Set to false to hide the category without deleting it.
+             * @example false
+             */
+            isActive?: boolean;
+            /**
+             * @description Kitchen/bar station this category's items print to.
+             * @example BAR
+             * @enum {string}
+             */
+            station?: "NONE" | "KITCHEN" | "BAR";
+        };
+        CreateProductRequestDto: {
+            /** @example Latte */
+            name: string;
+            /**
+             * @description Price in kurus (VAT-inclusive)
+             * @example 9500
+             */
+            unitPriceKurus: number;
+            /**
+             * @description VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation.
+             * @default 10
+             * @example 10
+             * @enum {number}
+             */
+            vatRatePercent: 0 | 1 | 8 | 10 | 20;
+            /**
+             * @default TRY
+             * @enum {string}
+             */
+            currency: "TRY";
+            /**
+             * Format: uuid
+             * @description Category to place the product in; omit to leave uncategorized
+             */
+            categoryId?: string;
+            /**
+             * @description Enable optional per-product stock tracking.
+             * @default false
+             */
+            trackStock: boolean;
+            /**
+             * @description Optional initial stock count when trackStock is true (recorded as initial adjustment).
+             * @example 20
+             */
+            stockQuantity?: number;
+            /**
+             * @description Optional low-stock threshold for reorder warnings.
+             * @example 5
+             */
+            lowStockThreshold?: Record<string, never> | null;
+        };
+        ProductDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Parent category, or null when uncategorized
+             */
+            categoryId: Record<string, never> | null;
+            /**
+             * @description Kitchen/bar station this product prints to.
+             * @enum {string|null}
+             */
+            station?: "NONE" | "KITCHEN" | "BAR" | null;
+            /** @example Latte */
+            name: string;
+            /**
+             * @description Price in kurus (VAT-inclusive)
+             * @example 9500
+             */
+            unitPriceKurus: number;
+            /**
+             * @description VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation.
+             * @example 10
+             */
+            vatRatePercent: number;
+            /**
+             * @example TRY
+             * @enum {string}
+             */
+            currency: "TRY";
+            /** @description Inactive products are hidden from the menu. */
+            isActive: boolean;
+            /** @description Barcodes attached to the product: EAN-8, UPC-A, EAN-13 or internal codes */
+            barcodes: string[];
+            /**
+             * Format: uri
+             * @description Public URL of the product image; null without one
+             */
+            imageUrl: Record<string, never> | null;
+            /** @description Whether stock tracking is enabled for this product (opt-in, default false). */
+            trackStock: boolean;
+            /**
+             * @description Current tracked stock quantity (may go negative on sales).
+             * @example 0
+             */
+            stockQuantity: number;
+            /**
+             * @description Optional reorder warning threshold when trackStock is true.
+             * @example 5
+             */
+            lowStockThreshold?: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ListProductsResponseDto: {
+            data: components["schemas"]["ProductDto"][];
+            meta: components["schemas"]["CatalogListMetaDto"];
+        };
+        UpdateProductRequestDto: {
+            /** @example Latte */
+            name?: string;
+            /**
+             * @description Price in kurus (VAT-inclusive)
+             * @example 9500
+             */
+            unitPriceKurus?: number;
+            /**
+             * @description VAT rate percent (VAT-inclusive). Agent default pending accountant confirmation.
+             * @example 10
+             * @enum {number}
+             */
+            vatRatePercent?: 0 | 1 | 8 | 10 | 20;
+            /** @enum {string} */
+            currency?: "TRY";
+            /**
+             * Format: uuid
+             * @description Move to another category, or send null to uncategorize
+             */
+            categoryId?: Record<string, never> | null;
+            /**
+             * @description Set to false to hide the product without deleting it.
+             * @example false
+             */
+            isActive?: boolean;
+            /**
+             * @description Enable or disable optional per-product stock tracking.
+             * @example true
+             */
+            trackStock?: boolean;
+            /**
+             * @description Low-stock threshold (send null to clear).
+             * @example 5
+             */
+            lowStockThreshold?: Record<string, never> | null;
+        };
+        SetDefaultProductImageDto: {
+            /**
+             * @description Id from GET /v1/product-images
+             * @example cay
+             * @enum {string}
+             */
+            id: "cay" | "turk-kahvesi" | "espresso" | "americano" | "filtre-kahve" | "latte" | "cappuccino" | "mocha" | "flat-white" | "cortado" | "menengic-kahvesi" | "dibek-kahvesi" | "salep" | "sicak-cikolata" | "soguk-kahve" | "buzlu-latte" | "soguk-cay" | "limonata" | "portakal-suyu" | "ayran" | "maden-suyu" | "gazoz" | "cilekli-smoothie" | "milkshake" | "baklava" | "kunefe" | "sutlac" | "kazandibi" | "profiterol" | "tiramisu" | "cheesecake" | "dondurma" | "kek" | "kurabiye" | "brownie" | "waffle" | "tost" | "simit" | "pogaca" | "borek" | "menemen" | "serpme-kahvalti" | "hamburger" | "pizza" | "makarna" | "salata" | "corba" | "durum";
+        };
+        ConfirmProductImagePreviewRequestDto: {
+            /**
+             * Format: uuid
+             * @description previewId returned by the generation route
+             */
+            previewId: string;
+        };
+        DefaultProductImageDto: {
+            /**
+             * @example cay
+             * @enum {string}
+             */
+            id: "cay" | "turk-kahvesi" | "espresso" | "americano" | "filtre-kahve" | "latte" | "cappuccino" | "mocha" | "flat-white" | "cortado" | "menengic-kahvesi" | "dibek-kahvesi" | "salep" | "sicak-cikolata" | "soguk-kahve" | "buzlu-latte" | "soguk-cay" | "limonata" | "portakal-suyu" | "ayran" | "maden-suyu" | "gazoz" | "cilekli-smoothie" | "milkshake" | "baklava" | "kunefe" | "sutlac" | "kazandibi" | "profiterol" | "tiramisu" | "cheesecake" | "dondurma" | "kek" | "kurabiye" | "brownie" | "waffle" | "tost" | "simit" | "pogaca" | "borek" | "menemen" | "serpme-kahvalti" | "hamburger" | "pizza" | "makarna" | "salata" | "corba" | "durum";
+            /** @example Çay */
+            nameTr: string;
+            /** @example Tea */
+            nameEn: string;
+            /**
+             * Format: uri
+             * @example https://images.example.com/library/product-images/cay.png
+             */
+            imageUrl: string;
+        };
+        ListDefaultProductImagesResponseDto: {
+            data: components["schemas"]["DefaultProductImageDto"][];
+            meta: components["schemas"]["CatalogListMetaDto"];
+        };
+        GenerateProductImageRequestDto: {
+            /**
+             * @description Product name or short description
+             * @example Latte
+             */
+            prompt: string;
+        };
+        ProductImagePreviewDto: {
+            /**
+             * Format: uuid
+             * @description Opaque id used by the confirm route
+             */
+            previewId: string;
+            /**
+             * Format: uri
+             * @description Temporary public URL of the preview object
+             * @example https://images.example.com/tenants/.../previews/...jpg
+             */
+            previewUrl: string;
+            /**
+             * Format: date-time
+             * @description The preview is unusable and deleted after this instant
+             */
+            expiresAt: string;
+        };
+        AdjustStockRequestDto: {
+            /** Format: uuid */
+            productId: string;
+            /**
+             * @description DELTA adds/subtracts quantity (non-zero integer); COUNT sets physical stock count to quantity and records the difference.
+             * @default DELTA
+             * @enum {string}
+             */
+            mode: "DELTA" | "COUNT";
+            /**
+             * @description Signed delta (for DELTA) or counted quantity >= 0 (for COUNT).
+             * @example 10
+             */
+            quantity: number;
+            /** @example Supplier restock */
+            reason: string;
+        };
+        StockMovementDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            /**
+             * @example ADJUSTMENT
+             * @enum {string}
+             */
+            type: "SALE" | "ADJUSTMENT";
+            /**
+             * @description Signed stock change applied by this movement.
+             * @example -2
+             */
+            quantityDelta: number;
+            /**
+             * @description Product stock quantity after applying this movement.
+             * @example 18
+             */
+            balanceAfter: number;
+            /** @example Morning delivery */
+            reason: string;
+            /** @example 0193f806-26f0-7d8b-a74f-11f25b40a9a2 */
+            referenceId?: Record<string, never> | null;
+            /** Format: uuid */
+            actorUserId?: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AdjustStockResponseDto: {
+            movement: components["schemas"]["StockMovementDto"];
+            /** @example 25 */
+            stockQuantity: number;
+        };
+        LowStockProductDto: {
+            /** Format: uuid */
+            productId: string;
+            /** @example Oat Milk */
+            productName: string;
+            /** Format: uuid */
+            categoryId?: Record<string, never> | null;
+            /** @example 2 */
+            stockQuantity: number;
+            /** @example 5 */
+            lowStockThreshold: number;
+            /**
+             * @description Suggested minimum units to reach threshold (max(0, threshold - stock)).
+             * @example 3
+             */
+            shortfall: number;
+        };
+        ListLowStockResponseDto: {
+            data: components["schemas"]["LowStockProductDto"][];
+        };
+        ListStockMovementsResponseDto: {
+            data: components["schemas"]["StockMovementDto"][];
+            meta: components["schemas"]["CatalogListMetaDto"];
+        };
+        CreateQrMenuRequestDto: {
+            /** @example Ana Menü */
+            name: string;
+            /**
+             * @description Product IDs included in this QR menu in display order.
+             * @example []
+             */
+            productIds?: string[];
+        };
+        QrMenuDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @example Ana Menü */
+            name: string;
+            /** @example true */
+            isActive: boolean;
+            /**
+             * @description Frontend path encoded into the QR menu URL.
+             * @example /qr-menu/0193f806-26f0-7d8b-a74f-11f25b40a9a2
+             */
+            menuPath: string;
+            /**
+             * @description Full frontend URL resolved from PUBLIC_WEB_URL (or the first origin in CORS_ORIGINS); null if neither is configured.
+             * @example https://posweb-indol.vercel.app/qr-menu/0193f806-26f0-7d8b-a74f-11f25b40a9a2
+             */
+            menuUrl?: Record<string, never> | null;
+            /**
+             * Format: uri
+             * @description Public Cloudflare R2 CDN URL for the generated QR PNG image when object storage is configured; null otherwise.
+             */
+            qrImageUrl?: Record<string, never> | null;
+            /** @description Inline PNG data URL (`data:image/png;base64,...`) for immediate preview/printing even when object storage is disabled. */
+            qrImageDataUrl: string;
+            productIds: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ListQrMenusResponseDto: {
+            data: components["schemas"]["QrMenuDto"][];
+        };
+        UpdateQrMenuRequestDto: {
+            /** @example Yaz Menüsü */
+            name?: string;
+            /** @description Replaces included product IDs in display order. */
+            productIds?: string[];
+            /** @description Disable to temporarily unpublish the public menu link. */
+            isActive?: boolean;
+        };
+        PublicQrMenuCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Sıcak İçecekler */
+            name: string;
+        };
+        PublicQrMenuItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            categoryId?: Record<string, never> | null;
+            /** @example Sıcak İçecekler */
+            categoryName?: Record<string, never> | null;
+            /** @example Latte */
+            name: string;
+            /** @example 9500 */
+            unitPriceKurus: number;
+            /** @example 10 */
+            vatRatePercent: number;
+            /**
+             * @example TRY
+             * @enum {string}
+             */
+            currency: "TRY";
+            /** Format: uri */
+            imageUrl?: Record<string, never> | null;
+        };
+        PublicQrMenuResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ana Menü */
+            name: string;
+            categories: components["schemas"]["PublicQrMenuCategoryDto"][];
+            items: components["schemas"]["PublicQrMenuItemDto"][];
+        };
+        TerminusHealthIndicatorResult: {
+            /**
+             * @description The status of this health indicator
+             * @enum {string}
+             */
+            status: "up" | "degraded" | "down";
+            /** @description Time the health indicator took to respond, in ms */
+            responseTime?: number;
+            /** @description Whether this result was served from the cache */
+            cachedResponse?: boolean;
+        };
+        TerminusHealthCheckResult: {
+            /**
+             * @example ok
+             * @enum {string}
+             */
+            status: "error" | "ok" | "degraded" | "shutting_down";
+            /**
+             * @example {
+             *       "database": {
+             *         "status": "up",
+             *         "responseTime": 12
+             *       }
+             *     }
+             */
+            info?: {
+                [key: string]: components["schemas"]["TerminusHealthIndicatorResult"] & {
+                    [key: string]: unknown;
+                };
+            } | null;
+            /** @example {} */
+            error?: {
+                [key: string]: components["schemas"]["TerminusHealthIndicatorResult"] & {
+                    [key: string]: unknown;
+                };
+            } | null;
+            /**
+             * @example {
+             *       "database": {
+             *         "status": "up",
+             *         "responseTime": 12
+             *       }
+             *     }
+             */
+            details: {
+                [key: string]: components["schemas"]["TerminusHealthIndicatorResult"] & {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        CreateTableRequestDto: {
+            /** @example Table 1 */
+            name: string;
+            /** @example 4 */
+            seats?: number;
+            /**
+             * Format: uuid
+             * @description Area to put the table in. Needs TABLE_AREAS_ASSIGN besides TABLES_WRITE; omit it to create a table without an area.
+             */
+            areaId?: string | null;
+        };
+        TableGroupRefDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Group version, sent back as If-Match when unlinking
+             * @example 1
+             */
+            version: number;
+            /** @description Every table in the group, including this one */
+            tableIds: unknown[][];
+        };
+        TableDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @example Table 1 */
+            name: string;
+            /**
+             * @description Seat hint for the floor plan, or null when unset
+             * @example 4
+             */
+            seats: Record<string, never> | null;
+            /** @description Inactive tables are hidden from the floor plan. */
+            isActive: boolean;
+            /**
+             * Format: uuid
+             * @description Table area (hall, terrace) this table is in, or null for none. Old clients can ignore it.
+             */
+            areaId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /**
+             * Format: uuid
+             * @description Currently open bill id on this table, or null when idle.
+             */
+            openBillId?: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description When the currently open bill was opened, or null when idle.
+             */
+            openedAt?: Record<string, never> | null;
+            /**
+             * @description Elapsed seconds since the current open bill was opened, or null when idle.
+             * @example 1845
+             */
+            openDurationSeconds?: number | null;
+            /** @description The linked-table group this table is in, or null. Every member reports the shared bill as openBillId. */
+            group?: components["schemas"]["TableGroupRefDto"] | null;
+        };
+        OrderListMetaDto: {
+            /** @description Pass as `cursor` to read the next page */
+            nextCursor: string | null;
+            /** @example false */
+            hasMore: boolean;
+            /** @description Opaque delta-sync cursor. After a full download, pass it as `updatedSince` to receive only later changes; in delta mode it is the cursor for the next delta call. */
+            updatedSince?: string | null;
+            /** @description Ids deleted since the incoming sync cursor. Present in delta mode so the client can drop removed rows. */
+            deletedIds?: string[];
+        };
+        ListTablesResponseDto: {
+            data: components["schemas"]["TableDto"][];
+            meta: components["schemas"]["OrderListMetaDto"];
+        };
+        UpdateTableRequestDto: {
+            /** @example Table 1 */
+            name?: string;
+            /**
+             * @description Update the seat count, or send null to clear it
+             * @example 4
+             */
+            seats?: Record<string, never> | null;
+            /**
+             * @description Set to false to hide the table without deleting it.
+             * @example false
+             */
+            isActive?: boolean;
+            /**
+             * Format: uuid
+             * @description Move the table to this area, or send null to take it out of its area. An absent field changes nothing. Needs TABLE_AREAS_ASSIGN besides TABLES_WRITE.
+             */
+            areaId?: string | null;
+        };
+        CreateTableAreaRequestDto: {
+            /** @example Terrace */
+            name: string;
+        };
+        TableAreaDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @example Terrace */
+            name: string;
+            /**
+             * @description Position chosen by the owner; lists are ordered by it, then by id.
+             * @example 0
+             */
+            sortOrder: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ListTableAreasResponseDto: {
+            data: components["schemas"]["TableAreaDto"][];
+            meta: components["schemas"]["OrderListMetaDto"];
+        };
+        ReorderTableAreasRequestDto: {
+            /** @description Every area id of the business exactly once, in the new order. A missing, extra or unknown id answers 409 CONFLICT and changes nothing. */
+            areaIds: unknown[][];
+        };
+        TableAreaListDto: {
+            /** @description Every area, in order */
+            data: components["schemas"]["TableAreaDto"][];
+        };
+        AssignTableAreaRequestDto: {
+            /**
+             * Format: uuid
+             * @description Target area, or null to take the tables out of their area
+             */
+            areaId: string | null;
+            /** @description Tables to move, also from another area. One unknown id answers 404 and nothing moves. */
+            tableIds: unknown[][];
+        };
+        AssignTableAreaResponseDto: {
+            /** @description The moved tables after the change, ordered by id */
+            data: components["schemas"]["TableDto"][];
+        };
+        UpdateTableAreaRequestDto: {
+            /** @example Garden */
+            name?: string;
+        };
+        OpenBillRequestDto: {
+            /**
+             * Format: uuid
+             * @description The table to open the bill on (required for DINE_IN)
+             */
+            tableId?: Record<string, never>;
+            /**
+             * @description Bill type: DINE_IN requires a table
+             * @example DINE_IN
+             * @enum {string}
+             */
+            billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+            /**
+             * @description Customer name for a take-away or counter bill
+             * @example John Doe
+             */
+            label?: Record<string, never>;
+            /**
+             * Format: date-time
+             * @description Client-reported open time (11.2). Stored beside server time; rejected when outside the allowed window.
+             */
+            occurredAt?: string;
+        };
+        BillItemDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The product this line was created from, if still known
+             */
+            productId: Record<string, never> | null;
+            /**
+             * @description Name snapshot at add time
+             * @example Latte
+             */
+            productName: string;
+            /**
+             * @description Price snapshot in kurus (VAT-inclusive)
+             * @example 9500
+             */
+            unitPriceKurus: number;
+            /**
+             * @description VAT rate percent snapshot at add time (VAT-inclusive).
+             * @example 10
+             */
+            vatRatePercent: number;
+            /**
+             * @description Kitchen/bar station this line prints to.
+             * @example KITCHEN
+             * @enum {string|null}
+             */
+            station?: "NONE" | "KITCHEN" | "BAR" | null;
+            /** @example 2 */
+            quantity: number;
+            /**
+             * @description Optional note for this line, trimmed at add time; null when none was given
+             * @example no sugar
+             */
+            note: Record<string, never> | null;
+            /**
+             * @description unitPriceKurus * quantity
+             * @example 19000
+             */
+            lineTotalKurus: number;
+            /**
+             * Format: uuid
+             * @description User who added this item to the bill, when known.
+             */
+            addedByUserId?: Record<string, never> | null;
+            /**
+             * @description Name snapshot of the user who added this item, when known.
+             * @example Ada Lovelace
+             */
+            addedByUserName?: Record<string, never> | null;
+        };
+        BillDiscountDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The discounted line id, or null for a bill-level discount
+             */
+            billItemId: Record<string, never> | null;
+            /**
+             * @example PERCENT
+             * @enum {string}
+             */
+            kind: "PERCENT" | "FIXED";
+            /**
+             * @description Percent in basis points (10000 = 100%), PERCENT discounts only
+             * @example 1000
+             */
+            percentBasisPoints: Record<string, never> | null;
+            /**
+             * @description Fixed amount in kurus, FIXED discounts only
+             * @example 500
+             */
+            fixedAmountKurus: Record<string, never> | null;
+            /**
+             * @description Amount this discount currently removes, in kurus (server-computed)
+             * @example 1900
+             */
+            appliedAmountKurus: number;
+            /**
+             * @description Why the discount was given
+             * @example Loyalty
+             */
+            reason: string;
+            /**
+             * Format: uuid
+             * @description User who applied the discount
+             */
+            createdByUserId: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BillPaymentDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * @example CASH
+             * @enum {string}
+             */
+            method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+            /**
+             * @description Amount applied to the bill, in kurus (server-checked)
+             * @example 10000
+             */
+            amountKurus: number;
+            /**
+             * @description Cash handed over, in kurus; CASH payments only
+             * @example 20000
+             */
+            tenderedKurus: Record<string, never> | null;
+            /**
+             * @description Tendered minus applied for cash payments with a tendered amount; not revenue
+             * @example 10000
+             */
+            changeDueKurus: Record<string, never> | null;
+            /**
+             * @description Cash excess created by this payment and not yet applied to a later item; never revenue
+             * @example 9000
+             */
+            unappliedPaymentKurus: number;
+            /**
+             * @description Optional short terminal reference (never a card number)
+             * @example AUTH1234
+             */
+            terminalReference: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description User who recorded the payment
+             */
+            createdByUserId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Client-reported payment time (11.2), when provided
+             */
+            occurredAt: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description When this payment was voided; null while it counts
+             */
+            voidedAt: Record<string, never> | null;
+            /** @description Why this payment was voided; set only on a voided payment */
+            voidReason: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description The user who voided this payment, if it was voided
+             */
+            voidedByUserId: Record<string, never> | null;
+        };
+        VatBreakdownLineDto: {
+            /**
+             * @description VAT rate percent for this group
+             * @example 10
+             */
+            vatRatePercent: number;
+            /**
+             * @description Gross total in kurus (VAT-inclusive)
+             * @example 19000
+             */
+            grossKurus: number;
+            /**
+             * @description VAT amount in kurus (half-up)
+             * @example 1727
+             */
+            vatKurus: number;
+            /**
+             * @description Net amount in kurus (gross - VAT)
+             * @example 17273
+             */
+            netKurus: number;
+        };
+        FiscalRecordDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** Format: uuid */
+            billId: string;
+            /** @example ingenico */
+            vendorKey: string;
+            /** @example ING-2026-0001 */
+            deviceSerial: string;
+            /**
+             * @description Fiscal receipt number reported by the register (set on OK).
+             * @example 0042
+             */
+            fiscalReceiptNo?: Record<string, never> | null;
+            /**
+             * @description Z report number reported by the register (set on OK).
+             * @example 0015
+             */
+            zNo?: Record<string, never> | null;
+            /** Format: date-time */
+            issuedAt: string;
+            /**
+             * @example OK
+             * @enum {string}
+             */
+            status: "OK" | "FAILED";
+            /**
+             * @description Register error code (set on FAILED).
+             * @example PRINTER_OUT_OF_PAPER
+             */
+            errorCode?: Record<string, never> | null;
+            /**
+             * @description Optional safe error detail (allowed on FAILED).
+             * @example Paper roll empty
+             */
+            errorMessage?: Record<string, never> | null;
+            /** Format: uuid */
+            createdByUserId: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BillDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The table this bill is open on; null for TAKEAWAY/COUNTER bills without a table
+             */
+            tableId: Record<string, never> | null;
+            /** @description Every table this bill serves: all members while its tables are linked, [tableId] otherwise, [] without a table */
+            tableIds: unknown[][];
+            /**
+             * @example OPEN
+             * @enum {string}
+             */
+            status: "OPEN" | "CLOSED" | "CANCELLED";
+            /** @enum {string|null} */
+            paymentMethod: "CASH" | "CARD" | null;
+            /** @example TRY */
+            currency: string;
+            /**
+             * @description Increments on every mutation
+             * @example 1
+             */
+            version: number;
+            items: components["schemas"]["BillItemDto"][];
+            /**
+             * @description Sum of line totals in kuruş, before discounts
+             * @example 19000
+             */
+            subtotalKurus: number;
+            /** @description Active discounts (10.3) */
+            discounts: components["schemas"]["BillDiscountDto"][];
+            /**
+             * @description Total removed by discounts, in kuruş
+             * @example 1900
+             */
+            discountTotalKurus: number;
+            /** @description Recorded payment parts (10.4), including voided ones (marked); voided parts never count toward paid totals */
+            payments: components["schemas"]["BillPaymentDto"][];
+            /**
+             * @description Applied non-voided payments plus cash credit already consumed by later items, in kurus
+             * @example 10000
+             */
+            paidTotalKurus: number;
+            /**
+             * @description Sum of change recorded on non-voided payment records, in kurus; never part of bill balance
+             * @example 2900
+             */
+            changeDueKurus: number;
+            /**
+             * @description Unreturned cash overpayment available to offset later bill items; server-computed and never revenue
+             * @example 9000
+             */
+            unappliedPaymentKurus: number;
+            /**
+             * @description Math.max(totalKurus - paidTotalKurus - unappliedPaymentKurus, 0)
+             * @example 17100
+             */
+            remainingTotalKurus: number;
+            /**
+             * @description Sum of line totals minus discounts, in kuruş
+             * @example 17100
+             */
+            totalKurus: number;
+            /** @description VAT breakdown per rate group on the discounted bill total (VAT-inclusive, Phase 10 D5). Additive; consumers without it ignore it. */
+            vatBreakdown?: components["schemas"]["VatBreakdownLineDto"][];
+            /** @description Recorded cash-register fiscal result attempts for this bill (13.4). Additive; consumers without it ignore it. */
+            fiscalRecords?: components["schemas"]["FiscalRecordDto"][];
+            /**
+             * @example DINE_IN
+             * @enum {string}
+             */
+            billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+            /**
+             * @description Optional short label (for example the customer name for a take-away); null when none was given
+             * @example John Doe
+             */
+            label: Record<string, never> | null;
+            /** Format: date-time */
+            openedAt: string;
+            /**
+             * @description Elapsed seconds from openedAt to now (when OPEN) or to closedAt/cancelledAt.
+             * @example 1845
+             */
+            openDurationSeconds?: number;
+            /**
+             * Format: uuid
+             * @description User who opened the bill, when known.
+             */
+            openedByUserId?: Record<string, never> | null;
+            /**
+             * @description Name snapshot of the user who opened the bill, when known.
+             * @example Ada Lovelace
+             */
+            openedByUserName?: Record<string, never> | null;
+            /** Format: date-time */
+            closedAt: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description User who closed the bill, when known.
+             */
+            closedByUserId?: Record<string, never> | null;
+            /**
+             * @description Name snapshot of the user who closed the bill, when known.
+             * @example Ada Lovelace
+             */
+            closedByUserName?: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description Client-reported open time (11.2), when provided.
+             */
+            openedOccurredAt: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description Client-reported close time (11.2), when provided; used for report day bucketing.
+             */
+            closedOccurredAt: Record<string, never> | null;
+            /** @description Why the bill was cancelled; set only on a cancelled bill */
+            cancellationReason: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description The user who cancelled the bill, if it was cancelled
+             */
+            cancelledByUserId: Record<string, never> | null;
+            /**
+             * @description Name snapshot of the user who cancelled the bill, when known.
+             * @example Ada Lovelace
+             */
+            cancelledByUserName?: Record<string, never> | null;
+            /** Format: date-time */
+            cancelledAt: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ListBillsResponseDto: {
+            data: components["schemas"]["BillDto"][];
+            meta: components["schemas"]["OrderListMetaDto"];
+        };
+        AddBillItemRequestDto: {
+            /**
+             * Format: uuid
+             * @description The product to add; omit when barcode is given
+             */
+            productId?: string;
+            /**
+             * @description A barcode of the product (EAN-8/EAN-13/UPC-A with a valid check digit, or an internal code). Exactly one of productId and barcode is required.
+             * @example 4006381333931
+             */
+            barcode?: string;
+            /** @example 2 */
+            quantity: number;
+            /**
+             * @description Optional note for this line. Trimmed before storing; a blank note means no note, and control characters are rejected.
+             * @example no sugar
+             */
+            note?: Record<string, never>;
+        };
+        BulkRemoveBillItemsRequestDto: {
+            /** @description Bill item UUIDs to remove atomically. */
+            itemIds: string[];
+        };
+        MoveBillRequestDto: {
+            /**
+             * Format: uuid
+             * @description The free, active table to move the bill to
+             */
+            tableId: string;
+        };
+        MergeBillRequestDto: {
+            /**
+             * Format: uuid
+             * @description The target open bill to merge this bill into.
+             */
+            targetBillId: string;
+            /** @description The target bill version the client last saw (from If-Match). */
+            targetVersion?: number;
+        };
+        CancelBillRequestDto: {
+            /** @example Customer left */
+            reason: string;
+        };
+        CloseBillRequestDto: {
+            /**
+             * @example CASH
+             * @enum {string}
+             */
+            paymentMethod?: "CASH" | "CARD";
+            /**
+             * Format: date-time
+             * @description Client-reported close time (11.2). Stored beside server time and used for report day bucketing in the business timezone.
+             */
+            occurredAt?: string;
+        };
+        ApplyBillDiscountRequestDto: {
+            /**
+             * Format: uuid
+             * @description The line to discount; omitted means the whole bill
+             */
+            billItemId?: string;
+            /**
+             * @description Percent discount in basis points (10000 = 100%)
+             * @example 1000
+             */
+            percentBasisPoints?: number;
+            /**
+             * @description Fixed discount amount in kurus
+             * @example 500
+             */
+            amountKurus?: number;
+            /** @example Loyalty */
+            reason: string;
+        };
+        RecordBillPaymentRequestDto: {
+            /**
+             * @example CASH
+             * @enum {string}
+             */
+            method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+            /**
+             * @description Payment amount in kurus; for CASH without tenderedKurus, this is the cash handed over
+             * @example 10000
+             */
+            amountKurus: number;
+            /**
+             * @description For CASH only: RETURN_CHANGE records excess as returned change; KEEP_AS_CREDIT retains it for later items. If omitted, legacy behavior applies: explicit tenderedKurus returns change, otherwise excess becomes credit.
+             * @example RETURN_CHANGE
+             * @enum {string}
+             */
+            cashSettlement?: "RETURN_CHANGE" | "KEEP_AS_CREDIT";
+            /**
+             * @description Cash handed over, in kurus; CASH payments only
+             * @example 20000
+             */
+            tenderedKurus?: number;
+            /**
+             * @description Optional short terminal reference; never a card number (PAN/CVV)
+             * @example AUTH1234
+             */
+            terminalReference?: string;
+            /**
+             * Format: date-time
+             * @description Client-reported payment time (11.2). Stored beside server time; rejected when outside the allowed window.
+             */
+            occurredAt?: string;
+        };
+        VoidBillPaymentRequestDto: {
+            /** @example Recorded twice */
+            reason: string;
+        };
+        SendBillItemDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * @description Name snapshot at add time
+             * @example Latte
+             */
+            productName: string;
+            /** @example 2 */
+            quantity: number;
+            /**
+             * @description Optional note for this line, trimmed at add time
+             * @example no sugar
+             */
+            note?: Record<string, never> | null;
+        };
+        SendBillStationDto: {
+            /**
+             * @description Kitchen/bar station this group prints to.
+             * @example KITCHEN
+             * @enum {string}
+             */
+            station: "KITCHEN" | "BAR";
+            items: components["schemas"]["SendBillItemDto"][];
+        };
+        SendBillResponseDto: {
+            /** @description Ticket lines grouped by kitchen/bar station. */
+            stations: components["schemas"]["SendBillStationDto"][];
+            bill: components["schemas"]["BillDto"];
+        };
+        BillAuditLogDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            billId: string;
+            /** @enum {string} */
+            action: "BILL_OPENED" | "ITEM_ADDED" | "ITEM_REMOVED" | "ITEMS_BULK_REMOVED" | "BILL_SENT" | "DISCOUNT_APPLIED" | "DISCOUNT_REMOVED" | "PAYMENT_RECORDED" | "PAYMENT_VOIDED" | "BILL_MOVED" | "BILL_MERGED" | "BILL_CLOSED" | "BILL_CANCELLED" | "TABLES_LINKED" | "TABLES_UNLINKED";
+            /** Format: uuid */
+            actorUserId: Record<string, never> | null;
+            /** @example Ada Lovelace */
+            actorUserName: Record<string, never> | null;
+            details?: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ListBillAuditLogsResponseDto: {
+            data: components["schemas"]["BillAuditLogDto"][];
+            meta: components["schemas"]["OrderListMetaDto"];
+        };
+        CreateReceiptRequestDto: {
+            /**
+             * @example BILL_SUMMARY
+             * @enum {string}
+             */
+            kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
+        };
+        ReceiptLineDto: {
+            /** Format: uuid */
+            productId: Record<string, never> | null;
+            /**
+             * @description Name snapshot at print time
+             * @example Latte
+             */
+            productName: string;
+            /**
+             * @description Price snapshot in kurus (VAT-inclusive)
+             * @example 9500
+             */
+            unitPriceKurus: number;
+            /**
+             * @description VAT rate percent snapshot at print time
+             * @example 10
+             */
+            vatRatePercent: number;
+            /** @example 2 */
+            quantity: number;
+            /** @example no sugar */
+            note?: Record<string, never> | null;
+            /**
+             * @description unitPriceKurus * quantity
+             * @example 19000
+             */
+            lineTotalKurus: number;
+        };
+        ReceiptDiscountDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            billItemId: Record<string, never> | null;
+            /**
+             * @example PERCENT
+             * @enum {string}
+             */
+            kind: "PERCENT" | "FIXED";
+            /** @example 1000 */
+            percentBasisPoints?: Record<string, never> | null;
+            /** @example 500 */
+            fixedAmountKurus?: Record<string, never> | null;
+            /**
+             * @description Amount this discount removes, in kurus
+             * @example 1900
+             */
+            appliedAmountKurus: number;
+            /**
+             * @description Why the discount was given
+             * @example Loyalty
+             */
+            reason: string;
+            /**
+             * Format: uuid
+             * @description User who applied the discount
+             */
+            createdByUserId: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReceiptPaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @example CASH
+             * @enum {string}
+             */
+            method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+            /**
+             * @description Amount applied to the bill, in kurus
+             * @example 10000
+             */
+            amountKurus: number;
+            /** @example 20000 */
+            tenderedKurus?: Record<string, never> | null;
+            /** @example 10000 */
+            changeDueKurus?: Record<string, never> | null;
+            /** @example AUTH1234 */
+            terminalReference?: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description User who recorded the payment
+             */
+            createdByUserId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            voidedAt?: Record<string, never> | null;
+            voidReason?: Record<string, never> | null;
+        };
+        ReceiptSnapshotDto: {
+            /** Format: uuid */
+            billId: string;
+            /**
+             * @example CLOSED
+             * @enum {string}
+             */
+            status: "OPEN" | "CLOSED" | "CANCELLED";
+            /**
+             * @example DINE_IN
+             * @enum {string}
+             */
+            billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+            /** @example John Doe */
+            label: Record<string, never> | null;
+            /** @example TRY */
+            currency: string;
+            /**
+             * @description Sum of line totals in kurus, before discounts
+             * @example 19000
+             */
+            subtotalKurus: number;
+            /**
+             * @description Total removed by discounts, in kurus
+             * @example 1900
+             */
+            discountTotalKurus: number;
+            /**
+             * @description Sum of non-voided payment amounts applied, in kurus
+             * @example 10000
+             */
+            paidTotalKurus: number;
+            /**
+             * @description Sum of cash change over non-voided cash payments, in kurus
+             * @example 2900
+             */
+            changeDueKurus: number;
+            /**
+             * @description Sum of line totals minus discounts, in kurus
+             * @example 17100
+             */
+            totalKurus: number;
+            lines?: components["schemas"]["ReceiptLineDto"][];
+            discounts?: components["schemas"]["ReceiptDiscountDto"][];
+            payments?: components["schemas"]["ReceiptPaymentDto"][];
+            /** @description Legal profile of the business (legalName, taxOffice, address, phone, receiptFooter). No tax or identity number is stored. */
+            legalProfile?: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-16T18:32:00Z
+             */
+            printedAt: string;
+        };
+        ReceiptDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /**
+             * @description Gapless receipt number within the business
+             * @example 1
+             */
+            receiptNo: number;
+            /**
+             * @example BILL_SUMMARY
+             * @enum {string}
+             */
+            kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
+            snapshot: components["schemas"]["ReceiptSnapshotDto"];
+            /**
+             * @description Fixed-width plain-text rendering (32 or 42 columns, Turkish-safe). Provided for GET endpoints.
+             * @example === receipt text ===
+             */
+            renderedText: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description User who created the receipt
+             */
+            createdByUserId: string;
+            /**
+             * @description How many times this receipt has been printed
+             * @example 1
+             */
+            printCount: number;
+            /**
+             * Format: date-time
+             * @description When this receipt was last reprinted; null when never reprinted
+             */
+            reprintedAt?: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description The user who last reprinted this receipt
+             */
+            reprintedByUserId?: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ListReceiptsResponseDto: {
+            data: components["schemas"]["ReceiptDto"][];
+            /** @example 1 */
+            total: number;
+        };
+        FiscalLineDto: {
+            /** @example Latte */
+            productName: string;
+            /** @example 2 */
+            quantity: number;
+            /**
+             * @description Unit price in kurus (VAT-inclusive)
+             * @example 9500
+             */
+            unitPriceKurus: number;
+            /**
+             * @description VAT rate percent
+             * @example 10
+             */
+            vatRatePercent: number;
+            /**
+             * @description unitPriceKurus * quantity
+             * @example 19000
+             */
+            lineTotalKurus: number;
+        };
+        FiscalDiscountDto: {
+            /** @example Loyalty */
+            reason: string;
+            /**
+             * @description Discount amount applied, in kurus
+             * @example 1900
+             */
+            amountKurus: number;
+        };
+        FiscalPaymentDto: {
+            /**
+             * @example CASH
+             * @enum {string}
+             */
+            method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+            /**
+             * @description Amount applied to the bill, in kurus
+             * @example 10000
+             */
+            amountKurus: number;
+        };
+        FiscalDocumentResultDto: {
+            /**
+             * Format: uuid
+             * @description Opaque sale reference
+             */
+            saleId: string;
+            /** @example Kahve Dükkanı */
+            businessName?: Record<string, never> | null;
+            /** @example Vergi Dairesi */
+            taxOffice?: Record<string, never> | null;
+            /** @example Cadde Sokak No:1 */
+            address?: Record<string, never> | null;
+            /** @example TRY */
+            currency: string;
+            lines: components["schemas"]["FiscalLineDto"][];
+            discounts: components["schemas"]["FiscalDiscountDto"][];
+            payments: components["schemas"]["FiscalPaymentDto"][];
+            vatBreakdown: components["schemas"]["VatBreakdownLineDto"][];
+            /**
+             * @description Sum of line totals in kurus, before discounts
+             * @example 19000
+             */
+            subtotalKurus: number;
+            /**
+             * @description Total removed by discounts, in kurus
+             * @example 1900
+             */
+            discountTotalKurus: number;
+            /**
+             * @description Sum of non-voided payment amounts applied, in kurus
+             * @example 10000
+             */
+            paidTotalKurus: number;
+            /**
+             * @description Sum of cash change over non-voided cash payments, in kurus
+             * @example 2900
+             */
+            changeDueKurus: number;
+            /**
+             * @description Sum of line totals minus discounts, in kurus
+             * @example 17100
+             */
+            totalKurus: number;
+            /**
+             * Format: date-time
+             * @example 2026-12-16T18:32:00Z
+             */
+            printedAt: string;
+            /**
+             * @description Set only by the test mock; never present on real adapter output.
+             * @example TEST - MALI DEGERI YOKTUR
+             */
+            testMarking?: Record<string, never>;
+        };
+        RecordFiscalResultRequestDto: {
+            /**
+             * @description Vendor adapter key (letters, digits, hyphen, underscore).
+             * @example ingenico
+             */
+            vendorKey: string;
+            /**
+             * @description Cash register serial number.
+             * @example ING-2026-0001
+             */
+            deviceSerial: string;
+            /**
+             * @description Required when status is OK; omit on FAILED.
+             * @example 0042
+             */
+            fiscalReceiptNo?: Record<string, never> | null;
+            /**
+             * @description Required when status is OK; omit on FAILED.
+             * @example 0015
+             */
+            zNo?: Record<string, never> | null;
+            /**
+             * Format: date-time
+             * @description Timestamp when the register issued or attempted the receipt.
+             * @example 2026-12-17T00:15:00.000Z
+             */
+            issuedAt: string;
+            /**
+             * @example OK
+             * @enum {string}
+             */
+            status: "OK" | "FAILED";
+            /**
+             * @description Required when status is FAILED; omit on OK.
+             * @example PRINTER_OUT_OF_PAPER
+             */
+            errorCode?: Record<string, never> | null;
+            /**
+             * @description Optional safe error detail when status is FAILED.
+             * @example Paper roll empty
+             */
+            errorMessage?: Record<string, never> | null;
+        };
+        InvoiceBuyerDto: {
+            /**
+             * @description Buyer display or legal name.
+             * @example Ayse Yilmaz
+             */
+            name: string;
+            /**
+             * @description Optional buyer email for e-Archive delivery.
+             * @example ayse@example.com
+             */
+            email?: string;
+            /**
+             * @description Optional buyer address.
+             * @example Moda Cad. No: 12, Kadikoy, Istanbul
+             */
+            address?: string;
+        };
+        CreateInvoiceRequestDto: {
+            buyer: components["schemas"]["InvoiceBuyerDto"];
+            /**
+             * @description Optional e-Document type. Only E_ARCHIVE is supported until Phase 14.0.
+             * @default E_ARCHIVE
+             * @enum {string}
+             */
+            documentType: "E_ARCHIVE";
+        };
+        InvoiceBuyerResponseDto: {
+            /** @example Ayse Yilmaz */
+            name: string;
+            /** @example ayse@example.com */
+            email?: Record<string, never> | null;
+            /** @example Moda Cad. No: 12, Kadikoy, Istanbul */
+            address?: Record<string, never> | null;
+        };
+        InvoiceRequestDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** Format: uuid */
+            billId: string;
+            /**
+             * @example E_ARCHIVE
+             * @enum {string}
+             */
+            documentType: "E_ARCHIVE";
+            /**
+             * @example QUEUED
+             * @enum {string}
+             */
+            status: "QUEUED" | "SENT" | "ACCEPTED" | "FAILED";
+            buyer: components["schemas"]["InvoiceBuyerResponseDto"];
+            /** @example MOCK-EDOC-... */
+            providerReference?: Record<string, never> | null;
+            /**
+             * @description Link to the issued e-Document once accepted by the provider.
+             * @example https://mock-edocuments.invalid/documents/MOCK-EDOC-...
+             */
+            documentUrl?: Record<string, never> | null;
+            /** Format: date-time */
+            issuedAt?: Record<string, never> | null;
+            /**
+             * @description Present when issued by the test/mock provider.
+             * @example TEST - MALI DEGERI YOKTUR
+             */
+            testMarking?: Record<string, never> | null;
+            /** @example EDOCUMENT_UNAVAILABLE */
+            errorCode?: Record<string, never> | null;
+            /** @example The e-Document integrator could not be reached. */
+            errorMessage?: Record<string, never> | null;
+            /** @example 1 */
+            attempts: number;
+            /** Format: date-time */
+            sentAt?: Record<string, never> | null;
+            /** Format: date-time */
+            acceptedAt?: Record<string, never> | null;
+            /** Format: date-time */
+            failedAt?: Record<string, never> | null;
+            /** Format: date-time */
+            retriedAt?: Record<string, never> | null;
+            /** Format: uuid */
+            createdByUserId: string;
+            /** Format: uuid */
+            retriedByUserId?: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ListInvoiceRequestsResponseDto: {
+            data: components["schemas"]["InvoiceRequestDto"][];
+        };
+        TableRequestItemDto: {
+            /** Format: uuid */
+            productId?: string;
+            /** @example 8690000000001 */
+            barcode?: string;
+            /** @example 2 */
+            quantity: number;
+        };
+        CreateTableRequestRequestDto: {
+            /** @enum {string} */
+            type: "SERVICE" | "ADD_ITEMS";
+            /** Format: uuid */
+            tableId: string;
+            /** Format: uuid */
+            billId?: string | null;
+            /** @example Masa su istiyor */
+            note: string;
+            items?: components["schemas"]["TableRequestItemDto"][];
+        };
+        TableRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tableId: string;
+            /** Format: uuid */
+            billId: Record<string, never> | null;
+            /** @enum {string} */
+            type: "SERVICE" | "ADD_ITEMS";
+            /** @enum {string} */
+            status: "PENDING" | "ACCEPTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+            note: Record<string, never> | null;
+            items: components["schemas"]["TableRequestItemDto"][] | null;
+            /** Format: uuid */
+            createdByUserId: string;
+            /** Format: uuid */
+            handledByUserId: Record<string, never> | null;
+            rejectionReason: Record<string, never> | null;
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            acceptedAt: Record<string, never> | null;
+            /** Format: date-time */
+            completedAt: Record<string, never> | null;
+            /** Format: date-time */
+            rejectedAt: Record<string, never> | null;
+            /** Format: date-time */
+            cancelledAt: Record<string, never> | null;
+        };
+        ListTableRequestsResponseDto: {
+            data: components["schemas"]["TableRequestDto"][];
+            meta: components["schemas"]["OrderListMetaDto"];
+        };
+        TableActivityDto: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            action: "BILL_MOVED" | "BILL_TRANSFERRED" | "TABLES_LINKED" | "TABLES_UNLINKED";
+            /** Format: uuid */
+            actorUserId: Record<string, never> | null;
+            /** @example Ada Lovelace */
+            actorUserName: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description The bill the action moved or transferred, when there is one
+             */
+            billId: Record<string, never> | null;
+            /**
+             * Format: uuid
+             * @description The table group, for link and unlink actions
+             */
+            groupId: Record<string, never> | null;
+            /** @description Every table the action touched */
+            tableIds: unknown[][];
+            /** @description Table ids with name snapshots taken when the action happened, and other action details */
+            details?: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ListTableActivityResponseDto: {
+            data: components["schemas"]["TableActivityDto"][];
+            meta: components["schemas"]["OrderListMetaDto"];
+        };
+        BillVersionRefDto: {
+            /** Format: uuid */
+            billId: string;
+            /** @example 3 */
+            version: number;
+        };
+        CreateTableGroupRequestDto: {
+            /**
+             * Format: uuid
+             * @description The table where the action started. It becomes the anchor of the shared bill.
+             */
+            tableId: string;
+            /** @description The other tables to link. A table already in a group brings its whole group. */
+            tableIds: unknown[][];
+            /** @description The id and version of every open bill on these tables that the client saw. Any difference answers 409 VERSION_CONFLICT. */
+            billVersions?: components["schemas"]["BillVersionRefDto"][];
+        };
+        TableGroupDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Send it back as If-Match when unlinking
+             * @example 1
+             */
+            version: number;
+            /** @description Every table in the group, in the order they joined */
+            tableIds: unknown[][];
+            /** Format: uuid */
+            createdByUserId: Record<string, never> | null;
+            /** @example Ada Lovelace */
+            createdByUserName: Record<string, never> | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TableGroupResponseDto: {
+            group: components["schemas"]["TableGroupDto"];
+            bill: components["schemas"]["BillDto"] | null;
+        };
+        UnlinkPreviewTableDto: {
+            /** Format: uuid */
+            tableId: string;
+            /**
+             * @description KEEPS_BILL: the kept table keeps the shared bill. CLOSES_BILL: nothing is left for the kept table, so the shared bill closes. NEW_BILL: the table gets its own bill back. FREE: the table has nothing of its own and is free.
+             * @enum {string}
+             */
+            outcome: "KEEPS_BILL" | "CLOSES_BILL" | "NEW_BILL" | "FREE";
+            /** @example 9500 */
+            totalKurus: number;
+            /** @example 5000 */
+            paidTotalKurus: number;
+            /** @example 4500 */
+            remainingTotalKurus: number;
+        };
+        UnlinkPreviewDto: {
+            /** Format: uuid */
+            groupId: string;
+            /** @description Send it back as If-Match when unlinking */
+            groupVersion: number;
+            /** Format: uuid */
+            keepTableId: string;
+            /** @description False when unlinking would answer 409 UNLINK_PAYMENT_EXCEEDS_BILL. */
+            allowed: boolean;
+            refusedTableIds: unknown[][];
+            tables: components["schemas"]["UnlinkPreviewTableDto"][];
+        };
+        UnlinkTableGroupRequestDto: {
+            /**
+             * Format: uuid
+             * @description The member that keeps the shared bill with everything added while linked.
+             */
+            keepTableId: string;
+        };
+        UnlinkTableGroupResponseDto: {
+            /** Format: uuid */
+            groupId: string;
+            tableIds: unknown[][];
+            /** @description The shared bill (now on keepTableId, or CLOSED) and each new bill. Empty when the group had no bill. */
+            bills: components["schemas"]["BillDto"][];
+        };
+        BillTypeCountDto: {
+            /**
+             * @example DINE_IN
+             * @enum {string}
+             */
+            billType: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+            /**
+             * @description Closed bills of this type
+             * @example 12
+             */
+            count: number;
+        };
+        DailyProductSalesDto: {
+            /**
+             * Format: uuid
+             * @description The product, if it was known at sale time
+             */
+            productId: Record<string, never> | null;
+            /**
+             * @description Name snapshot at sale time
+             * @example Latte
+             */
+            productName: string;
+            /**
+             * @description Units sold that day
+             * @example 12
+             */
+            quantity: number;
+            /**
+             * @description Revenue in kuruş
+             * @example 114000
+             */
+            totalKurus: number;
+        };
+        DailyReportDto: {
+            /**
+             * @description Calendar day (UTC)
+             * @example 2026-12-05
+             */
+            date: string;
+            /** @example TRY */
+            currency: string;
+            /**
+             * @description Sum of closed bills in kuruş
+             * @example 114000
+             */
+            totalKurus: number;
+            /**
+             * @description Number of closed bills
+             * @example 12
+             */
+            billCount: number;
+            /** @description Closed bill counts per bill type (12.3, additive; legacy days may be empty) */
+            billTypeCounts: components["schemas"]["BillTypeCountDto"][];
+            products: components["schemas"]["DailyProductSalesDto"][];
+        };
+        PaymentMethodReportDto: {
+            /**
+             * @example CASH
+             * @enum {string}
+             */
+            method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+            /**
+             * @description Total amount in kuruş for this method
+             * @example 57000
+             */
+            totalKurus: number;
+            /**
+             * @description Total VAT in kuruş for this method
+             * @example 517
+             */
+            vatKurus: number;
+            /**
+             * @description Total discount in kuruş for this method
+             * @example 100
+             */
+            discountKurus: number;
+        };
+        DailyReportRangeDto: {
+            /**
+             * @description Start date inclusive
+             * @example 2026-12-01
+             */
+            from: string;
+            /**
+             * @description End date inclusive
+             * @example 2026-12-31
+             */
+            to: string;
+            /**
+             * @description Grand total in kuruş
+             * @example 114000
+             */
+            grandTotalKurus: number;
+            /**
+             * @description Grand total bill count
+             * @example 12
+             */
+            grandBillCount: number;
+            /** @description Totals per payment method (additive; unknown methods ignored) */
+            paymentMethodTotals: components["schemas"]["PaymentMethodReportDto"][];
+            /** @description Closed bill counts per bill type over the range (12.3, additive) */
+            billTypeTotals: components["schemas"]["BillTypeCountDto"][];
+            /**
+             * @description Total VAT in kuruş across all bills
+             * @example 1727
+             */
+            totalVatKurus: number;
+            /**
+             * @description Total discount in kuruş across all bills
+             * @example 500
+             */
+            totalDiscountKurus: number;
+        };
+        HourlyBucketDto: {
+            /**
+             * @description Hour of the day in the business timezone (00-23)
+             * @example 14
+             */
+            hour: number;
+            /**
+             * @description Closed-bill revenue in kuruş for this hour
+             * @example 19000
+             */
+            totalKurus: number;
+            /**
+             * @description Closed bills in this hour
+             * @example 1
+             */
+            billCount: number;
+            /**
+             * @description Total removed by discounts in this hour, in kuruş
+             * @example 1900
+             */
+            discountTotalKurus: number;
+            /**
+             * @description Total VAT in this hour, in kuruş
+             * @example 1727
+             */
+            vatTotalKurus: number;
+        };
+        TableOccupancyDto: {
+            /**
+             * @description Active tables in the business
+             * @example 6
+             */
+            totalTables: number;
+            /**
+             * @description Active tables with an open bill
+             * @example 2
+             */
+            occupiedTables: number;
+            /**
+             * @description Active tables without an open bill
+             * @example 4
+             */
+            freeTables: number;
+        };
+        HourlySalesDto: {
+            /**
+             * @description Requested business day, YYYY-MM-DD
+             * @example 2026-12-05
+             */
+            date: string;
+            /**
+             * @description IANA timezone used for bucketing
+             * @example Europe/Istanbul
+             */
+            timezone: string;
+            /** @description 24 hourly buckets (00-23), zeros for hours without sales */
+            buckets: components["schemas"]["HourlyBucketDto"][];
+            tableOccupancy: components["schemas"]["TableOccupancyDto"];
+        };
+        CreateStaffInviteRequestDto: {
+            /**
+             * @example CASHIER
+             * @enum {string}
+             */
+            role: "CASHIER" | "WAITER";
+        };
+        StaffInviteDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @description Single-use invite code. Returned once and stored hashed. */
+            code: string;
+            /**
+             * @example CASHIER
+             * @enum {string}
+             */
+            role: "CASHIER" | "WAITER";
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        RedeemStaffInviteRequestDto: {
+            /** @description The code returned when the invite was created */
+            code: string;
+            /** @example Mehmet Kaya */
+            name: string;
+            /** @example mehmet@cafemavi.com */
+            email: string;
+            /** @example correct horse battery */
+            password: string;
+        };
+        StaffMemberDto: {
+            /**
+             * Format: uuid
+             * @description UUIDv7
+             */
+            id: string;
+            /** @example Mehmet Kaya */
+            name: string;
+            /** @example mehmet@cafemavi.com */
+            email: string;
+            /**
+             * @example CASHIER
+             * @enum {string}
+             */
+            role: "OWNER" | "CASHIER" | "WAITER";
+            /** @description Inactive staff can no longer sign in. */
+            isActive: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StaffListMetaDto: {
+            /** @description Pass as `cursor` to read the next page */
+            nextCursor: string | null;
+            /** @example false */
+            hasMore: boolean;
+        };
+        ListStaffMembersResponseDto: {
+            data: components["schemas"]["StaffMemberDto"][];
+            meta: components["schemas"]["StaffListMetaDto"];
+        };
+        ChangeStaffRoleRequestDto: {
+            /**
+             * @example WAITER
+             * @enum {string}
+             */
+            role: "CASHIER" | "WAITER";
+        };
+        UpdateMemberPermissionsRequestDto: {
+            /** @description Set explicit permissions for this staff member, or null to inherit their role permissions. */
+            permissionsOverride?: ("TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ")[] | null;
+            /** @description When true, this member can log in and use POS routes even outside working hours. */
+            bypassWorkingHours?: boolean;
+        };
+        MemberPermissionsDto: {
+            /** Format: uuid */
+            memberId: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            role: "CASHIER" | "WAITER";
+            /** @description Explicit member override, or null when inheriting role permissions. */
+            permissionsOverride: ("TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ")[] | null;
+            effectivePermissions: ("TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ")[];
+            bypassWorkingHours: boolean;
+        };
+        PermissionCatalogItemDto: {
+            /** @enum {string} */
+            key: "TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ";
+            /** @example Bills */
+            group: string;
+            /** @example Apply or remove bill/line discounts */
+            description: string;
+        };
+        PermissionCatalogResponseDto: {
+            permissions: components["schemas"]["PermissionCatalogItemDto"][];
+            /** @description Default permissions per role before business customization. */
+            defaults: Record<string, never>;
+        };
+        RolePermissionConfigDto: {
+            /** @enum {string} */
+            role: "CASHIER" | "WAITER";
+            permissions: ("TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ")[];
+            /** @description When true (and business workingHoursEnabled is true), this role is blocked outside working hours. */
+            enforceWorkingHours: boolean;
+            /** @description True when the business has saved custom settings for this role. */
+            isCustomized: boolean;
+        };
+        RolePermissionsListResponseDto: {
+            roles: components["schemas"]["RolePermissionConfigDto"][];
+        };
+        UpdateRolePermissionsRequestDto: {
+            permissions: ("TABLES_READ" | "TABLES_WRITE" | "TABLES_LINK" | "TABLE_AREAS_CREATE" | "TABLE_AREAS_UPDATE" | "TABLE_AREAS_DELETE" | "TABLE_AREAS_REORDER" | "TABLE_AREAS_ASSIGN" | "CATALOG_READ" | "CATALOG_WRITE" | "STOCK_READ" | "STOCK_ADJUST" | "QR_MENUS_READ" | "QR_MENUS_WRITE" | "BILLS_READ" | "BILLS_OPEN" | "BILLS_ADD_ITEMS" | "BILLS_REMOVE_ITEMS" | "BILLS_SEND_KITCHEN" | "BILLS_MOVE" | "BILLS_MERGE" | "BILLS_DISCOUNT" | "BILLS_PAYMENT" | "BILLS_VOID_PAYMENT" | "BILLS_CLOSE" | "BILLS_CANCEL" | "RECEIPTS_READ" | "RECEIPTS_CREATE" | "RECEIPTS_REPRINT" | "FISCAL_READ" | "FISCAL_WRITE" | "INVOICES_READ" | "INVOICES_WRITE" | "TABLE_REQUESTS_READ" | "TABLE_REQUESTS_CREATE" | "TABLE_REQUESTS_HANDLE" | "TABLE_ACTIVITY_READ" | "REPORTS_READ")[];
+            /** @description Optional. When true, members with this role cannot log in or use POS routes outside business working hours. */
+            enforceWorkingHours?: boolean;
+        };
+        WorkingHoursConfigDto: {
+            /** @description Master switch for business working-hours enforcement. */
+            enabled: boolean;
+            /**
+             * @description Shift start time in HH:mm (business timezone).
+             * @example 09:00
+             */
+            startTime: Record<string, never> | null;
+            /**
+             * @description Shift end time in HH:mm (business timezone). May be earlier than startTime for overnight shifts.
+             * @example 23:00
+             */
+            endTime: Record<string, never> | null;
+            /**
+             * @description Allowed ISO weekdays (1 = Monday .. 7 = Sunday).
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5,
+             *       6,
+             *       7
+             *     ]
+             */
+            daysOfWeek: number[];
+            /**
+             * @description Business IANA timezone used to evaluate working hours.
+             * @example Europe/Istanbul
+             */
+            timezone: string;
+        };
+        UpdateWorkingHoursRequestDto: {
+            /** @example true */
+            enabled: boolean;
+            /**
+             * @description Required when enabled=true. Format HH:mm (00:00..23:59).
+             * @example 09:00
+             */
+            startTime?: Record<string, never> | null;
+            /**
+             * @description Required when enabled=true. Format HH:mm (00:00..23:59).
+             * @example 23:00
+             */
+            endTime?: Record<string, never> | null;
+            /**
+             * @description Allowed ISO weekdays (1 = Monday .. 7 = Sunday).
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5,
+             *       6,
+             *       7
+             *     ]
+             */
+            daysOfWeek?: number[];
+        };
+        ProfileAvatarDto: {
+            /**
+             * @example latte
+             * @enum {string}
+             */
+            id: "latte" | "mocha" | "matcha" | "berry" | "citrus" | "ocean" | "lavender" | "sunset";
+            /**
+             * Format: uri
+             * @example https://images.example.com/library/avatars/latte.png
+             */
+            url: string;
+        };
+        ProfileAvatarListMetaDto: {
+            /** @description The default avatar list is not paginated */
+            nextCursor: string | null;
+            /** @example false */
+            hasMore: boolean;
+        };
+        ListProfileAvatarsResponseDto: {
+            data: components["schemas"]["ProfileAvatarDto"][];
+            meta: components["schemas"]["ProfileAvatarListMetaDto"];
+        };
+        ProfileResponseDto: {
+            /** @example Ayse Yilmaz */
+            name: string;
+            /** @example owner@cafemavi.com */
+            email: string;
+            /**
+             * Format: uri
+             * @description Public URL of the uploaded avatar or chosen default; null without one
+             */
+            avatarUrl: Record<string, never> | null;
+            /**
+             * @description Chosen default avatar id; null when another avatar is used
+             * @enum {string|null}
+             */
+            defaultAvatarId: "latte" | "mocha" | "matcha" | "berry" | "citrus" | "ocean" | "lavender" | "sunset" | null;
+        };
+        UpdateProfileNameDto: {
+            /** @example Ayse Yilmaz */
+            name: string;
+        };
+        SelectDefaultAvatarDto: {
+            /**
+             * @description Id from GET /v1/profile-avatars
+             * @example latte
+             * @enum {string}
+             */
+            defaultAvatarId: "latte" | "mocha" | "matcha" | "berry" | "citrus" | "ocean" | "lavender" | "sunset";
+        };
+        GenerateProfileImageRequestDto: {
+            /**
+             * @description Short description of the person to show in the avatar
+             * @example Smiling barista with short dark hair
+             */
+            prompt: string;
+        };
+        ProfileImagePreviewDto: {
+            /**
+             * Format: uuid
+             * @description Opaque id used by the confirm route
+             */
+            previewId: string;
+            /**
+             * Format: uri
+             * @description Temporary public URL of the preview object
+             * @example https://images.example.com/previews/avatars/.../....jpg
+             */
+            previewUrl: string;
+            /**
+             * Format: date-time
+             * @description The preview is unusable and deleted after this instant
+             */
+            expiresAt: string;
+        };
+        ConfirmProfileImagePreviewRequestDto: {
+            /**
+             * Format: uuid
+             * @description previewId returned by the generation route
+             */
+            previewId: string;
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-  AuthController_register: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RegisterRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["RegisterResponseDto"];
-        };
-      };
-      /** @description The request contains invalid fields. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Registration could not be completed. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_login: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["LoginRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AuthTokensDto"];
-        };
-      };
-      /** @description The request contains invalid fields. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid email or password. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_refresh: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RefreshRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AuthTokensDto"];
-        };
-      };
-      /** @description Invalid, expired or reused refresh token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_forgotPassword: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ForgotPasswordRequestDto"];
-      };
-    };
-    responses: {
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ForgotPasswordResponseDto"];
-        };
-      };
-      /** @description The request contains invalid fields. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Email delivery is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_resetPassword: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ResetPasswordRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ResetPasswordResponseDto"];
-        };
-      };
-      /** @description The code is invalid, expired, or the request is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The code is invalid or expired. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_changePassword: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ChangePasswordRequestDto"];
-      };
-    };
-    responses: {
-      /** @description Password changed; the current session stays signed in. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The request contains invalid fields, including a new password equal to the current one. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid email or password. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_logout: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["LogoutRequestDto"];
-      };
-    };
-    responses: {
-      /** @description The session is ended. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_me: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["MeResponseDto"];
-        };
-      };
-      /** @description Missing, invalid or expired access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AuthController_switchBusiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SwitchBusinessRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AuthTokensDto"];
-        };
-      };
-      /** @description Missing, invalid or expired access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The account has no active membership in that business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminAuthController_login: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminLoginRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminAuthTokensDto"];
-        };
-      };
-      /** @description The request contains invalid fields. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invalid email or password. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminAuthController_refresh: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RefreshRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminAuthTokensDto"];
-        };
-      };
-      /** @description Invalid, expired or reused refresh token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many attempts. Retry after the delay. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminAuthController_logout: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["LogoutRequestDto"];
-      };
-    };
-    responses: {
-      /** @description The admin session is ended. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminAuthController_me: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminMeResponseDto"];
-        };
-      };
-      /** @description Missing, invalid or expired admin access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_listBusinesses: {
-    parameters: {
-      query?: {
-        status?:
-          "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
-        cursor?: string;
-        limit?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminBusinessListResponseDto"];
-        };
-      };
-    };
-  };
-  AdminBusinessController_getBusiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminBusinessDto"];
-        };
-      };
-      /** @description Business not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_closeBusiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminCloseBusinessRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminBusinessDto"];
-        };
-      };
-      /** @description Reason is required */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business already closed */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Subscription cancellation unavailable */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_reopenBusiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminReopenBusinessRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminBusinessDto"];
-        };
-      };
-      /** @description Reason is required */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only closed businesses can be reopened */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_createUser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminCreateUserRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminCreateUserResponseDto"];
-        };
-      };
-      /** @description Validation failed or reason required */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description A user with this email already exists */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_subscriptionHistory: {
-    parameters: {
-      query?: {
-        cursor?: string;
-        limit?: number;
-      };
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminSubscriptionHistoryResponseDto"];
-        };
-      };
-    };
-  };
-  AdminBusinessController_grantManualSubscription: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminManualSubscriptionRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
-        };
-      };
-      /** @description A live subscription already exists */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_cancelSubscription: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminManualSubscriptionReasonRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
-        };
-      };
-      /** @description Business or subscription not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business is closed */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Provider cancellation unavailable */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_extendManualSubscription: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminManualSubscriptionDurationRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
-        };
-      };
-      /** @description Live manual subscription not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminBusinessController_revokeManualSubscription: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminManualSubscriptionReasonRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
-        };
-      };
-      /** @description Live manual subscription not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  AdminUserController_deactivateUser: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        userId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdminDeactivateUserRequestDto"];
-      };
-    };
-    responses: {
-      /** @description User deactivated */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Reason required */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description User not found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PlansController_list: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListPlansResponseDto"];
-        };
-      };
-    };
-  };
-  SubscriptionsController_start: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this checkout attempt, retained for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["StartSubscriptionRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CheckoutSessionDto"];
-        };
-      };
-      /** @description The plan or checkout details are invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The caller is not an active owner of the token business. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description This checkout attempt is still running. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The checkout details were rejected by the payment provider as invalid. */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  SubscriptionsController_cancel: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CancelSubscriptionRequestDto"];
-      };
-    };
-    responses: {
-      /** @description The subscription is cancelled. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner may cancel. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  SubscriptionsController_callback: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/x-www-form-urlencoded": components["schemas"]["CheckoutCallbackRequestDto"];
-        "application/json": components["schemas"]["CheckoutCallbackRequestDto"];
-      };
-    };
-    responses: {
-      /** @description WEB_URL is not configured: the callback was received and verified server-side. */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CheckoutCallbackResponseDto"];
-        };
-      };
-      /** @description WEB_URL is configured: redirect the browser to the configured URL with only a neutral ?status=success|failed. The Location carries no token or id and grants nothing by itself. */
-      303: {
-        headers: {
-          /** @description Configured WEB_URL with the status query parameter set. */
-          Location?: string;
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The callback token is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  SubscriptionWebhookController_receive: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-IYZ-SIGNATURE-V3": string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["IyzicoSubscriptionWebhookDto"];
-      };
-    };
-    responses: {
-      /** @description Notification accepted. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Webhook configuration is missing. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The webhook signature is invalid. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BusinessesController_list: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListBusinessesResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BusinessesController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateBusinessRequestDto"];
-      };
-    };
-    responses: {
-      /** @description Fresh tokens; the new business is the active one only if the session had none. */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AuthTokensDto"];
-        };
-      };
-      /** @description The request contains invalid fields. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BusinessesController_getOwnedBusiness: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OwnedBusinessDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BusinessesController_rename: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateBusinessRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OwnedBusinessDto"];
-        };
-      };
-      /** @description The business name is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an active owner of this business may rename it. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The business is closed. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BusinessesController_legalProfile: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        businessId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateLegalProfileRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OwnedBusinessDto"];
-        };
-      };
-      /** @description One or more legal profile fields are invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an active owner of this business may set the legal profile. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Business not found. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The business is closed. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  CategoriesController_list: {
-    parameters: {
-      query?: {
-        /** @description Maximum number of categories to return */
-        limit?: number;
-        /** @description Cursor from a previous response */
-        cursor?: string;
-        /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only categories changed after it, plus deleted ids. Cannot be combined with `cursor`. */
-        updatedSince?: string;
-        /** @description Filter by active (true) or inactive (false) categories */
-        isActive?: boolean;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListCategoriesResponseDto"];
-        };
-      };
-      /** @description The list is unchanged since the ETag sent as If-None-Match. */
-      304: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  CategoriesController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateCategoryRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CategoryDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can create. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  CategoriesController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        categoryId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CategoryDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Category not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  CategoriesController_delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        categoryId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The category was deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can delete. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Category not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  CategoriesController_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        categoryId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateCategoryRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["CategoryDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can update. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Category not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_list: {
-    parameters: {
-      query?: {
-        /** @description Maximum number of products to return */
-        limit?: number;
-        /** @description Cursor from a previous response */
-        cursor?: string;
-        /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only products changed after it, plus deleted ids. Cannot be combined with `cursor`. */
-        updatedSince?: string;
-        /** @description Filter by active (true) or inactive (false) products */
-        isActive?: boolean;
-        /** @description Only products in this category */
-        categoryId?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListProductsResponseDto"];
-        };
-      };
-      /** @description The list is unchanged since the ETag sent as If-None-Match. */
-      304: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateProductRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can create. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The product was deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can delete. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateProductRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can update. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_getByBarcode: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        code: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description The code is neither an EAN-8, UPC-A or EAN-13 with a valid check digit nor an alphanumeric internal code of at most 64 characters. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_uploadImage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": {
-          /** Format: binary */
-          file: string;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description The file is empty, truncated or corrupt. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can upload a product image. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The file exceeds 2 MiB. */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The file is not a JPEG, PNG or WebP image. */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_deleteImage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The product image was removed. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can remove a product image. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_setDefaultImage: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SetDefaultProductImageDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description The id is not in the default image library. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can choose a default product image. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_confirmImageFromPreview: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ConfirmProductImagePreviewRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can attach a product image. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product or preview not found in this business, or expired. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_addBarcode: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-        code: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description The code is neither an EAN-8, UPC-A or EAN-13 with a valid check digit nor an alphanumeric internal code of at most 64 characters. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can change barcodes. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductsController_removeBarcode: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        productId: string;
-        code: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductDto"];
-        };
-      };
-      /** @description The barcode format is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can change barcodes. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductImagesController_list: {
-    parameters: {
-      query?: {
-        /** @description Optional name to match suggestions for (Turkish-insensitive); omit for the full list */
-        q?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListDefaultProductImagesResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProductImageGenerationsController_generate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["GenerateProductImageRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProductImagePreviewDto"];
-        };
-      };
-      /** @description The prompt is empty or longer than 120 characters. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can generate; FULL access only. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The daily image generation limit is reached. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description AI image generation or object storage is not configured, or the provider failed. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StockController_adjustStock: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional unique key (16-128 chars) so offline retries replay safely. */
-        "Idempotency-Key"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AdjustStockRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdjustStockResponseDto"];
-        };
-      };
-      /** @description Invalid quantity, reason, or Idempotency-Key header. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can adjust stock. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Product does not have stock tracking enabled (STOCK_TRACKING_DISABLED) or Idempotency-Key reused with different body. */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StockController_listLowStock: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListLowStockResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StockController_listMovements: {
-    parameters: {
-      query?: {
-        productId?: string;
-        limit?: number;
-        cursor?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListStockMovementsResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can inspect stock movements. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  QrMenusController_list: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListQrMenusResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner, cashier or waiter can inspect QR menus. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  QrMenusController_create: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400. */
-        "x-qr-menu-origin"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateQrMenuRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["QrMenuDto"];
-        };
-      };
-      /** @description Invalid menu name or product IDs. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can create QR menus. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description One or more selected products were not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  QrMenusController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        qrMenuId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["QrMenuDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner, cashier or waiter can inspect QR menus. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description QR menu not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  QrMenusController_delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        qrMenuId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description QR menu deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can delete QR menus. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description QR menu not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  QrMenusController_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        qrMenuId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateQrMenuRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["QrMenuDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can update QR menus. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description QR menu or one or more products not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  QrMenusController_getQrPng: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400. */
-        "x-qr-menu-origin"?: string;
-      };
-      path: {
-        qrMenuId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description QR PNG binary stream. */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can download QR images. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description QR menu not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PublicQrMenusController_getPublicMenu: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        qrMenuId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PublicQrMenuResponseDto"];
-        };
-      };
-      /** @description The live menu is unchanged since If-None-Match ETag. */
-      304: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description QR menu not found or inactive. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Rate limit exceeded. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  HealthController_check: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /**
-       * @description The service is healthy
-       *
-       *     The Health Check is successful
-       */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
+    AuthController_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterResponseDto"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Registration could not be completed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokensDto"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid email or password. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokensDto"];
+                };
+            };
+            /** @description Invalid, expired or reused refresh token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForgotPasswordResponseDto"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Email delivery is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordResponseDto"];
+                };
+            };
+            /** @description The code is invalid, expired, or the request is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The code is invalid or expired. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Password changed; the current session stays signed in. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request contains invalid fields, including a new password equal to the current one. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid email or password. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogoutRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The session is ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+            /** @description Missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_switchBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwitchBusinessRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokensDto"];
+                };
+            };
+            /** @description Missing, invalid or expired access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account has no active membership in that business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAuthController_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLoginRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuthTokensDto"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid email or password. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAuthController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuthTokensDto"];
+                };
+            };
+            /** @description Invalid, expired or reused refresh token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many attempts. Retry after the delay. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAuthController_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogoutRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The admin session is ended. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminAuthController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminMeResponseDto"];
+                };
+            };
+            /** @description Missing, invalid or expired admin access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_listBusinesses: {
+        parameters: {
+            query?: {
+                status?: "PENDING_PAYMENT" | "ACTIVE" | "PAST_DUE" | "CANCELLED" | "EXPIRED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBusinessController_getBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessDto"];
+                };
+            };
+            /** @description Business not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_closeBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCloseBusinessRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessDto"];
+                };
+            };
+            /** @description Reason is required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business already closed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Subscription cancellation unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_reopenBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminReopenBusinessRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminBusinessDto"];
+                };
+            };
+            /** @description Reason is required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only closed businesses can be reopened */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_createUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCreateUserRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCreateUserResponseDto"];
+                };
+            };
+            /** @description Validation failed or reason required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A user with this email already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_subscriptionHistory: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionHistoryResponseDto"];
+                };
+            };
+        };
+    };
+    AdminBusinessController_grantManualSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminManualSubscriptionRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
+                };
+            };
+            /** @description A live subscription already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_cancelSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminManualSubscriptionReasonRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
+                };
+            };
+            /** @description Business or subscription not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business is closed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Provider cancellation unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_extendManualSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminManualSubscriptionDurationRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
+                };
+            };
+            /** @description Live manual subscription not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminBusinessController_revokeManualSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminManualSubscriptionReasonRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionHistoryItemDto"];
+                };
+            };
+            /** @description Live manual subscription not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUserController_deactivateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminDeactivateUserRequestDto"];
+            };
+        };
+        responses: {
+            /** @description User deactivated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Reason required */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description User not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlansController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPlansResponseDto"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_start: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this checkout attempt, retained for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartSubscriptionRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutSessionDto"];
+                };
+            };
+            /** @description The plan or checkout details are invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller is not an active owner of the token business. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description This checkout attempt is still running. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The checkout details were rejected by the payment provider as invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubscriptionsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelSubscriptionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The subscription is cancelled. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner may cancel. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubscriptionsController_callback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["CheckoutCallbackRequestDto"];
+                "application/json": components["schemas"]["CheckoutCallbackRequestDto"];
+            };
+        };
+        responses: {
+            /** @description WEB_URL is not configured: the callback was received and verified server-side. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutCallbackResponseDto"];
+                };
+            };
+            /** @description WEB_URL is configured: redirect the browser to the configured URL with only a neutral ?status=success|failed. The Location carries no token or id and grants nothing by itself. */
+            303: {
+                headers: {
+                    /** @description Configured WEB_URL with the status query parameter set. */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The callback token is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubscriptionWebhookController_receive: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-IYZ-SIGNATURE-V3": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IyzicoSubscriptionWebhookDto"];
+            };
+        };
+        responses: {
+            /** @description Notification accepted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Webhook configuration is missing. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The webhook signature is invalid. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BusinessesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListBusinessesResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BusinessesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBusinessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Fresh tokens; the new business is the active one only if the session had none. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthTokensDto"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BusinessesController_getOwnedBusiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedBusinessDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BusinessesController_rename: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBusinessRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedBusinessDto"];
+                };
+            };
+            /** @description The business name is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an active owner of this business may rename it. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The business is closed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BusinessesController_legalProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                businessId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLegalProfileRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedBusinessDto"];
+                };
+            };
+            /** @description One or more legal profile fields are invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an active owner of this business may set the legal profile. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Business not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The business is closed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategoriesController_list: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of categories to return */
+                limit?: number;
+                /** @description Cursor from a previous response */
+                cursor?: string;
+                /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only categories changed after it, plus deleted ids. Cannot be combined with `cursor`. */
+                updatedSince?: string;
+                /** @description Filter by active (true) or inactive (false) categories */
+                isActive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListCategoriesResponseDto"];
+                };
+            };
+            /** @description The list is unchanged since the ETag sent as If-None-Match. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategoriesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCategoryRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can create. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategoriesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Category not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategoriesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The category was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can delete. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Category not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CategoriesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCategoryRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can update. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Category not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_list: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of products to return */
+                limit?: number;
+                /** @description Cursor from a previous response */
+                cursor?: string;
+                /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only products changed after it, plus deleted ids. Cannot be combined with `cursor`. */
+                updatedSince?: string;
+                /** @description Filter by active (true) or inactive (false) products */
+                isActive?: boolean;
+                /** @description Only products in this category */
+                categoryId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListProductsResponseDto"];
+                };
+            };
+            /** @description The list is unchanged since the ETag sent as If-None-Match. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can create. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The product was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can delete. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can update. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_getByBarcode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description The code is neither an EAN-8, UPC-A or EAN-13 with a valid check digit nor an alphanumeric internal code of at most 64 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description The file is empty, truncated or corrupt. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can upload a product image. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file exceeds 10 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file is not a JPEG, PNG or WebP image. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_deleteImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The product image was removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can remove a product image. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_setDefaultImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDefaultProductImageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description The id is not in the default image library. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can choose a default product image. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_confirmImageFromPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmProductImagePreviewRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can attach a product image. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product or preview not found in this business, or expired. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_addBarcode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description The code is neither an EAN-8, UPC-A or EAN-13 with a valid check digit nor an alphanumeric internal code of at most 64 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can change barcodes. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductsController_removeBarcode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductDto"];
+                };
+            };
+            /** @description The barcode format is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can change barcodes. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductImagesController_list: {
+        parameters: {
+            query?: {
+                /** @description Optional name to match suggestions for (Turkish-insensitive); omit for the full list */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListDefaultProductImagesResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProductImageGenerationsController_generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateProductImageRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImagePreviewDto"];
+                };
+            };
+            /** @description The prompt is empty or longer than 120 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can generate; FULL access only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The daily image generation limit is reached. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AI image generation or object storage is not configured, or the provider failed. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StockController_adjustStock: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional unique key (16-128 chars) so offline retries replay safely. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustStockRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustStockResponseDto"];
+                };
+            };
+            /** @description Invalid quantity, reason, or Idempotency-Key header. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can adjust stock. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Product does not have stock tracking enabled (STOCK_TRACKING_DISABLED) or Idempotency-Key reused with different body. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StockController_listLowStock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListLowStockResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StockController_listMovements: {
+        parameters: {
+            query?: {
+                productId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListStockMovementsResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can inspect stock movements. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QrMenusController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListQrMenusResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner, cashier or waiter can inspect QR menus. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QrMenusController_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400. */
+                "x-qr-menu-origin"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQrMenuRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrMenuDto"];
+                };
+            };
+            /** @description Invalid menu name or product IDs. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can create QR menus. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description One or more selected products were not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QrMenusController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qrMenuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrMenuDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner, cashier or waiter can inspect QR menus. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QR menu not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QrMenusController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qrMenuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description QR menu deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can delete QR menus. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QR menu not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QrMenusController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qrMenuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateQrMenuRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrMenuDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can update QR menus. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QR menu or one or more products not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    QrMenusController_getQrPng: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional dev/preview origin hint for the QR link. Must match PUBLIC_WEB_URL or a CORS_ORIGINS entry, otherwise 400. */
+                "x-qr-menu-origin"?: string;
+            };
+            path: {
+                qrMenuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description QR PNG binary stream. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can download QR images. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QR menu not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicQrMenusController_getPublicMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                qrMenuId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicQrMenuResponseDto"];
+                };
+            };
+            /** @description The live menu is unchanged since If-None-Match ETag. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description QR menu not found or inactive. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Rate limit exceeded. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HealthController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
             /**
-             * @example ok
-             * @enum {unknown}
+             * @description The service is healthy
+             *
+             *     The Health Check is successful
              */
-            status?: "ok" | "degraded";
-            /** @example {} */
-            error?: unknown;
-            /**
-             * @example {
-             *       "database": {
-             *         "status": "up",
-             *         "responseTime": 12
-             *       }
-             *     }
-             */
-            details?: unknown;
-          } & components["schemas"]["TerminusHealthCheckResult"];
-        };
-      };
-      /** @description The Health Check is not successful */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /**
-             * @example error
-             * @enum {unknown}
-             */
-            status?: "error" | "shutting_down";
-            /**
-             * @example {
-             *       "redis": {
-             *         "status": "down",
-             *         "message": "Could not connect",
-             *         "responseTime": 3005
-             *       }
-             *     }
-             */
-            error?: unknown;
-            /**
-             * @example {
-             *       "database": {
-             *         "status": "up",
-             *         "responseTime": 12
-             *       },
-             *       "redis": {
-             *         "status": "down",
-             *         "message": "Could not connect",
-             *         "responseTime": 3005
-             *       }
-             *     }
-             */
-            details?: unknown;
-          } & components["schemas"]["TerminusHealthCheckResult"];
-        };
-      };
-    };
-  };
-  TablesController_list: {
-    parameters: {
-      query?: {
-        /** @description Maximum number of tables to return */
-        limit?: number;
-        /** @description Cursor from a previous response */
-        cursor?: string;
-        /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only tables changed after it, plus deleted ids. Cannot be combined with `cursor`. */
-        updatedSince?: string;
-        /** @description Filter by active (true) or inactive (false) tables */
-        isActive?: boolean;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListTablesResponseDto"];
-        };
-      };
-      /** @description The list is unchanged since the ETag sent as If-None-Match. */
-      304: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TablesController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateTableRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can create. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TablesController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        tableId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Table not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TablesController_delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        tableId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The table was deleted. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can delete. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Table not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TablesController_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        tableId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateTableRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can update. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Table not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_list: {
-    parameters: {
-      query?: {
-        /** @description Maximum number of bills to return */
-        limit?: number;
-        /** @description Cursor from a previous response */
-        cursor?: string;
-        /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only bills changed after it, plus deleted ids. Cannot be combined with `cursor`. */
-        updatedSince?: string;
-        status?: "OPEN" | "CLOSED" | "CANCELLED";
-        billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
-        tableId?: string;
-        /** @description When set to "missing", returns only CLOSED bills that have no successful (OK) fiscal result record. */
-        fiscal?: "missing";
-        /** @description Only bills opened at or after this time (inclusive), as an ISO-8601 date-time. */
-        from?: string;
-        /** @description Only bills opened at or before this time (inclusive), as an ISO-8601 date-time. */
-        to?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListBillsResponseDto"];
-        };
-      };
-      /** @description The list is unchanged since the ETag sent as If-None-Match. */
-      304: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_open: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
-        "Idempotency-Key"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["OpenBillRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only staff of this business can open a bill. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Table not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The table already has an open bill. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_addItem: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
-        "Idempotency-Key"?: string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AddBillItemRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only staff of this business can add items. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or product not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is closed. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_removeItem: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
-        "Idempotency-Key"?: string;
-      };
-      path: {
-        billId: string;
-        itemId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The item was removed. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only staff of this business can remove items. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or item not found. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is closed. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_bulkRemoveItems: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this bulk removal, retained for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The bill version the client last saw. */
-        "If-Match": string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["BulkRemoveBillItemsRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description itemIds must contain 1 to 100 unique UUIDs. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only staff of this business can remove items. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or one of its items was not found. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is closed, the version is stale, or recorded payments prevent the removal. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_move: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
-        "Idempotency-Key"?: string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["MoveBillRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can move. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or table not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is closed, the table is inactive or already has an open bill, or the version is stale (VERSION_CONFLICT carries the current bill). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_merge: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description The source bill version the client last saw. */
-        "If-Match"?: string;
-        /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["MergeBillRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can merge bills. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Source or target bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description A bill is closed, the source or target version is stale (VERSION_CONFLICT carries the current bill), or the bills belong to another business. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_cancel: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this cancel, retained for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CancelBillRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description The reason is required. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can cancel. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is closed, or the version is stale (VERSION_CONFLICT carries the current bill). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_close: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this close, retained for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CloseBillRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can close. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is cancelled, or recorded payments do not yet settle it (BILL_NOT_FULLY_PAID carries the remaining total). A close with paymentMethod and no recorded payments settles the full total as one payment. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_applyDiscount: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this discount, retained for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ApplyBillDiscountRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description The reason, percent or amount is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can discount; a cashier discount above 20% of the bill is DISCOUNT_LIMIT_EXCEEDED. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or bill item not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_removeDiscount: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this removal, retained for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-        discountId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can remove a discount. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or discount not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_recordPayment: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this payment, retained for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RecordBillPaymentRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description The method, amount, tendered amount or terminal reference is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can record a payment. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not open, the version is stale (VERSION_CONFLICT carries the current bill), or the amount exceeds what remains to pay (PAYMENT_EXCEEDS_REMAINING). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_voidPayment: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this void, retained for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-        paymentId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["VoidBillPaymentRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BillDto"];
-        };
-      };
-      /** @description The void reason is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can void a payment. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or payment not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_send: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional key for safe replay. When present, the same key returns the same ticket for 24 hours. */
-        "Idempotency-Key"?: string;
-        /** @description The bill version the client last saw. */
-        "If-Match"?: string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["SendBillResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only staff of this business can send a bill to the kitchen. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  BillsController_listLogs: {
-    parameters: {
-      query?: {
-        /** @description Opaque cursor from the previous page meta.nextCursor */
-        cursor?: string;
-        limit?: number;
-      };
-      header?: never;
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListBillAuditLogsResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReceiptsController_listReceiptsForBill: {
-    parameters: {
-      query?: {
-        /** @description Column width for plain-text rendering (32 or 42). */
-        columns?: 32 | 42;
-      };
-      header?: never;
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListReceiptsResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReceiptsController_createReceipt: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this receipt creation, retained for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateReceiptRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ReceiptDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can create a receipt. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not closed (for a payment slip), or not fully paid (for a payment slip). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReceiptsController_getReceipt: {
-    parameters: {
-      query?: {
-        /** @description Column width for plain-text rendering (32 or 42). */
-        columns?: 32 | 42;
-      };
-      header?: never;
-      path: {
-        receiptId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ReceiptDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Receipt not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReceiptsController_reprintReceipt: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        receiptId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ReceiptDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can reprint a receipt. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Receipt not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FiscalDocumentController_buildFiscalDocument: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["FiscalDocumentResultDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can request fiscal sale data. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not closed (BILL_NOT_CLOSED). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Fiscal document vendor is not configured (FEATURE_DISABLED) or order service is unavailable. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  FiscalDocumentController_recordFiscalResult: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this fiscal print attempt, retained for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RecordFiscalResultRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["FiscalRecordDto"];
-        };
-      };
-      /** @description Missing Idempotency-Key or invalid status-specific fields (receipt/Z number for OK; error code for FAILED). */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can record a fiscal result. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not closed (BILL_NOT_CLOSED), or already has a successful fiscal record (FISCAL_RECORD_ALREADY_EXISTS). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  InvoiceRequestsController_listInvoicesForBill: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListInvoiceRequestsResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can inspect invoice requests. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  InvoiceRequestsController_createInvoiceRequest: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this invoice creation request, retained for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path: {
-        billId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateInvoiceRequestDto"];
-      };
-    };
-    responses: {
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InvoiceRequestDto"];
-        };
-      };
-      /** @description Missing Idempotency-Key, invalid buyer fields, or unsupported fields such as tax/identity numbers. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can request an invoice. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The bill is not closed (BILL_NOT_CLOSED), or an active/accepted invoice request already exists (INVOICE_REQUEST_ALREADY_EXISTS). */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description e-Document integrator is not configured (FEATURE_DISABLED) or order service is unavailable. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  InvoiceRequestsController_getInvoiceForBill: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        billId: string;
-        invoiceId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InvoiceRequestDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can inspect invoice requests. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or invoice request not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  InvoiceRequestsController_retryInvoiceRequest: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description A unique key for this invoice retry request, retained for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path: {
-        billId: string;
-        invoiceId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      202: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["InvoiceRequestDto"];
-        };
-      };
-      /** @description Missing or invalid Idempotency-Key. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner or cashier can retry invoice requests. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Bill or invoice request not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Invoice request is not FAILED (INVOICE_NOT_RETRYABLE), bill is not closed, or another active invoice request exists. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description e-Document integrator is not configured (FEATURE_DISABLED) or order service is unavailable. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TableRequestsController_list: {
-    parameters: {
-      query?: {
-        status?:
-          "PENDING" | "ACCEPTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
-        type?: "SERVICE" | "ADD_ITEMS";
-        tableId?: string;
-        billId?: string;
-        limit?: number;
-        cursor?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListTableRequestsResponseDto"];
-        };
-      };
-    };
-  };
-  TableRequestsController_create: {
-    parameters: {
-      query?: never;
-      header: {
-        "idempotency-key": string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateTableRequestRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableRequestDto"];
-        };
-      };
-    };
-  };
-  TableRequestsController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        requestId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableRequestDto"];
-        };
-      };
-    };
-  };
-  TableRequestsController_accept: {
-    parameters: {
-      query?: never;
-      header: {
-        "if-match": string;
-        "idempotency-key": string;
-      };
-      path: {
-        requestId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableRequestDto"];
-        };
-      };
-    };
-  };
-  TableRequestsController_reject: {
-    parameters: {
-      query?: never;
-      header: {
-        "if-match": string;
-        "idempotency-key": string;
-      };
-      path: {
-        requestId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableRequestDto"];
-        };
-      };
-    };
-  };
-  TableRequestsController_complete: {
-    parameters: {
-      query?: never;
-      header: {
-        "if-match": string;
-        "idempotency-key": string;
-      };
-      path: {
-        requestId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableRequestDto"];
-        };
-      };
-    };
-  };
-  TableRequestsController_cancel: {
-    parameters: {
-      query?: never;
-      header: {
-        "if-match": string;
-        "idempotency-key": string;
-      };
-      path: {
-        requestId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableRequestDto"];
-        };
-      };
-    };
-  };
-  TableActivityController_list: {
-    parameters: {
-      query?: {
-        /** @description Only entries created at or after this time */
-        from?: string;
-        /** @description Only entries created at or before this time */
-        to?: string;
-        /** @description Only entries that touched this table */
-        tableId?: string;
-        action?:
-          | "BILL_MOVED"
-          | "BILL_TRANSFERRED"
-          | "TABLES_LINKED"
-          | "TABLES_UNLINKED";
-        limit?: number;
-        /** @description Opaque cursor from the previous page meta.nextCursor */
-        cursor?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListTableActivityResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The role lacks the TABLE_ACTIVITY_READ permission. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TableGroupsController_link: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
-        "Idempotency-Key": string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateTableGroupRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TableGroupResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The role lacks the TABLES_LINK permission. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description A table is not in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description VERSION_CONFLICT when an open bill or a group changed since the client read it. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TableGroupsController_previewUnlink: {
-    parameters: {
-      query: {
-        /** @description The member that keeps the shared bill with everything added while linked. */
-        keepTableId: string;
-      };
-      header?: never;
-      path: {
-        groupId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["UnlinkPreviewDto"];
-        };
-      };
-      /** @description The role lacks the TABLES_LINK permission. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No active group with this id. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  TableGroupsController_unlink: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
-        "Idempotency-Key": string;
-        /** @description The group version the client last read. */
-        "If-Match": string;
-      };
-      path: {
-        groupId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UnlinkTableGroupRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["UnlinkTableGroupResponseDto"];
-        };
-      };
-      /** @description The role lacks the TABLES_LINK permission. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No active group with this id. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description VERSION_CONFLICT when the group changed; UNLINK_PAYMENT_EXCEEDS_BILL (details.tableIds) when a resulting bill would be paid above its total. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReportsController_getDaily: {
-    parameters: {
-      query: {
-        /** @description The day to report on, as YYYY-MM-DD */
-        date: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DailyReportDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReportsController_getRange: {
-    parameters: {
-      query: {
-        /** @description Start date inclusive, YYYY-MM-DD */
-        from: string;
-        /** @description End date inclusive, YYYY-MM-DD */
-        to: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DailyReportRangeDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ReportsController_getHourly: {
-    parameters: {
-      query: {
-        /** @description The business day to report on, as YYYY-MM-DD */
-        date: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HourlySalesDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffInvitesController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["CreateStaffInviteRequestDto"];
-      };
-    };
-    responses: {
-      /** @description The invite code is returned only in this response. */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["StaffInviteDto"];
-        };
-      };
-      /** @description The request contains invalid fields. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner can invite staff. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffInvitesController_redeem: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["RedeemStaffInviteRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["StaffMemberDto"];
-        };
-      };
-      /** @description The request is invalid or the invite is not usable. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffMembersController_list: {
-    parameters: {
-      query?: {
-        /** @description Maximum number of staff members to return */
-        limit?: number;
-        /** @description Cursor from a previous response */
-        cursor?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListStaffMembersResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner can list staff. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffMembersController_deactivate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        staffMemberId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The staff member is inactive. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner can deactivate staff. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Staff member not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffMembersController_reactivate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        staffMemberId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["StaffMemberDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner can reactivate staff. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Staff member not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The target is the business owner, or the account was deactivated by an administrator. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffMembersController_changeRole: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        staffMemberId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ChangeStaffRoleRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["StaffMemberDto"];
-        };
-      };
-      /** @description The role must be CASHIER or WAITER. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner can change staff roles. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Staff member not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The target is the business owner. */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffMembersController_updatePermissions: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        staffMemberId: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateMemberPermissionsRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["MemberPermissionsDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only an owner can update staff member permissions. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Staff member not found in this business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PermissionsController_getCatalog: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PermissionCatalogResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PermissionsController_getRoles: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["RolePermissionsListResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only the business owner can view role permissions. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PermissionsController_updateRole: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        role: "CASHIER" | "WAITER";
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateRolePermissionsRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["RolePermissionConfigDto"];
-        };
-      };
-      /** @description Invalid role or permission key. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only the business owner can update role permissions. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PermissionsController_getWorkingHours: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WorkingHoursConfigDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only the business owner can view working hours. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  PermissionsController_updateWorkingHours: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateWorkingHoursRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WorkingHoursConfigDto"];
-        };
-      };
-      /** @description Invalid working hours payload. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Only the business owner can update working hours. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProfileAvatarsController_list: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ListProfileAvatarsResponseDto"];
-        };
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OwnerProfileController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active owner. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OwnerProfileController_patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateProfileNameDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The name is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active owner. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OwnerProfileController_chooseDefaultAvatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SelectDefaultAvatarDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The avatar id is unknown. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active owner. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OwnerProfileController_uploadAvatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": {
-          /** Format: binary */
-          file: string;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The file is empty, truncated or corrupt. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active owner. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The file exceeds 2 MiB. */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The file is not a JPEG, PNG or WebP image. */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OwnerProfileController_deleteAvatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The avatar was removed. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active owner. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffProfileController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active cashier or waiter. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffProfileController_patch: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["UpdateProfileNameDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The name is invalid. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active cashier or waiter. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffProfileController_chooseDefaultAvatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["SelectDefaultAvatarDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The avatar id is unknown. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active cashier or waiter. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffProfileController_uploadAvatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "multipart/form-data": {
-          /** Format: binary */
-          file: string;
-        };
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The file is empty, truncated or corrupt. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active cashier or waiter. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The file exceeds 2 MiB. */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The file is not a JPEG, PNG or WebP image. */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  StaffProfileController_deleteAvatar: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The avatar was removed. */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active cashier or waiter. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  OwnerStaffProfileController_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        userId: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller is not an active owner. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description No active cashier or waiter with that id in the business. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProfileImageGenerationsController_generate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["GenerateProfileImageRequestDto"];
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileImagePreviewDto"];
-        };
-      };
-      /** @description The prompt is empty or longer than 120 characters. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller has no active membership in a business. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The daily image generation limit is reached. */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description AI image generation or object storage is not configured, or the provider failed. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  ProfileImageGenerationsController_confirm: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ConfirmProfileImagePreviewRequestDto"];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ProfileResponseDto"];
-        };
-      };
-      /** @description The preview id is not a UUID. */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Missing or invalid access token. */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Caller has no active membership in a business. */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description The preview is unknown, expired or belongs to another user. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Object storage is not configured. */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example ok
+                         * @enum {unknown}
+                         */
+                        status?: "ok" | "degraded";
+                        /** @example {} */
+                        error?: unknown;
+                        /**
+                         * @example {
+                         *       "database": {
+                         *         "status": "up",
+                         *         "responseTime": 12
+                         *       }
+                         *     }
+                         */
+                        details?: unknown;
+                    } & components["schemas"]["TerminusHealthCheckResult"];
+                };
+            };
+            /** @description The Health Check is not successful */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @example error
+                         * @enum {unknown}
+                         */
+                        status?: "error" | "shutting_down";
+                        /**
+                         * @example {
+                         *       "redis": {
+                         *         "status": "down",
+                         *         "message": "Could not connect",
+                         *         "responseTime": 3005
+                         *       }
+                         *     }
+                         */
+                        error?: unknown;
+                        /**
+                         * @example {
+                         *       "database": {
+                         *         "status": "up",
+                         *         "responseTime": 12
+                         *       },
+                         *       "redis": {
+                         *         "status": "down",
+                         *         "message": "Could not connect",
+                         *         "responseTime": 3005
+                         *       }
+                         *     }
+                         */
+                        details?: unknown;
+                    } & components["schemas"]["TerminusHealthCheckResult"];
+                };
+            };
+        };
+    };
+    TablesController_list: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of tables to return */
+                limit?: number;
+                /** @description Cursor from a previous response */
+                cursor?: string;
+                /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only tables changed after it, plus deleted ids. Cannot be combined with `cursor`. */
+                updatedSince?: string;
+                /** @description Filter by active (true) or inactive (false) tables */
+                isActive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListTablesResponseDto"];
+                };
+            };
+            /** @description The list is unchanged since the ETag sent as If-None-Match. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TablesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTableRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can create. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TablesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Table not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TablesController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The table was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can delete. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Table not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TablesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tableId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTableRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can update. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Table not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableAreasController_list: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of areas to return */
+                limit?: number;
+                /** @description Cursor from a previous response */
+                cursor?: string;
+                /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only areas changed after it, plus deleted ids. Cannot be combined with `cursor`. */
+                updatedSince?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListTableAreasResponseDto"];
+                };
+            };
+            /** @description The list is unchanged since the ETag sent as If-None-Match. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableAreasController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTableAreaRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableAreaDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing TABLE_AREAS_CREATE. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableAreasController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderTableAreasRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableAreaListDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing TABLE_AREAS_REORDER. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description CONFLICT: the list misses an area, has an extra one or an unknown id. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableAreasController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTableAreaRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignTableAreaResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing TABLE_AREAS_ASSIGN. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An area or table not found in this business; nothing moved. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableAreasController_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The area was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing TABLE_AREAS_DELETE. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Area not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableAreasController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                areaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTableAreaRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableAreaDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing TABLE_AREAS_UPDATE. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Area not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_list: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of bills to return */
+                limit?: number;
+                /** @description Cursor from a previous response */
+                cursor?: string;
+                /** @description Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only bills changed after it, plus deleted ids. Cannot be combined with `cursor`. */
+                updatedSince?: string;
+                status?: "OPEN" | "CLOSED" | "CANCELLED";
+                billType?: "DINE_IN" | "TAKEAWAY" | "COUNTER";
+                tableId?: string;
+                /** @description When set to "missing", returns only CLOSED bills that have no successful (OK) fiscal result record. */
+                fiscal?: "missing";
+                /** @description Only bills opened at or after this time (inclusive), as an ISO-8601 date-time. */
+                from?: string;
+                /** @description Only bills opened at or before this time (inclusive), as an ISO-8601 date-time. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListBillsResponseDto"];
+                };
+            };
+            /** @description The list is unchanged since the ETag sent as If-None-Match. */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_open: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenBillRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only staff of this business can open a bill. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Table not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The table already has an open bill. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_addItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddBillItemRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only staff of this business can add items. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or product not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is closed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_removeItem: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                billId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The item was removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only staff of this business can remove items. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or item not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is closed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_bulkRemoveItems: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this bulk removal, retained for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The bill version the client last saw. */
+                "If-Match": string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkRemoveBillItemsRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description itemIds must contain 1 to 100 unique UUIDs. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only staff of this business can remove items. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or one of its items was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is closed, the version is stale, or recorded payments prevent the removal. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_move: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional key for safe replay. When present, the same key returns the same result for 24 hours. */
+                "Idempotency-Key"?: string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveBillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can move. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or table not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is closed, the table is inactive or already has an open bill, or the version is stale (VERSION_CONFLICT carries the current bill). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_merge: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The source bill version the client last saw. */
+                "If-Match"?: string;
+                /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeBillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can merge bills. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Source or target bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A bill is closed, the source or target version is stale (VERSION_CONFLICT carries the current bill), or the bills belong to another business. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this cancel, retained for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelBillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description The reason is required. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can cancel. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is closed, or the version is stale (VERSION_CONFLICT carries the current bill). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_close: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this close, retained for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseBillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can close. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is cancelled, or recorded payments do not yet settle it (BILL_NOT_FULLY_PAID carries the remaining total). A close with paymentMethod and no recorded payments settles the full total as one payment. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_applyDiscount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this discount, retained for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyBillDiscountRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description The reason, percent or amount is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can discount; a cashier discount above 20% of the bill is DISCOUNT_LIMIT_EXCEEDED. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or bill item not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_removeDiscount: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this removal, retained for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+                discountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can remove a discount. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or discount not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_recordPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this payment, retained for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordBillPaymentRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description The method, amount, tendered amount or terminal reference is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can record a payment. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not open, the version is stale (VERSION_CONFLICT carries the current bill), or the amount exceeds what remains to pay (PAYMENT_EXCEEDS_REMAINING). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_voidPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this void, retained for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidBillPaymentRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillDto"];
+                };
+            };
+            /** @description The void reason is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can void a payment. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or payment not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_send: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional key for safe replay. When present, the same key returns the same ticket for 24 hours. */
+                "Idempotency-Key"?: string;
+                /** @description The bill version the client last saw. */
+                "If-Match"?: string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SendBillResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only staff of this business can send a bill to the kitchen. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not open, or the version is stale (VERSION_CONFLICT carries the current bill). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillsController_listLogs: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page meta.nextCursor */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListBillAuditLogsResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReceiptsController_listReceiptsForBill: {
+        parameters: {
+            query?: {
+                /** @description Column width for plain-text rendering (32 or 42). */
+                columns?: 32 | 42;
+            };
+            header?: never;
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReceiptsResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReceiptsController_createReceipt: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this receipt creation, retained for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReceiptRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can create a receipt. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not closed (for a payment slip), or not fully paid (for a payment slip). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReceiptsController_getReceipt: {
+        parameters: {
+            query?: {
+                /** @description Column width for plain-text rendering (32 or 42). */
+                columns?: 32 | 42;
+            };
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Receipt not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReceiptsController_reprintReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can reprint a receipt. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Receipt not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FiscalDocumentController_buildFiscalDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalDocumentResultDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can request fiscal sale data. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not closed (BILL_NOT_CLOSED). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Fiscal document vendor is not configured (FEATURE_DISABLED) or order service is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FiscalDocumentController_recordFiscalResult: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this fiscal print attempt, retained for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordFiscalResultRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalRecordDto"];
+                };
+            };
+            /** @description Missing Idempotency-Key or invalid status-specific fields (receipt/Z number for OK; error code for FAILED). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can record a fiscal result. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not closed (BILL_NOT_CLOSED), or already has a successful fiscal record (FISCAL_RECORD_ALREADY_EXISTS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InvoiceRequestsController_listInvoicesForBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListInvoiceRequestsResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can inspect invoice requests. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InvoiceRequestsController_createInvoiceRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this invoice creation request, retained for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                billId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateInvoiceRequestDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceRequestDto"];
+                };
+            };
+            /** @description Missing Idempotency-Key, invalid buyer fields, or unsupported fields such as tax/identity numbers. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can request an invoice. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The bill is not closed (BILL_NOT_CLOSED), or an active/accepted invoice request already exists (INVOICE_REQUEST_ALREADY_EXISTS). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description e-Document integrator is not configured (FEATURE_DISABLED) or order service is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InvoiceRequestsController_getInvoiceForBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                billId: string;
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceRequestDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can inspect invoice requests. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or invoice request not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InvoiceRequestsController_retryInvoiceRequest: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description A unique key for this invoice retry request, retained for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                billId: string;
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvoiceRequestDto"];
+                };
+            };
+            /** @description Missing or invalid Idempotency-Key. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner or cashier can retry invoice requests. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bill or invoice request not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invoice request is not FAILED (INVOICE_NOT_RETRYABLE), bill is not closed, or another active invoice request exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description e-Document integrator is not configured (FEATURE_DISABLED) or order service is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableRequestsController_list: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "ACCEPTED" | "COMPLETED" | "REJECTED" | "CANCELLED";
+                type?: "SERVICE" | "ADD_ITEMS";
+                tableId?: string;
+                billId?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListTableRequestsResponseDto"];
+                };
+            };
+        };
+    };
+    TableRequestsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTableRequestRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRequestDto"];
+                };
+            };
+        };
+    };
+    TableRequestsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRequestDto"];
+                };
+            };
+        };
+    };
+    TableRequestsController_accept: {
+        parameters: {
+            query?: never;
+            header: {
+                "if-match": string;
+                "idempotency-key": string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRequestDto"];
+                };
+            };
+        };
+    };
+    TableRequestsController_reject: {
+        parameters: {
+            query?: never;
+            header: {
+                "if-match": string;
+                "idempotency-key": string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRequestDto"];
+                };
+            };
+        };
+    };
+    TableRequestsController_complete: {
+        parameters: {
+            query?: never;
+            header: {
+                "if-match": string;
+                "idempotency-key": string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRequestDto"];
+                };
+            };
+        };
+    };
+    TableRequestsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "if-match": string;
+                "idempotency-key": string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableRequestDto"];
+                };
+            };
+        };
+    };
+    TableActivityController_list: {
+        parameters: {
+            query?: {
+                /** @description Only entries created at or after this time */
+                from?: string;
+                /** @description Only entries created at or before this time */
+                to?: string;
+                /** @description Only entries that touched this table */
+                tableId?: string;
+                action?: "BILL_MOVED" | "BILL_TRANSFERRED" | "TABLES_LINKED" | "TABLES_UNLINKED";
+                limit?: number;
+                /** @description Opaque cursor from the previous page meta.nextCursor */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListTableActivityResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role lacks the TABLE_ACTIVITY_READ permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableGroupsController_link: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTableGroupRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableGroupResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role lacks the TABLES_LINK permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A table is not in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VERSION_CONFLICT when an open bill or a group changed since the client read it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableGroupsController_previewUnlink: {
+        parameters: {
+            query: {
+                /** @description The member that keeps the shared bill with everything added while linked. */
+                keepTableId: string;
+            };
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnlinkPreviewDto"];
+                };
+            };
+            /** @description The role lacks the TABLES_LINK permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No active group with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TableGroupsController_unlink: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required key for safe replay. The same key returns the same result for 24 hours. */
+                "Idempotency-Key": string;
+                /** @description The group version the client last read. */
+                "If-Match": string;
+            };
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnlinkTableGroupRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnlinkTableGroupResponseDto"];
+                };
+            };
+            /** @description The role lacks the TABLES_LINK permission. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No active group with this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description VERSION_CONFLICT when the group changed; UNLINK_PAYMENT_EXCEEDS_BILL (details.tableIds) when a resulting bill would be paid above its total. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_getDaily: {
+        parameters: {
+            query: {
+                /** @description The day to report on, as YYYY-MM-DD */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyReportDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_getRange: {
+        parameters: {
+            query: {
+                /** @description Start date inclusive, YYYY-MM-DD */
+                from: string;
+                /** @description End date inclusive, YYYY-MM-DD */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyReportRangeDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_getHourly: {
+        parameters: {
+            query: {
+                /** @description The business day to report on, as YYYY-MM-DD */
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HourlySalesDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffInvitesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStaffInviteRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The invite code is returned only in this response. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffInviteDto"];
+                };
+            };
+            /** @description The request contains invalid fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner can invite staff. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffInvitesController_redeem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedeemStaffInviteRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberDto"];
+                };
+            };
+            /** @description The request is invalid or the invite is not usable. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffMembersController_list: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of staff members to return */
+                limit?: number;
+                /** @description Cursor from a previous response */
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListStaffMembersResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner can list staff. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffMembersController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staffMemberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The staff member is inactive. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner can deactivate staff. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Staff member not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffMembersController_reactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staffMemberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner can reactivate staff. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Staff member not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The target is the business owner, or the account was deactivated by an administrator. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffMembersController_changeRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staffMemberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeStaffRoleRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMemberDto"];
+                };
+            };
+            /** @description The role must be CASHIER or WAITER. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner can change staff roles. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Staff member not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The target is the business owner. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffMembersController_updatePermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staffMemberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMemberPermissionsRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberPermissionsDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only an owner can update staff member permissions. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Staff member not found in this business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PermissionsController_getCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionCatalogResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PermissionsController_getRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolePermissionsListResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only the business owner can view role permissions. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PermissionsController_updateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role: "CASHIER" | "WAITER";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRolePermissionsRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolePermissionConfigDto"];
+                };
+            };
+            /** @description Invalid role or permission key. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only the business owner can update role permissions. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PermissionsController_getWorkingHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkingHoursConfigDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only the business owner can view working hours. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PermissionsController_updateWorkingHours: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWorkingHoursRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkingHoursConfigDto"];
+                };
+            };
+            /** @description Invalid working hours payload. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only the business owner can update working hours. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProfileAvatarsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListProfileAvatarsResponseDto"];
+                };
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerProfileController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerProfileController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileNameDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The name is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerProfileController_chooseDefaultAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectDefaultAvatarDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The avatar id is unknown. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerProfileController_uploadAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The file is empty, truncated or corrupt. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file exceeds 10 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file is not a JPEG, PNG or WebP image. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerProfileController_deleteAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The avatar was removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffProfileController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active cashier or waiter. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffProfileController_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileNameDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The name is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active cashier or waiter. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffProfileController_chooseDefaultAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SelectDefaultAvatarDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The avatar id is unknown. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active cashier or waiter. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffProfileController_uploadAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The file is empty, truncated or corrupt. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active cashier or waiter. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file exceeds 10 MiB. */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The file is not a JPEG, PNG or WebP image. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StaffProfileController_deleteAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The avatar was removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active cashier or waiter. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OwnerStaffProfileController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller is not an active owner. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No active cashier or waiter with that id in the business. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProfileImageGenerationsController_generate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateProfileImageRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileImagePreviewDto"];
+                };
+            };
+            /** @description The prompt is empty or longer than 120 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller has no active membership in a business. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The daily image generation limit is reached. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description AI image generation or object storage is not configured, or the provider failed. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProfileImageGenerationsController_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmProfileImagePreviewRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponseDto"];
+                };
+            };
+            /** @description The preview id is not a UUID. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid access token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Caller has no active membership in a business. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The preview is unknown, expired or belongs to another user. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Object storage is not configured. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
 }

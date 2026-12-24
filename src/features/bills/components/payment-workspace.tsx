@@ -32,6 +32,7 @@ import {
 import { useMe } from "@/features/auth/hooks/use-me";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { mayUser } from "@/features/permissions/may-user";
 import { LinkedTableNames } from "@/features/tables/components/linked-table-names";
 import { useOrderTarget } from "@/features/tables/hooks/use-order-target";
 import { parseOrderTarget } from "@/features/tables/order-target";
@@ -140,10 +141,8 @@ export function PaymentWorkspace({
     else leave();
   };
 
-  const role = me.data?.userRole;
   const allowed =
-    me.data?.businessStatus === "ACTIVE" &&
-    (role === "OWNER" || role === "CASHIER");
+    me.data?.businessStatus === "ACTIVE" && mayUser(me.data, "BILLS_PAYMENT");
   const money = (kurus: number) =>
     formatMoney(kurus, bill?.currency ?? "TRY", locale);
 

@@ -24,12 +24,13 @@ import {
   saveLocalLauncherSettings,
 } from "@/features/settings/local-settings";
 import { ApiError } from "@/lib/api/client";
+import { staffMember } from "../permissions/role-permissions";
 
 const push = vi.fn();
 const save = vi.fn();
 const lookup = vi.fn();
 const createReceipt = vi.fn();
-let role: string;
+let role: "OWNER" | "CASHIER" | "WAITER";
 let businessStatus: string;
 let bill: Record<string, unknown> | null;
 
@@ -44,7 +45,7 @@ vi.mock("@/lib/session/use-session-state", () => ({
 }));
 vi.mock("@/features/auth/hooks/use-me", () => ({
   useMe: () => ({
-    data: { businessId: "business-1", userRole: role, businessStatus },
+    data: { businessId: "business-1", ...staffMember(role), businessStatus },
   }),
 }));
 vi.mock("@/features/tables/hooks/use-get-table", () => ({

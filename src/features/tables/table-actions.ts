@@ -1,24 +1,38 @@
 /*
- * What a role may do in the "…" menu of a table, and how a refused action is
- * explained. The backend decides (`/v1/auth/me` does not return the effective
- * permissions), so these are its role defaults and every `403` is still
+ * Which permission each action in the "…" menu of a table needs, and how a
+ * refused action is explained. The backend decides, so every `403` is still
  * handled.
  */
+import {
+  mayUser,
+  type PermissionHolder,
+} from "@/features/permissions/may-user";
 import { ApiError } from "@/lib/api/client";
+import type { PermissionKey } from "@/lib/api/types";
 
-/** Actions a waiter has by default; everything else is OWNER/CASHIER. */
-const WAITER_ACTIONS: readonly string[] = [
-  "mergeTables",
-  "separateTables",
-  "sendToKitchen",
-];
+const ACTION_PERMISSIONS = {
+  pay: ["BILLS_PAYMENT"],
+  // Quick pay takes the rest and closes the table in one step.
+  quickPay: ["BILLS_PAYMENT", "BILLS_CLOSE"],
+  cancelBill: ["BILLS_CANCEL"],
+  printReceipt: ["RECEIPTS_CREATE"],
+  moveTable: ["BILLS_MOVE"],
+  mergeTables: ["TABLES_LINK"],
+  separateTables: ["TABLES_LINK"],
+  transferBill: ["BILLS_MERGE"],
+  sendToKitchen: ["BILLS_SEND_KITCHEN"],
+  eInvoice: ["INVOICES_WRITE"],
+  editAction: ["TABLES_WRITE"],
+  deleteConfirmAction: ["TABLES_WRITE"],
+} as const satisfies Record<string, readonly PermissionKey[]>;
+
+export type TableAction = keyof typeof ACTION_PERMISSIONS;
 
 export function mayUseTableAction(
-  role: string | null | undefined,
-  action: string,
+  me: PermissionHolder,
+  action: TableAction,
 ): boolean {
-  if (role === "OWNER" || role === "CASHIER") return true;
-  return role === "WAITER" && WAITER_ACTIONS.includes(action);
+  return mayUser(me, ...ACTION_PERMISSIONS[action]);
 }
 
 /** Translation key (`TablesPage`) of a definite refusal, or the fallback. */

@@ -2753,7 +2753,7 @@ projects. Not verified: the other POS specs (runs were stopped), light theme, re
     realtime patches still apply. Used by the floor, the order menu, joined names, requests and reports.
     Tests written, not run: `whole-floor.test.tsx`, `bill-realtime.test.tsx`. Static checks: see 18.6.
 
-- [ ] 18.2 Adopt backend 19.1 to 19.5.
+- [x] 18.2 Adopt backend 19.1 to 19.5.
   - Refresh `docs/openapi.json` and the generated types.
   - Hooks and keys for list, create, update, delete, order and assignment. An area change also invalidates
     `tableKeys.all`, because deleting an area changes its tables.
@@ -2761,6 +2761,12 @@ projects. Not verified: the other POS specs (runs were stopped), light theme, re
   - One helper answers "may this user do X" from `permissions` in `/v1/auth/me`. Use it for areas and
     replace the role defaults in `table-actions.ts`. Still handle `403`.
   - Tests: every hook with success and error codes; a cashier with and without each permission.
+  - Note (2026-12-24): snapshot of backend `451963d`, generated offline (see `docs/openapi.README.md`). Six hooks
+    under `features/tables/hooks`, keys in `tableAreaKeys`. `mayUser` (`features/permissions/may-user.ts`)
+    answers from `/v1/auth/me`; the table menus, "Add table", print and the payment screen use it. Counter and
+    takeaway buttons keep their owner/cashier rule. The permissions screen draws the backend catalog.
+    Tests written, not run: `table-area-hooks`, `may-user`, `area-permissions-editor`; adapted: `table-linking`,
+    `tables-page-content`, `order-entry-page-content`. Not verified: live backend.
 
 - [ ] 18.3 Area tabs on the floor.
   - Document the tabs in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.

@@ -30,6 +30,7 @@ import type { Bill, Table } from "@/lib/api/types";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { session } from "@/lib/session/session";
 import { server } from "../../api/server";
+import { staffMember } from "../permissions/role-permissions";
 
 vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -117,7 +118,7 @@ afterAll(() => {
 });
 
 function openMenu({
-  role = "CASHIER",
+  role = "CASHIER" as "CASHIER" | "WAITER",
   linked = false,
   locale = "en" as "en" | "tr",
   openBill = undefined as Bill | undefined,
@@ -145,7 +146,7 @@ function openMenu({
           table={tables[0]!}
           tables={tables}
           openBills={openBills}
-          role={role}
+          me={staffMember(role)}
           businessId="business-1"
           open
           onOpenChange={done}
@@ -303,7 +304,7 @@ it("offers separating on a linked table without a bill", async () => {
           table={tables[0]!}
           tables={tables}
           openBills={[]}
-          role="WAITER"
+          me={staffMember("WAITER")}
           businessId="business-1"
           onClose={vi.fn()}
           onEdit={vi.fn()}

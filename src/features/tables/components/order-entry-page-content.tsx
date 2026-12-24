@@ -37,6 +37,7 @@ import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useLookupProductByBarcode } from "@/features/menu/hooks/use-get-product-by-barcode";
 import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
+import { mayUser } from "@/features/permissions/may-user";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
@@ -229,11 +230,10 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   }
 
   const title = target.name;
-  const role = me.data?.userRole;
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
-  // Role matrix from the backend: every role takes orders; receipts and bill
-  // management are OWNER/CASHIER only. The backend still answers 403.
-  const canManage = accessIsActive && (role === "OWNER" || role === "CASHIER");
+  // Offered by permission; the backend still answers 403.
+  const canPay = accessIsActive && mayUser(me.data, "BILLS_PAYMENT");
+  const canPrint = accessIsActive && mayUser(me.data, "RECEIPTS_CREATE");
   const usable =
     bill !== null || (table?.isActive ?? routeTarget.kind === "newSale");
   const canEdit = accessIsActive && usable;
@@ -373,7 +373,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       }
       onSave={() => void handleSave()}
       onContinueToPayment={
-        canManage && bill && bill.items.length > 0 && !dirty
+        canPay && bill && bill.items.length > 0 && !dirty
           ? () => router.push(`/tables/${tableId}/pay`)
           : undefined
       }
@@ -422,7 +422,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
             )}
           </p>
         </div>
-        {canManage && receiptActions && (
+        {canPrint && receiptActions && (
           <Button
             type="button"
             size="icon-lg"
@@ -599,7 +599,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           table={table}
           tables={allTables.data?.data ?? (table ? [table] : [])}
           openBills={allBills.data?.data ?? [bill]}
-          role={role}
+          me={me.data}
           businessId={businessId}
           open
           onOpenChange={setMenuOpen}

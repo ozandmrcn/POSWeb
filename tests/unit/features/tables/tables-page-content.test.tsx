@@ -32,6 +32,7 @@ import { TablesPageContent } from "@/features/tables/components/tables-page-cont
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { session } from "@/lib/session/session";
 import { server } from "../../api/server";
+import { staffMember } from "../permissions/role-permissions";
 
 const pushMock = vi.fn();
 
@@ -195,7 +196,7 @@ describe("TablesPageContent read-only and role behavior", () => {
   it("hides write controls for WAITER", async () => {
     mockUseMe.mockReturnValue({
       data: {
-        userRole: "WAITER",
+        ...staffMember("WAITER"),
         businessStatus: "ACTIVE",
         businessId: "business-1",
         userName: "Test Waiter",

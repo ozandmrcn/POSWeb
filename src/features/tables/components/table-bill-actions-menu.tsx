@@ -7,7 +7,7 @@
  *
  * "Transfer" empties this bill into another open bill. "Merge tables" keeps
  * every table on one bill until "Separate tables"; meanwhile the bill cannot be
- * moved or transferred. A waiter only sees the actions of that role.
+ * moved or transferred. Only actions the user has the permission for are shown.
  *
  * A counter or takeaway sale has no table: it can move onto one, but there is
  * nothing to merge or separate.
@@ -52,6 +52,7 @@ import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
 import { useMoveBill } from "@/features/bills/hooks/use-move-bill";
 import { useSendBill } from "@/features/bills/hooks/use-send-bill";
+import type { PermissionHolder } from "@/features/permissions/may-user";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
@@ -80,7 +81,8 @@ interface TableBillActionsMenuProps {
   /** The whole floor and its open bills, for targets and names. */
   tables: readonly Table[];
   openBills: readonly Bill[];
-  role: string | null | undefined;
+  /** The signed-in user, whose permissions decide which actions show. */
+  me: PermissionHolder;
   businessId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -98,7 +100,7 @@ export function TableBillActionsMenu({
   table,
   tables,
   openBills,
-  role,
+  me,
   businessId,
   open,
   onOpenChange,
@@ -285,9 +287,7 @@ export function TableBillActionsMenu({
       onClick: undefined,
     },
   ] as const;
-  const allowedTiles = tiles.filter((tile) =>
-    mayUseTableAction(role, tile.key),
-  );
+  const allowedTiles = tiles.filter((tile) => mayUseTableAction(me, tile.key));
   const finish = () => onOpenChange(false);
 
   return (

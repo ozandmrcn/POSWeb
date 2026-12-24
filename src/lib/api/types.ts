@@ -263,6 +263,19 @@ export type CreateTableRequest = Schemas["CreateTableRequestDto"];
 export type UpdateTableRequest = Schemas["UpdateTableRequestDto"];
 export type ListTablesResponse = ListResponse<Table>;
 
+/** A named part of the cafe ("Terrace"); the UI copy says "Area" / "Salon". */
+export type TableArea = Schemas["TableAreaDto"];
+export type ListTableAreasResponse = ListResponse<TableArea>;
+export type CreateTableAreaRequest = Schemas["CreateTableAreaRequestDto"];
+export type UpdateTableAreaRequest = Schemas["UpdateTableAreaRequestDto"];
+/** Same annotation mistake as `WithTableIds`: the wire carries UUID strings. */
+export interface ReorderTableAreasRequest {
+  areaIds: string[];
+}
+export type AssignTableAreaRequest = WithTableIds<
+  Schemas["AssignTableAreaRequestDto"]
+>;
+
 export type BillStatus = Schemas["BillDto"]["status"];
 
 /** Legacy single payment method on close until payment records exist. */

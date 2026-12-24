@@ -35,6 +35,7 @@ import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { billsByTable } from "@/features/bills/bill-display";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
+import { mayUser } from "@/features/permissions/may-user";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
 import { useCreateTable } from "../hooks/use-create-table";
@@ -63,13 +64,6 @@ type EditorState = {
 
 function tableSeats(table: Table): number | null {
   return typeof table.seats === "number" ? table.seats : null;
-}
-
-function tableIsWritable(
-  role: string | null | undefined,
-  status: string | null | undefined,
-) {
-  return (role === "OWNER" || role === "CASHIER") && status === "ACTIVE";
 }
 
 export function TablesPageContent() {
@@ -143,9 +137,13 @@ export function TablesPageContent() {
     setMenu({ tableId, occupied: openBillByTable.has(tableId) });
   const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
   const menuBill = menuTableId ? openBillByTable.get(menuTableId) : undefined;
-  const canWrite = tableIsWritable(me.data?.userRole, me.data?.businessStatus);
   // Waiters take orders too; only the subscription state makes this read-only.
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
+  const canWrite = accessIsActive && mayUser(me.data, "TABLES_WRITE");
+  // Counter work is a till task, not a permission of its own.
+  const canStartSale =
+    accessIsActive &&
+    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER");
   const loading =
     !signedIn || me.isLoading || tables.isLoading || openBills.isLoading;
 
@@ -222,7 +220,7 @@ export function TablesPageContent() {
           </p>
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
-          {canWrite &&
+          {canStartSale &&
             (["COUNTER", "TAKEAWAY"] as const).map((billType) => (
               <Button
                 key={billType}
@@ -348,7 +346,7 @@ export function TablesPageContent() {
           table={menuTable}
           tables={tableRows}
           openBills={billRows}
-          role={me.data?.userRole}
+          me={me.data}
           businessId={businessId}
           open
           onOpenChange={closeMenu}
@@ -365,7 +363,7 @@ export function TablesPageContent() {
           table={null}
           tables={tableRows}
           openBills={billRows}
-          role={me.data?.userRole}
+          me={me.data}
           businessId={businessId}
           open
           onOpenChange={() => setSaleMenuId(null)}
@@ -383,7 +381,7 @@ export function TablesPageContent() {
           table={menuTable}
           tables={tableRows}
           openBills={billRows}
-          role={me.data?.userRole}
+          me={me.data}
           businessId={businessId}
           onClose={closeMenu}
           onEdit={() => {

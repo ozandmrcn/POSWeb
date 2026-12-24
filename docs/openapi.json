@@ -1531,7 +1531,7 @@
             "description": "Only an owner or cashier can upload a product image."
           },
           "404": { "description": "Product not found in this business." },
-          "413": { "description": "The file exceeds 2 MiB." },
+          "413": { "description": "The file exceeds 10 MiB." },
           "415": {
             "description": "The file is not a JPEG, PNG or WebP image."
           },
@@ -2385,6 +2385,216 @@
         },
         "security": [{ "bearer": [] }],
         "summary": "Delete a table",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-areas": {
+      "post": {
+        "operationId": "TableAreasController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTableAreaRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableAreaDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Missing TABLE_AREAS_CREATE." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Create a table area; it goes to the end of the order",
+        "tags": ["order"]
+      },
+      "get": {
+        "operationId": "TableAreasController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of areas to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          },
+          {
+            "name": "updatedSince",
+            "required": false,
+            "in": "query",
+            "description": "Opaque delta-sync cursor from a previous response (`meta.updatedSince`). Returns only areas changed after it, plus deleted ids. Cannot be combined with `cursor`.",
+            "schema": { "maxLength": 512, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListTableAreasResponseDto"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The list is unchanged since the ETag sent as If-None-Match."
+          },
+          "401": { "description": "Missing or invalid access token." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List the table areas, ordered by sortOrder, then id",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-areas/order": {
+      "put": {
+        "operationId": "TableAreasController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderTableAreasRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableAreaListDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Missing TABLE_AREAS_REORDER." },
+          "409": {
+            "description": "CONFLICT: the list misses an area, has an extra one or an unknown id."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Set the order of every table area in one step",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-areas/assign": {
+      "post": {
+        "operationId": "TableAreasController_assign",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignTableAreaRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignTableAreaResponseDto"
+                }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Missing TABLE_AREAS_ASSIGN." },
+          "404": {
+            "description": "An area or table not found in this business; nothing moved."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Move tables into an area, or out of their area with areaId null; all or nothing",
+        "tags": ["order"]
+      }
+    },
+    "/v1/table-areas/{areaId}": {
+      "patch": {
+        "operationId": "TableAreasController_update",
+        "parameters": [
+          {
+            "name": "areaId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTableAreaRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TableAreaDto" }
+              }
+            }
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Missing TABLE_AREAS_UPDATE." },
+          "404": { "description": "Area not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Rename a table area",
+        "tags": ["order"]
+      },
+      "delete": {
+        "operationId": "TableAreasController_delete",
+        "parameters": [
+          {
+            "name": "areaId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The area was deleted." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Missing TABLE_AREAS_DELETE." },
+          "404": { "description": "Area not found in this business." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Delete a table area; its tables stay, without an area, even when occupied or linked",
         "tags": ["order"]
       }
     },
@@ -4791,7 +5001,7 @@
           "400": { "description": "The file is empty, truncated or corrupt." },
           "401": { "description": "Missing or invalid access token." },
           "403": { "description": "Caller is not an active owner." },
-          "413": { "description": "The file exceeds 2 MiB." },
+          "413": { "description": "The file exceeds 10 MiB." },
           "415": { "description": "The file is not a JPEG, PNG or WebP image." }
         },
         "security": [{ "bearer": [] }],
@@ -4924,7 +5134,7 @@
           "403": {
             "description": "Caller is not an active cashier or waiter."
           },
-          "413": { "description": "The file exceeds 2 MiB." },
+          "413": { "description": "The file exceeds 10 MiB." },
           "415": { "description": "The file is not a JPEG, PNG or WebP image." }
         },
         "security": [{ "bearer": [] }],
@@ -5346,6 +5556,53 @@
             "type": "object",
             "nullable": true,
             "description": "Chosen default avatar id; null when another avatar is used"
+          },
+          "permissions": {
+            "type": "array",
+            "description": "Effective permissions in the active business, the same list the backend enforces: every key for an owner, the role or member customization for staff, and [] without a business. Clients show or hide actions with it.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "TABLES_READ",
+                "TABLES_WRITE",
+                "TABLES_LINK",
+                "TABLE_AREAS_CREATE",
+                "TABLE_AREAS_UPDATE",
+                "TABLE_AREAS_DELETE",
+                "TABLE_AREAS_REORDER",
+                "TABLE_AREAS_ASSIGN",
+                "CATALOG_READ",
+                "CATALOG_WRITE",
+                "STOCK_READ",
+                "STOCK_ADJUST",
+                "QR_MENUS_READ",
+                "QR_MENUS_WRITE",
+                "BILLS_READ",
+                "BILLS_OPEN",
+                "BILLS_ADD_ITEMS",
+                "BILLS_REMOVE_ITEMS",
+                "BILLS_SEND_KITCHEN",
+                "BILLS_MOVE",
+                "BILLS_MERGE",
+                "BILLS_DISCOUNT",
+                "BILLS_PAYMENT",
+                "BILLS_VOID_PAYMENT",
+                "BILLS_CLOSE",
+                "BILLS_CANCEL",
+                "RECEIPTS_READ",
+                "RECEIPTS_CREATE",
+                "RECEIPTS_REPRINT",
+                "FISCAL_READ",
+                "FISCAL_WRITE",
+                "INVOICES_READ",
+                "INVOICES_WRITE",
+                "TABLE_REQUESTS_READ",
+                "TABLE_REQUESTS_CREATE",
+                "TABLE_REQUESTS_HANDLE",
+                "TABLE_ACTIVITY_READ",
+                "REPORTS_READ"
+              ]
+            }
           }
         },
         "required": [
@@ -5359,7 +5616,8 @@
           "accessEndsAt",
           "activeSessionId",
           "avatarUrl",
-          "defaultAvatarId"
+          "defaultAvatarId",
+          "permissions"
         ]
       },
       "SwitchBusinessRequestDto": {
@@ -6796,6 +7054,12 @@
             "example": 4,
             "minimum": 1,
             "maximum": 1000
+          },
+          "areaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Area to put the table in. Needs TABLE_AREAS_ASSIGN besides TABLES_WRITE; omit it to create a table without an area."
           }
         },
         "required": ["name"]
@@ -6832,6 +7096,12 @@
             "type": "boolean",
             "description": "Inactive tables are hidden from the floor plan."
           },
+          "areaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Table area (hall, terrace) this table is in, or null for none. Old clients can ignore it."
+          },
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" },
           "openBillId": {
@@ -6864,6 +7134,7 @@
           "name",
           "seats",
           "isActive",
+          "areaId",
           "createdAt",
           "updatedAt"
         ]
@@ -6922,6 +7193,114 @@
             "type": "boolean",
             "example": false,
             "description": "Set to false to hide the table without deleting it."
+          },
+          "areaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Move the table to this area, or send null to take it out of its area. An absent field changes nothing. Needs TABLE_AREAS_ASSIGN besides TABLES_WRITE."
+          }
+        }
+      },
+      "CreateTableAreaRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Terrace",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": ["name"]
+      },
+      "TableAreaDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid", "description": "UUIDv7" },
+          "name": { "type": "string", "example": "Terrace" },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "description": "Position chosen by the owner; lists are ordered by it, then by id."
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "name", "sortOrder", "createdAt", "updatedAt"]
+      },
+      "ListTableAreasResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableAreaDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/OrderListMetaDto" }
+        },
+        "required": ["data", "meta"]
+      },
+      "ReorderTableAreasRequestDto": {
+        "type": "object",
+        "properties": {
+          "areaIds": {
+            "maxItems": 500,
+            "description": "Every area id of the business exactly once, in the new order. A missing, extra or unknown id answers 409 CONFLICT and changes nothing.",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          }
+        },
+        "required": ["areaIds"]
+      },
+      "TableAreaListDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Every area, in order",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableAreaDto" }
+          }
+        },
+        "required": ["data"]
+      },
+      "AssignTableAreaRequestDto": {
+        "type": "object",
+        "properties": {
+          "areaId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Target area, or null to take the tables out of their area"
+          },
+          "tableIds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Tables to move, also from another area. One unknown id answers 404 and nothing moves.",
+            "type": "array",
+            "items": { "type": "array", "format": "uuid" }
+          }
+        },
+        "required": ["areaId", "tableIds"]
+      },
+      "AssignTableAreaResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "The moved tables after the change, ordered by id",
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TableDto" }
+          }
+        },
+        "required": ["data"]
+      },
+      "UpdateTableAreaRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Garden",
+            "minLength": 1,
+            "maxLength": 80
           }
         }
       },
@@ -9126,6 +9505,11 @@
                 "TABLES_READ",
                 "TABLES_WRITE",
                 "TABLES_LINK",
+                "TABLE_AREAS_CREATE",
+                "TABLE_AREAS_UPDATE",
+                "TABLE_AREAS_DELETE",
+                "TABLE_AREAS_REORDER",
+                "TABLE_AREAS_ASSIGN",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -9181,6 +9565,11 @@
                 "TABLES_READ",
                 "TABLES_WRITE",
                 "TABLES_LINK",
+                "TABLE_AREAS_CREATE",
+                "TABLE_AREAS_UPDATE",
+                "TABLE_AREAS_DELETE",
+                "TABLE_AREAS_REORDER",
+                "TABLE_AREAS_ASSIGN",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -9222,6 +9611,11 @@
                 "TABLES_READ",
                 "TABLES_WRITE",
                 "TABLES_LINK",
+                "TABLE_AREAS_CREATE",
+                "TABLE_AREAS_UPDATE",
+                "TABLE_AREAS_DELETE",
+                "TABLE_AREAS_REORDER",
+                "TABLE_AREAS_ASSIGN",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -9275,6 +9669,11 @@
               "TABLES_READ",
               "TABLES_WRITE",
               "TABLES_LINK",
+              "TABLE_AREAS_CREATE",
+              "TABLE_AREAS_UPDATE",
+              "TABLE_AREAS_DELETE",
+              "TABLE_AREAS_REORDER",
+              "TABLE_AREAS_ASSIGN",
               "CATALOG_READ",
               "CATALOG_WRITE",
               "STOCK_READ",
@@ -9341,6 +9740,11 @@
                 "TABLES_READ",
                 "TABLES_WRITE",
                 "TABLES_LINK",
+                "TABLE_AREAS_CREATE",
+                "TABLE_AREAS_UPDATE",
+                "TABLE_AREAS_DELETE",
+                "TABLE_AREAS_REORDER",
+                "TABLE_AREAS_ASSIGN",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
@@ -9411,6 +9815,11 @@
                 "TABLES_READ",
                 "TABLES_WRITE",
                 "TABLES_LINK",
+                "TABLE_AREAS_CREATE",
+                "TABLE_AREAS_UPDATE",
+                "TABLE_AREAS_DELETE",
+                "TABLE_AREAS_REORDER",
+                "TABLE_AREAS_ASSIGN",
                 "CATALOG_READ",
                 "CATALOG_WRITE",
                 "STOCK_READ",
