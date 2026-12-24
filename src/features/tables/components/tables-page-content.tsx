@@ -16,7 +16,14 @@
 import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Armchair, Plus, ReceiptText, ShoppingBag, Store } from "lucide-react";
+import {
+  Armchair,
+  Plus,
+  ReceiptText,
+  Settings2,
+  ShoppingBag,
+  Store,
+} from "lucide-react";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -29,6 +36,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ApiError } from "@/lib/api/client";
 import type {
   CreateTableRequest,
   Receipt,
@@ -42,8 +50,10 @@ import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { mayUser } from "@/features/permissions/may-user";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { areaPermissions } from "../area-permissions";
 import {
   areaNamesOf,
+  areaOf,
   areasById,
   floorTabs,
   selectedTab,
@@ -63,6 +73,7 @@ import {
   saleRouteId,
   saleTypeOf,
 } from "../order-target";
+import { AREA_SETTINGS_PATH } from "./area-settings";
 import { AreaTabs, areaTabId } from "./area-tabs";
 import { FreeTableMenu } from "./free-table-menu";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
@@ -74,6 +85,9 @@ type EditorState = {
   name: string;
   seats: string;
   isActive: boolean;
+  /** The saved area of an edited table; only a change is sent. */
+  savedAreaId: string | null;
+  areaId: string | null;
 };
 
 function tableSeats(table: Table): number | null {
@@ -181,6 +195,7 @@ export function TablesPageContent() {
   // Waiters take orders too; only the subscription state makes this read-only.
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   const canWrite = accessIsActive && mayUser(me.data, "TABLES_WRITE");
+  const canArea = areaPermissions(me.data);
   // Counter work is a till task, not a permission of its own.
   const canStartSale =
     accessIsActive &&
@@ -204,6 +219,10 @@ export function TablesPageContent() {
     );
   }
 
+  // An area deleted meanwhile is no choice any more.
+  const editorAreaId =
+    editor?.areaId && areaById.has(editor.areaId) ? editor.areaId : null;
+
   const submitEditor = async () => {
     if (!editor) return;
     const name = editor.name.trim();
@@ -220,21 +239,42 @@ export function TablesPageContent() {
       return;
     }
     setFormError(null);
+    // Any `areaId`, even null, needs its own permission: send only a change,
+    // and nothing when the areas (and with them the field) are missing.
+    const area =
+      canArea.assign &&
+      areaRows.length > 0 &&
+      editorAreaId !== editor.savedAreaId
+        ? { areaId: editorAreaId }
+        : {};
     try {
       if (editor.id) {
         const input = {
           name,
           seats: seats ?? null,
           isActive: editor.isActive,
+          ...area,
         } as UpdateTableRequest;
         await updateTable.mutateAsync({ tableId: editor.id, input });
       } else {
-        const input: CreateTableRequest =
-          seats === undefined ? { name } : { name, seats };
+        const input: CreateTableRequest = {
+          name,
+          ...(seats !== undefined && { seats }),
+          ...area,
+        };
         await createTable.mutateAsync({ input });
       }
       setEditor(null);
     } catch (error) {
+      if (
+        area.areaId &&
+        error instanceof ApiError &&
+        error.code === "NOT_FOUND"
+      ) {
+        void areas.refetch();
+        setFormError(t("areaGone"));
+        return;
+      }
       setFormError(t(tableActionErrorKey(error, "saveError")));
     }
   };
@@ -294,7 +334,13 @@ export function TablesPageContent() {
               className="col-span-2 min-h-12"
               onClick={() => {
                 setFormError(null);
-                setEditor({ name: "", seats: "", isActive: true });
+                setEditor({
+                  name: "",
+                  seats: "",
+                  isActive: true,
+                  savedAreaId: null,
+                  areaId: openAreaId,
+                });
               }}
             >
               <Plus aria-hidden="true" />
@@ -323,9 +369,23 @@ export function TablesPageContent() {
               {t("floorBody")}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
-            {t("tableCount", { count: tableRows.length })}
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
+              {t("tableCount", { count: tableRows.length })}
+            </span>
+            {canArea.any && (
+              <Button
+                type="button"
+                variant="outline"
+                aria-label={t("manageAreas")}
+                className="min-h-11 min-w-11"
+                onClick={() => router.push(AREA_SETTINGS_PATH)}
+              >
+                <Settings2 aria-hidden="true" />
+                <span className="max-sm:hidden">{t("manageAreas")}</span>
+              </Button>
+            )}
+          </div>
         </div>
 
         {areasFailed && (
@@ -475,11 +535,14 @@ export function TablesPageContent() {
           onClose={closeMenu}
           onEdit={() => {
             setFormError(null);
+            const menuArea = areaOf(menuTable, areaById);
             setEditor({
               id: menuTable.id,
               name: menuTable.name,
               seats: tableSeats(menuTable)?.toString() ?? "",
               isActive: menuTable.isActive,
+              savedAreaId: menuArea?.id ?? null,
+              areaId: menuArea?.id ?? null,
             });
             closeMenu();
           }}
@@ -544,6 +607,33 @@ export function TablesPageContent() {
                     className="min-h-12 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </label>
+                {areaRows.length > 0 && canArea.assign && (
+                  <label className="flex flex-col gap-2 text-base font-medium sm:col-span-2">
+                    {t("areaLabel")}
+                    <select
+                      value={editorAreaId ?? ""}
+                      onChange={(event) =>
+                        setEditor({
+                          ...editor,
+                          areaId: event.target.value || null,
+                        })
+                      }
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("noArea")}</option>
+                      {areaRows.map((area) => (
+                        <option key={area.id} value={area.id}>
+                          {area.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {areaRows.length > 0 && !canArea.assign && !editor.id && (
+                  <p className="text-base text-muted-foreground sm:col-span-2">
+                    {t("areaKept")}
+                  </p>
+                )}
                 {editor.id && (
                   <div className="rounded-2xl border bg-background p-4 sm:col-span-2">
                     <div className="flex items-center justify-between gap-4">

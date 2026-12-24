@@ -80,14 +80,14 @@ export function renderWithProviders(
   children: ReactNode,
   locale: "en" | "tr" = "en",
 ) {
-  return render(
+  const queryClient = createQueryClient();
+  const view = render(
     <NextIntlClientProvider
       locale={locale}
       messages={locale === "en" ? enMessages : trMessages}
     >
-      <QueryClientProvider client={createQueryClient()}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </NextIntlClientProvider>,
   );
+  return { ...view, queryClient };
 }

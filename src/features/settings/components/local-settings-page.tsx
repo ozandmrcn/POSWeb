@@ -1,7 +1,8 @@
 /*
  * Device-local settings screen. The controls are intentionally framed as
  * browser preferences; backend role and access state still filter every
- * application independently.
+ * application independently. The one exception is `AreaSettings`: table areas
+ * belong to the whole cafe, and that section says so.
  */
 "use client";
 
@@ -40,6 +41,7 @@ import {
 } from "@/features/settings/local-settings";
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { InstallAppButton } from "@/features/settings/components/install-app-button";
+import { AreaSettings } from "@/features/tables/components/area-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
@@ -276,6 +278,8 @@ export function LocalSettingsPage() {
           onMoveByOffset={moveAppByOffset}
         />
       </section>
+
+      <AreaSettings />
 
       <p className="text-sm text-muted-foreground">{t("authorityNote")}</p>
     </main>

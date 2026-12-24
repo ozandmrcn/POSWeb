@@ -21,7 +21,6 @@ import {
   it,
   vi,
 } from "vitest";
-import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { TablesPageContent } from "@/features/tables/components/tables-page-content";
 import { tableKeys } from "@/features/tables/keys";
 import type { Table } from "@/lib/api/types";
@@ -51,12 +50,6 @@ const TERRACE = { id: "area-t", name: "Terrace" };
 const GARDEN = { id: "area-g", name: "Garden" };
 let tables: Table[];
 let areas: { id: string; name: string }[];
-let queryClient: QueryClient;
-
-function KeepClient() {
-  queryClient = useQueryClient();
-  return null;
-}
 
 beforeAll(() => server.listen());
 beforeEach(() => {
@@ -85,13 +78,7 @@ afterAll(() => {
 });
 
 const open = async (locale: "en" | "tr" = "en") => {
-  const view = renderWithProviders(
-    <>
-      <KeepClient />
-      <TablesPageContent />
-    </>,
-    locale,
-  );
+  const view = renderWithProviders(<TablesPageContent />, locale);
   await screen.findByRole("heading", { level: 1 });
   return view;
 };
@@ -164,7 +151,7 @@ it("opens the tab of the address, and the first one when it is gone", async () =
 });
 
 it("leaves All when the last table gets an area", async () => {
-  await open();
+  const { queryClient } = await open();
   tables = tables.map((table) => ({ ...table, areaId: "area-g" }) as Table);
   await act(() =>
     queryClient.invalidateQueries({ queryKey: tableKeys.all("business-1") }),

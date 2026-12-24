@@ -2809,7 +2809,7 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
     Tests written, not run: `floor-areas`, `area-tabs`, `floor-area-return`, `order-entry-page-content`. Not
     verified: a browser at any viewport, live backend.
 
-- [ ] 18.4 Manage areas and assign tables.
+- [x] 18.4 Manage areas and assign tables.
   - An "Areas" ("Salonlar") section in Settings, with a "Manage areas" ("Salonları yönet") shortcut on the
     floor. Shown when the user has at least one area permission; each action needs its own: add
     (`CREATE`), rename (`UPDATE`), delete (`DELETE`), order (`REORDER`), add or take out tables (`ASSIGN`).
@@ -2825,6 +2825,11 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
   - Map `404` for an area deleted elsewhere, `409` and `403`.
   - Tests: each action and error; each permission alone shows only its own action; two areas with the
     same name; read-only business.
+  - Note (2026-12-24): `area-settings.tsx` and `area-tables-dialog.tsx` on the settings screen (`/settings#areas`),
+    shortcut and area field on the floor. The table dialog adds and takes out in one save and sends only what
+    the user changed. An unchanged area is never sent, so renaming a table needs no `ASSIGN`.
+    Tests written, not run: `area-settings.test.tsx`, `table-editor-area.test.tsx`. Not verified: a browser at any
+    viewport, live backend.
 
 - [ ] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
   filters under Reports. Two tables called "Table 1" must be distinguishable. Hide it while no area
