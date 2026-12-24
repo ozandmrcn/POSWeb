@@ -37,7 +37,7 @@ The authenticated shell is the operating-system chrome:
 - a content workspace that can grow without horizontal page overflow.
 
 The chrome should be recognizable across every route, but it must not consume the space needed for
-service work. It is one persistent system layer: changing from Tables to Bills or Menu changes the
+service work. It is one persistent system layer: changing from Tables to Menu changes the
 active application, not the operating environment. Dashboard owns the system status/header controls
 (time, business context, theme, locale and session center). Tool screens do not render a generic SaaS
 header or a left sidebar; their persistent bottom dock is the system chrome, while each tool
@@ -49,7 +49,7 @@ The global navigation has one stable identity across all routes and viewports:
 
 - All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent
   bottom OS dock (`data-os-dock="true"`) rendered by `AppShell` with Home (`/dashboard`), Tables,
-  Bills, Menu, Analytics and Profile. Keeping six core destinations guarantees at least 44×44 px
+  Menu, Analytics and Profile. Keeping five core destinations guarantees at least 44×44 px
   touch targets even on 320 px phones without horizontal overflow.
 - Dock shape (owner decision, 2026-12-24): below `sm` it is a square bar that covers the full bottom
   edge. From `sm` it is the rounded floating dock, but only when every pinned app fits; otherwise it
@@ -58,7 +58,7 @@ The global navigation has one stable identity across all routes and viewports:
   Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
   header.
 - Inside each app: feature tabs and filters belong to the workspace, not the global dock. Tables may
-  have floor/section controls, Bills may have open/paid views, and Menu may have category/product
+  have floor/section controls, and Menu may have category/product
   views without changing the OS chrome.
 - Dashboard: the launcher is the home app and owns the special home header; it shares the exact
   same `AppShell` bottom OS dock without rendering a duplicate dock.
@@ -74,7 +74,6 @@ Each screen is a first-party tool, not a recolored copy of the dashboard.
 | ---------------- | -------------------------- | --------------------------------------------- | --------------------------------------------- |
 | Dashboard        | Command center             | What needs attention now?                     | Scan the shift, floor pulse and quick actions |
 | Tables           | Live floor map             | Which table needs service?                    | Tap a table to open its order screen          |
-| Bills            | Transaction workspace      | What is on this account?                      | Add, review, move, pay or close safely        |
 | Menu             | Catalog studio             | What can we sell today?                       | Browse, search and manage categories/products |
 | Analytics        | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
 | Reports          | Chronological history      | What happened, and what was issued?           | Walk closed bills, receipts and audit history |
@@ -109,7 +108,7 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
 
 1. System header: product identity, current time/date, active business context when available and
    device/system status.
-2. Application launcher: large first-party app cards for Tables, Bills, Menu, Analytics, Staff and
+2. Application launcher: large first-party app cards for Tables, Menu, Analytics, Staff and
    Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
    The launcher is a fixed-height OS pager rather than a vertically scrolling grid: cards are grouped
    into two-row pages, touch swipes move between pages, and translated dot indicators show the active
@@ -158,6 +157,15 @@ Linked tables share one bill and are shown as one group card at the start of the
   shows the backend's amount for every table first. A refused separation explains the payment that
   blocks it. Moving and transferring wait until the tables are separated.
 
+Counter and takeaway sales (owner decision, 2026-12-24; they replace the removed Bills app):
+
+- "Counter sale" and "Takeaway" in the Tables header (OWNER/CASHIER) open the order screen without a table.
+  The bill is created on Save, so looking creates nothing.
+- Every open sale is a card of the same size as a table, in front of all tables, newest first. Its name is
+  "Counter" or "Takeaway", with the customer name when the bill has one.
+- It uses the same order and payment screens and the same "…" menu. It can move onto a free table; there
+  is nothing to merge or separate.
+
 The order screen is the waiter's tool and is designed for a phone in one hand first:
 
 - Phone: search, categories and large product tiles, with the item count, total and Save in a bar above
@@ -172,7 +180,7 @@ The order screen is the waiter's tool and is designed for a phone in one hand fi
 
 ### Payment as a POS application
 
-Payment is a focused transaction app inside Bills, not a generic form or SaaS checkout page. Its
+Payment is a focused transaction app inside Tables, not a generic form or SaaS checkout page. Its
 primary surface should keep the bill, remaining total, payment method, amount entry, tendered cash and
 change visible together. Cash/card actions are large 48px POS controls in the thumb zone; confirmation,
 loading, conflict and failure states must preserve the bill context. The shell and theme remain stable
@@ -189,6 +197,9 @@ on the right; tablet portrait uses two columns and phones one.
 - Cash above a full payment stays on the bill when the table stays open. It is shown in green as "Change", also before saving,
   under the amount left, goes down as items are added, and disappears at zero or when the table closes.
 - Products that recorded money already covers are ticked as "Paid"; what is ordered later stays open to pay.
+- "Add discount" beside the total takes a percentage or an amount, for the whole bill or one product, with
+  a reason. It changes the bill at once, so it waits while unsaved payments are listed. Discounts are listed
+  above the payments and can be removed. The device setting "Discounts" hides the tools, never the amounts.
 - Clicking outside closes the dialog. It asks first only when there are unsaved payments.
 - The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, move table, merge (or
   separate), transfer, send to kitchen. A waiter sees only merge or separate and send to kitchen. Quick pay takes the whole remaining amount with one tap;

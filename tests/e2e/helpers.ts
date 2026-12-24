@@ -2,7 +2,6 @@
  * Shared helpers for the e2e specs.
  * openMobileMenuIfNeeded opens the marketing mobile menu on phone viewports
  * (below the md breakpoint) and waits for it to be visible.
- * openCounterSale starts a counter bill and waits until it is selected.
  */
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -46,22 +45,6 @@ export async function openMobileMenuIfNeeded(page: Page): Promise<void> {
  * already be selected and a visible "Counter" heading proves nothing. Wait
  * until the URL selects the bill this click created.
  */
-export async function openCounterSale(
-  page: Page,
-  buttonName: string,
-): Promise<void> {
-  const created = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === "/v1/bills" &&
-      response.request().method() === "POST",
-  );
-  await page.getByRole("button", { name: buttonName }).click();
-  const response = await created;
-  expect(response.status()).toBe(201);
-  const bill = (await response.json()) as { id: string };
-  await page.waitForURL((url) => url.searchParams.get("billId") === bill.id);
-}
-
 /*
  * Floor specs: every key is a private cafe in the mock backend with "Table 1",
  * "Table 2", "Table 20" and "Terrace corner 4" (tests/e2e/mock-floor.mjs).

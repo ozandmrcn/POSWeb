@@ -62,7 +62,6 @@ export function StaffWorkspace() {
 
   const actions = [
     { href: "/tables" as const, icon: Armchair, key: "tables" as const },
-    { href: "/bills" as const, icon: ReceiptText, key: "bills" as const },
     { href: "/menu" as const, icon: BookOpen, key: "menu" as const },
   ];
 
@@ -114,7 +113,7 @@ export function StaffWorkspace() {
               {t("actionsTitle")}
             </h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {actions.map(({ href, icon: Icon, key }) => (
               <Link
                 key={key}

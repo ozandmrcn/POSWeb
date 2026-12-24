@@ -9,6 +9,9 @@
  * every table on one bill until "Separate tables"; meanwhile the bill cannot be
  * moved or transferred. A waiter only sees the actions of that role.
  *
+ * A counter or takeaway sale has no table: it can move onto one, but there is
+ * nothing to merge or separate.
+ *
  * Receipts are handed to the parent (`onPrint`): paying and closing removes
  * the bill, and with it this menu, before the browser can print.
  */
@@ -53,6 +56,7 @@ import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
+import { isSaleBill, saleName, saleRouteId, saleTypeOf } from "../order-target";
 import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
 import { KitchenTicketView } from "./kitchen-ticket-view";
 import { LinkTablesForm } from "./link-tables-form";
@@ -71,8 +75,8 @@ type MenuView =
 
 interface TableBillActionsMenuProps {
   bill: Bill;
-  /** The table the menu was opened on; a shared bill has several. */
-  table: Table;
+  /** The table the menu was opened on; null for a sale without one. */
+  table: Table | null;
   /** The whole floor and its open bills, for targets and names. */
   tables: readonly Table[];
   openBills: readonly Bill[];
@@ -124,7 +128,7 @@ export function TableBillActionsMenu({
     sendBill.isPending;
 
   const hasItems = (bill.items?.length ?? 0) > 0;
-  const group = table.group ?? null;
+  const group = table?.group ?? null;
   const occupied = billsByTable(openBills);
   // A bill cannot move onto a linked table, even one without a bill.
   const freeTables = tables.filter(
@@ -138,7 +142,9 @@ export function TableBillActionsMenu({
   // The tables may be separated on another device while the form is open.
   const shownView = view === "separate" && !group ? null : view;
   const nameOf = (item: Bill) =>
-    joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder");
+    isSaleBill(item)
+      ? saleName(item, t(`saleType.${saleTypeOf(item)}`))
+      : (joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder"));
   const tableName = nameOf(bill);
 
   /** Runs one write; false means the message is already on screen. */
@@ -203,7 +209,7 @@ export function TableBillActionsMenu({
       disabled: !hasItems,
       onClick: () => {
         onOpenChange(false);
-        router.push(`/tables/${table.id}/pay`);
+        router.push(`/tables/${table?.id ?? saleRouteId(bill.id)}/pay`);
       },
     },
     {
@@ -226,6 +232,7 @@ export function TableBillActionsMenu({
       : []),
     {
       key: "moveTable",
+      label: table ? undefined : t("moveToTable"),
       icon: ArrowRightLeft,
       disabled: Boolean(group) || freeTables.length === 0,
       hint: group
@@ -235,13 +242,23 @@ export function TableBillActionsMenu({
           : undefined,
       onClick: () => show("move"),
     },
-    group
-      ? {
-          key: "separateTables",
-          icon: Split,
-          onClick: () => show("separate"),
-        }
-      : { key: "mergeTables", icon: Merge, onClick: () => show("merge") },
+    ...(group
+      ? [
+          {
+            key: "separateTables",
+            icon: Split,
+            onClick: () => show("separate"),
+          } as const,
+        ]
+      : table
+        ? [
+            {
+              key: "mergeTables",
+              icon: Merge,
+              onClick: () => show("merge"),
+            } as const,
+          ]
+        : []),
     {
       key: "transferBill",
       icon: ArrowDownUp,
@@ -308,7 +325,7 @@ export function TableBillActionsMenu({
                 key={tile.key}
                 data-table-action={tile.key}
                 icon={tile.icon}
-                label={t(tile.key)}
+                label={("label" in tile && tile.label) || t(tile.key)}
                 hint={"hint" in tile ? tile.hint : undefined}
                 primary={tile.key === "pay"}
                 destructive={tile.key === "cancelBill"}
@@ -400,7 +417,7 @@ export function TableBillActionsMenu({
                 busy={mergeBill.isPending}
               />
             )}
-            {view === "merge" && (
+            {view === "merge" && table && (
               <LinkTablesForm
                 table={table}
                 tables={tables}
@@ -409,7 +426,7 @@ export function TableBillActionsMenu({
                 onDone={finish}
               />
             )}
-            {view === "separate" && group && (
+            {view === "separate" && table && group && (
               <UnlinkTablesForm
                 tableId={table.id}
                 group={group}

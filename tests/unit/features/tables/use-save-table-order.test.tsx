@@ -21,7 +21,10 @@ import { createApiClient } from "@/lib/api/client";
 import type { Bill } from "@/lib/api/types";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
-import { useSaveTableOrder } from "@/features/tables/hooks/use-save-table-order";
+import {
+  useSaveTableOrder,
+  type SaveTableOrderInput,
+} from "@/features/tables/hooks/use-save-table-order";
 import {
   EMPTY_ORDER_DRAFT,
   addProduct,
@@ -73,10 +76,13 @@ function addLine(productId: string, quantity: number, note?: string) {
   bill!.version += 1;
 }
 
+let openBody: object | null;
+
 const handlers = [
   http.post(`${API}/bills`, async ({ request }) => {
     const body = (await request.json()) as { tableId: string };
     calls.push("open");
+    openBody = body;
     if (bill) return fail(409, "TABLE_OCCUPIED");
     bill = { id: "bill-1", tableId: body.tableId, version: 1, items: [] };
     return HttpResponse.json(structuredClone(bill), { status: 201 });
@@ -120,6 +126,7 @@ const handlers = [
 
 beforeAll(() => server.listen());
 beforeEach(() => {
+  openBody = null;
   bill = null;
   calls = [];
   replays = new Map();
@@ -161,10 +168,11 @@ function setup() {
     set draft(next: OrderDraft) {
       draft = next;
     },
-    save: () =>
+    save: (target: Partial<SaveTableOrderInput> = {}) =>
       act(async () => {
         await result.current.mutateAsync({
           tableId: "table-1",
+          ...target,
           bill: structuredClone(bill) as unknown as Bill | null,
           draft,
           onProgress: (update) => {
@@ -189,6 +197,18 @@ describe("useSaveTableOrder", () => {
     await order.save();
     expect(calls).toEqual(["open", "add latte x2", "add tea x1"]);
     expect(isDraftEmpty(order.draft)).toBe(true);
+  });
+
+  it("opens a sale without a table and reports it before adding products", async () => {
+    const order = setup();
+    order.draft = addProduct(EMPTY_ORDER_DRAFT, tea);
+    await order.save({
+      tableId: null,
+      saleType: "COUNTER",
+      onOpened: (opened) => calls.push(`opened ${opened.id}`),
+    });
+    expect(openBody).toEqual({ billType: "COUNTER" });
+    expect(calls).toEqual(["open", "opened bill-1", "add tea x1"]);
   });
 
   it("splits a saved line and removes it after adding the rest", async () => {

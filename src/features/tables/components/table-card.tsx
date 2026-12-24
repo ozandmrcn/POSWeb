@@ -1,6 +1,6 @@
 /*
- * One table on the live floor map. The whole card opens the table's order
- * screen; only the "…" button does something else. The card link is a
+ * One table, or one sale without a table, on the live floor map. The whole card
+ * opens the order screen; only the "…" button does something else. The card link is a
  * stretched button under the content, because a button cannot contain another
  * button.
  */
@@ -23,7 +23,7 @@ export function TableCard({
   onOpen,
   onOptions,
 }: {
-  table: Table;
+  table: Pick<Table, "name" | "isActive"> & { seats?: unknown };
   bill: Bill | undefined;
   /** When the bill's `openDurationSeconds` was received (epoch ms). */
   durationAsOf: number;

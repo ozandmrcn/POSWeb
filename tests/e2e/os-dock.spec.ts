@@ -11,7 +11,6 @@ import { expectNoHorizontalOverflow } from "./overflow";
 const APP_ROUTES = [
   "/dashboard",
   "/tables",
-  "/bills",
   "/menu",
   "/analytics",
   "/staff",
@@ -55,7 +54,7 @@ test("the dock is a square full-width bar on phones and floats when it fits", as
   await signIn(page);
   await page.goto("/tr/dashboard");
   const links = page.locator('[data-os-dock="true"] a');
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(7);
   for (const [width, height, shape] of [
     [320, 568, "square"],
     [360, 640, "square"],
@@ -77,11 +76,11 @@ test("the dock is a square full-width bar on phones and floats when it fits", as
   // Every app an owner can pin: too wide to float on a small tablet.
   await page.evaluate(() => {
     const apps =
-      "tables|bills|menu|reports|profile|staff|stock|qrMenus|requests|subscription|settings";
+      "tables|menu|reports|profile|staff|stock|qrMenus|requests|subscription|settings";
     document.cookie = `pos_launcher_apps=navbar=${apps}; Path=/`;
   });
   await page.reload();
-  await expect(links).toHaveCount(12);
+  await expect(links).toHaveCount(11);
   await page.setViewportSize({ width: 700, height: 900 });
   await expectDockShape(page, "square");
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -102,10 +101,10 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
     await expect(dock).toBeVisible();
     await expect(page.locator('[data-app-nav="side"]')).toHaveCount(0);
 
-    // Home plus the seven default navbar apps an OWNER sees. The dev server
+    // Home plus the six default navbar apps an OWNER sees. The dev server
     // adds a notification test link that production builds do not have.
     const links = dock.locator('a:not([href*="notification-test"])');
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(7);
     const linkCount = await links.count();
     for (let i = 0; i < linkCount; i++) {
       const box = await links.nth(i).boundingBox();

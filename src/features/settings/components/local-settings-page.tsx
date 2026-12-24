@@ -46,7 +46,6 @@ import { SystemStatusPanel } from "@/features/health/components/system-status-pa
 
 const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "tables", icon: Armchair },
-  { key: "bills", icon: ReceiptText },
   { key: "menu", icon: UtensilsCrossed },
   { key: "reports", icon: ChartNoAxesCombined },
   { key: "staff", icon: ContactRound },

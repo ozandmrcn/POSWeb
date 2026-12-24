@@ -2713,6 +2713,18 @@ Owner request (2026-12-24, outside the items): the favicon now shows the header 
 PNGs answered 404. `tests/unit/design-tokens/app-icons.test.ts` pins the glyph, colors and files; it failed
 after changing the color and removing a file. Not verified: installing on real devices, hosted environment.
 
+Owner request (2026-12-24, outside the items): the Bills app (`/bills`) is removed. Discounts moved to the
+payment screen (device setting "Discounts"), and counter/takeaway sales became cards in front of the tables
+(`order-target.ts`, routes `/tables/new-counter|new-takeaway|sale-{billId}`). Voiding a recorded payment has
+no screen any more; the unused hooks for it, fiscal results and invoices stay with their tests. Not
+verified: live backend, real devices.
+
+Owner request (2026-12-24, outside the items): no empty strip behind the floating dock. In `app-shell.tsx`
+the floating dock now lies over the workspace, which is padded by the dock height; the square phone bar is
+unchanged. The order bar has no background from `sm`. New test in `os-dock.spec.ts`; it failed with the old
+layout recreated in CSS (both tablet projects). Against the mock backend: `os-dock` passes on all four
+projects. Not verified: the other POS specs (runs were stopped), light theme, real devices.
+
 - [ ] 18.1 Load the whole floor (no backend change needed).
   - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until
     the end for both, so no table is missing and the "All" rule is correct.

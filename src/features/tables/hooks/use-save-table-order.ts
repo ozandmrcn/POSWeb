@@ -1,8 +1,8 @@
 /*
- * Saves the order draft of one table. The backend has no single "save order"
+ * Saves the order draft of one table or sale. The backend has no single "save order"
  * endpoint, so one user intent becomes a short sequence:
  *
- *   1. open the bill, only when the table has none yet
+ *   1. open the bill, only when there is none yet
  *   2. add the new products
  *   3. add back the rest of lines that must be split
  *   4. remove the taken-off lines in one atomic call
@@ -40,6 +40,7 @@ import {
   type DraftAddition,
   type OrderDraft,
 } from "../order-draft";
+import type { SaleType } from "../order-target";
 
 export interface SaveTableOrderOptions {
   businessId: string | null;
@@ -48,9 +49,16 @@ export interface SaveTableOrderOptions {
 }
 
 export interface SaveTableOrderInput {
-  tableId: string;
+  /** Null for a counter or takeaway sale, which then needs a `saleType`. */
+  tableId: string | null;
+  saleType?: SaleType;
   bill: Bill | null;
   draft: OrderDraft;
+  /**
+   * The new bill, before any product is on it. A sale has no table to find it
+   * by, so without this a retry after a failure would open a second one.
+   */
+  onOpened?: (bill: Bill) => void;
   onProgress: (update: (draft: OrderDraft) => OrderDraft) => void;
 }
 
@@ -115,13 +123,21 @@ export function useSaveTableOrder(options: SaveTableOrderOptions) {
 
       if (!bill) {
         publish(
-          await attempt(`open:${input.tableId}`, undefined, (idempotencyKey) =>
-            openBill(
-              { tableId: input.tableId, billType: "DINE_IN", idempotencyKey },
-              context,
-            ),
+          await attempt(
+            `open:${input.tableId ?? input.saleType}`,
+            undefined,
+            (idempotencyKey) =>
+              openBill(
+                {
+                  tableId: input.tableId ?? undefined,
+                  billType: input.tableId ? "DINE_IN" : input.saleType,
+                  idempotencyKey,
+                },
+                context,
+              ),
           ),
         );
+        input.onOpened?.(bill!);
       }
 
       for (const [key, addition] of Object.entries(input.draft.additions)) {

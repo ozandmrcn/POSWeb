@@ -5,14 +5,15 @@
  * order screen, where the bill is created only when an order is saved, so
  * looking at a free table never occupies it. The "…" button holds the bill
  * actions of an occupied table and the edit/delete actions of a free one;
- * linked tables all lead to the bill they share.
+ * linked tables all lead to the bill they share. Counter and takeaway sales have
+ * no table; each open one is a card in front of the tables, newest first.
  */
 "use client";
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { Plus, ReceiptText } from "lucide-react";
+import { Plus, ReceiptText, ShoppingBag, Store } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,13 @@ import { useDeleteTable } from "../hooks/use-delete-table";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
 import { tableActionErrorKey } from "../table-actions";
+import {
+  isSaleBill,
+  newSaleRouteId,
+  saleName,
+  saleRouteId,
+  saleTypeOf,
+} from "../order-target";
 import { FreeTableMenu } from "./free-table-menu";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
 import { TableCard } from "./table-card";
@@ -101,6 +109,7 @@ export function TablesPageContent() {
     occupied: boolean;
   } | null>(null);
   const menuTableId = menu?.tableId ?? null;
+  const [saleMenuId, setSaleMenuId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
 
   const tableRows = useMemo(() => tables.data?.data ?? [], [tables.data?.data]);
@@ -109,6 +118,14 @@ export function TablesPageContent() {
     [openBills.data?.data],
   );
   const openBillByTable = useMemo(() => billsByTable(billRows), [billRows]);
+  const sales = useMemo(
+    () =>
+      billRows
+        .filter(isSaleBill)
+        .sort((a, b) => Date.parse(b.openedAt) - Date.parse(a.openedAt)),
+    [billRows],
+  );
+  const menuSale = sales.find((bill) => bill.id === saleMenuId);
   /** Members per group, in group order, by the first member still listed. */
   const groups = useMemo(() => {
     const byId = new Map(tableRows.map((table) => [table.id, table]));
@@ -204,19 +221,42 @@ export function TablesPageContent() {
             {t("body")}
           </p>
         </div>
-        {canWrite && (
-          <Button
-            type="button"
-            size="lg"
-            onClick={() => {
-              setFormError(null);
-              setEditor({ name: "", seats: "", isActive: true });
-            }}
-          >
-            <Plus aria-hidden="true" />
-            {t("addTable")}
-          </Button>
-        )}
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+          {canWrite &&
+            (["COUNTER", "TAKEAWAY"] as const).map((billType) => (
+              <Button
+                key={billType}
+                type="button"
+                size="lg"
+                variant="outline"
+                className="h-auto min-h-12 whitespace-normal"
+                onClick={() =>
+                  router.push(`/tables/${newSaleRouteId(billType)}/order`)
+                }
+              >
+                {billType === "COUNTER" ? (
+                  <Store aria-hidden="true" />
+                ) : (
+                  <ShoppingBag aria-hidden="true" />
+                )}
+                {t(`newSale.${billType}`)}
+              </Button>
+            ))}
+          {canWrite && (
+            <Button
+              type="button"
+              size="lg"
+              className="col-span-2 min-h-12"
+              onClick={() => {
+                setFormError(null);
+                setEditor({ name: "", seats: "", isActive: true });
+              }}
+            >
+              <Plus aria-hidden="true" />
+              {t("addTable")}
+            </Button>
+          )}
+        </div>
       </header>
 
       {!accessIsActive && (
@@ -243,7 +283,7 @@ export function TablesPageContent() {
           </span>
         </div>
 
-        {tableRows.length === 0 ? (
+        {tableRows.length === 0 && sales.length === 0 ? (
           <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed p-6 text-center">
             <div>
               <ReceiptText
@@ -258,6 +298,22 @@ export function TablesPageContent() {
           </div>
         ) : (
           <div className={floorGridClassName}>
+            {sales.map((bill) => (
+              <TableCard
+                key={bill.id}
+                table={{
+                  name: saleName(bill, t(`saleType.${saleTypeOf(bill)}`)),
+                  isActive: true,
+                }}
+                bill={bill}
+                durationAsOf={openBills.dataUpdatedAt}
+                showOptions={accessIsActive}
+                onOpen={() =>
+                  router.push(`/tables/${saleRouteId(bill.id)}/order`)
+                }
+                onOptions={() => setSaleMenuId(bill.id)}
+              />
+            ))}
             {/* Linked tables come first and take one cell per member. */}
             {groups.map(([groupId, members]) => (
               <TableGroupCard
@@ -300,6 +356,23 @@ export function TablesPageContent() {
           onPrint={setReceipt}
           onPrintFailed={() => setActionError(t("paidButPrintFailed"))}
           onActionComplete={closeMenu}
+        />
+      )}
+
+      {menuSale && accessIsActive && (
+        <TableBillActionsMenu
+          bill={menuSale}
+          table={null}
+          tables={tableRows}
+          openBills={billRows}
+          role={me.data?.userRole}
+          businessId={businessId}
+          open
+          onOpenChange={() => setSaleMenuId(null)}
+          showPrint={receiptActions}
+          onPrint={setReceipt}
+          onPrintFailed={() => setActionError(t("paidButPrintFailed"))}
+          onActionComplete={() => setSaleMenuId(null)}
         />
       )}
 

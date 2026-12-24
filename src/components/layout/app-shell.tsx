@@ -18,7 +18,6 @@ import {
   Armchair,
   ChartNoAxesCombined,
   LayoutGrid,
-  ReceiptText,
   UserRound,
   UtensilsCrossed,
   PackageSearch,
@@ -48,7 +47,6 @@ type NavItem = {
   key:
     | "dashboard"
     | "tables"
-    | "bills"
     | "menu"
     | "reports"
     | "profile"
@@ -62,7 +60,6 @@ type NavItem = {
 const DOCK_ITEMS: NavItem[] = [
   { key: "dashboard", href: "/dashboard", icon: LayoutGrid },
   { key: "tables", href: "/tables", icon: Armchair },
-  { key: "bills", href: "/bills", icon: ReceiptText },
   { key: "menu", href: "/menu", icon: UtensilsCrossed },
   { key: "reports", href: "/analytics", icon: ChartNoAxesCombined },
   { key: "profile", href: "/profile", icon: UserRound },

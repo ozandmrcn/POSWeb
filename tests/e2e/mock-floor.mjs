@@ -533,7 +533,9 @@ export function createFloor({
     /** Fields of a new bill: a linked table opens the bill for its group. */
     openOn(user, tableId) {
       const floor = floors.get(user.businessId);
-      if (!floor || !tableId) return {};
+      if (!floor) return {};
+      // A counter or takeaway sale belongs to the cafe but to no table.
+      if (!tableId) return { businessId: user.businessId, tableIds: [] };
       const tableIds = groupOf(floor, tableId)?.tableIds ?? [tableId];
       return {
         businessId: user.businessId,

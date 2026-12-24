@@ -627,6 +627,54 @@ describe("TablesPageContent table cards", () => {
     ).toBeTruthy();
   });
 
+  it("shows sales without a table first, newest in front", async () => {
+    const sale = (id: string, billType: string, openedAt: string) => ({
+      ...openBill,
+      id,
+      billType,
+      openedAt,
+      tableId: null,
+      tableIds: [],
+    });
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          openBill,
+          sale("s1", "COUNTER", "2026-01-01T10:00:00.000Z"),
+          sale("s2", "TAKEAWAY", "2026-01-01T11:00:00.000Z"),
+        ],
+      },
+      dataUpdatedAt: Date.now(),
+    });
+    const { container } = renderPage();
+    const names = [...container.querySelectorAll("article h3")].map(
+      (heading) => heading.textContent,
+    );
+    expect(names).toEqual(["Takeaway", "Counter", "Table 1", "Table 2"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Counter, Occupied/ }));
+    expect(pushMock).toHaveBeenCalledWith("/tables/sale-s1/order");
+
+    // It can move onto a table, but has no table to merge.
+    fireEvent.click(screen.getByRole("button", { name: "Takeaway options" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("button", { name: "Move to a table" }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).queryByRole("button", { name: "Merge tables" }),
+    ).toBeNull();
+  });
+
+  it("starts a counter or takeaway sale from the header", async () => {
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Counter sale" }),
+    );
+    expect(pushMock).toHaveBeenLastCalledWith("/tables/new-counter/order");
+    fireEvent.click(screen.getByRole("button", { name: "Takeaway" }));
+    expect(pushMock).toHaveBeenLastCalledWith("/tables/new-takeaway/order");
+  });
+
   it("opens edit and remove from the options button of a free table", async () => {
     renderPage();
     fireEvent.click(

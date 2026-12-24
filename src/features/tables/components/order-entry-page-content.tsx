@@ -1,10 +1,13 @@
 /*
- * Order screen of one table, built for a waiter holding a phone.
+ * Order screen of one table or sale, built for a waiter holding a phone.
  *
  * Opening the screen changes nothing on the backend. Taps build a local draft
  * and Save sends it: a free table gets its bill at that moment, so a table
  * that was only looked at stays free. An occupied table shows its saved lines
  * and the draft holds the increases, decreases and removals.
+ *
+ * A counter or takeaway sale has no table: it starts under `/tables/new-…` and
+ * gets the address of its bill once it is saved (see order-target.ts).
  *
  * Phone: products with a sticky order bar; the order opens as a bottom sheet.
  * From md: products and the order side by side; from lg the categories become
@@ -43,9 +46,8 @@ import type { Receipt } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useSessionState } from "@/lib/session/use-session-state";
-import { useGetTable } from "../hooks/use-get-table";
-import { useJoinedTableName } from "../hooks/use-joined-table-name";
 import { useListTables } from "../hooks/use-list-tables";
+import { useOrderTarget } from "../hooks/use-order-target";
 import { useSaveTableOrder } from "../hooks/use-save-table-order";
 import {
   EMPTY_ORDER_DRAFT,
@@ -62,6 +64,7 @@ import {
   type OrderLine,
   type OrderProduct,
 } from "../order-draft";
+import { parseOrderTarget, saleRouteId } from "../order-target";
 import { LinkedTableNames } from "./linked-table-names";
 import { OrderCatalog } from "./order-catalog";
 import { OrderPanel } from "./order-panel";
@@ -108,14 +111,15 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const enabled = signedIn && Boolean(businessId);
   const { barcodeEnabled, receiptActions } = useLocalLauncherSettings();
 
-  const table = useGetTable(tableId, { businessId, enabled });
-  const tableBills = useListBills({
-    businessId,
-    enabled,
-    status: "OPEN",
-    tableId,
-    limit: 1,
-  });
+  const routeTarget = parseOrderTarget(tableId);
+  /** The bill of a new sale whose products could not all be saved yet. */
+  const [openedBillId, setOpenedBillId] = useState<string | null>(null);
+  const target = useOrderTarget(
+    routeTarget.kind === "newSale" && openedBillId
+      ? { kind: "sale", billId: openedBillId }
+      : routeTarget,
+    { businessId, enabled },
+  );
   const products = useListAllProducts({ businessId, enabled });
   const categories = useListCategories({
     businessId,
@@ -148,8 +152,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
     limit: 100,
   });
 
-  const joinedName = useJoinedTableName(table.data, businessId);
-  const bill = tableBills.data?.data[0] ?? null;
+  const { bill, table } = target;
   const opener = billOpenerName(bill);
   const lines = useMemo(
     () => buildOrderLines(bill?.items ?? [], draft),
@@ -216,23 +219,24 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
     };
   }, [dirty, leaveTo, locale]);
 
-  if (me.isError || table.isError || tableBills.isError || products.isError) {
+  if (me.isError || target.isError || products.isError) {
     return (
       <Banner variant="error" title={t("error")} description={t("errorBody")} />
     );
   }
-  if (!table.data || !tableBills.data || !products.data) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  if (!target.isReady || !products.data) {
+    return <PosOsLoader label={t("loading")} />;
   }
 
-  const title = joinedName ?? table.data.name;
+  const title = target.name;
   const role = me.data?.userRole;
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   // Role matrix from the backend: every role takes orders; receipts and bill
   // management are OWNER/CASHIER only. The backend still answers 403.
   const canManage = accessIsActive && (role === "OWNER" || role === "CASHIER");
-  const tableUsable = table.data.isActive || bill !== null;
-  const canEdit = accessIsActive && tableUsable;
+  const usable =
+    bill !== null || (table?.isActive ?? routeTarget.kind === "newSale");
+  const canEdit = accessIsActive && usable;
 
   const currency = bill?.currency ?? products.data[0]?.currency ?? "TRY";
   const totalKurus =
@@ -297,12 +301,23 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
     if (!dirty || saving) return;
     setNotice(null);
     try {
-      await saveOrder.mutateAsync({
-        tableId,
+      const saved = await saveOrder.mutateAsync({
+        tableId: table ? table.id : null,
+        ...(routeTarget.kind === "newSale" && {
+          saleType: routeTarget.billType,
+          onOpened: (opened) => setOpenedBillId(opened.id),
+        }),
         bill,
         draft,
         onProgress: setDraft,
       });
+      if (routeTarget.kind === "newSale" && saved) {
+        // This page can stay mounted; the next new sale must start empty.
+        setOpenedBillId(null);
+        setSheetOpen(false);
+        router.replace(`/tables/${saleRouteId(saved.id)}/order`);
+        return;
+      }
       setNotice({ variant: "success", text: t("saved") });
     } catch (error) {
       setNotice({ variant: "error", text: t(saveErrorKey(error)) });
@@ -384,7 +399,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
         </Button>
         <div className="min-w-0 flex-1 px-1">
           <h1 className="truncate text-xl leading-tight font-semibold sm:text-2xl">
-            {table.data.group ? <LinkedTableNames name={title} /> : title}
+            {table?.group ? <LinkedTableNames name={title} /> : title}
           </h1>
           <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
             {bill ? (
@@ -398,7 +413,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
                 {typeof bill.openDurationSeconds === "number" && (
                   <LiveDuration
                     seconds={bill.openDurationSeconds}
-                    asOf={tableBills.dataUpdatedAt}
+                    asOf={target.asOf}
                   />
                 )}
               </>
@@ -447,7 +462,13 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       {!canEdit && (
         <Banner
           variant="warning"
-          title={accessIsActive ? t("tableInactive") : t("readOnly")}
+          title={t(
+            !accessIsActive
+              ? "readOnly"
+              : table
+                ? "tableInactive"
+                : "saleClosed",
+          )}
           className="mt-3 shrink-0 md:mt-0"
         />
       )}
@@ -553,6 +574,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
                 // The page can stay mounted in the background; without this
                 // the discarded products would be back on the next visit.
                 setDraft(EMPTY_ORDER_DRAFT);
+                setOpenedBillId(null);
                 setLeaveTarget(null);
                 router.push(leaveTarget);
               }}
@@ -573,8 +595,8 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       {menuOpen && bill && accessIsActive && (
         <TableBillActionsMenu
           bill={bill}
-          table={table.data}
-          tables={allTables.data?.data ?? [table.data]}
+          table={table}
+          tables={allTables.data?.data ?? (table ? [table] : [])}
           openBills={allBills.data?.data ?? [bill]}
           role={role}
           businessId={businessId}

@@ -21,7 +21,6 @@ import {
   LayoutGrid,
   PackageSearch,
   QrCode,
-  ReceiptText,
   Settings2,
   UserRound,
   ContactRound,
@@ -48,7 +47,6 @@ import {
 type AppDefinition = {
   key:
     | "tables"
-    | "bills"
     | "menu"
     | "reports"
     | "analytics"
@@ -62,7 +60,6 @@ type AppDefinition = {
     | "requests";
   href:
     | "/tables"
-    | "/bills"
     | "/menu"
     | "/reports"
     | "/analytics"
@@ -84,12 +81,6 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/tables",
     icon: Armchair,
     tone: "bg-primary text-primary-foreground",
-  },
-  {
-    key: "bills",
-    href: "/bills",
-    icon: ReceiptText,
-    tone: "bg-accent text-accent-foreground",
   },
   {
     key: "menu",

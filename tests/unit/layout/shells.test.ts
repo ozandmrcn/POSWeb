@@ -153,7 +153,6 @@ describe("shell ownership and stub routes", () => {
       "src/app/[locale]/(marketing)/reset-password/page.tsx",
       "src/app/[locale]/(app)/dashboard/page.tsx",
       "src/app/[locale]/(app)/tables/page.tsx",
-      "src/app/[locale]/(app)/bills/page.tsx",
       "src/app/[locale]/(app)/menu/page.tsx",
       "src/app/[locale]/(app)/analytics/page.tsx",
       "src/app/[locale]/(app)/staff/page.tsx",
