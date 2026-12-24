@@ -427,6 +427,8 @@ export type UpdateMemberPermissionsRequest =
   Schemas["UpdateMemberPermissionsRequestDto"];
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
+export type StaffInviteCodeRequest = Schemas["StaffInviteCodeRequestDto"];
+export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
 export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];

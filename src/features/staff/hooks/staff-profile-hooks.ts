@@ -29,6 +29,8 @@ import type {
   RedeemStaffInviteRequest,
   SelectDefaultAvatarRequest,
   StaffInvite,
+  StaffInviteCodeRequest,
+  StaffInvitePreview,
   StaffMember,
   UpdateProfileNameRequest,
 } from "@/lib/api/types";
@@ -73,6 +75,22 @@ export function useCreateStaffInvite(options: StaffHookOptions = {}) {
       mutationKey: staffKeys.invite(options.businessId ?? null),
       mutationFn: (input: CreateStaffInviteRequest) =>
         context.client.post<StaffInvite>("/v1/staff-invites", input),
+    }),
+  );
+}
+
+export function usePreviewStaffInvite(options: StaffHookOptions = {}) {
+  const context = getContext(options);
+  return useMutation(
+    mutationOptions({
+      // Never put the invite code in a query key, URL, or log: it goes only in the POST body.
+      mutationKey: staffKeys.invitePreview(options.businessId ?? null),
+      mutationFn: (input: StaffInviteCodeRequest) =>
+        context.client.post<StaffInvitePreview>(
+          "/v1/staff-invites/preview",
+          input,
+          { withAuth: false },
+        ),
     }),
   );
 }

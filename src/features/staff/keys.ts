@@ -30,6 +30,8 @@ export const staffKeys = {
     [...staffKeys.all(businessId), "image-generation"] as const,
   invite: (businessId: string | null) =>
     [...staffKeys.all(businessId), "invite"] as const,
+  invitePreview: (businessId: string | null) =>
+    [...staffKeys.all(businessId), "invite-preview"] as const,
   role: (businessId: string | null) =>
     [...staffKeys.all(businessId), "role"] as const,
   status: (businessId: string | null) =>

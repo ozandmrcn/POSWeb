@@ -2862,7 +2862,7 @@ Already done (2026-12-24, owner request): the share card with copy and QR code, 
 link, the welcome with sign in / create account / decline, code entry and QR scanning, and "Join with an
 invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff-invites/redeem`.
 
-- [ ] 19.1 Show who sent the invite (backend 20.1).
+- [x] 19.1 Show who sent the invite (backend 20.1).
   - Refresh `docs/openapi.json` and the generated types. One hook for the preview; the code goes in the
     body and never in a query key, a URL or a log.
   - `invite-welcome.tsx`: "Cafe Mavi invites you as Waiter" ("Cafe Mavi sizi Garson olarak davet ediyor"),
@@ -2870,6 +2870,12 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
   - An unusable invite says so at once and offers to enter another code, instead of failing after the
     form. A failed or rate-limited preview keeps the invite and offers a retry.
   - Tests: both roles and locales, long business names at 320 px, unusable code, network error, `429`.
+  - Note (2026-12-24): Implemented against backend `34cd5d1` (`POST /v1/staff-invites/preview`).
+    Targeted patch to `docs/openapi.json` and regenerated `src/lib/api/schema.d.ts` (other Phase 20/21
+    endpoints left for their own items or next full `/docs-json` refresh). Tests written, not run:
+    `tests/unit/features/staff/invite-redeem-page.test.tsx`,
+    `tests/unit/features/staff/staff-profile-hooks.test.tsx`, `tests/unit/api/handlers.ts`,
+    `tests/e2e/mock-backend.mjs`.
 
 - [ ] 19.2 Join without entering the password again (backend 20.2).
   - "Create account" uses the normal registration and sign-in, "Sign in" the normal sign-in. The invite

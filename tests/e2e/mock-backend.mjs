@@ -1099,17 +1099,40 @@ const server = createServer(async (request, response) => {
     const body = await readJson(request);
     sequence += 1;
     const code = `mock-invite-code-${String(sequence).padStart(8, "0")}`;
+    const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
     staffInvites.set(code, {
       role: body.role,
       businessId: auth.user.businessId,
       businessName: auth.user.businessName,
       businessStatus: auth.user.businessStatus,
+      expiresAt,
     });
     sendJson(response, 201, {
       id: `invite-${sequence}`,
       code,
       role: body.role,
-      expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      expiresAt,
+    });
+    return;
+  }
+
+  if (path === "/v1/staff-invites/preview" && request.method === "POST") {
+    const body = await readJson(request);
+    const invite = staffInvites.get(body.code);
+    if (!invite) {
+      sendError(
+        response,
+        400,
+        "INVALID_INVITE",
+        "Invalid or expired invite code. [mock-backend]",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      businessName: invite.businessName,
+      role: invite.role,
+      expiresAt:
+        invite.expiresAt ?? new Date(Date.now() + 7 * 86_400_000).toISOString(),
     });
     return;
   }

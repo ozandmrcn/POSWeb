@@ -34,6 +34,7 @@ export function InviteRedeemPageContent() {
       // A second scanned invite starts again from the choice.
       key={code}
       code={code}
+      onChangeCode={() => clearPendingInvite()}
       onFinished={() => {
         setLeaving(true);
         clearPendingInvite();

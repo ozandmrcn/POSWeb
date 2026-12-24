@@ -7,8 +7,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { File as NodeFile } from "node:buffer";
 import type { ReactNode } from "react";
+import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createApiClient } from "@/lib/api/client";
+import { ApiError, createApiClient } from "@/lib/api/client";
 import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
 import { staffKeys } from "@/features/staff/keys";
@@ -22,6 +23,7 @@ import {
   useGetOwnerStaffProfile,
   useListProfileAvatars,
   useListStaffMembers,
+  usePreviewStaffInvite,
   useRedeemStaffInvite,
   useReactivateStaffMember,
   useUpdateOwnerProfile,
@@ -148,6 +150,77 @@ describe("staff and profile hooks", () => {
     const result = await reactivate.result.current.mutateAsync("staff-2");
     expect(result?.id).toBe("staff-2");
     expect(result?.isActive).toBe(true);
+  });
+
+  it("keeps the invite preview key free of the invite code", () => {
+    expect(staffKeys.invitePreview(BUSINESS_ID)).toEqual([
+      "business",
+      BUSINESS_ID,
+      "staff",
+      "invite-preview",
+    ]);
+  });
+
+  it("previews an invite without auth and sends the code only in the body", async () => {
+    let seenAuth: string | null = "unset";
+    let seenUrl = "";
+    let seenBody: unknown = null;
+    server.use(
+      http.post(
+        "http://localhost:3000/v1/staff-invites/preview",
+        async ({ request }) => {
+          seenAuth = request.headers.get("Authorization");
+          seenUrl = request.url;
+          seenBody = await request.json();
+          return HttpResponse.json({
+            businessName: "Cafe Mavi",
+            role: "CASHIER",
+            expiresAt: "2026-12-31T10:00:00.000Z",
+          });
+        },
+      ),
+    );
+
+    const code = "Abc_123-defghijklmnopqrs";
+    const preview = renderHook(() => usePreviewStaffInvite(options()), {
+      wrapper: wrapper(),
+    });
+    const result = await preview.result.current.mutateAsync({ code });
+    expect(result).toEqual({
+      businessName: "Cafe Mavi",
+      role: "CASHIER",
+      expiresAt: "2026-12-31T10:00:00.000Z",
+    });
+    expect(seenAuth).toBeNull();
+    expect(seenUrl).not.toContain(code);
+    expect(seenBody).toEqual({ code });
+  });
+
+  it("surfaces INVALID_INVITE from preview as an ApiError", async () => {
+    server.use(
+      http.post("http://localhost:3000/v1/staff-invites/preview", () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "INVALID_INVITE",
+              message: "Invalid or expired invite code.",
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+
+    const preview = renderHook(() => usePreviewStaffInvite(options()), {
+      wrapper: wrapper(),
+    });
+    await expect(
+      preview.result.current.mutateAsync({ code: "invalid-invite-code-12345" }),
+    ).rejects.toMatchObject({
+      name: ApiError.name,
+      status: 400,
+      code: "INVALID_INVITE",
+    });
   });
 
   it("supports profile update, upload, owner staff lookup and AI avatar flow", async () => {

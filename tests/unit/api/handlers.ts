@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Shared MSW handlers for the API client unit tests (Web PLAN 3.1).
  *
  * Handlers mock the backend at the HTTP layer on the same origin the
@@ -2666,6 +2666,28 @@ export const handlers = [
         expiresAt: "2026-01-02T10:00:00.000Z",
       },
       { status: 201 },
+    );
+  }),
+  http.post(`${API_BASE}/v1/staff-invites/preview`, async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { code?: string };
+    if (!body.code || body.code.length < 20) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "INVALID_INVITE",
+            message: "Invalid or expired invite code.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        businessName: "Cafe Mavi",
+        role: "WAITER",
+        expiresAt: "2026-12-31T10:00:00.000Z",
+      },
+      { status: 200 },
     );
   }),
   http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {

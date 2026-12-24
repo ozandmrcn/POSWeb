@@ -4508,6 +4508,42 @@
         "tags": ["staff"]
       }
     },
+    "/v1/staff-invites/preview": {
+      "post": {
+        "operationId": "StaffInvitesController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInviteCodeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffInvitePreviewDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid or the invite is not usable."
+          },
+          "429": {
+            "description": "Too many attempts. Retry after the delay."
+          }
+        },
+        "summary": "Show who invites and for which role",
+        "tags": ["staff"]
+      }
+    },
     "/v1/staff-invites/redeem": {
       "post": {
         "operationId": "StaffInvitesController_redeem",
@@ -9411,6 +9447,31 @@
           "expiresAt": { "type": "string", "format": "date-time" }
         },
         "required": ["id", "code", "role", "expiresAt"]
+      },
+      "StaffInviteCodeRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The code returned when the invite was created",
+            "minLength": 20,
+            "maxLength": 128
+          }
+        },
+        "required": ["code"]
+      },
+      "StaffInvitePreviewDto": {
+        "type": "object",
+        "properties": {
+          "businessName": { "type": "string", "example": "Cafe Mavi" },
+          "role": {
+            "type": "string",
+            "enum": ["CASHIER", "WAITER"],
+            "example": "CASHIER"
+          },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["businessName", "role", "expiresAt"]
       },
       "RedeemStaffInviteRequestDto": {
         "type": "object",
