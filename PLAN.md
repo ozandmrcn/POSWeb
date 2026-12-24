@@ -2612,6 +2612,13 @@ e-documents on closed bills, defaulting to hidden.
 - Tests: new `tests/e2e/locale-layout.spec.ts` (en and tr).
 - Not verified: the final version has not run in any test yet; the full check and e2e suite, the mutation check, light theme, live backend and real devices are open.
 
+### Screens that fit every phone, camera cutouts (2026-12-24, owner report)
+- Fixed: cards on `/qr-menus`, `/stock` and `/settings` grew with their longest text and were cut off on the right. Every responsive grid now names its phone column. The menu, staff and member-permission tables are labelled cards below `md` (`stack-table` in `globals.css`).
+- Camera cutouts: `pt-cutout`, `top-cutout` and `px-cutout` add the safe-area inset minus the padding a surface already has, so a 32 px cutout moves a screen by 16 px. Without a cutout nothing changes.
+- Tests written, not run: `tests/unit/a11y/phone-layout.test.ts`, `tests/e2e/phone-fit.spec.ts`.
+- Looked at in a browser against the mock backend with lengthened names, links and amounts: POS, marketing, admin and public screens at 320 px, the main ones also at 412, 768 and 800x360; `tr`, a few in `en`, dark theme.
+- Not verified: real devices (the cutout was simulated), light theme, live backend, unit and e2e suites, build.
+
 ## Phase 17: Bill transfer, linked tables and table activity
 
 - [x] 17.1 Correct the menu (no backend change needed).

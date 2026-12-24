@@ -240,7 +240,7 @@ export function RequestsPageContent() {
               <p className="text-sm text-muted-foreground">{t("createBody")}</p>
             </div>
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
               <span className="text-sm font-medium">{t("table")}</span>
               <select
@@ -329,7 +329,7 @@ export function RequestsPageContent() {
         </section>
       )}
 
-      <section className="grid gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
+      <section className="grid grid-cols-1 gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
         <label className="block">
           <span className="text-sm font-medium">{t("statusFilter")}</span>
           <select
@@ -361,7 +361,7 @@ export function RequestsPageContent() {
         </label>
       </section>
 
-      <section className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {rows.map((request) => (
           <article
             key={request.id}

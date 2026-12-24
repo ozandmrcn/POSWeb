@@ -163,7 +163,7 @@ export function TableActivityPageContent() {
           {t("body")}
         </p>
       </header>
-      <div className="my-5 grid gap-3 sm:grid-cols-3">
+      <div className="my-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="min-w-0 text-sm font-medium">
           <label htmlFor="activity-from">{t("from")}</label>
           <DateInput

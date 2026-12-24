@@ -306,7 +306,7 @@ export function ProductImageManager({
                       {selectedDefaultImage && (
                         <div
                           ref={selectedDefaultPreviewRef}
-                          className="grid gap-4 rounded-2xl border bg-background p-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"
+                          className="grid grid-cols-1 gap-4 rounded-2xl border bg-background p-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"
                         >
                           <ProductImage
                             src={selectedDefaultImage.imageUrl}

@@ -431,7 +431,7 @@ export function TablesPageContent() {
                   {formError}
                 </p>
               )}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="flex flex-col gap-2 text-base font-medium">
                   {t("nameLabel")}
                   <input

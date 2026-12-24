@@ -47,7 +47,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const activeKey = activeItem?.key ?? "overview";
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
+    <div className="flex min-h-dvh flex-col px-cutout md:flex-row">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-base focus:font-medium focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
@@ -107,7 +107,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 px-3 py-3 backdrop-blur sm:px-6 lg:px-8">
-          <div className="mx-auto flex w-full max-w-[100rem] flex-wrap items-center justify-between gap-3">
+          <div className="mx-auto flex w-full max-w-[100rem] flex-wrap items-center justify-between gap-3 pt-cutout">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary shadow-sm md:size-11">
                 <ActiveIcon aria-hidden="true" className="size-5 md:size-6" />

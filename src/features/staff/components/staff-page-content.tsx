@@ -296,7 +296,7 @@ export function StaffPageContent() {
           {/* `relative` keeps the visually hidden labels of the table inside
               this scroll box; without it they widen the whole page. */}
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-0" role="table">
+            <table className="stack-table w-full min-w-0" role="table">
               <thead>
                 <tr className="border-b bg-accent/50">
                   <th
@@ -453,7 +453,7 @@ function StaffRow({
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-base font-medium">
+            <p className="text-base font-medium break-words">
               {member.name}
               {isOwner && (
                 <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
@@ -465,13 +465,13 @@ function StaffRow({
           </div>
         </div>
       </td>
-      <td className="px-4 py-3">
-        <p className="truncate text-sm text-muted-foreground">
-          <Mail className="inline size-3.5 mr-1" aria-hidden="true" />
+      <td data-label={t("columns.email")} className="px-4 py-3">
+        <p className="min-w-0 text-sm [overflow-wrap:anywhere] text-muted-foreground">
+          <Mail className="mr-1 hidden size-3.5 md:inline" aria-hidden="true" />
           {member.email}
         </p>
       </td>
-      <td className="px-4 py-3">
+      <td data-label={t("columns.role")} className="px-4 py-3">
         <select
           value={member.role}
           onChange={(e) => {
@@ -491,7 +491,7 @@ function StaffRow({
           ))}
         </select>
       </td>
-      <td className="px-4 py-3">
+      <td data-label={t("columns.status")} className="px-4 py-3">
         <span
           className={`inline-flex items-center gap-1 text-sm font-medium ${statusTone}`}
         >
@@ -503,11 +503,14 @@ function StaffRow({
           {statusText}
         </span>
       </td>
-      <td className="px-4 py-3 text-sm text-muted-foreground">
+      <td
+        data-label={t("columns.created")}
+        className="px-4 py-3 text-sm text-muted-foreground"
+      >
         {formatDate(member.createdAt, locale)}
       </td>
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-2">
+      <td data-row-actions className="px-4 py-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 md:flex-nowrap md:justify-start">
           {!isOwner && !pendingAction && (
             <>
               {member.isActive ? (
@@ -534,7 +537,7 @@ function StaffRow({
             </>
           )}
           {showDeactivateConfirm && (
-            <div className="flex items-center gap-1 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
+            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
               <span className="text-sm text-destructive">
                 {t("confirmDeactivate")}
               </span>
@@ -556,7 +559,7 @@ function StaffRow({
             </div>
           )}
           {showReactivateConfirm && (
-            <div className="flex items-center gap-1 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
+            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
               <span className="text-sm text-status-free">
                 {t("confirmReactivate")}
               </span>

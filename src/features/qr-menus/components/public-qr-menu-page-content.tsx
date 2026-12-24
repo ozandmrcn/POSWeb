@@ -70,7 +70,7 @@ export function PublicQrMenuPageContent({ qrMenuId }: { qrMenuId: string }) {
   const categoryEntries = [...grouped.entries()];
 
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <main className="min-h-dvh bg-background pt-cutout px-cutout text-foreground">
       <div className="mx-auto w-full max-w-md px-4 pb-10 pt-4 sm:max-w-2xl sm:px-6 sm:pt-8">
         <header className="relative overflow-hidden rounded-[2rem] bg-primary px-5 pb-6 pt-4 text-primary-foreground shadow-xl shadow-primary/15 sm:px-8 sm:pb-8">
           <div className="absolute -right-16 -top-20 size-48 rounded-full bg-white/10" />
@@ -97,7 +97,7 @@ export function PublicQrMenuPageContent({ qrMenuId }: { qrMenuId: string }) {
         {categoryEntries.length > 1 && (
           <nav
             aria-label={t("categoryNavigation")}
-            className="sticky top-0 z-10 -mx-4 mt-4 overflow-x-auto bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6"
+            className="sticky top-cutout z-10 -mx-4 mt-4 overflow-x-auto bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6"
           >
             <div className="flex w-max gap-2">
               {categoryEntries.map(([categoryId]) => (
