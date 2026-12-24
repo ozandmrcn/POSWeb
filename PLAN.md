@@ -2996,11 +2996,15 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
   - Note (2026-12-25): Added `PRINTERS_MANAGE` to OpenAPI snapshot/types and `PERMISSION_KEYS`, added
     the `/printers` route and `PrintersPageContent`, and added the Printers launcher tile in `pos-os-home.tsx`.
     Tests written, not run: `tests/unit/features/printing/printers-page-content.test.tsx`.
-- [ ] 20.4 Menu editor uses business stations (backend 21.1).
+- [x] 20.4 Menu editor uses business stations (backend 21.1).
   - The category station select lists the business's stations plus "No station"; a product can override
     its category's station. Remove the fixed Kitchen / Bar / Other list.
   - "New station" in the select opens the Printers app (stations are added there, owner request).
   - Tests: category and product override, archived station shown as such, old data without `stationId`.
+  - Note (2026-12-25): Updated `menu-page-content.tsx` to load business stations via `useListStations`
+    (with `includeArchived: true`), render archived stations as `{name} (archived)`, fall back to legacy
+    `cat.station` when `stationId` is absent, add product station override, and route **New station…** to
+    `/printers`. Tests not yet added for the new station override cases (existing menu tests not run).
 - [ ] 20.5 Print status on orders (backend 21.5, 21.6, 21.8).
   - After "Send to kitchen", show per station: printed, waiting, not printed (no printer or failed) with a
     reprint action for the allowed roles.

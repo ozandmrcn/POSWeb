@@ -17,8 +17,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
+import { useListStations } from "@/features/printing/hooks/printing-hooks";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
 import { useCreateCategory } from "@/features/menu/hooks/use-create-category";
 import { useUpdateCategory } from "@/features/menu/hooks/use-update-category";
@@ -38,7 +40,7 @@ type CategoryStatus = "all" | "active" | "inactive";
 type CategoryEditor = {
   id: string | null;
   name: string;
-  station: "NONE" | "KITCHEN" | "BAR";
+  stationId: string | null;
   isActive: boolean;
 };
 
@@ -48,6 +50,7 @@ type ProductEditor = {
   priceLira: string;
   vatRatePercent: number;
   categoryId: string | null;
+  stationId: string | null;
   trackStock: boolean;
   stockQuantity: number;
   lowStockThreshold: number | null;
@@ -119,6 +122,7 @@ function getCategoryId(cat: { categoryId: unknown }): string | null {
 export function MenuPageContent() {
   const t = useTranslations("MenuPage");
   const locale = useLocale();
+  const router = useRouter();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
@@ -160,6 +164,31 @@ export function MenuPageContent() {
     isLoading: catListLoading,
     isError: catListError,
   } = useListCategories({ businessId, limit: 100, isActive: catIsActive });
+  const stationsQuery = useListStations({
+    businessId,
+    includeArchived: true,
+    enabled: signedIn && Boolean(businessId),
+  });
+  const allStations = stationsQuery.data?.data ?? [];
+  const activeStations = allStations.filter((s) => !s.archivedAt);
+  const stationById = new Map(allStations.map((s) => [s.id, s]));
+  const formatStationName = (
+    stationId: string | null | undefined,
+    legacyStation?: string,
+  ) => {
+    if (stationId) {
+      const found = stationById.get(stationId);
+      if (found) {
+        return found.archivedAt
+          ? t("archivedStation", { name: found.name })
+          : found.name;
+      }
+      return t("noStation");
+    }
+    if (legacyStation === "KITCHEN") return t("kitchen");
+    if (legacyStation === "BAR") return t("bar");
+    return t("noStation");
+  };
   const {
     data: prodListData,
     isLoading: prodListLoading,
@@ -204,9 +233,12 @@ export function MenuPageContent() {
     setError(null);
     try {
       await createCatMutate({
-        input: { name: catEditor.name.trim(), station: catEditor.station },
+        input: {
+          name: catEditor.name.trim(),
+          stationId: catEditor.stationId,
+        },
       });
-      setCatEditor({ id: null, name: "", station: "NONE", isActive: true });
+      setCatEditor({ id: null, name: "", stationId: null, isActive: true });
       setLoading((s) => ({ ...s, cat: false }));
       toast.add({
         title: t("saved"),
@@ -231,11 +263,11 @@ export function MenuPageContent() {
         categoryId: catEditor.id ?? "",
         input: {
           name: catEditor.name.trim(),
-          station: catEditor.station,
+          stationId: catEditor.stationId,
           isActive: catEditor.isActive,
         },
       });
-      setCatEditor({ id: null, name: "", station: "NONE", isActive: true });
+      setCatEditor({ id: null, name: "", stationId: null, isActive: true });
       setLoading((s) => ({ ...s, cat: false }));
       toast.add({
         title: t("saved"),
@@ -289,6 +321,7 @@ export function MenuPageContent() {
           ...(prodEditor.categoryId
             ? { categoryId: prodEditor.categoryId }
             : {}),
+          stationId: prodEditor.stationId,
           trackStock: prodEditor.trackStock,
           ...(prodEditor.trackStock
             ? {
@@ -339,6 +372,7 @@ export function MenuPageContent() {
           unitPriceKurus: priceKurus,
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           categoryId: prodEditor.categoryId as Record<string, never> | null,
+          stationId: prodEditor.stationId,
           trackStock: prodEditor.trackStock,
           lowStockThreshold: prodEditor.lowStockThreshold as Record<
             string,
@@ -464,7 +498,7 @@ export function MenuPageContent() {
                 setCatEditor({
                   id: null,
                   name: "",
-                  station: "NONE",
+                  stationId: null,
                   isActive: true,
                 })
               }
@@ -481,6 +515,7 @@ export function MenuPageContent() {
                   priceLira: "",
                   vatRatePercent: 0,
                   categoryId: null,
+                  stationId: null,
                   trackStock: false,
                   stockQuantity: 0,
                   lowStockThreshold: null,
@@ -516,7 +551,7 @@ export function MenuPageContent() {
                 setCatEditor({
                   id: null,
                   name: "",
-                  station: "NONE",
+                  stationId: null,
                   isActive: true,
                 })
               }
@@ -553,7 +588,7 @@ export function MenuPageContent() {
                   setCatEditor({
                     id: null,
                     name: "",
-                    station: "NONE",
+                    stationId: null,
                     isActive: true,
                   })
                 }
@@ -585,21 +620,12 @@ export function MenuPageContent() {
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-semibold",
-                          cat.station === "KITCHEN" &&
-                            "bg-amber-500/15 text-amber-700",
-                          cat.station === "BAR" &&
-                            "bg-purple-500/15 text-purple-700",
-                          cat.station === "NONE" &&
-                            "bg-emerald-500/15 text-emerald-700",
+                          cat.stationId || cat.station !== "NONE"
+                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                            : "bg-muted text-muted-foreground",
                         )}
                       >
-                        {cat.station === "NONE"
-                          ? t("none")
-                          : cat.station === "KITCHEN"
-                            ? t("kitchen")
-                            : cat.station === "BAR"
-                              ? t("bar")
-                              : t("none")}
+                        {formatStationName(cat.stationId, cat.station)}
                       </span>
                     </td>
                     <td data-label={t("active")} className="p-3">
@@ -613,7 +639,7 @@ export function MenuPageContent() {
                             setCatEditor({
                               id: cat.id,
                               name: cat.name,
-                              station: cat.station,
+                              stationId: cat.stationId ?? null,
                               isActive: cat.isActive,
                             })
                           }
@@ -702,18 +728,33 @@ export function MenuPageContent() {
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
                     {t("stationLabel")}
                     <select
-                      value={catEditor.station}
-                      onChange={(e) =>
+                      value={catEditor.stationId ?? ""}
+                      onChange={(e) => {
+                        if (e.target.value === "__new__") {
+                          setCatEditor(null);
+                          router.push("/printers");
+                          return;
+                        }
                         setCatEditor({
                           ...catEditor,
-                          station: e.target.value as "NONE" | "KITCHEN" | "BAR",
-                        })
-                      }
+                          stationId: e.target.value || null,
+                        });
+                      }}
                       className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <option value="NONE">{t("none")}</option>
-                      <option value="KITCHEN">{t("kitchen")}</option>
-                      <option value="BAR">{t("bar")}</option>
+                      <option value="">{t("noStation")}</option>
+                      {activeStations.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                      {catEditor.stationId &&
+                        stationById.get(catEditor.stationId)?.archivedAt && (
+                          <option value={catEditor.stationId}>
+                            {formatStationName(catEditor.stationId)}
+                          </option>
+                        )}
+                      <option value="__new__">{t("newStation")}</option>
                     </select>
                   </label>
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
@@ -968,6 +1009,7 @@ export function MenuPageContent() {
                                 ),
                                 vatRatePercent: prod.vatRatePercent ?? 10,
                                 categoryId: catId,
+                                stationId: prod.stationId ?? null,
                                 trackStock: prod.trackStock ?? false,
                                 stockQuantity: prod.stockQuantity ?? 0,
                                 lowStockThreshold:
@@ -1110,6 +1152,38 @@ export function MenuPageContent() {
                           {cat.name}
                         </option>
                       ))}
+                    </select>
+                  </label>
+                  <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
+                    {t("stationLabel")}
+                    <select
+                      value={prodEditor.stationId ?? ""}
+                      onChange={(e) => {
+                        if (e.target.value === "__new__") {
+                          setProdEditor(null);
+                          router.push("/printers");
+                          return;
+                        }
+                        setProdEditor({
+                          ...prodEditor,
+                          stationId: e.target.value || null,
+                        });
+                      }}
+                      className="min-h-12 w-full min-w-0 rounded-2xl border bg-background px-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <option value="">{t("useCategoryStation")}</option>
+                      {activeStations.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                      {prodEditor.stationId &&
+                        stationById.get(prodEditor.stationId)?.archivedAt && (
+                          <option value={prodEditor.stationId}>
+                            {formatStationName(prodEditor.stationId)}
+                          </option>
+                        )}
+                      <option value="__new__">{t("newStation")}</option>
                     </select>
                   </label>
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
