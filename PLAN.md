@@ -2693,3 +2693,75 @@ e-documents on closed bills, defaulting to hidden.
 - Owner bug report 2026-12-24: after a new order on a paid table, the payment screen could not tell paid from
   new products. Lines covered by a full payment (or by its change) are now "Paid", from line and payment times.
 - Owner request 2026-12-24 (outside the items): the barcode camera button sits inside the product search field.
+
+## Phase 18: Table areas
+
+"Area" in code and English copy, "Salon" in Turkish copy. The "All" ("Tümü") tab is not a record: it is
+shown only while at least one listed table has no area, and it lists every table.
+
+- [ ] 18.1 Load the whole floor (no backend change needed).
+  - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until
+    the end for both, so no table is missing and the "All" rule is correct.
+  - The table pickers opened from the floor use the same complete list.
+  - Tests: more than one page of tables and bills; a failing second page shows the error state, not a
+    partial floor.
+
+- [ ] 18.2 Adopt backend 19.1 to 19.5.
+  - Refresh `docs/openapi.json` and the generated types.
+  - Hooks and keys for list, create, update, delete, order and assignment. An area change also invalidates
+    `tableKeys.all`, because deleting an area changes its tables.
+  - The five area keys in `PERMISSION_KEYS`; check that each can be switched on the permissions screen.
+  - One helper answers "may this user do X" from `permissions` in `/v1/auth/me`. Use it for areas and
+    replace the role defaults in `table-actions.ts`. Still handle `403`.
+  - Tests: every hook with success and error codes; a cashier with and without each permission.
+
+- [ ] 18.3 Area tabs on the floor.
+  - Document the tabs in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
+  - Tabs: "All" first when it applies, then the areas in backend order, each with its table count. An
+    area without tables stays visible with an empty state.
+  - "All" applies when at least one listed table has `areaId: null`, also when no area exists. Otherwise
+    it is not rendered and the first area is selected.
+  - On "All" each card shows its area name or "No area" ("Salonsuz").
+  - Two areas may have the same name: key and select by id, never by name. Never show an id, also not as
+    a fallback for a missing name or in an error.
+  - The selected tab lives in the URL (`?area=`, the only place an id may appear) and survives going
+    to the order or payment screen and back. An unknown, deleted
+    or no longer applicable tab falls back to the first one.
+  - A linked group appears, as the whole group card, in every area that has one of its members.
+  - If only the area list fails to load, show every table and a message; service must not stop.
+  - Phones: one row that scrolls inside its own labelled container, no page overflow at 320 px, 44 px
+    targets, selected state not by color alone, keyboard and screen reader support. Long names shorten.
+  - Tests: no areas, mixed, all assigned, areas without tables; the last table without an area is
+    assigned while "All" is open; deleted area in the URL; group across two areas.
+
+- [ ] 18.4 Manage areas and assign tables.
+  - An "Areas" ("Salonlar") section in Settings, with a "Manage areas" ("Salonları yönet") shortcut on the
+    floor. Shown when the user has at least one area permission; each action needs its own: add
+    (`CREATE`), rename (`UPDATE`), delete (`DELETE`), order (`REORDER`), add or take out tables (`ASSIGN`).
+  - Settings holds only per-device preferences today. Show that areas apply to the whole business.
+  - Order with "Move up" / "Move down" buttons (no new dependency, works with keyboard and touch). Send
+    the full order. On `409 CONFLICT` reload the list and say that it changed elsewhere.
+  - "Add tables": multi-select that shows each table's current area.
+  - Delete confirmation names the area and the number of tables that will have no area, and says that
+    the tables and their open bills stay.
+  - The add and edit table dialog gets an area field with "No area", only with `ASSIGN` and while an area
+    exists. Adding from an area tab preselects that area. Without `ASSIGN` never send `areaId`, and say
+    that the new table will have no area.
+  - Map `404` for an area deleted elsewhere, `409` and `403`.
+  - Tests: each action and error; each permission alone shows only its own action; two areas with the
+    same name; read-only business.
+
+- [ ] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
+  filters under Reports. Two tables called "Table 1" must be distinguishable. Hide it while no area
+  exists.
+  - Kitchen ticket: `KitchenTicketView` prints the table name it is given. Add the area: "Teras · Masa 1".
+    Linked tables show the area of each member when they differ.
+  - Logs: the bill audit log and the table activity screen show the area name stored in the entry
+    (`describeActivityTables`), never the current one. Old entries show the table name only.
+  - Tests: with and without an area, linked tables across two areas, old log entries, a renamed area.
+
+- [ ] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
+  without areas, create and reorder areas, assign tables until "All" disappears, delete the
+  area and see "All" return, order and pay from an area tab and come back to it, a cashier with and without the
+  permissions, a waiter, the area on the kitchen ticket and in the logs.
+  Both locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
