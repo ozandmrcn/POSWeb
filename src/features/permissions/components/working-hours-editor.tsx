@@ -99,7 +99,7 @@ function WorkingHoursEditorContent({
 
   return (
     <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-      <div className="flex min-w-0 items-start justify-between gap-4 sm:flex-col sm:items-start">
+      <div className="flex min-w-0 flex-col items-start gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             {t("eyebrow")}
@@ -128,8 +128,8 @@ function WorkingHoursEditorContent({
         <Banner variant="error" title={submitError} className="mt-4" />
       )}
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="min-w-0 rounded-xl border bg-muted/50 p-3 sm:col-span-2">
+      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
+        <div className="min-w-0 rounded-xl border bg-muted/50 p-3 col-span-full">
           <label className="flex min-h-11 items-center gap-2 cursor-pointer">
             <input
               id="working-hours-enabled"
@@ -186,11 +186,11 @@ function WorkingHoursEditorContent({
           />
         </div>
 
-        <div className="min-w-0 sm:col-span-2 lg:col-span-3">
+        <div className="col-span-full min-w-0">
           <label className="text-sm font-medium block mb-2">
             {t("workingHours.daysLabel")}
           </label>
-          <div className="grid gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
             {WEEKDAYS_ISO.map((iso) => {
               const selected = (values.daysOfWeek ?? []).includes(iso);
               return (

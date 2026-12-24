@@ -333,7 +333,7 @@ function LauncherOptionList({
             }}
             onDragLeave={() => setDragOverKey(null)}
             className={cn(
-              "flex min-h-20 items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm transition-[transform,opacity,background-color,border-color] duration-200",
+              "flex min-h-20 flex-wrap items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm transition-[transform,opacity,background-color,border-color] duration-200",
               draggingKey === key && "scale-[0.985] opacity-50",
               dragOverKey === key && "-translate-y-1 border-primary shadow-lg",
             )}
@@ -360,7 +360,9 @@ function LauncherOptionList({
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
               <Icon aria-hidden="true" className="size-6" />
             </span>
-            <span className="min-w-0 flex-1">
+            {/* On phones the buttons move to a second row, so the label keeps
+                a readable width in every language. */}
+            <span className="min-w-0 flex-[1_1_7rem]">
               <span className="block text-lg font-semibold">
                 {t(`quickAccess.${key}.label`)}
               </span>
@@ -376,12 +378,12 @@ function LauncherOptionList({
               })}
               onClick={() => onToggle(list, key)}
               disabled={pinned}
-              className="grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="ml-auto grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {active && <Check aria-hidden="true" className="size-5" />}
             </button>
             {active && (
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-2">
                 <button
                   type="button"
                   aria-label={t("moveUp", {
@@ -444,7 +446,7 @@ function PreferenceToggle({
         <Icon aria-hidden="true" className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center justify-between gap-3 text-lg font-semibold">
+        <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-lg font-semibold">
           <span className="min-w-0">{label}</span>
           {comingSoon && (
             <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">

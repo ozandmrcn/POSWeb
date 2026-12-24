@@ -56,7 +56,10 @@ export function SystemStatusPanel({
 
   if (indicatorsOnly) {
     return (
-      <div aria-label={t("title")} className="flex min-w-0 items-center gap-8">
+      <div
+        aria-label={t("title")}
+        className="flex min-w-0 items-center justify-between gap-2 sm:justify-start sm:gap-8 lg:gap-4 xl:gap-6"
+      >
         <StatusSignal
           icon={Wifi}
           label={t("internet")}

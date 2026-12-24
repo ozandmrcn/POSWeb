@@ -2607,6 +2607,11 @@ e-documents on closed bills, defaulting to hidden.
 - Not verified: the full e2e suite (stopped: the machine was saturated by other runs and tests timed out), live backend, real devices.
 - Known: at 320 px the eighth app is reached by scrolling the bar sideways, as before.
 
+### Layout that does not depend on the language (2026-12-24, owner request)
+- Changed: the English clock ("10:45 PM") broke onto two lines and pushed the dashboard down; it now stays on one line. The phone dashboard scrolls instead of being cut off. Also fixed: `/staff` (664 px sideways overflow at 320 px), `/staff/permissions` (names cut to one letter), `/settings` rows, the admin title at 820 px and the missing `/overview` padding.
+- Tests: new `tests/e2e/locale-layout.spec.ts` (en and tr).
+- Not verified: the final version has not run in any test yet; the full check and e2e suite, the mutation check, light theme, live backend and real devices are open.
+
 ## Phase 17: Bill transfer, linked tables and table activity
 
 - [x] 17.1 Correct the menu (no backend change needed).

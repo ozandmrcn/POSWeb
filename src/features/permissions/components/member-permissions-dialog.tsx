@@ -134,7 +134,7 @@ function MemberPermissionsDialogContent({
           <p className="text-xs text-muted-foreground mb-3">
             {t("members.inheritHint")}
           </p>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2">
             {catalogItems.map((item) => {
               const current = values.permissionsOverride ?? [];
               const checked = current.includes(item.key);
@@ -150,7 +150,9 @@ function MemberPermissionsDialogContent({
                     disabled={readOnly}
                     className="shrink-0"
                   />
-                  <span className="min-w-0 truncate">{item.description}</span>
+                  <span className="min-w-0 break-words">
+                    {item.description}
+                  </span>
                 </label>
               );
             })}

@@ -91,7 +91,7 @@ function RolePermissionEditorContent({
 
   return (
     <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-      <div className="flex min-w-0 items-start justify-between gap-4 sm:flex-col sm:items-start">
+      <div className="flex min-w-0 flex-col items-start gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             {t("eyebrow")}
@@ -131,7 +131,9 @@ function RolePermissionEditorContent({
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               {groupName}
             </h3>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Columns follow the card width: three cards share a desktop row,
+                so viewport breakpoints would squeeze the names away. */}
+            <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-2">
               {items.map((item) => {
                 const checked = selected.includes(item.key);
                 return (
@@ -146,9 +148,13 @@ function RolePermissionEditorContent({
                       disabled={readOnly}
                       className="shrink-0"
                     />
-                    <span className="min-w-0 truncate">{item.description}</span>
-                    <span className="ml-auto text-xs text-muted-foreground truncate max-w-[34%]">
-                      {item.key}
+                    <span className="min-w-0">
+                      <span className="block break-words">
+                        {item.description}
+                      </span>
+                      <span className="block text-xs break-words text-muted-foreground">
+                        {item.key}
+                      </span>
                     </span>
                   </label>
                 );
@@ -158,7 +164,7 @@ function RolePermissionEditorContent({
         ))}
       </div>
 
-      <div className="mt-5 flex min-w-0 items-center gap-3 rounded-lg border bg-muted/50 p-3">
+      <div className="mt-5 flex min-w-0 flex-wrap items-center gap-3 rounded-lg border bg-muted/50 p-3">
         <input
           id={`enforce-working-hours-${role}`}
           type="checkbox"
@@ -169,11 +175,11 @@ function RolePermissionEditorContent({
         />
         <label
           htmlFor={`enforce-working-hours-${role}`}
-          className="min-w-0 text-sm font-medium"
+          className="min-w-0 flex-1 text-sm font-medium"
         >
           {t("enforceWorkingHoursLabel")}
         </label>
-        <p className="ml-auto text-xs text-muted-foreground">
+        <p className="basis-full text-xs text-muted-foreground">
           {t("enforceWorkingHoursDescription")}
         </p>
       </div>

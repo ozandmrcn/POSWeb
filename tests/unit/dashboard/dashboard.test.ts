@@ -66,14 +66,15 @@ describe("POS operating-system dashboard", () => {
   });
 
   test("keeps the launcher inside the fixed OS viewport", () => {
-    expect(launcher).toContain("h-full overflow-hidden");
-    expect(launcher).toContain("overflow-hidden");
-    expect(launcher).toContain("lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]");
-    expect(launcher).toContain("overflow-hidden overscroll-contain lg:h-full");
+    // Phones scroll the page; the fixed workspace starts at md.
+    expect(launcher).toContain("md:h-full md:overflow-hidden");
+    expect(launcher).toContain(
+      "md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]",
+    );
   });
 
   test("lets the portrait launcher fill its available workspace", () => {
-    expect(launcher).toContain("flex h-full w-full");
+    expect(launcher).toContain("min-h-full text-foreground");
     expect(launcher).toContain(
       "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
     );
@@ -89,14 +90,14 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("function NotificationRail");
     expect(launcher).toContain('title={t("notificationsTitle")}');
     expect(launcher).toContain(
-      'className="flex w-full flex-col gap-3 lg:hidden"',
+      'className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:hidden"',
     );
     expect(launcher).toContain(
       "setOffset(Math.min(delta - startX.current, 220))",
     );
     expect(launcher).toContain("distance > 96");
     expect(launcher).toContain("opacity: isDismissing ? 0 : 1");
-    expect(launcher).toContain('mobile && "size-12"');
+    expect(launcher).toContain('mobile ? "size-12 rounded-2xl"');
     expect(launcher).toContain('mobile && "hidden"');
   });
 });

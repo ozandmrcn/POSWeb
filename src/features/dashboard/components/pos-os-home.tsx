@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -43,6 +43,13 @@ import {
   readLocalLauncherSettings,
   type LocalLauncherSettings,
 } from "@/features/settings/local-settings";
+import {
+  CARD_HEIGHT_REM,
+  CARD_WIDTH_REM,
+  getLauncherLayout,
+  type LauncherArea,
+  type LauncherLayout,
+} from "@/features/dashboard/launcher-layout";
 
 type AppDefinition = {
   key:
@@ -159,7 +166,13 @@ export function PosOsHome() {
   const [localSettings, setLocalSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
-  const [pageSize, setPageSize] = useState(10);
+  const [launcherArea, setLauncherArea] = useState<LauncherArea>({
+    windowWidth: 1280,
+    width: 892,
+    height: 480,
+    rem: 16,
+  });
+  const launcherAreaRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(0);
   const [dashboardNotifications, setDashboardNotifications] = useState(
     getDashboardNotifications,
@@ -171,19 +184,6 @@ export function PosOsHome() {
     const frame = window.requestAnimationFrame(() =>
       setLocalSettings(readLocalLauncherSettings()),
     );
-    const updatePageSize = () => {
-      setPageSize(
-        window.innerWidth < 640
-          ? 4
-          : window.innerWidth < 1024
-            ? 6
-            : window.innerWidth < 1280
-              ? 8
-              : 10,
-      );
-    };
-    updatePageSize();
-    window.addEventListener("resize", updatePageSize);
     const unsubscribe = subscribeDashboardNotifications(() => {
       setDashboardNotifications(getDashboardNotifications());
     });
@@ -193,22 +193,72 @@ export function PosOsHome() {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(firstUpdate);
       window.clearInterval(timer);
-      window.removeEventListener("resize", updatePageSize);
       unsubscribe();
     };
   }, []);
 
-  const time = now
+  // The area's size comes from the window, never from the cards inside it, so
+  // changing the cards cannot trigger another measurement.
+  useLayoutEffect(() => {
+    const area = launcherAreaRef.current;
+    if (!area) return;
+    const measure = () => {
+      const next: LauncherArea = {
+        windowWidth: window.innerWidth,
+        width: area.clientWidth,
+        height: area.clientHeight,
+        rem:
+          parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
+      };
+      setLauncherArea((current) =>
+        current.windowWidth === next.windowWidth &&
+        current.width === next.width &&
+        current.height === next.height &&
+        current.rem === next.rem
+          ? current
+          : next,
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    // Below `md` the area is hidden and its size stops changing.
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  // English clocks add "PM". It is drawn smaller, next to the digits, so the
+  // clock stays on one line and the header has the same height in every locale.
+  const timeParts = now
     ? new Intl.DateTimeFormat(locale, {
         hour: "2-digit",
         minute: "2-digit",
-      }).format(now)
+      }).formatToParts(now)
+    : null;
+  const time = timeParts
+    ? timeParts
+        .filter((part) => part.type !== "dayPeriod")
+        .map((part) => part.value)
+        .join("")
+        .trim()
     : "—:—";
+  const dayPeriod = timeParts?.find((part) => part.type === "dayPeriod")?.value;
   const date = now
     ? new Intl.DateTimeFormat(locale, {
         weekday: "long",
         day: "numeric",
         month: "long",
+      }).format(now)
+    : t("loadingTime");
+  // Phones share this row with the title, so they get the abbreviated date.
+  const shortDate = now
+    ? new Intl.DateTimeFormat(locale, {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
       }).format(now)
     : t("loadingTime");
   const role = me.data?.userRole;
@@ -233,6 +283,8 @@ export function PosOsHome() {
       return role !== "WAITER";
     return true;
   });
+  const layout = getLauncherLayout(launcherArea, visibleApps.length);
+  const { pageSize } = layout;
   const appPages = Array.from(
     { length: Math.ceil(visibleApps.length / pageSize) },
     (_, index) => visibleApps.slice(index * pageSize, (index + 1) * pageSize),
@@ -253,8 +305,9 @@ export function PosOsHome() {
   const displayPage = Math.min(currentPage, pageCount - 1);
 
   function movePage(direction: -1 | 1) {
-    setCurrentPage((page) =>
-      Math.max(0, Math.min(page + direction, pageCount - 1)),
+    // Start from the page on screen: a resize can leave `currentPage` too high.
+    setCurrentPage(
+      Math.max(0, Math.min(displayPage + direction, pageCount - 1)),
     );
   }
 
@@ -274,11 +327,13 @@ export function PosOsHome() {
   return (
     <main
       data-pos-os-home="true"
-      className="h-full overflow-hidden text-foreground"
+      // Phones scroll the whole page inside the shell; from md the launcher
+      // fills the fixed workspace and scales its cards to fit.
+      className="min-h-full text-foreground md:h-full md:overflow-hidden"
     >
-      <div className="mx-auto flex h-full w-full max-w-[100rem] flex-col gap-2 overflow-hidden px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 lg:gap-6 lg:px-10 lg:py-7">
-        <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-4 lg:flex-nowrap">
-          <div className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto flex w-full max-w-[100rem] flex-col gap-4 px-3 py-3 sm:gap-5 sm:px-6 sm:py-6 md:h-full md:gap-4 md:overflow-hidden md:py-5 lg:px-10 lg:py-4">
+        <header className="flex flex-wrap items-start justify-between gap-3 sm:gap-4 lg:flex-nowrap">
+          <div className="flex min-w-0 flex-1 items-center gap-3 lg:flex-initial">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 sm:size-12">
               <UtensilsCrossed
                 aria-hidden="true"
@@ -286,10 +341,10 @@ export function PosOsHome() {
               />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-muted-foreground">
+              <p className="hidden truncate text-sm font-medium text-muted-foreground sm:block">
                 {t("brandLabel")}
               </p>
-              <h1 className="truncate font-heading text-xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="truncate font-heading text-lg font-semibold tracking-tight sm:text-3xl lg:text-2xl xl:text-3xl">
                 {t("welcome")}
               </h1>
             </div>
@@ -297,16 +352,24 @@ export function PosOsHome() {
           <div className="flex min-w-0 shrink-0 items-start gap-3 lg:flex-1 lg:justify-end">
             <div className="text-right">
               <time
-                className="block w-[5ch] font-heading text-2xl font-semibold tabular-nums tracking-tight sm:text-5xl"
+                className="block font-heading text-2xl font-semibold whitespace-nowrap tabular-nums tracking-tight sm:text-5xl lg:text-4xl xl:text-5xl"
                 dateTime={now?.toISOString()}
               >
                 {time}
+                {dayPeriod && (
+                  <span className="ml-1 text-sm tracking-normal sm:text-xl">
+                    {dayPeriod}
+                  </span>
+                )}
               </time>
-              <span className="block max-w-[12rem] truncate text-xs capitalize text-muted-foreground sm:max-w-none sm:text-sm">
+              <span className="block text-xs whitespace-nowrap capitalize text-muted-foreground sm:hidden">
+                {shortDate}
+              </span>
+              <span className="hidden text-sm whitespace-nowrap capitalize text-muted-foreground sm:block">
                 {date}
               </span>
             </div>
-            <div className="hidden min-w-0 max-w-48 border-l border-border/70 pl-3 text-left sm:block">
+            <div className="hidden min-w-0 max-w-48 border-l border-border/70 pl-3 text-left sm:block lg:hidden xl:block">
               <p className="truncate text-sm font-semibold">
                 {userName ?? t("unknownUser")}
               </p>
@@ -328,7 +391,7 @@ export function PosOsHome() {
               <ThemeSwitcher />
             </div>
           </div>
-          <div className="flex w-full flex-col gap-3 lg:hidden">
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:hidden">
             <SystemStatusPanel indicatorsOnly />
             <div className="flex items-center justify-center gap-2">
               <Link
@@ -344,12 +407,12 @@ export function PosOsHome() {
             </div>
           </div>
         </header>
-        <div className="grid min-w-0 flex-1 gap-5 overflow-hidden overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="grid min-w-0 flex-1 gap-5 md:min-h-0 md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] md:max-lg:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <section
             aria-labelledby="pos-apps-title"
-            className="flex min-h-0 min-w-0 flex-col overflow-hidden"
+            className="flex min-w-0 flex-col md:min-h-0 md:overflow-hidden"
           >
-            <div className="mb-4 flex items-end justify-between gap-3">
+            <div className="mb-3 flex items-end justify-between gap-3">
               <div>
                 <p className="text-sm font-medium uppercase tracking-[0.18em] text-primary">
                   {t("launcherEyebrow")}
@@ -376,24 +439,26 @@ export function PosOsHome() {
               <LauncherPager
                 pages={appPages}
                 currentPage={displayPage}
-                mobile
                 t={t}
                 onPageChange={setCurrentPage}
               />
             </div>
             <div
-              className="hidden md:block"
+              ref={launcherAreaRef}
+              data-launcher-area="true"
+              className="hidden min-h-0 flex-1 md:block"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
               <LauncherPager
                 pages={appPages}
                 currentPage={displayPage}
+                layout={layout}
                 t={t}
                 onPageChange={setCurrentPage}
               />
             </div>
-            <div className="mt-8 md:hidden">
+            <div className="mt-4 md:hidden">
               <NotificationRail
                 items={notificationItems}
                 animated={dashboardNotifications.length > 0}
@@ -439,10 +504,8 @@ function NotificationRail({
       </div>
       <div
         className={cn(
-          "mt-5 space-y-2",
-          mobile
-            ? "pos-os-scrollbar max-h-32 overflow-y-auto pb-3"
-            : "pos-os-scrollbar min-h-0 flex-1 overflow-y-auto pr-1",
+          "mt-3 space-y-2",
+          !mobile && "pos-os-scrollbar min-h-0 flex-1 overflow-y-auto pr-1",
         )}
       >
         {items.map((item) => (
@@ -528,53 +591,79 @@ function DashboardNotificationRow({
   );
 }
 
+/**
+ * With a `layout`, everything inside the card is sized in `em`, so its font size
+ * scales the icon, texts and spacing together and the proportions never change.
+ */
 function renderAppCard(
   app: AppDefinition,
   index: number,
-  mobile: boolean,
+  layout: LauncherLayout | undefined,
   t: ReturnType<typeof useTranslations<"DashboardOS">>,
 ) {
   const Icon = app.icon;
+  const mobile = !layout;
   return (
     <Link
       key={`${app.key}-${mobile ? "mobile" : "desktop"}`}
       href={app.href}
       className={cn(
-        "pos-os-app-card group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border bg-card/80 backdrop-blur transition duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:p-3 lg:min-h-32 xl:min-h-32",
+        "pos-os-app-card group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border bg-card/80 backdrop-blur transition duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         mobile
           ? "min-h-28 items-center justify-center p-2 text-center"
-          : "min-h-32 p-3 md:min-h-32",
+          : "justify-between p-[0.75em]",
       )}
-      style={{ animationDelay: `${index * 45}ms` }}
+      style={{
+        animationDelay: `${index * 45}ms`,
+        ...(layout && {
+          fontSize: `${layout.scale}rem`,
+          height: `${CARD_HEIGHT_REM}em`,
+        }),
+      }}
     >
       <span
         className={cn(
-          "grid size-10 place-items-center rounded-2xl shadow-sm transition duration-300 group-hover:scale-110 md:size-12 lg:size-14",
-          mobile && "size-12",
+          "grid shrink-0 place-items-center shadow-sm transition duration-300 group-hover:scale-110",
+          mobile ? "size-12 rounded-2xl" : "size-[3.25em] rounded-[1em]",
           app.tone,
         )}
       >
-        <Icon aria-hidden="true" className="size-5 md:size-6 lg:size-7" />
+        <Icon
+          aria-hidden="true"
+          className={mobile ? "size-5" : "size-[1.625em]"}
+        />
       </span>
-      <span className={cn("min-w-0 md:mt-4", mobile ? "mt-2" : "mt-3")}>
+      <span className={cn("min-w-0", mobile && "mt-2")}>
         <span
           className={cn(
             "flex items-center justify-between gap-2",
             mobile && "justify-center",
           )}
         >
-          <span className="truncate text-base font-semibold sm:text-lg">
+          <span
+            className={cn(
+              "truncate font-semibold",
+              mobile ? "text-base sm:text-lg" : "text-[1.125em] leading-normal",
+            )}
+          >
             {t(`apps.${app.key}.title`)}
           </span>
           <ArrowUpRight
             aria-hidden="true"
             className={cn(
-              "size-4 shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
+              "size-[1em] shrink-0 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
               mobile && "hidden",
             )}
           />
         </span>
-        <span className="mt-1 block line-clamp-2 text-xs leading-4 text-muted-foreground sm:text-sm sm:leading-5">
+        <span
+          className={cn(
+            "line-clamp-2 text-muted-foreground",
+            mobile
+              ? "mt-1 text-xs leading-4 sm:text-sm sm:leading-5"
+              : "mt-[0.25em] text-[0.875em] leading-[1.4]",
+          )}
+        >
           {t(`apps.${app.key}.description`)}
         </span>
       </span>
@@ -585,13 +674,14 @@ function renderAppCard(
 function LauncherPager({
   pages,
   currentPage,
-  mobile = false,
+  layout,
   t,
   onPageChange,
 }: {
   pages: AppDefinition[][];
   currentPage: number;
-  mobile?: boolean;
+  /** Card size and columns from `md`; the phone launcher has fixed cards. */
+  layout?: LauncherLayout;
   t: ReturnType<typeof useTranslations<"DashboardOS">>;
   onPageChange: (page: number) => void;
 }) {
@@ -607,13 +697,17 @@ function LauncherPager({
               key={`launcher-page-${pageIndex}`}
               className={cn(
                 "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
-                !mobile &&
-                  "sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5",
+                layout && "justify-start gap-4",
               )}
+              style={
+                layout && {
+                  gridTemplateColumns: `repeat(${layout.columns}, ${CARD_WIDTH_REM * layout.scale}rem)`,
+                }
+              }
               aria-hidden={pageIndex !== currentPage}
             >
               {page.map((app, index) =>
-                renderAppCard(app, index + pageIndex * 10, mobile, t),
+                renderAppCard(app, index + pageIndex * 10, layout, t),
               )}
             </div>
           ))}
