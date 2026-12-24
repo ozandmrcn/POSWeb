@@ -138,7 +138,7 @@ export function LoginForm() {
       />
       <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="text-base font-medium">{t("intentLabel")}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {(["owner", "staff"] as const).map((option) => (
             <label
               key={option}

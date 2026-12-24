@@ -96,7 +96,7 @@ export function PermissionsPageContent() {
         </p>
       </header>
 
-      <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <RolePermissionEditor
           role="CASHIER"
           catalog={catalogData}

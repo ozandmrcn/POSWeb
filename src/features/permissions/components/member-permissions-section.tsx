@@ -78,8 +78,8 @@ export function MemberPermissionsSection({
         </div>
       )}
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-0" role="table">
+      <div className="relative mt-4 overflow-x-auto">
+        <table className="stack-table w-full min-w-0" role="table">
           <thead>
             <tr className="border-b bg-accent/50">
               <th
@@ -112,18 +112,24 @@ export function MemberPermissionsSection({
             {members.map((member) => (
               <tr key={member.id} className="min-w-0">
                 <td className="px-4 py-3">
-                  <p className="truncate text-base font-medium">
+                  <p className="text-base font-medium break-words">
                     {member.name}
                   </p>
                 </td>
-                <td className="px-4 py-3">
+                <td
+                  data-label={t("members.columns.role")}
+                  className="px-4 py-3"
+                >
                   <span className="text-sm text-muted-foreground">
                     {member.role === "CASHIER"
                       ? t("roleCashier")
                       : t("roleWaiter")}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td
+                  data-label={t("members.columns.override")}
+                  className="px-4 py-3"
+                >
                   <span
                     className={`text-xs font-medium ${
                       (member.permissionsOverride ?? []).length > 0
@@ -141,7 +147,7 @@ export function MemberPermissionsSection({
                         })}
                   </span>
                 </td>
-                <td className="px-4 py-3">
+                <td data-row-actions className="px-4 py-3">
                   <button
                     type="button"
                     onClick={() => setOpenMember(member)}

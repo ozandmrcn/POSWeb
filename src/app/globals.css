@@ -460,6 +460,93 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/*
+ * Camera cutouts (punch holes, notches). A fullscreen page also covers the area
+ * around the front camera, and `env()` reports how tall that area is; it is 0
+ * everywhere else, so these classes change nothing in a normal browser tab.
+ *
+ * The page does not move down by the full inset: every surface already starts
+ * with at least 0.75rem of its own padding and a camera ends above the inset, so
+ * only what is left after 1rem is added. That is a few pixels on most phones.
+ */
+:root {
+  --cutout-top: max(0px, env(safe-area-inset-top, 0px) - 1rem);
+  --cutout-left: max(0px, env(safe-area-inset-left, 0px) - 0.5rem);
+  --cutout-right: max(0px, env(safe-area-inset-right, 0px) - 0.5rem);
+}
+
+@utility pt-cutout {
+  padding-top: var(--cutout-top);
+}
+
+@utility top-cutout {
+  top: var(--cutout-top);
+}
+
+/* The camera sits at a side when the phone is turned. */
+@utility px-cutout {
+  padding-left: var(--cutout-left);
+  padding-right: var(--cutout-right);
+}
+
+/*
+ * Data tables on phones. Below `md` every row becomes a card and every cell a
+ * "label  value" line, so nobody has to scroll a table sideways with a thumb.
+ * A cell takes its label from `data-label`; a cell without one (the name, the
+ * row actions) uses the full width. The selectors sit in a utility on purpose:
+ * they have to win over the padding classes of the cells.
+ */
+@utility stack-table {
+  @media (width < 48rem) {
+    &,
+    & tbody,
+    & tr {
+      display: block;
+    }
+
+    /* Still read by screen readers, no longer drawn. */
+    & thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & tr {
+      padding: 0.75rem 1rem;
+    }
+
+    & td {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.25rem 0;
+      overflow-wrap: anywhere;
+    }
+
+    & td[data-label] {
+      text-align: right;
+    }
+
+    & td[data-label]::before {
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+      content: attr(data-label);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+
+    & td[data-row-actions] {
+      justify-content: flex-end;
+    }
+  }
+}
+
 /* Keep browser printing explicit and receipt-only; the POS shell is not a receipt. */
 .receipt-print-text {
   display: none;
