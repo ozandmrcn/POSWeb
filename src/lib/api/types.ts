@@ -447,3 +447,34 @@ export type GenerateProfileImageRequest =
 export type ProfileImagePreview = Schemas["ProfileImagePreviewDto"];
 export type ConfirmProfileImagePreviewRequest =
   Schemas["ConfirmProfileImagePreviewRequestDto"];
+
+/* Phase 20.1 / backend Phase 21: Cloud printing & stations */
+export type Station = Schemas["StationDto"];
+export type ListStationsResponse = Schemas["ListStationsResponseDto"];
+export type CreateStationRequest = Schemas["CreateStationRequestDto"];
+export type UpdateStationRequest = Schemas["UpdateStationRequestDto"];
+export type ReorderStationsRequest = Schemas["ReorderStationsRequestDto"];
+export type AssignStationProductsRequest =
+  Schemas["AssignStationProductsRequestDto"];
+export type AssignStationProductsResponse =
+  Schemas["AssignStationProductsResponseDto"];
+export type PrintRoute = Schemas["PrintRouteDto"];
+export type SetPrintRouteRequest = Schemas["SetPrintRouteRequestDto"];
+export type DevicePrinter = Schemas["DevicePrinterDto"];
+export type PrintDevice = Schemas["PrintDeviceDto"];
+export type PrintDeviceStatus = Schemas["PrintDeviceStatusDto"];
+export type StationRouteStatus = Schemas["StationRouteStatusDto"];
+export type StationStatus = Schemas["StationStatusDto"];
+export type PrinterStatusResponse = Schemas["PrinterStatusResponseDto"];
+export type ListPrintDevicesResponse = Schemas["ListPrintDevicesResponseDto"];
+export type PairPrintDeviceRequest = Schemas["PairPrintDeviceRequestDto"];
+export type PairPrintDeviceResponse = Schemas["PairPrintDeviceResponseDto"];
+export type RenamePrintDeviceRequest = Schemas["RenamePrintDeviceRequestDto"];
+export type PrintJob = Schemas["PrintJobDto"];
+export type PrintJobPayload = Schemas["PrintJobPayloadDto"];
+export type PrintJobHistoryResponse = Schemas["PrintJobHistoryResponseDto"];
+export type PrintBillRequest = Schemas["PrintBillRequestDto"];
+export type PrintBillResponse = Schemas["PrintBillResponseDto"];
+export type PrintSettings = Schemas["PrintSettingsDto"];
+export type UpdatePrintSettingsRequest =
+  Schemas["UpdatePrintSettingsRequestDto"];

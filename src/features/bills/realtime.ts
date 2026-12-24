@@ -18,6 +18,12 @@ import { billTableIds } from "./bill-display";
 import { tableKeys } from "@/features/tables/keys";
 import { requestKeys } from "@/features/requests/keys";
 import { notifyNewTableRequest } from "@/features/requests/notifications";
+import {
+  reconcilePrinterStatus,
+  reconcilePrintJobUpdated,
+  type PrinterStatusEventPayload,
+  type PrintJobUpdatedEventPayload,
+} from "@/features/printing/realtime";
 import { beginRealtimeConnection } from "./realtime-status";
 
 export interface BillUpdatedPayload {
@@ -253,6 +259,14 @@ export function connectBillRealtime({
     if (!disposed) reconcileTableGroupChanged(queryClient, businessId);
   };
 
+  const handlePrinterStatus = (payload: PrinterStatusEventPayload) => {
+    if (!disposed) reconcilePrinterStatus(queryClient, businessId, payload);
+  };
+
+  const handlePrintJobUpdated = (payload: PrintJobUpdatedEventPayload) => {
+    if (!disposed) reconcilePrintJobUpdated(queryClient, businessId, payload);
+  };
+
   const handleDisconnect = (reason: string) => {
     connectionStatus.setStatus("disconnected");
     // The gateway calls client.disconnect(true) when the JWT is expired or
@@ -276,6 +290,8 @@ export function connectBillRealtime({
   socket.on("table-group.dissolved", handleTableGroupDissolved);
   socket.on("table-request.created", handleTableRequestUpdated);
   socket.on("table-request.updated", handleTableRequestUpdated);
+  socket.on("printer.status", handlePrinterStatus);
+  socket.on("print.job.updated", handlePrintJobUpdated);
   socket.on("connect", handleConnect);
   socket.on("disconnect", handleDisconnect);
   socket.on("connect_error", handleConnectError);
@@ -302,6 +318,8 @@ export function connectBillRealtime({
     socket.off("table-group.dissolved", handleTableGroupDissolved);
     socket.off("table-request.created", handleTableRequestUpdated);
     socket.off("table-request.updated", handleTableRequestUpdated);
+    socket.off("printer.status", handlePrinterStatus);
+    socket.off("print.job.updated", handlePrintJobUpdated);
     socket.off("connect", handleConnect);
     socket.off("disconnect", handleDisconnect);
     socket.off("connect_error", handleConnectError);

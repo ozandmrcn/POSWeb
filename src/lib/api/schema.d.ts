@@ -2029,6 +2029,233 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/v1/stations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the stations, in their order */
+    get: operations["StationsController_list"];
+    put?: never;
+    /** Add a station */
+    post: operations["StationsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/order": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Set the order of every active station */
+    put: operations["StationsController_reorder"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/{stationId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Archive a station */
+    delete: operations["StationsController_archive"];
+    options?: never;
+    head?: never;
+    /** Rename a station or change the receipt station */
+    patch: operations["StationsController_update"];
+    trace?: never;
+  };
+  "/v1/stations/{stationId}/products": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Move categories and products to this station */
+    put: operations["StationsController_assignProducts"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/{stationId}/route": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Print this station on one device and printer */
+    put: operations["StationsController_setRoute"];
+    post?: never;
+    /** Stop printing this station anywhere */
+    delete: operations["StationsController_removeRoute"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/stations/{stationId}/test-print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Queue a test page on a station */
+    post: operations["PrintJobsController_testPrintStation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/printers/status": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Devices and stations status in one call */
+    get: operations["PrinterStatusController_getStatus"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-devices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List paired print devices */
+    get: operations["PrintDevicesController_list"];
+    put?: never;
+    /** Pair a POS Cloud PC */
+    post: operations["PrintDevicesController_pair"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-devices/{deviceId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke a device */
+    delete: operations["PrintDevicesController_revoke"];
+    options?: never;
+    head?: never;
+    /** Rename a device */
+    patch: operations["PrintDevicesController_rename"];
+    trace?: never;
+  };
+  "/v1/print-jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Print jobs history */
+    get: operations["PrintJobsController_history"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-jobs/{jobId}/reprint": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Print a job again as a new job */
+    post: operations["PrintJobsController_reprint"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/bills/{billId}/print": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create the receipt and print it on a station */
+    post: operations["PrintJobsController_printBill"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/print-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Print settings of this business */
+    get: operations["PrintSettingsController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update print settings */
+    patch: operations["PrintSettingsController_update"];
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2571,6 +2798,8 @@ export interface components {
        * @enum {string}
        */
       station?: "NONE" | "KITCHEN" | "BAR";
+      /** Format: uuid */
+      stationId?: string | null;
     };
     CategoryDto: {
       /**
@@ -2592,6 +2821,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     CatalogListMetaDto: {
       /** @description Pass as `cursor` to read the next page */
@@ -2621,6 +2852,8 @@ export interface components {
        * @enum {string}
        */
       station?: "NONE" | "KITCHEN" | "BAR";
+      /** Format: uuid */
+      stationId?: string | null;
     };
     CreateProductRequestDto: {
       /** @example Latte */
@@ -2662,6 +2895,8 @@ export interface components {
        * @example 5
        */
       lowStockThreshold?: Record<string, never> | null;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     ProductDto: {
       /**
@@ -2721,6 +2956,8 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     ListProductsResponseDto: {
       data: components["schemas"]["ProductDto"][];
@@ -2762,6 +2999,8 @@ export interface components {
        * @example 5
        */
       lowStockThreshold?: Record<string, never> | null;
+      /** Format: uuid */
+      stationId?: string | null;
     };
     SetDefaultProductImageDto: {
       /**
@@ -5194,6 +5433,209 @@ export interface components {
        * @description previewId returned by the generation route
        */
       previewId: string;
+    };
+    StationDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      sortOrder: number;
+      isReceiptStation: boolean;
+      /** Format: date-time */
+      archivedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ListStationsResponseDto: {
+      data: components["schemas"]["StationDto"][];
+    };
+    CreateStationRequestDto: {
+      name: string;
+      isReceiptStation?: boolean;
+    };
+    UpdateStationRequestDto: {
+      name?: string;
+      isReceiptStation?: boolean;
+    };
+    ReorderStationsRequestDto: {
+      stationIds: string[];
+    };
+    AssignStationProductsRequestDto: {
+      categoryIds: string[];
+      productIds: string[];
+    };
+    AssignStationProductsResponseDto: {
+      /** Format: uuid */
+      stationId: string;
+      categoryIds: string[];
+      productIds: string[];
+    };
+    PrintRouteDto: {
+      /** Format: uuid */
+      stationId: string;
+      /** Format: uuid */
+      deviceId: string;
+      printerName: string;
+      /** @enum {number} */
+      paperWidth: 58 | 80;
+      copies: number;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    SetPrintRouteRequestDto: {
+      /** Format: uuid */
+      deviceId: string;
+      printerName: string;
+      /** @enum {number} */
+      paperWidth?: 58 | 80;
+      copies?: number;
+    };
+    DevicePrinterDto: {
+      name: string;
+      isDefault: boolean;
+    };
+    PrintDeviceDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      platform: string;
+      appVersion: string;
+      printers: components["schemas"]["DevicePrinterDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      lastSeenAt: string | null;
+    };
+    PrintDeviceStatusDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      platform: string;
+      appVersion: string;
+      printers: components["schemas"]["DevicePrinterDto"][];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      lastSeenAt: string | null;
+      online: boolean;
+    };
+    StationRouteStatusDto: {
+      /** Format: uuid */
+      deviceId: string;
+      printerName: string;
+    };
+    StationStatusDto: {
+      /** Format: uuid */
+      stationId: string;
+      name: string;
+      isReceiptStation: boolean;
+      route: components["schemas"]["StationRouteStatusDto"] | null;
+      ready: boolean;
+    };
+    PrinterStatusResponseDto: {
+      devices: components["schemas"]["PrintDeviceStatusDto"][];
+      stations: components["schemas"]["StationStatusDto"][];
+    };
+    ListPrintDevicesResponseDto: {
+      data: components["schemas"]["PrintDeviceDto"][];
+    };
+    PairPrintDeviceRequestDto: {
+      name: string;
+      platform: string;
+      appVersion: string;
+    };
+    PairPrintDeviceResponseDto: {
+      /** Format: uuid */
+      deviceId: string;
+      deviceSecret: string;
+    };
+    RenamePrintDeviceRequestDto: {
+      name: string;
+    };
+    PrintJobLineDto: {
+      quantity: number;
+      name: string;
+      note: string | null;
+      lineTotalKurus?: number;
+    };
+    PrintJobPayloadDto: {
+      stationName: string;
+      businessName: string | null;
+      tableName: string | null;
+      billLabel: string | null;
+      staffName: string | null;
+      lines: components["schemas"]["PrintJobLineDto"][];
+      totalKurus?: number;
+      discountTotalKurus?: number;
+      paidKurus?: number;
+      remainingKurus?: number;
+      message?: string;
+      reprint: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      noFiscalValueText: string;
+    };
+    PrintJobDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      stationId: string | null;
+      stationName: string;
+      /** Format: uuid */
+      deviceId: string | null;
+      printerName: string | null;
+      paperWidth: number;
+      copies: number;
+      /** @enum {string} */
+      kind: "KITCHEN_TICKET" | "BILL_SUMMARY" | "PAYMENT_SLIP" | "TEST";
+      /** @enum {string} */
+      status:
+        | "QUEUED"
+        | "DELIVERED"
+        | "PRINTED"
+        | "FAILED"
+        | "EXPIRED"
+        | "CANCELLED"
+        | "UNROUTED";
+      /** Format: uuid */
+      billId: string | null;
+      /** Format: uuid */
+      receiptId: string | null;
+      payload: components["schemas"]["PrintJobPayloadDto"] | null;
+      attempts: number;
+      errorCode: string | null;
+      /** Format: uuid */
+      reprintOfId: string | null;
+      late: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      deliveredAt: string | null;
+      /** Format: date-time */
+      printedAt: string | null;
+    };
+    PrintJobHistoryResponseDto: {
+      data: components["schemas"]["PrintJobDto"][];
+      meta: components["schemas"]["OrderListMetaDto"];
+    };
+    PrintBillRequestDto: {
+      /** @enum {string} */
+      kind: "BILL_SUMMARY" | "PAYMENT_SLIP";
+      /** Format: uuid */
+      stationId?: string;
+    };
+    PrintBillResponseDto: {
+      receipt: components["schemas"]["ReceiptDto"];
+      printJob: components["schemas"]["PrintJobDto"];
+    };
+    PrintSettingsDto: {
+      autoSendToKitchen: boolean;
+      /** Format: date-time */
+      updatedAt: string | null;
+    };
+    UpdatePrintSettingsRequestDto: {
+      autoSendToKitchen: boolean;
     };
   };
   responses: never;
@@ -11454,6 +11896,783 @@ export interface operations {
       };
       /** @description Object storage is not configured. */
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_list: {
+    parameters: {
+      query?: {
+        includeArchived?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListStationsResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateStationRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StationDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many stations */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_reorder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReorderStationsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListStationsResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_archive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Archived */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateStationRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StationDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_assignProducts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignStationProductsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignStationProductsResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_setRoute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetPrintRouteRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintRouteDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StationsController_removeRoute: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Removed */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_testPrintStation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintJobDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrinterStatusController_getStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrinterStatusResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListPrintDevicesResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_pair: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PairPrintDeviceRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PairPrintDeviceResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        deviceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Revoked */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintDevicesController_rename: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        deviceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RenamePrintDeviceRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintDeviceDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_history: {
+    parameters: {
+      query?: {
+        status?:
+          | "QUEUED"
+          | "DELIVERED"
+          | "PRINTED"
+          | "FAILED"
+          | "EXPIRED"
+          | "CANCELLED"
+          | "UNROUTED";
+        stationId?: string;
+        billId?: string;
+        from?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintJobHistoryResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_reprint: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        jobId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintJobDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too old */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintJobsController_printBill: {
+    parameters: {
+      query?: never;
+      header: {
+        "Idempotency-Key": string;
+      };
+      path: {
+        billId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PrintBillRequestDto"];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintBillResponseDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing RECEIPTS_CREATE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintSettingsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintSettingsDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  PrintSettingsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePrintSettingsRequestDto"];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PrintSettingsDto"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing PRINTERS_MANAGE */
+      403: {
         headers: {
           [name: string]: unknown;
         };

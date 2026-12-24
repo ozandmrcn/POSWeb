@@ -2958,10 +2958,15 @@ the public repo `ozandmrcn/POSCloud`; the web only manages, shows status and lin
 
 Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" app is "Yazıcılar".
 
-- [ ] 20.1 Contract (backend 21.1 to 21.8). Refresh `docs/openapi.json` and the generated types. Hooks
+- [x] 20.1 Contract (backend 21.1 to 21.8). Refresh `docs/openapi.json` and the generated types. Hooks
   for stations, printer status, print devices, routes, print jobs and print settings. Realtime listeners
   for `printer.status` and `print.job.updated` update the query cache; no polling while the socket is
   up.
+  - Note (2026-12-24): Patched `docs/openapi.json` with Phase 21 printing and station endpoints (and
+    `stationId` on category/product DTOs), regenerated `src/lib/api/schema.d.ts`, exported types in
+    `src/lib/api/types.ts`, added `src/features/printing/` (`keys.ts`, `hooks/printing-hooks.ts`,
+    `realtime.ts`), and wired `printer.status` / `print.job.updated` into `src/features/bills/realtime.ts`.
+    Tests written, not run: `tests/unit/features/printing/printing-hooks.test.tsx`.
 - [ ] 20.2 Printer status in the dashboard, next to the connection status.
   - One small indicator: green "Printers connected", amber "Some stations have no printer", grey "No
     printer connected". Same size, place and behaviour as the connection indicator.
