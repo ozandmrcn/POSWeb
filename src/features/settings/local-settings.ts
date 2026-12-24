@@ -9,7 +9,6 @@ export type OptionalLauncherApp =
   | "discounts"
   | "barcodeEnabled"
   | "requestSound"
-  | "fiscalDocuments"
   | "fullscreenEnabled";
 export type LauncherApp =
   | "tables"
@@ -33,6 +32,7 @@ export interface LocalLauncherSettings {
   receiptActions: boolean;
   barcodeEnabled: boolean;
   requestSound: boolean;
+  /** Always off until the backend providers are ready; see the parser. */
   fiscalDocuments: boolean;
   fullscreenEnabled: boolean;
   navbarApps: NavbarApp[];
@@ -98,6 +98,8 @@ export function parseLocalLauncherSettings(
         : [...parsed, "requests"];
       continue;
     }
+    // "fiscalDocuments" is not read: the feature is announced as coming soon,
+    // so a browser that switched it on earlier must not keep it.
     if (
       key === "stock" ||
       key === "qrMenus" ||
@@ -105,7 +107,6 @@ export function parseLocalLauncherSettings(
       key === "receiptActions" ||
       key === "barcodeEnabled" ||
       key === "requestSound" ||
-      key === "fiscalDocuments" ||
       key === "fullscreenEnabled"
     ) {
       settings[key] = state !== "0";

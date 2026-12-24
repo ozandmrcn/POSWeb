@@ -512,7 +512,7 @@
     "requestSoundLabel": "İstek sesi",
     "requestSoundDescription": "Yeni masa isteği geldiğinde kısa bir ses çalın.",
     "fiscalDocumentsLabel": "Mali kayıt ve E-belge",
-    "fiscalDocumentsDescription": "Kapalı hesaplarda mali kayıt ve E-belge araçlarını gösterin.",
+    "fiscalDocumentsDescription": "Mali kayıt ve E-belge araçları henüz mevcut değil.",
     "displayTitle": "Ekran",
     "displayBody": "Bu cihazda ekran gösterimi tercihi.",
     "fullscreenLabel": "Tam ekran",
@@ -588,7 +588,8 @@
     "installAppDescription": "POSWeb'i ana ekrinize ekleyin, hızlı erişim ve yerel uygulama deneyimi için.",
     "installAppIosTitle": "iOS'ta kur",
     "installAppIosDescription": "Safari'de Paylaş butonuna <span role=\"img\" aria-label=\"paylaş simgesi\"> ⎋ </span> dokunun, ardından \"Ana Ekrana Ekle\"yi seçin.",
-    "installAppIosDismiss": "Kapat"
+    "installAppIosDismiss": "Kapat",
+    "comingSoon": "Çok yakında"
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",
@@ -1566,7 +1567,9 @@
     "cardMemberFree": "{name}, Birleşik, Boş",
     "cardPaid": "{name}, Dolu, {total}, Ödendi",
     "cardMemberPaid": "{name}, Birleşik, {total}, Ödendi",
-    "quickPayNothingLeft": "Ödenecek tutar kalmadı. Masayı kapatabilirsiniz."
+    "quickPayNothingLeft": "Ödenecek tutar kalmadı. Masayı kapatabilirsiniz.",
+    "eInvoice": "E-fatura",
+    "comingSoon": "Çok yakında"
   },
   "OrderEntryPage": {
     "loading": "Sipariş yükleniyor…",
@@ -2302,7 +2305,6 @@
     "toPay": "Ödenecek tutar",
     "keypad": "Tuş takımı",
     "all": "Tümü",
-    "splitEqually": "Eşit böl",
     "splitPeople": "Kişi sayısı",
     "undo": "Geri al",
     "backspace": "Son rakamı sil",
@@ -2339,7 +2341,12 @@
       "unknown": "Ödemenin tamamı kaydedilemedi. Kaydedilmeyenler listede duruyor; tekrar deneyin."
     },
     "closeTable": "Masayı kapat",
-    "printClose": "Yazdır ve kapat"
+    "printClose": "Yazdır ve kapat",
+    "change": "Para üstü",
+    "split": "Böldür",
+    "people": "{count, plural, other {# kişi}}",
+    "splitCustom": "Kendim gireyim",
+    "splitCustomLabel": "Kişi sayısını yaz"
   },
   "ReportsTabs": {
     "label": "Rapor bölümleri",

@@ -32,6 +32,8 @@ const API = "http://localhost:3000/v1";
 let bill: { id: string; status: string; version: number; remaining: number };
 let calls: string[];
 let bodies: Record<string, unknown>[];
+/** Every payment body, replays included. */
+let sent: Record<string, unknown>[];
 let replays: Map<string, { version: string | null; response: object }>;
 let loseNext: boolean;
 let receiptStatus: number;
@@ -49,6 +51,7 @@ const fail = (status: number, code: string) =>
 const handlers = [
   http.post(`${API}/bills/:id/payments`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
+    sent.push(body);
     const key = request.headers.get("idempotency-key")!;
     const version = request.headers.get("if-match");
     calls.push(`pay ${String(body.method)} ${String(body.amountKurus)}`);
@@ -90,6 +93,7 @@ beforeEach(() => {
   bill = { id: "b1", status: "OPEN", version: 4, remaining: 1000 };
   calls = [];
   bodies = [];
+  sent = [];
   replays = new Map();
   loseNext = false;
   receiptStatus = 200;
@@ -177,6 +181,41 @@ describe("useSettleBill", () => {
       print: true,
     });
     expect(calls).toEqual(["pay CARD 300", "receipt BILL_SUMMARY"]);
+  });
+
+  it.each([
+    // [applied, close, settlement]: only a full payment on an open table
+    // leaves its change on the bill.
+    [1000, false, "KEEP_AS_CREDIT"],
+    [1000, true, "RETURN_CHANGE"],
+    [600, false, "RETURN_CHANGE"],
+  ])(
+    "settles the change of %i with close %s as %s",
+    async (amount, close, cashSettlement) => {
+      const { settle } = setup();
+      await settle({
+        payments: [part("a", "CASH", amount, 2000)],
+        close,
+        print: false,
+      });
+      expect(bodies[0]).toMatchObject({ tenderedKurus: 2000, cashSettlement });
+    },
+  );
+
+  it("repeats a lost cash payment with the same settlement", async () => {
+    const { settle } = setup();
+    const payments = [part("a", "CASH", 1000, 2000)];
+    loseNext = true;
+    await expect(
+      settle({ payments, close: false, print: false }),
+    ).rejects.toThrow();
+    // The user now closes instead of saving; the key is still the same.
+    await settle({ payments, close: true, print: false });
+    expect(sent.map((body) => body.cashSettlement)).toEqual([
+      "KEEP_AS_CREDIT",
+      "KEEP_AS_CREDIT",
+    ]);
+    expect(bill.status).toBe("CLOSED");
   });
 
   it("does not take the money twice after a lost answer", async () => {

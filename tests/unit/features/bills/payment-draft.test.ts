@@ -4,6 +4,7 @@ import {
   EMPTY_PAYMENT_DRAFT,
   addPayment,
   buildPayableLines,
+  draftedChangeKurus,
   draftedKurus,
   dueKurus,
   openUnits,
@@ -98,6 +99,16 @@ describe("payment draft", () => {
     expect(
       add(EMPTY_PAYMENT_DRAFT, 47200, "CASH", 50000)!.payments[0],
     ).toMatchObject({ amountKurus: 47200, tenderedKurus: 50000 });
+    // Only the cash above its amount is change, summed over all payments.
+    const first = add(
+      setMark(EMPTY_PAYMENT_DRAFT, tea, 1),
+      47200,
+      "CASH",
+      6000,
+    )!;
+    expect(draftedChangeKurus(first)).toBe(800);
+    const second = add(first, 42000, "CARD", 2000)!;
+    expect(draftedChangeKurus(add(second, 40000, "CASH", 50000)!)).toBe(10800);
     expect(add(EMPTY_PAYMENT_DRAFT, 47200, "CASH", 0)).toBeNull();
     expect(add(EMPTY_PAYMENT_DRAFT, 0, "CASH", 100)).toBeNull();
   });

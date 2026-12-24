@@ -43,6 +43,7 @@ import {
   EMPTY_PAYMENT_DRAFT,
   addPayment,
   buildPayableLines,
+  draftedChangeKurus,
   draftedKurus,
   dueKurus,
   openUnits,
@@ -54,7 +55,7 @@ import {
 } from "../payment-draft";
 import { settleErrorKey } from "../settle-error";
 import { PaymentKeypad } from "./payment-keypad";
-import { PaymentMethodTiles } from "./payment-method-tiles";
+import { PaymentMethodIcon, PaymentMethodTiles } from "./payment-method-tiles";
 
 const columnClassName =
   "flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl border bg-card p-3";
@@ -139,6 +140,10 @@ export function PaymentWorkspace({
     (bill?.remainingTotalKurus ?? 0) - draftedKurus(draft),
     0,
   );
+  // Cash the guest left on the bill, which the backend lowers with new items,
+  // and the change of the payments prepared here.
+  const changeKurus =
+    (bill?.unappliedPaymentKurus ?? 0) + draftedChangeKurus(draft);
   const due = dueKurus(draft, lines, left);
   const typed = entry === "" ? null : parseKurus(entry);
   const canClose = Boolean(bill && bill.items.length > 0) && left === 0;
@@ -326,7 +331,14 @@ export function PaymentWorkspace({
               </ul>
             </section>
 
-            <section aria-label={t("amounts")} className={columnClassName}>
+            <section
+              aria-label={t("amounts")}
+              className={cn(
+                columnClassName,
+                // Low desktop windows: room for the split line, no scrolling.
+                "md:[@media(max-height:46rem)]:gap-1.5 md:[@media(max-height:46rem)]:p-2",
+              )}
+            >
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="text-lg font-semibold">{t("total")}</h2>
                 <span className="text-lg font-semibold tabular-nums">
@@ -339,7 +351,11 @@ export function PaymentWorkspace({
                     key={payment.id}
                     className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted px-3 text-sm"
                   >
-                    <span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <PaymentMethodIcon
+                        method={payment.method}
+                        className="size-5"
+                      />
                       {t(`method.${payment.method}`)} · {t("recorded")}
                     </span>
                     <span className="font-semibold tabular-nums">
@@ -353,6 +369,10 @@ export function PaymentWorkspace({
                     data-draft-payment={payment.method}
                     className="flex min-h-12 items-center gap-2 rounded-xl border border-primary/60 pl-3 text-base"
                   >
+                    <PaymentMethodIcon
+                      method={payment.method}
+                      className="size-6"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">
                         {t(`method.${payment.method}`)}
@@ -392,6 +412,15 @@ export function PaymentWorkspace({
                     {money(left)}
                   </span>
                 </p>
+                {changeKurus > 0 && (
+                  <p
+                    data-change-credit="true"
+                    className="flex items-baseline justify-between gap-3 text-base font-semibold text-status-free"
+                  >
+                    {t("change")}
+                    <span className="tabular-nums">{money(changeKurus)}</span>
+                  </p>
+                )}
                 <p className="flex items-baseline justify-between gap-3 text-lg font-semibold">
                   {t("toPay")}
                   <output
@@ -515,7 +544,7 @@ export function PaymentWorkspace({
             closeLabel={t("close")}
             showCloseButton={false}
             data-payment-workspace="dialog"
-            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
+            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:[@media(max-height:46rem)]:h-[98dvh] md:[@media(max-height:46rem)]:max-h-[98dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
           >
             <header className={headerClassName}>
               <div className="min-w-0">

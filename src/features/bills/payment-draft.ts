@@ -85,6 +85,15 @@ export function draftedKurus(draft: PaymentDraft): number {
   return draft.payments.reduce((sum, payment) => sum + payment.amountKurus, 0);
 }
 
+/** Change of the cash payments that are prepared but not saved yet. */
+export function draftedChangeKurus(draft: PaymentDraft): number {
+  return draft.payments.reduce(
+    (sum, payment) =>
+      sum + Math.max((payment.tenderedKurus ?? 0) - payment.amountKurus, 0),
+    0,
+  );
+}
+
 export function coveredUnits(draft: PaymentDraft, lineId: string): number {
   return draft.payments.reduce(
     (sum, payment) => sum + (payment.units[lineId] ?? 0),

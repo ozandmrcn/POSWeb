@@ -2725,7 +2725,7 @@ export function BillsPageContent() {
           showReceiptActions={showReceiptActions}
         />
       )}
-      {closedBill && (
+      {closedBill && fiscalDocumentsEnabled && (
         <FiscalRecordsPanel
           bill={closedBill}
           businessId={businessId}
@@ -2733,7 +2733,7 @@ export function BillsPageContent() {
           onRefresh={() => selectedBill.refetch()}
         />
       )}
-      {closedBill && (
+      {closedBill && fiscalDocumentsEnabled && (
         <InvoicePanel
           billId={closedBill.id}
           businessId={businessId}

@@ -512,7 +512,7 @@
     "requestSoundLabel": "Request sound",
     "requestSoundDescription": "Play a short sound when a new table request arrives.",
     "fiscalDocumentsLabel": "Fiscal records and e-documents",
-    "fiscalDocumentsDescription": "Show fiscal-record and e-document tools in closed bills.",
+    "fiscalDocumentsDescription": "Fiscal-record and e-document tools are not available yet.",
     "displayTitle": "Display",
     "displayBody": "Screen display preferences saved on this device.",
     "fullscreenLabel": "Fullscreen",
@@ -588,7 +588,8 @@
     "installAppDescription": "Add POSWeb to your home screen for quick access and a native app experience.",
     "installAppIosTitle": "Install on iOS",
     "installAppIosDescription": "Tap the Share button <span role=\"img\" aria-label=\"share icon\"> ⎋ </span> in Safari, then choose \"Add to Home Screen\".",
-    "installAppIosDismiss": "Dismiss"
+    "installAppIosDismiss": "Dismiss",
+    "comingSoon": "Coming soon"
   },
   "AdminShell": {
     "skipToContent": "Skip to content",
@@ -1566,7 +1567,9 @@
     "cardMemberFree": "{name}, Merged, Free",
     "cardPaid": "{name}, Occupied, {total}, Paid",
     "cardMemberPaid": "{name}, Merged, {total}, Paid",
-    "quickPayNothingLeft": "Nothing is left to pay. You can close the table."
+    "quickPayNothingLeft": "Nothing is left to pay. You can close the table.",
+    "eInvoice": "E-invoice",
+    "comingSoon": "Coming soon"
   },
   "OrderEntryPage": {
     "loading": "Loading the order…",
@@ -2302,7 +2305,6 @@
     "toPay": "Amount to take",
     "keypad": "Keypad",
     "all": "All",
-    "splitEqually": "Split equally",
     "splitPeople": "Number of people",
     "undo": "Undo",
     "backspace": "Delete last digit",
@@ -2339,7 +2341,12 @@
       "unknown": "Not everything could be saved. What is not saved is still listed; try again."
     },
     "closeTable": "Close table",
-    "printClose": "Print & close"
+    "printClose": "Print & close",
+    "change": "Change",
+    "split": "Split",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "splitCustom": "Enter number",
+    "splitCustomLabel": "Type the number of people"
   },
   "ReportsTabs": {
     "label": "Reports sections",

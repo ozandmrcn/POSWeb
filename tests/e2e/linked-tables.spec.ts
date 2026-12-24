@@ -336,3 +336,98 @@ test("a fully paid table closes from quick pay", async ({
     page.getByRole("button", { name: "Table 1, Boş" }),
   ).toBeVisible();
 });
+
+for (const [locale, label, cash, save] of [
+  ["en", "Change", "Cash", "Save"],
+  ["tr", "Para üstü", "Nakit", "Kaydet"],
+] as const)
+  test(`${locale} change stays under the rest until new items use it up`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    const key = `change-${locale}-${testInfo.project.name}-${testInfo.retry}`;
+    const device = await floorDevice(request, key);
+    const bill = await device.order(1, 1);
+    await signInToFloor(page, locale, "cashier", key);
+    const payUrl = `/${locale}/tables/${floorTable(key, 1)}/pay`;
+    await page.goto(payUrl);
+    const change = page.locator("[data-change-credit]");
+    for (const digit of ["1", "6", "0"])
+      await page.getByRole("button", { name: digit, exact: true }).click();
+    await expect(change).toHaveCount(0);
+    // It shows as soon as the payment is prepared, and goes with it.
+    await page.getByRole("button", { name: cash, exact: true }).click();
+    await expect(change).toContainText(/108[.,]00/);
+    await page.locator("[data-draft-payment] button").click();
+    await expect(change).toHaveCount(0);
+    for (const digit of ["1", "6", "0"])
+      await page.getByRole("button", { name: digit, exact: true }).click();
+    await page.getByRole("button", { name: cash, exact: true }).click();
+    await page.getByRole("button", { name: save, exact: true }).click();
+    await page.waitForURL("**/order");
+
+    // 160 for a tea of 52 leaves 108 on the bill.
+    await page.goto(payUrl);
+    await expect(
+      page.getByRole("listitem").locator('[data-method-icon="CASH"]'),
+    ).toBeVisible();
+    await expect(change).toHaveText(new RegExp(`${label}.*108[.,]00`));
+    await expectNoHorizontalOverflow(page);
+    await testInfo.attach("change", { body: await page.screenshot() });
+    await device.addTea(bill.id);
+    await expect(change).toContainText(/56[.,]00/);
+    await device.addTea(bill.id);
+    await expect(change).toContainText(/4[.,]00/);
+    await device.addTea(bill.id);
+    await expect(change).toHaveCount(0);
+    await expect(page.locator("[data-to-pay]")).toContainText(/48[.,]00/);
+  });
+
+test("splits the bill between a typed number of people", async ({
+  page,
+  request,
+}, testInfo) => {
+  const key = `split-${testInfo.project.name}-${testInfo.retry}`;
+  await (await floorDevice(request, key)).order(1, 2);
+  await signInToFloor(page, "tr", "cashier", key);
+  await page.goto(`/tr/tables/${floorTable(key, 1)}/pay`);
+  const toPay = page.locator("[data-to-pay]");
+  await page.getByRole("button", { name: "Böldür" }).click();
+  await expect(toPay).toContainText("52,00");
+  await page.getByRole("button", { name: "4 kişi" }).click();
+  await expect(toPay).toContainText("26,00");
+  const people = page.getByLabel("Kişi sayısını yaz");
+  await people.fill("8");
+  await expect(toPay).toContainText("13,00");
+  await expectNoHorizontalOverflow(page);
+  await page.getByRole("button", { name: "Nakit", exact: true }).click();
+  await expect(people).toHaveValue("7 kişi");
+  await expect(toPay).toContainText("13,00");
+  await people.scrollIntoViewIfNeeded();
+  await testInfo.attach("change", { body: await page.screenshot() });
+
+  // Splitting must not make the payment window scroll, also when it is low.
+  if (testInfo.project.name !== "desktop") return;
+  await page.goto("/tr/tables");
+  await page.getByRole("button", { name: "Table 1 seçenekleri" }).click();
+  await page.locator('[data-table-action="pay"]').click();
+  await page.getByRole("button", { name: "Böldür" }).click();
+  await expect(people).toBeVisible();
+  const overflow = () =>
+    page.locator('[data-payment-workspace="dialog"]').evaluate((dialog) =>
+      // The scroll area and the column with the keypad inside it.
+      [
+        dialog.querySelector(".pos-os-scrollbar")!,
+        dialog.querySelector("[data-to-pay]")!.closest("section")!,
+      ].map((area) => area.scrollHeight - area.clientHeight),
+    );
+  for (const [width, height] of [
+    [1280, 800],
+    [1536, 730],
+    [1366, 650],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(overflow).toEqual([0, 0]);
+  }
+  await testInfo.attach("change", { body: await page.screenshot() });
+});

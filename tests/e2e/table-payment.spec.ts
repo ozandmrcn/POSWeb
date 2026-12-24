@@ -136,6 +136,11 @@ for (const locale of ["en", "tr"] as const) {
     // With nothing chosen, a method takes everything that is left.
     await screen.getByRole("button", { name: copy.cash }).click();
     await expect(drafts).toHaveCount(2);
+    // Every line shows the icon of its own method.
+    for (const [index, method] of ["CARD", "CASH"].entries())
+      await expect(
+        drafts.nth(index).locator(`[data-method-icon="${method}"]`),
+      ).toBeVisible();
     expect(payments).toEqual([]);
 
     await close.click();

@@ -1507,12 +1507,20 @@ const server = createServer(async (request, response) => {
       (total, line) => total + line.lineTotalKurus,
       item.lineTotalKurus,
     );
+    // Cash credit pays for new items first.
+    const credit = existing.unappliedPaymentKurus ?? 0;
+    const creditApplied = Math.min(credit, item.lineTotalKurus);
     const updated = {
       ...existing,
       items: [...existing.items, item],
       subtotalKurus: totalKurus,
       totalKurus,
-      remainingTotalKurus: totalKurus - existing.paidTotalKurus,
+      paidTotalKurus: existing.paidTotalKurus + creditApplied,
+      unappliedPaymentKurus: credit - creditApplied,
+      remainingTotalKurus: Math.max(
+        totalKurus - existing.paidTotalKurus - credit,
+        0,
+      ),
       version: existing.version + 1,
     };
     floor.save(updated);
@@ -1655,10 +1663,17 @@ const server = createServer(async (request, response) => {
       voidedByUserId: null,
     };
     const paidTotalKurus = existing.paidTotalKurus + amountKurus;
+    const keptKurus =
+      body.cashSettlement === "KEEP_AS_CREDIT"
+        ? payment.tenderedKurus - amountKurus
+        : 0;
+    payment.changeDueKurus -= keptKurus;
+    payment.unappliedPaymentKurus = keptKurus;
     const updated = {
       ...existing,
       payments: [...existing.payments, payment],
       paidTotalKurus,
+      unappliedPaymentKurus: (existing.unappliedPaymentKurus ?? 0) + keptKurus,
       remainingTotalKurus: Math.max(existing.totalKurus - paidTotalKurus, 0),
       version: existing.version + 1,
     };
@@ -1767,6 +1782,7 @@ const server = createServer(async (request, response) => {
     const updated = {
       ...existing,
       status: "CLOSED",
+      unappliedPaymentKurus: 0,
       closedAt: new Date().toISOString(),
       version: existing.version + 1,
     };

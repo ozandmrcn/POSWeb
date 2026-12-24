@@ -512,6 +512,7 @@ describe("TablesPageContent table cards", () => {
       "mergeTables",
       "transferBill",
       "sendToKitchen",
+      "eInvoice",
     ]);
     fireEvent.click(
       within(dialog).getByRole("button", { name: "Transfer bill" }),

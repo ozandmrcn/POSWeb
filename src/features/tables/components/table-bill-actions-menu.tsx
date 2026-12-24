@@ -21,6 +21,7 @@ import {
   ArrowLeft,
   ArrowRightLeft,
   CreditCard,
+  FileText,
   Merge,
   Split,
   Printer,
@@ -257,6 +258,14 @@ export function TableBillActionsMenu({
       icon: Send,
       disabled: !hasItems,
       onClick: () => void handleSend(),
+    },
+    // Announced only: the backend has no e-document provider yet.
+    {
+      key: "eInvoice",
+      icon: FileText,
+      disabled: true,
+      hint: t("comingSoon"),
+      onClick: undefined,
     },
   ] as const;
   const allowedTiles = tiles.filter((tile) =>

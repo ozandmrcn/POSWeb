@@ -24,6 +24,12 @@ describe("local launcher settings", () => {
     expect(parsed.navbarApps).toEqual(["tables", "requests", "settings"]);
   });
 
+  it("keeps fiscal documents off even when an older cookie had them on", () => {
+    expect(
+      parseLocalLauncherSettings("fiscalDocuments=1,stock=0"),
+    ).toMatchObject({ fiscalDocuments: false, stock: false });
+  });
+
   it("parses and serializes only device-local optional app choices", () => {
     const settings = {
       stock: false,

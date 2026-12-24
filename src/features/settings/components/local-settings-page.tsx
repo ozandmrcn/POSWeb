@@ -229,7 +229,7 @@ export function LocalSettingsPage() {
             icon={FileText}
             label={t("fiscalDocumentsLabel")}
             description={t("fiscalDocumentsDescription")}
-            onToggle={() => toggle("fiscalDocuments")}
+            comingSoon={t("comingSoon")}
             toggleLabel={t("toggleLabel", {
               app: t("fiscalDocumentsLabel"),
             })}
@@ -421,28 +421,37 @@ function PreferenceToggle({
   description,
   onToggle,
   toggleLabel,
+  comingSoon,
 }: {
   active: boolean;
   icon: LucideIcon;
   label: string;
   description: string;
-  onToggle: () => void;
+  onToggle?: () => void;
   toggleLabel: string;
+  /** Announces a feature that cannot be switched on yet. */
+  comingSoon?: string;
 }) {
   return (
     <button
       type="button"
       aria-pressed={active}
-      aria-label={toggleLabel}
+      aria-label={comingSoon ? `${toggleLabel}, ${comingSoon}` : toggleLabel}
+      disabled={Boolean(comingSoon)}
       onClick={onToggle}
-      className="flex min-h-32 items-start gap-4 rounded-3xl border bg-card p-5 text-left shadow-sm transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="flex min-h-32 items-start gap-4 rounded-3xl border bg-card p-5 text-left shadow-sm transition enabled:hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:border-dashed disabled:shadow-none"
     >
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
         <Icon aria-hidden="true" className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center justify-between gap-3 text-lg font-semibold">
-          <span>{label}</span>
+          <span className="min-w-0">{label}</span>
+          {comingSoon && (
+            <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">
+              {comingSoon}
+            </span>
+          )}
           {active && (
             <Check
               aria-hidden="true"

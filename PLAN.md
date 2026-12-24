@@ -2682,3 +2682,11 @@ e-documents on closed bills, defaulting to hidden.
 - Owner requests 2026-12-24 (outside the items): the menu action is "Move table" / "Masayı taşı"; a free table
   without a seat count shows no seat line; quick pay stays available with nothing left to pay and then closes
   the table without recording a payment. Mutation: disabling it at zero failed its unit test.
+- Owner requests 2026-12-24 (outside the items): fiscal records and e-documents are "Coming soon": a disabled
+  "E-invoice" tile, a locked setting, and no such panels on closed bills. The payment screen shows the bill's
+  cash credit as "Change" and saves the excess of a full cash payment as `KEEP_AS_CREDIT` when the table stays
+  open. The browser flow of the invoice form is no longer covered while it is hidden (hooks still are).
+- Owner request 2026-12-24 (outside the items): the keypad's "1/n" is "Split" / "Böldür" with 2 to 5 people
+  and a field for any number up to 99, in one line so that a desktop from 650 px high does not scroll.
+- Owner request 2026-12-24 (outside the items): payment lines show the icon of their method.
+- Owner request 2026-12-24 (outside the items): "Change" also counts the prepared payments before saving.

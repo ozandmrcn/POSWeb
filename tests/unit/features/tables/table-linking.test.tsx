@@ -280,8 +280,12 @@ it("keeps a shared bill on its tables", () => {
     "separateTables",
     "transferBill off",
     "sendToKitchen",
+    "eInvoice off",
   ]);
   expect(screen.getAllByText("Önce masaları ayırın")).toHaveLength(2);
+  expect(
+    screen.getByRole("button", { name: /^E-fatura.*Çok yakında/ }),
+  ).toBeTruthy();
 });
 
 it("shows a waiter only the actions of that role", () => {
