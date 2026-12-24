@@ -2645,6 +2645,45 @@ export const handlers = [
     });
   }),
   /* Staff/profile endpoints for the 3.1h hook tests. */
+  http.get(`${API_BASE}/v1/staff-invites`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      data: [
+        {
+          id: "invite-1",
+          role: "WAITER",
+          createdAt: "2026-12-20T10:00:00.000Z",
+          expiresAt: "2026-12-27T10:00:00.000Z",
+          createdByName: "Ayse Yilmaz",
+        },
+      ],
+      meta: { nextCursor: null, hasMore: false },
+    });
+  }),
+  http.delete(`${API_BASE}/v1/staff-invites/:inviteId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.post(`${API_BASE}/v1/staff-invites`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(

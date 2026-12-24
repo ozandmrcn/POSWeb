@@ -1508,6 +1508,30 @@
       "qrHint": "Your team member scans it with their phone camera and the invite page opens.",
       "qrFailed": "The QR code could not be created. Share the code or the link."
     },
+    "pendingInvites": {
+      "title": "Pending invites",
+      "body": "Codes cannot be shown again. If a code is lost, cancel the invite and create a new one.",
+      "loading": "Loading pending invites…",
+      "empty": "No pending invites right now.",
+      "error": "Could not load pending invites.",
+      "retry": "Try again",
+      "loadMore": "Load more",
+      "columns": {
+        "role": "Role",
+        "createdBy": "Created by",
+        "createdAt": "Created",
+        "expiresAt": "Expires",
+        "actions": "Actions"
+      },
+      "cancelAction": "Cancel invite",
+      "confirmTitle": "Cancel this invite?",
+      "confirmBody": "The invite code and QR code stop working immediately.",
+      "confirmAction": "Cancel invite",
+      "keepAction": "Keep invite",
+      "cancelling": "Cancelling…",
+      "alreadyUsed": "This invite was already used. The list has been refreshed.",
+      "cancelFailed": "Could not cancel the invite. Please try again."
+    },
     "inviteErrors": {
       "generic": "Failed to invite staff member.",
       "validation": "Please enter a valid email address.",

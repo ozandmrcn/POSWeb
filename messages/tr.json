@@ -1508,6 +1508,30 @@
       "qrHint": "Personel telefonunun kamerasıyla okutsun; davet sayfası açılır.",
       "qrFailed": "QR kod oluşturulamadı. Kodu veya bağlantıyı paylaşın."
     },
+    "pendingInvites": {
+      "title": "Bekleyen davetler",
+      "body": "Kodlar tekrar gösterilemez. Bir kod kaybolursa daveti iptal edip yenisini oluşturun.",
+      "loading": "Bekleyen davetler yükleniyor…",
+      "empty": "Şu anda bekleyen davet yok.",
+      "error": "Bekleyen davetler yüklenemedi.",
+      "retry": "Tekrar dene",
+      "loadMore": "Daha fazla yükle",
+      "columns": {
+        "role": "Rol",
+        "createdBy": "Oluşturan",
+        "createdAt": "Oluşturulma",
+        "expiresAt": "Son geçerlilik",
+        "actions": "İşlemler"
+      },
+      "cancelAction": "Daveti iptal et",
+      "confirmTitle": "Bu davet iptal edilsin mi?",
+      "confirmBody": "Davet kodu ve QR kodu hemen geçersiz olur.",
+      "confirmAction": "Daveti iptal et",
+      "keepAction": "Daveti koru",
+      "cancelling": "İptal ediliyor…",
+      "alreadyUsed": "Bu davet zaten kullanılmış. Liste yenilendi.",
+      "cancelFailed": "Davet iptal edilemedi. Lütfen tekrar deneyin."
+    },
     "inviteErrors": {
       "generic": "Personel daveti başarısız oldu.",
       "validation": "Lütfen geçerli bir e-posta adresi girin.",

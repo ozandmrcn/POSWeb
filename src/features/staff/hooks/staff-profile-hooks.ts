@@ -24,6 +24,7 @@ import type {
   CreateStaffInviteRequest,
   GenerateProfileImageRequest,
   ListProfileAvatarsResponse,
+  ListStaffInvitesResponse,
   ListStaffMembersResponse,
   Profile,
   ProfileImagePreview,
@@ -70,11 +71,59 @@ function invalidateStaff(
 
 export function useCreateStaffInvite(options: StaffHookOptions = {}) {
   const context = getContext(options);
+  const queryClient = useQueryClient();
+  const businessId = options.businessId ?? null;
   return useMutation(
     mutationOptions({
-      mutationKey: staffKeys.invite(options.businessId ?? null),
+      mutationKey: staffKeys.invite(businessId),
       mutationFn: (input: CreateStaffInviteRequest) =>
         context.client.post<StaffInvite>("/v1/staff-invites", input),
+      onSuccess: () =>
+        queryClient.invalidateQueries({
+          queryKey: staffKeys.all(businessId),
+        }),
+    }),
+  );
+}
+
+export function listStaffInvitesQueryOptions(
+  options: ListStaffMembersOptions = {},
+) {
+  const { manager, client } = getContext(options);
+  return queryOptions({
+    queryKey: staffKeys.pendingInvites(options.businessId ?? null, options),
+    queryFn: ({ signal }) =>
+      manager.withSessionRetry(
+        () =>
+          client.get<ListStaffInvitesResponse>("/v1/staff-invites", {
+            query: { limit: options.limit, cursor: options.cursor },
+            signal,
+          }),
+        { method: "GET" },
+      ),
+  });
+}
+
+export function useListStaffInvites(options: ListStaffMembersOptions = {}) {
+  return useQuery({
+    ...listStaffInvitesQueryOptions(options),
+    enabled: options.enabled ?? true,
+  });
+}
+
+export function useRevokeStaffInvite(options: StaffHookOptions = {}) {
+  const context = getContext(options);
+  const queryClient = useQueryClient();
+  const businessId = options.businessId ?? null;
+  return useMutation(
+    mutationOptions({
+      mutationKey: staffKeys.revokeInvite(businessId),
+      mutationFn: (inviteId: string) =>
+        context.manager.withSessionRetry(
+          () => context.client.delete<void>(`/v1/staff-invites/${inviteId}`),
+          { method: "DELETE" },
+        ),
+      onSuccess: () => invalidateStaff(queryClient, businessId),
     }),
   );
 }

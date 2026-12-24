@@ -1089,6 +1089,67 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/staff-invites" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (auth.user.userRole !== "OWNER") {
+      sendError(response, 403, "FORBIDDEN", "Only an owner can list invites.");
+      return;
+    }
+    const items = [];
+    for (const [, invite] of staffInvites.entries()) {
+      if (invite.businessId === auth.user.businessId) {
+        items.push({
+          id: invite.id,
+          role: invite.role,
+          createdAt: invite.createdAt,
+          expiresAt: invite.expiresAt,
+          createdByName: invite.createdByName ?? auth.user.name ?? "Owner",
+        });
+      }
+    }
+    items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    sendJson(response, 200, {
+      data: items,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
+  const revokeInviteMatch = /^\/v1\/staff-invites\/([^/]+)$/.exec(path);
+  if (revokeInviteMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    if (auth.user.userRole !== "OWNER") {
+      sendError(
+        response,
+        403,
+        "FORBIDDEN",
+        "Only an owner can cancel invites.",
+      );
+      return;
+    }
+    const targetId = revokeInviteMatch[1];
+    let foundCode = null;
+    for (const [code, invite] of staffInvites.entries()) {
+      if (
+        invite.id === targetId &&
+        invite.businessId === auth.user.businessId
+      ) {
+        foundCode = code;
+        break;
+      }
+    }
+    if (foundCode) {
+      staffInvites.delete(foundCode);
+      response.writeHead(204);
+      response.end();
+      return;
+    }
+    sendError(response, 404, "NOT_FOUND", "Invite not found in this business.");
+    return;
+  }
+
   if (path === "/v1/staff-invites" && request.method === "POST") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -1099,16 +1160,21 @@ const server = createServer(async (request, response) => {
     const body = await readJson(request);
     sequence += 1;
     const code = `mock-invite-code-${String(sequence).padStart(8, "0")}`;
+    const inviteId = `invite-${sequence}`;
+    const createdAt = new Date().toISOString();
     const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
     staffInvites.set(code, {
+      id: inviteId,
       role: body.role,
       businessId: auth.user.businessId,
       businessName: auth.user.businessName,
       businessStatus: auth.user.businessStatus,
+      createdAt,
       expiresAt,
+      createdByName: auth.user.name ?? "Owner",
     });
     sendJson(response, 201, {
-      id: `invite-${sequence}`,
+      id: inviteId,
       code,
       role: body.role,
       expiresAt,

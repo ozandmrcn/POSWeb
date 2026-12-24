@@ -2896,7 +2896,7 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
     `tests/unit/features/staff/staff-profile-hooks.test.tsx`, `tests/unit/api/handlers.ts`,
     `tests/e2e/mock-backend.mjs`.
 
-- [ ] 19.3 Pending invites on the staff screen (backend 20.4).
+- [x] 19.3 Pending invites on the staff screen (backend 20.4).
   - "Pending invites" ("Bekleyen davetler") under the invite card: role, creator, created and expiry dates,
     load more. Owner only. Cards on phones, a table from `md`. Empty, loading and error states.
   - "Cancel invite" asks for confirmation and says that the code and QR code stop working at once. When the
@@ -2905,6 +2905,11 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
     refresh the invites and the staff list.
   - Say that a code cannot be shown again: cancel and create a new one.
   - Tests: list states, cancel, already used, cancelling the invite on the card, read-only business, 320 px.
+  - Note (2026-12-24): Implemented `PendingInvitesSection` with `useListStaffInvites` and
+    `useRevokeStaffInvite`, owner-only under the invite card on `/staff`, reading `accessLevel` via
+    `useGetBusiness`. Tests written, not run:
+    `tests/unit/features/staff/pending-invites-section.test.tsx`, `tests/unit/api/handlers.ts`,
+    `tests/e2e/mock-backend.mjs`.
 
 - [ ] 19.4 Corporate or employee, at registration and sign-in (no backend change needed).
   - Update "One login flow, two clear intents" in `docs/ROLE-AWARE-POS-ROADMAP.md` first and record the

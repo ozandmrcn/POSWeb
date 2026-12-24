@@ -25,6 +25,7 @@ import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import type { ApiError } from "@/lib/api/client";
 import type { StaffInvite, StaffMember } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useGetBusiness } from "@/features/businesses/hooks/use-get-business";
 import { useSessionState } from "@/lib/session/use-session-state";
 import {
   useListStaffMembers,
@@ -34,6 +35,7 @@ import {
   useChangeStaffRole,
 } from "../hooks/staff-profile-hooks";
 import { InviteShareCard } from "./invite-share-card";
+import { PendingInvitesSection } from "./pending-invites-section";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -89,6 +91,11 @@ export function StaffPageContent() {
   const list = useListStaffMembers({
     businessId: activeBusinessId,
     enabled: signedIn && Boolean(activeBusinessId),
+  });
+  const business = useGetBusiness(activeBusinessId ?? "", {
+    businessId: activeBusinessId,
+    enabled:
+      signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
   });
   const createInvite = useCreateStaffInvite({ businessId: activeBusinessId });
   const deactivate = useDeactivateStaffMember({ businessId: activeBusinessId });
@@ -275,6 +282,15 @@ export function StaffPageContent() {
               </div>
             )}
           </div>
+        )}
+
+        {me.data?.userRole === "OWNER" && (
+          <PendingInvitesSection
+            businessId={activeBusinessId}
+            activeInviteId={inviteSuccess?.id ?? null}
+            onInviteCancelled={() => setInviteSuccess(null)}
+            readOnly={business.data?.accessLevel === "READ_ONLY"}
+          />
         )}
       </section>
 
