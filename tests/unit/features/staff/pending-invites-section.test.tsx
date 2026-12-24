@@ -38,6 +38,7 @@ function renderSection(
 ) {
   const onInviteCancelled = vi.fn();
   const queryClient = createQueryClient();
+  queryClient.setDefaultOptions({ queries: { retry: false } });
   const view = render(
     <NextIntlClientProvider locale="en" messages={enMessages}>
       <QueryClientProvider client={queryClient}>

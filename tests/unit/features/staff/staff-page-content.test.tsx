@@ -53,9 +53,28 @@ vi.mock("@/features/auth/hooks/use-me", () => ({
   useMe: () => mockUseMe(),
 }));
 
+vi.mock("@/features/businesses/hooks/use-get-business", () => ({
+  useGetBusiness: () => ({
+    data: { accessLevel: "FULL" },
+    isLoading: false,
+    isError: false,
+  }),
+}));
+
 vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
   useListStaffMembers: () => mockUseListStaffMembers(),
   useCreateStaffInvite: () => mockUseCreateStaffInvite(),
+  useListStaffInvites: () => ({
+    data: { data: [], meta: { nextCursor: null, hasMore: false } },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  }),
+  useRevokeStaffInvite: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useDeactivateStaffMember: () => mockUseDeactivateStaffMember(),
   useReactivateStaffMember: () => mockUseReactivateStaffMember(),
   useChangeStaffRole: () => mockUseChangeStaffRole(),

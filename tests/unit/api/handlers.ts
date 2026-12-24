@@ -2645,6 +2645,8 @@ export const handlers = [
     });
   }),
   /* Staff/profile endpoints for the 3.1h hook tests. */
+  http.get(`${API_BASE}/v1/stations`, () => HttpResponse.json({ data: [] })),
+  http.get(`${API_BASE}/v1/stations`, () => HttpResponse.json({ data: [] })),
   http.get(`${API_BASE}/v1/staff-invites`, ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(

@@ -142,95 +142,8 @@ export function PendingInvitesSection({
         </div>
       ) : (
         <>
-          {/* Mobile cards */}
-          <ul className="mt-4 flex flex-col gap-3 md:hidden">
-            {items.map((invite) => (
-              <li
-                key={invite.id}
-                className="min-w-0 rounded-2xl border bg-background p-4"
-              >
-                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">
-                    {roleLabel(invite.role)}
-                  </span>
-                  <span className="text-sm text-muted-foreground break-words">
-                    {invite.createdByName}
-                  </span>
-                </div>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                  <div className="min-w-0">
-                    <dt className="text-muted-foreground">
-                      {t("columns.createdAt")}
-                    </dt>
-                    <dd>{formatDate(invite.createdAt, locale)}</dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="text-muted-foreground">
-                      {t("columns.expiresAt")}
-                    </dt>
-                    <dd>{formatDate(invite.expiresAt, locale)}</dd>
-                  </div>
-                </dl>
-                {!readOnly && (
-                  <div className="mt-4">
-                    {confirmId === invite.id ? (
-                      <div
-                        className="flex flex-col gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3"
-                        role="alertdialog"
-                        aria-label={t("confirmTitle")}
-                      >
-                        <p className="text-sm font-semibold">
-                          {t("confirmTitle")}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {t("confirmBody")}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="lg"
-                            disabled={revoke.isPending}
-                            onClick={() => void handleConfirmCancel(invite.id)}
-                          >
-                            {revoke.isPending
-                              ? t("cancelling")
-                              : t("confirmAction")}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="lg"
-                            disabled={revoke.isPending}
-                            onClick={() => setConfirmId(null)}
-                          >
-                            {t("keepAction")}
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="lg"
-                        className="w-full"
-                        onClick={() => {
-                          setActionError(null);
-                          setConfirmId(invite.id);
-                        }}
-                      >
-                        {t("cancelAction")}
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          {/* Tablet / desktop table */}
-          <div className="relative mt-4 hidden overflow-x-auto rounded-2xl border md:block">
-            <table className="w-full min-w-0 text-left text-sm">
+          <div className="relative mt-4 overflow-x-auto rounded-2xl border">
+            <table className="stack-table w-full min-w-0 text-left text-sm">
               <thead>
                 <tr className="border-b bg-accent/50">
                   <th
@@ -270,20 +183,32 @@ export function PendingInvitesSection({
               <tbody className="divide-y">
                 {items.map((invite) => (
                   <tr key={invite.id}>
-                    <td className="px-4 py-3 font-medium">
+                    <td
+                      data-label={t("columns.role")}
+                      className="px-4 py-3 font-medium"
+                    >
                       {roleLabel(invite.role)}
                     </td>
-                    <td className="px-4 py-3 break-words">
+                    <td
+                      data-label={t("columns.createdBy")}
+                      className="px-4 py-3 break-words"
+                    >
                       {invite.createdByName}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td
+                      data-label={t("columns.createdAt")}
+                      className="px-4 py-3 whitespace-nowrap"
+                    >
                       {formatDate(invite.createdAt, locale)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td
+                      data-label={t("columns.expiresAt")}
+                      className="px-4 py-3 whitespace-nowrap"
+                    >
                       {formatDate(invite.expiresAt, locale)}
                     </td>
                     {!readOnly && (
-                      <td className="px-4 py-3">
+                      <td data-row-actions className="px-4 py-3">
                         {confirmId === invite.id ? (
                           <div
                             className="flex flex-col gap-2"

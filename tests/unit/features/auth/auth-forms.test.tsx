@@ -65,6 +65,7 @@ vi.mock("@/features/auth/hooks/auth-client", async () => {
   const client = createApiClient({ baseUrl: "http://localhost:3000" });
   return {
     createSameOriginAuthClient: () => client,
+    createSameOriginAuthenticatedClient: () => client,
     sameOriginAuthClient: client,
   };
 });

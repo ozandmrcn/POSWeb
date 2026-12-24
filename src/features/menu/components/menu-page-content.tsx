@@ -187,7 +187,7 @@ export function MenuPageContent() {
     }
     if (legacyStation === "KITCHEN") return t("kitchen");
     if (legacyStation === "BAR") return t("bar");
-    return t("noStation");
+    return t("none");
   };
   const {
     data: prodListData,
@@ -321,7 +321,7 @@ export function MenuPageContent() {
           ...(prodEditor.categoryId
             ? { categoryId: prodEditor.categoryId }
             : {}),
-          stationId: prodEditor.stationId,
+          ...(prodEditor.stationId ? { stationId: prodEditor.stationId } : {}),
           trackStock: prodEditor.trackStock,
           ...(prodEditor.trackStock
             ? {

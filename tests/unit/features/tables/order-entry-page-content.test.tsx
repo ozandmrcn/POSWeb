@@ -108,6 +108,9 @@ vi.mock("@/features/tables/hooks/use-save-table-order", () => ({
 vi.mock("@/features/receipts/hooks/use-create-receipt", () => ({
   useCreateReceipt: () => ({ mutateAsync: createReceipt, isPending: false }),
 }));
+vi.mock("@/features/printing/components/bill-print-status-strip", () => ({
+  BillPrintStatusStrip: () => null,
+}));
 
 const SAVED_BILL = {
   id: "bill-1",
