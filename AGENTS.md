@@ -15,9 +15,24 @@ One Next.js project serves four surfaces:
 The web client only consumes the backend API. It never owns business rules, prices, VAT, roles,
 stock, receipt numbers or payment state.
 
+## Tests: write them, do not run them
+The owner runs and fixes the tests in a separate test session after all the work is done. Many sessions
+work at the same time, and each one running its own tests overloads the machine.
+- **Still write the tests.** Every code change ships with its unit and e2e tests in the same commit.
+- **Do not run** Vitest, Playwright, `npm run check`, `npm run e2e` or `npm run build`, not even for one
+  file, before a commit or in the background. Do not ask a subagent or another session to run them.
+- **Allowed:** `npm run lint`, `npm run format:check`, `npm run typecheck` and `npm run i18n:check`, once
+  at the end of the work.
+- Commit without test results. Write "tests written, not run" in the report and list the new or changed
+  test files, so the test session knows where to look. Never say that the tests pass.
+- **Exception:** the owner asks for a test run in the current session ("run the tests", "do the CI").
+  Then use the commands and rules below, and leave no test process running at the end.
+- This section overrides every other instruction in this file and in the project skills that says to run
+  tests, a build, a mutation check or a viewport check. Those apply only in a test session.
+
 ## Work fast without losing quality
 - **Match the process to the task.** A question or review needs no plan and no checks. A small fix needs
-  the related code, its test and `npm run check`. The full routine below is for `PLAN.md` items and
+  the related code and its test. The full routine below is for `PLAN.md` items and
   new features.
 - **Search the large files; never read them whole.** Together they would fill most of a context window.
 
@@ -30,7 +45,7 @@ stock, receipt numbers or payment state.
   | `docs/OVERNIGHT-LOG.md` | 75 KB | history only; skip unless asked |
   | `messages/*.json`, `tests/unit/api/handlers.ts`, `tests/e2e/mock-backend.mjs`, `bills-page-content.tsx` | 2,300–4,600 lines | search the namespace, route or component |
 - **Start from the code map** (see Structure), then read the closest existing example and copy its pattern.
-- **Test narrowly while working, fully before the commit:** one unit file with
+- **In a test session, test narrowly first, then fully:** one unit file with
   `npm test -- <path>`, one spec with `npm run e2e -- <spec>`, then `npm run check` once at the end.
 - **Run independent commands at the same time.** Never run `build` next to `typecheck` or another build:
   they share `.next`.
@@ -115,7 +130,7 @@ stock, receipt numbers or payment state.
   `test:`, `refactor:`, `ci:`, `build:`, `style:`.
 - Stage files explicitly and review `git diff --cached` before committing. Never commit `.env*`
   (except `.env.example`), keys, tokens or dumps.
-- Run the pre-commit checks (see Commands). If a check could not be run, report it.
+- Run the static checks (see Tests). Tests and the build run only in a test session.
 - Work on the branch you were given. Never rewrite history or force-push `main`; add a new commit.
 
 ## Scope
@@ -415,7 +430,7 @@ projects cover four of these viewports; the report must say which viewports were
     (1024x768) and desktop (1280x800), against `tests/e2e/mock-backend.mjs`. Route handlers run on the
     server where browser MSW cannot intercept, so a feature that needs a new endpoint extends the mock
     backend. CI never needs the real backend.
-  - Prove each new test can fail: apply one temporary mutation, see the test fail, restore, and record it.
+  - In a test session, prove each new test can fail: apply one temporary mutation, see the test fail, restore, and record it.
 - Mandatory coverage: auth states, role visibility, access levels (`FULL`/`READ_ONLY`/`NONE`), error
   mapping, both locales render, both themes, and no horizontal overflow at 320 px.
 - Comments are plentiful, professional and in English. Explain the *why* and how the pieces connect,
@@ -456,7 +471,7 @@ details. Never write "verified" for something that only ran against mocks; say "
   protected so a red CI blocks merging. No `deploy.yml`. No merge while CI is red.
 
 ## Definition of done
-1. The pre-commit checks pass (see Commands) and e2e passes for UI changes.
+1. The static checks pass. Tests are written, and reported as not run unless this is a test session.
 2. New behavior has tests, and the UI was checked at the mandatory viewports in both locales and both
    themes, with role and read-only states covered.
 3. The item is checked off in `PLAN.md` with a note in the report format above.
@@ -484,7 +499,7 @@ Run from the repo root.
 - Generate API types from `docs/openapi.json`: `npm run api:types`
 - Check translation key parity: `npm run i18n:check`
 
-Pre-commit list for code changes: `npm run check -- --build` (it covers lint with zero warnings,
+Full list for a test session: `npm run check -- --build` (it covers lint with zero warnings,
 `format:check`, `typecheck`, `i18n:check`, unit tests and the build), plus `npm run e2e` when UI changed.
 Docs-only changes need `npm run format:check`.
 
