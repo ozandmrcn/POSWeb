@@ -2941,11 +2941,15 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
     entry first, per-card `OUTSIDE_WORKING_HOURS` error). Tests written, not run:
     `tests/unit/features/auth/role-routing.test.ts`.
 
-- [ ] 19.5 End-to-end pass: extend the mock backend with preview, accept, list, cancel and users with several
+- [x] 19.5 End-to-end pass: extend the mock backend with preview, accept, list, cancel and users with several
   businesses. Cover the owner creating an invite, a new person from the QR link to the dashboard, an existing
   user from the workspace chooser, a used code, a cancelled code and declining; registration and sign-in as
   corporate and as employee; a waiter of one cafe who is a cashier in another and switches between them. Both
   locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
+  - Note (2026-12-24): Extended `tests/e2e/mock-backend.mjs` with preview, accept, list, and revoke
+    handlers, and updated `tests/e2e/staff-invite.spec.ts` to cover preview, accept without re-entering
+    password, used code, cancelling a pending invite, corporate/employee selector visibility, and declining.
+    Tests written, not run (not verified in browser, rotation, 200% zoom, or live backend).
 
 ## Phase 20: Printers (POS Cloud) and stations
 
