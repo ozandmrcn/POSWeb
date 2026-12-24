@@ -1493,6 +1493,26 @@
     "success": "Invite redeemed. You are now part of this cafe workspace.",
     "generic": "Failed to redeem invite. Please try again."
   },
+  "ImageCrop": {
+    "title": "Adjust photo",
+    "hint": "Drag and zoom. The bright area is what will be shown. Nothing is sent until you save.",
+    "frameLabel": "Photo position. Drag, or use the arrow keys.",
+    "zoom": "Zoom",
+    "reset": "Reset",
+    "previewTitle": "How it will look",
+    "previewOrder": "Order screen",
+    "previewQrMenu": "QR menu",
+    "previewList": "Lists",
+    "previewProfile": "Profile",
+    "chooseOther": "Other photo",
+    "save": "Save",
+    "saving": "Saving…",
+    "close": "Close without saving",
+    "edit": "Edit",
+    "delete": "Delete photo",
+    "sourceTooLarge": "The photo is too large (maximum 25 MiB).",
+    "storedUnavailable": "The current photo could not be opened for editing. Try again or upload a new one."
+  },
   "MenuPage": {
     "title": "Menu management",
     "body": "Create and manage categories and products. Owners and cashiers can add, edit and activate/deactivate items; waiters have read-only access.",

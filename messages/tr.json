@@ -1493,6 +1493,26 @@
     "success": "Davet kullanıldı. Artık bu cafe çalışma alanının bir parçasısınız.",
     "generic": "Davet başarısız oldu. Lütfen tekrar deneyin."
   },
+  "ImageCrop": {
+    "title": "Fotoğrafı ayarla",
+    "hint": "Sürükleyip yakınlaştırın. Parlak alan aynen görünür. Kaydetmeden gönderilmez.",
+    "frameLabel": "Fotoğrafın konumu. Sürükleyin veya ok tuşlarını kullanın.",
+    "zoom": "Yakınlaştırma",
+    "reset": "Sıfırla",
+    "previewTitle": "Böyle görünecek",
+    "previewOrder": "Sipariş ekranı",
+    "previewQrMenu": "QR menü",
+    "previewList": "Listeler",
+    "previewProfile": "Profil",
+    "chooseOther": "Başka foto",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor…",
+    "close": "Kaydetmeden kapat",
+    "edit": "Düzenle",
+    "delete": "Fotoğrafı sil",
+    "sourceTooLarge": "Fotoğraf çok büyük (en fazla 25 MiB).",
+    "storedUnavailable": "Mevcut fotoğraf düzenlemek için açılamadı. Tekrar deneyin veya yeni bir fotoğraf yükleyin."
+  },
   "MenuPage": {
     "title": "Menü yönetimi",
     "body": "Kategorileri ve ürünleri oluşturun ve yönetin. Sahipler ve kasiyerler ekleyebilir, düzenleyebilir ve öğeleri aktif/pasif yapabilir; garsonların salt okunur erişimi vardır.",

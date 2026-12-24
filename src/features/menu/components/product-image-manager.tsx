@@ -3,7 +3,9 @@
  *
  * Provides the full product image workflow inside the product editor:
  * - Shows the current image (or placeholder when null) via ProductImage
- * - Upload with client-side type/size validation (JPEG/PNG/WebP, 2 MiB)
+ * - Every upload goes through the crop screen first (JPEG/PNG/WebP); nothing is
+ *   sent before the user saves the crop
+ * - Crop the current photo again without choosing a new file
  * - Delete the current image
  * - Set a default image from the shared library
  * - Generate an AI preview and confirm it
@@ -12,20 +14,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ImageOff,
   Image as ImageIcon,
+  Crop as CropIcon,
   Trash2,
   Sparkles,
   Check,
   Loader2,
 } from "lucide-react";
-import {
-  validateImageFile,
-  validateImageFileAsync,
-  resizeImageFile,
-} from "@/lib/image-utils";
+import { usePhotoCrop, type PhotoError } from "@/lib/use-photo-crop";
+import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { ProductImage } from "@/components/product-image";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
@@ -63,8 +63,9 @@ export function ProductImageManager({
   onImageChange,
 }: ProductImageManagerProps) {
   const t = useTranslations("MenuPage");
+  const cropT = useTranslations("ImageCrop");
+  const locale = useLocale();
 
-  const [uploadError, setUploadError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [setDefaultError, setSetDefaultError] = useState<string | null>(null);
   const [generateError, setGenerateError] = useState<string | null>(null);
@@ -87,6 +88,14 @@ export function ProductImageManager({
   const generateMutate = useGenerateProductImage({ businessId });
   const confirmMutate = useConfirmProductImageFromPreview({ businessId });
 
+  const photo = usePhotoCrop(async (file) => {
+    const result = await uploadMutate.mutateAsync({ productId, file });
+    if (result?.imageUrl) {
+      onImageChange?.(result.imageUrl as unknown as string);
+    }
+  });
+  const uploadError = photo.error && photoErrorText(photo.error);
+
   const { data: defaultImagesData, isLoading: defaultImagesLoading } =
     useListDefaultProductImages({ businessId, enabled: showDefaultPicker });
 
@@ -100,24 +109,27 @@ export function ProductImageManager({
     });
   }, [selectedDefaultImage]);
 
-  function handleUploadError(err: unknown): string {
-    const apiErr = err as { status?: number; code?: string };
-    if (apiErr?.status === 503 || apiErr?.code === "FEATURE_DISABLED") {
-      return t("imageFeatureDisabled");
+  function photoErrorText(kind: PhotoError): string {
+    switch (kind) {
+      case "disabled":
+        return t("imageFeatureDisabled");
+      case "size":
+        return t("imageTooLarge");
+      case "type":
+        return t("imageInvalidType");
+      case "empty":
+        return t("imageEmptyFile");
+      case "corrupt":
+        return t("imageCorruptFile");
+      case "heic":
+        return t("imageHeicUnsupported");
+      case "sourceSize":
+        return cropT("sourceTooLarge");
+      case "stored":
+        return cropT("storedUnavailable");
+      default:
+        return t("imageUploadFailed");
     }
-    if (apiErr?.status === 413 || apiErr?.code === "IMAGE_TOO_LARGE") {
-      return t("imageTooLarge");
-    }
-    if (apiErr?.status === 415 || apiErr?.code === "UNSUPPORTED_IMAGE_TYPE") {
-      return t("imageInvalidType");
-    }
-    if (apiErr?.code === "EMPTY_IMAGE_FILE") {
-      return t("imageEmptyFile");
-    }
-    if (apiErr?.code === "INVALID_IMAGE_FILE") {
-      return t("imageCorruptFile");
-    }
-    return t("imageUploadFailed");
   }
 
   function handleDeleteError(err: unknown): string {
@@ -156,45 +168,6 @@ export function ProductImageManager({
       return t("imageFeatureDisabled");
     }
     return t("imageConfirmFailed");
-  }
-
-  async function onFileSelect(file: File) {
-    setUploadError(null);
-    const validation = validateImageFile(file);
-    if (!validation.ok) {
-      setUploadError(
-        validation.reason === "type"
-          ? t("imageInvalidType")
-          : validation.reason === "size"
-            ? t("imageTooLarge")
-            : validation.reason === "empty"
-              ? t("imageEmptyFile")
-              : validation.reason === "heic"
-                ? t("imageHeicUnsupported")
-                : t("imageUploadFailed"),
-      );
-      return;
-    }
-
-    // Async validation for corrupt images
-    const asyncValidation = await validateImageFileAsync(file);
-    if (!asyncValidation.ok) {
-      setUploadError(t("imageCorruptFile"));
-      return;
-    }
-
-    try {
-      const resized = await resizeImageFile(file, 1200, 900);
-      const result = await uploadMutate.mutateAsync({
-        productId,
-        file: resized,
-      });
-      if (result?.imageUrl) {
-        onImageChange?.(result.imageUrl as unknown as string);
-      }
-    } catch (err) {
-      setUploadError(handleUploadError(err));
-    }
   }
 
   async function onDelete() {
@@ -263,11 +236,11 @@ export function ProductImageManager({
   }
 
   return (
-    <div className="grid gap-4">
-      <div className="flex items-center justify-between">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-lg font-semibold">{t("imageSectionTitle")}</h3>
         {canWrite && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {/* Default image picker */}
             <Dialog
               open={showDefaultPicker}
@@ -347,19 +320,36 @@ export function ProductImageManager({
                             <p className="mt-1 text-sm text-muted-foreground">
                               {selectedDefaultImage.nameTr}
                             </p>
-                            <Button
-                              type="button"
-                              size="lg"
-                              className="mt-3"
-                              onClick={() =>
-                                void onSetDefault(selectedDefaultImage)
-                              }
-                              disabled={setDefaultMutate.isPending}
-                            >
-                              {setDefaultMutate.isPending
-                                ? t("imageApplyingDefault")
-                                : t("imageApplyDefault")}
-                            </Button>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="lg"
+                                disabled={setDefaultMutate.isPending}
+                                onClick={() => {
+                                  void photo.edit(
+                                    selectedDefaultImage.imageUrl,
+                                  );
+                                  setShowDefaultPicker(false);
+                                  setSelectedDefaultImage(null);
+                                }}
+                              >
+                                <CropIcon aria-hidden="true" />
+                                {cropT("edit")}
+                              </Button>
+                              <Button
+                                type="button"
+                                size="lg"
+                                onClick={() =>
+                                  void onSetDefault(selectedDefaultImage)
+                                }
+                                disabled={setDefaultMutate.isPending}
+                              >
+                                {setDefaultMutate.isPending
+                                  ? t("imageApplyingDefault")
+                                  : t("imageApplyDefault")}
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       )}
@@ -476,13 +466,16 @@ export function ProductImageManager({
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) =>
-                e.target.files?.[0] && onFileSelect(e.target.files[0])
-              }
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                // Allows choosing the same file again after a cancel.
+                e.target.value = "";
+                if (file) void photo.pick(file);
+              }}
               className="absolute inset-0 opacity-0 cursor-pointer"
               aria-label={t("imageUploadAria")}
             />
-            <div className="absolute inset-0 flex items-end justify-between p-2 pointer-events-none">
+            <div className="absolute inset-0 flex flex-wrap items-end gap-2 p-2 pointer-events-none">
               <span className="pointer-events-auto">
                 <Button
                   variant="default"
@@ -493,7 +486,7 @@ export function ProductImageManager({
                     input.type = "file";
                     input.accept = "image/jpeg,image/png,image/webp";
                     input.onchange = () =>
-                      input.files?.[0] && onFileSelect(input.files[0]);
+                      input.files?.[0] && void photo.pick(input.files[0]);
                     input.click();
                   }}
                 >
@@ -503,9 +496,28 @@ export function ProductImageManager({
               </span>
               {currentImageUrl && (
                 <Button
+                  variant="secondary"
+                  size="sm"
+                  className="pointer-events-auto"
+                  onClick={() => void photo.edit(currentImageUrl)}
+                  disabled={photo.isOpening}
+                >
+                  {photo.isOpening ? (
+                    <Loader2 className="size-4 mr-1 animate-spin" />
+                  ) : (
+                    <CropIcon className="size-4 mr-1" />
+                  )}
+                  {cropT("edit")}
+                </Button>
+              )}
+              {currentImageUrl && (
+                <Button
                   variant="destructive"
                   size="sm"
-                  className="opacity-90 hover:opacity-100"
+                  // Without its own pointer events the click would fall through
+                  // to the file input that covers the photo.
+                  className="pointer-events-auto ml-auto bg-background/90"
+                  aria-label={cropT("delete")}
                   onClick={onDelete}
                   disabled={deleteMutate.isPending}
                 >
@@ -521,7 +533,7 @@ export function ProductImageManager({
         )}
       </div>
 
-      {(uploadError ||
+      {((!photo.source && uploadError) ||
         deleteError ||
         setDefaultError ||
         generateError ||
@@ -535,6 +547,29 @@ export function ProductImageManager({
             generateError ||
             confirmError
           }
+        />
+      )}
+
+      {photo.source && (
+        <ImageCropDialog
+          source={photo.source}
+          aspect={4 / 3}
+          maxWidth={1200}
+          previews={[
+            // The order screen card, the lists and the public QR menu.
+            { label: cropT("previewOrder"), className: "h-24 w-32 rounded-lg" },
+            { label: cropT("previewQrMenu"), className: "size-24 rounded-2xl" },
+            {
+              label: cropT("previewList"),
+              className: "h-[2.625rem] w-14 rounded-lg",
+            },
+          ]}
+          error={uploadError}
+          isOpening={photo.isOpening}
+          isSaving={photo.isSaving}
+          onPickFile={(file) => void photo.pick(file)}
+          onSave={(render) => void photo.save(render)}
+          onCancel={photo.cancel}
         />
       )}
 
@@ -554,7 +589,7 @@ export function ProductImageManager({
             {previewExpiresAt && (
               <div className="text-xs text-muted-foreground">
                 {t("imagePreviewExpires", {
-                  expiresAt: new Date(previewExpiresAt).toLocaleString(),
+                  expiresAt: new Date(previewExpiresAt).toLocaleString(locale),
                 })}
               </div>
             )}
@@ -567,6 +602,19 @@ export function ProductImageManager({
               onClick={() => setShowGeneratePreview(false)}
             >
               {t("cancel")}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (!previewUrl) return;
+                setShowGeneratePreview(false);
+                void photo.edit(previewUrl);
+              }}
+              disabled={confirmMutate.isPending || !previewUrl}
+            >
+              <CropIcon className="size-4 mr-1" />
+              {cropT("edit")}
             </Button>
             <Button
               size="sm"
