@@ -53,32 +53,30 @@ The web client already has the following relevant pieces:
 
 ### One login flow, two clear intents
 
-Add a translated intent selector to the existing login surface:
+Add a shared translated intent selector to both the login and registration surfaces (D19):
 
-1. **Business owner**: “I manage a business.”
-2. **Staff member**: “I work at a business.”
+1. **Corporate**: “I own or manage a cafe and want to set up or manage my business.”
+2. **Employee**: “I work at a cafe and want to join with an invite or open my shift.”
 
-Both options call the same `/api/auth/login` proxy with the existing `{ email, password }` body. The
-selection is not sent to the backend, is not stored as a role, and is discarded after routing.
+Both options call the exact same `/api/auth/login` or `/v1/auth/register` endpoints without sending
+the choice in the request body. The last choice is remembered on the device as a plain UI preference
+(never a role, tenant id, or token) so it survives a reload before the first business exists.
 
-After login, the client reads the returned token context and then calls `GET /v1/auth/me`:
+After login (or registration auto-login), the client filters the returned `businesses` list by the
+selected group (`corporate` -> `OWNER`, `employee` -> `CASHIER` / `WAITER`):
 
-- `businessId = null`: show the existing workspace setup flow. The user must create a business or
-  choose an available workspace before POS tools render.
-- `userRole = OWNER`: enter the owner command center. Owner-only applications such as Staff,
-  Subscription and business Settings become available.
-- `userRole = CASHIER`: enter the cashier work center. Payment, bill, catalog, report and receipt
-  actions remain subject to backend authorization and access level.
-- `userRole = WAITER`: enter the waiter work center. The UI emphasizes floor and order work and does
-  not expose payment, staff-management or owner settings as actionable tools.
-- More than one membership: show the explicit business chooser and use
-  `POST /v1/auth/switch-business`. Switching must adopt the returned tokens and clear tenant-scoped
-  query and client state before rendering the new workspace. The role is recalculated from the new
-  active membership.
+- Exactly **one** matching membership: open `/dashboard` for that business, calling
+  `POST /v1/auth/switch-business` first when another business is currently active. If switching fails
+  (for example `403 OUTSIDE_WORKING_HOURS`), open the workspace chooser `/signed-in`.
+- **Several** matching memberships: open `/signed-in` showing that group first, with a visible switch
+  to the other group and its count.
+- **No** matching memberships: open `/signed-in`. For `corporate`, show “Create your business” first;
+  for `employee`, show invite code entry and QR scanning first with “Open my own business” as the
+  secondary action.
 
-If a user selects “staff” but the backend says `OWNER`, the client must follow the backend and may
-show a neutral explanation. It must never downgrade an owner or grant a staff account extra access
-based on the selector.
+A visitor with a pending invite is never asked for the choice: invite pages always continue as
+employee. Selecting the wrong group never blocks sign-in, never hides the other group, and never
+grants or removes permissions — role and access always come from the backend membership.
 
 ### Separate staff workspace from owner staff management
 

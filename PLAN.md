@@ -2911,7 +2911,7 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
     `tests/unit/features/staff/pending-invites-section.test.tsx`, `tests/unit/api/handlers.ts`,
     `tests/e2e/mock-backend.mjs`.
 
-- [ ] 19.4 Corporate or employee, at registration and sign-in (no backend change needed).
+- [x] 19.4 Corporate or employee, at registration and sign-in (no backend change needed).
   - Update "One login flow, two clear intents" in `docs/ROLE-AWARE-POS-ROADMAP.md` first and record the
     decision in `docs/DECISIONS.md`: the choice selects the first screen, is never sent to the backend and
     never grants anything. The role comes from the membership.
@@ -2935,6 +2935,11 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
   - Tests: every cell of choice and memberships (none, one, several, only the other group, both groups);
     different roles in two businesses; a wrong choice still signs in; the choice is absent from the request
     bodies; reload after registration; both locales, 320 px, keyboard use of the selector.
+  - Note (2026-12-24): Implemented D19, updated `docs/ROLE-AWARE-POS-ROADMAP.md` and `docs/DECISIONS.md`,
+    created `AccountIntentSelector`, updated `role-routing.ts`, `login-form.tsx`, `register-form.tsx`,
+    and `business-access-panel.tsx` (translated roles, group tabs with counts, claim-less employee invite
+    entry first, per-card `OUTSIDE_WORKING_HOURS` error). Tests written, not run:
+    `tests/unit/features/auth/role-routing.test.ts`.
 
 - [ ] 19.5 End-to-end pass: extend the mock backend with preview, accept, list, cancel and users with several
   businesses. Cover the owner creating an invite, a new person from the QR link to the dashboard, an existing

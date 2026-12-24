@@ -906,7 +906,20 @@
       "active": "Aktif çalışma alanı",
       "retry": "Tekrar dene",
       "joinBody": "Bir kafede mi çalışıyorsunuz? Size verilen davet koduyla veya QR kodla katılın.",
-      "joinAction": "Davetle katıl"
+      "joinAction": "Davetle katıl",
+      "openOwnBusiness": "Kendi işletmemi aç",
+      "employeeSetupTitle": "Kafenize katılın",
+      "employeeSetupBody": "Yöneticinizin verdiği davet kodunu girin veya QR kodu okutun.",
+      "groupCorporate": "Kurumsal ({count})",
+      "groupEmployee": "Çalışan ({count})",
+      "groupEmptyCorporate": "Henüz sahip olduğunuz bir işletme yok.",
+      "groupEmptyEmployee": "Henüz personel olarak katıldığınız bir kafe yok.",
+      "outsideWorkingHours": "Bu işletme şu anda çalışma saatleri dışında.",
+      "roles": {
+        "OWNER": "Sahip",
+        "CASHIER": "Kasiyer",
+        "WAITER": "Garson"
+      }
     },
     "guard": {
       "loading": "Çalışma alanınız kontrol ediliyor…",
@@ -954,12 +967,16 @@
       "registerLink": "Hesap oluşturun",
       "forgotPasswordLink": "Parolanızı mı unuttunuz?",
       "accountCreated": "Hesap oluşturuldu. Lütfen giriş yapın.",
-      "intentLabel": "Burada ne yapmak istiyorsunuz?",
+      "intentLabel": "POSWeb'i nasıl kullanacaksınız?",
       "intent": {
-        "owner": "Bir işletmeyi yönetiyorum",
-        "staff": "Bir işletmede çalışıyorum"
+        "corporate": "Kurumsal",
+        "employee": "Çalışan"
       },
-      "intentHint": "Bu seçim sonraki ekranı şekillendirmeye yardımcı olur. Erişiminiz her zaman hesabınız ve aktif işletmeniz tarafından belirlenir."
+      "intentDescription": {
+        "corporate": "Bir kafe sahibi veya yöneticisiyim.",
+        "employee": "Bir kafede personel olarak çalışıyorum."
+      },
+      "intentHint": "Bu seçim yalnızca ilk ekranı belirler. Rolünüz her zaman üyeliğinizden gelir."
     },
     "register": {
       "title": "Hesap oluştur",

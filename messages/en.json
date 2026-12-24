@@ -906,7 +906,20 @@
       "active": "Active workspace",
       "retry": "Try again",
       "joinBody": "Do you work at a cafe? Join it with the invite code or QR code you were given.",
-      "joinAction": "Join with an invite"
+      "joinAction": "Join with an invite",
+      "openOwnBusiness": "Open my own business",
+      "employeeSetupTitle": "Join your cafe",
+      "employeeSetupBody": "Enter the invite code or scan the QR code your manager gave you.",
+      "groupCorporate": "Corporate ({count})",
+      "groupEmployee": "Employee ({count})",
+      "groupEmptyCorporate": "You do not own a business yet.",
+      "groupEmptyEmployee": "You have not joined a cafe as staff yet.",
+      "outsideWorkingHours": "This business is outside its working hours right now.",
+      "roles": {
+        "OWNER": "Owner",
+        "CASHIER": "Cashier",
+        "WAITER": "Waiter"
+      }
     },
     "guard": {
       "loading": "Checking your workspace…",
@@ -954,12 +967,16 @@
       "registerLink": "Create an account",
       "forgotPasswordLink": "Forgot your password?",
       "accountCreated": "Account created. Please sign in.",
-      "intentLabel": "What brings you here?",
+      "intentLabel": "How will you use POSWeb?",
       "intent": {
-        "owner": "I manage a business",
-        "staff": "I work at a business"
+        "corporate": "Corporate",
+        "employee": "Employee"
       },
-      "intentHint": "This helps shape the next screen. Your access always comes from your account and active business."
+      "intentDescription": {
+        "corporate": "I own or manage a cafe.",
+        "employee": "I work at a cafe as staff."
+      },
+      "intentHint": "This only chooses the first screen. Your role always comes from your membership."
     },
     "register": {
       "title": "Create account",
