@@ -53,6 +53,7 @@ function groupSpans(count: number): CSSProperties {
 
 export function TableGroupCard({
   tables,
+  area,
   bill,
   durationAsOf,
   showOptions,
@@ -61,6 +62,8 @@ export function TableGroupCard({
 }: {
   /** The members, in the order of the group. */
   tables: readonly Table[];
+  /** Areas of the members; left out where the tab already says it. */
+  area?: string | null;
   bill: Bill | undefined;
   /** When the bill's `openDurationSeconds` was received (epoch ms). */
   durationAsOf: number;
@@ -101,6 +104,15 @@ export function TableGroupCard({
           </button>
         )}
       </div>
+
+      {area && (
+        <p
+          data-table-area
+          className="-mt-1 truncate text-sm font-medium text-muted-foreground"
+        >
+          {area}
+        </p>
+      )}
 
       <div className="flex min-w-0 items-center justify-between gap-3">
         {bill ? (

@@ -62,6 +62,15 @@ vi.mock("@/features/tables/hooks/use-list-tables", () => ({
   useListTables: () => mockUseListTables(),
 }));
 
+// Areas have their own tests (area-tabs.test.tsx); this cafe has none.
+vi.mock("@/features/tables/hooks/use-list-table-areas", () => ({
+  useListTableAreas: () => ({
+    data: { data: [], meta: { nextCursor: null, hasMore: false } },
+    isLoading: false,
+    isError: false,
+  }),
+}));
+
 vi.mock("@/features/bills/hooks/use-list-bills", () => ({
   useListBills: () => mockUseListBills(),
 }));

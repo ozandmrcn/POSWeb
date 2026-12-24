@@ -2785,7 +2785,7 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
     Tests written, not run: `table-area-hooks`, `may-user`, `area-permissions-editor`; adapted: `table-linking`,
     `tables-page-content`, `order-entry-page-content`. Not verified: live backend.
 
-- [ ] 18.3 Area tabs on the floor.
+- [x] 18.3 Area tabs on the floor.
   - Document the tabs in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
   - Tabs: "All" first when it applies, then the areas in backend order, each with its table count. An
     area without tables stays visible with an empty state.
@@ -2803,6 +2803,11 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
     targets, selected state not by color alone, keyboard and screen reader support. Long names shorten.
   - Tests: no areas, mixed, all assigned, areas without tables; the last table without an area is
     assigned while "All" is open; deleted area in the URL; group across two areas.
+  - Note (2026-12-24): rules in `floor-areas.ts`, row in `area-tabs.tsx`, address in `use-floor-area.ts` (carried by
+    the order, payment and "…" menu links). Decided here: area names on cards only once an area exists; sales
+    without a table lead every tab; a group across areas names them inside an area too. Brief updated first.
+    Tests written, not run: `floor-areas`, `area-tabs`, `floor-area-return`, `order-entry-page-content`. Not
+    verified: a browser at any viewport, live backend.
 
 - [ ] 18.4 Manage areas and assign tables.
   - An "Areas" ("Salonlar") section in Settings, with a "Manage areas" ("Salonları yönet") shortcut on the

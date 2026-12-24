@@ -57,6 +57,7 @@ import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
+import { useFloorArea } from "../hooks/use-floor-area";
 import { isSaleBill, saleName, saleRouteId, saleTypeOf } from "../order-target";
 import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
 import { KitchenTicketView } from "./kitchen-ticket-view";
@@ -112,6 +113,7 @@ export function TableBillActionsMenu({
   const t = useTranslations("TablesPage");
   const locale = useLocale();
   const router = useRouter();
+  const { withArea } = useFloorArea();
   const [view, setView] = useState<MenuView>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -211,7 +213,9 @@ export function TableBillActionsMenu({
       disabled: !hasItems,
       onClick: () => {
         onOpenChange(false);
-        router.push(`/tables/${table?.id ?? saleRouteId(bill.id)}/pay`);
+        router.push(
+          withArea(`/tables/${table?.id ?? saleRouteId(bill.id)}/pay`),
+        );
       },
     },
     {

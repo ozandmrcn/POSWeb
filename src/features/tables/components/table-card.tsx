@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export function TableCard({
   table,
+  area,
   bill,
   durationAsOf,
   showOptions,
@@ -24,6 +25,8 @@ export function TableCard({
   onOptions,
 }: {
   table: Pick<Table, "name" | "isActive"> & { seats?: unknown };
+  /** Area line under the name; left out where the tab already says it. */
+  area?: string | null;
   bill: Bill | undefined;
   /** When the bill's `openDurationSeconds` was received (epoch ms). */
   durationAsOf: number;
@@ -65,6 +68,14 @@ export function TableCard({
           <h3 className="line-clamp-2 font-heading text-lg leading-tight font-semibold break-words">
             {table.name}
           </h3>
+          {area && (
+            <p
+              data-table-area
+              className="mt-0.5 truncate text-sm font-medium text-muted-foreground"
+            >
+              {area}
+            </p>
+          )}
           {opener && (
             <p className="mt-0.5 truncate text-sm text-muted-foreground">
               {opener}

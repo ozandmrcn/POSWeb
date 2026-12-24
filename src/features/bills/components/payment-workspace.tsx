@@ -34,6 +34,7 @@ import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
 import { mayUser } from "@/features/permissions/may-user";
 import { LinkedTableNames } from "@/features/tables/components/linked-table-names";
+import { useFloorArea } from "@/features/tables/hooks/use-floor-area";
 import { useOrderTarget } from "@/features/tables/hooks/use-order-target";
 import { parseOrderTarget } from "@/features/tables/order-target";
 import { useRouter } from "@/i18n/navigation";
@@ -87,6 +88,7 @@ export function PaymentWorkspace({
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const enabled = signedIn && Boolean(businessId);
+  const { withArea } = useFloorArea();
   const { receiptActions, discounts } = useLocalLauncherSettings();
   const target = useOrderTarget(parseOrderTarget(tableId), {
     businessId,
@@ -130,9 +132,9 @@ export function PaymentWorkspace({
     setHistory([]);
     setEntry("");
     setConfirmLeave(false);
-    if (result?.bill.status === "CLOSED") router.replace("/tables");
+    if (result?.bill.status === "CLOSED") router.replace(withArea("/tables"));
     else if (variant === "dialog") router.back();
-    else router.replace(`/tables/${tableId}/order`);
+    else router.replace(withArea(`/tables/${tableId}/order`));
   };
   const requestLeave = () => {
     if (saving) return;
@@ -207,9 +209,9 @@ export function PaymentWorkspace({
       setResult(settled);
       if (settled.receipt) setReceipt(settled.receipt);
       if (options.print) return;
-      if (options.close) router.replace("/tables");
+      if (options.close) router.replace(withArea("/tables"));
       else if (variant === "dialog") router.back();
-      else router.replace(`/tables/${tableId}/order`);
+      else router.replace(withArea(`/tables/${tableId}/order`));
     } catch (failure) {
       setError(t(settleErrorKey(failure)));
     }

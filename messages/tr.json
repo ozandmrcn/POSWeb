@@ -1224,6 +1224,14 @@
     }
   },
   "TablesPage": {
+    "allAreas": "Tümü",
+    "noArea": "Salonsuz",
+    "areaTabs": "Salonlar",
+    "areaTab": "{name}, {count} masa",
+    "areasError": "Salonlar yüklenemedi.",
+    "areasErrorBody": "Bütün masalar gösteriliyor. Servise devam edebilirsiniz.",
+    "areaEmptyTitle": "Bu salonda masa yok",
+    "areaEmptyBody": "Bu salona ayarlardan masa eklenebilir.",
     "loading": "Salon yükleniyor…",
     "error": "Salon yüklenemedi.",
     "errorBody": "Çalışma alanını yenileyip tekrar deneyin.",

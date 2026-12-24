@@ -47,6 +47,7 @@ import type { Receipt } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useSessionState } from "@/lib/session/use-session-state";
+import { useFloorArea } from "../hooks/use-floor-area";
 import { useListTables } from "../hooks/use-list-tables";
 import { useOrderTarget } from "../hooks/use-order-target";
 import { useSaveTableOrder } from "../hooks/use-save-table-order";
@@ -110,6 +111,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const enabled = signedIn && Boolean(businessId);
+  const { withArea } = useFloorArea();
   const { barcodeEnabled, receiptActions } = useLocalLauncherSettings();
 
   const routeTarget = parseOrderTarget(tableId);
@@ -315,7 +317,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
         // This page can stay mounted; the next new sale must start empty.
         setOpenedBillId(null);
         setSheetOpen(false);
-        router.replace(`/tables/${saleRouteId(saved.id)}/order`);
+        router.replace(withArea(`/tables/${saleRouteId(saved.id)}/order`));
         return;
       }
       setNotice({ variant: "success", text: t("saved") });
@@ -374,7 +376,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       onSave={() => void handleSave()}
       onContinueToPayment={
         canPay && bill && bill.items.length > 0 && !dirty
-          ? () => router.push(`/tables/${tableId}/pay`)
+          ? () => router.push(withArea(`/tables/${tableId}/pay`))
           : undefined
       }
     />
@@ -393,7 +395,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           className="rounded-2xl"
           aria-label={t("back")}
           disabled={saving}
-          onClick={() => leaveTo("/tables")}
+          onClick={() => leaveTo(withArea("/tables"))}
         >
           <ArrowLeft aria-hidden="true" className="size-6" />
         </Button>
@@ -609,7 +611,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
             setNotice({ variant: "error", text: t("printError") })
           }
           // Moving, transferring or cancelling frees this table: back to the floor.
-          onActionComplete={() => router.push("/tables")}
+          onActionComplete={() => router.push(withArea("/tables"))}
         />
       )}
       <ReceiptPrintSheet receipt={printReceipt} />

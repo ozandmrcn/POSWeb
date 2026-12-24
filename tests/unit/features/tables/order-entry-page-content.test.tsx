@@ -37,6 +37,10 @@ let bill: Record<string, unknown> | null;
 const replace = vi.fn();
 let saleBill: Record<string, unknown> | undefined;
 
+let search = "";
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(search),
+}));
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push, replace }),
 }));
@@ -131,6 +135,7 @@ const SAVED_BILL = {
 beforeEach(() => {
   role = "WAITER";
   businessStatus = "ACTIVE";
+  search = "";
   bill = null;
   saleBill = undefined;
   save.mockResolvedValue(null);
@@ -280,6 +285,13 @@ describe("saved order", () => {
     expect(screen.getByText(/look at this order/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     expect((button(/^Add Latte/) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("goes back to the area tab it was opened from", async () => {
+    search = "?area=a1";
+    await open();
+    fireEvent.click(button("Back to tables"));
+    expect(push).toHaveBeenCalledWith("/tables?area=a1");
   });
 
   it("offers printing to managers and the actions menu to every role", async () => {

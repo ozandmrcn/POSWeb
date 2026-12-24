@@ -1224,6 +1224,14 @@
     }
   },
   "TablesPage": {
+    "allAreas": "All",
+    "noArea": "No area",
+    "areaTabs": "Areas",
+    "areaTab": "{name}, {count, plural, one {# table} other {# tables}}",
+    "areasError": "The areas could not be loaded.",
+    "areasErrorBody": "Every table is shown. Service can continue.",
+    "areaEmptyTitle": "No tables in this area",
+    "areaEmptyBody": "Tables can be added to this area in the settings.",
     "loading": "Loading your floor…",
     "error": "Could not load the floor.",
     "errorBody": "Refresh the workspace and try again.",
