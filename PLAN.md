@@ -2599,6 +2599,14 @@ e-documents on closed bills, defaulting to hidden.
 - Known: `next dev` still logs "Could not validate that a segment in your UI has instant navigation" for the dialog route. Adding `tables/default.tsx` silences it but breaks the production build.
 - Not verified: live backend, real devices, physical printers, hosted environment.
 
+### Square bottom bar on phones (2026-12-24, owner request)
+- Changed: below `sm` the dock is a square, edge-to-edge bar, 48 px high (lowered from 56 px after the owner saw it on a Samsung A32). From `sm` it floats, but only when every pinned app fits; otherwise it stays square until the next breakpoint with room.
+- Checks: lint, format, typecheck, i18n parity and build pass; unit 96 files / 738 tests pass (run at 56 px; the layout tests again at 48 px). E2E against the mock backend: `os-dock` 5 passed, 3 skipped; `order-entry` 24 passed (3 of them timed out under load and passed when run alone).
+- Mutation check: letting 12 apps float from `sm` fails the new dock shape test; restored and green.
+- Viewports run: dock shape at all mandatory sizes, plus 844x390, in `tr`; screenshots at 320, 390, 412, 430, 768 and 844 px across both locales and themes.
+- Not verified: the full e2e suite (stopped: the machine was saturated by other runs and tests timed out), live backend, real devices.
+- Known: at 320 px the eighth app is reached by scrolling the bar sideways, as before.
+
 ## Phase 17: Bill transfer, linked tables and table activity
 
 - [x] 17.1 Correct the menu (no backend change needed).

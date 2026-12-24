@@ -32,7 +32,7 @@ The authenticated shell is the operating-system chrome:
 - persistent app identity and active business context through the unified bottom OS dock;
 - shift and notification awareness;
 - dashboard-owned profile, theme and locale controls;
-- a single floating bottom OS dock across every route and viewport;
+- a single bottom OS dock across every route and viewport (square on phones, floating when it fits);
 - a clear active-tool state;
 - a content workspace that can grow without horizontal page overflow.
 
@@ -40,17 +40,20 @@ The chrome should be recognizable across every route, but it must not consume th
 service work. It is one persistent system layer: changing from Tables to Bills or Menu changes the
 active application, not the operating environment. Dashboard owns the system status/header controls
 (time, business context, theme, locale and session center). Tool screens do not render a generic SaaS
-header or a left sidebar; their persistent floating bottom dock is the system chrome, while each tool
+header or a left sidebar; their persistent bottom dock is the system chrome, while each tool
 owns its own compact workspace toolbar when needed.
 
 ### Navigation contract
 
 The global navigation has one stable identity across all routes and viewports:
 
-- All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent floating
+- All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent
   bottom OS dock (`data-os-dock="true"`) rendered by `AppShell` with Home (`/dashboard`), Tables,
   Bills, Menu, Analytics and Profile. Keeping six core destinations guarantees at least 44×44 px
   touch targets even on 320 px phones without horizontal overflow.
+- Dock shape (owner decision, 2026-12-24): below `sm` it is a square bar that covers the full bottom
+  edge. From `sm` it is the rounded floating dock, but only when every pinned app fits; otherwise it
+  stays square until the next breakpoint with room.
 - Secondary and account destinations (Staff, Subscription and Workspaces) are launched from the
   Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
   header.
@@ -201,7 +204,7 @@ them in ad hoc text.
 
 The rules in `AGENTS.md` are binding. This brief adds the product composition:
 
-- Phone: one focused column, floating bottom OS dock, full-screen sheets/drawers, primary actions in
+- Phone: one focused column, square full-width bottom OS dock, full-screen sheets/drawers, primary actions in
   the thumb zone. Never make a user decode a dense desktop dashboard on a phone. When a tool has a
   running result (such as the order screen), its summary and primary action use reverse sticky
   (`sticky bottom-0`) directly above the bottom OS dock, so they stay reachable during scroll and
