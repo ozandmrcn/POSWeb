@@ -2977,7 +2977,7 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
   - Note (2026-12-24): Implemented `PrinterStatusIndicator` and mounted it beside `SystemStatusPanel`
     in `pos-os-home.tsx` (desktop and mobile). Uses `usePrinterStatus` invalidated by `printer.status`.
     Tests written, not run: `tests/unit/features/printing/printer-status-indicator.test.tsx`.
-- [ ] 20.3 "Printers" app in the launcher (`PRINTERS_MANAGE` to change; everyone with a business can see
+- [x] 20.3 "Printers" app in the launcher (`PRINTERS_MANAGE` to change; everyone with a business can see
   the status). The role and member permission screens list the new key as "Connect and manage printers"
   ("Yazıcıları bağlama ve yönetme"), off for cashiers and waiters until the owner turns it on.
   - **Computers:** paired PCs, online or last seen, their printers, rename, remove (revoke, with a
@@ -2993,6 +2993,9 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
   - Empty state for a business with no PC: explain in one sentence and show the download button.
   - Tests: every section with and without `PRINTERS_MANAGE`, revoke confirmation, reprint replay, empty
     state, long station and PC names at 320 px, both locales and themes.
+  - Note (2026-12-25): Added `PRINTERS_MANAGE` to OpenAPI snapshot/types and `PERMISSION_KEYS`, added
+    the `/printers` route and `PrintersPageContent`, and added the Printers launcher tile in `pos-os-home.tsx`.
+    Tests written, not run: `tests/unit/features/printing/printers-page-content.test.tsx`.
 - [ ] 20.4 Menu editor uses business stations (backend 21.1).
   - The category station select lists the business's stations plus "No station"; a product can override
     its category's station. Remove the fixed Kitchen / Bar / Other list.

@@ -20,6 +20,7 @@ import {
   History,
   LayoutGrid,
   PackageSearch,
+  Printer,
   QrCode,
   Settings2,
   UserRound,
@@ -65,6 +66,7 @@ type AppDefinition = {
     | "profile"
     | "subscription"
     | "settings"
+    | "printers"
     | "requests";
   href:
     | "/tables"
@@ -75,6 +77,7 @@ type AppDefinition = {
     | "/staff-workspace"
     | "/stock"
     | "/qr-menus"
+    | "/printers"
     | "/profile"
     | "/subscription"
     | "/settings"
@@ -131,6 +134,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/qr-menus",
     icon: QrCode,
     tone: "bg-secondary text-secondary-foreground",
+  },
+  {
+    key: "printers",
+    href: "/printers",
+    icon: Printer,
+    tone: "bg-primary/15 text-primary",
   },
   {
     key: "requests",

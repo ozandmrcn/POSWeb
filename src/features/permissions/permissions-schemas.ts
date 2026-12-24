@@ -55,6 +55,7 @@ export const PERMISSION_KEYS = [
   "TABLE_REQUESTS_HANDLE",
   "TABLE_ACTIVITY_READ",
   "REPORTS_READ",
+  "PRINTERS_MANAGE",
 ] as const satisfies PermissionKey[];
 
 export type PermissionKeySchema = (typeof PERMISSION_KEYS)[number];

@@ -2247,7 +2247,7 @@
             "description": "Optional name to match suggestions for (Turkish-insensitive); omit for the full list",
             "schema": {
               "maxLength": 120,
-              "example": "Çay",
+              "example": "Ã‡ay",
               "type": "string"
             }
           }
@@ -8308,7 +8308,8 @@
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
-                "REPORTS_READ"
+                "REPORTS_READ",
+                "PRINTERS_MANAGE"
               ]
             }
           }
@@ -8743,7 +8744,7 @@
           "priceKurus": {
             "type": "number",
             "example": 29900,
-            "description": "Price in kuruş"
+            "description": "Price in kuruÅŸ"
           },
           "currency": {
             "type": "string",
@@ -9617,7 +9618,7 @@
           },
           "nameTr": {
             "type": "string",
-            "example": "Çay"
+            "example": "Ã‡ay"
           },
           "nameEn": {
             "type": "string",
@@ -9847,7 +9848,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": "Ana Menü",
+            "example": "Ana MenÃ¼",
             "minLength": 1,
             "maxLength": 120
           },
@@ -9872,7 +9873,7 @@
           },
           "name": {
             "type": "string",
-            "example": "Ana Menü"
+            "example": "Ana MenÃ¼"
           },
           "isActive": {
             "type": "boolean",
@@ -9942,7 +9943,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "example": "Yaz Menüsü",
+            "example": "Yaz MenÃ¼sÃ¼",
             "minLength": 1,
             "maxLength": 120
           },
@@ -9968,7 +9969,7 @@
           },
           "name": {
             "type": "string",
-            "example": "Sıcak İçecekler"
+            "example": "SÄ±cak Ä°Ã§ecekler"
           }
         },
         "required": ["id", "name"]
@@ -9987,7 +9988,7 @@
           },
           "categoryName": {
             "type": "object",
-            "example": "Sıcak İçecekler",
+            "example": "SÄ±cak Ä°Ã§ecekler",
             "nullable": true
           },
           "name": {
@@ -10030,7 +10031,7 @@
           },
           "name": {
             "type": "string",
-            "example": "Ana Menü"
+            "example": "Ana MenÃ¼"
           },
           "categories": {
             "type": "array",
@@ -10870,7 +10871,7 @@
           "subtotalKurus": {
             "type": "number",
             "example": 19000,
-            "description": "Sum of line totals in kuruş, before discounts"
+            "description": "Sum of line totals in kuruÅŸ, before discounts"
           },
           "discounts": {
             "description": "Active discounts (10.3)",
@@ -10882,7 +10883,7 @@
           "discountTotalKurus": {
             "type": "number",
             "example": 1900,
-            "description": "Total removed by discounts, in kuruş"
+            "description": "Total removed by discounts, in kuruÅŸ"
           },
           "payments": {
             "description": "Recorded payment parts (10.4), including voided ones (marked); voided parts never count toward paid totals",
@@ -10914,7 +10915,7 @@
           "totalKurus": {
             "type": "number",
             "example": 17100,
-            "description": "Sum of line totals minus discounts, in kuruş"
+            "description": "Sum of line totals minus discounts, in kuruÅŸ"
           },
           "vatBreakdown": {
             "description": "VAT breakdown per rate group on the discounted bill total (VAT-inclusive, Phase 10 D5). Additive; consumers without it ignore it.",
@@ -11822,7 +11823,7 @@
           "businessName": {
             "type": "object",
             "nullable": true,
-            "example": "Kahve Dükkanı"
+            "example": "Kahve DÃ¼kkanÄ±"
           },
           "taxOffice": {
             "type": "object",
@@ -12656,7 +12657,7 @@
           "totalKurus": {
             "type": "number",
             "example": 114000,
-            "description": "Revenue in kuruş"
+            "description": "Revenue in kuruÅŸ"
           }
         },
         "required": ["productId", "productName", "quantity", "totalKurus"]
@@ -12676,7 +12677,7 @@
           "totalKurus": {
             "type": "number",
             "example": 114000,
-            "description": "Sum of closed bills in kuruş"
+            "description": "Sum of closed bills in kuruÅŸ"
           },
           "billCount": {
             "type": "number",
@@ -12717,17 +12718,17 @@
           "totalKurus": {
             "type": "number",
             "example": 57000,
-            "description": "Total amount in kuruş for this method"
+            "description": "Total amount in kuruÅŸ for this method"
           },
           "vatKurus": {
             "type": "number",
             "example": 517,
-            "description": "Total VAT in kuruş for this method"
+            "description": "Total VAT in kuruÅŸ for this method"
           },
           "discountKurus": {
             "type": "number",
             "example": 100,
-            "description": "Total discount in kuruş for this method"
+            "description": "Total discount in kuruÅŸ for this method"
           }
         },
         "required": ["method", "totalKurus", "vatKurus", "discountKurus"]
@@ -12748,7 +12749,7 @@
           "grandTotalKurus": {
             "type": "number",
             "example": 114000,
-            "description": "Grand total in kuruş"
+            "description": "Grand total in kuruÅŸ"
           },
           "grandBillCount": {
             "type": "number",
@@ -12772,12 +12773,12 @@
           "totalVatKurus": {
             "type": "number",
             "example": 1727,
-            "description": "Total VAT in kuruş across all bills"
+            "description": "Total VAT in kuruÅŸ across all bills"
           },
           "totalDiscountKurus": {
             "type": "number",
             "example": 500,
-            "description": "Total discount in kuruş across all bills"
+            "description": "Total discount in kuruÅŸ across all bills"
           }
         },
         "required": [
@@ -12804,7 +12805,7 @@
           "totalKurus": {
             "type": "number",
             "example": 19000,
-            "description": "Closed-bill revenue in kuruş for this hour"
+            "description": "Closed-bill revenue in kuruÅŸ for this hour"
           },
           "billCount": {
             "type": "number",
@@ -12814,12 +12815,12 @@
           "discountTotalKurus": {
             "type": "number",
             "example": 1900,
-            "description": "Total removed by discounts in this hour, in kuruş"
+            "description": "Total removed by discounts in this hour, in kuruÅŸ"
           },
           "vatTotalKurus": {
             "type": "number",
             "example": 1727,
-            "description": "Total VAT in this hour, in kuruş"
+            "description": "Total VAT in this hour, in kuruÅŸ"
           }
         },
         "required": [
@@ -13151,7 +13152,8 @@
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
-                "REPORTS_READ"
+                "REPORTS_READ",
+                "PRINTERS_MANAGE"
               ]
             }
           },
@@ -13220,7 +13222,8 @@
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
-                "REPORTS_READ"
+                "REPORTS_READ",
+                "PRINTERS_MANAGE"
               ]
             }
           },
@@ -13266,7 +13269,8 @@
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
-                "REPORTS_READ"
+                "REPORTS_READ",
+                "PRINTERS_MANAGE"
               ]
             }
           },
@@ -13326,7 +13330,8 @@
               "TABLE_REQUESTS_CREATE",
               "TABLE_REQUESTS_HANDLE",
               "TABLE_ACTIVITY_READ",
-              "REPORTS_READ"
+              "REPORTS_READ",
+              "PRINTERS_MANAGE"
             ]
           },
           "group": {
@@ -13405,7 +13410,8 @@
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
-                "REPORTS_READ"
+                "REPORTS_READ",
+                "PRINTERS_MANAGE"
               ]
             }
           },
@@ -13482,7 +13488,8 @@
                 "TABLE_REQUESTS_CREATE",
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
-                "REPORTS_READ"
+                "REPORTS_READ",
+                "PRINTERS_MANAGE"
               ]
             }
           },

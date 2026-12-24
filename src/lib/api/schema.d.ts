@@ -2454,6 +2454,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
     };
     SwitchBusinessRequestDto: {
@@ -2628,7 +2629,7 @@ export interface components {
        */
       interval: "MONTHLY" | "YEARLY";
       /**
-       * @description Price in kuruş
+       * @description Price in kuruÅŸ
        * @example 29900
        */
       priceKurus: number;
@@ -3119,7 +3120,7 @@ export interface components {
         | "salata"
         | "corba"
         | "durum";
-      /** @example Çay */
+      /** @example Ã‡ay */
       nameTr: string;
       /** @example Tea */
       nameEn: string;
@@ -3237,7 +3238,7 @@ export interface components {
       meta: components["schemas"]["CatalogListMetaDto"];
     };
     CreateQrMenuRequestDto: {
-      /** @example Ana Menü */
+      /** @example Ana MenÃ¼ */
       name: string;
       /**
        * @description Product IDs included in this QR menu in display order.
@@ -3251,7 +3252,7 @@ export interface components {
        * @description UUIDv7
        */
       id: string;
-      /** @example Ana Menü */
+      /** @example Ana MenÃ¼ */
       name: string;
       /** @example true */
       isActive: boolean;
@@ -3282,7 +3283,7 @@ export interface components {
       data: components["schemas"]["QrMenuDto"][];
     };
     UpdateQrMenuRequestDto: {
-      /** @example Yaz Menüsü */
+      /** @example Yaz MenÃ¼sÃ¼ */
       name?: string;
       /** @description Replaces included product IDs in display order. */
       productIds?: string[];
@@ -3292,7 +3293,7 @@ export interface components {
     PublicQrMenuCategoryDto: {
       /** Format: uuid */
       id: string;
-      /** @example Sıcak İçecekler */
+      /** @example SÄ±cak Ä°Ã§ecekler */
       name: string;
     };
     PublicQrMenuItemDto: {
@@ -3300,7 +3301,7 @@ export interface components {
       id: string;
       /** Format: uuid */
       categoryId?: Record<string, never> | null;
-      /** @example Sıcak İçecekler */
+      /** @example SÄ±cak Ä°Ã§ecekler */
       categoryName?: Record<string, never> | null;
       /** @example Latte */
       name: string;
@@ -3319,7 +3320,7 @@ export interface components {
     PublicQrMenuResponseDto: {
       /** Format: uuid */
       id: string;
-      /** @example Ana Menü */
+      /** @example Ana MenÃ¼ */
       name: string;
       categories: components["schemas"]["PublicQrMenuCategoryDto"][];
       items: components["schemas"]["PublicQrMenuItemDto"][];
@@ -3806,14 +3807,14 @@ export interface components {
       version: number;
       items: components["schemas"]["BillItemDto"][];
       /**
-       * @description Sum of line totals in kuruş, before discounts
+       * @description Sum of line totals in kuruÅŸ, before discounts
        * @example 19000
        */
       subtotalKurus: number;
       /** @description Active discounts (10.3) */
       discounts: components["schemas"]["BillDiscountDto"][];
       /**
-       * @description Total removed by discounts, in kuruş
+       * @description Total removed by discounts, in kuruÅŸ
        * @example 1900
        */
       discountTotalKurus: number;
@@ -3840,7 +3841,7 @@ export interface components {
        */
       remainingTotalKurus: number;
       /**
-       * @description Sum of line totals minus discounts, in kuruş
+       * @description Sum of line totals minus discounts, in kuruÅŸ
        * @example 17100
        */
       totalKurus: number;
@@ -4348,7 +4349,7 @@ export interface components {
        * @description Opaque sale reference
        */
       saleId: string;
-      /** @example Kahve Dükkanı */
+      /** @example Kahve DÃ¼kkanÄ± */
       businessName?: Record<string, never> | null;
       /** @example Vergi Dairesi */
       taxOffice?: Record<string, never> | null;
@@ -4724,7 +4725,7 @@ export interface components {
        */
       quantity: number;
       /**
-       * @description Revenue in kuruş
+       * @description Revenue in kuruÅŸ
        * @example 114000
        */
       totalKurus: number;
@@ -4738,7 +4739,7 @@ export interface components {
       /** @example TRY */
       currency: string;
       /**
-       * @description Sum of closed bills in kuruş
+       * @description Sum of closed bills in kuruÅŸ
        * @example 114000
        */
       totalKurus: number;
@@ -4758,17 +4759,17 @@ export interface components {
        */
       method: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
       /**
-       * @description Total amount in kuruş for this method
+       * @description Total amount in kuruÅŸ for this method
        * @example 57000
        */
       totalKurus: number;
       /**
-       * @description Total VAT in kuruş for this method
+       * @description Total VAT in kuruÅŸ for this method
        * @example 517
        */
       vatKurus: number;
       /**
-       * @description Total discount in kuruş for this method
+       * @description Total discount in kuruÅŸ for this method
        * @example 100
        */
       discountKurus: number;
@@ -4785,7 +4786,7 @@ export interface components {
        */
       to: string;
       /**
-       * @description Grand total in kuruş
+       * @description Grand total in kuruÅŸ
        * @example 114000
        */
       grandTotalKurus: number;
@@ -4799,12 +4800,12 @@ export interface components {
       /** @description Closed bill counts per bill type over the range (12.3, additive) */
       billTypeTotals: components["schemas"]["BillTypeCountDto"][];
       /**
-       * @description Total VAT in kuruş across all bills
+       * @description Total VAT in kuruÅŸ across all bills
        * @example 1727
        */
       totalVatKurus: number;
       /**
-       * @description Total discount in kuruş across all bills
+       * @description Total discount in kuruÅŸ across all bills
        * @example 500
        */
       totalDiscountKurus: number;
@@ -4816,7 +4817,7 @@ export interface components {
        */
       hour: number;
       /**
-       * @description Closed-bill revenue in kuruş for this hour
+       * @description Closed-bill revenue in kuruÅŸ for this hour
        * @example 19000
        */
       totalKurus: number;
@@ -4826,12 +4827,12 @@ export interface components {
        */
       billCount: number;
       /**
-       * @description Total removed by discounts in this hour, in kuruş
+       * @description Total removed by discounts in this hour, in kuruÅŸ
        * @example 1900
        */
       discountTotalKurus: number;
       /**
-       * @description Total VAT in this hour, in kuruş
+       * @description Total VAT in this hour, in kuruÅŸ
        * @example 1727
        */
       vatTotalKurus: number;
@@ -5025,6 +5026,7 @@ export interface components {
             | "TABLE_REQUESTS_HANDLE"
             | "TABLE_ACTIVITY_READ"
             | "REPORTS_READ"
+            | "PRINTERS_MANAGE"
           )[]
         | null;
       /** @description When true, this member can log in and use POS routes even outside working hours. */
@@ -5078,6 +5080,7 @@ export interface components {
             | "TABLE_REQUESTS_HANDLE"
             | "TABLE_ACTIVITY_READ"
             | "REPORTS_READ"
+            | "PRINTERS_MANAGE"
           )[]
         | null;
       effectivePermissions: (
@@ -5119,6 +5122,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
       bypassWorkingHours: boolean;
     };
@@ -5162,7 +5166,8 @@ export interface components {
         | "TABLE_REQUESTS_CREATE"
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
-        | "REPORTS_READ";
+        | "REPORTS_READ"
+        | "PRINTERS_MANAGE";
       /** @example Bills */
       group: string;
       /** @example Apply or remove bill/line discounts */
@@ -5215,6 +5220,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
       /** @description When true (and business workingHoursEnabled is true), this role is blocked outside working hours. */
       enforceWorkingHours: boolean;
@@ -5264,6 +5270,7 @@ export interface components {
         | "TABLE_REQUESTS_HANDLE"
         | "TABLE_ACTIVITY_READ"
         | "REPORTS_READ"
+        | "PRINTERS_MANAGE"
       )[];
       /** @description Optional. When true, members with this role cannot log in or use POS routes outside business working hours. */
       enforceWorkingHours?: boolean;
