@@ -2923,3 +2923,55 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
   user from the workspace chooser, a used code, a cancelled code and declining; registration and sign-in as
   corporate and as employee; a waiter of one cafe who is a cashier in another and switches between them. Both
   locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
+
+## Phase 20: Printers (POS Cloud) and stations
+
+Every item waits for the backend item it names (backend `PLAN.md` Phase 21). The desktop app itself is
+the public repo `ozandmrcn/POSCloud`; the web only manages, shows status and links to its download.
+
+Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" app is "Yazıcılar".
+
+- [ ] 20.1 Contract (backend 21.1 to 21.8). Refresh `docs/openapi.json` and the generated types. Hooks
+  for stations, printer status, print devices, routes, print jobs and print settings. Realtime listeners
+  for `printer.status` and `print.job.updated` update the query cache; no polling while the socket is
+  up.
+- [ ] 20.2 Printer status in the dashboard, next to the connection status.
+  - One small indicator: green "Printers connected", amber "Some stations have no printer", grey "No
+    printer connected". Same size, place and behaviour as the connection indicator.
+  - Tapping it opens a small menu: each station with a printer icon (connected, offline, none) and the PC
+    name, plus "Open Printers".
+  - Hidden for a business that has no stations.
+  - Tests: all three states, live change through `printer.status`, both locales and themes, 320 px.
+- [ ] 20.3 "Printers" app in the launcher (`PRINTERS_MANAGE` to change; everyone with a business can see
+  the status). The role and member permission screens list the new key as "Connect and manage printers"
+  ("Yazıcıları bağlama ve yönetme"), off for cashiers and waiters until the owner turns it on.
+  - **Computers:** paired PCs, online or last seen, their printers, rename, remove (revoke, with a
+    confirmation that says it stops printing there).
+  - **Stations:** add, rename, reorder, archive; the receipt station; per station the PC and printer,
+    paper width, copies and "Test print". The station icon shows whether its printer is ready.
+  - **Products per station:** categories with checkboxes, single products inside a category, search.
+  - **Send to the kitchen automatically:** the same switch as in POS Cloud, off by default, one line of
+    explanation.
+  - **Recent prints:** last 24 hours, filter by station and status, reprint (Idempotency-Key).
+  - **Get POS Cloud:** download button for the latest installer from the public GitHub Releases page,
+    three short steps, and a note that Windows may ask "Run anyway" until the app is signed.
+  - Empty state for a business with no PC: explain in one sentence and show the download button.
+  - Tests: every section with and without `PRINTERS_MANAGE`, revoke confirmation, reprint replay, empty
+    state, long station and PC names at 320 px, both locales and themes.
+- [ ] 20.4 Menu editor uses business stations (backend 21.1).
+  - The category station select lists the business's stations plus "No station"; a product can override
+    its category's station. Remove the fixed Kitchen / Bar / Other list.
+  - "New station" in the select opens the Printers app (stations are added there, owner request).
+  - Tests: category and product override, archived station shown as such, old data without `stationId`.
+- [ ] 20.5 Print status on orders (backend 21.5, 21.6, 21.8).
+  - After "Send to kitchen", show per station: printed, waiting, not printed (no printer or failed) with a
+    reprint action for the allowed roles.
+  - The cashier's "Print" on the bill summary and payment slip sends to the receipt station when it has a
+    ready printer, otherwise falls back to browser printing as today.
+  - With auto-send on (backend 21.7), the order bar says that new items go to the kitchen automatically
+    and does not ask to send them again.
+  - Tests: each status, reprint, fallback to the browser, auto-send on and off, waiter and cashier roles.
+- [ ] 20.6 End-to-end pass: extend the mock backend with stations, devices, routes, jobs and the two
+  realtime events, then cover status indicator changes, adding a station and assigning products,
+  printing a bill summary, a failed kitchen print and its reprint, and auto-send. Both locales and themes,
+  mandatory viewports. Update the parity and endpoint coverage docs.
