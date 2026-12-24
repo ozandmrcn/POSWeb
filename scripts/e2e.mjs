@@ -10,9 +10,10 @@
  * `npm run build` again before using `npm run start`. `npm run dev` keeps its
  * own output and is not affected.
  *
- * Usage: node scripts/e2e.mjs [--no-build] [Playwright arguments]
+ * Usage: node scripts/e2e.mjs [--no-build | --build-only] [Playwright arguments]
  *   --no-build  reuse the last build made by this script, for example when only
  *               a spec changed; refused when `.next` holds a different build.
+ *   --build-only  make that build and stop (used by scripts/test-all.mjs).
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,6 +26,7 @@ const MARKER = ".next/e2e-build";
 
 const args = process.argv.slice(2);
 const skipBuild = args.includes("--no-build");
+const buildOnly = args.includes("--build-only");
 const playwrightArgs = args.filter((arg) => arg !== "--no-build");
 
 const env = {
@@ -60,6 +62,7 @@ if (skipBuild) {
   run(["node_modules/next/dist/bin/next", "build"]);
   writeFileSync(MARKER, signature());
 }
+if (buildOnly) process.exit(0);
 
 const hasReporter = playwrightArgs.some((arg) => arg.startsWith("--reporter"));
 run([

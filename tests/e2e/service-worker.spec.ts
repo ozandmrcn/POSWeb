@@ -5,6 +5,8 @@
  */
 import { expect, test } from "@playwright/test";
 
+test.use({ serviceWorkers: "allow" });
+
 test("taking control keeps typed input and caches no pages", async ({
   page,
 }) => {

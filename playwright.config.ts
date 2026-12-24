@@ -13,11 +13,17 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // More workers than fast cores only slow each other down: on the 12-thread
+  // development machine 4 finish sooner than 6 or 9, and leave CPU to spare.
+  // Override for one run with `--workers=N`.
+  workers: process.env.CI ? 1 : 4,
   reporter: "html",
   use: {
     baseURL: `http://localhost:${webPort}`,
     trace: "on-first-retry",
+    // Requests that go through the service worker can slip past `page.route`.
+    // Only service-worker.spec.ts turns it on.
+    serviceWorkers: "block",
   },
   projects: [
     {
