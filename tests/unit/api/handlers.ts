@@ -2690,6 +2690,39 @@ export const handlers = [
       { status: 200 },
     );
   }),
+  http.post(`${API_BASE}/v1/staff-invites/accept`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as { code?: string };
+    if (!body.code || body.code.length < 20) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "INVALID_INVITE",
+            message: "Invalid or expired invite code.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json(
+      {
+        businessId: "business-1",
+        businessName: "Cafe Mavi",
+        role: "WAITER",
+      },
+      { status: 201 },
+    );
+  }),
   http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as {
       code?: string;

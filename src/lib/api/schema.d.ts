@@ -1616,10 +1616,45 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** List pending staff invites */
+    get: operations["StaffInvitesController_list"];
     put?: never;
     /** Invite a cashier or a waiter */
     post: operations["StaffInvitesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/staff-invites/{inviteId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Cancel a pending staff invite */
+    delete: operations["StaffInvitesController_revoke"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/v1/staff-invites/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Join a business with an invite code */
+    post: operations["StaffInvitesController_accept"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4620,6 +4655,36 @@ export interface components {
     StaffInviteCodeRequestDto: {
       /** @description The code returned when the invite was created */
       code: string;
+    };
+    AcceptStaffInviteResponseDto: {
+      /** Format: uuid */
+      businessId: string;
+      /** @example Cafe Mavi */
+      businessName: string;
+      /**
+       * @example CASHIER
+       * @enum {string}
+       */
+      role: "CASHIER" | "WAITER";
+    };
+    PendingStaffInviteDto: {
+      /** Format: uuid */
+      id: string;
+      /**
+       * @example CASHIER
+       * @enum {string}
+       */
+      role: "CASHIER" | "WAITER";
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt: string;
+      /** @example Ayse Yilmaz */
+      createdByName: string;
+    };
+    ListStaffInvitesResponseDto: {
+      data: components["schemas"]["PendingStaffInviteDto"][];
+      meta: components["schemas"]["StaffListMetaDto"];
     };
     StaffInvitePreviewDto: {
       /** @example Cafe Mavi */
@@ -10117,6 +10182,52 @@ export interface operations {
       };
     };
   };
+  StaffInvitesController_list: {
+    parameters: {
+      query?: {
+        /** @description Maximum number of invites to return */
+        limit?: number;
+        /** @description Cursor from a previous response */
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Invites that are not used, expired or cancelled, newest first. Codes are never listed. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListStaffInvitesResponseDto"];
+        };
+      };
+      /** @description The query or cursor is invalid. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an owner can list invites. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   StaffInvitesController_create: {
     parameters: {
       query?: never;
@@ -10155,6 +10266,99 @@ export interface operations {
       };
       /** @description Only an owner can invite staff. */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StaffInvitesController_revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        inviteId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The invite is cancelled. Cancelling again also succeeds. */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Only an owner can cancel invites. */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invite not found in this business. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The invite was already used; deactivate the member instead. */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  StaffInvitesController_accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StaffInviteCodeRequestDto"];
+      };
+    };
+    responses: {
+      /** @description The new membership. Switch to it with POST /v1/auth/switch-business. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AcceptStaffInviteResponseDto"];
+        };
+      };
+      /** @description The request is invalid or the invite is not usable. */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Missing or invalid access token. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description ALREADY_MEMBER (details carry businessId) or MEMBERSHIP_INACTIVE. The invite stays unused. */
+      409: {
         headers: {
           [name: string]: unknown;
         };

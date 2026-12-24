@@ -1137,6 +1137,33 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/staff-invites/accept" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const invite = staffInvites.get(body.code);
+    if (!invite) {
+      sendError(
+        response,
+        400,
+        "INVALID_INVITE",
+        "Invalid or expired invite code. [mock-backend]",
+      );
+      return;
+    }
+    staffInvites.delete(body.code);
+    auth.user.userRole = invite.role;
+    auth.user.businessId = invite.businessId;
+    auth.user.businessName = invite.businessName;
+    auth.user.businessStatus = invite.businessStatus;
+    sendJson(response, 201, {
+      businessId: invite.businessId,
+      businessName: invite.businessName,
+      role: invite.role,
+    });
+    return;
+  }
+
   // Like the backend: public, creates a new email, and checks the password of
   // a known one. The mock user holds one business, so joining replaces it.
   if (path === "/v1/staff-invites/redeem" && request.method === "POST") {

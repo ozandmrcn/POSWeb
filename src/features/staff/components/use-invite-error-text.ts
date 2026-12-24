@@ -1,8 +1,6 @@
 /*
- * Redeem errors as display text. The backend answers one generic INVALID_INVITE
- * for a wrong, used or expired code, a wrong password and an existing
- * membership, so that accounts cannot be probed; the text lists those reasons
- * instead of guessing one.
+ * Staff invite errors as display text. Maps backend codes once per feature so
+ * raw backend messages never reach the UI.
  */
 "use client";
 
@@ -16,8 +14,16 @@ export function useInviteErrorText() {
   const authErrorText = useAuthErrorText();
 
   return (error: unknown): string => {
-    if (error instanceof ApiError && error.code === "INVALID_INVITE") {
-      return t("inviteUnusable");
+    if (error instanceof ApiError) {
+      if (error.code === "INVALID_INVITE") {
+        return t("inviteUnusable");
+      }
+      if (error.code === "ALREADY_MEMBER") {
+        return t("alreadyMember");
+      }
+      if (error.code === "MEMBERSHIP_INACTIVE") {
+        return t("membershipInactive");
+      }
     }
     const mapped = mapAuthError(error, "register");
     return mapped.key === "network" || mapped.key === "rateLimited"

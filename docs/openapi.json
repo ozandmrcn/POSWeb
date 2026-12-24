@@ -4506,6 +4506,113 @@
         "security": [{ "bearer": [] }],
         "summary": "Invite a cashier or a waiter",
         "tags": ["staff"]
+      },
+      "get": {
+        "operationId": "StaffInvitesController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of invites to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor from a previous response",
+            "schema": { "maxLength": 512, "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invites that are not used, expired or cancelled, newest first. Codes are never listed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListStaffInvitesResponseDto"
+                }
+              }
+            }
+          },
+          "400": { "description": "The query or cursor is invalid." },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can list invites." }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "List pending staff invites",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-invites/{inviteId}": {
+      "delete": {
+        "operationId": "StaffInvitesController_revoke",
+        "parameters": [
+          {
+            "name": "inviteId",
+            "required": true,
+            "in": "path",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The invite is cancelled. Cancelling again also succeeds."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "403": { "description": "Only an owner can cancel invites." },
+          "404": { "description": "Invite not found in this business." },
+          "409": {
+            "description": "The invite was already used; deactivate the member instead."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Cancel a pending staff invite",
+        "tags": ["staff"]
+      }
+    },
+    "/v1/staff-invites/accept": {
+      "post": {
+        "operationId": "StaffInvitesController_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffInviteCodeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new membership. Switch to it with POST /v1/auth/switch-business.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptStaffInviteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid or the invite is not usable."
+          },
+          "401": { "description": "Missing or invalid access token." },
+          "409": {
+            "description": "ALREADY_MEMBER (details carry businessId) or MEMBERSHIP_INACTIVE. The invite stays unused."
+          }
+        },
+        "security": [{ "bearer": [] }],
+        "summary": "Join a business with an invite code",
+        "tags": ["staff"]
       }
     },
     "/v1/staff-invites/preview": {
@@ -9459,6 +9566,45 @@
           }
         },
         "required": ["code"]
+      },
+      "AcceptStaffInviteResponseDto": {
+        "type": "object",
+        "properties": {
+          "businessId": { "type": "string", "format": "uuid" },
+          "businessName": { "type": "string", "example": "Cafe Mavi" },
+          "role": {
+            "type": "string",
+            "enum": ["CASHIER", "WAITER"],
+            "example": "CASHIER"
+          }
+        },
+        "required": ["businessId", "businessName", "role"]
+      },
+      "PendingStaffInviteDto": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "role": {
+            "type": "string",
+            "enum": ["CASHIER", "WAITER"],
+            "example": "CASHIER"
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "createdByName": { "type": "string", "example": "Ayse Yilmaz" }
+        },
+        "required": ["id", "role", "createdAt", "expiresAt", "createdByName"]
+      },
+      "ListStaffInvitesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PendingStaffInviteDto" }
+          },
+          "meta": { "$ref": "#/components/schemas/StaffListMetaDto" }
+        },
+        "required": ["data", "meta"]
       },
       "StaffInvitePreviewDto": {
         "type": "object",

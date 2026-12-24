@@ -14,6 +14,7 @@ import { createQueryClient } from "@/lib/query/create-query-client";
 import { SessionManager } from "@/lib/session/session";
 import { staffKeys } from "@/features/staff/keys";
 import {
+  useAcceptStaffInvite,
   useChangeStaffRole,
   useConfirmProfileImage,
   useCreateStaffInvite,
@@ -24,7 +25,6 @@ import {
   useListProfileAvatars,
   useListStaffMembers,
   usePreviewStaffInvite,
-  useRedeemStaffInvite,
   useReactivateStaffMember,
   useUpdateOwnerProfile,
   useUploadOwnerAvatar,
@@ -103,7 +103,7 @@ describe("staff and profile hooks", () => {
     const invite = renderHook(() => useCreateStaffInvite(hookOptions), {
       wrapper: wrapper(),
     });
-    const redeem = renderHook(() => useRedeemStaffInvite(hookOptions), {
+    const accept = renderHook(() => useAcceptStaffInvite(hookOptions), {
       wrapper: wrapper(),
     });
     const role = renderHook(() => useChangeStaffRole(hookOptions), {
@@ -115,11 +115,8 @@ describe("staff and profile hooks", () => {
     ).toBe("CAFE-1234");
     expect(
       (
-        await redeem.result.current.mutateAsync({
-          code: "CAFE-1234",
-          name: "New Waiter",
-          email: "new@example.test",
-          password: "password",
+        await accept.result.current.mutateAsync({
+          code: "Abc_123-defghijklmnopqrs",
         })
       ).role,
     ).toBe("WAITER");

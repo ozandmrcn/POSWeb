@@ -18,6 +18,7 @@ import {
 } from "@tanstack/react-query";
 import type { ApiClient } from "@/lib/api/client";
 import type {
+  AcceptStaffInviteResponse,
   ChangeStaffRoleRequest,
   ConfirmProfileImagePreviewRequest,
   CreateStaffInviteRequest,
@@ -26,7 +27,6 @@ import type {
   ListStaffMembersResponse,
   Profile,
   ProfileImagePreview,
-  RedeemStaffInviteRequest,
   SelectDefaultAvatarRequest,
   StaffInvite,
   StaffInviteCodeRequest,
@@ -95,15 +95,21 @@ export function usePreviewStaffInvite(options: StaffHookOptions = {}) {
   );
 }
 
-export function useRedeemStaffInvite(options: StaffHookOptions = {}) {
+export function useAcceptStaffInvite(options: StaffHookOptions = {}) {
   const context = getContext(options);
   return useMutation(
     mutationOptions({
-      mutationKey: staffKeys.invite(options.businessId ?? null),
-      mutationFn: (input: RedeemStaffInviteRequest) =>
-        context.client.post<StaffMember>("/v1/staff-invites/redeem", input, {
-          withAuth: false,
-        }),
+      // Never put the invite code in a query key, URL, or log: it goes only in the POST body.
+      mutationKey: staffKeys.inviteAccept(options.businessId ?? null),
+      mutationFn: (input: StaffInviteCodeRequest) =>
+        context.manager.withSessionRetry(
+          () =>
+            context.client.post<AcceptStaffInviteResponse>(
+              "/v1/staff-invites/accept",
+              input,
+            ),
+          { method: "POST" },
+        ),
     }),
   );
 }

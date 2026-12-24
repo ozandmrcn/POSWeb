@@ -90,6 +90,8 @@ export type ApiErrorCode =
   | "INVALID_REFRESH_TOKEN"
   | "INVALID_SESSION"
   | "INVALID_INVITE"
+  | "ALREADY_MEMBER"
+  | "MEMBERSHIP_INACTIVE"
   | "EMPTY_IMAGE_FILE"
   | "INVALID_IMAGE_FILE"
   | "IMAGE_TOO_LARGE"
@@ -429,6 +431,9 @@ export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type StaffInviteCodeRequest = Schemas["StaffInviteCodeRequestDto"];
 export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"];
+export type AcceptStaffInviteResponse = Schemas["AcceptStaffInviteResponseDto"];
+export type PendingStaffInvite = Schemas["PendingStaffInviteDto"];
+export type ListStaffInvitesResponse = Schemas["ListStaffInvitesResponseDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
 export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];

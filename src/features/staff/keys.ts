@@ -32,6 +32,17 @@ export const staffKeys = {
     [...staffKeys.all(businessId), "invite"] as const,
   invitePreview: (businessId: string | null) =>
     [...staffKeys.all(businessId), "invite-preview"] as const,
+  inviteAccept: (businessId: string | null) =>
+    [...staffKeys.all(businessId), "invite-accept"] as const,
+  pendingInvites: (businessId: string | null, params: StaffListParams = {}) =>
+    [
+      ...staffKeys.all(businessId),
+      "pending-invites",
+      params.cursor ?? null,
+      params.limit ?? null,
+    ] as const,
+  revokeInvite: (businessId: string | null) =>
+    [...staffKeys.all(businessId), "revoke-invite"] as const,
   role: (businessId: string | null) =>
     [...staffKeys.all(businessId), "role"] as const,
   status: (businessId: string | null) =>

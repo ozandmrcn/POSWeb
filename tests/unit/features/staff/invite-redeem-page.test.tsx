@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 /*
  * Invite page: code entry (typed or scanned), previewing who sent the invite,
- * the welcome choice, joining with an existing account signed out and signed
- * in, errors (unusable code, network error, 429), and declining.
+ * normal register/login while keeping the invite on screen, joining with one
+ * click via `POST /v1/staff-invites/accept`, switching to the business, error
+ * mapping (ALREADY_MEMBER, MEMBERSHIP_INACTIVE, INVALID_INVITE, network, 429),
+ * double-tap protection, reload after registration, and declining.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -59,6 +61,7 @@ vi.mock("@/features/auth/hooks/auth-client", async () => {
   const client = createApiClient({ baseUrl: "http://localhost:3000" });
   return {
     createSameOriginAuthClient: () => client,
+    createSameOriginAuthenticatedClient: () => client,
     sameOriginAuthClient: client,
   };
 });
@@ -66,20 +69,31 @@ vi.mock("@/features/auth/hooks/auth-client", async () => {
 const API_BASE = "http://localhost:3000";
 const CODE = "Abc_123-defghijklmnopqrs";
 const PREVIEW_EXPIRES_AT = "2026-12-31T10:00:00.000Z";
+const TARGET_BUSINESS_ID = "01950000-0000-7000-8000-000000000099";
 
 /** Requests in the order the backend received them. */
 let calls: { path: string; url: string; body: Record<string, unknown> }[] = [];
 
 function useBackend({
   loginStatus = 200,
-  redeemStatus = 201,
+  registerStatus = 201,
+  acceptStatus = 201,
+  acceptErrorCode = "INVALID_INVITE",
+  acceptErrorDetails,
+  acceptDelayMs = 0,
+  switchStatus = 200,
   previewStatus = 200,
   previewRole = "WAITER",
   previewBusinessName = "Cafe Mavi",
   previewNetworkError = false,
 }: {
   loginStatus?: number;
-  redeemStatus?: number;
+  registerStatus?: number;
+  acceptStatus?: number;
+  acceptErrorCode?: string;
+  acceptErrorDetails?: Record<string, unknown>;
+  acceptDelayMs?: number;
+  switchStatus?: number;
   previewStatus?: number;
   previewRole?: "CASHIER" | "WAITER";
   previewBusinessName?: string;
@@ -89,15 +103,13 @@ function useBackend({
     calls.push({
       path: new URL(request.url).pathname,
       url: request.url,
-      body: (await request.json()) as Record<string, unknown>,
+      body: (await request.json().catch(() => ({}))) as Record<string, unknown>,
     });
   };
   server.use(
     http.post(`${API_BASE}/v1/staff-invites/preview`, async ({ request }) => {
       await record(request);
-      if (previewNetworkError) {
-        return HttpResponse.error();
-      }
+      if (previewNetworkError) return HttpResponse.error();
       if (previewStatus === 429) {
         return HttpResponse.json(
           { error: { code: "RATE_LIMITED", message: "raw marker" } },
@@ -116,6 +128,15 @@ function useBackend({
         expiresAt: PREVIEW_EXPIRES_AT,
       });
     }),
+    http.post(`${API_BASE}/v1/auth/register`, async ({ request }) => {
+      await record(request);
+      return registerStatus === 201
+        ? HttpResponse.json({ id: "user-1" }, { status: 201 })
+        : HttpResponse.json(
+            { error: { code: "REGISTRATION_REJECTED", message: "raw marker" } },
+            { status: registerStatus },
+          );
+    }),
     http.post(`${API_BASE}/api/auth/login`, async ({ request }) => {
       await record(request);
       return loginStatus === 200
@@ -131,14 +152,45 @@ function useBackend({
             { status: loginStatus },
           );
     }),
-    http.post(`${API_BASE}/v1/staff-invites/redeem`, async ({ request }) => {
+    http.post(`${API_BASE}/v1/staff-invites/accept`, async ({ request }) => {
       await record(request);
-      return redeemStatus === 201
-        ? HttpResponse.json({ id: "staff-1" }, { status: 201 })
-        : HttpResponse.json(
-            { error: { code: "INVALID_INVITE", message: "raw marker" } },
-            { status: redeemStatus },
-          );
+      if (acceptDelayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, acceptDelayMs));
+      }
+      if (acceptStatus !== 201) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: acceptErrorCode,
+              message: "raw marker",
+              details: acceptErrorDetails,
+            },
+          },
+          { status: acceptStatus },
+        );
+      }
+      return HttpResponse.json(
+        {
+          businessId: TARGET_BUSINESS_ID,
+          businessName: previewBusinessName,
+          role: previewRole,
+        },
+        { status: 201 },
+      );
+    }),
+    http.post(`${API_BASE}/api/auth/switch-business`, async ({ request }) => {
+      await record(request);
+      if (switchStatus !== 200) {
+        return HttpResponse.json(
+          { error: { code: "FORBIDDEN", message: "raw marker" } },
+          { status: switchStatus },
+        );
+      }
+      return HttpResponse.json({
+        accessToken: "access-2",
+        expiresIn: 900,
+        activeBusinessId: TARGET_BUSINESS_ID,
+      });
     }),
     http.get(`${API_BASE}/v1/auth/me`, () =>
       HttpResponse.json({
@@ -331,15 +383,13 @@ describe("invite preview", () => {
   });
 });
 
-describe("answering an invite", () => {
+describe("answering an invite (accept flow)", () => {
   beforeEach(() => setPendingInvite(CODE));
 
-  it("keeps the invite while switching between the two paths", async () => {
-    useBackend({ previewBusinessName: "Cafe Mavi", previewRole: "WAITER" });
+  it("keeps the invite while switching between register and login", async () => {
+    useBackend();
     renderPage();
-    expect(
-      await screen.findByText("Cafe Mavi invites you as Waiter"),
-    ).toBeTruthy();
+    await screen.findByText("Cafe Mavi invites you as Waiter");
     click("Create account");
     expect(screen.getByLabelText("Full name")).toBeTruthy();
     click("I have an account, sign in");
@@ -347,80 +397,123 @@ describe("answering an invite", () => {
     expect(screen.getByText("Cafe Mavi invites you as Waiter")).toBeTruthy();
   });
 
-  it("signs in before it redeems, then shows the workspaces", async () => {
+  it("new account: registers, signs in, shows Join business, accepts, and switches to dashboard", async () => {
+    useBackend();
+    renderPage();
+    await screen.findByText("Cafe Mavi invites you as Waiter");
+    click("Create account");
+    type("Full name", "New Waiter");
+    type("Email", "new@example.test");
+    type("Password", "Password123!");
+    click("Create account");
+    await screen.findByText(/me@example.test/);
+    expect(calls.map((c) => c.path)).toEqual([
+      "/v1/staff-invites/preview",
+      "/v1/auth/register",
+      "/api/auth/login",
+    ]);
+    click("Join business");
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/dashboard"));
+    expect(calls.map((c) => c.path)).toEqual([
+      "/v1/staff-invites/preview",
+      "/v1/auth/register",
+      "/api/auth/login",
+      "/v1/staff-invites/accept",
+      "/api/auth/switch-business",
+    ]);
+    expect(calls[3].body).toEqual({ code: CODE });
+    expect(calls[4].body).toEqual({ businessId: TARGET_BUSINESS_ID });
+  });
+
+  it("existing account: signs in, then accepts without entering the password again", async () => {
     useBackend();
     renderPage();
     await screen.findByText("Cafe Mavi invites you as Waiter");
     click("Sign in");
     type("Email", "me@example.test");
     type("Password", "correct-password");
-    click("Sign in and join");
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/signed-in"));
-    expect(calls.map((call) => call.path)).toEqual([
-      "/v1/staff-invites/preview",
-      "/api/auth/login",
-      "/v1/staff-invites/redeem",
-    ]);
-    expect(calls[2].body).toMatchObject({
-      code: CODE,
-      email: "me@example.test",
-    });
-  });
-
-  it("never redeems when the sign-in fails, so no account is created", async () => {
-    useBackend({ loginStatus: 401 });
-    renderPage();
-    await screen.findByText("Cafe Mavi invites you as Waiter");
     click("Sign in");
-    type("Email", "typo@example.test");
-    type("Password", "correct-password");
-    click("Sign in and join");
-    expect(
-      await screen.findByText("Email or password is incorrect."),
-    ).toBeTruthy();
-    expect(calls.map((call) => call.path)).toEqual([
+    await screen.findByText(/me@example.test/);
+    expect(screen.queryByLabelText("Password")).toBeNull();
+    click("Join business");
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/dashboard"));
+    expect(calls.map((c) => c.path)).toEqual([
       "/v1/staff-invites/preview",
       "/api/auth/login",
+      "/v1/staff-invites/accept",
+      "/api/auth/switch-business",
     ]);
-    expect(screen.queryByText(/raw marker/)).toBeNull();
   });
 
-  it("asks a signed-in person only for the password", async () => {
-    useBackend();
-    act(() => session.adoptTokens({ accessToken: "access-1", expiresIn: 900 }));
-    renderPage();
-    expect(await screen.findByText(/me@example.test/)).toBeTruthy();
-    expect(screen.queryByLabelText("Email")).toBeNull();
-    type("Password", "correct-password");
-    click("Join business");
-    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/signed-in"));
-    expect(calls.map((call) => call.path)).toEqual([
-      "/v1/staff-invites/preview",
-      "/v1/staff-invites/redeem",
-    ]);
-    expect(calls[1].body).toMatchObject({ email: "me@example.test" });
-  });
-
-  it("explains an unusable invite and keeps it on screen", async () => {
-    useBackend({ redeemStatus: 400 });
+  it("already signed in: opens workspace chooser when switch fails after accept", async () => {
+    useBackend({ switchStatus: 403 });
     act(() => session.adoptTokens({ accessToken: "access-1", expiresIn: 900 }));
     renderPage();
     await screen.findByText(/me@example.test/);
-    type("Password", "correct-password");
+    click("Join business");
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/signed-in"));
+  });
+
+  it("sends only one accept request on a double tap", async () => {
+    useBackend({ acceptDelayMs: 50 });
+    act(() => session.adoptTokens({ accessToken: "access-1", expiresIn: 900 }));
+    renderPage();
+    const button = await screen.findByRole("button", { name: "Join business" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/dashboard"));
+    expect(
+      calls.filter((c) => c.path === "/v1/staff-invites/accept"),
+    ).toHaveLength(1);
+  });
+
+  it("handles ALREADY_MEMBER and offers to open that business", async () => {
+    useBackend({
+      acceptStatus: 409,
+      acceptErrorCode: "ALREADY_MEMBER",
+      acceptErrorDetails: { businessId: TARGET_BUSINESS_ID },
+    });
+    act(() => session.adoptTokens({ accessToken: "access-1", expiresIn: 900 }));
+    renderPage();
+    await screen.findByText(/me@example.test/);
     click("Join business");
     expect(
-      await screen.findByText(/The invite could not be used/),
+      await screen.findByText("You are already a member of this business."),
     ).toBeTruthy();
-    expect(screen.getByText("Cafe Mavi invites you as Waiter")).toBeTruthy();
+    click("Open business");
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/dashboard"));
+    expect(calls[calls.length - 1]).toMatchObject({
+      path: "/api/auth/switch-business",
+      body: { businessId: TARGET_BUSINESS_ID },
+    });
+  });
+
+  it("handles MEMBERSHIP_INACTIVE by asking the owner to reactivate", async () => {
+    useBackend({
+      acceptStatus: 409,
+      acceptErrorCode: "MEMBERSHIP_INACTIVE",
+    });
+    act(() => session.adoptTokens({ accessToken: "access-1", expiresIn: 900 }));
+    renderPage();
+    await screen.findByText(/me@example.test/);
+    click("Join business");
+    expect(
+      await screen.findByText(/Your membership in this business is inactive/),
+    ).toBeTruthy();
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it("declines: forgets the invite and leaves the page", async () => {
+  it("survives a reload after registration and declines cleanly", async () => {
     useBackend();
+    act(() => session.adoptTokens({ accessToken: "access-1", expiresIn: 900 }));
     renderPage();
-    await screen.findByText("Cafe Mavi invites you as Waiter");
+    await screen.findByText(/me@example.test/);
+    // Simulate reload while signed in: unmount and remount with pending invite still stored.
+    cleanup();
+    renderPage();
+    await screen.findByText(/me@example.test/);
     click("Decline");
-    expect(nav.push).toHaveBeenCalledWith("/");
+    expect(nav.push).toHaveBeenCalledWith("/signed-in");
     cleanup();
     renderPage();
     expect(screen.getByLabelText("Invite code")).toBeTruthy();

@@ -1578,12 +1578,15 @@
     "switchToRegister": "I have no account, create one",
     "switchToLogin": "I have an account, sign in",
     "decline": "Decline",
-    "signedInAs": "You are joining as {email}. Enter your password to confirm.",
+    "signedInAs": "You are signed in as {email}.",
     "join": "Join business",
-    "loginAndJoin": "Sign in and join",
+    "joining": "Joining…",
+    "openBusiness": "Open business",
+    "alreadyMember": "You are already a member of this business.",
+    "membershipInactive": "Your membership in this business is inactive. Ask the owner to reactivate your account.",
     "accountUnavailable": "Your account could not be loaded.",
     "retry": "Try again",
-    "inviteUnusable": "The invite could not be used. The code may be wrong, expired or already used, the password may be wrong, or you may already be a member of this business."
+    "inviteUnusable": "The invite could not be used. The code may be wrong, expired, or already used."
   },
   "InviteScanner": {
     "cameraEyebrow": "Camera scanner",

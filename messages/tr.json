@@ -1578,12 +1578,15 @@
     "switchToRegister": "Hesabım yok, kayıt ol",
     "switchToLogin": "Hesabım var, giriş yap",
     "decline": "Vazgeç",
-    "signedInAs": "{email} hesabıyla katılıyorsunuz. Onaylamak için parolanızı girin.",
+    "signedInAs": "{email} hesabıyla giriş yaptınız.",
     "join": "İşletmeye katıl",
-    "loginAndJoin": "Giriş yap ve katıl",
+    "joining": "Katılıyorsunuz…",
+    "openBusiness": "İşletmeyi aç",
+    "alreadyMember": "Bu işletmenin zaten üyesisiniz.",
+    "membershipInactive": "Bu işletmedeki üyeliğiniz pasif durumda. Hesabınızı yeniden aktif etmesi için işletme sahibinden yardım isteyin.",
     "accountUnavailable": "Hesabınız yüklenemedi.",
     "retry": "Tekrar dene",
-    "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya kullanılmış olabilir; parola yanlış olabilir ya da bu işletmenin zaten üyesi olabilirsiniz."
+    "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir."
   },
   "InviteScanner": {
     "cameraEyebrow": "Kamera tarayıcı",

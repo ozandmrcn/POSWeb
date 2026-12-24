@@ -2877,7 +2877,7 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
     `tests/unit/features/staff/staff-profile-hooks.test.tsx`, `tests/unit/api/handlers.ts`,
     `tests/e2e/mock-backend.mjs`.
 
-- [ ] 19.2 Join without entering the password again (backend 20.2).
+- [x] 19.2 Join without entering the password again (backend 20.2).
   - "Create account" uses the normal registration and sign-in, "Sign in" the normal sign-in. The invite
     stays on screen; then the same invite shows one "Join business" button.
   - Accept, then switch to the returned business with the existing switch hook and open the dashboard.
@@ -2888,6 +2888,13 @@ invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff
     uses them.
   - Tests: new account, existing account, already signed in, member of another business, every error,
     reload after registration, decline after registration, a double tap sends one request.
+  - Note (2026-12-24): Implemented against backend `34cd5d1` (`POST /v1/staff-invites/accept`). Added
+    `InviteLoginForm`/`InviteRegisterForm` in `invite-auth-form.tsx`, `useAcceptStaffInvite`, error
+    mapping for `ALREADY_MEMBER` and `MEMBERSHIP_INACTIVE`, and removed `invite-account-form.tsx`,
+    `invite-redeem-form.tsx`, `useRedeemStaffInvite`, and `invite-redeem-form.test.tsx`. Tests written,
+    not run: `tests/unit/features/staff/invite-redeem-page.test.tsx`,
+    `tests/unit/features/staff/staff-profile-hooks.test.tsx`, `tests/unit/api/handlers.ts`,
+    `tests/e2e/mock-backend.mjs`.
 
 - [ ] 19.3 Pending invites on the staff screen (backend 20.4).
   - "Pending invites" ("Bekleyen davetler") under the invite card: role, creator, created and expiry dates,

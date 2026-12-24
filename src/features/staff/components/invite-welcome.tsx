@@ -7,11 +7,12 @@
  * error immediately and let the user enter another code; transient failures
  * (network errors, 429) keep the invite and offer a retry.
  *
- * `POST /v1/staff-invites/redeem` is still the join endpoint until 19.2:
- * - new here: redeem creates the account, then we sign in;
- * - has an account: sign in FIRST, then redeem. Redeeming directly would turn a
- *   mistyped email into a new account;
- * - already signed in: confirm with the password, then redeem.
+ * Joining uses `POST /v1/staff-invites/accept` (Phase 19.2, backend 20.2):
+ * - signed out: "Create account" or "Sign in" uses normal auth while keeping
+ *   the invite on screen;
+ * - signed in: one "Join business" button accepts the invite, switches to the
+ *   returned business, and opens `/dashboard` (or `/signed-in` if switching
+ *   fails because the membership already exists).
  */
 "use client";
 
@@ -22,12 +23,15 @@ import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useSwitchBusiness } from "@/features/businesses/hooks/use-switch-business";
 import { useRouter } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/client";
 import { useSessionState } from "@/lib/session/use-session-state";
-import { usePreviewStaffInvite } from "../hooks/staff-profile-hooks";
-import { InviteAccountForm } from "./invite-account-form";
-import { InviteRedeemForm } from "./invite-redeem-form";
+import {
+  useAcceptStaffInvite,
+  usePreviewStaffInvite,
+} from "../hooks/staff-profile-hooks";
+import { InviteLoginForm, InviteRegisterForm } from "./invite-auth-form";
 import { useInviteErrorText } from "./use-invite-error-text";
 
 function isUnusableInviteError(error: unknown): boolean {
@@ -35,6 +39,18 @@ function isUnusableInviteError(error: unknown): boolean {
     error instanceof ApiError &&
     (error.code === "INVALID_INVITE" || error.status === 400)
   );
+}
+
+function extractAlreadyMemberBusinessId(error: unknown): string | null {
+  if (!(error instanceof ApiError) || error.code !== "ALREADY_MEMBER") {
+    return null;
+  }
+  const details = error.details;
+  if (details && typeof details === "object" && "businessId" in details) {
+    const id = (details as { businessId?: unknown }).businessId;
+    return typeof id === "string" && id.length > 0 ? id : null;
+  }
+  return null;
 }
 
 export function InviteWelcome({
@@ -57,11 +73,17 @@ export function InviteWelcome({
   const signedIn = useSessionState().status === "signed-in";
   const me = useMe({ enabled: signedIn });
   const preview = usePreviewStaffInvite();
+  const accept = useAcceptStaffInvite();
+  const switchBusiness = useSwitchBusiness();
   const previewMutate = preview.mutate;
   const requestedCodeRef = useRef<string | null>(null);
-  // The chosen path stays mounted while it signs the person in; otherwise the
-  // session change would replace the form in the middle of its own submit.
+  const joiningRef = useRef(false);
   const [path, setPath] = useState<"login" | "register" | null>(null);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const [alreadyMemberBusinessId, setAlreadyMemberBusinessId] = useState<
+    string | null
+  >(null);
+  const [unusableOnAccept, setUnusableOnAccept] = useState(false);
 
   useEffect(() => {
     if (requestedCodeRef.current === code) return;
@@ -74,12 +96,41 @@ export function InviteWelcome({
     router.push(signedIn ? "/signed-in" : "/");
   };
 
-  const joined = () => {
-    onFinished();
-    // The membership list changed; the workspace chooser must read it again.
-    void queryClient.invalidateQueries({ queryKey: ["business"] });
-    router.push("/signed-in");
+  const openBusiness = async (businessId: string) => {
+    try {
+      await switchBusiness.mutateAsync({ businessId });
+      onFinished();
+      router.push("/dashboard");
+    } catch {
+      // The person is already a member; let the workspace chooser take over.
+      onFinished();
+      void queryClient.invalidateQueries({ queryKey: ["business"] });
+      router.push("/signed-in");
+    }
   };
+
+  const handleJoin = async () => {
+    if (joiningRef.current) return;
+    joiningRef.current = true;
+    setAcceptError(null);
+    setAlreadyMemberBusinessId(null);
+    setUnusableOnAccept(false);
+    try {
+      const result = await accept.mutateAsync({ code });
+      void queryClient.invalidateQueries({ queryKey: ["business"] });
+      await openBusiness(result.businessId);
+    } catch (error) {
+      setAcceptError(inviteErrorText(error));
+      setAlreadyMemberBusinessId(extractAlreadyMemberBusinessId(error));
+      if (isUnusableInviteError(error)) {
+        setUnusableOnAccept(true);
+      }
+    } finally {
+      joiningRef.current = false;
+    }
+  };
+
+  const joining = accept.isPending || switchBusiness.isPending;
 
   if (preview.isIdle || preview.isPending) {
     return <PosOsLoader label={t("previewLoading")} inline />;
@@ -127,9 +178,9 @@ export function InviteWelcome({
 
   let step;
   if (path === "register") {
-    step = <InviteRedeemForm code={code} onJoined={onFinished} />;
+    step = <InviteRegisterForm onAuthenticated={() => setPath(null)} />;
   } else if (path === "login") {
-    step = <InviteAccountForm code={code} onJoined={joined} />;
+    step = <InviteLoginForm onAuthenticated={() => setPath(null)} />;
   } else if (signedIn) {
     if (me.isError) {
       step = (
@@ -144,11 +195,39 @@ export function InviteWelcome({
       step = <PosOsLoader label={tCommon("loading")} inline />;
     } else {
       step = (
-        <InviteAccountForm
-          code={code}
-          signedInEmail={me.data.userEmail}
-          onJoined={joined}
-        />
+        <div className="flex min-w-0 flex-col gap-4">
+          {acceptError && (
+            <Banner
+              variant="error"
+              className="min-w-0 break-words [overflow-wrap:anywhere]"
+              title={acceptError}
+            />
+          )}
+          <p className="text-base break-words text-muted-foreground">
+            {t("signedInAs", { email: me.data.userEmail })}
+          </p>
+          {alreadyMemberBusinessId ? (
+            <Button
+              size="lg"
+              disabled={joining}
+              onClick={() => void openBusiness(alreadyMemberBusinessId)}
+            >
+              {t("openBusiness")}
+            </Button>
+          ) : unusableOnAccept ? (
+            <Button size="lg" onClick={onChangeCode}>
+              {t("enterAnotherCode")}
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              disabled={joining}
+              onClick={() => void handleJoin()}
+            >
+              {joining ? t("joining") : t("join")}
+            </Button>
+          )}
+        </div>
       );
     }
   } else {
