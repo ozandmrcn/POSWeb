@@ -35,9 +35,10 @@ export function deriveOverallPrinterState(
 export function PrinterStatusIndicator() {
   const t = useTranslations("PrinterStatus");
   const me = useMe();
+  const rawBusinessId: unknown = me.data?.businessId;
   const businessId =
-    typeof me.data?.businessId === "string" && me.data.businessId.length > 0
-      ? me.data.businessId
+    typeof rawBusinessId === "string" && rawBusinessId.length > 0
+      ? rawBusinessId
       : null;
   const status = usePrinterStatus({
     businessId,

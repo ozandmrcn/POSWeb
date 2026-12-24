@@ -18,7 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
@@ -75,9 +75,10 @@ export function PrintersPageContent() {
   const locale = useLocale();
   const signedIn = useSessionState().status === "signed-in";
   const me = useMe({ enabled: signedIn });
+  const rawBusinessId: unknown = me.data?.businessId;
   const businessId =
-    typeof me.data?.businessId === "string" && me.data.businessId.length > 0
-      ? me.data.businessId
+    typeof rawBusinessId === "string" && rawBusinessId.length > 0
+      ? rawBusinessId
       : null;
   const canManage = mayUser(me.data, "PRINTERS_MANAGE");
 
@@ -108,9 +109,8 @@ export function PrintersPageContent() {
 
   const [jobStationFilter, setJobStationFilter] = useState("");
   const [jobStatusFilter, setJobStatusFilter] = useState("");
-  const from24h = useMemo(
-    () => new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    [],
+  const [from24h] = useState(() =>
+    new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
   );
   const jobsQuery = useListPrintJobs({
     businessId,

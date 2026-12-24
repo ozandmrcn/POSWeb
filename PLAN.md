@@ -3017,7 +3017,11 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
     showing per-station status (`printed`, `waiting`, `failed`), reprint action with `Idempotency-Key`,
     and the auto-send notice. Tests written, not run:
     `tests/unit/features/printing/bill-print-status-strip.test.tsx`.
-- [ ] 20.6 End-to-end pass: extend the mock backend with stations, devices, routes, jobs and the two
+- [x] 20.6 End-to-end pass: extend the mock backend with stations, devices, routes, jobs and the two
   realtime events, then cover status indicator changes, adding a station and assigning products,
   printing a bill summary, a failed kitchen print and its reprint, and auto-send. Both locales and themes,
   mandatory viewports. Update the parity and endpoint coverage docs.
+  - Note (2026-12-25): Extended `tests/e2e/mock-backend.mjs` with stations, print devices, routes,
+    print jobs (including test-print and reprint), print settings, and `/v1/printers/status`. Added
+    `tests/e2e/printers.spec.ts`. Tests written, not run (not verified in browser, rotation, 200% zoom,
+    or live backend).

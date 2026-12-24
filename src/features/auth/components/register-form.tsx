@@ -105,12 +105,15 @@ export function RegisterForm() {
     try {
       const loginResponse = await login.mutateAsync(credentials);
       const target = getPostLoginTarget({
-        activeBusinessId: loginResponse.activeBusinessId ?? null,
+        activeBusinessId:
+          typeof loginResponse.activeBusinessId === "string"
+            ? loginResponse.activeBusinessId
+            : null,
         userRole: null,
         membershipCount: loginResponse.businesses.length,
         intent,
         memberships: loginResponse.businesses.map((b) => ({
-          businessId: b.id,
+          businessId: b.businessId,
           role: b.role,
         })),
       });

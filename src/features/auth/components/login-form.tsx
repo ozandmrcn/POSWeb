@@ -108,7 +108,7 @@ export function LoginForm() {
         membershipCount: loginResponse.businesses.length,
         intent,
         memberships: loginResponse.businesses.map((b) => ({
-          businessId: b.id,
+          businessId: b.businessId,
           role: b.role,
         })),
       });

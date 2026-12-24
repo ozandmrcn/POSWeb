@@ -98,7 +98,7 @@ describe("printing realtime reconciliation", () => {
     const qc = createQueryClient();
     const calls: unknown[] = [];
     const orig = qc.invalidateQueries.bind(qc);
-    qc.invalidateQueries = ((filters?: { queryKey?: unknown }) => {
+    qc.invalidateQueries = ((filters) => {
       calls.push(filters?.queryKey);
       return orig(filters);
     }) as typeof qc.invalidateQueries;
@@ -117,7 +117,7 @@ describe("printing realtime reconciliation", () => {
     const qc = createQueryClient();
     const calls: unknown[] = [];
     const orig = qc.invalidateQueries.bind(qc);
-    qc.invalidateQueries = ((filters?: { queryKey?: unknown }) => {
+    qc.invalidateQueries = ((filters) => {
       calls.push(filters?.queryKey);
       return orig(filters);
     }) as typeof qc.invalidateQueries;

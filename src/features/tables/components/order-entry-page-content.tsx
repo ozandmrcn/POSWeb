@@ -462,6 +462,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
         )}
       </header>
       <BillPrintStatusStrip businessId={businessId} billId={bill?.id ?? null} />
+      <BillPrintStatusStrip businessId={businessId} billId={bill?.id ?? null} />
 
       {!canEdit && (
         <Banner
