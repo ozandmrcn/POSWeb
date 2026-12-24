@@ -45,7 +45,7 @@ export function TableActivityPageContent() {
   const tables = useListTables({
     businessId,
     enabled: Boolean(businessId),
-    limit: 100,
+    limit: "all",
   });
   const activity = useListTableActivity({
     businessId,

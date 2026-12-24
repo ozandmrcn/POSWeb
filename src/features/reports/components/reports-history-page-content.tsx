@@ -744,7 +744,7 @@ export function ReportsHistoryPageContent() {
     businessId,
     enabled: Boolean(businessId),
     isActive: true,
-    limit: 100,
+    limit: "all",
   });
 
   const tableNameById = useMemo(

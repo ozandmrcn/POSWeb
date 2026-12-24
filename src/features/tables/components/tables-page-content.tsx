@@ -83,13 +83,13 @@ export function TablesPageContent() {
   const tables = useListTables({
     businessId,
     enabled: signedIn && Boolean(businessId),
-    limit: 100,
+    limit: "all",
   });
   const openBills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
     status: "OPEN",
-    limit: 100,
+    limit: "all",
   });
   const createTable = useCreateTable({ businessId });
   const updateTable = useUpdateTable({ businessId });

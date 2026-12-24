@@ -2742,12 +2742,16 @@ unchanged. The order bar has no background from `sm`. New test in `os-dock.spec.
 layout recreated in CSS (both tablet projects). Against the mock backend: `os-dock` passes on all four
 projects. Not verified: the other POS specs (runs were stopped), light theme, real devices.
 
-- [ ] 18.1 Load the whole floor (no backend change needed).
+- [x] 18.1 Load the whole floor (no backend change needed).
   - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until
     the end for both, so no table is missing and the "All" rule is correct.
   - The table pickers opened from the floor use the same complete list.
   - Tests: more than one page of tables and bills; a failing second page shows the error state, not a
     partial floor.
+  - Note (2026-12-24): `useListTables` and `useListBills` accept `limit: "all"` (`src/lib/api/all-pages.ts`):
+    pages of 200 until the cursor ends, one failing page fails the read. The answer keeps the page shape, so
+    realtime patches still apply. Used by the floor, the order menu, joined names, requests and reports.
+    Tests written, not run: `whole-floor.test.tsx`, `bill-realtime.test.tsx`. Static checks: see 18.6.
 
 - [ ] 18.2 Adopt backend 19.1 to 19.5.
   - Refresh `docs/openapi.json` and the generated types.

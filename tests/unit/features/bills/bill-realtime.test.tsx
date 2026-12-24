@@ -191,6 +191,19 @@ describe("reconcileBillUpdated", () => {
     );
   });
 
+  it("adds a new bill to the complete floor list", () => {
+    const queryClient = createQueryClient();
+    const key = billKeys.list(BUSINESS_ID, { status: "OPEN", limit: "all" });
+    queryClient.setQueryData(key, makeListResponse([]));
+    reconcileBillUpdated(queryClient, BUSINESS_ID, {
+      bill: makeBill(),
+      previousTableId: null,
+    });
+    expect(
+      queryClient.getQueryData<ListResponse<Bill>>(key)?.data,
+    ).toHaveLength(1);
+  });
+
   it("moves a bill out of previousTableId list and updates target tableId and OPEN lists", () => {
     const queryClient = createQueryClient();
     const initial = makeBill({

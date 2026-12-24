@@ -80,13 +80,13 @@ export function RequestsPageContent() {
     businessId,
     enabled: signedIn && Boolean(businessId),
     isActive: true,
-    limit: 100,
+    limit: "all",
   });
   const openBills = useListBills({
     businessId,
     enabled: signedIn && Boolean(businessId),
     status: "OPEN",
-    limit: 100,
+    limit: "all",
   });
   const requests = useListTableRequests({
     businessId,

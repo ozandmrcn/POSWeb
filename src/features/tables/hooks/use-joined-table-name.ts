@@ -17,7 +17,7 @@ export function useJoinedTableName(
   const tables = useListTables({
     businessId,
     enabled: Boolean(businessId && group),
-    limit: 100,
+    limit: "all",
   });
   if (!table) return null;
   if (!group || !tables.data) return table.name;

@@ -12,7 +12,8 @@
  */
 
 export interface BillListParams {
-  limit?: number;
+  /** "all" is the complete list, read page by page. */
+  limit?: number | "all";
   cursor?: string;
   status?: "OPEN" | "CLOSED" | "CANCELLED";
   tableId?: string;

@@ -6,10 +6,12 @@
  * session-authenticated client with `withSessionRetry` as a replayable
  * GET (one refresh + replay on 401). The list key carries cursor, limit
  * and both filters (see `keys.ts`) so pages never collide in the cache.
+ * `limit: "all"` reads every page and answers them as one.
  */
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { ALL_PAGES, fetchAllPages } from "@/lib/api/all-pages";
 import type { ApiClient } from "@/lib/api/client";
 import type { Bill, ListResponse } from "@/lib/api/types";
 import {
@@ -24,7 +26,7 @@ export interface ListBillsOptions {
   manager?: SessionManager;
   businessId?: string | null;
   enabled?: boolean;
-  limit?: number;
+  limit?: number | typeof ALL_PAGES;
   cursor?: string;
   status?: "OPEN" | "CLOSED" | "CANCELLED";
   tableId?: string;
@@ -48,24 +50,28 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
       from: options.from,
       to: options.to,
     }),
-    queryFn: ({ signal }) =>
-      manager.withSessionRetry(
-        () =>
-          client.get<ListResponse<Bill>>("/v1/bills", {
-            query: {
-              limit: options.limit,
-              cursor: options.cursor,
-              status: options.status,
-              tableId: options.tableId,
-              billType: options.billType,
-              fiscal: options.fiscal,
-              from: options.from,
-              to: options.to,
-            },
-            signal,
-          }),
-        { method: "GET" },
-      ),
+    queryFn: ({ signal }) => {
+      const fetchPage = (page: { limit?: number; cursor?: string }) =>
+        manager.withSessionRetry(
+          () =>
+            client.get<ListResponse<Bill>>("/v1/bills", {
+              query: {
+                ...page,
+                status: options.status,
+                tableId: options.tableId,
+                billType: options.billType,
+                fiscal: options.fiscal,
+                from: options.from,
+                to: options.to,
+              },
+              signal,
+            }),
+          { method: "GET" },
+        );
+      return options.limit === ALL_PAGES
+        ? fetchAllPages(fetchPage)
+        : fetchPage({ limit: options.limit, cursor: options.cursor });
+    },
   });
 }
 

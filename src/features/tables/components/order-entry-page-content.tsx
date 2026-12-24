@@ -143,13 +143,13 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const allTables = useListTables({
     businessId,
     enabled: enabled && menuOpen,
-    limit: 100,
+    limit: "all",
   });
   const allBills = useListBills({
     businessId,
     enabled: enabled && menuOpen,
     status: "OPEN",
-    limit: 100,
+    limit: "all",
   });
 
   const { bill, table } = target;

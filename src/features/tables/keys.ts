@@ -13,7 +13,8 @@
 
 /** Query parameters of `GET /v1/tables` (OpenAPI snapshot). */
 export interface TableListParams {
-  limit?: number;
+  /** "all" is the complete list, read page by page. */
+  limit?: number | "all";
   cursor?: string;
   isActive?: boolean;
 }

@@ -7,11 +7,13 @@
  * GET (one refresh + replay on 401). The list key carries cursor, limit
  * and the filter (see `keys.ts`) so pages never collide in the cache.
  * Whether a table is free or occupied is bill state, not table state;
- * this hook only returns the table rows themselves.
+ * this hook only returns the table rows themselves. `limit: "all"` reads every
+ * page and answers them as one.
  */
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { ALL_PAGES, fetchAllPages } from "@/lib/api/all-pages";
 import type { ApiClient } from "@/lib/api/client";
 import type { ListTablesResponse } from "@/lib/api/types";
 import {
@@ -26,7 +28,7 @@ export interface ListTablesOptions {
   manager?: SessionManager;
   businessId?: string | null;
   enabled?: boolean;
-  limit?: number;
+  limit?: number | typeof ALL_PAGES;
   cursor?: string;
   isActive?: boolean;
 }
@@ -40,19 +42,20 @@ export function listTablesQueryOptions(options: ListTablesOptions = {}) {
       cursor: options.cursor,
       isActive: options.isActive,
     }),
-    queryFn: ({ signal }) =>
-      manager.withSessionRetry(
-        () =>
-          client.get<ListTablesResponse>("/v1/tables", {
-            query: {
-              limit: options.limit,
-              cursor: options.cursor,
-              isActive: options.isActive,
-            },
-            signal,
-          }),
-        { method: "GET" },
-      ),
+    queryFn: ({ signal }) => {
+      const fetchPage = (page: { limit?: number; cursor?: string }) =>
+        manager.withSessionRetry(
+          () =>
+            client.get<ListTablesResponse>("/v1/tables", {
+              query: { ...page, isActive: options.isActive },
+              signal,
+            }),
+          { method: "GET" },
+        );
+      return options.limit === ALL_PAGES
+        ? fetchAllPages(fetchPage)
+        : fetchPage({ limit: options.limit, cursor: options.cursor });
+    },
   });
 }
 
