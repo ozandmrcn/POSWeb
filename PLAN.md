@@ -2846,8 +2846,12 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
     Tests written, not run: `table-labels`, `table-linking`, `table-activity-page-content`, `requests-page-areas`.
     Not verified: live backend, a printer.
 
-- [ ] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
+- [x] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
   without areas, create and reorder areas, assign tables until "All" disappears, delete the
   area and see "All" return, order and pay from an area tab and come back to it, a cashier with and without the
   permissions, a waiter, the area on the kitchen ticket and in the logs.
   Both locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
+  - Note (2026-12-24): `mock-floor.mjs` serves areas, area names in logs and `permissions`; new floor role `areas` (a
+    cashier with the five permissions). `table-areas.spec.ts` covers the list above; English runs dark, Turkish light,
+    and one test sets all 11 mandatory viewports itself. Logs are covered on table activity; the bill audit log has
+    no area e2e. Tests written, not run. Not verified: any browser, rotation, 200% zoom, live backend.

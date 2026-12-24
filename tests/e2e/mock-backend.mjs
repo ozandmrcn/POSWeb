@@ -16,7 +16,7 @@
  * so a UI that leaks raw backend text fails loudly.
  */
 import { createServer } from "node:http";
-import { createFloor } from "./mock-floor.mjs";
+import { createFloor, permissionsOf } from "./mock-floor.mjs";
 
 /** A UUIDv7 like the backend's line ids: the web reads the time from it. */
 function timeOrderedId(number) {
@@ -528,7 +528,7 @@ function applyCors(request, response) {
   response.setHeader("Access-Control-Allow-Origin", allowed);
   response.setHeader(
     "Access-Control-Allow-Methods",
-    "GET, POST, PATCH, DELETE, OPTIONS",
+    "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   );
   response.setHeader(
     "Access-Control-Allow-Headers",
@@ -763,6 +763,7 @@ const server = createServer(async (request, response) => {
       activeSessionId: sessionId,
       avatarUrl: null,
       defaultAvatarId: null,
+      permissions: permissionsOf(user),
     });
     return;
   }
