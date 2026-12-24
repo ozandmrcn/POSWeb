@@ -2855,3 +2855,71 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
     cashier with the five permissions). `table-areas.spec.ts` covers the list above; English runs dark, Turkish light,
     and one test sets all 11 mandatory viewports itself. Logs are covered on table activity; the bill audit log has
     no area e2e. Tests written, not run. Not verified: any browser, rotation, 200% zoom, live backend.
+
+## Phase 19: Staff invites and the corporate / employee choice
+
+Already done (2026-12-24, owner request): the share card with copy and QR code, the `/invite-redeem#code=`
+link, the welcome with sign in / create account / decline, code entry and QR scanning, and "Join with an
+invite" in the workspace chooser. Until this phase, joining uses `POST /v1/staff-invites/redeem`.
+
+- [ ] 19.1 Show who sent the invite (backend 20.1).
+  - Refresh `docs/openapi.json` and the generated types. One hook for the preview; the code goes in the
+    body and never in a query key, a URL or a log.
+  - `invite-welcome.tsx`: "Cafe Mavi invites you as Waiter" ("Cafe Mavi sizi Garson olarak davet ediyor"),
+    with the role from the API, never from the link.
+  - An unusable invite says so at once and offers to enter another code, instead of failing after the
+    form. A failed or rate-limited preview keeps the invite and offers a retry.
+  - Tests: both roles and locales, long business names at 320 px, unusable code, network error, `429`.
+
+- [ ] 19.2 Join without entering the password again (backend 20.2).
+  - "Create account" uses the normal registration and sign-in, "Sign in" the normal sign-in. The invite
+    stays on screen; then the same invite shows one "Join business" button.
+  - Accept, then switch to the returned business with the existing switch hook and open the dashboard.
+    When the switch fails, open the workspace chooser: the person is already a member.
+  - `ALREADY_MEMBER`: say so and offer to open that business. `MEMBERSHIP_INACTIVE`: ask the owner to
+    reactivate the member. Map both in `use-invite-error-text.ts`.
+  - Remove `invite-account-form.tsx`, the registration form of the invite and the redeem hook when nothing
+    uses them.
+  - Tests: new account, existing account, already signed in, member of another business, every error,
+    reload after registration, decline after registration, a double tap sends one request.
+
+- [ ] 19.3 Pending invites on the staff screen (backend 20.4).
+  - "Pending invites" ("Bekleyen davetler") under the invite card: role, creator, created and expiry dates,
+    load more. Owner only. Cards on phones, a table from `md`. Empty, loading and error states.
+  - "Cancel invite" asks for confirmation and says that the code and QR code stop working at once. When the
+    cancelled invite is the one on the share card, remove the card too.
+  - Creating or cancelling an invite refreshes the list. On `409` say that the invite was already used and
+    refresh the invites and the staff list.
+  - Say that a code cannot be shown again: cancel and create a new one.
+  - Tests: list states, cancel, already used, cancelling the invite on the card, read-only business, 320 px.
+
+- [ ] 19.4 Corporate or employee, at registration and sign-in (no backend change needed).
+  - Update "One login flow, two clear intents" in `docs/ROLE-AWARE-POS-ROADMAP.md` first and record the
+    decision in `docs/DECISIONS.md`: the choice selects the first screen, is never sent to the backend and
+    never grants anything. The role comes from the membership.
+  - One shared selector for `login-form.tsx` and `register-form.tsx`: "Corporate" / "Employee" ("Kurumsal" /
+    "Çalışan"), each with one line that explains it. It replaces "I manage a business" / "I work at a
+    business". Today `LoginForm` keeps the choice in state and never uses it.
+  - Remember the last choice on the device as a plain preference. It is not a role, tenant or token.
+  - Extend `getPostLoginPath` in `role-routing.ts` with the choice and the memberships of the login response:
+    corporate looks at OWNER memberships, employee at CASHIER and WAITER ones. Exactly one match opens it,
+    with the switch hook when another business is active. Several open the chooser. None opens "create your
+    business" for corporate and "join with an invite" for employee.
+  - `business-access-panel.tsx`: show the matching businesses with the translated role on each (it prints the
+    raw `OWNER` today) and a visible switch to the other group with its count. Never hide that the other group
+    exists. An employee without a business sees code entry and QR scanning first, and "Open my own business"
+    as the secondary action.
+  - Registration signs in and then follows the same routing. The choice must survive a reload before the
+    first business exists.
+  - A visitor with a pending invite is not asked: the invite pages always continue as employee.
+  - Switching to a business outside its working hours answers `403 OUTSIDE_WORKING_HOURS`: say so on that
+    card and keep the other businesses usable.
+  - Tests: every cell of choice and memberships (none, one, several, only the other group, both groups);
+    different roles in two businesses; a wrong choice still signs in; the choice is absent from the request
+    bodies; reload after registration; both locales, 320 px, keyboard use of the selector.
+
+- [ ] 19.5 End-to-end pass: extend the mock backend with preview, accept, list, cancel and users with several
+  businesses. Cover the owner creating an invite, a new person from the QR link to the dashboard, an existing
+  user from the workspace chooser, a used code, a cancelled code and declining; registration and sign-in as
+  corporate and as employee; a waiter of one cafe who is a cashier in another and switches between them. Both
+  locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.
