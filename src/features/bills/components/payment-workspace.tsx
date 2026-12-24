@@ -655,6 +655,8 @@ export function PaymentWorkspace({
           </DialogContent>
         </Dialog>
       ) : (
+        // Above the floating dock (z-40), which comes later in the page and
+        // would otherwise cover the footer buttons.
         <main
           data-payment-workspace="page"
           className="fixed inset-0 z-50 flex min-w-0 flex-col bg-background"

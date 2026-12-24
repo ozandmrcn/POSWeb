@@ -87,22 +87,35 @@ const DEV_NOTIFICATION_ITEM: NavItem = {
  * dock on top. The class names are written out per breakpoint because Tailwind
  * only generates classes it can read literally. CSS decides instead of a
  * measurement in JavaScript, so the dock never changes shape after first paint.
+ *
+ * The square bar takes its own row below the workspace. The floating dock lies
+ * over the workspace instead, so the page stays visible on both sides of it and
+ * no empty strip cuts the content off. `workspace` reserves the frame's height
+ * (86 px) as padding: the last item can scroll clear of the dock, and full-height
+ * and `sticky bottom-0` content ends above it. The frame ignores the pointer, so
+ * whatever is beside the dock can still be clicked.
  */
 const FLOATING_DOCK = {
   sm: {
-    frame: "sm:px-4 sm:pt-2 sm:pb-3",
+    workspace: "sm:pb-21.5 sm:scroll-pb-21.5",
+    frame:
+      "sm:pointer-events-none sm:absolute sm:inset-x-0 sm:bottom-0 sm:z-40 sm:px-4 sm:pt-2 sm:pb-3",
     nav: "sm:mx-auto sm:w-fit sm:gap-3 sm:overflow-visible sm:rounded-3xl sm:border sm:bg-card/85 sm:p-2 sm:shadow-xl sm:shadow-primary/10",
     link: "sm:size-12 sm:flex-none sm:rounded-2xl sm:focus-visible:outline-offset-2 sm:focus-visible:outline-ring",
     badge: "sm:top-0 sm:right-0 sm:translate-x-1/3 sm:-translate-y-1/3",
   },
   md: {
-    frame: "md:px-4 md:pt-2 md:pb-3",
+    workspace: "md:pb-21.5 md:scroll-pb-21.5",
+    frame:
+      "md:pointer-events-none md:absolute md:inset-x-0 md:bottom-0 md:z-40 md:px-4 md:pt-2 md:pb-3",
     nav: "md:mx-auto md:w-fit md:gap-3 md:overflow-visible md:rounded-3xl md:border md:bg-card/85 md:p-2 md:shadow-xl md:shadow-primary/10",
     link: "md:size-12 md:flex-none md:rounded-2xl md:focus-visible:outline-offset-2 md:focus-visible:outline-ring",
     badge: "md:top-0 md:right-0 md:translate-x-1/3 md:-translate-y-1/3",
   },
   lg: {
-    frame: "lg:px-4 lg:pt-2 lg:pb-3",
+    workspace: "lg:pb-21.5 lg:scroll-pb-21.5",
+    frame:
+      "lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-40 lg:px-4 lg:pt-2 lg:pb-3",
     nav: "lg:mx-auto lg:w-fit lg:gap-3 lg:overflow-visible lg:rounded-3xl lg:border lg:bg-card/85 lg:p-2 lg:shadow-xl lg:shadow-primary/10",
     link: "lg:size-12 lg:flex-none lg:rounded-2xl lg:focus-visible:outline-offset-2 lg:focus-visible:outline-ring",
     badge: "lg:top-0 lg:right-0 lg:translate-x-1/3 lg:-translate-y-1/3",
@@ -125,8 +138,8 @@ export function StickyActionBar({ children }: { children: ReactNode }) {
   return (
     <div
       data-sticky-action-bar="true"
-      // The shared OS dock lives outside the scrollable workspace container, so
-      // bottom-0 keeps sticky page actions directly above the dock at all sizes.
+      // The workspace ends above the square dock and is padded by the height of
+      // the floating one, so bottom-0 keeps sticky page actions directly above the dock at all sizes.
       className="sticky bottom-0 z-30 border-t bg-background/95 pb-safe backdrop-blur"
     >
       <div className="flex items-center justify-end gap-2 px-4 py-3 sm:px-6">
@@ -194,7 +207,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const floating = floatingDockFor(visibleDockItems.length);
 
   return (
-    <div className="pos-os-wallpaper flex h-dvh flex-col overflow-hidden">
+    <div className="pos-os-wallpaper relative flex h-dvh flex-col overflow-hidden">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-base focus:font-medium focus:text-primary-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
@@ -204,7 +217,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div
         id="main-content"
         tabIndex={-1}
-        className="pos-os-scrollbar min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
+        // `relative` keeps absolutely positioned content (such as sr-only file
+        // inputs) inside this scroller; otherwise it stretches the document and
+        // adds a second scrollbar with empty space below the dock.
+        className={cn(
+          "pos-os-scrollbar relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none",
+          floating.workspace,
+        )}
       >
         {children}
       </div>
@@ -217,7 +236,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           // pb-safe sits on the bar itself, so its background also fills the
           // area under the phone's home indicator.
           className={cn(
-            "pos-os-dock flex w-full overflow-x-auto border-t bg-card/95 pb-safe backdrop-blur",
+            "pos-os-dock pointer-events-auto flex w-full overflow-x-auto border-t bg-card/95 pb-safe backdrop-blur",
             floating.nav,
           )}
         >

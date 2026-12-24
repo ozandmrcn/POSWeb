@@ -491,11 +491,12 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       </div>
 
       {/* Results appear next to the thumb, so they are visible at any scroll
-          position. From md only the notice remains here. */}
+          position. From sm the bar has no background, because the page shows
+          beside the floating dock below it. From md only the notice remains. */}
       <div
         data-order-bar="true"
         className={cn(
-          "sticky bottom-0 z-30 -mx-3 mt-auto flex shrink-0 flex-col gap-2 border-t bg-background/95 px-3 py-2 backdrop-blur md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none",
+          "sticky bottom-0 z-30 -mx-3 mt-auto flex shrink-0 flex-col gap-2 border-t bg-background/95 px-3 py-2 backdrop-blur sm:border-0 sm:bg-transparent sm:backdrop-blur-none md:mx-0 md:p-0",
           !notice && "md:hidden",
         )}
       >

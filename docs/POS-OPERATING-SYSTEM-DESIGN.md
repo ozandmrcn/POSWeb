@@ -54,6 +54,8 @@ The global navigation has one stable identity across all routes and viewports:
 - Dock shape (owner decision, 2026-12-24): below `sm` it is a square bar that covers the full bottom
   edge. From `sm` it is the rounded floating dock, but only when every pinned app fits; otherwise it
   stays square until the next breakpoint with room.
+- The floating dock lies over the page: the area on both sides of it shows the page itself, never an empty
+  strip. The scroll area is padded by the dock height, so the last item scrolls clear of the dock.
 - Secondary and account destinations (Staff, Subscription and Workspaces) are launched from the
   Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
   header.

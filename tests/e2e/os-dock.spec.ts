@@ -126,3 +126,76 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
     await expectNoHorizontalOverflow(page);
   }
 });
+
+test("only the workspace scrolls: the document never grows past the dock", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.route(/\/v1\/profile-avatars/, (route) =>
+    route.fulfill({ json: { data: [] } }),
+  );
+  await page.route(/\/v1\/owner\/profile(\?|$)/, (route) =>
+    route.fulfill({
+      json: {
+        userId: "user-e2e",
+        displayName: "Demo Owner",
+        avatarUrl: null,
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    }),
+  );
+  await page.goto("/tr/profile");
+  // The visually hidden file input is absolutely positioned; without a
+  // positioned scroll container it stretched the document below the dock.
+  await expect(page.locator("#avatar-upload")).toBeAttached();
+
+  // Extra height makes the check independent of how long the page is.
+  const metrics = await page.locator("#main-content").evaluate((main) => {
+    const input = document.getElementById("avatar-upload")!;
+    const spacer = document.createElement("div");
+    spacer.style.height = "2000px";
+    input.parentElement!.before(spacer);
+    const root = document.documentElement;
+    return {
+      documentOverflow: root.scrollHeight - root.clientHeight,
+      workspaceOverflow: main.scrollHeight - main.clientHeight,
+    };
+  });
+  expect(metrics.workspaceOverflow).toBeGreaterThan(0);
+  expect(metrics.documentOverflow).toBeLessThanOrEqual(0);
+});
+
+test("the page stays visible and clickable beside the floating dock", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name === "phone-320", "the phone bar is square");
+  await signIn(page);
+  await page.goto("/tr/settings");
+  await expect(page.locator("[data-local-settings]")).toBeVisible();
+
+  const metrics = await page.locator("#main-content").evaluate((main) => {
+    // A tall block at the top fills the screen and makes the page scroll.
+    const lastItem = main.lastElementChild!;
+    const block = document.createElement("div");
+    block.style.height = "2000px";
+    main.prepend(block);
+    const dock = document
+      .querySelector('[data-os-dock="true"]')!
+      .getBoundingClientRect();
+    const middle = dock.top + dock.height / 2;
+    const hits = [dock.left - 6, dock.right + 6].map(
+      (x) => document.elementFromPoint(x, middle) === block,
+    );
+    main.scrollTop = main.scrollHeight;
+    return {
+      hits,
+      workspaceGap: window.innerHeight - main.getBoundingClientRect().bottom,
+      lastItemClearance: dock.top - lastItem.getBoundingClientRect().bottom,
+    };
+  });
+  // No strip behind the dock: the page itself is on both sides of it.
+  expect(metrics.hits).toEqual([true, true]);
+  expect(metrics.workspaceGap).toBe(0);
+  // At the end of the page nothing is left under the dock.
+  expect(metrics.lastItemClearance).toBeGreaterThanOrEqual(0);
+});
