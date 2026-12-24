@@ -47,6 +47,7 @@ import {
   draftedKurus,
   dueKurus,
   openUnits,
+  paidLineIds,
   removePayment,
   setMark,
   setSplit,
@@ -101,6 +102,10 @@ export function PaymentWorkspace({
   const bill = bills.data?.data[0] ?? settle.variables?.bill ?? null;
   const opener = billOpenerName(bill);
   const lines = useMemo(() => (bill ? buildPayableLines(bill) : []), [bill]);
+  const paidIds = useMemo(
+    () => (bill ? paidLineIds(bill, lines) : new Set<string>()),
+    [bill, lines],
+  );
 
   const saving = settle.isPending;
   const dirty = draft.payments.length > 0;
@@ -144,7 +149,11 @@ export function PaymentWorkspace({
   // and the change of the payments prepared here.
   const changeKurus =
     (bill?.unappliedPaymentKurus ?? 0) + draftedChangeKurus(draft);
-  const due = dueKurus(draft, lines, left);
+  const due = dueKurus(
+    draft,
+    lines.filter((line) => !paidIds.has(line.id)),
+    left,
+  );
   const typed = entry === "" ? null : parseKurus(entry);
   const canClose = Boolean(bill && bill.items.length > 0) && left === 0;
 
@@ -248,7 +257,8 @@ export function PaymentWorkspace({
               </p>
               <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:flex-1 md:overflow-y-auto">
                 {lines.map((line) => {
-                  const open = left === 0 ? 0 : openUnits(draft, line);
+                  const paid = paidIds.has(line.id);
+                  const open = paid || left === 0 ? 0 : openUnits(draft, line);
                   const marked = draft.marks[line.id] ?? 0;
                   return (
                     <li
@@ -285,11 +295,13 @@ export function PaymentWorkspace({
                             {line.quantity} × {line.name}
                           </span>
                           <span className="block text-sm break-words text-muted-foreground">
-                            {open === 0
-                              ? t("covered")
-                              : open < line.quantity
-                                ? t("unitsLeft", { count: open })
-                                : line.note}
+                            {paid
+                              ? t("paidLine")
+                              : open === 0
+                                ? t("covered")
+                                : open < line.quantity
+                                  ? t("unitsLeft", { count: open })
+                                  : line.note}
                           </span>
                         </span>
                         <span className="shrink-0 font-semibold tabular-nums">

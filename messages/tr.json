@@ -2346,7 +2346,8 @@
     "split": "Böldür",
     "people": "{count, plural, other {# kişi}}",
     "splitCustom": "Kendim gireyim",
-    "splitCustomLabel": "Kişi sayısını yaz"
+    "splitCustomLabel": "Kişi sayısını yaz",
+    "paidLine": "Ödendi"
   },
   "ReportsTabs": {
     "label": "Rapor bölümleri",

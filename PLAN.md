@@ -2690,3 +2690,5 @@ e-documents on closed bills, defaulting to hidden.
   and a field for any number up to 99, in one line so that a desktop from 650 px high does not scroll.
 - Owner request 2026-12-24 (outside the items): payment lines show the icon of their method.
 - Owner request 2026-12-24 (outside the items): "Change" also counts the prepared payments before saving.
+- Owner bug report 2026-12-24: after a new order on a paid table, the payment screen could not tell paid from
+  new products. Lines covered by a full payment (or by its change) are now "Paid", from line and payment times.

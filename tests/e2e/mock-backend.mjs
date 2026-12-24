@@ -18,6 +18,12 @@
 import { createServer } from "node:http";
 import { createFloor } from "./mock-floor.mjs";
 
+/** A UUIDv7 like the backend's line ids: the web reads the time from it. */
+function timeOrderedId(number) {
+  const time = Date.now().toString(16).padStart(12, "0");
+  return `${time.slice(0, 8)}-${time.slice(8)}-7000-8000-${String(number).padStart(12, "0")}`;
+}
+
 const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
 
 const users = new Map();
@@ -1493,7 +1499,7 @@ const server = createServer(async (request, response) => {
       e2eProducts.find((entry) => entry.id === body.productId) ??
       e2eProducts[0];
     const item = {
-      id: `item-e2e-${sequence}`,
+      id: timeOrderedId(sequence),
       productId: product.id,
       productName: body.barcode ? "Barcode coffee" : product.name,
       unitPriceKurus: product.unitPriceKurus,

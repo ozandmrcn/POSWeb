@@ -8,6 +8,7 @@ import {
   draftedKurus,
   dueKurus,
   openUnits,
+  paidLineIds,
   setMark,
   setSplit,
   type PaymentDraft,
@@ -134,5 +135,79 @@ describe("payment draft", () => {
       left = 1000 - draftedKurus(draft);
     }
     expect(amounts).toEqual([334, 333, 333]);
+  });
+});
+
+describe("paid lines", () => {
+  /** A line id as the backend makes it: a UUIDv7 of that second. */
+  const idAt = (second: number) => {
+    const time = (second * 1000).toString(16).padStart(12, "0");
+    return `${time.slice(0, 8)}-${time.slice(8)}-7000-8000-000000000000`;
+  };
+  const paidAt = (
+    lineSeconds: number[],
+    payments: [second: number, amount: number, credit?: number][],
+    { remaining = 1, credit = 0, voided = false } = {},
+  ) => {
+    const value = {
+      totalKurus: lineSeconds.length * 100,
+      remainingTotalKurus: remaining,
+      unappliedPaymentKurus: credit,
+      discounts: [],
+      items: lineSeconds.map((second) => ({
+        id: idAt(second),
+        productName: "Tea",
+        quantity: 1,
+        lineTotalKurus: 100,
+      })),
+      payments: payments.map(([second, amountKurus, kept = 0]) => ({
+        amountKurus,
+        unappliedPaymentKurus: kept,
+        createdAt: new Date(second * 1000).toISOString(),
+        voidedAt: voided ? "2026-01-01T00:00:00.000Z" : null,
+      })),
+    } as unknown as Bill;
+    const paid = paidLineIds(value, buildPayableLines(value));
+    return lineSeconds.filter((second) => paid.has(idAt(second)));
+  };
+
+  it.each([
+    ["only the lines before a full payment", [1, 2, 9], [[5, 200]], [1, 2]],
+    [
+      "parts that reach the total together",
+      [1, 2, 9],
+      [
+        [4, 50],
+        [5, 150],
+      ],
+      [1, 2],
+    ],
+    ["nothing for a part payment", [1, 2], [[5, 100]], []],
+    [
+      "later lines from the change, in order",
+      [1, 7, 8, 9],
+      [[5, 100, 250]],
+      [1, 7, 8],
+    ],
+    [
+      "a second full payment after more orders",
+      [1, 7, 9],
+      [
+        [5, 100],
+        [8, 100],
+      ],
+      [1, 7],
+    ],
+  ] as [string, number[], [number, number, number?][], number[]][])(
+    "marks %s",
+    (_name, lineSeconds, payments, expected) =>
+      expect(paidAt(lineSeconds, payments)).toEqual(expected),
+  );
+
+  it("ignores voided payments and marks everything when nothing is left", () => {
+    expect(paidAt([1, 9], [[5, 100]], { voided: true })).toEqual([]);
+    expect(
+      paidAt([1, 9], [[5, 100, 300]], { remaining: 0, credit: 200 }),
+    ).toEqual([1, 9]);
   });
 });

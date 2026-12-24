@@ -431,3 +431,60 @@ test("splits the bill between a typed number of people", async ({
   }
   await testInfo.attach("change", { body: await page.screenshot() });
 });
+
+for (const [name, given] of [
+  ["without change", null],
+  ["with change that is too little", "60"],
+] as const)
+  test(`a paid table that orders again can be paid again, ${name}`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    const key = `again-${given}-${testInfo.project.name}-${testInfo.retry}`;
+    await (await floorDevice(request, key)).order(1, 1);
+    await signInToFloor(page, "tr", "cashier", key);
+    const dialog = page.locator('[data-payment-workspace="dialog"]');
+    const pay = async () => {
+      await page.getByRole("button", { name: "Masa işlemleri" }).click();
+      await page.locator('[data-table-action="pay"]').click();
+      await expect(dialog.getByRole("button", { name: "Tümü" })).toBeVisible();
+    };
+    await page.goto(`/tr/tables/${floorTable(key, 1)}/order`);
+    await pay();
+    for (const digit of given ?? "")
+      await dialog.getByRole("button", { name: digit, exact: true }).click();
+    await dialog.getByRole("button", { name: "Nakit", exact: true }).click();
+    await dialog.getByRole("button", { name: "Kaydet", exact: true }).click();
+    await page.waitForURL("**/order");
+    await expect(dialog).toHaveCount(0);
+
+    await page.goto("/tr/tables");
+    const card = page
+      .locator("[data-table-card]")
+      .filter({ hasText: "Table 1" });
+    await expect(card.getByText("Ödendi")).toBeVisible();
+    await page.goto(`/tr/tables/${floorTable(key, 1)}/order`);
+    await page.getByRole("button", { name: /^Turkish tea ekle/ }).click();
+    const save = page.getByRole("button", { name: "Kaydet", exact: true });
+    await save.click();
+    await expect(page.getByText("Sipariş kaydedildi.")).toBeVisible();
+
+    // The first tea is paid, only the new one is offered.
+    await pay();
+    const teas = dialog.getByRole("button", { name: /1 × Turkish tea/ });
+    await expect(teas).toHaveCount(2);
+    await expect(teas.nth(0)).toContainText("Ödendi");
+    await expect(teas.nth(0)).toBeDisabled();
+    await expect(teas.nth(1)).not.toContainText("Ödendi");
+    await expect(dialog.locator("[data-change-credit]")).toHaveCount(0);
+    await testInfo.attach("change", { body: await page.screenshot() });
+    await teas.nth(1).click();
+    await expect(dialog.locator("[data-to-pay]")).toContainText(
+      given ? "44,00" : "52,00",
+    );
+    await dialog.getByRole("button", { name: "Kredi kartı" }).click();
+    await dialog.getByRole("button", { name: "Kaydet", exact: true }).click();
+    await page.waitForURL("**/order");
+    await page.goto("/tr/tables");
+    await expect(card.getByText("Ödendi")).toBeVisible();
+  });

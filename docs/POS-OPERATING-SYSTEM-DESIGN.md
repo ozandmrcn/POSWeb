@@ -185,6 +185,7 @@ on the right; tablet portrait uses two columns and phones one.
 - Payments are a local draft with undo. Nothing is recorded before Save or one of the Pay buttons.
 - Cash above a full payment stays on the bill when the table stays open. It is shown in green as "Change", also before saving,
   under the amount left, goes down as items are added, and disappears at zero or when the table closes.
+- Products that recorded money already covers are ticked as "Paid"; what is ordered later stays open to pay.
 - Clicking outside closes the dialog. It asks first only when there are unsaved payments.
 - The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, move table, merge (or
   separate), transfer, send to kitchen. A waiter sees only merge or separate and send to kitchen. Quick pay takes the whole remaining amount with one tap;

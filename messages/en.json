@@ -2346,7 +2346,8 @@
     "split": "Split",
     "people": "{count, plural, one {# person} other {# people}}",
     "splitCustom": "Enter number",
-    "splitCustomLabel": "Type the number of people"
+    "splitCustomLabel": "Type the number of people",
+    "paidLine": "Paid"
   },
   "ReportsTabs": {
     "label": "Reports sections",
