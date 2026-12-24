@@ -8,7 +8,13 @@
  * - next.config.ts allows external HTTPS R2 image hosts for next/image.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -28,6 +34,16 @@ import { createQueryClient } from "@/lib/query/create-query-client";
 import { session } from "@/lib/session/session";
 import { MenuPageContent } from "@/features/menu/components/menu-page-content";
 import { server } from "../../api/server";
+
+const scannerMock = vi.hoisted(() => ({ decode: vi.fn() }));
+
+vi.mock("@zxing/browser", () => ({
+  BrowserMultiFormatReader: class {
+    decodeFromVideoDevice(...args: unknown[]) {
+      return scannerMock.decode(...args);
+    }
+  },
+}));
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({
@@ -52,6 +68,8 @@ beforeAll(() => {
 
 afterEach(async () => {
   server.resetHandlers();
+  scannerMock.decode.mockReset();
+  vi.unstubAllGlobals();
   await session.signOut();
 });
 
@@ -378,5 +396,119 @@ describe("MenuPageContent product creation", () => {
     expect(await screen.findByText("8690123456789")).not.toBeNull();
     expect(screen.getByText("LATTE-01")).not.toBeNull();
     expect(screen.getByText(/2 · Low stock/)).not.toBeNull();
+  });
+
+  it("fills the barcode field from the camera and keeps the editor open", async () => {
+    session.adoptTokens({ accessToken: "tok-1", expiresIn: 900 });
+
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: { getUserMedia: vi.fn() },
+    });
+    // jsdom has no MediaStream; the scanner checks for it when it stops.
+    vi.stubGlobal(
+      "MediaStream",
+      class {
+        getTracks() {
+          return [];
+        }
+      },
+    );
+    scannerMock.decode.mockResolvedValue({ stop: vi.fn() });
+    const attached: unknown[] = [];
+    server.use(
+      http.put(
+        "http://localhost:3000/v1/products/prod-1/barcodes/:code",
+        ({ params }) => {
+          attached.push(params.code);
+          return HttpResponse.json({}, { status: 400 });
+        },
+      ),
+      http.get("http://localhost:3000/v1/auth/me", () =>
+        HttpResponse.json({
+          userId: "u-1",
+          name: "Owner",
+          email: "owner@cafe.test",
+          businessId: "biz-1",
+          businessName: "Cafe Mavi",
+          userRole: "OWNER",
+          businessStatus: "ACTIVE",
+        }),
+      ),
+      http.get("http://localhost:3000/v1/categories", () =>
+        HttpResponse.json({
+          data: [],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+      http.get("http://localhost:3000/v1/products", () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: "prod-1",
+              categoryId: null,
+              station: null,
+              name: "Latte",
+              unitPriceKurus: 9500,
+              vatRatePercent: 10,
+              currency: "TRY",
+              isActive: true,
+              barcodes: ["8690123456789", "LATTE-01"],
+              imageUrl: null,
+              trackStock: true,
+              stockQuantity: 2,
+              lowStockThreshold: 5,
+            },
+          ],
+          meta: { nextCursor: null, hasMore: false },
+        }),
+      ),
+    );
+
+    const queryClient = createQueryClient();
+    render(
+      <NextIntlClientProvider locale="en" messages={enMessages}>
+        <QueryClientProvider client={queryClient}>
+          <MenuPageContent />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await screen.findByText("Latte");
+    fireEvent.click(
+      screen.getAllByRole("button", {
+        name: enMessages.MenuPage.editProduct,
+      })[0]!,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: enMessages.MenuPage.scanBarcode,
+      }),
+    );
+    await waitFor(() => expect(scannerMock.decode).toHaveBeenCalled());
+    const onFrame = scannerMock.decode.mock.calls[0]![2] as (
+      result: { getText: () => string } | undefined,
+    ) => void;
+    act(() => onFrame({ getText: () => "https://cafe.test/a" }));
+
+    // The scanner closes, the editor stays and nothing is linked yet.
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("heading", {
+          name: enMessages.BillsPage.cameraTitle,
+        }),
+      ).toBeNull(),
+    );
+    // Any QR text must reach the backend as one path segment.
+    const field = screen.getByLabelText<HTMLInputElement>(
+      enMessages.MenuPage.barcodePlaceholder,
+    );
+    expect(field.value).toBe("https://cafe.test/a");
+    expect(attached).toEqual([]);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: enMessages.MenuPage.addBarcode }),
+    );
+    await waitFor(() => expect(attached).toEqual(["https://cafe.test/a"]));
   });
 });

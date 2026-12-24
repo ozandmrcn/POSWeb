@@ -45,8 +45,11 @@ export function attachProductBarcodeMutationOptions(
   const client = options.client ?? createAuthenticatedClient(manager);
   return mutationOptions({
     mutationKey: menuKeys.products.barcodes.attach(options.businessId ?? null),
+    // A scanned QR code can hold any text, for example a URL with slashes.
     mutationFn: ({ productId, code }: AttachProductBarcodeInput) =>
-      client.put<Product>(`/v1/products/${productId}/barcodes/${code}`),
+      client.put<Product>(
+        `/v1/products/${productId}/barcodes/${encodeURIComponent(code)}`,
+      ),
   });
 }
 

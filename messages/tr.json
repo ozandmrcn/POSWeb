@@ -1538,6 +1538,7 @@
     "barcodes": "Barkodlar",
     "barcodeHint": "EAN-8, UPC-A, EAN-13 veya işletmenize özel harf-rakam kodu ekleyin. Son format kontrolünü backend yapar.",
     "barcodePlaceholder": "Barkodu okutun veya girin",
+    "scanBarcode": "Kamerayla barkod okut",
     "addBarcode": "Barkod ekle",
     "removeBarcode": "Barkodu kaldır {code}",
     "barcodeFormatHint": "Bu kod geçerli bir GTIN veya dahili kod gibi görünmüyor. Son kontrol backend tarafından yapılır.",

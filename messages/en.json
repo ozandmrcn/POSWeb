@@ -1538,6 +1538,7 @@
     "barcodes": "Barcodes",
     "barcodeHint": "Add EAN-8, UPC-A, EAN-13, or an internal alphanumeric code. The backend validates the final format.",
     "barcodePlaceholder": "Scan or enter a barcode",
+    "scanBarcode": "Scan barcode with the camera",
     "addBarcode": "Add barcode",
     "removeBarcode": "Remove barcode {code}",
     "barcodeFormatHint": "This code does not look like a valid GTIN or internal code. The backend will confirm it.",
