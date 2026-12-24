@@ -2171,5 +2171,10 @@
       "TABLES_LINKED": "Masalar birleştirildi",
       "TABLES_UNLINKED": "Masalar ayrıldı"
     }
+  },
+  "DateInput": {
+    "placeholder": "GG.AA.YYYY",
+    "placeholderWithTime": "GG.AA.YYYY SS:DD",
+    "openCalendar": "Takvimden seç: {field}"
   }
 }

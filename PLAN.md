@@ -2701,6 +2701,18 @@ e-documents on closed bills, defaulting to hidden.
 - Owner bug report 2026-12-24: after a new order on a paid table, the payment screen could not tell paid from
   new products. Lines covered by a full payment (or by its change) are now "Paid", from line and payment times.
 - Owner request 2026-12-24 (outside the items): the barcode camera button sits inside the product search field.
+- Owner request 2026-12-24 (outside the items): Turkish shows every date day first. Browsers draw native date
+  fields in their own language, so `DateInput` is a `GG.AA.YYYY` text field with a calendar button in Turkish;
+  English keeps the native field. Report headings and CSV dates follow; dates that ignored the app language
+  now use it. Swapping day and month failed 5 tests. Not verified: live backend, real devices.
+- Owner request 2026-12-24 (outside the items): page loaders are pinned to the middle of the screen instead of
+  the top of the page; loaders inside a card or panel stay centred there (`PosOsLoader`, `inline`). The menu,
+  overview and staff workspace screens use the same loader. Measured on `/tables` against the mock backend: no
+  offset at the 11 mandatory sizes and 844x390, both themes.
+- Owner bug report 2026-12-24: `/profile` had a second page scrollbar with empty space below the dock. The
+  sr-only file input escaped the unpositioned shell scroller; `#main-content` is now `relative`. The new
+  `os-dock.spec.ts` test failed without the fix and passes with it at the four Playwright viewports (tr, dark,
+  mock backend). Not verified: other viewports, real devices, the full e2e suite.
 
 ## Phase 18: Table areas
 

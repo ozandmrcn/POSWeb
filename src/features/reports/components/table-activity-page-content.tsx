@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
+import { DateInput } from "@/components/date-input";
 import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
@@ -163,26 +164,28 @@ export function TableActivityPageContent() {
         </p>
       </header>
       <div className="my-5 grid gap-3 sm:grid-cols-3">
-        <label className="block min-w-0 text-sm font-medium">
-          {t("from")}
-          <input
-            type="date"
+        <div className="min-w-0 text-sm font-medium">
+          <label htmlFor="activity-from">{t("from")}</label>
+          <DateInput
+            id="activity-from"
+            label={t("from")}
             value={from}
             max={to || undefined}
-            onChange={(event) => setFrom(event.target.value)}
+            onValueChange={setFrom}
             className={fieldClassName}
           />
-        </label>
-        <label className="block min-w-0 text-sm font-medium">
-          {t("to")}
-          <input
-            type="date"
+        </div>
+        <div className="min-w-0 text-sm font-medium">
+          <label htmlFor="activity-to">{t("to")}</label>
+          <DateInput
+            id="activity-to"
+            label={t("to")}
             value={to}
             min={from || undefined}
-            onChange={(event) => setTo(event.target.value)}
+            onValueChange={setTo}
             className={fieldClassName}
           />
-        </label>
+        </div>
         <label className="block min-w-0 text-sm font-medium">
           {t("table")}
           <select

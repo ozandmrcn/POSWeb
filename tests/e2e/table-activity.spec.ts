@@ -49,6 +49,19 @@ for (const locale of ["en", "tr"] as const)
       .getByRole("combobox", { name: copy.table, exact: true })
       .selectOption(floorTable(key, 1));
     await expect(rows).toHaveCount(1);
+
+    // Turkish dates are day first whatever language the browser itself uses.
+    if (locale === "tr") {
+      const from = page.getByLabel("Başlangıç", { exact: true });
+      await from.pressSequentially("01022026");
+      await expect(from).toHaveValue("01.02.2026");
+      await expect(rows).toHaveCount(1);
+      await expect(
+        page.getByRole("button", { name: "Takvimden seç: Başlangıç" }),
+      ).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await page.screenshot({ path: testInfo.outputPath("dates.png") });
+    }
   });
 
 test("a waiter cannot open table activity", async ({ page }, testInfo) => {

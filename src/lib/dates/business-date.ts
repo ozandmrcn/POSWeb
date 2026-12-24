@@ -46,6 +46,11 @@ export function inclusiveDateDistance(from: string, to: string): number | null {
   return Math.floor((toTime - fromTime) / 86_400_000) + 1;
 }
 
+/** Whether a `YYYY-MM-DD` text names a day that exists. */
+export function isCalendarDate(value: string): boolean {
+  return dateInputToUtcTime(value) !== null;
+}
+
 function dateInputToUtcTime(value: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;

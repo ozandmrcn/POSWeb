@@ -2171,5 +2171,10 @@
       "TABLES_LINKED": "Tables merged",
       "TABLES_UNLINKED": "Tables separated"
     }
+  },
+  "DateInput": {
+    "placeholder": "DD.MM.YYYY",
+    "placeholderWithTime": "DD.MM.YYYY HH:MM",
+    "openCalendar": "Choose from calendar: {field}"
   }
 }
