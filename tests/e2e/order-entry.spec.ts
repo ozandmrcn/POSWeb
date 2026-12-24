@@ -151,3 +151,58 @@ test("primary order controls are large enough to tap", async ({ page }) => {
     );
   expect(small).toEqual([]);
 });
+
+test("barcode scanning stays inside the search field on every phone", async ({
+  page,
+}, testInfo) => {
+  // Long real-life names must not push the button off the screen.
+  const long = "Soğuk ve sıcak özel içecekler, mevsim meyveli";
+  for (const list of ["products", "categories"])
+    await page.route(`**/v1/${list}?**`, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      for (const item of body.data) item.name = `${item.name} ${long}`;
+      await route.fulfill({ response, json: body });
+    });
+  await signIn(page, "tr");
+  await page.goto("/tr/tables/table-order-scan/order");
+  const search = page.getByLabel("Ürün ara");
+  const scan = page.getByRole("button", { name: "Barkod okut" });
+  await search.waitFor();
+
+  const phone = page.viewportSize()!.width < 768;
+  const sizes = phone
+    ? [
+        [320, 568],
+        [360, 640],
+        [390, 844],
+        [430, 932],
+        [844, 390],
+      ]
+    : [[page.viewportSize()!.width, page.viewportSize()!.height]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect(scan).toBeInViewport({ ratio: 1 });
+    await expectNoHorizontalOverflow(page);
+    const [field, button] = [
+      (await search.boundingBox())!,
+      (await scan.boundingBox())!,
+    ];
+    expect(button.x).toBeGreaterThan(field.x);
+    expect(button.x + button.width).toBeLessThanOrEqual(field.x + field.width);
+    expect(field.x + field.width).toBeLessThanOrEqual(width!);
+    if (width === 390)
+      await testInfo.attach("change", { body: await page.screenshot() });
+  }
+  // Both buttons fit next to a typed text.
+  await search.fill("çay");
+  const clear = page.getByRole("button", { name: "Aramayı temizle" });
+  const [clearBox, scanBox] = [
+    (await clear.boundingBox())!,
+    (await scan.boundingBox())!,
+  ];
+  expect(clearBox.x + clearBox.width).toBeLessThanOrEqual(scanBox.x);
+  await testInfo.attach("change", { body: await page.screenshot() });
+  await scan.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

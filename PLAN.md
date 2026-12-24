@@ -2692,3 +2692,4 @@ e-documents on closed bills, defaulting to hidden.
 - Owner request 2026-12-24 (outside the items): "Change" also counts the prepared payments before saving.
 - Owner bug report 2026-12-24: after a new order on a paid table, the payment screen could not tell paid from
   new products. Lines covered by a full payment (or by its change) are now "Paid", from line and payment times.
+- Owner request 2026-12-24 (outside the items): the barcode camera button sits inside the product search field.
