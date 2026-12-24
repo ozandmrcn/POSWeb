@@ -5,16 +5,13 @@
  * expandable details, receipt reprint, status filter and both locales.
  */
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 test("reports history shows chronological closed bills with expandable details", async ({
   page,
 }) => {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
+  await signIn(page);
 
   await page.goto("/tr/reports");
   await expect(
@@ -38,11 +35,7 @@ test("reports history shows chronological closed bills with expandable details",
 test("reports history expands bill details showing items, totals, receipts and audit log", async ({
   page,
 }) => {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
+  await signIn(page);
 
   await page.goto("/tr/reports");
   await expect(
@@ -82,11 +75,7 @@ test("reports history expands bill details showing items, totals, receipts and a
 });
 
 test("reports history filters to cancelled bills", async ({ page }) => {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
+  await signIn(page);
 
   await page.goto("/tr/reports");
   await page.getByRole("button", { name: "İptal" }).click();
@@ -98,11 +87,7 @@ test("reports history filters to cancelled bills", async ({ page }) => {
 test("reports history renders English heading and content", async ({
   page,
 }) => {
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
 
   await page.goto("/en/reports");
   await expect(
@@ -121,11 +106,7 @@ test("reports history renders English heading and content", async ({
 test("analytics route still works and shows the Analytics workspace", async ({
   page,
 }) => {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
+  await signIn(page);
 
   await page.goto("/tr/analytics");
   await expect(

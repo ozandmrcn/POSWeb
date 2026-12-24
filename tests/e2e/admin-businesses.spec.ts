@@ -10,6 +10,7 @@
  *   projects with `expectNoHorizontalOverflow` (including 320x568).
  */
 import { expect, test } from "@playwright/test";
+import { signInAsAdmin } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 const LOCALES = ["en", "tr"] as const;
@@ -17,9 +18,6 @@ const LOCALES = ["en", "tr"] as const;
 const COPY = {
   en: {
     loginHeading: "Sign in",
-    emailLabel: "Email",
-    passwordLabel: "Password",
-    submitButton: "Sign in",
     businessesHeading: "Businesses",
     loadMore: "Load more",
     pendingPayment: "Pending payment",
@@ -35,9 +33,6 @@ const COPY = {
   },
   tr: {
     loginHeading: "Giriş yap",
-    emailLabel: "E-posta",
-    passwordLabel: "Parola",
-    submitButton: "Giriş yap",
     businessesHeading: "İşletmeler",
     loadMore: "Daha fazla yükle",
     pendingPayment: "Ödeme bekliyor",
@@ -71,15 +66,7 @@ for (const locale of LOCALES) {
     }) => {
       const c = COPY[locale];
 
-      await page.goto(`/${locale}/admin/login`);
-      await page.getByLabel(c.emailLabel).fill("admin@pos.example");
-      await page
-        .getByLabel(c.passwordLabel, { exact: true })
-        .fill("Admin!2345");
-      await page.getByRole("button", { name: c.submitButton }).click();
-
-      await expect(page).toHaveURL(new RegExp(`/${locale}/admin$`));
-
+      await signInAsAdmin(page);
       await page.goto(`/${locale}/admin/businesses`);
       await expect(
         page

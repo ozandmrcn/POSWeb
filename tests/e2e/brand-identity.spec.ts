@@ -221,12 +221,11 @@ test.describe("Brand identity @ desktop-200pct", () => {
     deviceScaleFactor: 2,
   });
 
-  test.beforeEach(async ({ page }, testInfo) => {
-    if (testInfo.project.name !== "desktop") {
-      test.skip(true, "desktop project only");
-    }
-    await page.goto("/en");
-  });
+  // The callback form skips before the browser opens a page.
+  test.skip(
+    () => test.info().project.name !== "desktop",
+    "desktop project only",
+  );
 
   for (const locale of LOCALES) {
     for (const theme of THEMES) {

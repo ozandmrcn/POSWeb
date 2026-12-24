@@ -7,16 +7,13 @@
  * destinations, so the spec navigates to /overview directly.
  */
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 test("overview shows live table occupancy and the hourly chart in Turkish", async ({
   page,
 }) => {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
+  await signIn(page);
 
   await page.goto("/tr/overview");
   await expect(
@@ -44,11 +41,7 @@ test("overview shows live table occupancy and the hourly chart in Turkish", asyn
 });
 
 test("overview renders English labels and values", async ({ page }) => {
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
 
   await page.goto("/en/overview");
   await expect(

@@ -5,17 +5,14 @@
  * as well as owner creation, product selection, rename and public link UI.
  */
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 
 test("owner creates and edits a QR menu with a selected product", async ({
   page,
 }) => {
   const menuName = `Summer menu ${page.viewportSize()?.width ?? "test"}`;
   const renamedMenu = `Summer drinks ${page.viewportSize()?.width ?? "test"}`;
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
   await page.goto("/en/qr-menus");
 
   await page.getByRole("button", { name: "Create menu" }).click();
@@ -40,11 +37,7 @@ test("in-app preview link opens the live menu at the current origin", async ({
   context,
 }) => {
   const menuName = `Preview menu ${page.viewportSize()?.width ?? "test"}`;
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
   await page.goto("/en/qr-menus");
 
   await page.getByRole("button", { name: "Create menu" }).click();

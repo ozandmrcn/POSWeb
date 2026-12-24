@@ -37,7 +37,7 @@ for (const locale of ["en", "tr"] as const)
       await device.order(1, 1);
       await device.order(3, 2);
 
-      await signInToFloor(page, locale, "cashier", key);
+      await signInToFloor(page, "cashier", key);
       if (from === "floor") {
         await page.goto(`/${locale}/tables`);
         await page.getByRole("button", { name: copy.options }).click();

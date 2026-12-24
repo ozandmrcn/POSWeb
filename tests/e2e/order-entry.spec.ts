@@ -5,13 +5,11 @@
  * table id because the projects share one mock backend.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 const COPY = {
   en: {
-    email: "Email",
-    password: "Password",
-    submit: "Sign in",
     save: "Save",
     saved: "Order saved.",
     showOrder: "Show the order",
@@ -27,9 +25,6 @@ const COPY = {
     freeTable: "Table 2, Free",
   },
   tr: {
-    email: "E-posta",
-    password: "Parola",
-    submit: "Giriş yap",
     save: "Kaydet",
     saved: "Sipariş kaydedildi.",
     showOrder: "Siparişi göster",
@@ -47,15 +42,6 @@ const COPY = {
 } as const;
 
 type Locale = keyof typeof COPY;
-
-async function signIn(page: Page, locale: Locale) {
-  const copy = COPY[locale];
-  await page.goto(`/${locale}/login`);
-  await page.getByLabel(copy.email).fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: copy.password }).fill("Demo!2345");
-  await page.getByRole("button", { name: copy.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`);
-}
 
 /** The order is a side pane from md and a bottom sheet on phones. */
 async function openOrder(page: Page, locale: Locale) {
@@ -76,7 +62,7 @@ for (const locale of ["en", "tr"] as const) {
       if (request.method() === "POST" && request.url().includes("/v1/bills"))
         writes.push(new URL(request.url()).pathname);
     });
-    await signIn(page, locale);
+    await signIn(page);
     await page.goto(`/${locale}/tables/${tableId}/order`);
     await expect(page.getByText(copy.newOrder)).toBeVisible();
     await expectNoHorizontalOverflow(page);
@@ -110,7 +96,7 @@ for (const locale of ["en", "tr"] as const) {
   test(`${locale} table card opens the order page without a 404`, async ({
     page,
   }) => {
-    await signIn(page, locale);
+    await signIn(page);
     await page.goto(`/${locale}/tables`);
     await page.getByRole("button", { name: copy.freeTable }).click();
     await page.waitForURL(`**/${locale}/tables/table-2/order`);
@@ -135,7 +121,7 @@ for (const locale of ["en", "tr"] as const) {
 }
 
 test("primary order controls are large enough to tap", async ({ page }) => {
-  await signIn(page, "tr");
+  await signIn(page);
   await page.goto("/tr/tables/table-order-touch/order");
   await page.getByRole("button", { name: COPY.tr.addTea }).waitFor();
   const small = await page
@@ -164,7 +150,7 @@ test("barcode scanning stays inside the search field on every phone", async ({
       for (const item of body.data) item.name = `${item.name} ${long}`;
       await route.fulfill({ response, json: body });
     });
-  await signIn(page, "tr");
+  await signIn(page);
   await page.goto("/tr/tables/table-order-scan/order");
   const search = page.getByLabel("Ürün ara");
   const scan = page.getByRole("button", { name: "Barkod okut" });

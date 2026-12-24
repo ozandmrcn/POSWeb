@@ -9,13 +9,10 @@
  * frees Table 1 and occupies Table 2 on Client B (`previousTableId`).
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 async function signInAndOpenTables(page: Page) {
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
   await page.goto("/en/tables");
   await expect(page.getByText("Table 1")).toBeVisible();
   await expect(page.getByText("Table 2")).toBeVisible();

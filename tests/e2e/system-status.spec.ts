@@ -3,15 +3,8 @@
  * aborted request verifies the designed offline state without pretending that
  * a browser-local failure is a business authorization decision.
  */
-import { expect, test, type Page } from "@playwright/test";
-
-async function signIn(page: Page) {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
-}
+import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 
 test("dashboard and settings show real backend and realtime status", async ({
   page,

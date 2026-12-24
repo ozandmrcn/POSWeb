@@ -58,8 +58,8 @@ for (const locale of ["en", "tr"] as const)
     });
     const other = await context.newPage();
     await Promise.all([
-      signInToFloor(page, locale, "waiter", key),
-      signInToFloor(other, locale, "cashier", key),
+      signInToFloor(page, "waiter", key),
+      signInToFloor(other, "cashier", key),
     ]);
     await Promise.all([
       page.goto(`/${locale}/tables/${floorTable(key, 1)}/order`),
@@ -89,7 +89,7 @@ for (const locale of ["en", "tr"] as const)
     const device = await floorDevice(request, key);
     await device.order(1, 1);
     await device.order(3, 1);
-    await signInToFloor(page, locale, "cashier", key);
+    await signInToFloor(page, "cashier", key);
     await page.goto(`/${locale}/tables`);
     await page.getByRole("button", { name: copy.options("Table 1") }).click();
     const dialog = page.getByRole("dialog");
@@ -166,7 +166,7 @@ for (const [from, kept, other] of [
     const { bill } = await device.link([1, 3], bills);
     await device.addTea(bill.id);
 
-    await signInToFloor(page, "tr", "waiter", key);
+    await signInToFloor(page, "waiter", key);
     await page.goto(`/tr/tables/${floorTable(key, from)}/order`);
     await page.getByRole("button", { name: copy.actions }).click();
     const dialog = page.getByRole("dialog");
@@ -191,7 +191,7 @@ test("a payment that no longer fits blocks separating", async ({
   const bills = [await device.order(1, 1), await device.order(3, 1)];
   const { bill } = await device.link([1, 3], bills);
   await device.pay(bill.id, 10000);
-  await signInToFloor(page, "en", "cashier", key);
+  await signInToFloor(page, "cashier", key);
   await page.goto("/en/tables");
   await page.getByRole("button", { name: /Table 20 options/ }).click();
   const dialog = page.getByRole("dialog");
@@ -211,7 +211,7 @@ test("a merge with an outdated bill is refused, then works", async ({
   const bill = await device.order(2, 1);
   // Without live updates this screen keeps the old version.
   await page.route("**/socket.io/**", (route) => route.abort());
-  await signInToFloor(page, "en", "waiter", key);
+  await signInToFloor(page, "waiter", key);
   await page.goto("/en/tables");
   await page.getByRole("button", { name: "Table 1 options" }).click();
   const dialog = page.getByRole("dialog");
@@ -229,7 +229,7 @@ test("a waiter without the permission gets an explanation", async ({
   page,
 }, testInfo) => {
   const key = `linked-denied-${testInfo.project.name}-${testInfo.retry}`;
-  await signInToFloor(page, "en", "nolink", key);
+  await signInToFloor(page, "nolink", key);
   await page.goto("/en/tables");
   await page.getByRole("button", { name: "Table 1 options" }).click();
   const dialog = page.getByRole("dialog");
@@ -251,7 +251,7 @@ test("a group covers one floor cell per linked table", async ({
   const device = await floorDevice(request, key);
   const bill = await device.order(1, 1);
   await device.link([1, 3], [bill]);
-  await signInToFloor(page, "en", "cashier", key);
+  await signInToFloor(page, "cashier", key);
   await page.goto("/en/tables");
   const group = page.locator("[data-table-group]");
   const single = page.locator("[data-table-card]");
@@ -284,7 +284,7 @@ for (const [locale, label] of [
     const { bill } = await device.link([1, 3], [await device.order(1, 1)]);
     const single = await device.order(2, 1);
     await device.pay(single.id, 5200);
-    await signInToFloor(page, locale, "cashier", key);
+    await signInToFloor(page, "cashier", key);
     await page.goto(`/${locale}/tables`);
     const group = page.locator("[data-table-group]");
     const cards = page.locator("[data-table-card]");
@@ -315,7 +315,7 @@ test("a fully paid table closes from quick pay", async ({
   const device = await floorDevice(request, key);
   const bill = await device.order(1, 1);
   await device.pay(bill.id, 5200);
-  await signInToFloor(page, "tr", "cashier", key);
+  await signInToFloor(page, "cashier", key);
   await page.goto("/tr/tables");
   await page.getByRole("button", { name: "Table 1 seçenekleri" }).click();
   const dialog = page.getByRole("dialog");
@@ -348,7 +348,7 @@ for (const [locale, label, cash, save] of [
     const key = `change-${locale}-${testInfo.project.name}-${testInfo.retry}`;
     const device = await floorDevice(request, key);
     const bill = await device.order(1, 1);
-    await signInToFloor(page, locale, "cashier", key);
+    await signInToFloor(page, "cashier", key);
     const payUrl = `/${locale}/tables/${floorTable(key, 1)}/pay`;
     await page.goto(payUrl);
     const change = page.locator("[data-change-credit]");
@@ -389,7 +389,7 @@ test("splits the bill between a typed number of people", async ({
 }, testInfo) => {
   const key = `split-${testInfo.project.name}-${testInfo.retry}`;
   await (await floorDevice(request, key)).order(1, 2);
-  await signInToFloor(page, "tr", "cashier", key);
+  await signInToFloor(page, "cashier", key);
   await page.goto(`/tr/tables/${floorTable(key, 1)}/pay`);
   const toPay = page.locator("[data-to-pay]");
   await page.getByRole("button", { name: "Böldür" }).click();
@@ -442,7 +442,7 @@ for (const [name, given] of [
   }, testInfo) => {
     const key = `again-${given}-${testInfo.project.name}-${testInfo.retry}`;
     await (await floorDevice(request, key)).order(1, 1);
-    await signInToFloor(page, "tr", "cashier", key);
+    await signInToFloor(page, "cashier", key);
     const dialog = page.locator('[data-payment-workspace="dialog"]');
     const pay = async () => {
       await page.getByRole("button", { name: "Masa işlemleri" }).click();

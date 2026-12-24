@@ -56,7 +56,7 @@ for (const [locale, label, soon] of [
         url: baseURL!,
       },
     ]);
-    await signInToFloor(page, locale, "cashier", key);
+    await signInToFloor(page, "cashier", key);
     await page.goto(`/${locale}/settings`);
     const setting = page.getByRole("button", { name: label });
     await expect(setting).toContainText(soon);

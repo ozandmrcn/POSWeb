@@ -33,7 +33,7 @@ for (const locale of ["en", "tr"] as const)
     await device.transfer(source, target);
     await device.link([3, 4], []);
 
-    await signInToFloor(page, locale, "cashier", key);
+    await signInToFloor(page, "cashier", key);
     await page.goto(`/${locale}/reports`);
     await page.getByRole("link", { name: copy.tab }).click();
     await page.waitForURL(`**/${locale}/reports/table-activity`);
@@ -53,7 +53,7 @@ for (const locale of ["en", "tr"] as const)
 
 test("a waiter cannot open table activity", async ({ page }, testInfo) => {
   const key = `activity-waiter-${testInfo.project.name}-${testInfo.retry}`;
-  await signInToFloor(page, "en", "waiter", key);
+  await signInToFloor(page, "waiter", key);
   await page.goto("/en/reports/table-activity");
   await page.waitForURL("**/en/dashboard");
 });

@@ -5,13 +5,11 @@
  * share one mock backend.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 const COPY = {
   en: {
-    email: "Email",
-    password: "Password",
-    submit: "Sign in",
     addTea: /^Add Turkish tea/,
     addSalep: /^Add Salep/,
     save: "Save",
@@ -31,9 +29,6 @@ const COPY = {
     newOrder: "New order",
   },
   tr: {
-    email: "E-posta",
-    password: "Parola",
-    submit: "Giriş yap",
     addTea: /^Turkish tea ekle/,
     addSalep: /^Salep ekle/,
     save: "Kaydet",
@@ -63,11 +58,7 @@ async function takeOrder(page: Page, locale: Locale, tableId: string) {
       document.documentElement.dataset.printed = "true";
     };
   });
-  await page.goto(`/${locale}/login`);
-  await page.getByLabel(copy.email).fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: copy.password }).fill("Demo!2345");
-  await page.getByRole("button", { name: copy.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`);
+  await signIn(page);
   await page.goto(`/${locale}/tables/${tableId}/order`);
   await page.getByRole("button", { name: copy.addTea }).click();
   await page.getByRole("button", { name: copy.addSalep }).click();

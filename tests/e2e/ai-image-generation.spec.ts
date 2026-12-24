@@ -7,16 +7,12 @@
  * overflow at every step.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 type Locale = "en" | "tr";
 
 const MENU_PATH = { en: "/en/menu", tr: "/tr/menu" };
-
-const LOGIN_LABEL = {
-  en: { email: "Email", password: "Password", submit: "Sign in" },
-  tr: { email: "E-posta", password: "Parola", submit: "Giriş yap" },
-};
 
 const EDIT_PRODUCT_LABEL = { en: /Edit product/, tr: /Ürünü düzenle/ };
 
@@ -40,17 +36,6 @@ const DIALOG = {
     expiresText: /Önizleme.*sona erecek/,
   },
 };
-
-async function signIn(page: Page, locale: Locale) {
-  const labels = LOGIN_LABEL[locale];
-
-  await page.goto(`/${locale}/login`);
-  await expectNoHorizontalOverflow(page);
-  await page.getByLabel(labels.email).fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: labels.password }).fill("Demo!2345");
-  await page.getByRole("button", { name: labels.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`, { timeout: 15_000 });
-}
 
 async function mockProductRoutes(page: Page, locale: Locale) {
   // Matches the list and a single product: the "*" glob stops at "/", so it
@@ -163,7 +148,7 @@ for (const locale of ["en", "tr"] as Locale[]) {
     test(`${locale} AI image preview shows expiresAt and attaches on confirm`, async ({
       page,
     }) => {
-      await signIn(page, locale);
+      await signIn(page);
       await mockProductRoutes(page, locale);
 
       await page.goto(MENU_PATH[locale]);
@@ -222,7 +207,7 @@ for (const locale of ["en", "tr"] as Locale[]) {
     test(`${locale} product update returns to the menu list`, async ({
       page,
     }) => {
-      await signIn(page, locale);
+      await signIn(page);
       await mockProductRoutes(page, locale);
 
       await page.goto(MENU_PATH[locale]);

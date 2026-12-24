@@ -67,7 +67,8 @@ export async function openCounterSale(
  * "Table 2", "Table 20" and "Terrace corner 4" (tests/e2e/mock-floor.mjs).
  */
 const MOCK_ORIGIN = `http://localhost:${process.env.MOCK_BACKEND_PORT ?? 3199}`;
-const FLOOR_PASSWORD = "Demo!2345";
+const WEB_ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3001}`;
+const DEMO_PASSWORD = "Demo!2345";
 type FloorRole = "owner" | "cashier" | "waiter" | "nolink";
 
 const floorEmail = (role: FloorRole, key: string) =>
@@ -77,27 +78,47 @@ const floorEmail = (role: FloorRole, key: string) =>
 export const floorTable = (key: string, position: number) =>
   `${key}-t${position}`;
 
-export async function signInToFloor(
+/*
+ * Signs in through the app's own login route instead of the form. The browser
+ * gets the same httpOnly refresh cookie, and the next `page.goto` restores the
+ * session from it, exactly as a reload does. This saves two page loads per test.
+ * The forms themselves are covered by auth.spec.ts and admin-shell.spec.ts.
+ *
+ * The page stays where it was: navigate to the screen under test afterwards.
+ */
+async function requestLogin(
   page: Page,
-  locale: "en" | "tr",
-  role: FloorRole,
-  key: string,
+  path: string,
+  email: string,
+  password: string,
 ): Promise<void> {
-  const copy =
-    locale === "tr"
-      ? { email: "E-posta", password: "Parola", submit: "Giriş yap" }
-      : { email: "Email", password: "Password", submit: "Sign in" };
-  await page.goto(`/${locale}/login`);
-  await page.getByLabel(copy.email).fill(floorEmail(role, key));
-  await page.getByRole("textbox", { name: copy.password }).fill(FLOOR_PASSWORD);
-  await page.getByRole("button", { name: copy.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`);
+  const response = await page.request.post(`${WEB_ORIGIN}${path}`, {
+    // The route refuses requests that do not come from our own origin.
+    headers: { Origin: WEB_ORIGIN },
+    data: { email, password },
+  });
+  expect(response.status(), `sign-in of ${email}`).toBe(200);
 }
+
+/** Owner of the shared mock cafe, unless another account is given. */
+export const signIn = (page: Page, email = "realtime@demo.cafe") =>
+  requestLogin(page, "/api/auth/login", email, DEMO_PASSWORD);
+
+export const signInAsAdmin = (page: Page) =>
+  requestLogin(
+    page,
+    "/api/admin/auth/login",
+    "admin@pos.example",
+    "Admin!2345",
+  );
+
+export const signInToFloor = (page: Page, role: FloorRole, key: string) =>
+  signIn(page, floorEmail(role, key));
 
 /** Another device of the same cafe, talking to the backend directly. */
 export async function floorDevice(request: APIRequestContext, key: string) {
   const login = await request.post(`${MOCK_ORIGIN}/v1/auth/login`, {
-    data: { email: floorEmail("owner", key), password: FLOOR_PASSWORD },
+    data: { email: floorEmail("owner", key), password: DEMO_PASSWORD },
   });
   const { accessToken } = (await login.json()) as { accessToken: string };
   const headers = { Authorization: `Bearer ${accessToken}` };

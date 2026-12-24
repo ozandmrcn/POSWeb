@@ -5,6 +5,7 @@
  * phones and wherever its apps do not fit.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 const APP_ROUTES = [
@@ -18,14 +19,6 @@ const APP_ROUTES = [
   "/subscription",
   "/signed-in",
 ] as const;
-
-async function signIn(page: Page) {
-  await page.goto("/tr/login");
-  await page.getByLabel("E-posta").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Parola" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Giriş yap" }).click();
-  await page.waitForURL("**/tr/dashboard");
-}
 
 /** Reads the dock's shape and asserts it matches the expected one. */
 async function expectDockShape(page: Page, shape: "square" | "floating") {
@@ -60,6 +53,7 @@ test("the dock is a square full-width bar on phones and floats when it fits", as
 }, testInfo) => {
   test.skip(testInfo.project.name !== "phone-320", "sets its own viewports");
   await signIn(page);
+  await page.goto("/tr/dashboard");
   const links = page.locator('[data-os-dock="true"] a');
   await expect(links).toHaveCount(8);
   for (const [width, height, shape] of [
