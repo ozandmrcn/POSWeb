@@ -2699,6 +2699,12 @@ e-documents on closed bills, defaulting to hidden.
 "Area" in code and English copy, "Salon" in Turkish copy. The "All" ("Tümü") tab is not a record: it is
 shown only while at least one listed table has no area, and it lists every table.
 
+Owner request (2026-12-24, outside the items): the favicon now shows the header brand mark.
+`src/app/icon.svg` holds the mark; `public/` has the ICO, PNG, maskable and Apple versions. The generated
+`icon.tsx` and `apple-icon.tsx` of 16.13 were removed: the locale proxy redirected them, and the manifest
+PNGs answered 404. `tests/unit/design-tokens/app-icons.test.ts` pins the glyph, colors and files; it failed
+after changing the color and removing a file. Not verified: installing on real devices, hosted environment.
+
 - [ ] 18.1 Load the whole floor (no backend change needed).
   - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until
     the end for both, so no table is missing and the "All" rule is correct.
