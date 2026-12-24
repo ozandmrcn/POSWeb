@@ -42,11 +42,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  billTableIds,
-  billsByTable,
-  joinTableNames,
-} from "@/features/bills/bill-display";
+import { billTableIds, billsByTable } from "@/features/bills/bill-display";
 import { QuickPayForm } from "@/features/bills/components/quick-pay-form";
 import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
@@ -57,6 +53,7 @@ import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
+import { useTableLabels } from "../hooks/use-table-labels";
 import { useFloorArea } from "../hooks/use-floor-area";
 import { isSaleBill, saleName, saleRouteId, saleTypeOf } from "../order-target";
 import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
@@ -142,13 +139,14 @@ export function TableBillActionsMenu({
   const transferTargets = openBills.filter(
     (item) => item.id !== bill.id && billTableIds(item).length > 0,
   );
-  const tableNames = new Map(tables.map((item) => [item.id, item.name]));
+  // With the area in front, also on the kitchen ticket.
+  const { labels, joinLabels } = useTableLabels(tables, businessId);
   // The tables may be separated on another device while the form is open.
   const shownView = view === "separate" && !group ? null : view;
   const nameOf = (item: Bill) =>
     isSaleBill(item)
       ? saleName(item, t(`saleType.${saleTypeOf(item)}`))
-      : (joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder"));
+      : (joinLabels(billTableIds(item)) ?? t("currentOrder"));
   const tableName = nameOf(bill);
 
   /** Runs one write; false means the message is already on screen. */
@@ -386,6 +384,7 @@ export function TableBillActionsMenu({
             {view === "move" && (
               <MoveForm
                 tables={freeTables}
+                labels={labels}
                 onSubmit={(target) =>
                   void leaveTable(
                     () =>
@@ -435,7 +434,7 @@ export function TableBillActionsMenu({
                 tableId={table.id}
                 group={group}
                 bill={bill}
-                tableNames={tableNames}
+                tableNames={labels}
                 businessId={businessId}
                 onDone={finish}
               />
@@ -510,10 +509,12 @@ function CancelForm({
 
 function MoveForm({
   tables,
+  labels,
   onSubmit,
   busy,
 }: {
   tables: Table[];
+  labels: ReadonlyMap<string, string>;
   onSubmit: (tableId: string) => void;
   busy: boolean;
 }) {
@@ -533,7 +534,7 @@ function MoveForm({
           <option value="">{t("chooseTable")}</option>
           {tables.map((table) => (
             <option key={table.id} value={table.id}>
-              {table.name}
+              {labels.get(table.id) ?? table.name}
             </option>
           ))}
         </select>

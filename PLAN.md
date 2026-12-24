@@ -2831,7 +2831,7 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
     Tests written, not run: `area-settings.test.tsx`, `table-editor-area.test.tsx`. Not verified: a browser at any
     viewport, live backend.
 
-- [ ] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
+- [x] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
   filters under Reports. Two tables called "Table 1" must be distinguishable. Hide it while no area
   exists.
   - Kitchen ticket: `KitchenTicketView` prints the table name it is given. Add the area: "Teras · Masa 1".
@@ -2839,6 +2839,12 @@ Not verified: any viewport, live backend, real phones, the camera scanner.
   - Logs: the bill audit log and the table activity screen show the area name stored in the entry
     (`describeActivityTables`), never the current one. Old entries show the table name only.
   - Tests: with and without an area, linked tables across two areas, old log entries, a renamed area.
+  - Note (2026-12-24): `table-labels.ts` and `use-table-labels.ts` name tables in the "…" menu, its forms and ticket,
+    the request form and list, and the table activity filter. One area is written once ("Teras · Masa 1 + Masa 2");
+    when they differ, tables without an area come first. Logs use stored names only. The bill history keeps bare
+    names: it has no table filter, and a current area would be wrong for an old bill.
+    Tests written, not run: `table-labels`, `table-linking`, `table-activity-page-content`, `requests-page-areas`.
+    Not verified: live backend, a printer.
 
 - [ ] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
   without areas, create and reorder areas, assign tables until "All" disappears, delete the
