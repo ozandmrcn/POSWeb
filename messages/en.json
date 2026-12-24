@@ -1492,6 +1492,16 @@
     "leaveDiscard": "Leave without saving",
     "saleClosed": "This sale is closed and cannot be changed."
   },
+  "PrinterStatus": {
+    "connected": "Printers connected",
+    "partial": "Some stations have no printer",
+    "none": "No printer connected",
+    "menuTitle": "Printer status",
+    "stationReady": "Connected",
+    "stationOffline": "Offline",
+    "stationNone": "No printer",
+    "openPrinters": "Open Printers"
+  },
   "StaffPage": {
     "loading": "Loading staff…",
     "error": "Could not load staff.",

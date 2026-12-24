@@ -1492,6 +1492,16 @@
     "leaveDiscard": "Kaydetmeden çık",
     "saleClosed": "Bu satış kapandı, değiştirilemez."
   },
+  "PrinterStatus": {
+    "connected": "Yazıcılar bağlı",
+    "partial": "Bazı istasyonlarda yazıcı yok",
+    "none": "Bağlı yazıcı yok",
+    "menuTitle": "Yazıcı durumu",
+    "stationReady": "Bağlı",
+    "stationOffline": "Çevrimdışı",
+    "stationNone": "Yazıcı yok",
+    "openPrinters": "Yazıcıları aç"
+  },
   "StaffPage": {
     "loading": "Personel yükleniyor…",
     "error": "Personel yüklenemedi.",

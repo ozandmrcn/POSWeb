@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
+import { PrinterStatusIndicator } from "@/features/printing/components/printer-status-indicator";
 import {
   dismissDashboardNotification,
   getDashboardNotifications,
@@ -379,6 +380,7 @@ export function PosOsHome() {
             </div>
             <div className="hidden items-center gap-2 lg:flex">
               <SystemStatusPanel indicatorsOnly />
+              <PrinterStatusIndicator />
               <Link
                 href="/signed-in"
                 aria-label={t("sessionLink")}
@@ -392,7 +394,10 @@ export function PosOsHome() {
             </div>
           </div>
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:hidden">
-            <SystemStatusPanel indicatorsOnly />
+            <div className="flex min-w-0 items-center justify-between gap-2 sm:justify-start sm:gap-4">
+              <SystemStatusPanel indicatorsOnly />
+              <PrinterStatusIndicator />
+            </div>
             <div className="flex items-center justify-center gap-2">
               <Link
                 href="/signed-in"

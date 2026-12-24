@@ -2967,13 +2967,16 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
     `src/lib/api/types.ts`, added `src/features/printing/` (`keys.ts`, `hooks/printing-hooks.ts`,
     `realtime.ts`), and wired `printer.status` / `print.job.updated` into `src/features/bills/realtime.ts`.
     Tests written, not run: `tests/unit/features/printing/printing-hooks.test.tsx`.
-- [ ] 20.2 Printer status in the dashboard, next to the connection status.
+- [x] 20.2 Printer status in the dashboard, next to the connection status.
   - One small indicator: green "Printers connected", amber "Some stations have no printer", grey "No
     printer connected". Same size, place and behaviour as the connection indicator.
   - Tapping it opens a small menu: each station with a printer icon (connected, offline, none) and the PC
     name, plus "Open Printers".
   - Hidden for a business that has no stations.
   - Tests: all three states, live change through `printer.status`, both locales and themes, 320 px.
+  - Note (2026-12-24): Implemented `PrinterStatusIndicator` and mounted it beside `SystemStatusPanel`
+    in `pos-os-home.tsx` (desktop and mobile). Uses `usePrinterStatus` invalidated by `printer.status`.
+    Tests written, not run: `tests/unit/features/printing/printer-status-indicator.test.tsx`.
 - [ ] 20.3 "Printers" app in the launcher (`PRINTERS_MANAGE` to change; everyone with a business can see
   the status). The role and member permission screens list the new key as "Connect and manage printers"
   ("Yazıcıları bağlama ve yönetme"), off for cashiers and waiters until the owner turns it on.
