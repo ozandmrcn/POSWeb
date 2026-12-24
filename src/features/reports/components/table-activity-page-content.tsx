@@ -80,7 +80,9 @@ export function TableActivityPageContent() {
       </Banner>
     );
   else if (activity.isPending)
-    content = <PosOsLoader label={t("loading")} fullScreen={false} />;
+    content = (
+      <PosOsLoader label={t("loading")} inline className="min-h-[50dvh]" />
+    );
   else if (entries.length === 0)
     content = (
       <EmptyState

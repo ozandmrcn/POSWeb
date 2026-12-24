@@ -33,7 +33,7 @@ export function LoginPageContent({ notice }: { notice?: LoginNotice }) {
   }, [state.status, router]);
 
   if (state.status !== "signed-out") {
-    return <PosOsLoader label={tCommon("loading")} fullScreen={false} />;
+    return <PosOsLoader label={tCommon("loading")} inline />;
   }
 
   return (

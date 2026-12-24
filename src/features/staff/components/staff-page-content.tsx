@@ -95,7 +95,7 @@ export function StaffPageContent() {
   const changeRole = useChangeStaffRole({ businessId: activeBusinessId });
 
   if (!signedIn || me.isLoading || list.isLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (me.isError || list.isError) {

@@ -13,6 +13,7 @@
 
 import dynamic from "next/dynamic";
 import { useTranslations, useLocale } from "next-intl";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import { TableOccupancySummary } from "./table-occupancy-summary";
@@ -48,11 +49,7 @@ export function OverviewPageContent() {
   const { data, isLoading, error, refetch } = useGetHourlyReport(targetDate);
 
   if (isLoading) {
-    return (
-      <section className="mt-4">
-        <p className="text-sm text-muted-foreground">{t("loading")}</p>
-      </section>
-    );
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (error) {

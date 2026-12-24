@@ -91,7 +91,7 @@ export function BillAuditLog({
   if (isInitialLoading) {
     return (
       <section className="rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
-        <PosOsLoader label={t("auditLogLoading")} fullScreen={false} />{" "}
+        <PosOsLoader label={t("auditLogLoading")} inline />{" "}
       </section>
     );
   }

@@ -76,7 +76,7 @@ export function BusinessAccessPanel() {
   });
 
   if (!signedIn || businesses.isLoading || me.isLoading) {
-    return <PosOsLoader label={tCommon("loading")} fullScreen={false} />;
+    return <PosOsLoader label={tCommon("loading")} inline />;
   }
 
   if (businesses.isError || me.isError) {

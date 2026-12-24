@@ -101,7 +101,7 @@ export function SubscriptionPageContent() {
     (Boolean(activeBusinessId) && activeBusiness.isLoading) ||
     plans.isLoading
   ) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (

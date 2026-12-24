@@ -27,7 +27,7 @@ export function RegisterPageContent() {
   }, [state.status, router]);
 
   if (state.status !== "signed-out") {
-    return <PosOsLoader label={tCommon("loading")} fullScreen={false} />;
+    return <PosOsLoader label={tCommon("loading")} inline />;
   }
 
   return <RegisterForm />;

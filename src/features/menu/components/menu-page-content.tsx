@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { cn } from "@/lib/utils";
 import { Banner } from "@/components/banner";
 import { ProductImage } from "@/components/product-image";
@@ -425,13 +426,7 @@ export function MenuPageContent() {
     catListLoading || prodListLoading || loading.cat || loading.prod;
 
   if (loadingScreen) {
-    return (
-      <main className="mx-auto flex w-full min-h-[70dvh] items-center justify-center px-4 py-6 sm:px-6 sm:py-8">
-        <div className="text-center">
-          <span className="text-muted-foreground">{t("loading")}</span>
-        </div>
-      </main>
-    );
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (catListError || prodListError) {

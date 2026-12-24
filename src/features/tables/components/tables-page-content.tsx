@@ -152,7 +152,7 @@ export function TablesPageContent() {
   const closeMenu = () => setMenu(null);
 
   if (loading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (me.isError || tables.isError || openBills.isError) {

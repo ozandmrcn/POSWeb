@@ -55,7 +55,7 @@ export function PermissionsPageContent() {
   });
 
   if (!me.data || me.isLoading || catalog.isLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
   if (me.isError || catalog.isError) {
     return (
@@ -110,7 +110,7 @@ export function PermissionsPageContent() {
           readOnly={readOnly}
         />
         {!rolesReady ? (
-          <PosOsLoader label={t("loading")} fullScreen={false} />
+          <PosOsLoader label={t("loading")} inline />
         ) : (
           <WorkingHoursEditor
             businessId={activeBusinessId}

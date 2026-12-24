@@ -193,7 +193,7 @@ export function RolePermissionEditor({
     businessId,
   });
 
-  if (isLoading) return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  if (isLoading) return <PosOsLoader label={t("loading")} inline />;
   if (!config) return null;
 
   // Key by permissions string so the content remounts when server data changes,

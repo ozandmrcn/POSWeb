@@ -210,7 +210,7 @@ export function ReportsPageContent() {
   }
 
   if (loading && !dailyHasData && !rangeHasData) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (error && !dailyHasData && !rangeHasData) {

@@ -552,7 +552,7 @@ function IssuedReceipts({
   if (receipts.isLoading) {
     return (
       <div className="mt-3">
-        <PosOsLoader label={t("loading")} fullScreen={false} />
+        <PosOsLoader label={t("loading")} inline />
       </div>
     );
   }
@@ -807,7 +807,7 @@ export function ReportsHistoryPageContent() {
         data-reports-history="true"
         className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
       >
-        <PosOsLoader label={t("loading")} fullScreen={false} />
+        <PosOsLoader label={t("loading")} />
       </main>
     );
   }

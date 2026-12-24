@@ -157,7 +157,7 @@ export function ProfilePageContent() {
   const [renameSuccess, setRenameSuccess] = useState<string | null>(null);
 
   if (!signedIn || me.isLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (me.isError || isProfileError) {
@@ -167,7 +167,7 @@ export function ProfilePageContent() {
   }
 
   if (isProfileLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   // Handle name submit

@@ -136,7 +136,7 @@ export function UnlinkTablesForm({
           </Button>
         </Banner>
       ) : !preview.data ? (
-        <PosOsLoader label={t("loadingPreview")} fullScreen={false} />
+        <PosOsLoader label={t("loadingPreview")} inline />
       ) : (
         <ul className="grid gap-2">
           {preview.data.tables.map((row) => {

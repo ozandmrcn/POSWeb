@@ -110,7 +110,7 @@ export function RequestsPageContent() {
 
   const loading =
     !signedIn || me.isLoading || tables.isLoading || requests.isLoading;
-  if (loading) return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  if (loading) return <PosOsLoader label={t("loading")} />;
   if (me.isError || tables.isError || requests.isError) {
     return (
       <Banner variant="error" title={t("error")} description={t("errorBody")} />
