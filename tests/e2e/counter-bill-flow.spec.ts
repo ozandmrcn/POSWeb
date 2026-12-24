@@ -1,69 +1,149 @@
 /*
- * Counter-bill cashier flow (Web PLAN 13.2).
- *
- * This covers the no-table path against the deterministic mock backend:
- * open, add a barcode line, take payment and close the bill.
+ * Sales without a table, started from the floor map, and discounts on the
+ * payment screen. Every test has its own cafe (see helpers.ts).
  */
 import { expect, test } from "@playwright/test";
-import { openCounterSale } from "./helpers";
+import { floorDevice, signInToFloor } from "./helpers";
+import { expectNoHorizontalOverflow } from "./overflow";
 
-test("counter sale goes from barcode to payment and close without a table", async ({
-  page,
-}) => {
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
-  await page.goto("/en/bills");
+const COPY = {
+  en: {
+    start: "Counter sale",
+    name: "Counter",
+    addTea: /^Add Turkish tea/,
+    save: "Save",
+    pay: "Pay",
+    addDiscount: "Add discount",
+    value: "Percent (%)",
+    reason: "Reason",
+    apply: "Apply discount",
+    remove: /^Remove discount/,
+    cash: "Cash",
+    payClose: "Pay & close",
+    actions: "Table actions",
+    back: "Back to tables",
+  },
+  tr: {
+    start: "Kasa satışı",
+    name: "Kasa",
+    addTea: /^Turkish tea ekle/,
+    save: "Kaydet",
+    pay: "Öde",
+    addDiscount: "İndirim ekle",
+    value: "Yüzde (%)",
+    reason: "Neden",
+    apply: "İndirimi uygula",
+    remove: /^İndirimi kaldır/,
+    cash: "Nakit",
+    payClose: "Öde ve kapat",
+    actions: "Masa işlemleri",
+    back: "Masalara dön",
+  },
+} as const;
 
-  await expect(
-    page.getByRole("button", { name: "New counter sale" }),
-  ).toBeVisible();
-  await openCounterSale(page, "New counter sale");
+for (const locale of ["en", "tr"] as const)
+  test(`${locale} counter sale: first card on the floor, discount, pay and close`, async ({
+    page,
+    request,
+  }, testInfo) => {
+    const copy = COPY[locale];
+    const key = `sale-${locale}-${testInfo.project.name}-${testInfo.retry}`;
+    // An occupied table, so the sale has something to be in front of.
+    await (await floorDevice(request, key)).order(1, 1);
+    await signInToFloor(page, "cashier", key);
+    await page.goto(`/${locale}/tables`);
+    const cards = page.locator("[data-table-card]");
+    await expect(cards).toHaveCount(4);
 
-  await expect(page.getByRole("heading", { name: "Counter" })).toBeVisible();
-  await page.getByRole("button", { name: "Open camera scanner" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Scan a barcode" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Close camera scanner" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Scan a barcode" }),
-  ).toHaveCount(0);
-  const barcode = page.getByLabel("Product barcode");
-  await barcode.fill("8690000000012");
-  await barcode.press("Enter");
-  await expect(page.getByText("Barcode coffee")).toBeVisible();
+    // Looking at a new sale creates nothing.
+    await page.getByRole("button", { name: copy.start }).click();
+    await page.waitForURL("**/tables/new-counter/order");
+    await page.getByRole("button", { name: copy.back }).click();
+    await expect(cards).toHaveCount(4);
 
-  await page.getByRole("button", { name: "Send and print ticket" }).click();
-  await expect(page.getByRole("heading", { name: "Bar" })).toBeVisible();
+    await page.getByRole("button", { name: copy.start }).click();
+    await page.getByRole("button", { name: copy.addTea }).click();
+    await page.getByRole("button", { name: copy.save, exact: true }).click();
+    await page.waitForURL("**/tables/sale-*/order");
+    await expect(page.getByRole("heading", { name: copy.name })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
 
-  const addTenPercentDiscount = async () => {
-    await page.getByRole("button", { name: "Add discount" }).click();
-    const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Value").fill("10");
-    await dialog.getByLabel("Reason").fill("Loyalty");
-    await dialog.getByRole("button", { name: "Apply discount" }).click();
+    await page.getByRole("button", { name: copy.back }).click();
+    await expect(cards).toHaveCount(5);
+    await expect(cards.first()).toContainText(copy.name);
+    await expect(cards.first()).toContainText(/52[.,]00/);
+    // The same size and row as a table next to it.
+    const [sale, table] = await Promise.all([
+      cards.nth(0).boundingBox(),
+      cards.nth(1).boundingBox(),
+    ]);
+    expect(sale!.y).toBeCloseTo(table!.y, 0);
+    expect(sale!.height).toBeCloseTo(table!.height, 0);
+    await expectNoHorizontalOverflow(page);
+    await testInfo.attach("floor", { body: await page.screenshot() });
+
+    await cards.first().getByRole("button").first().click();
+    await page.getByRole("button", { name: copy.actions }).click();
+    await page.locator('[data-table-action="pay"]').click();
+    const payment = page.locator('[data-payment-workspace="dialog"]');
+    await expect(payment).toBeVisible();
+
+    const discounts = payment.locator("[data-bill-discount]");
+    const addDiscount = async () => {
+      await payment.getByRole("button", { name: copy.addDiscount }).click();
+      const form = page.getByRole("dialog", { name: copy.addDiscount });
+      await form.getByLabel(copy.value).fill("10");
+      await form.getByLabel(copy.reason).fill("Loyalty");
+      await expectNoHorizontalOverflow(page);
+      await testInfo.attach("discount", { body: await page.screenshot() });
+      await form.getByRole("button", { name: copy.apply }).click();
+      await expect(form).toHaveCount(0);
+      await expect(discounts).toContainText("Loyalty");
+    };
+    await addDiscount();
+    await expect(payment.locator("[data-to-pay]")).toContainText(/46[.,]80/);
+    await payment.getByRole("button", { name: copy.remove }).click();
+    await expect(discounts).toHaveCount(0);
+    await expect(payment.locator("[data-to-pay]")).toContainText(/52[.,]00/);
+    await addDiscount();
+    await testInfo.attach("payment", { body: await page.screenshot() });
+
+    await payment.getByRole("button", { name: copy.cash }).click();
     await expect(
-      page.getByRole("paragraph").filter({ hasText: "Loyalty" }),
-    ).toBeVisible();
-  };
+      payment.getByRole("button", { name: copy.addDiscount }),
+    ).toBeDisabled();
+    await payment.getByRole("button", { name: copy.payClose }).click();
+    await page.waitForURL(`**/${locale}/tables`);
+    await expect(cards).toHaveCount(4);
+  });
 
-  await addTenPercentDiscount();
-  await page.getByRole("button", { name: "Remove", exact: true }).click();
-  await expect(
-    page.getByRole("paragraph").filter({ hasText: "Loyalty" }),
-  ).toHaveCount(0);
-  await addTenPercentDiscount();
-
-  await page.getByRole("button", { name: "Keyboard" }).click();
-  await page.getByLabel("Payment amount").fill("9");
-  await page.getByRole("button", { name: "Take payment" }).click();
-  await expect(page.getByText("Remaining").first().locator("..")).toContainText(
-    "0.00",
+test("the device setting hides the discount tools", async ({
+  page,
+  request,
+  context,
+  baseURL,
+}, testInfo) => {
+  const key = `nodisc-${testInfo.project.name}-${testInfo.retry}`;
+  await (await floorDevice(request, key)).order(1, 1);
+  await context.addCookies([
+    { name: "pos_launcher_apps", value: "discounts=0", url: baseURL! },
+  ]);
+  await signInToFloor(page, "cashier", key);
+  await page.goto(`/tr/tables/${key}-t1/pay`);
+  await expect(page.getByRole("button", { name: "Nakit" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "İndirim ekle" })).toHaveCount(
+    0,
   );
+});
 
-  await page.getByRole("button", { name: "Close bill" }).click();
-  await expect(page.getByText("Payment slip")).toBeVisible();
+test("the bills page is gone and nothing links to it", async ({
+  page,
+}, testInfo) => {
+  const key = `nobills-${testInfo.project.name}-${testInfo.retry}`;
+  await signInToFloor(page, "cashier", key);
+  for (const route of ["dashboard", "staff-workspace", "tables"]) {
+    await page.goto(`/tr/${route}`);
+    await expect(page.locator('[data-os-dock="true"]')).toBeVisible();
+    await expect(page.locator('a[href$="/bills"]')).toHaveCount(0);
+  }
 });

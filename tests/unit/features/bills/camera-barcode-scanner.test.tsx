@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* Camera scanner tests cover the explicit start path and deterministic cleanup. */
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enMessages from "../../../../messages/en.json";
@@ -33,6 +33,15 @@ function renderScanner(open = true) {
 
 describe("CameraBarcodeScanner", () => {
   beforeEach(() => {
+    // jsdom has no MediaStream; the scanner checks for it when it stops.
+    vi.stubGlobal(
+      "MediaStream",
+      class {
+        getTracks() {
+          return [];
+        }
+      },
+    );
     scannerMock.controls.stop.mockClear();
     scannerMock.decode.mockImplementation(
       async (
@@ -64,6 +73,57 @@ describe("CameraBarcodeScanner", () => {
     expect(
       await screen.findByText(enMessages.BillsPage.cameraNoCamera),
     ).toBeTruthy();
+  });
+
+  it("explains that the camera needs a secure address", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: undefined,
+    });
+    renderScanner();
+
+    expect(
+      await screen.findByText(enMessages.BillsPage.cameraInsecure),
+    ).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps scanning when a frame has no readable barcode", async () => {
+    let onFrame: (result: undefined, error: unknown) => void = () => {};
+    scannerMock.decode.mockImplementation(
+      async (_deviceId, _video, callback) => {
+        onFrame = callback;
+        return scannerMock.controls;
+      },
+    );
+    renderScanner();
+    await screen.findByText(enMessages.BillsPage.cameraReady);
+
+    // Production builds minify the class name, so only getKind() is stable.
+    act(() =>
+      onFrame(undefined, { name: "a", getKind: () => "NotFoundException" }),
+    );
+    expect(screen.getByText(enMessages.BillsPage.cameraReady)).toBeTruthy();
+  });
+
+  it("releases a camera that starts after the dialog was closed", async () => {
+    let finishStart: (controls: typeof scannerMock.controls) => void = () => {};
+    scannerMock.decode.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishStart = resolve;
+        }),
+    );
+    const view = renderScanner();
+    await waitFor(() => expect(scannerMock.decode).toHaveBeenCalled());
+    view.unmount();
+    expect(scannerMock.controls.stop).not.toHaveBeenCalled();
+
+    finishStart(scannerMock.controls);
+    await waitFor(() =>
+      expect(scannerMock.controls.stop).toHaveBeenCalledTimes(1),
+    );
   });
 
   it("stops decoder controls and camera tracks when closed", async () => {

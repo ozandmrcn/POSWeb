@@ -16,6 +16,24 @@ const ICONS = {
   OTHER: WalletCards,
 } as const;
 
+/** The icon of a method, the same on the tiles and in the payment list. */
+export function PaymentMethodIcon({
+  method,
+  className,
+}: {
+  method: PaymentMethod;
+  className?: string;
+}) {
+  const Icon = ICONS[method];
+  return (
+    <Icon
+      aria-hidden="true"
+      data-method-icon={method}
+      className={cn("shrink-0 text-primary", className)}
+    />
+  );
+}
+
 export function PaymentMethodTiles({
   disabled,
   onSelect,
@@ -32,23 +50,20 @@ export function PaymentMethodTiles({
       aria-label={t("methods")}
       className={cn("grid grid-cols-2 gap-2", className)}
     >
-      {PAYMENT_METHODS.map((method) => {
-        const Icon = ICONS[method];
-        return (
-          <button
-            key={method}
-            type="button"
-            disabled={disabled}
-            onClick={() => onSelect(method)}
-            className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-background p-2 text-center text-base font-semibold transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-muted"
-          >
-            <Icon aria-hidden="true" className="size-7 text-primary" />
-            <span className="max-w-full break-words">
-              {t(`method.${method}`)}
-            </span>
-          </button>
-        );
-      })}
+      {PAYMENT_METHODS.map((method) => (
+        <button
+          key={method}
+          type="button"
+          disabled={disabled}
+          onClick={() => onSelect(method)}
+          className="flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-background p-2 text-center text-base font-semibold transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-muted"
+        >
+          <PaymentMethodIcon method={method} className="size-7" />
+          <span className="max-w-full break-words">
+            {t(`method.${method}`)}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }

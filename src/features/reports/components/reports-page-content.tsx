@@ -17,6 +17,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import { useState } from "react";
 import { Banner } from "@/components/banner";
+import { DateInput } from "@/components/date-input";
 import { Money } from "@/components/money";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { useGetDailyReport } from "../hooks/use-get-daily-report";
@@ -27,6 +28,7 @@ import {
   formatBusinessDate,
   inclusiveDateDistance,
 } from "@/lib/dates/business-date";
+import { formatCalendarDate } from "@/lib/dates/turkish-date";
 
 type ReportView = "daily" | "range";
 type CsvValue = string | number;
@@ -155,7 +157,7 @@ export function ReportsPageContent() {
 
     downloadCsv(`daily-report-${dailyData.date}.csv`, [
       [t("csv.reportType"), t("csv.daily")],
-      [t("csv.date"), dailyData.date],
+      [t("csv.date"), formatCalendarDate(dailyData.date, locale)],
       [t("csv.currency"), dailyData.currency],
       [t("csv.totalRevenueKurus"), dailyData.totalKurus],
       [t("csv.billsClosed"), dailyData.billCount],
@@ -180,8 +182,8 @@ export function ReportsPageContent() {
 
     downloadCsv(`range-report-${rangeData.from}-${rangeData.to}.csv`, [
       [t("csv.reportType"), t("csv.range")],
-      [t("csv.from"), rangeData.from],
-      [t("csv.to"), rangeData.to],
+      [t("csv.from"), formatCalendarDate(rangeData.from, locale)],
+      [t("csv.to"), formatCalendarDate(rangeData.to, locale)],
       [t("csv.currency"), currency],
       [t("csv.grandTotalKurus"), rangeData.grandTotalKurus],
       [t("csv.billsClosed"), rangeData.grandBillCount],
@@ -210,7 +212,7 @@ export function ReportsPageContent() {
   }
 
   if (loading && !dailyHasData && !rangeHasData) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (error && !dailyHasData && !rangeHasData) {
@@ -317,11 +319,11 @@ export function ReportsPageContent() {
                 >
                   {t("date")}
                 </label>
-                <input
+                <DateInput
                   id="daily-date"
-                  type="date"
+                  label={t("date")}
                   value={dailyDate}
-                  onChange={(e) => setDailyDate(e.target.value)}
+                  onValueChange={setDailyDate}
                   min="2020-01-01"
                   className="min-w-0 h-12 w-full rounded-xl border bg-background px-3 py-2 text-base text-muted-foreground focus:outline-2 focus:outline-offset-2 focus:outline-ring"
                 />
@@ -341,7 +343,9 @@ export function ReportsPageContent() {
               <article className="rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
                 <div className="flex min-w-0 items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold">{dailyData.date}</h3>
+                    <h3 className="text-lg font-semibold">
+                      {formatCalendarDate(dailyData.date, locale)}
+                    </h3>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {t("dateCurrency", { currency })}
                     </p>
@@ -526,11 +530,11 @@ export function ReportsPageContent() {
                   >
                     {t("fromDate")}
                   </label>
-                  <input
+                  <DateInput
                     id="range-from"
-                    type="date"
+                    label={t("fromDate")}
                     value={rangeFrom ?? ""}
-                    onChange={(e) => setRangeFrom(e.target.value || null)}
+                    onValueChange={(value) => setRangeFrom(value || null)}
                     min="2020-01-01"
                     aria-invalid={Boolean(rangeError)}
                     aria-describedby="range-validation"
@@ -544,11 +548,11 @@ export function ReportsPageContent() {
                   >
                     {t("toDate")}
                   </label>
-                  <input
+                  <DateInput
                     id="range-to"
-                    type="date"
+                    label={t("toDate")}
                     value={rangeTo ?? ""}
-                    onChange={(e) => setRangeTo(e.target.value || null)}
+                    onValueChange={(value) => setRangeTo(value || null)}
                     min="2020-01-01"
                     aria-invalid={Boolean(rangeError)}
                     aria-describedby="range-validation"
@@ -579,8 +583,8 @@ export function ReportsPageContent() {
                   <div className="min-w-0">
                     <h3 className="text-lg font-semibold">
                       {t("rangePeriod", {
-                        from: rangeData.from,
-                        to: rangeData.to,
+                        from: formatCalendarDate(rangeData.from, locale),
+                        to: formatCalendarDate(rangeData.to, locale),
                       })}
                     </h3>
                     <p className="mt-1 text-sm text-muted-foreground">

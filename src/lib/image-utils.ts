@@ -14,6 +14,13 @@
 
 export const MAX_IMAGE_FILE_BYTES = 2 * 1024 * 1024; // 2 MiB (backend contract)
 
+/*
+ * Limit for a photo that is cropped and scaled down before the upload. Phone
+ * photos are often larger than the 2 MiB upload limit, so they get more room;
+ * the bound only protects the device from decoding huge files.
+ */
+export const MAX_SOURCE_IMAGE_BYTES = 25 * 1024 * 1024;
+
 export type ImageFileError = "type" | "size" | "empty" | "heic" | "corrupt";
 
 export type ImageFileValidationResult =
@@ -23,9 +30,12 @@ export type ImageFileValidationResult =
  * Validate a File object against the backend contract (synchronous checks):
  * - Must not be empty
  * - Must be JPEG, PNG, or WebP (not HEIC/HEIF)
- * - Must be ≤ 2 MiB
+ * - Must be within `maxBytes` (the 2 MiB upload limit by default)
  */
-export function validateImageFile(file: File): ImageFileValidationResult {
+export function validateImageFile(
+  file: File,
+  maxBytes = MAX_IMAGE_FILE_BYTES,
+): ImageFileValidationResult {
   if (file.size === 0) {
     return { ok: false, reason: "empty" };
   }
@@ -38,7 +48,7 @@ export function validateImageFile(file: File): ImageFileValidationResult {
   ) {
     return { ok: false, reason: "type" };
   }
-  if (file.size > MAX_IMAGE_FILE_BYTES) {
+  if (file.size > maxBytes) {
     return { ok: false, reason: "size" };
   }
   return { ok: true };

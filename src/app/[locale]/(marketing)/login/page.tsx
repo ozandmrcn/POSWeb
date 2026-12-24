@@ -78,9 +78,7 @@ export default async function LoginPage({
         </p>
         <div className="mt-6 min-w-0">
           <Suspense
-            fallback={
-              <PosOsLoader label={tCommon("loading")} fullScreen={false} />
-            }
+            fallback={<PosOsLoader label={tCommon("loading")} inline />}
           >
             <LoginBody searchParams={searchParams} />
           </Suspense>

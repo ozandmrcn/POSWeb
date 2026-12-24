@@ -6,7 +6,15 @@
  * shows the read-only banner. Every table opens its order screen.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor, cleanup } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import {
@@ -211,7 +219,15 @@ describe("TablesPageContent read-only and role behavior", () => {
     });
     // A waiter may take orders, so the floor is not announced as read-only.
     expect(screen.queryByText(/Read-only workspace/i)).toBeNull();
-    expect(screen.queryByRole("button", { name: /options/i })).toBeNull();
+    // The "…" menu holds only what a waiter may do.
+    fireEvent.click(screen.getByRole("button", { name: "Table 1 options" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("button", { name: "Merge tables" }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).queryByRole("button", { name: /Edit|Remove/ }),
+    ).toBeNull();
   });
 
   it("shows the read-only banner for a non-ACTIVE business status", async () => {
@@ -405,7 +421,6 @@ describe("TablesPageContent table cards", () => {
       dataUpdatedAt: Date.now(),
       refetch: vi.fn(),
     });
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     await screen.findByRole("heading", { name: /Tables/i });
 
@@ -421,7 +436,6 @@ describe("TablesPageContent table cards", () => {
 
   it("opens the same page for a free table without creating a bill", async () => {
     pushMock.mockClear();
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", { name: "Table 2, Free" }),
@@ -438,20 +452,230 @@ describe("TablesPageContent table cards", () => {
       isError: false,
       dataUpdatedAt: Date.now(),
     });
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", { name: "Table 1 options" }),
     );
     const dialog = await screen.findByRole("dialog");
     expect(dialog.textContent).toContain("Table 1");
-    expect(dialog.textContent).toContain("Change table");
+    expect(dialog.textContent).toContain("Move table");
     // Untranslated keys would render as "TablesPage.<key>".
     expect(dialog.textContent).not.toContain("TablesPage.");
   });
 
+  it("transfers a bill after a confirmation with both tables and the amount", async () => {
+    const sent: {
+      body: unknown;
+      ifMatch: string | null;
+      key: string | null;
+    }[] = [];
+    session.adoptTokens({ accessToken: "access-1", expiresIn: 900 });
+    server.use(
+      http.post(`${API_BASE}/v1/bills/bill-1/merge`, async ({ request }) => {
+        sent.push({
+          body: await request.json(),
+          ifMatch: request.headers.get("if-match"),
+          key: request.headers.get("idempotency-key"),
+        });
+        return HttpResponse.json({ ...openBill, id: "bill-2" });
+      }),
+    );
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          openBill,
+          { ...openBill, id: "bill-2", tableId: "table-2", version: 7 },
+          // A counter sale has no table and is not a transfer target.
+          { ...openBill, id: "bill-3", tableId: null, billType: "COUNTER" },
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      dataUpdatedAt: Date.now(),
+    });
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Table 1 options" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      [...dialog.querySelectorAll("[data-table-action]")].map((tile) =>
+        tile.getAttribute("data-table-action"),
+      ),
+    ).toEqual([
+      "pay",
+      "quickPay",
+      "cancelBill",
+      "printReceipt",
+      "moveTable",
+      "mergeTables",
+      "transferBill",
+      "sendToKitchen",
+      "eInvoice",
+    ]);
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Transfer bill" }),
+    );
+    const target = within(dialog).getByRole("combobox");
+    expect(within(target).getAllByRole("option")).toHaveLength(2);
+    fireEvent.change(target, { target: { value: "bill-2" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
+    expect(dialog.textContent).toMatch(
+      /bill of Table 1 \(.*30\.00\) will be added to the bill of Table 2/,
+    );
+    expect(sent).toEqual([]);
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Transfer bill" }),
+    );
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({
+      body: { targetBillId: "bill-2", targetVersion: 7 },
+    });
+    expect(sent[0]!.ifMatch).toContain("1");
+    expect(sent[0]!.key).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("shows the seats of a free table only when they are set", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          { id: "table-1", name: "Table 1", seats: 4, isActive: true },
+          { id: "table-2", name: "Table 2", seats: null, isActive: true },
+        ],
+      },
+    });
+    const { container } = renderPage();
+    const cards = [...container.querySelectorAll("article")];
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "Table 1Free4 seats",
+      "Table 2Free",
+    ]);
+    expect(
+      cards.map((card) => card.querySelectorAll(".lucide-users").length),
+    ).toEqual([1, 0]);
+  });
+
+  it.each([
+    // paid, remaining, labelled
+    [3000, 0, true],
+    [1000, 2000, false],
+    // Nothing ordered, or everything discounted: no payment was taken.
+    [0, 0, false],
+  ])(
+    "labels a bill with %i paid and %i left: %s",
+    async (paid, left, shown) => {
+      mockUseListBills.mockReturnValue({
+        data: {
+          data: [
+            { ...openBill, paidTotalKurus: paid, remainingTotalKurus: left },
+          ],
+        },
+        dataUpdatedAt: Date.now(),
+      });
+      renderPage();
+      const card = await screen.findByRole("button", {
+        name: /^Table 1, Occupied/,
+      });
+      expect(screen.queryAllByText("Paid")).toHaveLength(shown ? 1 : 0);
+      expect(/Paid$/.test(card.getAttribute("aria-label")!)).toBe(shown);
+    },
+  );
+
+  it("shows linked tables first, in one card with one total", async () => {
+    const group = { id: "g1", version: 1, tableIds: ["table-1", "table-20"] };
+    const row = (id: string, name: string, linked: boolean) => ({
+      id,
+      name,
+      seats: 4,
+      isActive: true,
+      group: linked ? group : null,
+    });
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          row("table-2", "Table 2", false),
+          row("table-20", "Table 20", true),
+          row("table-1", "Table 1", true),
+        ],
+      },
+    });
+    mockUseListBills.mockReturnValue({
+      data: { data: [{ ...openBill, tableIds: group.tableIds }] },
+      dataUpdatedAt: Date.now(),
+    });
+    const { container } = renderPage();
+    const cards = container.querySelectorAll<HTMLElement>("article");
+    expect(cards).toHaveLength(2);
+    const card = within(cards[0]!);
+    expect(cards[0]!.textContent!.match(/30\.00/g)).toHaveLength(1);
+    const names = card.getByRole("button", { name: "Table 1 + Table 20" });
+    expect(names.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(names);
+    expect(names.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(card.getByRole("button", { name: /^Table 20, Merged/ }));
+    expect(pushMock).toHaveBeenCalledWith("/tables/table-20/order");
+
+    fireEvent.click(card.getByRole("button", { name: /options/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("heading", { name: "Table 1 + Table 20" }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole("button", { name: "Separate tables" }),
+    ).toBeTruthy();
+  });
+
+  it("shows sales without a table first, newest in front", async () => {
+    const sale = (id: string, billType: string, openedAt: string) => ({
+      ...openBill,
+      id,
+      billType,
+      openedAt,
+      tableId: null,
+      tableIds: [],
+    });
+    mockUseListBills.mockReturnValue({
+      data: {
+        data: [
+          openBill,
+          sale("s1", "COUNTER", "2026-01-01T10:00:00.000Z"),
+          sale("s2", "TAKEAWAY", "2026-01-01T11:00:00.000Z"),
+        ],
+      },
+      dataUpdatedAt: Date.now(),
+    });
+    const { container } = renderPage();
+    const names = [...container.querySelectorAll("article h3")].map(
+      (heading) => heading.textContent,
+    );
+    expect(names).toEqual(["Takeaway", "Counter", "Table 1", "Table 2"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Counter, Occupied/ }));
+    expect(pushMock).toHaveBeenCalledWith("/tables/sale-s1/order");
+
+    // It can move onto a table, but has no table to merge.
+    fireEvent.click(screen.getByRole("button", { name: "Takeaway options" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("button", { name: "Move to a table" }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).queryByRole("button", { name: "Merge tables" }),
+    ).toBeNull();
+  });
+
+  it("starts a counter or takeaway sale from the header", async () => {
+    renderPage();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Counter sale" }),
+    );
+    expect(pushMock).toHaveBeenLastCalledWith("/tables/new-counter/order");
+    fireEvent.click(screen.getByRole("button", { name: "Takeaway" }));
+    expect(pushMock).toHaveBeenLastCalledWith("/tables/new-takeaway/order");
+  });
+
   it("opens edit and remove from the options button of a free table", async () => {
-    const { fireEvent } = await import("@testing-library/react");
     renderPage();
     fireEvent.click(
       await screen.findByRole("button", { name: "Table 2 options" }),

@@ -17,7 +17,10 @@
     "test:watch": "vitest",
     "i18n:check": "node scripts/check-i18n.mjs",
     "api:types": "openapi-typescript docs/openapi.json -o src/lib/api/schema.d.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "node scripts/check.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "test:all": "node scripts/test-all.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -45,7 +45,9 @@ npm run format           # Format source and documentation
 npm run format:check     # Check formatting
 npm run typecheck        # TypeScript strict check
 npm test                 # Unit and component tests
-npm run test:e2e         # Playwright end-to-end tests
+npm run check            # All checks above in parallel (add -- --build for the build)
+npm run e2e              # Playwright on its own ports; works while the dev server runs
+npm run test:e2e         # Playwright as CI runs it (needs port 3001 free)
 npm run i18n:check       # Verify en/tr message-key parity
 npm run api:types        # Regenerate types from docs/openapi.json
 ```

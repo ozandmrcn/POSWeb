@@ -4,28 +4,15 @@
  * user action and follows a browser-driven exit. The control requires no backend endpoint,
  * so the spec only signs in and opens the settings page.
  */
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
-
-const labels = {
-  en: { email: "Email", password: "Password", submit: "Sign in" },
-  tr: { email: "E-posta", password: "Parola", submit: "Giriş yap" },
-};
-
-async function signIn(page: Page, locale: "en" | "tr") {
-  const l = labels[locale];
-  await page.goto(`/${locale}/login`);
-  await page.getByLabel(l.email).fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: l.password }).fill("Demo!2345");
-  await page.getByRole("button", { name: l.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`);
-}
 
 for (const locale of ["en", "tr"] as const) {
   test(`${locale} fullscreen toggle enters and exits fullscreen`, async ({
     page,
   }) => {
-    await signIn(page, locale);
+    await signIn(page);
     await page.goto(`/${locale}/settings`);
 
     const toggleName =

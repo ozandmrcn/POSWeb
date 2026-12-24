@@ -16,6 +16,13 @@
  * so a UI that leaks raw backend text fails loudly.
  */
 import { createServer } from "node:http";
+import { createFloor } from "./mock-floor.mjs";
+
+/** A UUIDv7 like the backend's line ids: the web reads the time from it. */
+function timeOrderedId(number) {
+  const time = Date.now().toString(16).padStart(12, "0");
+  return `${time.slice(0, 8)}-${time.slice(8)}-7000-8000-${String(number).padStart(12, "0")}`;
+}
 
 const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
 
@@ -452,10 +459,11 @@ function pushWsPacket(client, packet) {
 }
 
 function broadcastBillUpdated(businessId, bill, previousTableId = null) {
-  const packet = `42/ws,${JSON.stringify([
-    "bill.updated",
-    { bill, previousTableId },
-  ])}`;
+  broadcast(businessId, "bill.updated", { bill, previousTableId });
+}
+
+function broadcast(businessId, event, payload) {
+  const packet = `42/ws,${JSON.stringify([event, payload])}`;
   for (const client of wsClients.values()) {
     if (client.businessId === businessId && client.nsConnected) {
       pushWsPacket(client, packet);
@@ -558,6 +566,16 @@ async function readJson(request) {
   }
 }
 
+const floor = createFloor({
+  users,
+  bills: e2eBills,
+  requireAuth,
+  readJson,
+  sendJson,
+  sendError,
+  broadcast,
+});
+
 const server = createServer(async (request, response) => {
   applyCors(request, response);
   const url = new URL(request.url ?? "/", "http://localhost");
@@ -573,6 +591,8 @@ const server = createServer(async (request, response) => {
     sendJson(response, 200, { ok: true });
     return;
   }
+
+  if (await floor.handle(request, response, path, url)) return;
 
   if (path === "/v1/health" && request.method === "GET") {
     sendJson(response, 200, { status: "ok" });
@@ -656,6 +676,7 @@ const server = createServer(async (request, response) => {
       });
       return;
     }
+    floor.ensureUser(email);
     const user = users.get(email);
     if (!user || user.password !== body.password) {
       sendError(
@@ -1291,12 +1312,12 @@ const server = createServer(async (request, response) => {
     const tableId = url.searchParams.get("tableId");
     const data = [...e2eBills.values()].filter(
       (bill) =>
+        !floor.owns(bill) &&
         (!status || bill.status === status) &&
         (!tableId || bill.tableId === tableId),
     );
     sendJson(response, 200, {
-      // Like the real list: only write answers carry the opener's name.
-      data: data.map((bill) => ({ ...bill, openedByUserName: null })),
+      data,
       meta: { nextCursor: null, hasMore: false },
     });
     return;
@@ -1417,6 +1438,11 @@ const server = createServer(async (request, response) => {
     const auth = requireAuth(request, response);
     if (!auth) return;
     const body = await readJson(request);
+    const { occupied, ...served } = floor.openOn(auth.user, body.tableId);
+    if (occupied) {
+      sendError(response, 409, "TABLE_OCCUPIED", "The table has a bill.");
+      return;
+    }
     sequence += 1;
     const bill = {
       id: `bill-e2e-${sequence}`,
@@ -1446,6 +1472,7 @@ const server = createServer(async (request, response) => {
       cancellationReason: null,
       cancelledByUserId: null,
       sentItemIds: [],
+      ...served,
     };
     e2eBills.set(bill.id, bill);
     broadcastBillUpdated(auth.user.businessId, bill, null);
@@ -1472,7 +1499,7 @@ const server = createServer(async (request, response) => {
       e2eProducts.find((entry) => entry.id === body.productId) ??
       e2eProducts[0];
     const item = {
-      id: `item-e2e-${sequence}`,
+      id: timeOrderedId(sequence),
       productId: product.id,
       productName: body.barcode ? "Barcode coffee" : product.name,
       unitPriceKurus: product.unitPriceKurus,
@@ -1486,15 +1513,23 @@ const server = createServer(async (request, response) => {
       (total, line) => total + line.lineTotalKurus,
       item.lineTotalKurus,
     );
+    // Cash credit pays for new items first.
+    const credit = existing.unappliedPaymentKurus ?? 0;
+    const creditApplied = Math.min(credit, item.lineTotalKurus);
     const updated = {
       ...existing,
       items: [...existing.items, item],
       subtotalKurus: totalKurus,
       totalKurus,
-      remainingTotalKurus: totalKurus - existing.paidTotalKurus,
+      paidTotalKurus: existing.paidTotalKurus + creditApplied,
+      unappliedPaymentKurus: credit - creditApplied,
+      remainingTotalKurus: Math.max(
+        totalKurus - existing.paidTotalKurus - credit,
+        0,
+      ),
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1530,7 +1565,7 @@ const server = createServer(async (request, response) => {
       remainingTotalKurus: totalKurus - existing.paidTotalKurus,
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1552,6 +1587,7 @@ const server = createServer(async (request, response) => {
               details: null,
               createdAt: existing.openedAt,
             },
+            ...floor.logs(existing.id),
           ]
         : [],
       meta: { nextCursor: null, hasMore: false },
@@ -1577,7 +1613,7 @@ const server = createServer(async (request, response) => {
       sentItemIds: [...sentItemIds, ...unsentItems.map((item) => item.id)],
       version: existing.version + (unsentItems.length > 0 ? 1 : 0),
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
     sendJson(response, 200, {
       stations:
         unsentItems.length > 0
@@ -1633,14 +1669,21 @@ const server = createServer(async (request, response) => {
       voidedByUserId: null,
     };
     const paidTotalKurus = existing.paidTotalKurus + amountKurus;
+    const keptKurus =
+      body.cashSettlement === "KEEP_AS_CREDIT"
+        ? payment.tenderedKurus - amountKurus
+        : 0;
+    payment.changeDueKurus -= keptKurus;
+    payment.unappliedPaymentKurus = keptKurus;
     const updated = {
       ...existing,
       payments: [...existing.payments, payment],
       paidTotalKurus,
+      unappliedPaymentKurus: (existing.unappliedPaymentKurus ?? 0) + keptKurus,
       remainingTotalKurus: Math.max(existing.totalKurus - paidTotalKurus, 0),
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1683,7 +1726,7 @@ const server = createServer(async (request, response) => {
       ),
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1719,7 +1762,7 @@ const server = createServer(async (request, response) => {
       ),
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1745,10 +1788,12 @@ const server = createServer(async (request, response) => {
     const updated = {
       ...existing,
       status: "CLOSED",
+      unappliedPaymentKurus: 0,
       closedAt: new Date().toISOString(),
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
+    floor.ended(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1775,7 +1820,8 @@ const server = createServer(async (request, response) => {
       cancelledAt: new Date().toISOString(),
       version: existing.version + 1,
     };
-    e2eBills.set(updated.id, updated);
+    floor.save(updated);
+    floor.ended(updated);
     sendJson(response, 200, updated);
     return;
   }
@@ -1995,22 +2041,15 @@ const server = createServer(async (request, response) => {
         409,
         "VERSION_CONFLICT",
         "Target bill version is stale.",
-        {
-          bill: targetBill,
-        },
       );
       return;
     }
-    const ifMatch = request.headers.get("if-match");
-    if (ifMatch && Number(ifMatch) !== sourceBill.version) {
+    if (staleVersion(request, sourceBill)) {
       sendError(
         response,
         409,
         "VERSION_CONFLICT",
         "Source bill version is stale.",
-        {
-          bill: sourceBill,
-        },
       );
       return;
     }

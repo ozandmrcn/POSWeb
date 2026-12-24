@@ -18,5 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function OverviewPage() {
-  return <OverviewPageContent />;
+  return (
+    <main className="mx-auto w-full max-w-[100rem] min-w-0 px-4 py-5 sm:px-6 sm:py-7">
+      <OverviewPageContent />
+    </main>
+  );
 }

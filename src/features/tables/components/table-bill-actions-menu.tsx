@@ -1,11 +1,16 @@
 /*
  * Quick actions of an occupied table, opened from its "…" button: a tile grid
  * in the order the cashier needs them, payment first. Paying opens the payment
- * screen (its own route); quick pay, cancel, move and merge open inside this
+ * screen (its own route); quick pay, cancel, move and transfer open inside this
  * dialog. Every bill write sends the rendered `version` as `If-Match`, so a
  * stale screen ends in `409 VERSION_CONFLICT` instead of overwriting.
  *
- * "Transfer" has no backend endpoint yet and is shown as unavailable.
+ * "Transfer" empties this bill into another open bill. "Merge tables" keeps
+ * every table on one bill until "Separate tables"; meanwhile the bill cannot be
+ * moved or transferred. A waiter only sees the actions of that role.
+ *
+ * A counter or takeaway sale has no table: it can move onto one, but there is
+ * nothing to merge or separate.
  *
  * Receipts are handed to the parent (`onPrint`): paying and closing removes
  * the bill, and with it this menu, before the browser can print.
@@ -19,12 +24,15 @@ import {
   ArrowLeft,
   ArrowRightLeft,
   CreditCard,
+  FileText,
   Merge,
+  Split,
   Printer,
   Send,
   Undo2,
   Zap,
 } from "lucide-react";
+import { ActionTile } from "@/components/action-tile";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +42,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  billTableIds,
+  billsByTable,
+  joinTableNames,
+} from "@/features/bills/bill-display";
 import { QuickPayForm } from "@/features/bills/components/quick-pay-form";
 import { useCancelBill } from "@/features/bills/hooks/use-cancel-bill";
 import { useMergeBill } from "@/features/bills/hooks/use-merge-bill";
@@ -41,40 +54,54 @@ import { useMoveBill } from "@/features/bills/hooks/use-move-bill";
 import { useSendBill } from "@/features/bills/hooks/use-send-bill";
 import { useCreateReceipt } from "@/features/receipts/hooks/use-create-receipt";
 import { useRouter } from "@/i18n/navigation";
-import { ApiError } from "@/lib/api/client";
 import type { Bill, Receipt, SendBillResponse, Table } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
+import { isSaleBill, saleName, saleRouteId, saleTypeOf } from "../order-target";
+import { mayUseTableAction, tableActionErrorKey } from "../table-actions";
 import { KitchenTicketView } from "./kitchen-ticket-view";
+import { LinkTablesForm } from "./link-tables-form";
+import { TransferBillForm } from "./transfer-bill-form";
+import { UnlinkTablesForm } from "./unlink-tables-form";
 
-type MenuView = "quickPay" | "cancel" | "move" | "merge" | "ticket" | null;
+type MenuView =
+  | "quickPay"
+  | "cancel"
+  | "move"
+  | "transfer"
+  | "merge"
+  | "separate"
+  | "ticket"
+  | null;
 
 interface TableBillActionsMenuProps {
   bill: Bill;
+  /** The table the menu was opened on; null for a sale without one. */
+  table: Table | null;
+  /** The whole floor and its open bills, for targets and names. */
+  tables: readonly Table[];
+  openBills: readonly Bill[];
+  role: string | null | undefined;
   businessId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  freeTables: Table[];
-  mergeTargets: Bill[];
-  /** Table names by id; bills only carry the table id. */
-  tableNames: ReadonlyMap<string, string>;
   /** Device preference: hides the print actions when receipts are off. */
   showPrint: boolean;
   onPrint: (receipt: Receipt) => void;
   /** A closed bill whose receipt failed; this menu is already gone. */
   onPrintFailed: () => void;
-  /** The bill left this table (closed, cancelled, moved or merged). */
+  /** The bill left this table (closed, cancelled, moved or transferred). */
   onActionComplete: () => void;
 }
 
 export function TableBillActionsMenu({
   bill,
+  table,
+  tables,
+  openBills,
+  role,
   businessId,
   open,
   onOpenChange,
-  freeTables,
-  mergeTargets,
-  tableNames,
   showPrint,
   onPrint,
   onPrintFailed,
@@ -101,14 +128,34 @@ export function TableBillActionsMenu({
     sendBill.isPending;
 
   const hasItems = (bill.items?.length ?? 0) > 0;
-  const tableId = typeof bill.tableId === "string" ? bill.tableId : null;
-  const tableName = (tableId && tableNames.get(tableId)) || t("currentOrder");
+  const group = table?.group ?? null;
+  const occupied = billsByTable(openBills);
+  // A bill cannot move onto a linked table, even one without a bill.
+  const freeTables = tables.filter(
+    (item) => item.isActive && !item.group && !occupied.has(item.id),
+  );
+  // Counter and takeaway bills have no table to transfer to.
+  const transferTargets = openBills.filter(
+    (item) => item.id !== bill.id && billTableIds(item).length > 0,
+  );
+  const tableNames = new Map(tables.map((item) => [item.id, item.name]));
+  // The tables may be separated on another device while the form is open.
+  const shownView = view === "separate" && !group ? null : view;
+  const nameOf = (item: Bill) =>
+    isSaleBill(item)
+      ? saleName(item, t(`saleType.${saleTypeOf(item)}`))
+      : (joinTableNames(billTableIds(item), tableNames) ?? t("currentOrder"));
+  const tableName = nameOf(bill);
 
   /** Runs one write; false means the message is already on screen. */
   const run = async (
     write: () => Promise<unknown>,
     fallback:
-      "cancelError" | "moveError" | "mergeError" | "printError" | "sendError",
+      | "cancelError"
+      | "moveError"
+      | "transferError"
+      | "printError"
+      | "sendError",
   ): Promise<boolean> => {
     setError(null);
     setNotice(null);
@@ -116,17 +163,13 @@ export function TableBillActionsMenu({
       await write();
       return true;
     } catch (failure) {
-      if (failure instanceof ApiError && failure.code === "VERSION_CONFLICT")
-        setError(t("versionConflict"));
-      else if (failure instanceof ApiError && failure.status === 403)
-        setError(t("writeDenied"));
-      else setError(t(fallback));
+      setError(t(tableActionErrorKey(failure, fallback)));
       return false;
     }
   };
   const leaveTable = async (
     write: () => Promise<unknown>,
-    fallback: "cancelError" | "moveError" | "mergeError",
+    fallback: "cancelError" | "moveError" | "transferError",
   ) => {
     if (!(await run(write, fallback))) return;
     onOpenChange(false);
@@ -163,16 +206,17 @@ export function TableBillActionsMenu({
     {
       key: "pay",
       icon: CreditCard,
-      disabled: !hasItems || !tableId,
+      disabled: !hasItems,
       onClick: () => {
         onOpenChange(false);
-        router.push(`/tables/${tableId}/pay`);
+        router.push(`/tables/${table?.id ?? saleRouteId(bill.id)}/pay`);
       },
     },
     {
       key: "quickPay",
       icon: Zap,
-      disabled: bill.remainingTotalKurus <= 0,
+      // Also with nothing left to pay: it is the quick way to close.
+      disabled: !hasItems,
       onClick: () => show("quickPay"),
     },
     { key: "cancelBill", icon: Undo2, onClick: () => show("cancel") },
@@ -188,24 +232,43 @@ export function TableBillActionsMenu({
       : []),
     {
       key: "moveTable",
+      label: table ? undefined : t("moveToTable"),
       icon: ArrowRightLeft,
-      disabled: freeTables.length === 0,
-      hint: freeTables.length === 0 ? t("noFreeTablesShort") : undefined,
+      disabled: Boolean(group) || freeTables.length === 0,
+      hint: group
+        ? t("separateFirstShort")
+        : freeTables.length === 0
+          ? t("noFreeTablesShort")
+          : undefined,
       onClick: () => show("move"),
     },
-    {
-      key: "mergeTables",
-      icon: Merge,
-      disabled: mergeTargets.length === 0,
-      hint: mergeTargets.length === 0 ? t("noMergeTargetsShort") : undefined,
-      onClick: () => show("merge"),
-    },
+    ...(group
+      ? [
+          {
+            key: "separateTables",
+            icon: Split,
+            onClick: () => show("separate"),
+          } as const,
+        ]
+      : table
+        ? [
+            {
+              key: "mergeTables",
+              icon: Merge,
+              onClick: () => show("merge"),
+            } as const,
+          ]
+        : []),
     {
       key: "transferBill",
       icon: ArrowDownUp,
-      disabled: true,
-      hint: t("transferUnavailableShort"),
-      onClick: () => undefined,
+      disabled: Boolean(group) || transferTargets.length === 0,
+      hint: group
+        ? t("separateFirstShort")
+        : transferTargets.length === 0
+          ? t("noTransferTargetsShort")
+          : undefined,
+      onClick: () => show("transfer"),
     },
     {
       key: "sendToKitchen",
@@ -213,7 +276,19 @@ export function TableBillActionsMenu({
       disabled: !hasItems,
       onClick: () => void handleSend(),
     },
+    // Announced only: the backend has no e-document provider yet.
+    {
+      key: "eInvoice",
+      icon: FileText,
+      disabled: true,
+      hint: t("comingSoon"),
+      onClick: undefined,
+    },
   ] as const;
+  const allowedTiles = tiles.filter((tile) =>
+    mayUseTableAction(role, tile.key),
+  );
+  const finish = () => onOpenChange(false);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -226,56 +301,38 @@ export function TableBillActionsMenu({
             {tableName}
           </DialogTitle>
           <DialogDescription className="text-base">
-            {view === "quickPay"
-              ? t("quickPayBody", {
-                  amount: formatMoney(
-                    bill.remainingTotalKurus,
-                    bill.currency,
-                    locale,
-                  ),
-                })
-              : t("tableActionsBody")}
+            {view !== "quickPay"
+              ? t("tableActionsBody")
+              : bill.remainingTotalKurus <= 0
+                ? t("quickPayNothingLeft")
+                : t("quickPayBody", {
+                    amount: formatMoney(
+                      bill.remainingTotalKurus,
+                      bill.currency,
+                      locale,
+                    ),
+                  })}
           </DialogDescription>
         </DialogHeader>
 
         {error && <Banner variant="error" title={error} />}
         {notice && <Banner variant="success" title={notice} />}
 
-        {view === null ? (
+        {shownView === null ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-            {tiles.map((tile) => {
-              const Icon = tile.icon;
-              const hint = "hint" in tile ? tile.hint : undefined;
-              return (
-                <button
-                  key={tile.key}
-                  type="button"
-                  data-table-action={tile.key}
-                  disabled={busy || ("disabled" in tile && tile.disabled)}
-                  onClick={tile.onClick}
-                  className={cn(
-                    "flex min-h-24 min-w-0 flex-col items-center justify-center gap-1.5 rounded-2xl border bg-background p-2 text-center text-base leading-tight font-semibold transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-28 [@media(hover:hover)]:hover:border-primary/60 [@media(hover:hover)]:hover:bg-muted",
-                    tile.key === "pay" && "border-primary bg-primary/10",
-                  )}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className={cn(
-                      "size-7 shrink-0",
-                      tile.key === "cancelBill"
-                        ? "text-destructive"
-                        : "text-primary",
-                    )}
-                  />
-                  <span className="max-w-full break-words">{t(tile.key)}</span>
-                  {hint && (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      {hint}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            {allowedTiles.map((tile) => (
+              <ActionTile
+                key={tile.key}
+                data-table-action={tile.key}
+                icon={tile.icon}
+                label={("label" in tile && tile.label) || t(tile.key)}
+                hint={"hint" in tile ? tile.hint : undefined}
+                primary={tile.key === "pay"}
+                destructive={tile.key === "cancelBill"}
+                disabled={busy || ("disabled" in tile && tile.disabled)}
+                onClick={tile.onClick}
+              />
+            ))}
           </div>
         ) : (
           <>
@@ -339,24 +396,44 @@ export function TableBillActionsMenu({
                 busy={moveBill.isPending}
               />
             )}
-            {view === "merge" && (
-              <MergeForm
-                targets={mergeTargets}
-                tableNames={tableNames}
-                currency={bill.currency}
-                onSubmit={(targetBillId, targetVersion) =>
+            {view === "transfer" && (
+              <TransferBillForm
+                bill={bill}
+                tableName={tableName}
+                targets={transferTargets}
+                targetName={nameOf}
+                onSubmit={(target) =>
                   void leaveTable(
                     () =>
                       mergeBill.mutateAsync({
                         billId: bill.id,
-                        targetBillId,
-                        targetVersion,
+                        targetBillId: target.id,
+                        targetVersion: target.version,
                         version: bill.version,
                       }),
-                    "mergeError",
+                    "transferError",
                   )
                 }
                 busy={mergeBill.isPending}
+              />
+            )}
+            {view === "merge" && table && (
+              <LinkTablesForm
+                table={table}
+                tables={tables}
+                openBills={openBills}
+                businessId={businessId}
+                onDone={finish}
+              />
+            )}
+            {view === "separate" && table && group && (
+              <UnlinkTablesForm
+                tableId={table.id}
+                group={group}
+                bill={bill}
+                tableNames={tableNames}
+                businessId={businessId}
+                onDone={finish}
               />
             )}
             {view === "ticket" && (
@@ -468,71 +545,6 @@ function MoveForm({
           onClick={() => void onSubmit(targetId)}
         >
           {busy ? t("moving") : t("moveBill")}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function MergeForm({
-  targets,
-  tableNames,
-  currency,
-  onSubmit,
-  busy,
-}: {
-  targets: Bill[];
-  tableNames: ReadonlyMap<string, string>;
-  currency: string;
-  onSubmit: (targetBillId: string, targetVersion?: number) => void;
-  busy: boolean;
-}) {
-  const t = useTranslations("TablesPage");
-  const locale = useLocale();
-  const [targetId, setTargetId] = useState("");
-
-  const formatMoneyBill = (amountKurus: number) =>
-    formatMoney(amountKurus, currency, locale);
-
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">{t("mergeDialogBody")}</p>
-      <label className="block">
-        <span className="text-sm font-medium">{t("mergeTarget")}</span>
-        <select
-          value={targetId}
-          onChange={(event) => setTargetId(event.target.value)}
-          className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <option value="">{t("mergeTarget")}</option>
-          {targets.map((target) => {
-            const targetTableName =
-              typeof target.tableId === "string"
-                ? tableNames.get(target.tableId)
-                : undefined;
-            return (
-              <option key={target.id} value={target.id}>
-                {targetTableName ?? t("currentOrder")}
-                {` · ${formatMoneyBill(target.totalKurus ?? 0)}`}
-              </option>
-            );
-          })}
-        </select>
-      </label>
-      {targets.length === 0 && (
-        <p className="text-sm text-muted-foreground">{t("noMergeTargets")}</p>
-      )}
-      <div className="flex justify-end gap-2 pt-2">
-        <Button
-          type="button"
-          size="lg"
-          disabled={busy || !targetId}
-          onClick={() => {
-            const target = targets.find((t) => t.id === targetId);
-            void onSubmit(targetId, target?.version);
-          }}
-        >
-          {busy ? t("merging") : t("mergeTables")}
         </Button>
       </div>
     </div>

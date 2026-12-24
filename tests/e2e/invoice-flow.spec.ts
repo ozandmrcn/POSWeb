@@ -1,43 +1,51 @@
 /*
- * Closed-bill e-Document flow (Web PLAN 13.10).
- *
- * The mock provider returns a QUEUED request so the browser covers the real
- * request form, list and detail surface without pretending that a live
- * integrator is configured.
+ * Fiscal records and e-Documents are announced but not available (owner
+ * decision 2026-12-24): the setting is locked off and an older cookie cannot
+ * switch it on. The hooks keep their own MSW tests (tests/unit/features/invoices).
  */
 import { expect, test } from "@playwright/test";
-import { openCounterSale } from "./helpers";
+import { floorDevice, signInToFloor } from "./helpers";
+import { expectNoHorizontalOverflow } from "./overflow";
 
-test("queues an invoice request from a closed counter bill", async ({
-  page,
-}) => {
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
-  await page.goto("/en/bills");
+for (const [locale, label, soon] of [
+  ["en", "Fiscal records and e-documents", "Coming soon"],
+  ["tr", "Mali kayıt ve E-belge", "Çok yakında"],
+] as const)
+  test(`${locale} settings announce the fiscal tools as coming soon`, async ({
+    page,
+    request,
+    context,
+    baseURL,
+  }, testInfo) => {
+    const key = `fiscal-${locale}-${testInfo.project.name}-${testInfo.retry}`;
+    const bill = await (await floorDevice(request, key)).order(1, 1);
+    expect(bill.id).toBeTruthy();
+    await context.addCookies([
+      {
+        name: "pos_launcher_apps",
+        value: "fiscalDocuments=1",
+        url: baseURL!,
+      },
+    ]);
+    await signInToFloor(page, "cashier", key);
+    await page.goto(`/${locale}/settings`);
+    const setting = page.getByRole("button", { name: label });
+    await expect(setting).toContainText(soon);
+    await expect(setting).toBeDisabled();
+    await expect(setting).toHaveAttribute("aria-pressed", "false");
+    await setting.scrollIntoViewIfNeeded();
+    await expectNoHorizontalOverflow(page);
+    await testInfo.attach("setting", { body: await page.screenshot() });
 
-  await openCounterSale(page, "New counter sale");
-  await expect(page.getByRole("heading", { name: "Counter" })).toBeVisible();
-  const barcode = page.getByLabel("Product barcode");
-  await barcode.fill("8690000000012");
-  await barcode.press("Enter");
-  await expect(page.getByText("Barcode coffee")).toBeVisible();
-  await page.getByRole("button", { name: "Keyboard" }).click();
-  await page.getByLabel("Payment amount").fill("10");
-  await page.getByRole("button", { name: "Take payment" }).click();
-  await page.getByRole("button", { name: "Close bill" }).click();
-
-  await expect(
-    page.getByRole("heading", { name: "Invoice request" }),
-  ).toBeVisible();
-  await page.getByLabel("Buyer name").fill("Demo Buyer");
-  await page.getByLabel("Buyer email (optional)").fill("buyer@example.com");
-  await page.getByRole("button", { name: "Request invoice" }).click();
-
-  await expect(page.getByText("Queued").first()).toBeVisible();
-  await page.getByRole("button", { name: /Queued/ }).click();
-  await expect(page.getByText("Request details")).toBeVisible();
-  await expect(page.getByText("Demo Buyer").last()).toBeVisible();
-});
+    // The same promise in the menu of a table.
+    await page.goto(`/${locale}/tables`);
+    await page
+      .getByRole("button", { name: /^Table 1 (options|seçenekleri)/ })
+      .click();
+    const tile = page.locator('[data-table-action="eInvoice"]');
+    await expect(tile).toContainText(soon);
+    await expect(tile).toBeDisabled();
+    await tile.scrollIntoViewIfNeeded();
+    await expectNoHorizontalOverflow(page);
+    await testInfo.attach("menu", { body: await page.screenshot() });
+  });

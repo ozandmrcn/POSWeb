@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   images: {
+    // 75 is the default for display; 90 is the source for cropping a stored
+    // photo again (src/lib/image-crop.ts).
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",

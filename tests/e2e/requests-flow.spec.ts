@@ -1,5 +1,6 @@
 /* Table-request workspace flow against the deterministic mock backend. */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 /*
  * The shared mock is stateless for requests, so the spec keeps one request in
@@ -50,11 +51,7 @@ test("staff can review and handle a table request in its own workspace", async (
   page,
 }) => {
   await routeOneRequest(page);
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
   await page.goto("/en/requests");
 
   await expect(page.getByRole("heading", { name: "Requests" })).toBeVisible();

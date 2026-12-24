@@ -1,7 +1,9 @@
 "use client";
 
+import { ScanBarcode } from "lucide-react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { cn } from "@/lib/utils";
 import { Banner } from "@/components/banner";
 import { ProductImage } from "@/components/product-image";
@@ -16,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
 import { useCreateCategory } from "@/features/menu/hooks/use-create-category";
 import { useUpdateCategory } from "@/features/menu/hooks/use-update-category";
@@ -138,6 +141,7 @@ export function MenuPageContent() {
   const [prodEditor, setProdEditor] = useState<ProductEditor | null>(null);
   const [barcodeDraft, setBarcodeDraft] = useState("");
   const [barcodeError, setBarcodeError] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const [loading, setLoading] = useState({ cat: false, prod: false });
   const [error, setError] = useState<string | null>(null);
@@ -425,13 +429,7 @@ export function MenuPageContent() {
     catListLoading || prodListLoading || loading.cat || loading.prod;
 
   if (loadingScreen) {
-    return (
-      <main className="mx-auto flex w-full min-h-[70dvh] items-center justify-center px-4 py-6 sm:px-6 sm:py-8">
-        <div className="text-center">
-          <span className="text-muted-foreground">{t("loading")}</span>
-        </div>
-      </main>
-    );
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (catListError || prodListError) {
@@ -1190,13 +1188,28 @@ export function MenuPageContent() {
                         ))}
                       </div>
                       <div className="flex flex-col gap-2 sm:flex-row">
-                        <input
-                          value={barcodeDraft}
-                          onChange={(e) => setBarcodeDraft(e.target.value)}
-                          placeholder={t("barcodePlaceholder")}
-                          className="min-h-12 min-w-0 flex-1 rounded-2xl border bg-background px-4 font-mono text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          maxLength={64}
-                        />
+                        <div className="relative min-w-0 flex-1">
+                          <input
+                            value={barcodeDraft}
+                            onChange={(e) => setBarcodeDraft(e.target.value)}
+                            placeholder={t("barcodePlaceholder")}
+                            aria-label={t("barcodePlaceholder")}
+                            className="min-h-12 w-full min-w-0 rounded-2xl border bg-background pr-14 pl-4 font-mono text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            maxLength={64}
+                          />
+                          <button
+                            type="button"
+                            aria-label={t("scanBarcode")}
+                            disabled={attachBarcodePending}
+                            onClick={() => setScannerOpen(true)}
+                            className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-primary transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40 [@media(hover:hover)]:hover:bg-muted"
+                          >
+                            <ScanBarcode
+                              aria-hidden="true"
+                              className="size-6"
+                            />
+                          </button>
+                        </div>
                         <Button
                           type="button"
                           size="lg"
@@ -1213,6 +1226,17 @@ export function MenuPageContent() {
                           {barcodeError}
                         </p>
                       )}
+                      {/* Inside the editor so Base UI treats it as a nested
+                          dialog. A scan only fills the field: the user checks
+                          the code before it is linked to the product. */}
+                      <CameraBarcodeScanner
+                        open={scannerOpen}
+                        onClose={() => setScannerOpen(false)}
+                        onDetected={(code) => {
+                          setBarcodeDraft(code);
+                          setBarcodeError(null);
+                        }}
+                      />
                     </div>
                   )}
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">

@@ -9,13 +9,10 @@
  * frees Table 1 and occupies Table 2 on Client B (`previousTableId`).
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 
 async function signInAndOpenTables(page: Page) {
-  await page.goto("/en/login");
-  await page.getByLabel("Email").fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: "Password" }).fill("Demo!2345");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("**/en/dashboard");
+  await signIn(page);
   await page.goto("/en/tables");
   await expect(page.getByText("Table 1")).toBeVisible();
   await expect(page.getByText("Table 2")).toBeVisible();
@@ -58,7 +55,6 @@ test("two clients stay in sync via /ws bill.updated", async ({
       pageA.getByRole("button", { name: "Save", exact: true }).click(),
     ]);
     expect(openResponse.status()).toBe(201);
-    const openedBill = (await openResponse.json()) as { id: string };
 
     // Client B sees Table 1 become Occupied without reloading.
     await expect(
@@ -67,14 +63,12 @@ test("two clients stay in sync via /ws bill.updated", async ({
 
     await expect(pageA.getByText("Order saved.")).toBeVisible();
 
-    // Move the bill from Table 1 to Table 2 through the move dialog.
-    await pageA.goto(`/en/bills?billId=${openedBill.id}`);
-    await pageA.getByRole("button", { name: "Move bill" }).click();
+    // Move the bill from Table 1 to Table 2 through the table menu.
+    await pageA.getByRole("button", { name: "Table actions" }).click();
+    await pageA.locator('[data-table-action="moveTable"]').click();
     const moveDialog = pageA.getByRole("dialog");
-    await moveDialog
-      .getByRole("combobox", { name: "Move to another table" })
-      .selectOption("Table 2");
-    await moveDialog.locator('button[type="submit"]').click();
+    await moveDialog.getByRole("combobox").selectOption("Table 2");
+    await moveDialog.getByRole("button", { name: "Move bill" }).click();
 
     // Client B sees Table 1 Free and Table 2 Occupied without reloading.
     await expect(

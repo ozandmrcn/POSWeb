@@ -32,6 +32,7 @@ import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-recei
 import { useReprintReceipt } from "@/features/receipts/hooks/use-reprint-receipt";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { ReportsTabs } from "./reports-tabs";
 import { useSessionState } from "@/lib/session/use-session-state";
 import type {
   Bill,
@@ -551,7 +552,7 @@ function IssuedReceipts({
   if (receipts.isLoading) {
     return (
       <div className="mt-3">
-        <PosOsLoader label={t("loading")} fullScreen={false} />
+        <PosOsLoader label={t("loading")} inline />
       </div>
     );
   }
@@ -643,10 +644,12 @@ function IssuedReceipts({
 function BillHistoryDetails({
   businessId,
   bill,
+  tableNames,
   locale,
 }: {
   businessId: string | null;
   bill: Bill;
+  tableNames: ReadonlyMap<string, string>;
   locale: string;
 }) {
   const t = useTranslations("ReportsHistoryPage");
@@ -702,7 +705,11 @@ function BillHistoryDetails({
       <section>
         <h4 className="text-sm font-semibold">{t("auditLog")}</h4>
         <div className="mt-2">
-          <BillAuditLog businessId={businessId} billId={bill.id} />
+          <BillAuditLog
+            businessId={businessId}
+            billId={bill.id}
+            tableNames={tableNames}
+          />
         </div>
       </section>
     </div>
@@ -800,7 +807,7 @@ export function ReportsHistoryPageContent() {
         data-reports-history="true"
         className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
       >
-        <PosOsLoader label={t("loading")} fullScreen={false} />
+        <PosOsLoader label={t("loading")} />
       </main>
     );
   }
@@ -829,6 +836,7 @@ export function ReportsHistoryPageContent() {
       data-reports-history="true"
       className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
     >
+      <ReportsTabs active="bills" />
       <header className="relative isolate overflow-hidden rounded-3xl border bg-card/80 p-5 shadow-sm sm:p-7">
         <div className="absolute -right-16 -top-20 -z-10 size-56 rounded-full bg-primary/10 blur-3xl" />
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
@@ -954,6 +962,7 @@ export function ReportsHistoryPageContent() {
                     <BillHistoryDetails
                       businessId={businessId}
                       bill={bill}
+                      tableNames={tableNameById}
                       locale={locale}
                     />
                   </div>

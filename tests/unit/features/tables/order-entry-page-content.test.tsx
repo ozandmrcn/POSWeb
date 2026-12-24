@@ -33,7 +33,12 @@ let role: string;
 let businessStatus: string;
 let bill: Record<string, unknown> | null;
 
-vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ push }) }));
+const replace = vi.fn();
+let saleBill: Record<string, unknown> | undefined;
+
+vi.mock("@/i18n/navigation", () => ({
+  useRouter: () => ({ push, replace }),
+}));
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => ({ status: "signed-in" }),
 }));
@@ -42,14 +47,19 @@ vi.mock("@/features/auth/hooks/use-me", () => ({
     data: { businessId: "business-1", userRole: role, businessStatus },
   }),
 }));
-vi.mock("@/features/bills/hooks/use-bill-opener", () => ({
-  useBillOpener: () => "Ada Lovelace",
-}));
 vi.mock("@/features/tables/hooks/use-get-table", () => ({
-  useGetTable: () => ({ data: { id: "t1", name: "Garden 4", isActive: true } }),
+  useGetTable: (id?: string) => ({
+    data: id ? { id: "t1", name: "Garden 4", isActive: true } : undefined,
+  }),
 }));
 vi.mock("@/features/tables/hooks/use-list-tables", () => ({
   useListTables: () => ({}),
+}));
+vi.mock("@/features/bills/hooks/use-get-bill", () => ({
+  useGetBill: (id: string | null) => ({
+    data: id ? saleBill : undefined,
+    dataUpdatedAt: Date.now(),
+  }),
 }));
 vi.mock("@/features/bills/hooks/use-list-bills", () => ({
   useListBills: () => ({
@@ -121,6 +131,7 @@ beforeEach(() => {
   role = "WAITER";
   businessStatus = "ACTIVE";
   bill = null;
+  saleBill = undefined;
   save.mockResolvedValue(null);
   saveLocalLauncherSettings(DEFAULT_LOCAL_LAUNCHER_SETTINGS);
   vi.stubGlobal("print", vi.fn());
@@ -130,13 +141,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function open(locale: "en" | "tr" = "en") {
+async function open(locale: "en" | "tr" = "en", tableId = "t1") {
   render(
     <NextIntlClientProvider
       locale={locale}
       messages={locale === "tr" ? trMessages : enMessages}
     >
-      <OrderEntryPageContent tableId="t1" />
+      <OrderEntryPageContent tableId={tableId} />
     </NextIntlClientProvider>,
   );
   // Device settings are applied in the frame after the first render.
@@ -199,6 +210,50 @@ describe("new order", () => {
   });
 });
 
+describe("sale without a table", () => {
+  const SALE = { ...SAVED_BILL, tableId: null, billType: "TAKEAWAY" };
+
+  it("opens a takeaway only on save, then shows it under its own address", async () => {
+    save.mockResolvedValue({ ...SALE, id: "bill-9" });
+    await open("en", "new-takeaway");
+    expect(screen.getByRole("heading", { name: "Takeaway" })).toBeTruthy();
+    expect(save).not.toHaveBeenCalled();
+    fireEvent.click(button(/^Add Tea/));
+    fireEvent.click(paneButton("Save"));
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/tables/sale-bill-9/order"),
+    );
+    expect(save.mock.calls.at(-1)![0]).toMatchObject({
+      tableId: null,
+      saleType: "TAKEAWAY",
+      bill: null,
+    });
+  });
+
+  it("continues the opened bill when saving its products failed", async () => {
+    saleBill = SALE;
+    save.mockImplementationOnce(async (input) => {
+      input.onOpened(SALE);
+      throw new Error("offline");
+    });
+    await open("en", "new-counter");
+    fireEvent.click(button(/^Add Tea/));
+    fireEvent.click(paneButton("Save"));
+    await screen.findByText(/could not be fully saved/);
+    fireEvent.click(paneButton("Save"));
+    await waitFor(() =>
+      expect(save.mock.calls.at(-1)![0]).toMatchObject({ bill: SALE }),
+    );
+  });
+
+  it("does not take orders on a closed sale", async () => {
+    saleBill = { ...SALE, status: "CLOSED" };
+    await open("en", "sale-bill-1");
+    expect(screen.getByText(/This sale is closed/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+});
+
 describe("saved order", () => {
   beforeEach(() => {
     bill = SAVED_BILL;
@@ -226,10 +281,11 @@ describe("saved order", () => {
     expect((button(/^Add Latte/) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("offers printing and bill actions to managers only", async () => {
+  it("offers printing to managers and the actions menu to every role", async () => {
     await open();
     expect(screen.queryByRole("button", { name: "Print receipt" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Table actions" })).toBeNull();
+    // A waiter may merge tables and send the order to the kitchen.
+    expect(button("Table actions")).toBeTruthy();
     cleanup();
     role = "CASHIER";
     await open();

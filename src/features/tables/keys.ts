@@ -18,6 +18,22 @@ export interface TableListParams {
   isActive?: boolean;
 }
 
+/** Filters of `GET /v1/table-activity`; the cursor is the page parameter. */
+export interface TableActivityParams {
+  from?: string;
+  to?: string;
+  tableId?: string;
+  limit?: number;
+}
+
+/** Everything the unlink preview depends on. */
+export interface UnlinkPreviewParams {
+  groupId: string;
+  groupVersion: number;
+  billVersion: number | null;
+  keepTableId: string;
+}
+
 export const tableKeys = {
   all: (businessId: string | null) =>
     ["business", businessId, "tables"] as const,
@@ -31,6 +47,28 @@ export const tableKeys = {
     ] as const,
   detail: (businessId: string | null, tableId: string) =>
     [...tableKeys.all(businessId), "detail", tableId] as const,
+  activity: (businessId: string | null, params: TableActivityParams = {}) =>
+    [
+      ...tableKeys.all(businessId),
+      "activity",
+      params.from ?? null,
+      params.to ?? null,
+      params.tableId ?? null,
+      params.limit ?? null,
+    ] as const,
+  unlinkPreview: (businessId: string | null, params: UnlinkPreviewParams) =>
+    [
+      ...tableKeys.all(businessId),
+      "unlinkPreview",
+      params.groupId,
+      params.groupVersion,
+      params.billVersion,
+      params.keepTableId,
+    ] as const,
+  link: (businessId: string | null) =>
+    [...tableKeys.all(businessId), "link"] as const,
+  unlink: (businessId: string | null) =>
+    [...tableKeys.all(businessId), "unlink"] as const,
   create: (businessId: string | null) =>
     [...tableKeys.all(businessId), "create"] as const,
   update: (businessId: string | null) =>

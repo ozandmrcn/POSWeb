@@ -23,8 +23,8 @@ Backend facts this plan relies on (from the backend README/PLAN, re-check before
 | Tablet landscape | 1024x768, 1180x820 |
 | Desktop | 1280x800, 1440x900 |
 
-POS layout target: phone = one column + bottom navigation; tablet portrait = two panes + side rail;
-tablet landscape = three panes (tables / bill / menu) + side rail; desktop = full sidebar.
+POS layout target (one bottom dock everywhere, no sidebar): phone = one column; tablet portrait = two
+panes; tablet landscape = three panes (tables / bill / menu); desktop = same with more density.
 
 ## Phase 0: Foundation
 - [x] 0.1 (decision) Confirm the proposed defaults below and record them in `docs/DECISIONS.md`.
@@ -2598,3 +2598,213 @@ e-documents on closed bills, defaulting to hidden.
 - Mutation check: with the old route code the payment spec fails under `next dev`.
 - Known: `next dev` still logs "Could not validate that a segment in your UI has instant navigation" for the dialog route. Adding `tables/default.tsx` silences it but breaks the production build.
 - Not verified: live backend, real devices, physical printers, hosted environment.
+
+### Square bottom bar on phones (2026-12-24, owner request)
+- Changed: below `sm` the dock is a square, edge-to-edge bar, 48 px high (lowered from 56 px after the owner saw it on a Samsung A32). From `sm` it floats, but only when every pinned app fits; otherwise it stays square until the next breakpoint with room.
+- Checks: lint, format, typecheck, i18n parity and build pass; unit 96 files / 738 tests pass (run at 56 px; the layout tests again at 48 px). E2E against the mock backend: `os-dock` 5 passed, 3 skipped; `order-entry` 24 passed (3 of them timed out under load and passed when run alone).
+- Mutation check: letting 12 apps float from `sm` fails the new dock shape test; restored and green.
+- Viewports run: dock shape at all mandatory sizes, plus 844x390, in `tr`; screenshots at 320, 390, 412, 430, 768 and 844 px across both locales and themes.
+- Not verified: the full e2e suite (stopped: the machine was saturated by other runs and tests timed out), live backend, real devices.
+- Known: at 320 px the eighth app is reached by scrolling the bar sideways, as before.
+
+### Layout that does not depend on the language (2026-12-24, owner request)
+- Changed: the English clock ("10:45 PM") broke onto two lines and pushed the dashboard down; it now stays on one line. The phone dashboard scrolls instead of being cut off. Also fixed: `/staff` (664 px sideways overflow at 320 px), `/staff/permissions` (names cut to one letter), `/settings` rows, the admin title at 820 px and the missing `/overview` padding.
+- Tests: new `tests/e2e/locale-layout.spec.ts` (en and tr).
+- Not verified: the final version has not run in any test yet; the full check and e2e suite, the mutation check, light theme, live backend and real devices are open.
+
+## Phase 17: Bill transfer, linked tables and table activity
+
+- [x] 17.1 Correct the menu (no backend change needed).
+  - "Transfer bill" (Adisyon aktar) uses the existing `POST /v1/bills/{billId}/merge` and lists tables
+    with an open bill. A confirmation names both tables and the amount.
+  - "Merge tables" (Masaları birleştir) is shown as not available until 17.4.
+  - Audit labels: `BILL_MERGED` reads "Bill transferred" / "Adisyon aktarıldı".
+  - Tests: menu order and states, transfer from the floor and the order screen, e2e in both locales.
+  - Done 2026-12-24, commit `0060ec8` (snapshot refresh `3cb1a2b`, backend `3b2b427`): transfer form with a
+    confirmation, from the floor and the order screen.
+  - Checks: 695 unit tests, build, full e2e 614 passed / 106 skipped. Mutation: a fixed `targetVersion` failed
+    the transfer test. All results of this phase are against the mock backend.
+
+- [x] 17.2 Adopt backend 18.1 to 18.3.
+  - Refresh `docs/openapi.json` and the generated types.
+  - Remove the audit-log workaround in `use-bill-opener.ts` once reads return the name.
+  - The bill audit log shows the details: "Masa 3 → Masa 7". Unknown future actions get a neutral
+    label instead of a missing translation.
+  - Table activity screen under Reports: who, what, from, to, when; date and table filters, load more.
+    Gate it by `TABLE_ACTIVITY_READ`.
+  - Done 2026-12-24, commit `3866105`: log details, table activity screen, opener workaround removed. An
+    unknown action shows its raw name, as the backend contract asks (not a neutral label).
+  - Checks: 698 unit tests, full e2e with 17.3. Mutation in `describeActivityTables` failed 3 tests.
+  - Backend gap: `GET /v1/auth/me` has no effective permissions, so menus use role defaults and handle `403`.
+
+- [x] 17.3 Read linked tables (backend 18.4).
+  - Find a table's bill through `openBillId` / `tableIds`, not `bill.tableId`, on the floor, order and
+    payment screens.
+  - `reconcileBillUpdated` compares `bill.tableId` with the list filter; use `tableIds`, otherwise a
+    live update removes the shared bill from the other table's screen.
+  - Handle `table-group.updated`.
+  - Tests: two browsers on two linked tables see the same items; an update from one reaches the other.
+  - Done 2026-12-24, commit `b3b1f44`: `billTableIds` / `billsByTable` on every screen, `table-group.updated`
+    and `table-group.dissolved` handled.
+  - Checks: 700 unit tests, full e2e 634 passed / 106 skipped, two browsers in sync. Mutation: comparing
+    `bill.tableId` failed 2 tests.
+
+- [x] 17.4 Link and unlink (backend 18.5 to 18.7).
+  - "Merge tables" opens a table picker (free and occupied, multi-select) with a summary: which tables,
+    which bills are combined.
+  - On a linked table the menu shows "Separate tables" (Masaları ayır) instead. The confirmation shows
+    the backend preview per table ("Table 1: ₺130, Table 20: ₺50") and says that products added while
+    linked stay on this table. Never calculate the split on the client.
+  - Map `UNLINK_PAYMENT_EXCEEDS_BILL`: explain that the bill must be paid together or the payment voided.
+  - Waiters: the "…" menu is hidden from them today. Show it with only the actions they may use.
+  - Hide or disable move and transfer while linked; map `TABLES_LINKED`.
+  - Gate by the `TABLES_LINK` permission and still handle `403`.
+  - Done 2026-12-24, commit "feat(tables): merge and separate tables (17.4)": picker with summary, backend
+    preview, refusals explained, waiter menu with merge/separate and send to kitchen only.
+  - Mutation: sending only one table of a chosen group failed the merge test.
+
+- [x] 17.5 Show linked tables on the floor.
+  - Groups come first, in one frame with their tables side by side, a link icon and the joined name
+    ("Table 1 + Table 20"). One total for the group, not repeated as separate amounts.
+  - Tapping any member opens the same order. Order, payment, receipt and kitchen ticket show the joined
+    name.
+  - A group has no size limit: members wrap, and a long joined name is shortened with the full list one
+    tap away.
+  - Do not rely on color alone. Phones: members wrap inside the frame, no overflow at 320 px, 44 px
+    targets. Check both themes.
+  - Document the group card in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
+  - Done 2026-12-24, commit "feat(tables): show linked tables as one card (17.5)". Owner request the same day:
+    the card is part of the floor grid and covers one cell per linked table, at every width.
+  - Measured with 2, 3 and 4 linked tables at the 11 mandatory viewports and two landscape phones; floor, menu,
+    order, payment and activity checked in both locales and themes for overflow and 44 px targets.
+  - Mutation: listing linked tables again as single cards failed the card test.
+  - Backend gap: a receipt snapshot holds no table name, so the joined name is not on receipts.
+
+- [x] 17.6 End-to-end pass: extend the mock backend with groups, then cover link, order from both
+  tables, pay from the second table, automatic separation after closing, separate from either table
+  with every bill returning home, the refused separation, a stale version, a waiter with the default
+  permission and one without it. Update the parity and endpoint coverage docs.
+  - Done 2026-12-24, commit "test(tables): cover linked tables end to end (17.6)": `linked-tables.spec.ts`, 40 runs
+    in 4 projects. Final checks: 719 unit tests, build, full e2e 666 passed / 106 skipped.
+  - Not verified: live backend, real devices, printers, hosted environment, 200% zoom on a real browser.
+  - Docs consulted 2026-12-24: backend `API-CONVENTIONS.md` (linked tables), `docs/openapi.json`.
+
+- Owner request 2026-12-24 (outside the items): a table card, single or linked, shows "Paid" / "Ödendi" while
+  its open bill has a payment and the backend reports nothing left to pay. Mutation: ignoring the paid amount
+  failed the unit test. Against the mock backend, at the four Playwright viewports.
+- Owner requests 2026-12-24 (outside the items): the menu action is "Move table" / "Masayı taşı"; a free table
+  without a seat count shows no seat line; quick pay stays available with nothing left to pay and then closes
+  the table without recording a payment. Mutation: disabling it at zero failed its unit test.
+- Owner requests 2026-12-24 (outside the items): fiscal records and e-documents are "Coming soon": a disabled
+  "E-invoice" tile, a locked setting, and no such panels on closed bills. The payment screen shows the bill's
+  cash credit as "Change" and saves the excess of a full cash payment as `KEEP_AS_CREDIT` when the table stays
+  open. The browser flow of the invoice form is no longer covered while it is hidden (hooks still are).
+- Owner request 2026-12-24 (outside the items): the keypad's "1/n" is "Split" / "Böldür" with 2 to 5 people
+  and a field for any number up to 99, in one line so that a desktop from 650 px high does not scroll.
+- Owner request 2026-12-24 (outside the items): payment lines show the icon of their method.
+- Owner request 2026-12-24 (outside the items): "Change" also counts the prepared payments before saving.
+- Owner bug report 2026-12-24: after a new order on a paid table, the payment screen could not tell paid from
+  new products. Lines covered by a full payment (or by its change) are now "Paid", from line and payment times.
+- Owner request 2026-12-24 (outside the items): the barcode camera button sits inside the product search field.
+- Owner request 2026-12-24 (outside the items): Turkish shows every date day first. Browsers draw native date
+  fields in their own language, so `DateInput` is a `GG.AA.YYYY` text field with a calendar button in Turkish;
+  English keeps the native field. Report headings and CSV dates follow; dates that ignored the app language
+  now use it. Swapping day and month failed 5 tests. Not verified: live backend, real devices.
+- Owner request 2026-12-24 (outside the items): page loaders are pinned to the middle of the screen instead of
+  the top of the page; loaders inside a card or panel stay centred there (`PosOsLoader`, `inline`). The menu,
+  overview and staff workspace screens use the same loader. Measured on `/tables` against the mock backend: no
+  offset at the 11 mandatory sizes and 844x390, both themes.
+- Owner bug report 2026-12-24: `/profile` had a second page scrollbar with empty space below the dock. The
+  sr-only file input escaped the unpositioned shell scroller; `#main-content` is now `relative`. The new
+  `os-dock.spec.ts` test failed without the fix and passes with it at the four Playwright viewports (tr, dark,
+  mock backend). Not verified: other viewports, real devices, the full e2e suite.
+
+## Phase 18: Table areas
+
+"Area" in code and English copy, "Salon" in Turkish copy. The "All" ("Tümü") tab is not a record: it is
+shown only while at least one listed table has no area, and it lists every table.
+
+Owner request (2026-12-24, outside the items): the favicon now shows the header brand mark.
+`src/app/icon.svg` holds the mark; `public/` has the ICO, PNG, maskable and Apple versions. The generated
+`icon.tsx` and `apple-icon.tsx` of 16.13 were removed: the locale proxy redirected them, and the manifest
+PNGs answered 404. `tests/unit/design-tokens/app-icons.test.ts` pins the glyph, colors and files; it failed
+after changing the color and removing a file. Not verified: installing on real devices, hosted environment.
+
+Owner request (2026-12-24, outside the items): the Bills app (`/bills`) is removed. Discounts moved to the
+payment screen (device setting "Discounts"), and counter/takeaway sales became cards in front of the tables
+(`order-target.ts`, routes `/tables/new-counter|new-takeaway|sale-{billId}`). Voiding a recorded payment has
+no screen any more; the unused hooks for it, fiscal results and invoices stay with their tests. Not
+verified: live backend, real devices.
+
+Owner request (2026-12-24, outside the items): no empty strip behind the floating dock. In `app-shell.tsx`
+the floating dock now lies over the workspace, which is padded by the dock height; the square phone bar is
+unchanged. The order bar has no background from `sm`. New test in `os-dock.spec.ts`; it failed with the old
+layout recreated in CSS (both tablet projects). Against the mock backend: `os-dock` passes on all four
+projects. Not verified: the other POS specs (runs were stopped), light theme, real devices.
+
+- [ ] 18.1 Load the whole floor (no backend change needed).
+  - `tables-page-content.tsx` reads one page of 100 tables and 100 open bills. Follow `nextCursor` until
+    the end for both, so no table is missing and the "All" rule is correct.
+  - The table pickers opened from the floor use the same complete list.
+  - Tests: more than one page of tables and bills; a failing second page shows the error state, not a
+    partial floor.
+
+- [ ] 18.2 Adopt backend 19.1 to 19.5.
+  - Refresh `docs/openapi.json` and the generated types.
+  - Hooks and keys for list, create, update, delete, order and assignment. An area change also invalidates
+    `tableKeys.all`, because deleting an area changes its tables.
+  - The five area keys in `PERMISSION_KEYS`; check that each can be switched on the permissions screen.
+  - One helper answers "may this user do X" from `permissions` in `/v1/auth/me`. Use it for areas and
+    replace the role defaults in `table-actions.ts`. Still handle `403`.
+  - Tests: every hook with success and error codes; a cashier with and without each permission.
+
+- [ ] 18.3 Area tabs on the floor.
+  - Document the tabs in `docs/POS-OPERATING-SYSTEM-DESIGN.md` first.
+  - Tabs: "All" first when it applies, then the areas in backend order, each with its table count. An
+    area without tables stays visible with an empty state.
+  - "All" applies when at least one listed table has `areaId: null`, also when no area exists. Otherwise
+    it is not rendered and the first area is selected.
+  - On "All" each card shows its area name or "No area" ("Salonsuz").
+  - Two areas may have the same name: key and select by id, never by name. Never show an id, also not as
+    a fallback for a missing name or in an error.
+  - The selected tab lives in the URL (`?area=`, the only place an id may appear) and survives going
+    to the order or payment screen and back. An unknown, deleted
+    or no longer applicable tab falls back to the first one.
+  - A linked group appears, as the whole group card, in every area that has one of its members.
+  - If only the area list fails to load, show every table and a message; service must not stop.
+  - Phones: one row that scrolls inside its own labelled container, no page overflow at 320 px, 44 px
+    targets, selected state not by color alone, keyboard and screen reader support. Long names shorten.
+  - Tests: no areas, mixed, all assigned, areas without tables; the last table without an area is
+    assigned while "All" is open; deleted area in the URL; group across two areas.
+
+- [ ] 18.4 Manage areas and assign tables.
+  - An "Areas" ("Salonlar") section in Settings, with a "Manage areas" ("Salonları yönet") shortcut on the
+    floor. Shown when the user has at least one area permission; each action needs its own: add
+    (`CREATE`), rename (`UPDATE`), delete (`DELETE`), order (`REORDER`), add or take out tables (`ASSIGN`).
+  - Settings holds only per-device preferences today. Show that areas apply to the whole business.
+  - Order with "Move up" / "Move down" buttons (no new dependency, works with keyboard and touch). Send
+    the full order. On `409 CONFLICT` reload the list and say that it changed elsewhere.
+  - "Add tables": multi-select that shows each table's current area.
+  - Delete confirmation names the area and the number of tables that will have no area, and says that
+    the tables and their open bills stay.
+  - The add and edit table dialog gets an area field with "No area", only with `ASSIGN` and while an area
+    exists. Adding from an area tab preselects that area. Without `ASSIGN` never send `areaId`, and say
+    that the new table will have no area.
+  - Map `404` for an area deleted elsewhere, `409` and `403`.
+  - Tests: each action and error; each permission alone shows only its own action; two areas with the
+    same name; read-only business.
+
+- [ ] 18.5 Show the area where a table is chosen: move, transfer, merge, table requests and the table
+  filters under Reports. Two tables called "Table 1" must be distinguishable. Hide it while no area
+  exists.
+  - Kitchen ticket: `KitchenTicketView` prints the table name it is given. Add the area: "Teras · Masa 1".
+    Linked tables show the area of each member when they differ.
+  - Logs: the bill audit log and the table activity screen show the area name stored in the entry
+    (`describeActivityTables`), never the current one. Old entries show the table name only.
+  - Tests: with and without an area, linked tables across two areas, old log entries, a renamed area.
+
+- [ ] 18.6 End-to-end pass: extend the mock backend with areas and `permissions`, then cover the floor
+  without areas, create and reorder areas, assign tables until "All" disappears, delete the
+  area and see "All" return, order and pay from an area tab and come back to it, a cashier with and without the
+  permissions, a waiter, the area on the kitchen ticket and in the logs.
+  Both locales and themes, mandatory viewports. Update the parity and endpoint coverage docs.

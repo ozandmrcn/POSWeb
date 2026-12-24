@@ -136,7 +136,7 @@ export function QrMenusPageContent() {
   }, []);
 
   if (me.isLoading || menus.isLoading || products.isLoading)
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   if (isFeatureDisabled(menus.error) || isFeatureDisabled(products.error))
     return (
       <Banner

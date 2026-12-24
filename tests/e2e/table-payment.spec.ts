@@ -5,19 +5,17 @@
  * share one mock backend.
  */
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 const COPY = {
   en: {
-    email: "Email",
-    password: "Password",
-    submit: "Sign in",
     addTea: /^Add Turkish tea/,
     addSalep: /^Add Salep/,
     save: "Save",
     saved: "Order saved.",
     actions: "Table actions",
-    order: ["Pay", "Quick pay", "Cancel bill", "Print", "Change table"],
+    order: ["Pay", "Quick pay", "Cancel bill", "Print", "Move table"],
     pay: "Pay",
     quickPay: /^Quick pay/,
     card: "Card",
@@ -31,15 +29,12 @@ const COPY = {
     newOrder: "New order",
   },
   tr: {
-    email: "E-posta",
-    password: "Parola",
-    submit: "Giriş yap",
     addTea: /^Turkish tea ekle/,
     addSalep: /^Salep ekle/,
     save: "Kaydet",
     saved: "Sipariş kaydedildi.",
     actions: "Masa işlemleri",
-    order: ["Öde", "Hızlı öde", "İptal", "Yazdır", "Masayı değiştir"],
+    order: ["Öde", "Hızlı öde", "İptal", "Yazdır", "Masayı taşı"],
     pay: "Öde",
     quickPay: /^Hızlı öde/,
     card: "Kredi kartı",
@@ -63,11 +58,7 @@ async function takeOrder(page: Page, locale: Locale, tableId: string) {
       document.documentElement.dataset.printed = "true";
     };
   });
-  await page.goto(`/${locale}/login`);
-  await page.getByLabel(copy.email).fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: copy.password }).fill("Demo!2345");
-  await page.getByRole("button", { name: copy.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`);
+  await signIn(page);
   await page.goto(`/${locale}/tables/${tableId}/order`);
   await page.getByRole("button", { name: copy.addTea }).click();
   await page.getByRole("button", { name: copy.addSalep }).click();
@@ -136,6 +127,11 @@ for (const locale of ["en", "tr"] as const) {
     // With nothing chosen, a method takes everything that is left.
     await screen.getByRole("button", { name: copy.cash }).click();
     await expect(drafts).toHaveCount(2);
+    // Every line shows the icon of its own method.
+    for (const [index, method] of ["CARD", "CASH"].entries())
+      await expect(
+        drafts.nth(index).locator(`[data-method-icon="${method}"]`),
+      ).toBeVisible();
     expect(payments).toEqual([]);
 
     await close.click();

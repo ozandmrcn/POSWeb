@@ -8,7 +8,9 @@
  *
  * A finished payment is reported at once (`onRecorded`) so the caller drops it
  * from the draft: pressing the button again after a failure continues with the
- * rest. Money is already recorded when the receipt step runs, so a receipt
+ * rest. Cash above a full payment stays on the bill as credit when the table
+ * stays open; the backend uses it for later items and returns it on close.
+ * Money is already recorded when the receipt step runs, so a receipt
  * failure is returned instead of thrown.
  */
 "use client";
@@ -28,11 +30,15 @@ import {
   type SessionManager,
 } from "@/lib/session/session";
 import { createReceiptMutationOptions } from "@/features/receipts/hooks/use-create-receipt";
+import { tableKeys } from "@/features/tables/keys";
 import { billKeys } from "../keys";
 import type { DraftPayment } from "../payment-draft";
 import { reconcileBillUpdated } from "../realtime";
 import { closeBillMutationOptions } from "./use-close-bill";
-import { recordBillPaymentMutationOptions } from "./use-record-bill-payment";
+import {
+  recordBillPaymentMutationOptions,
+  type CashSettlement,
+} from "./use-record-bill-payment";
 
 export interface SettleBillOptions {
   businessId: string | null;
@@ -58,6 +64,8 @@ export function useSettleBill(options: SettleBillOptions) {
   const queryClient = useQueryClient();
   const { businessId } = options;
   const [attempt] = useState(createReplayGuard);
+  // The first choice per payment stays: a retry must send the same body.
+  const [settlements] = useState(() => new Map<string, CashSettlement>());
 
   return useMutation({
     mutationKey: [...billKeys.all(businessId), "settle"],
@@ -85,6 +93,14 @@ export function useSettleBill(options: SettleBillOptions) {
       };
 
       for (const payment of input.payments) {
+        // A guest who pays only a part takes the change; as credit it would
+        // lower what the others still have to pay.
+        const cashSettlement =
+          settlements.get(payment.id) ??
+          (!input.close && payment.amountKurus >= bill.remainingTotalKurus
+            ? "KEEP_AS_CREDIT"
+            : "RETURN_CHANGE");
+        settlements.set(payment.id, cashSettlement);
         publish(
           await attempt(
             `pay:${bill.id}:${payment.id}`,
@@ -96,7 +112,7 @@ export function useSettleBill(options: SettleBillOptions) {
                   method: payment.method,
                   amountKurus: payment.amountKurus,
                   ...(payment.method === "CASH" && {
-                    cashSettlement: "RETURN_CHANGE" as const,
+                    cashSettlement,
                     tenderedKurus: payment.tenderedKurus ?? undefined,
                   }),
                   idempotencyKey,
@@ -135,7 +151,11 @@ export function useSettleBill(options: SettleBillOptions) {
       }
     },
     // Also after a failure: recorded parts and conflicts must become visible.
+    // Closing a shared bill also ends its table group.
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: billKeys.all(businessId) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: billKeys.all(businessId) }),
+        queryClient.invalidateQueries({ queryKey: tableKeys.all(businessId) }),
+      ]),
   });
 }

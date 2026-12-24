@@ -18,13 +18,11 @@ export function InviteRedeemPageContent() {
   const state = useSessionState();
 
   if (state.status !== "signed-out") {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} inline />;
   }
 
   return (
-    <Suspense
-      fallback={<PosOsLoader label={t("loading")} fullScreen={false} />}
-    >
+    <Suspense fallback={<PosOsLoader label={t("loading")} inline />}>
       <InviteRedeemForm />
     </Suspense>
   );

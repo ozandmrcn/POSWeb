@@ -20,7 +20,7 @@ User and admin sessions are separate systems:
 
 | Boundary   | User session                      | Admin session                          |
 | ---------- | --------------------------------- | -------------------------------------- |
-| Cookie     | `pos_refresh_token`               | `pos_admin_refresh_token`              |
+| Cookie     | `pos_user_refresh_token`          | `pos_admin_refresh_token`              |
 | API area   | `/v1/auth/*` and user endpoints   | `/v1/admin/auth/*` and admin endpoints |
 | Manager    | `session`                         | `adminSession`                         |
 | Route area | POS and user-facing account pages | `/admin/*`                             |
@@ -29,7 +29,7 @@ Access tokens live in memory. Refresh tokens are handled only by the appropriate
 
 ## Server state and mutations
 
-TanStack Query owns server state. Zustand, where used, owns client-only UI state and never persists tokens, tenant data or authoritative payment state.
+TanStack Query owns server state. Client-only state lives in React state, URL state or the framework-free session managers (D11), and never holds tokens in browser storage, tenant data or authoritative payment state.
 
 Bill mutations are concurrency-sensitive:
 

@@ -63,7 +63,11 @@ function HostedCheckoutForm({ html }: { html: string }) {
     <div className="relative min-h-96 min-w-0">
       {!ready && (
         <div className="absolute inset-0 z-10 bg-card">
-          <PosOsLoader label={t("waitingForPaymentForm")} fullScreen={false} />
+          <PosOsLoader
+            label={t("waitingForPaymentForm")}
+            inline
+            className="min-h-full"
+          />
         </div>
       )}
       <div
@@ -102,12 +106,12 @@ export function PaymentPageContent() {
   const checkout = useCheckoutSession(businessId);
 
   if (!signedIn || me.isLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (returnStatus) {
     if (business.isLoading) {
-      return <PosOsLoader label={t("refreshingStatus")} fullScreen={false} />;
+      return <PosOsLoader label={t("refreshingStatus")} />;
     }
 
     if (business.isError || !business.data) {
@@ -168,7 +172,7 @@ export function PaymentPageContent() {
             {business.data.accessEndsAt && (
               <p className="mt-2 text-base text-muted-foreground">
                 {t("accessEnds", {
-                  date: new Intl.DateTimeFormat(undefined, {
+                  date: new Intl.DateTimeFormat(locale, {
                     dateStyle: "medium",
                   }).format(new Date(business.data.accessEndsAt)),
                 })}

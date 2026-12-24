@@ -95,7 +95,7 @@ export function StaffPageContent() {
   const changeRole = useChangeStaffRole({ businessId: activeBusinessId });
 
   if (!signedIn || me.isLoading || list.isLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (me.isError || list.isError) {
@@ -175,12 +175,12 @@ export function StaffPageContent() {
       {actionError && <Banner variant="error" title={actionError} />}
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-        <div className="flex min-w-0 items-center justify-between gap-4">
-          <div className="min-w-0">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-[1_1_16rem]">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {t("permissionsEyebrow")}
             </p>
-            <h2 className="mt-1 truncate text-xl font-semibold">
+            <h2 className="mt-1 text-xl font-semibold break-words">
               {t("permissionsTitle")}
             </h2>
             <p className="mt-1 text-base text-muted-foreground">
@@ -198,12 +198,12 @@ export function StaffPageContent() {
       </section>
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-        <div className="flex min-w-0 items-center justify-between gap-4">
-          <div className="min-w-0">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0 flex-[1_1_16rem]">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">
               {t("inviteTitle")}
             </p>
-            <h2 className="mt-1 truncate text-xl font-semibold">
+            <h2 className="mt-1 text-xl font-semibold break-words">
               {t("inviteSubtitle")}
             </h2>
           </div>
@@ -294,7 +294,9 @@ export function StaffPageContent() {
         )}
 
         <div className="min-w-0 rounded-3xl border bg-card text-card-foreground shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* `relative` keeps the visually hidden labels of the table inside
+              this scroll box; without it they widen the whole page. */}
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-0" role="table">
               <thead>
                 <tr className="border-b bg-accent/50">

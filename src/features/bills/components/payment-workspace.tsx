@@ -1,5 +1,5 @@
 /*
- * Payment screen of one table, tablet first: products on the left, amounts and
+ * Payment screen of one table or sale, tablet first: products on the left, amounts and
  * keypad in the middle, payment methods on the right. In tablet portrait the
  * methods move under the keypad; on phones everything is one column.
  *
@@ -7,11 +7,16 @@
  * of the footer buttons, so closing the screen records nothing. The same
  * component is a dialog when opened from the app and a full page after a
  * reload of `/tables/{id}/pay` (intercepted route, see tables/layout.tsx).
+ *
+ * Discounts are the exception: they change the bill at once, because every
+ * amount on this screen follows from the total the backend returns. They wait
+ * while payments are prepared, whose amounts would no longer fit.
  */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, CircleCheck, Minus, Plus, X } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, CircleCheck, Minus, Percent, Plus, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -27,23 +32,28 @@ import {
 import { useMe } from "@/features/auth/hooks/use-me";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
-import { useGetTable } from "@/features/tables/hooks/use-get-table";
+import { LinkedTableNames } from "@/features/tables/components/linked-table-names";
+import { useOrderTarget } from "@/features/tables/hooks/use-order-target";
+import { parseOrderTarget } from "@/features/tables/order-target";
 import { useRouter } from "@/i18n/navigation";
 import { createIdempotencyKey } from "@/lib/api/client";
 import type { Receipt } from "@/lib/api/types";
 import { formatMoney, parseKurus } from "@/lib/money";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { cn } from "@/lib/utils";
-import { useBillOpener } from "../hooks/use-bill-opener";
-import { useListBills } from "../hooks/use-list-bills";
+import { billOpenerName } from "../bill-display";
+import { useRemoveBillDiscount } from "../hooks/use-remove-bill-discount";
+import { billKeys } from "../keys";
 import { useSettleBill, type SettleBillResult } from "../hooks/use-settle-bill";
 import {
   EMPTY_PAYMENT_DRAFT,
   addPayment,
   buildPayableLines,
+  draftedChangeKurus,
   draftedKurus,
   dueKurus,
   openUnits,
+  paidLineIds,
   removePayment,
   setMark,
   setSplit,
@@ -51,8 +61,9 @@ import {
   type PaymentMethod,
 } from "../payment-draft";
 import { settleErrorKey } from "../settle-error";
+import { DiscountDialog, discountErrorKey } from "./discount-dialog";
 import { PaymentKeypad } from "./payment-keypad";
-import { PaymentMethodTiles } from "./payment-method-tiles";
+import { PaymentMethodIcon, PaymentMethodTiles } from "./payment-method-tiles";
 
 const columnClassName =
   "flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl border bg-card p-3";
@@ -63,6 +74,7 @@ export function PaymentWorkspace({
   tableId,
   variant,
 }: {
+  /** Route id: a table, or a sale without one (see tables/order-target.ts). */
   tableId: string;
   variant: "dialog" | "page";
 }) {
@@ -74,15 +86,13 @@ export function PaymentWorkspace({
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const enabled = signedIn && Boolean(businessId);
-  const { receiptActions } = useLocalLauncherSettings();
-  const table = useGetTable(tableId, { businessId, enabled });
-  const bills = useListBills({
+  const { receiptActions, discounts } = useLocalLauncherSettings();
+  const target = useOrderTarget(parseOrderTarget(tableId), {
     businessId,
     enabled,
-    status: "OPEN",
-    tableId,
-    limit: 1,
   });
+  const queryClient = useQueryClient();
+  const removeDiscount = useRemoveBillDiscount({ businessId });
   const settle = useSettleBill({ businessId });
 
   const [draft, setDraft] = useState(EMPTY_PAYMENT_DRAFT);
@@ -92,13 +102,18 @@ export function PaymentWorkspace({
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [result, setResult] = useState<SettleBillResult | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [discountOpen, setDiscountOpen] = useState(false);
 
   // Closing removes the bill from the list before the closing screen shows.
-  const bill = bills.data?.data[0] ?? settle.variables?.bill ?? null;
-  const opener = useBillOpener(bill, { businessId });
+  const bill = target.bill ?? settle.variables?.bill ?? null;
+  const opener = billOpenerName(bill);
   const lines = useMemo(() => (bill ? buildPayableLines(bill) : []), [bill]);
+  const paidIds = useMemo(
+    () => (bill ? paidLineIds(bill, lines) : new Set<string>()),
+    [bill, lines],
+  );
 
-  const saving = settle.isPending;
+  const saving = settle.isPending || removeDiscount.isPending;
   const dirty = draft.payments.length > 0;
 
   useEffect(() => {
@@ -136,7 +151,15 @@ export function PaymentWorkspace({
     (bill?.remainingTotalKurus ?? 0) - draftedKurus(draft),
     0,
   );
-  const due = dueKurus(draft, lines, left);
+  // Cash the guest left on the bill, which the backend lowers with new items,
+  // and the change of the payments prepared here.
+  const changeKurus =
+    (bill?.unappliedPaymentKurus ?? 0) + draftedChangeKurus(draft);
+  const due = dueKurus(
+    draft,
+    lines.filter((line) => !paidIds.has(line.id)),
+    left,
+  );
   const typed = entry === "" ? null : parseKurus(entry);
   const canClose = Boolean(bill && bill.items.length > 0) && left === 0;
 
@@ -193,6 +216,23 @@ export function PaymentWorkspace({
     }
   };
 
+  const reloadBill = () =>
+    void queryClient.invalidateQueries({ queryKey: billKeys.all(businessId) });
+  const dropDiscount = async (discountId: string) => {
+    if (!bill || saving) return;
+    setError(null);
+    try {
+      await removeDiscount.mutateAsync({
+        billId: bill.id,
+        discountId,
+        version: bill.version,
+      });
+    } catch (failure) {
+      setError(t(discountErrorKey(failure, "discount.removeError")));
+      reloadBill();
+    }
+  };
+
   const activePayments = (bill?.payments ?? []).filter(
     (payment) => !payment.voidedAt,
   );
@@ -204,7 +244,11 @@ export function PaymentWorkspace({
         <div className="grid max-w-md justify-items-center gap-3">
           <CircleCheck aria-hidden="true" className="size-14 text-primary" />
           <p role="status" className="text-2xl font-semibold">
-            {result.bill.status === "CLOSED" ? t("closed") : t("saved")}
+            {result.bill.status !== "CLOSED"
+              ? t("saved")
+              : target.table
+                ? t("closed")
+                : t("closedSale")}
           </p>
           {result.receiptFailed && (
             <Banner variant="error" title={t("receiptFailed")} />
@@ -215,10 +259,10 @@ export function PaymentWorkspace({
         </div>
       </div>
     );
-  } else if (me.isError || table.isError || bills.isError) {
+  } else if (me.isError || target.isError) {
     body = <Banner variant="error" title={t("loadError")} className="m-4" />;
-  } else if (!me.data || !table.data || !bills.data) {
-    body = <PosOsLoader label={t("loading")} fullScreen={false} />;
+  } else if (!me.data || !target.isReady) {
+    body = <PosOsLoader label={t("loading")} />;
   } else if (!allowed) {
     body = (
       <Banner variant="warning" title={t("errors.denied")} className="m-4" />
@@ -240,7 +284,8 @@ export function PaymentWorkspace({
               </p>
               <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:flex-1 md:overflow-y-auto">
                 {lines.map((line) => {
-                  const open = left === 0 ? 0 : openUnits(draft, line);
+                  const paid = paidIds.has(line.id);
+                  const open = paid || left === 0 ? 0 : openUnits(draft, line);
                   const marked = draft.marks[line.id] ?? 0;
                   return (
                     <li
@@ -277,11 +322,13 @@ export function PaymentWorkspace({
                             {line.quantity} × {line.name}
                           </span>
                           <span className="block text-sm break-words text-muted-foreground">
-                            {open === 0
-                              ? t("covered")
-                              : open < line.quantity
-                                ? t("unitsLeft", { count: open })
-                                : line.note}
+                            {paid
+                              ? t("paidLine")
+                              : open === 0
+                                ? t("covered")
+                                : open < line.quantity
+                                  ? t("unitsLeft", { count: open })
+                                  : line.note}
                           </span>
                         </span>
                         <span className="shrink-0 font-semibold tabular-nums">
@@ -323,20 +370,78 @@ export function PaymentWorkspace({
               </ul>
             </section>
 
-            <section aria-label={t("amounts")} className={columnClassName}>
-              <div className="flex items-baseline justify-between gap-3">
+            <section
+              aria-label={t("amounts")}
+              className={cn(
+                columnClassName,
+                // Low desktop windows: room for the split line, no scrolling.
+                "md:[@media(max-height:46rem)]:gap-1.5 md:[@media(max-height:46rem)]:p-2",
+              )}
+            >
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <h2 className="text-lg font-semibold">{t("total")}</h2>
+                {discounts && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 rounded-xl px-3 text-base"
+                    disabled={saving || dirty || left === 0}
+                    title={dirty ? t("discount.paymentsFirst") : undefined}
+                    onClick={() => setDiscountOpen(true)}
+                  >
+                    <Percent aria-hidden="true" className="size-4" />
+                    {t("discount.add")}
+                  </Button>
+                )}
                 <span className="text-lg font-semibold tabular-nums">
                   {money(bill.totalKurus)}
                 </span>
               </div>
               <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:min-h-12 md:flex-1 md:overflow-y-auto">
+                {bill.discounts.map((discount) => (
+                  <li
+                    key={discount.id}
+                    data-bill-discount={discount.kind}
+                    className="flex min-h-12 items-center gap-2 rounded-xl bg-status-free/10 pl-3 text-base"
+                  >
+                    <Percent aria-hidden="true" className="size-5 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {t("discount.title")}
+                      </span>
+                      <span className="block text-sm break-words text-muted-foreground">
+                        {discount.reason}
+                      </span>
+                    </span>
+                    <span className="pr-3 font-semibold tabular-nums">
+                      −{money(discount.appliedAmountKurus)}
+                    </span>
+                    {/* The device setting hides the tools, never the amount. */}
+                    {discounts && (
+                      <button
+                        type="button"
+                        aria-label={t("discount.remove", {
+                          reason: discount.reason,
+                        })}
+                        disabled={saving || dirty}
+                        onClick={() => void dropDiscount(discount.id)}
+                        className="grid size-11 shrink-0 place-items-center rounded-xl text-destructive focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                      >
+                        <X aria-hidden="true" className="size-5" />
+                      </button>
+                    )}
+                  </li>
+                ))}
                 {activePayments.map((payment) => (
                   <li
                     key={payment.id}
                     className="flex min-h-11 items-center justify-between gap-2 rounded-xl bg-muted px-3 text-sm"
                   >
-                    <span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <PaymentMethodIcon
+                        method={payment.method}
+                        className="size-5"
+                      />
                       {t(`method.${payment.method}`)} · {t("recorded")}
                     </span>
                     <span className="font-semibold tabular-nums">
@@ -350,6 +455,10 @@ export function PaymentWorkspace({
                     data-draft-payment={payment.method}
                     className="flex min-h-12 items-center gap-2 rounded-xl border border-primary/60 pl-3 text-base"
                   >
+                    <PaymentMethodIcon
+                      method={payment.method}
+                      className="size-6"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">
                         {t(`method.${payment.method}`)}
@@ -389,6 +498,15 @@ export function PaymentWorkspace({
                     {money(left)}
                   </span>
                 </p>
+                {changeKurus > 0 && (
+                  <p
+                    data-change-credit="true"
+                    className="flex items-baseline justify-between gap-3 text-base font-semibold text-status-free"
+                  >
+                    {t("change")}
+                    <span className="tabular-nums">{money(changeKurus)}</span>
+                  </p>
+                )}
                 <p className="flex items-baseline justify-between gap-3 text-lg font-semibold">
                   {t("toPay")}
                   <output
@@ -476,11 +594,20 @@ export function PaymentWorkspace({
             </Button>
           </div>
         </footer>
+        {discountOpen && (
+          <DiscountDialog
+            bill={bill}
+            businessId={businessId}
+            onClose={() => setDiscountOpen(false)}
+            onFailed={reloadBill}
+          />
+        )}
       </>
     );
   }
 
-  const title = table.data?.name ?? t("title");
+  const name = target.name || t("title");
+  const title = target.table?.group ? <LinkedTableNames name={name} /> : name;
   const subtitle = opener ? t("openedBy", { name: opener }) : t("title");
   const closeButton = (
     <Button
@@ -511,7 +638,7 @@ export function PaymentWorkspace({
             closeLabel={t("close")}
             showCloseButton={false}
             data-payment-workspace="dialog"
-            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
+            className="flex h-dvh max-h-dvh flex-col gap-0 overflow-hidden rounded-none p-0 md:h-[94dvh] md:max-h-[94dvh] md:[@media(max-height:46rem)]:h-[98dvh] md:[@media(max-height:46rem)]:max-h-[98dvh] md:w-[96vw] md:max-w-[84rem] md:rounded-3xl md:p-0"
           >
             <header className={headerClassName}>
               <div className="min-w-0">
@@ -528,9 +655,11 @@ export function PaymentWorkspace({
           </DialogContent>
         </Dialog>
       ) : (
+        // Above the floating dock (z-40), which comes later in the page and
+        // would otherwise cover the footer buttons.
         <main
           data-payment-workspace="page"
-          className="fixed inset-0 z-40 flex min-w-0 flex-col bg-background"
+          className="fixed inset-0 z-50 flex min-w-0 flex-col bg-background"
         >
           <header className={headerClassName}>
             <div className="min-w-0">

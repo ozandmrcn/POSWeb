@@ -32,30 +32,35 @@ The authenticated shell is the operating-system chrome:
 - persistent app identity and active business context through the unified bottom OS dock;
 - shift and notification awareness;
 - dashboard-owned profile, theme and locale controls;
-- a single floating bottom OS dock across every route and viewport;
+- a single bottom OS dock across every route and viewport (square on phones, floating when it fits);
 - a clear active-tool state;
 - a content workspace that can grow without horizontal page overflow.
 
 The chrome should be recognizable across every route, but it must not consume the space needed for
-service work. It is one persistent system layer: changing from Tables to Bills or Menu changes the
+service work. It is one persistent system layer: changing from Tables to Menu changes the
 active application, not the operating environment. Dashboard owns the system status/header controls
 (time, business context, theme, locale and session center). Tool screens do not render a generic SaaS
-header or a left sidebar; their persistent floating bottom dock is the system chrome, while each tool
+header or a left sidebar; their persistent bottom dock is the system chrome, while each tool
 owns its own compact workspace toolbar when needed.
 
 ### Navigation contract
 
 The global navigation has one stable identity across all routes and viewports:
 
-- All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent floating
+- All viewports (phone, tablet portrait, tablet landscape, desktop): a single persistent
   bottom OS dock (`data-os-dock="true"`) rendered by `AppShell` with Home (`/dashboard`), Tables,
-  Bills, Menu, Analytics and Profile. Keeping six core destinations guarantees at least 44×44 px
+  Menu, Analytics and Profile. Keeping five core destinations guarantees at least 44×44 px
   touch targets even on 320 px phones without horizontal overflow.
+- Dock shape (owner decision, 2026-12-24): below `sm` it is a square bar that covers the full bottom
+  edge. From `sm` it is the rounded floating dock, but only when every pinned app fits; otherwise it
+  stays square until the next breakpoint with room.
+- The floating dock lies over the page: the area on both sides of it shows the page itself, never an empty
+  strip. The scroll area is padded by the dock height, so the last item scrolls clear of the dock.
 - Secondary and account destinations (Staff, Subscription and Workspaces) are launched from the
   Dashboard home launcher, and Workspaces (`/signed-in`) remains reachable from the Dashboard
   header.
 - Inside each app: feature tabs and filters belong to the workspace, not the global dock. Tables may
-  have floor/section controls, Bills may have open/paid views, and Menu may have category/product
+  have floor/section controls, and Menu may have category/product
   views without changing the OS chrome.
 - Dashboard: the launcher is the home app and owns the special home header; it shares the exact
   same `AppShell` bottom OS dock without rendering a duplicate dock.
@@ -71,7 +76,6 @@ Each screen is a first-party tool, not a recolored copy of the dashboard.
 | ---------------- | -------------------------- | --------------------------------------------- | --------------------------------------------- |
 | Dashboard        | Command center             | What needs attention now?                     | Scan the shift, floor pulse and quick actions |
 | Tables           | Live floor map             | Which table needs service?                    | Tap a table to open its order screen          |
-| Bills            | Transaction workspace      | What is on this account?                      | Add, review, move, pay or close safely        |
 | Menu             | Catalog studio             | What can we sell today?                       | Browse, search and manage categories/products |
 | Analytics        | Business intelligence      | How did the shift perform?                    | Read summaries, trends and ranked products    |
 | Reports          | Chronological history      | What happened, and what was issued?           | Walk closed bills, receipts and audit history |
@@ -106,7 +110,7 @@ mobile Linux tablet home screen than to an analytics SaaS landing page:
 
 1. System header: product identity, current time/date, active business context when available and
    device/system status.
-2. Application launcher: large first-party app cards for Tables, Bills, Menu, Analytics, Staff and
+2. Application launcher: large first-party app cards for Tables, Menu, Analytics, Staff and
    Subscription. Each card has its own icon, semantic tone, title, short purpose and clear route.
    The launcher is a fixed-height OS pager rather than a vertically scrolling grid: cards are grouped
    into two-row pages, touch swipes move between pages, and translated dot indicators show the active
@@ -135,7 +139,34 @@ turn the home screen back into a generic report grid.
 
 Tables is only the floor map: there is no detail pane. Every table, free or occupied, opens its own
 order screen (`/tables/{id}/order`) with one tap. An occupied card shows the table name, who opened
-the bill, the total and a clock that ticks every second; "…" holds the less frequent actions.
+the bill, the total and a clock that ticks every second, and a "Paid" label once nothing is left to pay
+while the bill is still open; "…" holds the less frequent actions.
+
+Linked tables share one bill and are shown as one group card at the start of the floor grid:
+
+- The card is part of the grid and covers one cell per member: two linked tables are as wide as two
+  tables plus the gap. When a row is too short it becomes a block with as few spare cells as
+  possible (four tables on three columns are 2 x 2). Other
+  tables fill the cells beside it.
+- One frame holds a link icon, the joined name ("Table 1 + Table 20"), one total, one clock, one "…"
+  button and a button per member. The amount is never repeated per table. The icon and the name carry
+  the meaning; the frame color only supports them.
+- Every member opens the same order at its own address. The order and payment screens and the kitchen
+  ticket use the joined name.
+- A group has no size limit. Members wrap inside the frame (at least 48 px high), and a long joined name
+  is cut to one line; tapping it shows all of it in place.
+- Merging lets the user pick free and occupied tables and shows which bills are combined. Separating
+  shows the backend's amount for every table first. A refused separation explains the payment that
+  blocks it. Moving and transferring wait until the tables are separated.
+
+Counter and takeaway sales (owner decision, 2026-12-24; they replace the removed Bills app):
+
+- "Counter sale" and "Takeaway" in the Tables header (OWNER/CASHIER) open the order screen without a table.
+  The bill is created on Save, so looking creates nothing.
+- Every open sale is a card of the same size as a table, in front of all tables, newest first. Its name is
+  "Counter" or "Takeaway", with the customer name when the bill has one.
+- It uses the same order and payment screens and the same "…" menu. It can move onto a free table; there
+  is nothing to merge or separate.
 
 The order screen is the waiter's tool and is designed for a phone in one hand first:
 
@@ -151,7 +182,7 @@ The order screen is the waiter's tool and is designed for a phone in one hand fi
 
 ### Payment as a POS application
 
-Payment is a focused transaction app inside Bills, not a generic form or SaaS checkout page. Its
+Payment is a focused transaction app inside Tables, not a generic form or SaaS checkout page. Its
 primary surface should keep the bill, remaining total, payment method, amount entry, tendered cash and
 change visible together. Cash/card actions are large 48px POS controls in the thumb zone; confirmation,
 loading, conflict and failure states must preserve the bill context. The shell and theme remain stable
@@ -165,9 +196,17 @@ on the right; tablet portrait uses two columns and phones one.
 - Tapping a product marks its amount for the next payment. Tapping a payment type takes the marked, typed
   or split amount, or everything that is left when nothing is chosen.
 - Payments are a local draft with undo. Nothing is recorded before Save or one of the Pay buttons.
+- Cash above a full payment stays on the bill when the table stays open. It is shown in green as "Change", also before saving,
+  under the amount left, goes down as items are added, and disappears at zero or when the table closes.
+- Products that recorded money already covers are ticked as "Paid"; what is ordered later stays open to pay.
+- "Add discount" beside the total takes a percentage or an amount, for the whole bill or one product, with
+  a reason. It changes the bill at once, so it waits while unsaved payments are listed. Discounts are listed
+  above the payments and can be removed. The device setting "Discounts" hides the tools, never the amounts.
 - Clicking outside closes the dialog. It asks first only when there are unsaved payments.
-- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, change table, merge, transfer,
-  send to kitchen. Quick pay takes the whole remaining amount with one tap. On phones, printing is only
+- The "…" menu of a table is a tile grid: pay, quick pay, cancel, print, move table, merge (or
+  separate), transfer, send to kitchen. A waiter sees only merge or separate and send to kitchen. Quick pay takes the whole remaining amount with one tap;
+  with nothing left to pay it closes the table. "E-invoice" is a disabled tile labelled "Coming soon"; the
+  fiscal and e-document setting is locked off in the same way until the backend providers are ready. On phones, printing is only
   in this menu.
 
 Until a dashboard contract exists, preview data must be labelled as preview/demo. The UI must reserve
@@ -178,7 +217,7 @@ them in ad hoc text.
 
 The rules in `AGENTS.md` are binding. This brief adds the product composition:
 
-- Phone: one focused column, floating bottom OS dock, full-screen sheets/drawers, primary actions in
+- Phone: one focused column, square full-width bottom OS dock, full-screen sheets/drawers, primary actions in
   the thumb zone. Never make a user decode a dense desktop dashboard on a phone. When a tool has a
   running result (such as the order screen), its summary and primary action use reverse sticky
   (`sticky bottom-0`) directly above the bottom OS dock, so they stay reachable during scroll and

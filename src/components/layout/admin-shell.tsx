@@ -122,7 +122,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </div>
             </div>
             <div className="flex w-full shrink-0 items-center justify-end gap-2 sm:w-auto sm:gap-3">
-              <span className="hidden items-center gap-2 rounded-full border bg-card/70 px-3 py-2 text-sm text-muted-foreground sm:inline-flex">
+              <span className="hidden items-center gap-2 rounded-full border bg-card/70 px-3 py-2 text-sm text-muted-foreground lg:inline-flex">
                 <span className="size-2.5 rounded-full bg-status-free shadow-[0_0_0_0.25rem] shadow-status-free/15" />
                 {t("secureWorkspace")}
               </span>

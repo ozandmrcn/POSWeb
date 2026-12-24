@@ -44,8 +44,14 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${t("siteName")}`,
     },
     description: t("description"),
+    // Static files on purpose: a generated /icon route has no file extension, so
+    // the locale proxy would redirect it to a page that does not exist.
     icons: {
-      icon: "/icon.svg",
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
     },
     openGraph: {
       title: t("title"),

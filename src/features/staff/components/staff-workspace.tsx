@@ -5,8 +5,9 @@
  */
 "use client";
 
-import { Armchair, BookOpen, LoaderCircle, ReceiptText } from "lucide-react";
+import { Armchair, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Link } from "@/i18n/navigation";
 import { Banner } from "@/components/banner";
 import { useMe } from "@/features/auth/hooks/use-me";
@@ -29,20 +30,7 @@ export function StaffWorkspace() {
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
 
   if (profile.isLoading || me.isLoading) {
-    return (
-      <main
-        className="grid min-h-full place-items-center p-6"
-        data-staff-workspace="true"
-      >
-        <div
-          className="flex items-center gap-3 text-muted-foreground"
-          role="status"
-        >
-          <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
-          <span>{t("loading")}</span>
-        </div>
-      </main>
-    );
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (profile.isError || me.isError || !me.data) {
@@ -62,7 +50,6 @@ export function StaffWorkspace() {
 
   const actions = [
     { href: "/tables" as const, icon: Armchair, key: "tables" as const },
-    { href: "/bills" as const, icon: ReceiptText, key: "bills" as const },
     { href: "/menu" as const, icon: BookOpen, key: "menu" as const },
   ];
 
@@ -114,7 +101,7 @@ export function StaffWorkspace() {
               {t("actionsTitle")}
             </h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             {actions.map(({ href, icon: Icon, key }) => (
               <Link
                 key={key}

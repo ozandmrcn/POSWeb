@@ -1,6 +1,6 @@
 /*
- * One table on the live floor map. The whole card opens the table's order
- * screen; only the "…" button does something else. The card link is a
+ * One table, or one sale without a table, on the live floor map. The whole card
+ * opens the order screen; only the "…" button does something else. The card link is a
  * stretched button under the content, because a button cannot contain another
  * button.
  */
@@ -10,22 +10,21 @@ import { Clock, MoreHorizontal, Plus, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { LiveDuration } from "@/components/live-duration";
 import { formatMoney } from "@/lib/money";
-import { useBillOpener } from "@/features/bills/hooks/use-bill-opener";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { billOpenerName, isBillPaid } from "@/features/bills/bill-display";
 import type { Bill, Table } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 
 export function TableCard({
   table,
   bill,
-  businessId,
   durationAsOf,
   showOptions,
   onOpen,
   onOptions,
 }: {
-  table: Table;
+  table: Pick<Table, "name" | "isActive"> & { seats?: unknown };
   bill: Bill | undefined;
-  businessId: string | null;
   /** When the bill's `openDurationSeconds` was received (epoch ms). */
   durationAsOf: number;
   showOptions: boolean;
@@ -35,8 +34,9 @@ export function TableCard({
   const t = useTranslations("TablesPage");
   const locale = useLocale();
   const seats = typeof table.seats === "number" ? table.seats : null;
-  const opener = useBillOpener(bill, { businessId });
+  const opener = billOpenerName(bill);
   const total = bill ? formatMoney(bill.totalKurus, bill.currency, locale) : "";
+  const paid = isBillPaid(bill);
 
   return (
     <article
@@ -54,7 +54,7 @@ export function TableCard({
         onClick={onOpen}
         aria-label={
           bill
-            ? t("cardOccupied", { name: table.name, total })
+            ? t(paid ? "cardPaid" : "cardOccupied", { name: table.name, total })
             : t("cardFree", { name: table.name })
         }
         className="absolute inset-0 rounded-2xl transition-colors active:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [@media(hover:hover)]:hover:bg-foreground/5"
@@ -83,10 +83,19 @@ export function TableCard({
         )}
       </div>
 
-      <div className="pointer-events-none grid min-w-0 flex-1 place-items-center py-2 text-center">
+      <div
+        className={cn(
+          "pointer-events-none grid min-w-0 flex-1 place-items-center text-center",
+          // The label uses the padding, so a paid card is as high as the others.
+          !paid && "py-2",
+        )}
+      >
         {bill ? (
-          <span className="max-w-full text-lg font-bold tracking-tight break-words tabular-nums sm:text-2xl">
-            {total}
+          <span className="flex max-w-full flex-col items-center gap-1">
+            <span className="max-w-full text-lg font-bold tracking-tight break-words tabular-nums sm:text-2xl">
+              {total}
+            </span>
+            {paid && <StatusBadge status="paid" />}
           </span>
         ) : (
           <span
@@ -101,7 +110,8 @@ export function TableCard({
         )}
       </div>
 
-      <div className="pointer-events-none flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+      {/* Stays as an empty line without seats, so every "Free" lines up. */}
+      <div className="pointer-events-none flex min-h-5 min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         {bill ? (
           <>
             <Clock aria-hidden="true" className="size-4 shrink-0" />
@@ -115,12 +125,12 @@ export function TableCard({
             )}
           </>
         ) : (
-          <>
-            <Users aria-hidden="true" className="size-4 shrink-0" />
-            <span className="truncate">
-              {seats ? t("seats", { count: seats }) : t("seatsUnknown")}
-            </span>
-          </>
+          seats && (
+            <>
+              <Users aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate">{t("seats", { count: seats })}</span>
+            </>
+          )
         )}
       </div>
     </article>

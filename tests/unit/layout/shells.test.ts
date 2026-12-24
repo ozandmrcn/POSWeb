@@ -58,14 +58,16 @@ describe("app shell", () => {
     expect(tr.AppShell.skipToContent).toBe("İçeriğe geç");
   });
 
-  test("renders the unified floating bottom OS dock across all viewports", () => {
+  test("renders one bottom OS dock: a square bar first, floating when it fits", () => {
     expect(appShell).toContain('data-app-nav="bottom"');
     expect(appShell).toContain('data-os-dock="true"');
     expect(appShell).toContain("pos-os-dock");
     expect(appShell).toContain("pb-safe");
-    expect(appShell).toContain("size-11");
+    expect(appShell).toContain("touch-target");
     expect(appShell).toContain("bg-primary text-primary-foreground");
-    expect(appShell).toContain("md:w-fit md:max-w-full md:overflow-visible");
+    // Geometry is covered in tests/e2e/os-dock.spec.ts.
+    expect(appShell).toContain("w-full overflow-x-auto border-t");
+    expect(appShell).toContain("sm:rounded-3xl");
     expect(appShell).not.toContain("md:hidden");
   });
 
@@ -151,7 +153,6 @@ describe("shell ownership and stub routes", () => {
       "src/app/[locale]/(marketing)/reset-password/page.tsx",
       "src/app/[locale]/(app)/dashboard/page.tsx",
       "src/app/[locale]/(app)/tables/page.tsx",
-      "src/app/[locale]/(app)/bills/page.tsx",
       "src/app/[locale]/(app)/menu/page.tsx",
       "src/app/[locale]/(app)/analytics/page.tsx",
       "src/app/[locale]/(app)/staff/page.tsx",

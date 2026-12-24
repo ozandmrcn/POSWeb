@@ -74,6 +74,66 @@ export function buildPayableLines(bill: Bill): PayableLine[] {
   }));
 }
 
+/** Milliseconds in a UUIDv7, the documented format of line ids. */
+function addedAt(lineId: string): number | null {
+  return /^[\da-f]{8}-[\da-f]{4}-7/i.test(lineId)
+    ? parseInt(lineId.slice(0, 8) + lineId.slice(9, 13), 16)
+    : null;
+}
+
+/**
+ * Lines that recorded money already covers, so that only what was ordered
+ * later is offered for payment. The backend does not link payments to
+ * products; two facts still settle it without guessing:
+ *
+ * - a payment that reached the total of that moment paid for every line
+ *   ordered before it;
+ * - its change stays on the bill and pays for the next lines in their order.
+ *
+ * Other part payments stay open, because any product could be meant.
+ */
+export function paidLineIds(
+  bill: Bill,
+  lines: readonly PayableLine[],
+): ReadonlySet<string> {
+  if (bill.remainingTotalKurus <= 0)
+    return new Set(lines.map((line) => line.id));
+
+  const payments = bill.payments
+    .filter((payment) => !payment.voidedAt)
+    .map((payment) => ({
+      at: Date.parse(payment.createdAt),
+      amount: payment.amountKurus,
+      credit: payment.unappliedPaymentKurus ?? 0,
+    }))
+    .sort((a, b) => a.at - b.at);
+  const paid = new Set<string>();
+  let received = 0;
+  for (const [index, payment] of payments.entries()) {
+    const before = lines.filter((line) => {
+      const at = addedAt(line.id);
+      return at !== null && at <= payment.at;
+    });
+    received += payment.amount;
+    const price = before.reduce((sum, line) => sum + line.shareKurus, 0);
+    if (before.length > 0 && received >= price) {
+      for (const line of before) paid.add(line.id);
+      // A later payment is only possible after the change was used up.
+      let change =
+        payment.credit -
+        (index === payments.length - 1 ? (bill.unappliedPaymentKurus ?? 0) : 0);
+      for (const line of lines) {
+        if (paid.has(line.id)) continue;
+        change -= line.shareKurus;
+        if (change < 0) break;
+        paid.add(line.id);
+      }
+    }
+    received += payment.credit;
+  }
+  return paid;
+}
+
 /** Price of `units` more units after `before`; whole lines add up exactly. */
 function unitsKurus(line: PayableLine, before: number, units: number): number {
   const upTo = (count: number) =>
@@ -83,6 +143,15 @@ function unitsKurus(line: PayableLine, before: number, units: number): number {
 
 export function draftedKurus(draft: PaymentDraft): number {
   return draft.payments.reduce((sum, payment) => sum + payment.amountKurus, 0);
+}
+
+/** Change of the cash payments that are prepared but not saved yet. */
+export function draftedChangeKurus(draft: PaymentDraft): number {
+  return draft.payments.reduce(
+    (sum, payment) =>
+      sum + Math.max((payment.tenderedKurus ?? 0) - payment.amountKurus, 0),
+    0,
+  );
 }
 
 export function coveredUnits(draft: PaymentDraft, lineId: string): number {

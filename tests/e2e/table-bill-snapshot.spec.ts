@@ -5,6 +5,7 @@
  * `openDurationSeconds` and `openedByUserName`.
  */
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { signIn } from "./helpers";
 import { expectNoHorizontalOverflow } from "./overflow";
 
 const OPEN_BILL = {
@@ -50,15 +51,7 @@ const TABLES = [
   },
 ];
 
-function labels(locale: "en" | "tr") {
-  return locale === "tr"
-    ? { email: "E-posta", password: "Parola", submit: "Giriş yap" }
-    : { email: "Email", password: "Password", submit: "Sign in" };
-}
-
 async function signInAndOpenTables(page: Page, locale: "en" | "tr") {
-  const l = labels(locale);
-
   await page.route("**/v1/tables*", async (route: Route) => {
     if (route.request().method() === "GET") {
       await route.fulfill({
@@ -89,11 +82,7 @@ async function signInAndOpenTables(page: Page, locale: "en" | "tr") {
     });
   });
 
-  await page.goto(`/${locale}/login`);
-  await page.getByLabel(l.email).fill("realtime@demo.cafe");
-  await page.getByRole("textbox", { name: l.password }).fill("Demo!2345");
-  await page.getByRole("button", { name: l.submit }).click();
-  await page.waitForURL(`**/${locale}/dashboard`);
+  await signIn(page);
 
   await page.goto(`/${locale}/tables`);
   await expect(page.getByText("Snapshot Table")).toBeVisible();

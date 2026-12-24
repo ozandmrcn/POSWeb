@@ -19,6 +19,7 @@ import type { PermissionKey } from "@/lib/api/types";
 export const PERMISSION_KEYS = [
   "TABLES_READ",
   "TABLES_WRITE",
+  "TABLES_LINK",
   "CATALOG_READ",
   "CATALOG_WRITE",
   "STOCK_READ",
@@ -47,6 +48,7 @@ export const PERMISSION_KEYS = [
   "TABLE_REQUESTS_READ",
   "TABLE_REQUESTS_CREATE",
   "TABLE_REQUESTS_HANDLE",
+  "TABLE_ACTIVITY_READ",
   "REPORTS_READ",
 ] as const satisfies PermissionKey[];
 

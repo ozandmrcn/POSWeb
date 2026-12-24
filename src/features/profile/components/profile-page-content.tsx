@@ -10,6 +10,7 @@ import { useState, type FormEvent } from "react";
 import {
   LoaderCircle,
   Upload,
+  Crop as CropIcon,
   Trash2,
   Sparkles,
   Check,
@@ -45,10 +46,12 @@ import {
   useListStaffMembers,
   useGetOwnerStaffProfile,
 } from "@/features/staff/hooks/staff-profile-hooks";
-import { validateImageFile, validateImageFileAsync } from "@/lib/image-utils";
+import { usePhotoCrop, type PhotoError } from "@/lib/use-photo-crop";
+import { ImageCropDialog } from "@/components/image-crop-dialog";
 
 export function ProfilePageContent() {
   const t = useTranslations("ProfilePage");
+  const cropT = useTranslations("ImageCrop");
   const bizSettingsT = useTranslations("BusinessSettings");
   const errorText = useAuthErrorText();
   const locale = useLocale();
@@ -148,6 +151,11 @@ export function ProfilePageContent() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
   const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
+  // Nothing is uploaded before the user saves the crop.
+  const photo = usePhotoCrop(async (file) => {
+    await uploadAvatar.mutateAsync(file);
+    setAvatarSuccess(t("avatarUploaded"));
+  });
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiSuccess, setAiSuccess] = useState<string | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -157,7 +165,7 @@ export function ProfilePageContent() {
   const [renameSuccess, setRenameSuccess] = useState<string | null>(null);
 
   if (!signedIn || me.isLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   if (me.isError || isProfileError) {
@@ -167,7 +175,7 @@ export function ProfilePageContent() {
   }
 
   if (isProfileLoading) {
-    return <PosOsLoader label={t("loading")} fullScreen={false} />;
+    return <PosOsLoader label={t("loading")} />;
   }
 
   // Handle name submit
@@ -180,55 +188,33 @@ export function ProfilePageContent() {
     }
   };
 
-  // Handle avatar upload
-  const handleUpload = async (file: File) => {
+  const photoErrorText = (kind: PhotoError): string => {
+    switch (kind) {
+      case "disabled":
+        return t("avatarFeatureDisabled");
+      case "size":
+        return t("avatarTooLarge");
+      case "type":
+        return t("avatarInvalidType");
+      case "empty":
+        return t("avatarEmptyFile");
+      case "corrupt":
+        return t("avatarCorruptFile");
+      case "heic":
+        return t("avatarHeicUnsupported");
+      case "sourceSize":
+        return cropT("sourceTooLarge");
+      case "stored":
+        return cropT("storedUnavailable");
+      default:
+        return t("avatarUploadFailed");
+    }
+  };
+  const photoError = photo.error && photoErrorText(photo.error);
+
+  const clearAvatarMessages = () => {
     setAvatarError(null);
     setAvatarSuccess(null);
-    const validation = validateImageFile(file);
-    if (!validation.ok) {
-      setAvatarError(
-        validation.reason === "type"
-          ? t("avatarInvalidType")
-          : validation.reason === "size"
-            ? t("avatarTooLarge")
-            : validation.reason === "empty"
-              ? t("avatarEmptyFile")
-              : validation.reason === "heic"
-                ? t("avatarHeicUnsupported")
-                : t("avatarUploadFailed"),
-      );
-      return;
-    }
-
-    // Async validation for corrupt images
-    const asyncValidation = await validateImageFileAsync(file);
-    if (!asyncValidation.ok) {
-      setAvatarError(t("avatarCorruptFile"));
-      return;
-    }
-
-    try {
-      await uploadAvatar.mutateAsync(file);
-      setAvatarSuccess(t("avatarUploaded"));
-    } catch (err) {
-      const apiErr = err as { status?: number; code?: string };
-      if (apiErr?.status === 503 || apiErr?.code === "FEATURE_DISABLED") {
-        setAvatarError(t("avatarFeatureDisabled"));
-      } else if (apiErr?.status === 413 || apiErr?.code === "IMAGE_TOO_LARGE") {
-        setAvatarError(t("avatarTooLarge"));
-      } else if (
-        apiErr?.status === 415 ||
-        apiErr?.code === "UNSUPPORTED_IMAGE_TYPE"
-      ) {
-        setAvatarError(t("avatarInvalidType"));
-      } else if (apiErr?.code === "EMPTY_IMAGE_FILE") {
-        setAvatarError(t("avatarEmptyFile"));
-      } else if (apiErr?.code === "INVALID_IMAGE_FILE") {
-        setAvatarError(t("avatarCorruptFile"));
-      } else {
-        setAvatarError(t("avatarUploadFailed"));
-      }
-    }
   };
 
   // Handle avatar delete
@@ -494,9 +480,14 @@ export function ProfilePageContent() {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) =>
-                    e.target.files?.[0] && handleUpload(e.target.files[0])
-                  }
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    // Allows choosing the same file again after a cancel.
+                    e.target.value = "";
+                    if (!file) return;
+                    clearAvatarMessages();
+                    void photo.pick(file);
+                  }}
                   className="sr-only"
                   id="avatar-upload"
                   disabled={uploadAvatar.isPending || deleteAvatar.isPending}
@@ -508,6 +499,33 @@ export function ProfilePageContent() {
                   <Upload aria-hidden="true" className="size-4" />
                   <span>{t("avatar.uploadAction")}</span>
                 </label>
+                {profileData?.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearAvatarMessages();
+                      void photo.edit(
+                        profileData.avatarUrl as unknown as string,
+                      );
+                    }}
+                    disabled={
+                      photo.isOpening ||
+                      deleteAvatar.isPending ||
+                      uploadAvatar.isPending
+                    }
+                    className="touch-target inline-flex items-center gap-2 rounded-2xl border px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+                  >
+                    {photo.isOpening ? (
+                      <LoaderCircle
+                        aria-hidden="true"
+                        className="size-4 animate-spin"
+                      />
+                    ) : (
+                      <CropIcon aria-hidden="true" className="size-4" />
+                    )}
+                    <span>{cropT("edit")}</span>
+                  </button>
+                )}
                 {profileData?.avatarUrl && (
                   <button
                     type="button"
@@ -523,8 +541,32 @@ export function ProfilePageContent() {
             </div>
           </div>
 
-          {(avatarError || avatarSuccess) && (
+          {photo.source && (
+            <ImageCropDialog
+              source={photo.source}
+              aspect={1}
+              round
+              maxWidth={512}
+              previews={[
+                {
+                  label: cropT("previewProfile"),
+                  className: "size-20 rounded-full",
+                },
+              ]}
+              error={photoError}
+              isOpening={photo.isOpening}
+              isSaving={photo.isSaving}
+              onPickFile={(file) => void photo.pick(file)}
+              onSave={(render) => void photo.save(render)}
+              onCancel={photo.cancel}
+            />
+          )}
+
+          {(avatarError || avatarSuccess || (!photo.source && photoError)) && (
             <div className="mt-4 space-y-2">
+              {!photo.source && photoError && (
+                <Banner variant="error" title={photoError} />
+              )}
               {avatarError && <Banner variant="error" title={avatarError} />}
               {avatarSuccess && (
                 <Banner variant="success" title={avatarSuccess} />
@@ -653,7 +695,19 @@ export function ProfilePageContent() {
                         }).format(new Date(previewExpiresAt!)),
                       })}
                     </p>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          clearAvatarMessages();
+                          void photo.edit(previewUrl);
+                        }}
+                        disabled={confirm.isPending || photo.isOpening}
+                        className="touch-target inline-flex items-center gap-2 rounded-2xl border px-4 font-semibold disabled:opacity-60"
+                      >
+                        <CropIcon aria-hidden="true" className="size-4" />
+                        <span>{cropT("edit")}</span>
+                      </button>
                       <button
                         type="button"
                         onClick={handleConfirmAi}

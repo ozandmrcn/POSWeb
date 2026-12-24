@@ -314,7 +314,9 @@ describe("ReportsPageContent", () => {
         </NextIntlClientProvider>,
       );
 
-      await waitFor(() => expect(screen.getByText(DAILY_DATE)).not.toBeNull());
+      await waitFor(() =>
+        expect(screen.getByText("05.01.2026")).not.toBeNull(),
+      );
       // Turkish "Analitik" page title
       expect(screen.getByRole("heading", { name: "Analitik" })).not.toBeNull();
     });

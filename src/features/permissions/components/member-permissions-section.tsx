@@ -45,7 +45,7 @@ export function MemberPermissionsSection({
     useState<StaffMemberWithPermissions | null>(null);
   const [listError, setListError] = useState<string | null>(null);
 
-  if (isLoading) return <PosOsLoader label={t("loading")} fullScreen={false} />;
+  if (isLoading) return <PosOsLoader label={t("loading")} inline />;
   if (isError) {
     setListError(t("errors.generic"));
   }

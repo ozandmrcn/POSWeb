@@ -117,9 +117,9 @@ export function OrderCatalog({
         <form
           role="search"
           onSubmit={(event) => void handleSubmit(event)}
-          className="flex min-w-0 gap-2 md:[@media(max-height:30rem)]:flex-1"
+          className="min-w-0 md:[@media(max-height:30rem)]:flex-1"
         >
-          <div className="relative min-w-0 flex-1">
+          <div className="relative min-w-0">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
@@ -138,7 +138,12 @@ export function OrderCatalog({
               enterKeyHint="search"
               className={cn(
                 "min-h-12 w-full min-w-0 rounded-2xl border bg-card pl-10 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                search ? "pr-12" : "pr-3",
+                // Room for the buttons inside the field.
+                search && barcodeEnabled
+                  ? "pr-24"
+                  : search || barcodeEnabled
+                    ? "pr-12"
+                    : "pr-3",
               )}
             />
             {search && (
@@ -149,23 +154,26 @@ export function OrderCatalog({
                   setSearch("");
                   inputRef.current?.focus();
                 }}
-                className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                className={cn(
+                  "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring",
+                  barcodeEnabled ? "right-12" : "right-0.5",
+                )}
               >
                 <X aria-hidden="true" className="size-5" />
               </button>
             )}
+            {barcodeEnabled && (
+              <button
+                type="button"
+                aria-label={t("scanBarcode")}
+                disabled={disabled}
+                onClick={() => setScannerOpen(true)}
+                className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-xl text-primary transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40 [@media(hover:hover)]:hover:bg-muted"
+              >
+                <ScanBarcode aria-hidden="true" className="size-6" />
+              </button>
+            )}
           </div>
-          {barcodeEnabled && (
-            <button
-              type="button"
-              aria-label={t("scanBarcode")}
-              disabled={disabled}
-              onClick={() => setScannerOpen(true)}
-              className="grid size-12 shrink-0 place-items-center rounded-2xl border bg-card transition-colors active:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-40 [@media(hover:hover)]:hover:bg-muted"
-            >
-              <ScanBarcode aria-hidden="true" className="size-6" />
-            </button>
-          )}
         </form>
         {chips.length > 0 && (
           <div

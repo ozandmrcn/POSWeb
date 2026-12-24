@@ -64,7 +64,7 @@ export function SignedInPlaceholder() {
           </section>
         </div>
       ) : (
-        <PosOsLoader label={tCommon("loading")} fullScreen={false} />
+        <PosOsLoader label={tCommon("loading")} />
       )}
     </main>
   );

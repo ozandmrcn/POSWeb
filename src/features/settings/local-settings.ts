@@ -9,11 +9,9 @@ export type OptionalLauncherApp =
   | "discounts"
   | "barcodeEnabled"
   | "requestSound"
-  | "fiscalDocuments"
   | "fullscreenEnabled";
 export type LauncherApp =
   | "tables"
-  | "bills"
   | "menu"
   | "reports"
   | "staff"
@@ -33,6 +31,7 @@ export interface LocalLauncherSettings {
   receiptActions: boolean;
   barcodeEnabled: boolean;
   requestSound: boolean;
+  /** Always off until the backend providers are ready; see the parser. */
   fiscalDocuments: boolean;
   fullscreenEnabled: boolean;
   navbarApps: NavbarApp[];
@@ -51,15 +50,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   requestSound: true,
   fiscalDocuments: false,
   fullscreenEnabled: false,
-  navbarApps: [
-    "tables",
-    "bills",
-    "menu",
-    "reports",
-    "requests",
-    "profile",
-    "settings",
-  ],
+  navbarApps: ["tables", "menu", "reports", "requests", "profile", "settings"],
 };
 
 /** Settings is a permanent OS destination and always occupies the final slot. */
@@ -98,6 +89,8 @@ export function parseLocalLauncherSettings(
         : [...parsed, "requests"];
       continue;
     }
+    // "fiscalDocuments" is not read: the feature is announced as coming soon,
+    // so a browser that switched it on earlier must not keep it.
     if (
       key === "stock" ||
       key === "qrMenus" ||
@@ -105,7 +98,6 @@ export function parseLocalLauncherSettings(
       key === "receiptActions" ||
       key === "barcodeEnabled" ||
       key === "requestSound" ||
-      key === "fiscalDocuments" ||
       key === "fullscreenEnabled"
     ) {
       settings[key] = state !== "0";
@@ -124,7 +116,6 @@ export function localLauncherCookieValue(
 function isLauncherApp(value: string): value is LauncherApp {
   return [
     "tables",
-    "bills",
     "menu",
     "reports",
     "staff",

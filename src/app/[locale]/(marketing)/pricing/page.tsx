@@ -40,9 +40,7 @@ export default function PricingPage() {
         </div>
       )}
       {plans === null && !error && (
-        <div className="mt-6 max-w-2xl">
-          <PosOsLoader label={t("loading")} fullScreen={false} />
-        </div>
+        <PosOsLoader label={t("loading")} inline className="min-h-[60dvh]" />
       )}
       {plans !== null && plans.length === 0 && (
         <p className="mt-6 max-w-2xl rounded-2xl border border-dashed bg-accent/60 p-6 text-base text-accent-foreground">

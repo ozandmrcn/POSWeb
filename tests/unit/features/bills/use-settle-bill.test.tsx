@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 /*
  * Settling a bill against an in-memory API (MSW): payment order, versions,
- * replay after a lost answer, receipt failures, and the opener lookup.
+ * replay after a lost answer, and receipt failures.
  */
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import {
@@ -16,7 +16,6 @@ import {
   expect,
   it,
 } from "vitest";
-import { useBillOpener } from "@/features/bills/hooks/use-bill-opener";
 import {
   useSettleBill,
   type SettleBillInput,
@@ -33,6 +32,8 @@ const API = "http://localhost:3000/v1";
 let bill: { id: string; status: string; version: number; remaining: number };
 let calls: string[];
 let bodies: Record<string, unknown>[];
+/** Every payment body, replays included. */
+let sent: Record<string, unknown>[];
 let replays: Map<string, { version: string | null; response: object }>;
 let loseNext: boolean;
 let receiptStatus: number;
@@ -50,6 +51,7 @@ const fail = (status: number, code: string) =>
 const handlers = [
   http.post(`${API}/bills/:id/payments`, async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
+    sent.push(body);
     const key = request.headers.get("idempotency-key")!;
     const version = request.headers.get("if-match");
     calls.push(`pay ${String(body.method)} ${String(body.amountKurus)}`);
@@ -84,13 +86,6 @@ const handlers = [
       ? HttpResponse.json({ id: "r1", kind })
       : fail(receiptStatus, "INTERNAL_ERROR");
   }),
-  http.get(`${API}/bills/:id/logs`, ({ request }) => {
-    calls.push(`logs ${new URL(request.url).search}`);
-    return HttpResponse.json({
-      data: [{ action: "BILL_OPENED", actorUserName: "Ayşe Yılmaz" }],
-      meta: { nextCursor: null, hasMore: true },
-    });
-  }),
 ];
 
 beforeAll(() => server.listen());
@@ -98,6 +93,7 @@ beforeEach(() => {
   bill = { id: "b1", status: "OPEN", version: 4, remaining: 1000 };
   calls = [];
   bodies = [];
+  sent = [];
   replays = new Map();
   loseNext = false;
   receiptStatus = 200;
@@ -187,6 +183,41 @@ describe("useSettleBill", () => {
     expect(calls).toEqual(["pay CARD 300", "receipt BILL_SUMMARY"]);
   });
 
+  it.each([
+    // [applied, close, settlement]: only a full payment on an open table
+    // leaves its change on the bill.
+    [1000, false, "KEEP_AS_CREDIT"],
+    [1000, true, "RETURN_CHANGE"],
+    [600, false, "RETURN_CHANGE"],
+  ])(
+    "settles the change of %i with close %s as %s",
+    async (amount, close, cashSettlement) => {
+      const { settle } = setup();
+      await settle({
+        payments: [part("a", "CASH", amount, 2000)],
+        close,
+        print: false,
+      });
+      expect(bodies[0]).toMatchObject({ tenderedKurus: 2000, cashSettlement });
+    },
+  );
+
+  it("repeats a lost cash payment with the same settlement", async () => {
+    const { settle } = setup();
+    const payments = [part("a", "CASH", 1000, 2000)];
+    loseNext = true;
+    await expect(
+      settle({ payments, close: false, print: false }),
+    ).rejects.toThrow();
+    // The user now closes instead of saving; the key is still the same.
+    await settle({ payments, close: true, print: false });
+    expect(sent.map((body) => body.cashSettlement)).toEqual([
+      "KEEP_AS_CREDIT",
+      "KEEP_AS_CREDIT",
+    ]);
+    expect(bill.status).toBe("CLOSED");
+  });
+
   it("does not take the money twice after a lost answer", async () => {
     const { settle } = setup();
     const input = {
@@ -214,34 +245,5 @@ describe("useSettleBill", () => {
     });
     expect(settled).toMatchObject({ receipt: null, receiptFailed: true });
     expect(settled.bill.status).toBe("CLOSED");
-  });
-});
-
-describe("useBillOpener", () => {
-  const withName = (openedByUserName: string | null) =>
-    ({ id: "b1", openedByUserName }) as unknown as Bill;
-
-  it("keeps the name when a refetch answers without it", () => {
-    const { options, wrapper } = environment();
-    const { result, rerender } = renderHook(
-      ({ name }) => useBillOpener(withName(name), options),
-      { wrapper, initialProps: { name: "Ada" as string | null } },
-    );
-    expect(result.current).toBe("Ada");
-    rerender({ name: null });
-    expect(result.current).toBe("Ada");
-    expect(calls).toEqual([]);
-  });
-
-  it("reads the name from the first log entry otherwise", async () => {
-    const { options, wrapper } = environment();
-    const { result } = renderHook(
-      () => useBillOpener(withName(null), options),
-      {
-        wrapper,
-      },
-    );
-    await waitFor(() => expect(result.current).toBe("Ayşe Yılmaz"));
-    expect(calls).toEqual(["logs ?limit=1"]);
   });
 });
