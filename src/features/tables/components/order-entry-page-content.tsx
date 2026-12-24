@@ -21,6 +21,7 @@ import { ArrowLeft, ChevronUp, MoreHorizontal, Printer } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { LiveDuration } from "@/components/live-duration";
+import { BillPrintStatusStrip } from "@/features/printing/components/bill-print-status-strip";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import {
@@ -460,6 +461,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           </Button>
         )}
       </header>
+      <BillPrintStatusStrip businessId={businessId} billId={bill?.id ?? null} />
 
       {!canEdit && (
         <Banner

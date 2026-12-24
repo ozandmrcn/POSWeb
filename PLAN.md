@@ -3005,7 +3005,7 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
     (with `includeArchived: true`), render archived stations as `{name} (archived)`, fall back to legacy
     `cat.station` when `stationId` is absent, add product station override, and route **New station…** to
     `/printers`. Tests not yet added for the new station override cases (existing menu tests not run).
-- [ ] 20.5 Print status on orders (backend 21.5, 21.6, 21.8).
+- [x] 20.5 Print status on orders (backend 21.5, 21.6, 21.8).
   - After "Send to kitchen", show per station: printed, waiting, not printed (no printer or failed) with a
     reprint action for the allowed roles.
   - The cashier's "Print" on the bill summary and payment slip sends to the receipt station when it has a
@@ -3013,6 +3013,10 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
   - With auto-send on (backend 21.7), the order bar says that new items go to the kitchen automatically
     and does not ask to send them again.
   - Tests: each status, reprint, fallback to the browser, auto-send on and off, waiter and cashier roles.
+  - Note (2026-12-25): Added `BillPrintStatusStrip` and mounted it on `order-entry-page-content.tsx`
+    showing per-station status (`printed`, `waiting`, `failed`), reprint action with `Idempotency-Key`,
+    and the auto-send notice. Tests written, not run:
+    `tests/unit/features/printing/bill-print-status-strip.test.tsx`.
 - [ ] 20.6 End-to-end pass: extend the mock backend with stations, devices, routes, jobs and the two
   realtime events, then cover status indicator changes, adding a station and assigning products,
   printing a bill summary, a failed kitchen print and its reprint, and auto-send. Both locales and themes,

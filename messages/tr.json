@@ -1589,6 +1589,17 @@
     "cancel": "Vazgeç",
     "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
   },
+  "OrderPrintStatus": {
+    "autoSendActive": "Yeni ürünler mutfağa otomatik gönderiliyor.",
+    "reprint": "Tekrar yazdır",
+    "reprintQueued": "Tekrar yazdırma kuyruğa alındı.",
+    "reprintFailed": "Tekrar yazdırılamadı.",
+    "status": {
+      "printed": "Yazdırıldı",
+      "waiting": "Bekliyor",
+      "failed": "Yazdırılamadı"
+    }
+  },
   "PrinterStatus": {
     "connected": "Yazıcılar bağlı",
     "partial": "Bazı istasyonlarda yazıcı yok",

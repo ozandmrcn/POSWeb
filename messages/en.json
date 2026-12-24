@@ -1589,6 +1589,17 @@
     "cancel": "Cancel",
     "actionFailed": "The action could not be completed. Please try again."
   },
+  "OrderPrintStatus": {
+    "autoSendActive": "New items are sent to the kitchen automatically.",
+    "reprint": "Reprint",
+    "reprintQueued": "Reprint queued.",
+    "reprintFailed": "Could not reprint.",
+    "status": {
+      "printed": "Printed",
+      "waiting": "Waiting",
+      "failed": "Not printed"
+    }
+  },
   "PrinterStatus": {
     "connected": "Printers connected",
     "partial": "Some stations have no printer",
