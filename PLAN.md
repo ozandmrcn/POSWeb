@@ -3503,3 +3503,21 @@ Depends on Backend Phase 30.
   - A "Notification log" section on the business detail with date and type filters, read-only,
     through the admin session only.
   - Tests: list, filters, empty and error states, 320 px.
+
+## Phase 31: Staff phone numbers
+
+Depends on Backend Phase 31.
+
+- [ ] 31.1 Require a phone number with an invite.
+  - A "Require phone number" switch in the invite dialog; pending invites show it.
+  - The join screens (new and existing account) show the phone field when required, with
+    `type="tel"` and `autocomplete="tel"`, and map `PHONE_REQUIRED` and `INVALID_PHONE`.
+
+- [ ] 31.2 Show the numbers to those allowed.
+  - Owner: a phone column on `/staff`, editable. Others with `STAFF_PHONES_READ`: a read-only
+    "Staff phones" list in the staff workspace. Each number is a `tel:` link.
+  - Own number editable on the profile screen.
+  - `STAFF_PHONES_READ` appears translated in the permission screens.
+  - Numbers are never put in a URL query, logs or browser storage.
+
+- Tests: switch, required field, errors, visibility per permission, both locales and themes, 320 px.
