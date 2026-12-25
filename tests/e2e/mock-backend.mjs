@@ -286,6 +286,31 @@ const e2eBills = new Map([
     },
   ],
 ]);
+// Web PLAN 25.3: enough closed bills to exercise the 20-row history page
+// and the "Load more" append. Built from the seeded closed bill so every
+// field the UI reads is present; dates sit outside the 2026-06 range used
+// by the from/to filter test.
+for (let index = 0; index < 30; index += 1) {
+  const id = `bill-e2e-paged-${index + 1}`;
+  if (e2eBills.has(id)) continue;
+  const total = 50000 + index * 1000;
+  e2eBills.set(id, {
+    ...e2eBills.get("bill-e2e-closed-1"),
+    id,
+    tableId: index % 2 === 0 ? "table-1" : "table-2",
+    subtotalKurus: total,
+    totalKurus: total,
+    paidTotalKurus: total,
+    changeDueKurus: 0,
+    remainingTotalKurus: 0,
+    discountTotalKurus: 0,
+    openedAt: "2025-03-01T10:00:00.000Z",
+    closedAt: new Date(
+      Date.UTC(2025, 2, 1, 12, 0, 0) + index * 3600_000,
+    ).toISOString(),
+    version: 1,
+  });
+}
 const e2eInvoiceRequests = new Map();
 const e2eReceipts = new Map([
   [
@@ -2039,9 +2064,22 @@ const server = createServer(async (request, response) => {
           ? { ...bill, orderPhase: "OPEN_ORDER", orderPhaseUpdatedAt: null }
           : bill,
       );
+    const requestedLimit = Number(url.searchParams.get("limit") ?? 20);
+    const limit =
+      Number.isFinite(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, 100)
+        : 20;
+    const offset = Number(url.searchParams.get("cursor") ?? 0) || 0;
+    const page = data.slice(offset, offset + limit);
     sendJson(response, 200, {
-      data,
-      meta: { nextCursor: null, hasMore: false },
+      data: page,
+      meta: {
+        nextCursor:
+          offset + page.length < data.length
+            ? String(offset + page.length)
+            : null,
+        hasMore: offset + page.length < data.length,
+      },
     });
     return;
   }

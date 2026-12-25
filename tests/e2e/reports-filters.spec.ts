@@ -1,7 +1,9 @@
 /*
  * Reports history filters (Web PLAN 25.3): the screen passes sort, dateField,
  * from/to, actor, payment method, bill type and table to GET /v1/bills and the
- * mock applies them, so the list changes. Written, not run (owner test session).
+ * mock applies them, so the list changes. The mock also pages the bills
+ * endpoint at 20 rows, so "Load more" appends the next page below the
+ * current list. Written, not run (owner test session).
  */
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./helpers";
@@ -117,4 +119,23 @@ test("en from/to range narrows the list", async ({ page }) => {
 
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page.locator("article").first()).toBeVisible();
+});
+
+test("en load more appends the next page below the current bills", async ({
+  page,
+}) => {
+  await openReports(page);
+
+  // The mock pages at 20 and seeds 32 closed bills (2 seeded + 30 paged),
+  // so the first page is full and a second page exists.
+  await expect(page.locator("article")).toHaveCount(20);
+  const firstBefore = await page.locator("article").first().innerText();
+
+  await page.getByRole("button", { name: "Load more" }).click();
+
+  await expect(page.locator("article").first().innerText()).resolves.toBe(
+    firstBefore,
+  );
+  await expect(page.locator("article").count()).toBeGreaterThan(20);
+  await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
 });
