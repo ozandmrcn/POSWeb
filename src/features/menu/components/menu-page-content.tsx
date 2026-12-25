@@ -20,6 +20,7 @@ import { useSessionState } from "@/lib/session/use-session-state";
 import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { menuKeys } from "../keys";
+import { mayUser } from "@/features/permissions/may-user";
 import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { useListStations } from "@/features/printing/hooks/printing-hooks";
@@ -486,16 +487,18 @@ export function MenuPageContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <Button
-        type="button"
-        size="lg"
-        variant="outline"
-        className="self-start"
-        onClick={() => setShareOpen(true)}
-      >
-        <Share2 aria-hidden="true" />
-        {shareT("openAction")}
-      </Button>
+      {mayUser(me.data, "CATALOG_WRITE") && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          className="self-start"
+          onClick={() => setShareOpen(true)}
+        >
+          <Share2 aria-hidden="true" />
+          {shareT("openAction")}
+        </Button>
+      )}
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="mt-2 break-words text-3xl font-semibold sm:text-4xl">

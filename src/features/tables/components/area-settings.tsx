@@ -301,16 +301,18 @@ function AreaManager({
         description={t("sharedBody")}
       />
       {error && <Banner variant="error" title={error} />}
-      <Button
-        type="button"
-        size="lg"
-        variant="outline"
-        className="self-start"
-        onClick={() => setShareOpen(true)}
-      >
-        <Share2 aria-hidden="true" />
-        {shareT("openAction")}
-      </Button>
+      {can.create && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          className="self-start"
+          onClick={() => setShareOpen(true)}
+        >
+          <Share2 aria-hidden="true" />
+          {shareT("openAction")}
+        </Button>
+      )}
       {content}
 
       {shareOpen && (

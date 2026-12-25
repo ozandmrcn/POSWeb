@@ -382,15 +382,17 @@ export function TablesPageContent() {
             </div>
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => setShareOpen(true)}
-            >
-              <Share2 aria-hidden="true" />
-              {shareT("openAction")}
-            </Button>
+            {mayUser(me.data, "TABLES_WRITE") && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => setShareOpen(true)}
+              >
+                <Share2 aria-hidden="true" />
+                {shareT("openAction")}
+              </Button>
+            )}
           </div>
         </div>
       </header>

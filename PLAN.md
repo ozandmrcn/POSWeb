@@ -3395,6 +3395,8 @@ Backend Phase 28.
   - 2026-12-25 owner request: one share-code dialog (make/paste, tile preview, tables limited to the open
     area), copy works over plain HTTP, and every reorderable list drags like the floor, without arrow
     buttons (arrow keys still move). Tests written, not run.
+  - 2026-12-25 owner request: the share button needs the list's write permission (`TABLES_WRITE`,
+    `TABLE_AREAS_CREATE`, `CATALOG_WRITE`). UI only: backend export still accepts the read permission.
 
 
 ## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
