@@ -260,6 +260,7 @@
         "sale": "Tezgah veya paket siparişi",
         "body": "{name}",
         "phase": {
+          "NEW": "Yeni sipariş",
           "PREPARING": "Sipariş hazırlanıyor",
           "READY": "Sipariş hazır",
           "SERVED": "Sipariş servis edildi"

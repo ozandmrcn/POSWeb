@@ -18,6 +18,7 @@ import { billTableIds } from "./bill-display";
 import { tableKeys } from "@/features/tables/keys";
 import { requestKeys } from "@/features/requests/keys";
 import {
+  notifyNewOrder,
   notifyNewTableRequest,
   notifyOrderPhase,
 } from "@/features/requests/notifications";
@@ -251,6 +252,7 @@ export function connectBillRealtime({
   const handleBillUpdated = (payload: BillUpdatedPayload) => {
     if (!disposed) {
       reconcileBillUpdated(queryClient, businessId, payload);
+      if (payload.bill?.items) notifyNewOrder(businessId, payload.bill);
     }
   };
 

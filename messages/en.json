@@ -260,6 +260,7 @@
         "sale": "Counter or takeaway order",
         "body": "{name}",
         "phase": {
+          "NEW": "New order",
           "PREPARING": "Order is being prepared",
           "READY": "Order is ready",
           "SERVED": "Order was served"

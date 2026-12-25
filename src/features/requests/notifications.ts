@@ -24,7 +24,8 @@ export interface OrderPhaseNotice {
   billId: string;
   /** Null for a counter or takeaway sale. */
   tableId: string | null;
-  phase: NotifiedOrderPhase;
+  /** `NEW` when items were just ordered; otherwise the phase it moved to. */
+  phase: NotifiedOrderPhase | "NEW";
 }
 
 export type DashboardNotification = {
@@ -104,6 +105,55 @@ export function notifyOrderPhase(
   }
   addDashboardNotification("order-phase", { businessId, order: notice });
   playNotificationSound();
+}
+
+/*
+ * There is no "new order" event: `bill.updated` follows every change. Line ids
+ * are UUIDv7, so they carry their creation time; a line born together with
+ * this update means products were just ordered (a payment or a phase change
+ * finds only older lines). Both times come from the server.
+ */
+const NEW_LINE_WINDOW_MS = 5_000;
+const announcedLines = new Set<string>();
+
+function uuidTime(id: string): number {
+  return /^[\da-f]{8}-[\da-f]{4}-7/i.test(id)
+    ? Number.parseInt(id.slice(0, 8) + id.slice(9, 13), 16)
+    : Number.NaN;
+}
+
+/**
+ * Every device is told, also the one that ordered. The lines of one order
+ * arrive one by one, so they share one notice and one sound.
+ */
+export function notifyNewOrder(businessId: string, bill: Bill): void {
+  if (bill.status !== "OPEN") return;
+  const updatedAt = Date.parse(bill.updatedAt);
+  const fresh = bill.items.filter(
+    (item) =>
+      !announcedLines.has(item.id) &&
+      updatedAt - uuidTime(item.id) < NEW_LINE_WINDOW_MS,
+  );
+  if (fresh.length === 0) return;
+  for (const item of fresh) announcedLines.add(item.id);
+
+  const older = dashboardNotifications.findIndex(
+    (item) => item.order?.billId === bill.id,
+  );
+  const previous = older >= 0 ? dashboardNotifications[older] : undefined;
+  if (older >= 0) dashboardNotifications.splice(older, 1);
+  addDashboardNotification("order-phase", {
+    businessId,
+    order: {
+      billId: bill.id,
+      tableId: (bill.tableId as string | null) ?? null,
+      phase: "NEW",
+    },
+  });
+  const sameOrder =
+    previous?.order?.phase === "NEW" &&
+    Date.now() - previous.createdAt < NEW_LINE_WINDOW_MS;
+  if (!sameOrder) playNotificationSound();
 }
 
 export function notifyNewTableRequest(businessId?: string): void {
