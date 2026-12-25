@@ -3464,6 +3464,8 @@ manifest, splash/install UX, and offline-shell polish.
     requirement, manual checklist) and `tests/e2e/pwa-manifest.spec.ts` (manifest 200 + fields,
     icon 200s, `sw.js` JavaScript MIME + offline fallback, offline navigation serves
     `offline.html`). Manual HTTPS install is the human step; e2e written, not run.
+  - 2026-12-25 owner request (outside the plan): default navbar is Tables, Orders, Requests, Menu,
+    Reports, Settings (Profile stays on the launcher); settings can restore it. Tests written, not run.
 
 ## Phase 29: Requests workspace fixes and approved orders
 

@@ -594,7 +594,8 @@
       "safari": "Safari’de Dosya menüsünden “Dock’a Ekle”yi seçin.",
       "firefox": "Bu tarayıcı uygulama kuramıyor. Siteyi Chrome ya da Edge ile açın.",
       "menu": "Tarayıcı menüsünden “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin. Zaten kuruluysa uygulamayı simgesinden açın."
-    }
+    },
+    "resetNavbar": "Varsayılan menüye dön"
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",

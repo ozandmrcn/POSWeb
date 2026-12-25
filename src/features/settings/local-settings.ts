@@ -50,15 +50,10 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   requestSound: true,
   fiscalDocuments: false,
   fullscreenEnabled: false,
-  navbarApps: [
-    "tables",
-    "orders",
-    "menu",
-    "reports",
-    "requests",
-    "profile",
-    "settings",
-  ],
+  // In the order of a service: floor, orders, requests, then the back office.
+  // With Home in front this is seven links, which fit a 320 px phone without
+  // scrolling. Profile, staff, stock and the rest stay on the launcher.
+  navbarApps: ["tables", "orders", "requests", "menu", "reports", "settings"],
 };
 
 /** Settings is a permanent OS destination and always occupies the final slot. */

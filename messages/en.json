@@ -594,7 +594,8 @@
       "safari": "In Safari choose “Add to Dock” from the File menu.",
       "firefox": "This browser cannot install apps. Open the site in Chrome or Edge.",
       "menu": "Choose “Install app” or “Add to Home screen” in the browser menu. If it is already installed, open it from its icon."
-    }
+    },
+    "resetNavbar": "Restore default navbar"
   },
   "AdminShell": {
     "skipToContent": "Skip to content",

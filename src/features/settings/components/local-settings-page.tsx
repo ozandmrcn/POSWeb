@@ -41,6 +41,7 @@ import {
 } from "@/features/settings/local-settings";
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { InstallAppButton } from "@/features/settings/components/install-app-button";
+import { Button } from "@/components/ui/button";
 import { AreaSettings } from "@/features/tables/components/area-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -288,6 +289,18 @@ export function LocalSettingsPage() {
           onMove={moveApp}
           onMoveByOffset={moveAppByOffset}
         />
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={() =>
+            updateList("navbarApps", [
+              ...DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps,
+            ])
+          }
+        >
+          {t("resetNavbar")}
+        </Button>
       </section>
 
       <AreaSettings />

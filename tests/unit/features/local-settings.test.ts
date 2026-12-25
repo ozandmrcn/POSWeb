@@ -59,4 +59,15 @@ describe("local launcher settings", () => {
     );
     expect(localLauncherCookieString(settings)).toContain("SameSite=Lax");
   });
+
+  it("starts with the service screens, few enough for a 320 px phone", () => {
+    expect(DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps).toEqual([
+      "tables",
+      "orders",
+      "requests",
+      "menu",
+      "reports",
+      "settings",
+    ]);
+  });
 });
