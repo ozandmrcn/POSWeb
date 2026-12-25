@@ -68,14 +68,16 @@ export function useVoidBillTip(options: VoidBillTipHookOptions = {}) {
   return useMutation({
     mutationKey,
     mutationFn,
-    onSuccess: async (data, variables) => {
+    onSuccess: (data, variables) => {
       queryClient.setQueryData(
         billKeys.detail(options.businessId ?? null, variables.billId),
         data,
       );
-      await queryClient.invalidateQueries({
-        queryKey: billKeys.all(options.businessId ?? null),
-      });
     },
+    // Also after a refusal: a conflict means the cached bill is old.
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: billKeys.all(options.businessId ?? null),
+      }),
   });
 }

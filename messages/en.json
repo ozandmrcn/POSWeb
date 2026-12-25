@@ -524,7 +524,10 @@
     "moveUp": "Move {app} up",
     "moveDown": "Move {app} down",
     "quickAccess": {
-      "orders": { "label": "Orders", "description": "Orders" },
+      "orders": {
+        "label": "Orders",
+        "description": "Orders"
+      },
       "tables": {
         "label": "Tables",
         "description": "Open the live floor map."
@@ -2128,10 +2131,14 @@
       "totalKurus": "Total (kurus)",
       "paymentMethod": "Payment method",
       "vatKurus": "VAT (kurus)",
-      "discountKurus": "Discount (kurus)"
+      "discountKurus": "Discount (kurus)",
+      "totalTipKurus": "Total tips (kurus)",
+      "tipKurus": "Tips (kurus)"
     },
     "noDailyData": "No daily report for this date.",
-    "noRangeData": "Select a range to see the report."
+    "noRangeData": "Select a range to see the report.",
+    "totalTips": "Tips",
+    "tipOfMethod": "Tips: {amount}"
   },
   "ReportsHistoryPage": {
     "loading": "Loading history…",
@@ -2231,7 +2238,8 @@
     "actor": "Actor",
     "actorPlaceholder": "Staff member",
     "paymentMethodLabel": "Payment method",
-    "paymentMethodPlaceholder": "All methods"
+    "paymentMethodPlaceholder": "All methods",
+    "tipTotal": "Tips"
   },
   "ShareCodes": {
     "exportAction": "Copy code",
@@ -2542,12 +2550,17 @@
     "addTip": "Add tip",
     "tipAmount": "Tip amount",
     "tipBackspace": "Delete",
-    "tipClear": "Clear",
     "addTipConfirm": "Add tip",
     "backToMethods": "Back to payment types",
     "tipError": "The tip could not be added.",
     "tips": {
-      "title": "Tips"
+      "title": "Tips",
+      "noMethod": "No payment type given",
+      "method": "Tip payment type (optional)",
+      "void": "Void the {amount} tip",
+      "voidTitle": "Void this tip?",
+      "reason": "Reason",
+      "voidConfirm": "Void tip"
     },
     "save": "Save",
     "saving": "Saving…",
@@ -2609,7 +2622,9 @@
       "denied": "You do not have permission to change discounts.",
       "applyError": "The discount could not be applied. Try again.",
       "removeError": "The discount could not be removed. Try again."
-    }
+    },
+    "tipConflict": "The bill changed. It has been reloaded, try again.",
+    "tipBillClosed": "The bill is no longer open."
   },
   "ReportsTabs": {
     "label": "Reports sections",

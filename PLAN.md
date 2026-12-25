@@ -3189,6 +3189,10 @@ in `/reports`. Depends on Backend Phase 24.
     `docs/openapi.json`/schema.d.ts have no tip field (only `totalKurus`/`totalVatKurus`/
     `totalDiscountKurus`). The web client must not reconstruct it. Needs the backend to add
     `tipTotalKurus` (and per-method tip totals) to the report DTOs; then a totals line can be added.
+  - 2026-12-25 review fix: the add-tip answer is the whole bill (the client treated it as one tip),
+    a lost request now replays with the same key, tips can be voided with a reason, the tip type can
+    be chosen, and `/analytics` and bill history show tip totals (backend 24.3 fields declared in
+    `types.ts`; refresh the OpenAPI snapshot later). Tests written, not run.
 
 - [ ] 23.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for tips and reports.
   - Not ticked: tips UI/handlers/unit tests are done (5c879b6, 6865fad) but no tips e2e exists, and

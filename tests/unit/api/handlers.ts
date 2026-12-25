@@ -2176,13 +2176,27 @@ export const handlers = [
         amountKurus?: number;
         method?: string;
       };
-      return HttpResponse.json({
-        id: "tip-new",
-        billId: params.billId,
-        amountKurus: body.amountKurus ?? 0,
-        method: body.method ?? "CASH",
-        createdAt: "2026-01-01T11:30:00.000Z",
-      });
+      // The backend answers the whole bill with the tip on it.
+      return HttpResponse.json(
+        {
+          id: params.billId,
+          status: "OPEN",
+          currency: "TRY",
+          version: 2,
+          items: [],
+          tips: [
+            {
+              id: "tip-new",
+              billId: params.billId,
+              amountKurus: body.amountKurus ?? 0,
+              method: body.method ?? null,
+              createdAt: "2026-01-01T11:30:00.000Z",
+            },
+          ],
+          tipTotalKurus: body.amountKurus ?? 0,
+        },
+        { status: 201 },
+      );
     },
   ),
   http.post(

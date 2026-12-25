@@ -21,6 +21,7 @@ import { PaymentWorkspace } from "@/features/bills/components/payment-workspace"
 import { createQueryClient } from "@/lib/query/create-query-client";
 
 const mockAddTip = { mutateAsync: vi.fn(), isPending: false };
+const mockVoidTip = { mutateAsync: vi.fn(), isPending: false };
 const mockUseMe = vi.fn();
 const mockUseOrderTarget = vi.fn();
 const mockSettle = { mutateAsync: vi.fn(), isPending: false, variables: null };
@@ -52,6 +53,9 @@ vi.mock("@/features/bills/hooks/use-remove-bill-discount", () => ({
 }));
 vi.mock("@/features/bills/hooks/use-add-bill-tip", () => ({
   useAddBillTip: () => mockAddTip,
+}));
+vi.mock("@/features/bills/hooks/use-void-bill-tip", () => ({
+  useVoidBillTip: () => mockVoidTip,
 }));
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({
@@ -172,6 +176,36 @@ describe("PaymentWorkspace tips", () => {
 
     renderWith("tr");
     expect(screen.getByText(/Bahşişler/i)).toBeTruthy();
-    expect(screen.getByText(/500/i)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /bahşişi iptal et/ }),
+    ).toBeTruthy();
+  });
+
+  it("voids a tip only with a reason", async () => {
+    mockUseOrderTarget.mockReturnValue({
+      bill: bill({
+        tipTotalKurus: 500,
+        tips: [{ id: "tip-1", amountKurus: 500, voidedAt: null }],
+      }),
+    });
+
+    renderWith("en");
+    fireEvent.click(screen.getByRole("button", { name: /Void the/ }));
+    const confirm = screen.getByRole("button", { name: "Void tip" });
+    expect((confirm as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Reason" }), {
+      target: { value: "Wrong amount" },
+    });
+    fireEvent.click(confirm);
+
+    await waitFor(() =>
+      expect(mockVoidTip.mutateAsync).toHaveBeenCalledWith({
+        billId: "bill-1",
+        tipId: "tip-1",
+        reason: "Wrong amount",
+        version: 4,
+      }),
+    );
   });
 });

@@ -192,6 +192,18 @@ function BillTotals({ bill, locale }: { bill: Bill; locale: string }) {
           />
         </dd>
       </div>
+      {Boolean(bill.tipTotalKurus) && (
+        <div className="flex items-center justify-between gap-2">
+          <dt className="text-muted-foreground">{t("tipTotal")}</dt>
+          <dd className="font-medium tabular-nums">
+            <Money
+              amountKurus={bill.tipTotalKurus!}
+              currency={bill.currency}
+              locale={locale}
+            />
+          </dd>
+        </div>
+      )}
       {bill.changeDueKurus > 0 && (
         <div className="flex items-center justify-between gap-2">
           <dt className="text-muted-foreground">{t("changeDue")}</dt>

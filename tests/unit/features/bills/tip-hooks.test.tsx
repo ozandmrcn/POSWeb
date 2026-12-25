@@ -77,16 +77,17 @@ const detail = () =>
 describe("useAddBillTip", () => {
   it("sends the amount, method, If-Match and an idempotency key", async () => {
     let captured: { headers: Headers; body: unknown } | undefined;
+    // The backend answers the whole bill, not the new tip.
+    const updated = {
+      ...billFixture,
+      version: 4,
+      tips: [{ id: "tip-new", amountKurus: 500, method: "CASH" }],
+      tipTotalKurus: 500,
+    };
     server.use(
       http.post(`${V1}/bills/${BILL_ID}/tips`, async ({ request }) => {
         captured = { headers: request.headers, body: await request.json() };
-        return HttpResponse.json({
-          id: "tip-new",
-          billId: BILL_ID,
-          amountKurus: 500,
-          method: "CASH",
-          createdAt: "2026-01-01T11:30:00.000Z",
-        });
+        return HttpResponse.json(updated, { status: 201 });
       }),
     );
 
@@ -110,6 +111,27 @@ describe("useAddBillTip", () => {
     expect(
       queryClient.getQueryState(billKeys.list(BUSINESS_ID))?.isInvalidated,
     ).toBe(true);
+  });
+
+  it("repeats a lost request with the same key", async () => {
+    const keys: (string | null)[] = [];
+    server.use(
+      http.post(`${V1}/bills/${BILL_ID}/tips`, ({ request }) => {
+        keys.push(request.headers.get("idempotency-key"));
+        return keys.length === 1
+          ? HttpResponse.error()
+          : HttpResponse.json(billFixture, { status: 201 });
+      }),
+    );
+    const result = render(useAddBillTip);
+    const input = { billId: BILL_ID, amountKurus: 500, version: 3 };
+
+    await act(async () => {
+      await expect(result.current.mutateAsync(input)).rejects.toBeTruthy();
+      await result.current.mutateAsync(input);
+    });
+
+    expect(keys[1]).toBe(keys[0]);
   });
 
   it("refuses a closed bill with BILL_NOT_OPEN", async () => {

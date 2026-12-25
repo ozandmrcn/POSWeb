@@ -524,7 +524,10 @@
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
     "quickAccess": {
-      "orders": { "label": "Siparişler", "description": "Siparişler" },
+      "orders": {
+        "label": "Siparişler",
+        "description": "Siparişler"
+      },
       "tables": {
         "label": "Masalar",
         "description": "Canlı masa planını açın."
@@ -2128,10 +2131,14 @@
       "totalKurus": "Toplam (kuruş)",
       "paymentMethod": "Ödeme yöntemi",
       "vatKurus": "KDV (kuruş)",
-      "discountKurus": "İndirim (kuruş)"
+      "discountKurus": "İndirim (kuruş)",
+      "totalTipKurus": "Toplam bahşiş (kuruş)",
+      "tipKurus": "Bahşiş (kuruş)"
     },
     "noDailyData": "Bu tarihte günlük rapor yok.",
-    "noRangeData": "Aralık seçmeden rapor yok."
+    "noRangeData": "Aralık seçmeden rapor yok.",
+    "totalTips": "Bahşiş",
+    "tipOfMethod": "Bahşiş: {amount}"
   },
   "ReportsHistoryPage": {
     "loading": "Geçmiş yükleniyor…",
@@ -2231,7 +2238,8 @@
     "actor": "Yetkili",
     "actorPlaceholder": "Personel üyesi",
     "paymentMethodLabel": "Ödeme yöntemi",
-    "paymentMethodPlaceholder": "Tüm yöntemler"
+    "paymentMethodPlaceholder": "Tüm yöntemler",
+    "tipTotal": "Bahşiş"
   },
   "ShareCodes": {
     "exportAction": "Kodu kopyala",
@@ -2542,12 +2550,17 @@
     "addTip": "Bahşiş ekle",
     "tipAmount": "Bahşiş tutarı",
     "tipBackspace": "Sil",
-    "tipClear": "Temizle",
     "addTipConfirm": "Bahşiş ekle",
     "backToMethods": "Ödeme tiplerine dön",
     "tipError": "Bahşiş eklenemedi.",
     "tips": {
-      "title": "Bahşişler"
+      "title": "Bahşişler",
+      "noMethod": "Ödeme türü belirtilmedi",
+      "method": "Bahşiş ödeme türü (isteğe bağlı)",
+      "void": "{amount} bahşişi iptal et",
+      "voidTitle": "Bahşiş iptal edilsin mi?",
+      "reason": "İptal nedeni",
+      "voidConfirm": "Bahşişi iptal et"
     },
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
@@ -2609,7 +2622,9 @@
       "denied": "İndirimleri değiştirme izniniz yok.",
       "applyError": "İndirim uygulanamadı. Tekrar deneyin.",
       "removeError": "İndirim kaldırılamadı. Tekrar deneyin."
-    }
+    },
+    "tipConflict": "Hesap değişti. Güncel hali yüklendi, tekrar deneyin.",
+    "tipBillClosed": "Hesap artık açık değil."
   },
   "ReportsTabs": {
     "label": "Rapor bölümleri",

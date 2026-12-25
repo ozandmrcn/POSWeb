@@ -412,10 +412,21 @@ export type ListInvoiceRequestsResponse =
 /* ------------------------------------------------------------------ */
 
 export type DailyProductSales = Schemas["DailyProductSalesDto"];
-export type DailyReport = Schemas["DailyReportDto"];
+/*
+ * Tips in reports (backend 24.3) are newer than the OpenAPI snapshot, so they
+ * are declared here; an older backend simply leaves them out.
+ */
+export type DailyReport = Schemas["DailyReportDto"] & {
+  tipTotalKurus?: number;
+};
 export type BillTypeCount = Schemas["BillTypeCountDto"];
-export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
-export type DailyReportRange = Schemas["DailyReportRangeDto"];
+export type PaymentMethodReport = Schemas["PaymentMethodReportDto"] & {
+  tipTotalKurus?: number;
+};
+export type DailyReportRange = Omit<
+  Schemas["DailyReportRangeDto"],
+  "paymentMethodTotals"
+> & { tipTotalKurus?: number; paymentMethodTotals: PaymentMethodReport[] };
 export type HourlySales = Schemas["HourlySalesDto"];
 export type HourlyBucket = Schemas["HourlyBucketDto"];
 export type MinuteBucket = Schemas["MinuteBucketDto"];
