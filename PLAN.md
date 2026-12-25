@@ -3304,11 +3304,9 @@ Backend Phase 28.
     `ShareCodeImportDialog expectedKind="tables"` (invalidates `["business",id,"tables"]`).
   - `/settings` areas: toolbar `ShareCodeExportButton kind="areas"` + `Paste code` → import areas
     (invalidates `tableAreaKeys.all`). 
-  - `/menu`: toolbar exports `categories`/`products` and two `Paste code` buttons (`pasteCodeCategories`/`pasteCodeProducts`) opening import dialogs (invalidates categories+products keys). (DONE a48d1a4 + follow-up commit)
-  - `/tables` area settings: "Copy code" + "Paste code" (`areas-`).
-  - `/menu`: "Copy code" + "Paste code" for categories (`categories-`) and products (`products-`).
+  - `/menu`: toolbar exports `categories`/`products` and two `Paste code` buttons (`pasteCodeCategories`/`pasteCodeProducts`) opening import dialogs (invalidates categories+products keys).
   - Respect read-only subscription state and each entity's read/write permissions.
-  - Also make the pattern easy to extend later for `stations-` and `roles-`.
+  - Pattern extends to `stations-` and `roles-` later.
 
 - [ ] 27.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for share codes.
   - Add export/preview/import handlers for all 4 kinds in the mock backend.
