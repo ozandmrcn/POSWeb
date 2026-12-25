@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Copy,
   Download,
@@ -43,8 +43,73 @@ function isFeatureDisabled(error: unknown) {
 }
 
 function menuImage(menu: QrMenu): string | null {
-  if (typeof menu.qrImageUrl === "string") return menu.qrImageUrl;
-  return typeof menu.qrImageDataUrl === "string" ? menu.qrImageDataUrl : null;
+  const url = menu.qrImageUrl as unknown;
+  if (typeof url === "string" && url.trim().length > 0) return url;
+  const dataUrl = menu.qrImageDataUrl as unknown;
+  return typeof dataUrl === "string" && dataUrl.trim().length > 0
+    ? dataUrl
+    : null;
+}
+
+const FALLBACK_QR_SIZE = 320;
+
+function GeneratedQrCode({
+  menuUrl,
+  menuPath,
+  alt,
+  fallbackText,
+}: {
+  menuUrl: string | null;
+  menuPath: string;
+  alt: string;
+  fallbackText: string;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const target =
+      menuUrl && menuUrl.trim().length > 0
+        ? menuUrl
+        : `${window.location.origin}${menuPath}`;
+    import("@zxing/browser")
+      .then(({ BrowserQRCodeSvgWriter }) => {
+        if (!active) return;
+        const svg = new BrowserQRCodeSvgWriter().write(
+          target,
+          FALLBACK_QR_SIZE,
+          FALLBACK_QR_SIZE,
+        );
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "100%");
+        svg.setAttribute("aria-hidden", "true");
+        boxRef.current?.replaceChildren(svg);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [menuPath, menuUrl]);
+
+  if (failed) {
+    return (
+      <p className="mt-4 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+        {fallbackText}
+      </p>
+    );
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      role="img"
+      aria-label={alt}
+      className="qr-menu-print-image mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white p-2"
+    />
+  );
 }
 
 async function waitForPrintImages(card: HTMLElement) {
@@ -405,9 +470,14 @@ export function QrMenusPageContent() {
                     className="qr-menu-print-image mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white object-contain p-2"
                   />
                 ) : (
-                  <p className="mt-4 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
-                    {t("noImage")}
-                  </p>
+                  <GeneratedQrCode
+                    menuUrl={
+                      typeof menu.menuUrl === "string" ? menu.menuUrl : null
+                    }
+                    menuPath={menu.menuPath}
+                    alt={t("qrAlt", { name: menu.name })}
+                    fallbackText={t("noImage")}
+                  />
                 )}
                 <a
                   href={
