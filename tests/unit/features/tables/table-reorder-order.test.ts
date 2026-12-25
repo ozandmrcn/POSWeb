@@ -10,6 +10,7 @@ import {
   moveUnit,
   orderUnits,
   tableIdsOf,
+  verticalNeighbor,
 } from "@/features/tables/table-reorder-order";
 import type { Table } from "@/lib/api/types";
 
@@ -83,5 +84,34 @@ describe("tableIdsOf", () => {
       "table-3",
       "table-5",
     ]);
+  });
+});
+
+describe("verticalNeighbor", () => {
+  const box = (key: string, column: number, row: number, columns = 1) => ({
+    key,
+    left: column * 110,
+    top: row * 110,
+    width: columns * 110 - 10,
+    height: 100,
+  });
+  // Two columns: a b / group (both cells) / c d
+  const boxes = [
+    box("a", 0, 0),
+    box("b", 1, 0),
+    box("g", 0, 1, 2),
+    box("c", 0, 2),
+    box("d", 1, 2),
+  ];
+
+  it("takes the tile in the next row that is most in line", () => {
+    expect(verticalNeighbor(boxes, "b", "down")).toBe("g");
+    expect(verticalNeighbor(boxes, "g", "down")).toBe("c");
+    expect(verticalNeighbor(boxes, "d", "up")).toBe("g");
+  });
+
+  it("finds nothing past the first and last rows", () => {
+    expect(verticalNeighbor(boxes, "a", "up")).toBeNull();
+    expect(verticalNeighbor(boxes, "d", "down")).toBeNull();
   });
 });

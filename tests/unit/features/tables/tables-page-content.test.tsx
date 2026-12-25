@@ -752,7 +752,7 @@ describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
 
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
-    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 later" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 right" }));
     fireEvent.click(screen.getByRole("button", { name: "Save order" }));
 
     await waitFor(() =>
@@ -798,7 +798,7 @@ describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
 
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
-    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 later" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 right" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(payloads).toEqual([]);
 
@@ -827,7 +827,7 @@ describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
     });
 
   const tileNames = () =>
-    [...document.querySelectorAll("[data-order-unit] p:first-child")].map(
+    [...document.querySelectorAll("[data-tile-name]")].map(
       (node) => node.textContent,
     );
 
@@ -838,9 +838,16 @@ describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
     expect(screen.queryByRole("button", { name: "Add table" })).toBeNull();
     expect(screen.queryByRole("button", { name: /options/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Table 1,/ })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(
+      "You are in edit mode",
+    );
+    for (const direction of ["up", "down", "left", "right"])
+      expect(
+        screen.getByRole("button", { name: `Move Table 2 ${direction}` }),
+      ).toBeTruthy();
     expect(
       screen.getByRole<HTMLButtonElement>("button", {
-        name: "Move Table 1 earlier",
+        name: "Move Table 1 left",
       }).disabled,
     ).toBe(true);
   });
@@ -857,7 +864,7 @@ describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
     );
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
-    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 later" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 right" }));
     expect(tileNames()).toEqual(["Table 2", "Table 1", "Table 3"]);
     fireEvent.click(screen.getByRole("button", { name: "Save order" }));
 

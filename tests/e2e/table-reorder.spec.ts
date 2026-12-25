@@ -15,8 +15,8 @@ const COPY = {
     editOrder: "Edit order",
     saveOrder: "Save order",
     cancel: "Cancel",
-    moveDown: "Move Table 1 later",
-    moveUp: "Move Table 1 earlier",
+    moveDown: "Move Table 1 right",
+    moveUp: "Move Table 1 left",
     conflict: /changed on another device/,
     original: ["Table 1", "Table 2", "Table 20", "Terrace corner 4"],
     moved: ["Table 2", "Table 1", "Table 20", "Terrace corner 4"],
@@ -116,6 +116,19 @@ test("en a table is dragged onto another one's place", async ({
     page.getByRole("button", { name: COPY.en.editOrder }),
   ).toBeVisible();
   expect(await tableNames(page)).toEqual(COPY.en.moved);
+});
+
+test("en the down arrow moves a table one row", async ({ page }, testInfo) => {
+  const key = `reorder-row-${testInfo.project.name}-${testInfo.retry}`;
+  await signInToFloor(page, "owner", key);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/en/tables");
+  await page.getByRole("button", { name: COPY.en.editOrder }).click();
+  await expect(page.getByText("You are in edit mode")).toBeVisible();
+
+  // Two columns on a phone: one row down is two places later.
+  await page.getByRole("button", { name: "Move Table 1 down" }).click();
+  await expect(page.locator("[data-tile-name]").nth(2)).toHaveText("Table 1");
 });
 
 test("en reorder mode fits the mandatory viewports", async ({

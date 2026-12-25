@@ -1,8 +1,9 @@
 /*
  * Reorder mode of the floor (Web PLAN 21.2). It replaces the floor cards with
  * tiles that only move: nothing here opens a table or its menu, and sales
- * without a table are not part of the order. A tile is dragged by its handle
- * or moved with the arrow buttons; "Save" sends every table id at once.
+ * without a table are not part of the order. A tile is dragged by its name or
+ * moved one place with the four arrows around it (up and down go a row);
+ * "Save" sends every table id at once.
  *
  * The draft is a list of unit keys, not a copy of the tables, so a table that
  * another device adds or removes shows up here without going stale. Mounting
@@ -10,9 +11,22 @@
  */
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, GripVertical } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ArrowRight,
+  GripHorizontal,
+  Move,
+} from "lucide-react";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
@@ -24,6 +38,7 @@ import {
   moveUnit,
   orderUnits,
   tableIdsOf,
+  verticalNeighbor,
   type FloorUnit,
 } from "../table-reorder-order";
 import {
@@ -124,6 +139,24 @@ export function TableReorderMode({
     };
   }, [draggedKey]);
 
+  const moveRow = (
+    event: MouseEvent<HTMLElement>,
+    key: string,
+    direction: "up" | "down",
+  ) => {
+    const boxes = Array.from(
+      event.currentTarget
+        .closest("ul")
+        ?.querySelectorAll<HTMLElement>("[data-order-unit]") ?? [],
+      (tile) => {
+        const { left, top, width, height } = tile.getBoundingClientRect();
+        return { key: tile.dataset.orderUnit!, left, top, width, height };
+      },
+    );
+    const target = verticalNeighbor(boxes, key, direction);
+    if (target) move(key, target);
+  };
+
   const startDrag = (unit: FloorUnit, event: PointerEvent) => {
     if (event.button !== 0 || reorder.isPending) return;
     event.preventDefault();
@@ -154,10 +187,22 @@ export function TableReorderMode({
 
   return (
     <div data-table-reorder>
-      <h3 className="text-base font-semibold">{t("orderModeTitle")}</h3>
-      <p className="mb-3 text-sm text-muted-foreground sm:text-base">
-        {t("orderModeBody")}
-      </p>
+      {/* The mode changes what a tap does, so it says so in plain sight. */}
+      <div
+        role="status"
+        className="mb-3 flex items-start gap-3 rounded-2xl border-2 border-primary bg-primary/10 p-3"
+      >
+        <Move
+          aria-hidden="true"
+          className="mt-0.5 size-6 shrink-0 text-primary"
+        />
+        <div className="min-w-0">
+          <p className="text-base font-semibold">{t("orderModeTitle")}</p>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            {t("orderModeBody")}
+          </p>
+        </div>
+      </div>
 
       <ul className={floorGridClassName}>
         {visible.map((unit, index) => {
@@ -165,63 +210,94 @@ export function TableReorderMode({
           const occupied = unit.members.some((table) =>
             occupiedTableIds.has(table.id),
           );
+          const first = index === 0;
+          const last = index === visible.length - 1;
+          const arrow = (
+            labelKey: "moveUp" | "moveDown" | "moveLeft" | "moveRight",
+            Icon: typeof ArrowUp,
+            disabled: boolean,
+            onClick: (event: MouseEvent<HTMLElement>) => void,
+            place: string,
+          ) => (
+            <Button
+              type="button"
+              variant="outline"
+              aria-label={t(labelKey, { name })}
+              disabled={disabled || reorder.isPending}
+              className={cn("size-11 bg-card", place)}
+              onClick={onClick}
+            >
+              <Icon aria-hidden="true" />
+            </Button>
+          );
           return (
             <li
               key={unit.key}
               data-order-unit={unit.key}
               style={unit.isGroup ? groupSpans(unit.members.length) : undefined}
               className={cn(
-                "flex min-w-0 flex-col justify-between gap-2 rounded-2xl border p-2",
+                // A narrow card has no room for three targets in a row: the
+                // arrows sit in its corners there, and on its edges from `sm`.
+                "grid min-w-0 grid-cols-2 grid-rows-[auto_1fr_auto] gap-2 rounded-2xl border-2 border-dashed p-1.5 [grid-template-areas:'up_down'_'name_name'_'left_right']",
+                "sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-1 sm:[grid-template-areas:'._up_.'_'left_name_right'_'._down_.']",
                 unit.isGroup && groupCellClassName,
                 occupied
-                  ? "border-status-occupied/50 bg-status-occupied/10"
-                  : "bg-background",
-                draggedKey === unit.key && "ring-2 ring-primary",
+                  ? "border-status-occupied/60 bg-status-occupied/10"
+                  : "border-primary/40 bg-background",
+                draggedKey === unit.key && "border-solid ring-2 ring-primary",
               )}
             >
-              <div className="flex min-w-0 items-start gap-1">
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-3 font-heading text-base leading-tight font-semibold break-words">
-                    {name}
-                  </p>
-                  {occupied && (
-                    <p className="mt-1 truncate text-sm text-muted-foreground">
-                      {t("occupied")}
-                    </p>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  aria-label={t("dragTable", { name })}
-                  title={t("dragTable", { name })}
-                  onPointerDown={(event) => startDrag(unit, event)}
-                  className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+              {arrow(
+                "moveUp",
+                ArrowUp,
+                first,
+                (event) => moveRow(event, unit.key, "up"),
+                "[grid-area:up] justify-self-start sm:justify-self-center",
+              )}
+              {arrow(
+                "moveDown",
+                ArrowDown,
+                last,
+                (event) => moveRow(event, unit.key, "down"),
+                "[grid-area:down] justify-self-end sm:justify-self-center",
+              )}
+              {arrow(
+                "moveLeft",
+                ArrowLeft,
+                first,
+                () => move(unit.key, visible[index - 1]!.key),
+                "[grid-area:left] justify-self-start self-center",
+              )}
+              {arrow(
+                "moveRight",
+                ArrowRight,
+                last,
+                () => move(unit.key, visible[index + 1]!.key),
+                "[grid-area:right] justify-self-end self-center",
+              )}
+              <button
+                type="button"
+                aria-label={t("dragTable", { name })}
+                title={t("dragTable", { name })}
+                onPointerDown={(event) => startDrag(unit, event)}
+                className="flex min-h-11 min-w-0 cursor-grab touch-none flex-col items-center justify-center rounded-xl text-center [grid-area:name] focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+              >
+                <GripHorizontal
+                  aria-hidden="true"
+                  className="size-4 text-muted-foreground"
+                />
+                <span
+                  data-tile-name
+                  className="line-clamp-3 max-w-full font-heading text-base leading-tight font-semibold break-words"
                 >
-                  <GripVertical aria-hidden="true" className="size-5" />
-                </button>
-              </div>
-              <div className="flex justify-between gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-label={t("moveEarlier", { name })}
-                  disabled={index === 0 || reorder.isPending}
-                  className="min-h-11 min-w-11"
-                  onClick={() => move(unit.key, visible[index - 1]!.key)}
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-label={t("moveLater", { name })}
-                  disabled={index === visible.length - 1 || reorder.isPending}
-                  className="min-h-11 min-w-11"
-                  onClick={() => move(unit.key, visible[index + 1]!.key)}
-                >
-                  <ChevronRight aria-hidden="true" />
-                </Button>
-              </div>
+                  {name}
+                </span>
+                {occupied && (
+                  <span className="text-sm text-muted-foreground">
+                    {t("occupied")}
+                  </span>
+                )}
+              </button>
             </li>
           );
         })}

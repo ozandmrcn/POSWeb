@@ -81,3 +81,39 @@ export function moveUnit(
 export function tableIdsOf(units: readonly FloorUnit[]): string[] {
   return units.flatMap((unit) => unit.members.map((table) => table.id));
 }
+
+/** Where a tile is on screen. */
+export interface TileBox {
+  key: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The tile above or below `key`: in the nearest row on that side, the one most
+ * in line with it. Measured, not counted, because linked tables span several
+ * cells and the grid fills the gaps they leave. Null on the first or last row.
+ */
+export function verticalNeighbor(
+  boxes: readonly TileBox[],
+  key: string,
+  direction: "up" | "down",
+): string | null {
+  const own = boxes.find((box) => box.key === key);
+  if (!own) return null;
+  const centerX = (box: TileBox) => box.left + box.width / 2;
+  // How far a tile starts beyond this one; a pixel of rounding is no new row.
+  const distance = (box: TileBox) =>
+    direction === "up"
+      ? own.top - (box.top + box.height)
+      : box.top - (own.top + own.height);
+  const beyond = boxes.filter((box) => box !== own && distance(box) > -1);
+  beyond.sort(
+    (a, b) =>
+      Math.round(distance(a)) - Math.round(distance(b)) ||
+      Math.abs(centerX(a) - centerX(own)) - Math.abs(centerX(b) - centerX(own)),
+  );
+  return beyond[0]?.key ?? null;
+}
