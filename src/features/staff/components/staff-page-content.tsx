@@ -87,6 +87,18 @@ function getStaffErrorKey(error: unknown, action: "role" | "status"): string {
   return "generic";
 }
 
+/* List order: owner, manager, waiter, cashier, then custom roles. */
+const ROLE_RANK: Record<StaffMember["role"], number> = {
+  OWNER: 0,
+  MANAGER: 1,
+  WAITER: 2,
+  CASHIER: 3,
+};
+
+function roleRank(member: StaffMember): number {
+  return getCustomRoleId(member.customRoleId) ? 4 : ROLE_RANK[member.role];
+}
+
 interface CustomRoleOption {
   customRoleId: string;
   customRoleName: string;
@@ -167,9 +179,10 @@ export function StaffPageContent() {
     );
   }
 
-  // Active members first; the server's order is kept within each group.
+  // Active members first, then by role; ties keep the server's order.
   const staff = [...(list.data?.data ?? [])].sort(
-    (a, b) => Number(b.isActive) - Number(a.isActive),
+    (a, b) =>
+      Number(b.isActive) - Number(a.isActive) || roleRank(a) - roleRank(b),
   );
   const confirmMember = staff.find(
     (member) => member.id === (deactivateConfirmId ?? reactivateConfirmId),

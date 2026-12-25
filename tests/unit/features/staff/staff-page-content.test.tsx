@@ -310,4 +310,37 @@ describe("StaffPageContent basic behavior", () => {
     expect(rows[1].textContent).toContain("Current Waiter");
     expect(rows[2].textContent).toContain("Former Waiter");
   });
+
+  it("orders members by role, with custom roles last", () => {
+    const member = (name: string, role: string, customRoleId?: string) => ({
+      id: name,
+      name,
+      email: `${name.length}-${role}@example.test`,
+      role,
+      customRoleId: customRoleId ?? null,
+      isActive: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    });
+    mockUseListStaffMembers.mockReturnValue({
+      data: {
+        data: [
+          member("Custom One", "WAITER", "role-1"),
+          member("Till One", "CASHIER"),
+          member("Floor One", "WAITER"),
+          member("Manager One", "MANAGER"),
+          member("Owner One", "OWNER"),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isSuccess: true,
+      refetch: vi.fn(),
+    });
+    renderPage();
+
+    const names = ["Owner", "Manager", "Floor", "Till", "Custom"];
+    const rows = screen.getAllByRole("row").slice(1);
+    names.forEach((name, index) => {
+      expect(rows[index].textContent).toContain(`${name} One`);
+    });
+  });
 });
