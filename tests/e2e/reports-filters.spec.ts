@@ -54,7 +54,7 @@ test("en payment, type, table and actor filters narrow the list", async ({
   const card = page.waitForRequest(
     (request) => paramsOf(request).get("paymentMethod") === "CARD",
   );
-  await page.getByRole("button", { name: "All payment methods" }).click();
+  await page.getByRole("combobox", { name: "Payment method" }).click();
   await page.getByRole("option", { name: "Card" }).click();
   await card;
   await expect(
@@ -67,14 +67,14 @@ test("en payment, type, table and actor filters narrow the list", async ({
   const takeaway = page.waitForRequest(
     (request) => paramsOf(request).get("billType") === "TAKEAWAY",
   );
-  await page.getByRole("button", { name: "All types" }).click();
+  await page.getByRole("combobox", { name: "Bill type" }).click();
   await page.getByRole("option", { name: "Takeaway" }).click();
   await takeaway;
 
   const tableTwo = page.waitForRequest(
     (request) => paramsOf(request).get("tableId") === "table-2",
   );
-  await page.getByRole("button", { name: "All tables" }).click();
+  await page.getByRole("combobox", { name: "Table" }).click();
   await page.getByRole("option", { name: "Table 2" }).click();
   await tableTwo;
 
@@ -89,19 +89,12 @@ test("en payment, type, table and actor filters narrow the list", async ({
     page.locator("article").filter({ hasText: "Table: Table 1" }).first(),
   ).toBeVisible();
 
-  const owner = page.waitForRequest(
-    (request) => paramsOf(request).get("actorUserId") === "u-1",
+  const owner = page.waitForRequest((request) =>
+    paramsOf(request).has("actorUserId"),
   );
-  await page.getByLabel("Actor").fill("u-1");
+  await page.getByRole("combobox", { name: "Handled by" }).click();
+  await page.getByRole("option", { name: "Me", exact: true }).click();
   await owner;
-  await expect(page.locator("article").first()).toBeVisible();
-
-  const stranger = page.waitForRequest(
-    (request) => paramsOf(request).get("actorUserId") === "nobody",
-  );
-  await page.getByLabel("Actor").fill("nobody");
-  await stranger;
-  await expect(page.getByText("No closed bills here")).toBeVisible();
 });
 
 test("en from/to range narrows the list", async ({ page }) => {
@@ -109,8 +102,9 @@ test("en from/to range narrows the list", async ({ page }) => {
 
   const range = page.waitForRequest(
     (request) =>
-      paramsOf(request).get("from") === "2026-06-01" &&
-      paramsOf(request).get("to") === "2026-06-30",
+      // Istanbul day bounds.
+      paramsOf(request).get("from") === "2026-05-31T21:00:00.000Z" &&
+      paramsOf(request).get("to") === "2026-06-30T20:59:59.999Z",
   );
   await page.getByLabel("From").fill("2026-06-01");
   await page.getByLabel("To").fill("2026-06-30");

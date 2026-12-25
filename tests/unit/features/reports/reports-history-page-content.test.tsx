@@ -28,6 +28,12 @@ const mockListReceiptsForBill = vi.fn();
 const mockReprintReceipt = vi.fn();
 const mockUseMe = vi.fn();
 
+vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
+  useListStaffMembers: () => ({
+    data: { data: [{ id: "user-2", name: "Ayşe" }] },
+  }),
+}));
+
 vi.mock("@/features/bills/hooks/use-list-bills", () => ({
   useListBills: (options: unknown) => mockListBills(options),
 }));
@@ -546,6 +552,46 @@ describe("ReportsHistoryPageContent", () => {
             (o as { billType?: string }).billType === undefined,
         ),
       ).toBe(true),
+    );
+  });
+
+  it("sends a single day as its first and last instant", async () => {
+    mockListBills.mockReturnValue(closedPage);
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+    for (const label of ["From", "To"]) {
+      fireEvent.change(screen.getByLabelText(label), {
+        target: { value: "2026-06-01" },
+      });
+    }
+
+    await waitFor(() =>
+      expect(mockListBills).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          from: "2026-05-31T21:00:00.000Z",
+          to: "2026-06-01T20:59:59.999Z",
+        }),
+      ),
+    );
+  });
+
+  it("lets the owner pick who handled the bill, by name", async () => {
+    mockListBills.mockReturnValue(closedPage);
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({
+      data: { businessId: "biz-1", userId: "user-1", userRole: "OWNER" },
+    });
+
+    renderHistory("en", enMessages);
+    fireEvent.click(screen.getByRole("combobox", { name: /Handled by/ }));
+    fireEvent.click(screen.getByText("Ayşe"));
+
+    await waitFor(() =>
+      expect(mockListBills).toHaveBeenLastCalledWith(
+        expect.objectContaining({ actorUserId: "user-2" }),
+      ),
     );
   });
 });

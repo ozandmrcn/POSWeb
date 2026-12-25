@@ -2049,8 +2049,11 @@ const server = createServer(async (request, response) => {
       .filter((bill) => {
         const value = bill[dateField];
         if (!value) return false;
-        const day = value.slice(0, 10);
-        return (!from || day >= from) && (!to || day <= to);
+        // The client sends instants, like the real backend takes them.
+        const at = Date.parse(value);
+        return (
+          (!from || at >= Date.parse(from)) && (!to || at <= Date.parse(to))
+        );
       })
       .sort((a, b) => {
         const left = a[dateField] ?? "";

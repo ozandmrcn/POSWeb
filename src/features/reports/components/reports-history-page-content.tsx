@@ -19,21 +19,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import {
+  DEFAULT_HISTORY_FILTERS,
+  HistoryFilters,
+  type HistoryFilterValues,
+} from "./history-filters";
+import { useListStaffMembers } from "@/features/staff/hooks/staff-profile-hooks";
+import { businessDayBounds } from "@/lib/dates/business-date";
 import { useLocale, useTranslations } from "next-intl";
 import { Ban, ReceiptText } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
-import { Input } from "@/components/ui/input";
 import { Money } from "@/components/money";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { BillAuditLog } from "@/features/bills/components/bill-audit-log";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
@@ -51,8 +50,6 @@ import type {
 } from "@/lib/api/types";
 
 const HISTORY_PAGE_LIMIT = 20;
-
-type HistoryStatus = "CLOSED" | "CANCELLED";
 
 interface HistoryState {
   cursor: string | undefined;
@@ -745,45 +742,55 @@ export function ReportsHistoryPageContent() {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
 
-  const [statusFilter, setStatusFilter] = useState<HistoryStatus>("CLOSED");
-  const [sortFilter, setSortFilter] = useState<"newest" | "oldest">("newest");
-  const [dateFieldFilter, setDateFieldFilter] = useState<
-    "openedAt" | "closedAt"
-  >("closedAt");
-  const [fromFilter, setFromFilter] = useState<string | undefined>(undefined);
-  const [toFilter, setToFilter] = useState<string | undefined>(undefined);
-  const [actorFilter, setActorFilter] = useState<string | undefined>(undefined);
-  const [paymentMethodFilter, setPaymentMethodFilter] = useState<
-    "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER" | undefined
-  >(undefined);
-  const [billTypeFilter, setBillTypeFilter] = useState<
-    "DINE_IN" | "TAKEAWAY" | "COUNTER" | undefined
-  >(undefined);
-  const [tableIdFilter, setTableIdFilter] = useState<string | undefined>(
-    undefined,
+  const [filters, setFilters] = useState<HistoryFilterValues>(
+    DEFAULT_HISTORY_FILTERS,
   );
-
   const [historyState, dispatch] = useReducer(historyReducer, {
     cursor: undefined,
     bills: [],
     expandedId: null,
   });
 
+  // The backend takes instants, so a chosen day is sent as its first and last
+  // moment in the business timezone. A date alone would mean midnight only.
+  const from = filters.from
+    ? businessDayBounds(filters.from)?.start
+    : undefined;
+  const to = filters.to ? businessDayBounds(filters.to)?.end : undefined;
+  const rangeInvalid = Boolean(from && to && from > to);
+
   const billsQuery = useListBills({
     businessId,
-    status: statusFilter,
-    sort: sortFilter,
-    dateField: dateFieldFilter,
-    from: fromFilter,
-    to: toFilter,
-    actorUserId: actorFilter,
-    paymentMethod: paymentMethodFilter,
-    billType: billTypeFilter,
-    tableId: tableIdFilter,
+    status: filters.status,
+    sort: filters.sort,
+    dateField: filters.dateField,
+    from,
+    to,
+    actorUserId: filters.actorUserId,
+    paymentMethod: filters.paymentMethod,
+    billType: filters.billType,
+    tableId: filters.tableId,
     cursor: historyState.cursor,
     limit: HISTORY_PAGE_LIMIT,
-    enabled: Boolean(businessId),
+    enabled: Boolean(businessId) && !rangeInvalid,
   });
+
+  // Only the owner may list the staff; the owner is not in that list.
+  const isOwner = me.data?.userRole === "OWNER";
+  const staff = useListStaffMembers({
+    businessId,
+    limit: 100,
+    enabled: Boolean(businessId) && isOwner,
+  });
+  const people =
+    isOwner && me.data
+      ? [
+          { value: me.data.userId, label: t("actorMe") },
+          ...(staff.data?.data ?? [])
+            .filter((member) => member.id !== me.data.userId)
+            .map((member) => ({ value: member.id, label: member.name })),
+        ]
+      : null;
 
   const tables = useListTables({
     businessId,
@@ -801,22 +808,6 @@ export function ReportsHistoryPageContent() {
     [tables.data?.data],
   );
 
-  // Reset the cursor and accumulated rows whenever the status or any filter
-  // changes so the next page never mixes different filter results.
-  useEffect(() => {
-    dispatch({ type: "RESET" });
-  }, [
-    statusFilter,
-    sortFilter,
-    dateFieldFilter,
-    fromFilter,
-    toFilter,
-    actorFilter,
-    paymentMethodFilter,
-    billTypeFilter,
-    tableIdFilter,
-  ]);
-
   useEffect(() => {
     if (!billsQuery.data) return;
     if (!historyState.cursor) {
@@ -826,18 +817,8 @@ export function ReportsHistoryPageContent() {
     }
   }, [billsQuery.data, historyState.cursor]);
 
-  // The server orders pages, but the screen promises chronological history, so
-  // the accumulated list is always rendered newest-close first regardless of
-  // the order pages arrive in.
-  const orderedBills = useMemo(
-    () =>
-      [...historyState.bills].sort(
-        (a, b) =>
-          new Date(billTimestamp(b)).getTime() -
-          new Date(billTimestamp(a)).getTime(),
-      ),
-    [historyState.bills],
-  );
+  // Rows keep the server's order, so "Load more" only ever adds below.
+  const orderedBills = rangeInvalid ? [] : historyState.bills;
 
   const hasMore = Boolean(
     billsQuery.data?.meta.hasMore && billsQuery.data.meta.nextCursor,
@@ -855,72 +836,26 @@ export function ReportsHistoryPageContent() {
     dispatch({ type: "TOGGLE_EXPANDED", billId });
   }, []);
 
-  const hasAnyFilter = useMemo(
-    () =>
-      statusFilter !== "CLOSED" ||
-      sortFilter !== "newest" ||
-      dateFieldFilter !== "closedAt" ||
-      Boolean(fromFilter) ||
-      Boolean(toFilter) ||
-      Boolean(actorFilter) ||
-      Boolean(paymentMethodFilter) ||
-      Boolean(billTypeFilter) ||
-      Boolean(tableIdFilter),
-    [
-      statusFilter,
-      sortFilter,
-      dateFieldFilter,
-      fromFilter,
-      toFilter,
-      actorFilter,
-      paymentMethodFilter,
-      billTypeFilter,
-      tableIdFilter,
-    ],
-  );
-
-  const handleClearFilters = useCallback(() => {
-    setStatusFilter("CLOSED");
-    setSortFilter("newest");
-    setDateFieldFilter("closedAt");
-    setFromFilter(undefined);
-    setToFilter(undefined);
-    setActorFilter(undefined);
-    setPaymentMethodFilter(undefined);
-    setBillTypeFilter(undefined);
-    setTableIdFilter(undefined);
+  // Paging restarts in the same update as the filter, so a request never mixes
+  // an old cursor with new filters. Choosing the current value does nothing.
+  const changeFilters = (patch: Partial<HistoryFilterValues>) => {
+    const next = { ...filters, ...patch };
+    const keys = Object.keys(patch) as Array<keyof HistoryFilterValues>;
+    if (keys.every((key) => next[key] === filters[key])) return;
+    setFilters(next);
     dispatch({ type: "RESET" });
-  }, []);
+  };
 
-  if (isInitialLoading) {
-    return (
-      <main
-        data-reports-history="true"
-        className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
-      >
-        <PosOsLoader label={t("loading")} />
-      </main>
-    );
-  }
-
-  if (billsQuery.isError) {
-    return (
-      <main
-        data-reports-history="true"
-        className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
-      >
-        <Banner
-          variant="error"
-          title={t("errorTitle")}
-          description={t("errorBody")}
-        >
-          <Button type="button" onClick={() => void billsQuery.refetch()}>
-            {t("retry")}
-          </Button>
-        </Banner>
-      </main>
-    );
-  }
+  const clearFilters = () =>
+    changeFilters({
+      ...DEFAULT_HISTORY_FILTERS,
+      from: undefined,
+      to: undefined,
+      actorUserId: undefined,
+      paymentMethod: undefined,
+      billType: undefined,
+      tableId: undefined,
+    });
 
   return (
     <main
@@ -941,228 +876,49 @@ export function ReportsHistoryPageContent() {
         </p>
       </header>
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          role="group"
-          aria-label={t("statusLabel")}
-          className="inline-flex w-full overflow-hidden rounded-2xl border bg-card p-1 shadow-sm sm:w-auto"
-        >
-          {(["CLOSED", "CANCELLED"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={statusFilter === value}
-              onClick={() => setStatusFilter(value)}
-              className="min-h-11 flex-1 rounded-xl px-4 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:flex-none"
-            >
-              {value === "CLOSED" ? t("statusClosed") : t("statusCancelled")}
-            </button>
-          ))}
-        </div>
-        <div className="mt-3 sm:mt-0 flex flex-wrap items-center gap-2 sm:gap-3">
-          <div
-            role="group"
-            aria-label={t("sortLabel")}
-            className="inline-flex overflow-hidden rounded-xl border bg-card p-1 shadow-sm"
-          >
-            {(["newest", "oldest"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={sortFilter === value}
-                onClick={() => setSortFilter(value)}
-                className="min-h-10 rounded-lg px-3 text-xs font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground whitespace-nowrap"
-              >
-                {value === "newest" ? t("sortNewest") : t("sortOldest")}
-              </button>
-            ))}
-          </div>
-          <div
-            role="group"
-            aria-label={t("dateFieldLabel")}
-            className="inline-flex overflow-hidden rounded-xl border bg-card p-1 shadow-sm"
-          >
-            {(["openedAt", "closedAt"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={dateFieldFilter === value}
-                onClick={() => setDateFieldFilter(value)}
-                className="min-h-10 rounded-lg px-3 text-xs font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground whitespace-nowrap"
-              >
-                {value === "openedAt"
-                  ? t("dateFieldOpened")
-                  : t("dateFieldClosed")}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <label
-              htmlFor="from-filter"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("from")}
-            </label>
-            <Input
-              id="from-filter"
-              type="date"
-              value={fromFilter ?? ""}
-              onChange={(event) =>
-                setFromFilter(event.target.value || undefined)
-              }
-              className="w-32 sm:w-40 h-9 text-sm"
-            />
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <label
-              htmlFor="to-filter"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("to")}
-            </label>
-            <Input
-              id="to-filter"
-              type="date"
-              value={toFilter ?? ""}
-              onChange={(event) => setToFilter(event.target.value || undefined)}
-              className="w-32 sm:w-40 h-9 text-sm"
-            />
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <label
-              htmlFor="actor-filter"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("actor")}
-            </label>
-            <Input
-              id="actor-filter"
-              type="text"
-              placeholder={t("actorPlaceholder")}
-              value={actorFilter ?? ""}
-              onChange={(event) =>
-                setActorFilter(event.target.value || undefined)
-              }
-              className="w-32 sm:w-48 h-9 text-sm"
-            />
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <label
-              htmlFor="payment-method-filter"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("paymentMethodLabel")}
-            </label>
-            <Select
-              id="payment-method-filter"
-              onValueChange={(value) =>
-                setPaymentMethodFilter(
-                  value === undefined || value === null
-                    ? undefined
-                    : (value as "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER"),
-                )
-              }
-            >
-              <SelectTrigger className="h-9 w-32 sm:w-48 text-sm">
-                <SelectValue placeholder={t("paymentMethodPlaceholder")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="CASH">{t("paymentMethod.cash")}</SelectItem>
-                <SelectItem value="CARD">{t("paymentMethod.card")}</SelectItem>
-                <SelectItem value="MEAL_VOUCHER">
-                  {t("paymentMethod.mealVoucher")}
-                </SelectItem>
-                <SelectItem value="OTHER">
-                  {t("paymentMethod.other")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <label
-              htmlFor="bill-type-filter"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("billTypeLabel")}
-            </label>
-            <Select
-              id="bill-type-filter"
-              onValueChange={(value) =>
-                setBillTypeFilter(
-                  value === undefined || value === null
-                    ? undefined
-                    : (value as "DINE_IN" | "TAKEAWAY" | "COUNTER"),
-                )
-              }
-            >
-              <SelectTrigger className="h-9 w-32 sm:w-48 text-sm">
-                <SelectValue placeholder={t("billTypePlaceholder")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="DINE_IN">{t("billType.dineIn")}</SelectItem>
-                <SelectItem value="TAKEAWAY">
-                  {t("billType.takeaway")}
-                </SelectItem>
-                <SelectItem value="COUNTER">{t("billType.counter")}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            <label
-              htmlFor="table-filter"
-              className="text-xs font-medium text-muted-foreground"
-            >
-              {t("tableLabel")}
-            </label>
-            <Select
-              id="table-filter"
-              onValueChange={(value) =>
-                setTableIdFilter(
-                  value === undefined || value === null
-                    ? undefined
-                    : (value as string),
-                )
-              }
-            >
-              <SelectTrigger className="h-9 w-32 sm:w-48 text-sm">
-                <SelectValue placeholder={t("tablePlaceholder")} />
-              </SelectTrigger>
-              <SelectContent>
-                {(tables.data?.data ?? []).map((table) => (
-                  <SelectItem key={table.id} value={table.id}>
-                    {table.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {hasAnyFilter && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleClearFilters}
-            >
-              {t("clearFilters")}
-            </Button>
-          )}
-        </div>
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("resultsCount", { count: orderedBills.length })}
-        </p>
-      </div>
+      <HistoryFilters
+        values={filters}
+        tables={(tables.data?.data ?? []).map((table) => ({
+          value: table.id,
+          label: table.name,
+        }))}
+        people={people}
+        onChange={changeFilters}
+        onClear={clearFilters}
+      />
+      <p className="mt-3 text-sm text-muted-foreground" role="status">
+        {t("resultsCount", { count: orderedBills.length })}
+      </p>
 
       <section className="mt-4 space-y-3" aria-label={t("title")}>
-        {orderedBills.length === 0 ? (
+        {rangeInvalid ? (
+          <Banner
+            variant="error"
+            title={t("rangeInvalidTitle")}
+            description={t("rangeInvalidBody")}
+          />
+        ) : billsQuery.isError ? (
+          <Banner
+            variant="error"
+            title={t("errorTitle")}
+            description={t("errorBody")}
+          >
+            <Button type="button" onClick={() => void billsQuery.refetch()}>
+              {t("retry")}
+            </Button>
+          </Banner>
+        ) : isInitialLoading ? (
+          <PosOsLoader label={t("loading")} />
+        ) : orderedBills.length === 0 ? (
           <EmptyState
-            icon={statusFilter === "CLOSED" ? ReceiptText : Ban}
+            icon={filters.status === "CLOSED" ? ReceiptText : Ban}
             title={
-              statusFilter === "CLOSED"
+              filters.status === "CLOSED"
                 ? t("emptyTitle")
                 : t("emptyCancelledTitle")
             }
             description={
-              statusFilter === "CLOSED"
+              filters.status === "CLOSED"
                 ? t("emptyDescription")
                 : t("emptyCancelledDescription")
             }
@@ -1252,7 +1008,7 @@ export function ReportsHistoryPageContent() {
         )}
       </section>
 
-      {hasMore && (
+      {(hasMore || (historyState.cursor && billsQuery.isFetching)) && (
         <div className="mt-4 flex justify-center">
           <Button
             type="button"

@@ -2235,11 +2235,18 @@
     "clearFilters": "Clear filters",
     "from": "From",
     "to": "To",
-    "actor": "Actor",
-    "actorPlaceholder": "Staff member",
+    "actor": "Handled by",
+    "actorPlaceholder": "Everyone",
     "paymentMethodLabel": "Payment method",
     "paymentMethodPlaceholder": "All methods",
-    "tipTotal": "Tips"
+    "tipTotal": "Tips",
+    "filters": "Filters",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "lastWeek": "Last 7 days",
+    "actorMe": "Me",
+    "rangeInvalidTitle": "Invalid date range",
+    "rangeInvalidBody": "The start day cannot be after the end day."
   },
   "ShareCodes": {
     "exportAction": "Copy code",

@@ -3291,6 +3291,10 @@ table) to `/reports`, request newest-first ordering so the latest events appear 
   - Support `order`/`sort=desc`, `actorUserId`, `paymentMethod`, and `dateField` in the mock backend.
   - Cover newest bill appearing at top, "Load more" loading older bills below, single-day and
     date-range filtering, user ("who did it") filtering, clearing filters, and 320 px / tablet views.
+  - 2026-12-25 review fix: from/to now go as the business day's first and last instant (a bare date
+    matched midnight only); the free-text actor box became an owner-only staff select; selects show
+    names and can be cleared; rows keep server order; filters stay during loading/errors; added date
+    presets and a phone filter toggle. Tests written, not run.
 
 ## Phase 26: Manager role (`MANAGER`) and custom role management UI
 
