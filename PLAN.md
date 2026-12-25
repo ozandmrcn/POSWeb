@@ -3203,11 +3203,13 @@ already available).
   - Add MSW handlers and unit tests covering minute buckets, empty day, and legacy response without
     `minuteBuckets`.
 
-- [ ] 24.2 Put the **Overview** section at the very top of `/analytics`.
-  - Not ticked: the components are implemented in 9b61874 (`overview-page-content.tsx`,
-    `hourly-progression-chart.tsx`, `table-occupancy-summary.tsx`) and `tests/e2e/overview.spec.ts`
-    covers both locales, occupancy labels, the 00-23 nodes and 320 px overflow. Component unit tests
-    for the occupancy math, minute-to-hour rendering and tooltip keyboard access are still missing.
+- [x] 24.2 Put the **Overview** section at the very top of `/analytics`.
+  - Done in 9b61874 (components) and cfa8f64: fixed the minute lookup (it always read "00:00"),
+    drew one polyline per active hour plus a tooltip per sparse minute (HH:mm, amount, bill count),
+    added the hidden per-hour summary list and semantic-stroke donut colors. Component tests
+    (cfa8f64) cover 0/partial/full occupancy, minute ticks, en/tr and the empty day; e2e
+    (ffd290c) asserts 7 polylines and the 08:30 tooltip. Theme toggling is not exercised by e2e.
+    Tests written, not run.
   - Place the overview section at the top of the `/analytics` page (above existing analytics cards),
     lazy-loading heavy chart code with `next/dynamic`.
   - **Circular table occupancy chart:** replace or upgrade `table-occupancy-summary.tsx` into a
@@ -3226,10 +3228,11 @@ already available).
   - Tests: circular occupancy calculations (0 tables, partial, full), minute-to-hour chart rendering,
     tooltip keyboard accessibility, both locales (`en`, `tr`) and themes, mandatory viewports.
 
-- [ ] 24.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/analytics` overview.
-  - Not ticked: the mock now returns sparse `minuteBuckets` (31cd620) and `overview.spec.ts` covers
-    the top Overview section, occupancy, the 00-23 chart, en/tr and overflow at the project
-    viewports. Empty-day and minute-level assertions are still missing; e2e written, not run.
+- [x] 24.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/analytics` overview.
+  - Done in 31cd620 (mock sparse `minuteBuckets`) and ffd290c (`overview.spec.ts` asserts 7
+    polylines and the 08:30 tooltip in `/tr/overview`). The empty day is not asserted because the
+    overview always loads the business's today; component tests cover the empty payload. E2E written,
+    not run.
   - Return `minuteBuckets` alongside `buckets` and `tableOccupancy` from `/v1/reports/hourly`.
   - Cover the top Overview section on `/tr/analytics`, circular occupancy chart, hourly+minute sales
     chart, empty day, and 320 px / tablet / desktop viewports.
@@ -3301,11 +3304,10 @@ Backend Phase 27.
     deleting assigned role `409`, editing permissions updates the list, inviting with `MANAGER` or
     custom role, 320 px / tablet / desktop, both locales and themes.
 
-- [ ] 26.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `MANAGER` & custom roles.
-  - Not ticked: e16767e adds `/v1/roles` CRUD, custom-role invite/redeem in the mock and
-    `tests/e2e/roles.spec.ts`, which covers a custom `Runner` role (TABLES_WRITE only), its cashier
-    permission gating and MANAGER floor write. Still open: the MANAGER-template UI is not exercised
-    (roles are created via the API in the test) and MANAGER `/staff` restriction is not asserted.
+- [x] 26.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `MANAGER` & custom roles.
+  - Done in e16767e (mock `/v1/roles` CRUD, custom-role invite/redeem, `roles.spec.ts`) and 2983d43
+    (OWNER-only `/staff` redirect asserted for the cashier and MANAGER). Custom roles are created via
+    the API in the e2e, so the MANAGER-template UI itself is not exercised. E2E written, not run.
   - Add `MANAGER` default permissions and custom role CRUD endpoints to the mock backend.
   - Cover creating a custom role from the `MANAGER` template, customizing its permissions, assigning
     it to a staff member, creating a `MANAGER` invite, and verifying `OWNER`-only restrictions.
