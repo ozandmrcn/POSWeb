@@ -132,13 +132,9 @@ export function MenuPageContent() {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const shareT = useTranslations("ShareCodes");
-  const userRole = me.data?.userRole ?? null;
   const businessStatus = me.data?.businessStatus ?? null;
   const canWrite =
-    (userRole === "OWNER" ||
-      userRole === "MANAGER" ||
-      userRole === "CASHIER") &&
-    businessStatus === "ACTIVE";
+    businessStatus === "ACTIVE" && mayUser(me.data, "CATALOG_WRITE");
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryStatus>("all");
   const [productFilterActive, setProductFilterActive] =

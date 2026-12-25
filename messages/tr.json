@@ -1518,7 +1518,8 @@
     "leaveBody": "Değiştirdiğiniz ürünler henüz kaydedilmedi.",
     "leaveStay": "Siparişe dön",
     "leaveDiscard": "Kaydetmeden çık",
-    "saleClosed": "Bu satış kapandı, değiştirilemez."
+    "saleClosed": "Bu satış kapandı, değiştirilemez.",
+    "noPermission": "Bu siparişi değiştirme izniniz yok."
   },
   "PrintersPage": {
     "loading": "Yazıcılar yükleniyor…",
@@ -2453,7 +2454,8 @@
       "requests": "Masa istekleri",
       "reports": "Raporlar ve analiz",
       "printers": "Yazıcılar",
-      "other": "Diğer"
+      "other": "Diğer",
+      "staff": "Çalışanlar"
     },
     "keys": {
       "TABLES_READ": "Masaları ve açık kalma sürelerini görüntüle",
@@ -2497,7 +2499,9 @@
       "PRINTERS_MANAGE": "Yazıcıları yönet",
       "TABLES_REORDER": "Masa sırasını yeniden düzenle",
       "ORDERS_READ": "Sipariş çalışma alanını görüntüle",
-      "ORDERS_UPDATE": "Sipariş aşamasını değiştir"
+      "ORDERS_UPDATE": "Sipariş aşamasını değiştir",
+      "STAFF_PHONES_READ": "Çalışan telefon numaralarını gör",
+      "NOTIFICATIONS_SEND": "Çalışanlara bildirim gönder"
     },
     "workingHours": {
       "title": "Çalışma saatleri",

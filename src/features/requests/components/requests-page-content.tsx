@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { mayUser } from "@/features/permissions/may-user";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BellRing, Check, CircleAlert, HandPlatter, X } from "lucide-react";
@@ -53,15 +54,8 @@ export function RequestsPageContent() {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const isWaiter = me.data?.userRole === "WAITER";
-  const canCreate =
-    me.data?.userRole === "OWNER" ||
-    me.data?.userRole === "MANAGER" ||
-    me.data?.userRole === "CASHIER" ||
-    me.data?.userRole === "WAITER";
-  const canHandle =
-    me.data?.userRole === "OWNER" ||
-    me.data?.userRole === "MANAGER" ||
-    me.data?.userRole === "CASHIER";
+  const canCreate = mayUser(me.data, "TABLE_REQUESTS_CREATE");
+  const canHandle = mayUser(me.data, "TABLE_REQUESTS_HANDLE");
   const [status, setStatus] = useState<StatusFilter>(
     isWaiter ? "ALL" : "PENDING",
   );

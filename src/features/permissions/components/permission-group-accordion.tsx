@@ -26,6 +26,7 @@ export type PermissionGroupKey =
   | "requests"
   | "reports"
   | "printers"
+  | "staff"
   | "other";
 
 const GROUP_ORDER: readonly PermissionGroupKey[] = [
@@ -39,6 +40,7 @@ const GROUP_ORDER: readonly PermissionGroupKey[] = [
   "requests",
   "reports",
   "printers",
+  "staff",
   "other",
 ];
 
@@ -59,6 +61,9 @@ export function groupKeyForPermission(key: PermissionKey): PermissionGroupKey {
   if (key.startsWith("TABLE_REQUESTS_")) return "requests";
   if (key.startsWith("REPORTS_")) return "reports";
   if (key.startsWith("PRINTERS_")) return "printers";
+  if (key === "STAFF_PHONES_READ" || key === "NOTIFICATIONS_SEND") {
+    return "staff";
+  }
   return "other";
 }
 

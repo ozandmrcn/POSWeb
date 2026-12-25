@@ -168,7 +168,7 @@ export type AdminLoginResponse = Omit<AdminAuthTokens, "refreshToken">;
 export type RefreshRequest = Schemas["RefreshRequestDto"];
 export type LogoutRequest = Schemas["LogoutRequestDto"];
 export type SwitchBusinessRequest = Schemas["SwitchBusinessRequestDto"];
-export type MeResponse = Schemas["MeResponseDto"];
+export type MeResponse = WithAllPermissions<Schemas["MeResponseDto"]>;
 export type ChangePasswordRequest = Schemas["ChangePasswordRequestDto"];
 export type ForgotPasswordRequest = Schemas["ForgotPasswordRequestDto"];
 export type ForgotPasswordResponse = Schemas["ForgotPasswordResponseDto"];
@@ -440,7 +440,7 @@ export type HourlySales = Omit<Schemas["HourlySalesDto"], "minuteBuckets"> & {
 export type HourlyBucket = Schemas["HourlyBucketDto"];
 export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
-export type StaffMember = Schemas["StaffMemberDto"];
+export type StaffMember = WithAllPermissions<Schemas["StaffMemberDto"]>;
 
 /* ------------------------------------------------------------------ */
 /* Permissions (backend Phase 16, Web PLAN 16.1)                      */
@@ -448,23 +448,45 @@ export type StaffMember = Schemas["StaffMemberDto"];
 
 /* Key of one configurable permission. Derived from the schema enum so a
  * backend change to the key list fails typecheck instead of drifting. */
-export type PermissionKey = Schemas["PermissionCatalogItemDto"]["key"];
+export type PermissionKey =
+  | Schemas["PermissionCatalogItemDto"]["key"]
+  // Added by the backend after the schema snapshot (Phases 31 and 33).
+  | "STAFF_PHONES_READ"
+  | "NOTIFICATIONS_SEND";
 
-export type PermissionCatalog = Schemas["PermissionCatalogResponseDto"];
-export type PermissionCatalogItem = Schemas["PermissionCatalogItemDto"];
+/* A schema type with every permission key in it widened to the current list. */
+type WithAllPermissions<T> =
+  T extends Schemas["PermissionCatalogItemDto"]["key"]
+    ? PermissionKey
+    : T extends readonly (infer Item)[]
+      ? WithAllPermissions<Item>[]
+      : T extends object
+        ? { [Key in keyof T]: WithAllPermissions<T[Key]> }
+        : T;
+
+export type PermissionCatalog = WithAllPermissions<
+  Schemas["PermissionCatalogResponseDto"]
+>;
+export type PermissionCatalogItem = WithAllPermissions<
+  Schemas["PermissionCatalogItemDto"]
+>;
 export type RolePermissionConfig = Omit<
-  Schemas["RolePermissionConfigDto"],
+  WithAllPermissions<Schemas["RolePermissionConfigDto"]>,
   "role"
 > & { role: StaffRole };
 /* `GET /v1/permissions/roles` and `GET /v1/roles` answer the same shape. */
 export type RolePermissionsListResponse = ListRolesResponse;
-export type UpdateRolePermissionsRequest =
-  Schemas["UpdateRolePermissionsRequestDto"];
+export type UpdateRolePermissionsRequest = WithAllPermissions<
+  Schemas["UpdateRolePermissionsRequestDto"]
+>;
 export type WorkingHoursConfig = Schemas["WorkingHoursConfigDto"];
 export type UpdateWorkingHoursRequest = Schemas["UpdateWorkingHoursRequestDto"];
-export type MemberPermissions = Schemas["MemberPermissionsDto"];
-export type UpdateMemberPermissionsRequest =
-  Schemas["UpdateMemberPermissionsRequestDto"];
+export type MemberPermissions = WithAllPermissions<
+  Schemas["MemberPermissionsDto"]
+>;
+export type UpdateMemberPermissionsRequest = WithAllPermissions<
+  Schemas["UpdateMemberPermissionsRequestDto"]
+>;
 export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type StaffInviteCodeRequest = Schemas["StaffInviteCodeRequestDto"];

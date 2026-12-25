@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { mayUser } from "@/features/permissions/may-user";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PackageSearch } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -136,9 +137,7 @@ export function StockPageContent() {
     me.data?.businessStatus === "EXPIRED";
   const canAdjust =
     !readOnly &&
-    (me.data?.userRole === "OWNER" ||
-      me.data?.userRole === "MANAGER" ||
-      me.data?.userRole === "CASHIER") &&
+    mayUser(me.data, "STOCK_ADJUST") &&
     me.data?.businessStatus === "ACTIVE";
 
   const openAdjustment = (productId = trackedProducts[0]?.id ?? "") => {

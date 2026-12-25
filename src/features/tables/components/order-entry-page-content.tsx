@@ -239,7 +239,13 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const canPrint = accessIsActive && mayUser(me.data, "RECEIPTS_CREATE");
   const usable =
     bill !== null || (table?.isActive ?? routeTarget.kind === "newSale");
-  const canEdit = accessIsActive && usable;
+  const canAdd =
+    mayUser(me.data, "BILLS_ADD_ITEMS") &&
+    (bill !== null || mayUser(me.data, "BILLS_OPEN"));
+  // Lines that were never saved may always be taken back.
+  const canRemoveSaved = mayUser(me.data, "BILLS_REMOVE_ITEMS");
+  const permitted = canAdd || (bill !== null && canRemoveSaved);
+  const canEdit = accessIsActive && usable && permitted;
 
   const currency = bill?.currency ?? products.data[0]?.currency ?? "TRY";
   const totalKurus =
@@ -255,8 +261,9 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
 
   const canIncrease = (line: OrderLine) =>
     line.pendingQuantity < 0 ||
-    line.savedQuantity === 0 ||
-    (line.productId !== null && productById.has(line.productId));
+    (canAdd &&
+      (line.savedQuantity === 0 ||
+        (line.productId !== null && productById.has(line.productId))));
   const increase = (line: OrderLine) => {
     if (line.pendingQuantity < 0) {
       change((current) => undoRemoval(current, line.key));
@@ -361,7 +368,9 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       saving={saving}
       emptyBill={bill !== null}
       canIncrease={canIncrease}
+      canRemove={(line) => line.savedQuantity === 0 || canRemoveSaved}
       canDecrease={(line) =>
+        (line.pendingQuantity > 0 || canRemoveSaved) &&
         canDecrease(
           line,
           productById.get(line.productId ?? ""),
@@ -470,9 +479,11 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           title={t(
             !accessIsActive
               ? "readOnly"
-              : table
-                ? "tableInactive"
-                : "saleClosed",
+              : usable
+                ? "noPermission"
+                : table
+                  ? "tableInactive"
+                  : "saleClosed",
           )}
           className="mt-3 shrink-0 md:mt-0"
         />
@@ -483,7 +494,7 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
           categories={categories.data?.data ?? []}
           quantityByProduct={quantityByProduct}
           barcodeEnabled={barcodeEnabled}
-          disabled={!canEdit || saving}
+          disabled={!canEdit || !canAdd || saving}
           onPick={pick}
           onBarcode={handleBarcode}
         />

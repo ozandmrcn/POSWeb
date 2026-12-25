@@ -1518,7 +1518,8 @@
     "leaveBody": "The items you changed have not been saved.",
     "leaveStay": "Keep editing",
     "leaveDiscard": "Leave without saving",
-    "saleClosed": "This sale is closed and cannot be changed."
+    "saleClosed": "This sale is closed and cannot be changed.",
+    "noPermission": "You do not have permission to change this order."
   },
   "PrintersPage": {
     "loading": "Loading printers…",
@@ -2453,7 +2454,8 @@
       "requests": "Table requests",
       "reports": "Reports & analytics",
       "printers": "Printers",
-      "other": "Other"
+      "other": "Other",
+      "staff": "Staff"
     },
     "keys": {
       "TABLES_READ": "View tables and open durations",
@@ -2497,7 +2499,9 @@
       "PRINTERS_MANAGE": "Manage printers",
       "TABLES_REORDER": "Reorder tables on the floor plan",
       "ORDERS_READ": "View the orders workspace",
-      "ORDERS_UPDATE": "Change order phases"
+      "ORDERS_UPDATE": "Change order phases",
+      "STAFF_PHONES_READ": "View staff phone numbers",
+      "NOTIFICATIONS_SEND": "Send notifications to staff"
     },
     "workingHours": {
       "title": "Working hours",

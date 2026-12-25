@@ -42,6 +42,7 @@ export interface OrderPanelProps {
   canDecrease: (line: OrderLine) => boolean;
   onIncrease: (line: OrderLine) => void;
   onDecrease: (line: OrderLine) => void;
+  canRemove: (line: OrderLine) => boolean;
   onRemove: (line: OrderLine) => void;
   onNote: (line: OrderLine, note: string) => void;
   onSave: () => void;
@@ -61,6 +62,7 @@ export function OrderPanel({
   canDecrease,
   onIncrease,
   onDecrease,
+  canRemove,
   onRemove,
   onNote,
   onSave,
@@ -183,7 +185,7 @@ export function OrderPanel({
                   <button
                     type="button"
                     aria-label={t("removeItem", { name })}
-                    disabled={locked || line.quantity === 0}
+                    disabled={locked || line.quantity === 0 || !canRemove(line)}
                     onClick={() => onRemove(line)}
                     className={cn(stepButtonClassName, "text-destructive")}
                   >

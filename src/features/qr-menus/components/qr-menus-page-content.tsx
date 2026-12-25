@@ -7,6 +7,7 @@
  */
 "use client";
 
+import { mayUser } from "@/features/permissions/may-user";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Copy,
@@ -140,10 +141,8 @@ export function QrMenusPageContent() {
     businessId,
     enabled: sessionState.status === "signed-in" && Boolean(businessId),
   });
-  const canManageMenus =
-    me.data?.userRole === "OWNER" ||
-    me.data?.userRole === "MANAGER" ||
-    me.data?.userRole === "CASHIER";
+  // Product names come from the catalog, so reading it is what counts.
+  const canManageMenus = mayUser(me.data, "CATALOG_READ");
   const products = useListProducts({
     businessId,
     enabled:
@@ -188,11 +187,7 @@ export function QrMenusPageContent() {
   const readOnly =
     me.data?.businessStatus === "CANCELLED" ||
     me.data?.businessStatus === "EXPIRED";
-  const canWrite =
-    (me.data?.userRole === "OWNER" ||
-      me.data?.userRole === "MANAGER" ||
-      me.data?.userRole === "CASHIER") &&
-    !readOnly;
+  const canWrite = mayUser(me.data, "QR_MENUS_WRITE") && !readOnly;
   const items = menus.data?.data ?? [];
   const availableProducts = products.data?.data ?? [];
 

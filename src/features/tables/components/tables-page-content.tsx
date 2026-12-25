@@ -200,12 +200,8 @@ export function TablesPageContent() {
   // Losing the permission or the subscription also ends the mode.
   const reordering = reorderMode && canReorder;
   const canArea = areaPermissions(me.data);
-  // Counter work is a till task, not a permission of its own.
   const canStartSale =
-    accessIsActive &&
-    (me.data?.userRole === "OWNER" ||
-      me.data?.userRole === "MANAGER" ||
-      me.data?.userRole === "CASHIER");
+    accessIsActive && mayUser(me.data, "BILLS_OPEN", "BILLS_ADD_ITEMS");
   const loading =
     !signedIn ||
     me.isLoading ||

@@ -3397,7 +3397,9 @@ Backend Phase 28.
     buttons (arrow keys still move). Tests written, not run.
   - 2026-12-25 owner request: the share button needs the list's write permission (`TABLES_WRITE`,
     `TABLE_AREAS_CREATE`, `CATALOG_WRITE`). UI only: backend export still accepts the read permission.
-
+  - 2026-12-25 owner request: the permissions screen lists all 44 backend keys, and write buttons follow
+    permissions, not role names. No web screen yet for `BILLS_VOID_PAYMENT`, `FISCAL_WRITE`, `INVOICES_READ`,
+    `STAFF_PHONES_READ` (Phase 31) or `NOTIFICATIONS_SEND` (Phase 33). Tests not run.
 
 ## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
 
