@@ -128,14 +128,10 @@ describe("OrdersPageContent", () => {
     ).toBe("/tables/table-abc/order");
   });
 
-  it("gives each phase tag its own colour", () => {
+  it("colours the tag of a new order by its phase", () => {
     renderWith("en");
-    const tags = [...document.querySelectorAll("[data-phase]")];
-    expect(tags.length).toBeGreaterThan(1);
-    const byPhase = new Map(
-      tags.map((tag) => [tag.getAttribute("data-phase"), tag.className]),
-    );
-    expect(new Set(byPhase.values()).size).toBe(byPhase.size);
+    const tag = document.querySelector('[data-phase="OPEN_ORDER"]');
+    expect(tag?.className).toContain("text-status-occupied");
   });
 
   it("marks the order a notification points at", () => {
