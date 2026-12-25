@@ -11,7 +11,7 @@
 
 // v1 also stored pages; the new name makes `activate` delete that cache.
 const CACHE_NAME = "posweb-static-v2";
-const STATIC_ASSETS = ["/manifest.webmanifest"];
+const STATIC_ASSETS = ["/manifest.webmanifest", "/offline.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -49,6 +49,26 @@ self.addEventListener("fetch", (event) => {
 
   // Never cache API routes - always fetch from network
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/v1/")) {
+    return;
+  }
+
+  // Navigation requests go to the network and only fall back to the static
+  // offline page when the network fails. The navigation response itself is
+  // never stored, so no authenticated or tenant HTML reaches the Cache API
+  // (D10 online-only rule).
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cached = await caches.match("/offline.html");
+        return (
+          cached ??
+          new Response("Offline", {
+            status: 503,
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+          })
+        );
+      }),
+    );
     return;
   }
 
