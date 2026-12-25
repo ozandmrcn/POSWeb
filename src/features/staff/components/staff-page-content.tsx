@@ -11,7 +11,6 @@ import {
   Plus,
   Shield,
   SlidersHorizontal,
-  User,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -44,6 +43,7 @@ import { useListRoles } from "../hooks/role-hooks";
 import { InviteShareCard } from "./invite-share-card";
 import { PendingInvitesSection } from "./pending-invites-section";
 import { RolesSection } from "./roles-section";
+import { ROLE_ICONS } from "../role-icons";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -530,6 +530,7 @@ function StaffRow({
   changingRole,
 }: StaffRowProps) {
   const isOwner = member.role === "OWNER";
+  const RoleIcon = ROLE_ICONS[member.role];
   const showDeactivateConfirm = deactivateConfirmId === member.id;
   const showReactivateConfirm = reactivateConfirmId === member.id;
 
@@ -548,13 +549,7 @@ function StaffRow({
             className="shrink-0 size-10 rounded-full bg-primary/10 grid place-items-center"
             aria-hidden="true"
           >
-            {member.role === "OWNER" ? (
-              <Shield className="size-5 text-primary" />
-            ) : member.role === "CASHIER" ? (
-              <UserCheck className="size-5 text-primary" />
-            ) : (
-              <User className="size-5 text-primary" />
-            )}
+            <RoleIcon className="size-5 text-primary" />
           </div>
           <div className="min-w-0">
             <p className="text-base font-medium break-words">

@@ -11,7 +11,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, Plus, Shield, Trash2, Users } from "lucide-react";
+import { Pencil, Plus, Trash2, Users } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,7 @@ import {
   useListRoles,
   useUpdateRole,
 } from "../hooks/role-hooks";
+import { ROLE_ICONS } from "../role-icons";
 
 const ROLE_KEYS = {
   MANAGER: "template.MANAGER",
@@ -127,26 +128,32 @@ export function RolesSection({
       )}
 
       <ul className="mt-4 divide-y divide-border/70">
-        {builtInRoles.map((role) => (
-          <li
-            key={role.role}
-            className="flex flex-wrap items-center justify-between gap-3 py-3"
-          >
-            <p className="flex items-center gap-2 text-base font-medium">
-              <Shield aria-hidden="true" className="size-4 text-primary" />
-              {t(ROLE_KEYS[role.role])}
-              <span className="text-sm font-normal text-muted-foreground">
-                {t("templateBuiltin")}
-              </span>
-            </p>
-            <Link
-              href="/staff/permissions"
-              className="inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        {builtInRoles.map((role) => {
+          const Icon = ROLE_ICONS[role.role];
+          return (
+            <li
+              key={role.role}
+              className="flex flex-wrap items-center justify-between gap-3 py-3"
             >
-              {t("editBuiltin")}
-            </Link>
-          </li>
-        ))}
+              <p className="flex items-center gap-2 text-base font-medium">
+                <Icon aria-hidden="true" className="size-4 text-primary" />
+                {t(ROLE_KEYS[role.role])}
+                <span className="text-sm font-normal text-muted-foreground">
+                  {t("templateBuiltin")}
+                </span>
+              </p>
+              <Link
+                href={{
+                  pathname: "/staff/permissions",
+                  query: { role: role.role.toLowerCase() },
+                }}
+                className="inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {t("editBuiltin")}
+              </Link>
+            </li>
+          );
+        })}
         {customRoles.map((role) => (
           <li
             key={role.id}

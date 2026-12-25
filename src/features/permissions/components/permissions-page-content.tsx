@@ -7,7 +7,8 @@
  */
 "use client";
 
-import { Clock, ShieldCheck, UserCog, Users } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Clock, ShieldCheck, UserCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Banner } from "@/components/banner";
@@ -15,6 +16,7 @@ import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { getPosAccessState } from "@/components/layout/pos-route-guard";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { cn } from "@/lib/utils";
+import { ROLE_ICONS } from "@/features/staff/role-icons";
 import { useGetPermissionCatalog } from "../hooks/use-get-permission-catalog";
 import { useGetRolePermissions } from "../hooks/use-get-role-permissions";
 import { useGetWorkingHours } from "../hooks/use-get-working-hours";
@@ -31,7 +33,11 @@ function getStringId(value: unknown): string | null {
 export function PermissionsPageContent() {
   const t = useTranslations("Permissions");
   const me = useMe();
-  const [activeTab, setActiveTab] = useState<PermissionsTab>("cashier");
+  // A link from the roles list names the tab: ?role=waiter.
+  const requested = useSearchParams().get("role");
+  const [activeTab, setActiveTab] = useState<PermissionsTab>(
+    requested === "manager" || requested === "waiter" ? requested : "cashier",
+  );
   const activeBusinessId = getStringId(me.data?.businessId);
   const access = me.data?.businessId
     ? getPosAccessState(me.data.businessStatus)
@@ -103,9 +109,9 @@ export function PermissionsPageContent() {
     label: string;
     icon: typeof ShieldCheck;
   }> = [
-    { key: "manager", label: t("roleManager"), icon: UserCog },
-    { key: "cashier", label: t("roleCashier"), icon: ShieldCheck },
-    { key: "waiter", label: t("roleWaiter"), icon: Users },
+    { key: "manager", label: t("roleManager"), icon: ROLE_ICONS.MANAGER },
+    { key: "cashier", label: t("roleCashier"), icon: ROLE_ICONS.CASHIER },
+    { key: "waiter", label: t("roleWaiter"), icon: ROLE_ICONS.WAITER },
     { key: "hours", label: t("workingHours.title"), icon: Clock },
     { key: "members", label: t("tabs.members"), icon: UserCog },
   ];

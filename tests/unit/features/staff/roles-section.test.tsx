@@ -91,6 +91,16 @@ describe("RolesSection", () => {
     );
   });
 
+  it("links a built-in role to its own permissions tab", () => {
+    renderSection();
+
+    expect(
+      screen
+        .getByRole("link", { name: "Edit permissions" })
+        .getAttribute("href"),
+    ).toContain("/staff/permissions?role=manager");
+  });
+
   it("explains a duplicate name", async () => {
     create.mockRejectedValue({ status: 409 });
     renderSection();
