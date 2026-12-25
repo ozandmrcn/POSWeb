@@ -337,7 +337,7 @@ describe("StaffPageContent basic behavior", () => {
     });
     renderPage();
 
-    const names = ["Owner", "Manager", "Floor", "Till", "Custom"];
+    const names = ["Owner", "Manager", "Till", "Floor", "Custom"];
     const rows = screen.getAllByRole("row").slice(1);
     names.forEach((name, index) => {
       expect(rows[index].textContent).toContain(`${name} One`);

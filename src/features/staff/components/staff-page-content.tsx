@@ -87,12 +87,12 @@ function getStaffErrorKey(error: unknown, action: "role" | "status"): string {
   return "generic";
 }
 
-/* List order: owner, manager, waiter, cashier, then custom roles. */
+/* List order: owner, manager, cashier, waiter, then custom roles. */
 const ROLE_RANK: Record<StaffMember["role"], number> = {
   OWNER: 0,
   MANAGER: 1,
-  WAITER: 2,
-  CASHIER: 3,
+  CASHIER: 2,
+  WAITER: 3,
 };
 
 function roleRank(member: StaffMember): number {
