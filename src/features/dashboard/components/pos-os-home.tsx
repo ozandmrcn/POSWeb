@@ -44,6 +44,7 @@ import {
 } from "@/features/requests/notifications";
 import { NotificationRow } from "@/features/requests/components/notification-row";
 import { orderDetailPath } from "@/features/orders/get-order-detail-path";
+import { usePageSwipe } from "@/features/dashboard/use-page-swipe";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
@@ -203,7 +204,6 @@ export function PosOsHome() {
   const tableNames = new Map(
     (tables.data?.data ?? []).map((table) => [table.id, table.name]),
   );
-  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     const update = () => setNow(new Date());
@@ -350,26 +350,6 @@ export function PosOsHome() {
 
   const displayPage = Math.min(currentPage, pageCount - 1);
 
-  function movePage(direction: -1 | 1) {
-    // Start from the page on screen: a resize can leave `currentPage` too high.
-    setCurrentPage(
-      Math.max(0, Math.min(displayPage + direction, pageCount - 1)),
-    );
-  }
-
-  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
-  }
-
-  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
-    if (touchStartX.current === null) return;
-    const delta = event.changedTouches[0]?.clientX ?? touchStartX.current;
-    if (Math.abs(delta - touchStartX.current) > 48) {
-      movePage(delta < touchStartX.current ? 1 : -1);
-    }
-    touchStartX.current = null;
-  }
-
   return (
     <main
       data-pos-os-home="true"
@@ -483,8 +463,6 @@ export function PosOsHome() {
               data-mobile-launcher="true"
               className="md:hidden"
               aria-label={t("mobileLauncherLabel")}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
             >
               <LauncherPager
                 pages={appPages}
@@ -497,8 +475,6 @@ export function PosOsHome() {
               ref={launcherAreaRef}
               data-launcher-area="true"
               className="hidden min-h-0 flex-1 md:block"
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
             >
               <LauncherPager
                 pages={appPages}
@@ -671,12 +647,25 @@ function LauncherPager({
   t: ReturnType<typeof useTranslations<"DashboardOS">>;
   onPageChange: (page: number) => void;
 }) {
+  const swipe = usePageSwipe({
+    page: currentPage,
+    pageCount: pages.length,
+    onPageChange,
+  });
   return (
     <div className="min-w-0">
-      <div className="overflow-hidden">
+      {/* Sideways drags turn pages; vertical ones still scroll the phone. */}
+      <div className="touch-pan-y overflow-hidden" {...swipe.handlers}>
         <div
-          className="flex min-w-0 transition-transform duration-300 ease-out motion-reduce:transition-none"
-          style={{ transform: `translateX(-${currentPage * 100}%)` }}
+          className={cn(
+            "flex min-w-0 select-none",
+            // While held the pages stick to the finger; then they glide.
+            !swipe.dragging &&
+              "transition-transform duration-300 ease-out motion-reduce:transition-none",
+          )}
+          style={{
+            transform: `translateX(calc(${-currentPage * 100}% + ${swipe.offset}px))`,
+          }}
         >
           {pages.map((page, pageIndex) => (
             <div

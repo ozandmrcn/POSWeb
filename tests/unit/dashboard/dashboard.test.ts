@@ -96,7 +96,8 @@ describe("POS operating-system dashboard", () => {
       "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
     );
     expect(launcher).toContain("launcher-page-dot");
-    expect(launcher).toContain("handleTouchEnd");
+    // The swipe itself is tested in dashboard/use-page-swipe.
+    expect(launcher).toContain("usePageSwipe");
     expect(launcher).not.toContain("mobileAppPages");
     expect(launcher).toContain("LauncherPager");
     expect(launcher).toContain("overflow-y-auto pr-1");
