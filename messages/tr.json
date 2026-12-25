@@ -598,7 +598,9 @@
     "resetAllTitle": "Tüm ayarlar sıfırlansın mı?",
     "resetAllBody": "Bu cihazdaki alt menü, açık uygulamalar, ses, tam ekran ve tema varsayılana döner. İşletme verileri değişmez.",
     "resetAllConfirm": "Sıfırla",
-    "resetCancel": "Vazgeç"
+    "resetCancel": "Vazgeç",
+    "sessionTitle": "İşletme ve oturum",
+    "sessionDescription": "İşletme değiştirin ya da çıkış yapın."
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",

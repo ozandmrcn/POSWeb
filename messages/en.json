@@ -598,7 +598,9 @@
     "resetAllTitle": "Reset all settings?",
     "resetAllBody": "The dock, optional apps, sound, full screen and theme on this device go back to their defaults. Business data does not change.",
     "resetAllConfirm": "Reset",
-    "resetCancel": "Cancel"
+    "resetCancel": "Cancel",
+    "sessionTitle": "Business and session",
+    "sessionDescription": "Switch business or sign out."
   },
   "AdminShell": {
     "skipToContent": "Skip to content",

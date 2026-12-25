@@ -15,7 +15,8 @@ describe("local launcher settings", () => {
   test("does not expose dashboard quick access configuration", () => {
     expect(source).not.toContain("quickAccessSettingsTitle");
     expect(source).not.toContain("quickAccessApps");
-    expect(source).toContain("active:bg-primary/25 active:text-primary");
+    // Order changes by dragging (owner request); the arrow buttons are gone.
+    expect(source).toContain("useDragReorder");
   });
 
   test("shows navbar settings without listing Settings itself", () => {

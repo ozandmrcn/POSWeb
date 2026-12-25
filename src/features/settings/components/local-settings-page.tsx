@@ -18,6 +18,7 @@ import {
   Percent,
   QrCode,
   ReceiptText,
+  Building2,
   GripVertical,
   RotateCcw,
   UserRound,
@@ -41,6 +42,7 @@ import {
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { InstallAppButton } from "@/features/settings/components/install-app-button";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import {
   Dialog,
   DialogContent,
@@ -164,6 +166,24 @@ export function LocalSettingsPage() {
         title={t("localOnlyTitle")}
         description={t("localOnlyBody")}
       />
+
+      {/* The same place as the building icon on the dashboard, in words. */}
+      <Link
+        href="/signed-in"
+        className="flex min-h-20 items-center gap-4 rounded-3xl border bg-card p-4 shadow-sm transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
+          <Building2 aria-hidden="true" className="size-6" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-lg font-semibold">
+            {t("sessionTitle")}
+          </span>
+          <span className="block text-base text-muted-foreground">
+            {t("sessionDescription")}
+          </span>
+        </span>
+      </Link>
 
       <SystemStatusPanel />
 
