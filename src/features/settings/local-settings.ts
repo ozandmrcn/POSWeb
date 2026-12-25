@@ -50,7 +50,15 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   requestSound: true,
   fiscalDocuments: false,
   fullscreenEnabled: false,
-  navbarApps: ["tables", "orders", "menu", "reports", "requests", "profile", "settings"],
+  navbarApps: [
+    "tables",
+    "orders",
+    "menu",
+    "reports",
+    "requests",
+    "profile",
+    "settings",
+  ],
 };
 
 /** Settings is a permanent OS destination and always occupies the final slot. */

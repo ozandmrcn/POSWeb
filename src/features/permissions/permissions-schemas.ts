@@ -58,7 +58,7 @@ export const PERMISSION_KEYS = [
   "PRINTERS_MANAGE",
   "TABLES_REORDER",
   "ORDERS_READ",
-  "ORDERS_UPDATE"
+  "ORDERS_UPDATE",
 ] as const satisfies PermissionKey[];
 
 export type PermissionKeySchema = (typeof PERMISSION_KEYS)[number];

@@ -18,6 +18,7 @@ server over HTTPS first.
 
    (Older Tailscale: `tailscale serve https / http://localhost:3001`.) The command
    prints the `https://<machine>.<tailnet>.ts.net` origin.
+
 3. Open that `https://…` URL on a phone signed into the same tailnet. Chrome/Edge
    and Brave then offer "Install app" when the manifest and service worker pass
    their checks.

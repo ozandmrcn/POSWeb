@@ -8,7 +8,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ReorderTablesRequest, ReorderTablesResponse, Table } from "@/lib/api/types";
+import type {
+  ReorderTablesRequest,
+  ReorderTablesResponse,
+  Table,
+} from "@/lib/api/types";
 import {
   createAuthenticatedClient,
   session as defaultSession,
