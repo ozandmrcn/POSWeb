@@ -522,8 +522,6 @@
     "navbarTitle": "Navbar uygulamaları",
     "navbarBody": "Navbar’da gösterilecek uygulamaları seçip sıralayın. Bu liste dashboard hızlı erişiminden bağımsızdır.",
     "dragLabel": "{app} uygulamasını sıralamak için sürükle",
-    "moveUp": "{app} uygulamasını yukarı taşı",
-    "moveDown": "{app} uygulamasını aşağı taşı",
     "quickAccess": {
       "orders": {
         "label": "Siparişler",
@@ -1261,7 +1259,6 @@
     "body": "Masalarınızı teras veya bahçe gibi bölümlere ayırın. Her salon, masalar ekranında bir sekmedir.",
     "sharedTitle": "Bütün işletme için geçerli",
     "sharedBody": "Diğer ayarlardan farklı olarak salonlar işletmeye kaydedilir ve bütün cihazlarda değişir.",
-    "pasteCode": "Kodu yapıştır",
     "loading": "Salonlar yükleniyor…",
     "loadError": "Salonlar yüklenemedi.",
     "retry": "Tekrar dene",
@@ -1275,8 +1272,6 @@
     "empty": "Henüz salon yok. Salon yokken bütün masalar birlikte gösterilir.",
     "tableCount": "{count, plural, =0 {Masa yok} other {# masa}}",
     "withoutArea": "{count} masanın salonu yok. Her masanın bir salonu olana kadar “Tümü” sekmesi görünür.",
-    "moveUp": "{name} salonunu yukarı taşı",
-    "moveDown": "{name} salonunu aşağı taşı",
     "tables": "Masalar",
     "tablesOf": "{name} salonunun masalarını seç",
     "renameOf": "{name} salonunun adını değiştir",
@@ -1299,11 +1294,11 @@
     "notFound": "Bu salon veya masalardan biri başka bir cihazda silinmiş. Liste şimdi güncel.",
     "orderChanged": "Salonlar başka bir cihazda değişmiş. Liste şimdi güncel; sırayı yeniden belirleyin.",
     "denied": "Bu işlem için izniniz yok. İşletme sahibi bunu izinlerden değiştirebilir.",
-    "readOnly": "Çalışma alanı salt okunur. Hiçbir şey değişmedi."
+    "readOnly": "Çalışma alanı salt okunur. Hiçbir şey değişmedi.",
+    "drag": "{name}: sürükle"
   },
   "TablesPage": {
     "manageAreas": "Salonları yönet",
-    "pasteCode": "Kodu yapıştır",
     "areaLabel": "Salon",
     "areaKept": "Yeni masa salonsuz olacak. Salon seçme izniniz yok.",
     "areaGone": "Bu salon başka bir cihazda silinmiş. Başka bir salon seçip yeniden kaydedin.",
@@ -1324,12 +1319,8 @@
     "addTable": "Masa ekle",
     "editOrder": "Sıralamayı düzenle",
     "dragTable": "{name}: sürükle",
-    "moveUp": "{name}: yukarı taşı",
-    "moveLeft": "{name}: sola taşı",
-    "moveDown": "{name}: aşağı taşı",
-    "moveRight": "{name}: sağa taşı",
     "orderModeTitle": "Şu anda düzenleme modundasınız",
-    "orderModeBody": "Masayı adından sürükleyin veya okları kullanın. Bitince kaydedin.",
+    "orderModeBody": "Masayı sürükleyip bırakın. Bitince kaydedin.",
     "saveOrder": "Sırayı kaydet",
     "cancelOrder": "İptal",
     "orderSaveError": "Sıra kaydedilemedi.",
@@ -1554,8 +1545,6 @@
     "addStation": "İstasyon ekle",
     "stationSaved": "İstasyon kaydedildi.",
     "stationArchived": "İstasyon arşivlendi.",
-    "moveUp": "Yukarı taşı",
-    "moveDown": "Aşağı taşı",
     "unrouted": "Yazıcı atanmadı",
     "testPrint": "Test yazdır",
     "testPrintQueued": "Test yazdırma kuyruğa alındı.",
@@ -1609,7 +1598,8 @@
     "downloadButton": "POS Cloud'u indir",
     "save": "Kaydet",
     "cancel": "Vazgeç",
-    "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+    "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+    "drag": "{name}: sürükle"
   },
   "OrderPrintStatus": {
     "autoSendActive": "Yeni ürünler mutfağa otomatik gönderiliyor.",
@@ -1856,8 +1846,6 @@
     "readOnlyBody": "Buradaki kategorileri ve ürünleri görüntüleyebilirsiniz; ancak değişiklik yapamazsınız.",
     "categories": "Kategoriler",
     "products": "Ürünler",
-    "pasteCodeCategories": "Kategorileri yapıştır",
-    "pasteCodeProducts": "Ürünleri yapıştır",
     "name": "Ad",
     "station": "İstasyon",
     "price": "Fiyat",
@@ -2265,11 +2253,11 @@
   },
   "ShareCodes": {
     "exportAction": "Kodu kopyala",
-    "exporting": "Kopyalanıyor…",
-    "exportError": "Kod dışa aktarılamadı.",
+    "exporting": "Oluşturuluyor…",
+    "exportError": "Kod oluşturulamadı.",
     "codeLabel": "Paylaşım kodu",
     "copied": "Kopyalandı",
-    "importTitle": "Kodu yapıştır",
+    "importTitle": "Kod yapıştır",
     "codePlaceholder": "Kodu buraya yapıştırın",
     "previewAction": "Önizle",
     "previewing": "Önizleniyor…",
@@ -2283,9 +2271,6 @@
     "importAction": "İçe aktar",
     "importing": "İçe aktarılıyor…",
     "importError": "Kod içe aktarılamadı.",
-    "cancelAction": "İptal",
-    "exportCategories": "Kategori kodunu kopyala",
-    "exportProducts": "Ürün kodunu kopyala",
     "actions": {
       "create": "Eklenecek",
       "exists": "Zaten var",
@@ -2296,7 +2281,30 @@
       "kind": "Bu kod başka bir liste için. Doğru ekranda yapıştırın.",
       "forbidden": "Bu işlem için yetkiniz yok.",
       "readOnly": "Abonelik salt okunur durumda."
-    }
+    },
+    "openAction": "Paylaşım kodu",
+    "closeAction": "Kapat",
+    "dialogBody": "Kod oluşturup başka bir işletmeye verin ya da size verilen kodu yapıştırın.",
+    "createTab": "Kod oluştur",
+    "createAction": "Kodu oluştur",
+    "copyError": "Kopyalanamadı. Kodu seçip elle kopyalayın.",
+    "tablesTitle": "Masaları paylaş",
+    "areasTitle": "Alanları paylaş",
+    "menuTitle": "Menüyü paylaş",
+    "scopeAreaTables": "Koda yalnızca “{name}” alanındaki masalar girer ({count}).",
+    "scopeAllTables": "Koda tüm alanlardaki masalar girer ({count}).",
+    "scopeAreas": "Koda tüm alanlar girer ({count}).",
+    "kinds": {
+      "categories": "Kategoriler",
+      "products": "Ürünler"
+    },
+    "scope": {
+      "categories": "Koda tüm kategoriler girer.",
+      "products": "Koda tüm ürünler girer."
+    },
+    "previewTitle": "Önizleme",
+    "previewBody": "İçe aktarırsanız liste böyle görünecek. Henüz hiçbir şey değişmedi.",
+    "backAction": "Geri"
   },
   "RequestsPage": {
     "loading": "İstekler yükleniyor…",

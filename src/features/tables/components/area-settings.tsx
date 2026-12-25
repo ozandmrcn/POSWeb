@@ -12,10 +12,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Armchair,
-  ArrowDown,
-  ArrowUp,
   Pencil,
+  GripVertical,
   Plus,
+  Share2,
   Trash2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -34,6 +34,12 @@ import { useMe } from "@/features/auth/hooks/use-me";
 import type { TableArea } from "@/lib/api/types";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { areaErrorKey } from "../area-errors";
+import {
+  draggedItemClassName,
+  reorderItemClassName,
+  useSortableIds,
+} from "@/components/use-drag-reorder";
+import { cn } from "@/lib/utils";
 import { areaPermissions } from "../area-permissions";
 import { areaOf, areasById } from "../floor-areas";
 import { useCreateTableArea } from "../hooks/use-create-table-area";
@@ -44,8 +50,7 @@ import { useListTables } from "../hooks/use-list-tables";
 import { useReorderTableAreas } from "../hooks/use-reorder-table-areas";
 import { useUpdateTableArea } from "../hooks/use-update-table-area";
 import { AreaTablesDialog } from "./area-tables-dialog";
-import { ShareCodeExportButton } from "@/features/share-codes/components/share-code-export-button";
-import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
+import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 
 /** Address of this section, used by the shortcut on the floor. */
 export const AREA_SETTINGS_ID = "areas";
@@ -78,6 +83,7 @@ function AreaManager({
   can: ReturnType<typeof areaPermissions>;
 }) {
   const t = useTranslations("TableAreas");
+  const shareT = useTranslations("ShareCodes");
   const areas = useListTableAreas({ businessId });
   const tables = useListTables({ businessId, limit: "all" });
   const create = useCreateTableArea({ businessId });
@@ -85,7 +91,7 @@ function AreaManager({
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const section = useRef<HTMLElement>(null);
 
   // The section appears after the browser looked for `#areas`.
@@ -115,17 +121,17 @@ function AreaManager({
     }
   };
 
-  const move = async (index: number, offset: -1 | 1) => {
-    const areaIds = rows.map((area) => area.id);
-    const [moved] = areaIds.splice(index, 1);
-    areaIds.splice(index + offset, 0, moved!);
-    setError(null);
-    try {
-      await reorder.mutateAsync({ areaIds });
-    } catch (failure) {
-      setError(t(areaErrorKey(failure, "orderError")));
-    }
-  };
+  const sortable = useSortableIds(
+    rows.map((area) => area.id),
+    async (areaIds) => {
+      setError(null);
+      try {
+        await reorder.mutateAsync({ areaIds });
+      } catch (failure) {
+        setError(t(areaErrorKey(failure, "orderError")));
+      }
+    },
+  );
 
   let content;
   if (areas.isLoading || tables.isLoading)
@@ -182,84 +188,90 @@ function AreaManager({
           </p>
         ) : (
           <ul className="grid gap-3">
-            {rows.map((area, index) => (
-              <li
-                key={area.id}
-                data-area-row
-                className="flex min-w-0 flex-wrap items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm"
-              >
-                <div className="min-w-0 flex-[1_1_10rem] px-1">
-                  <p className="text-lg font-semibold break-words">
+            {sortable.order.map((id) => {
+              const area = rows.find((row) => row.id === id);
+              if (!area) return null;
+              const label = (
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-semibold break-words">
                     {area.name}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
                     {t("tableCount", { count: countOf(area.id) })}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {can.reorder && (
-                    <>
+                  </span>
+                </span>
+              );
+              return (
+                <li
+                  key={area.id}
+                  data-area-row
+                  data-order-unit={area.id}
+                  className={cn(
+                    "flex min-w-0 flex-wrap items-center gap-3 bg-card p-3 shadow-sm",
+                    can.reorder
+                      ? cn(reorderItemClassName, "border-primary/40")
+                      : "rounded-2xl border",
+                    sortable.draggedKey === area.id && draggedItemClassName,
+                  )}
+                >
+                  {can.reorder ? (
+                    <button
+                      type="button"
+                      aria-label={t("drag", { name: area.name })}
+                      aria-keyshortcuts="ArrowUp ArrowDown"
+                      {...sortable.handleProps(area.id)}
+                      className="flex min-h-12 min-w-0 flex-[1_1_10rem] cursor-grab touch-none items-center gap-3 rounded-xl px-1 text-left focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+                    >
+                      <GripVertical
+                        aria-hidden="true"
+                        className="size-5 shrink-0 text-muted-foreground"
+                      />
+                      {label}
+                    </button>
+                  ) : (
+                    <div className="flex min-w-0 flex-[1_1_10rem] px-1">
+                      {label}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {can.assign && (
+                      <Button
+                        type="button"
+                        size="lg"
+                        variant="outline"
+                        aria-label={t("tablesOf", { name: area.name })}
+                        onClick={() => setDialog({ kind: "tables", area })}
+                      >
+                        <Armchair aria-hidden="true" />
+                        {t("tables")}
+                      </Button>
+                    )}
+                    {can.rename && (
                       <Button
                         type="button"
                         size="icon-lg"
                         variant="outline"
-                        aria-label={t("moveUp", { name: area.name })}
-                        disabled={index === 0 || reorder.isPending}
-                        onClick={() => void move(index, -1)}
+                        aria-label={t("renameOf", { name: area.name })}
+                        onClick={() => setDialog({ kind: "rename", area })}
                       >
-                        <ArrowUp aria-hidden="true" />
+                        <Pencil aria-hidden="true" />
                       </Button>
+                    )}
+                    {can.remove && (
                       <Button
                         type="button"
                         size="icon-lg"
                         variant="outline"
-                        aria-label={t("moveDown", { name: area.name })}
-                        disabled={
-                          index === rows.length - 1 || reorder.isPending
-                        }
-                        onClick={() => void move(index, 1)}
+                        aria-label={t("deleteOf", { name: area.name })}
+                        onClick={() => setDialog({ kind: "remove", area })}
                       >
-                        <ArrowDown aria-hidden="true" />
+                        <Trash2 aria-hidden="true" />
                       </Button>
-                    </>
-                  )}
-                  {can.assign && (
-                    <Button
-                      type="button"
-                      size="lg"
-                      variant="outline"
-                      aria-label={t("tablesOf", { name: area.name })}
-                      onClick={() => setDialog({ kind: "tables", area })}
-                    >
-                      <Armchair aria-hidden="true" />
-                      {t("tables")}
-                    </Button>
-                  )}
-                  {can.rename && (
-                    <Button
-                      type="button"
-                      size="icon-lg"
-                      variant="outline"
-                      aria-label={t("renameOf", { name: area.name })}
-                      onClick={() => setDialog({ kind: "rename", area })}
-                    >
-                      <Pencil aria-hidden="true" />
-                    </Button>
-                  )}
-                  {can.remove && (
-                    <Button
-                      type="button"
-                      size="icon-lg"
-                      variant="outline"
-                      aria-label={t("deleteOf", { name: area.name })}
-                      onClick={() => setDialog({ kind: "remove", area })}
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </Button>
-                  )}
-                </div>
-              </li>
-            ))}
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
         {rows.length > 0 && withoutArea > 0 && (
@@ -289,27 +301,33 @@ function AreaManager({
         description={t("sharedBody")}
       />
       {error && <Banner variant="error" title={error} />}
-      <div className="flex flex-wrap gap-2">
-        <ShareCodeExportButton kind="areas" businessId={businessId} />
-        {can.create && (
-          <Button
-            type="button"
-            size="lg"
-            variant="outline"
-            onClick={() => setImportOpen(true)}
-          >
-            {t("pasteCode")}
-          </Button>
-        )}
-      </div>
+      <Button
+        type="button"
+        size="lg"
+        variant="outline"
+        className="self-start"
+        onClick={() => setShareOpen(true)}
+      >
+        <Share2 aria-hidden="true" />
+        {shareT("openAction")}
+      </Button>
       {content}
 
-      {importOpen && (
-        <ShareCodeImportDialog
-          expectedKind="areas"
+      {shareOpen && (
+        <ShareCodeDialog
+          title={shareT("areasTitle")}
           businessId={businessId}
-          invalidateKeys={[[...tableAreaKeys.all(businessId)]]}
-          onClose={() => setImportOpen(false)}
+          canImport={can.create}
+          targets={[
+            {
+              kind: "areas",
+              label: shareT("areasTitle"),
+              summary: shareT("scopeAreas", { count: rows.length }),
+              existing: rows.map((area) => area.name),
+              invalidateKeys: [...tableAreaKeys.all(businessId)],
+            },
+          ]}
+          onClose={() => setShareOpen(false)}
         />
       )}
 

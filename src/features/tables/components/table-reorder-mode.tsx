@@ -1,9 +1,8 @@
 /*
  * Reorder mode of the floor (Web PLAN 21.2). It replaces the floor cards with
  * tiles that only move: nothing here opens a table or its menu, and sales
- * without a table are not part of the order. A tile is dragged by its name or
- * moved one place with the four arrows around it (up and down go a row);
- * "Save" sends every table id at once.
+ * without a table are not part of the order. A tile is dragged, or moved with
+ * the arrow keys (up and down go a row); "Save" sends every table id at once.
  *
  * The draft is a list of unit keys, not a copy of the tables, so a table that
  * another device adds or removes shows up here without going stale. Mounting
@@ -11,23 +10,15 @@
  */
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-} from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowUp,
-  ArrowRight,
-  GripHorizontal,
-  Move,
-} from "lucide-react";
+import { GripHorizontal, Move } from "lucide-react";
 import { Banner } from "@/components/banner";
+import {
+  draggedItemClassName,
+  reorderItemClassName,
+  useDragReorder,
+} from "@/components/use-drag-reorder";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import type { Table } from "@/lib/api/types";
@@ -39,19 +30,12 @@ import {
   orderUnits,
   tableIdsOf,
   verticalNeighbor,
-  type FloorUnit,
 } from "../table-reorder-order";
 import {
   floorGridClassName,
   groupCellClassName,
   groupSpans,
 } from "./table-group-card";
-
-/** Distance from the screen edge where a drag starts to scroll the floor. */
-const SCROLL_EDGE_TOP = 80;
-/** The bottom edge is deeper: the dock and the Save bar cover it. */
-const SCROLL_EDGE_BOTTOM = 160;
-const SCROLL_STEP = 10;
 
 export function TableReorderMode({
   tables,
@@ -72,7 +56,6 @@ export function TableReorderMode({
   const reorder = useReorderTables({ businessId });
   const [draft, setDraft] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [draggedKey, setDraggedKey] = useState<string | null>(null);
 
   const units = orderUnits(buildFloorUnits(tables), draft);
   const shownIds = new Set(shownTables.map((table) => table.id));
@@ -89,78 +72,32 @@ export function TableReorderMode({
         toKey,
       ),
     );
-  // The window listeners of a drag outlive renders; they call the newest move.
-  const moveRef = useRef(move);
-  useEffect(() => {
-    moveRef.current = move;
-  });
+  const { draggedKey, handleProps } = useDragReorder({ onMove: move });
 
-  /*
-   * A drag listens on the window, not on its handle: reordering moves the
-   * handle in the DOM, which drops pointer capture and would lose the release.
-   */
-  useEffect(() => {
-    if (draggedKey === null) return;
-    let pointerY: number | null = null;
-    let lastTarget: string | null = null;
-    let frame = 0;
-    const onMove = (event: globalThis.PointerEvent) => {
-      pointerY = event.clientY;
-      const key =
-        document
-          .elementFromPoint(event.clientX, event.clientY)
-          ?.closest<HTMLElement>("[data-order-unit]")?.dataset.orderUnit ??
-        null;
-      // Move once per tile entered; tiles of different sizes would otherwise
-      // swap back and forth under a still pointer.
-      if (key === lastTarget) return;
-      lastTarget = key;
-      if (key && key !== draggedKey) moveRef.current(draggedKey, key);
-    };
-    const onEnd = () => setDraggedKey(null);
-    // The handle blocks touch scrolling, so a long floor scrolls from here.
-    const scroll = () => {
-      if (pointerY !== null) {
-        if (pointerY < SCROLL_EDGE_TOP) window.scrollBy(0, -SCROLL_STEP);
-        else if (pointerY > window.innerHeight - SCROLL_EDGE_BOTTOM)
-          window.scrollBy(0, SCROLL_STEP);
-      }
-      frame = requestAnimationFrame(scroll);
-    };
-    frame = requestAnimationFrame(scroll);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onEnd);
-    window.addEventListener("pointercancel", onEnd);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onEnd);
-      window.removeEventListener("pointercancel", onEnd);
-    };
-  }, [draggedKey]);
-
-  const moveRow = (
-    event: MouseEvent<HTMLElement>,
-    key: string,
-    direction: "up" | "down",
-  ) => {
-    const boxes = Array.from(
-      event.currentTarget
-        .closest("ul")
-        ?.querySelectorAll<HTMLElement>("[data-order-unit]") ?? [],
-      (tile) => {
-        const { left, top, width, height } = tile.getBoundingClientRect();
-        return { key: tile.dataset.orderUnit!, left, top, width, height };
-      },
-    );
-    const target = verticalNeighbor(boxes, key, direction);
+  /* Arrow keys: left and right are one place, up and down one row. */
+  const stepByKey = (event: KeyboardEvent<HTMLElement>, key: string) => {
+    const index = visible.findIndex((unit) => unit.key === key);
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      const boxes = Array.from(
+        event.currentTarget
+          .closest("ul")
+          ?.querySelectorAll<HTMLElement>("[data-order-unit]") ?? [],
+        (tile) => {
+          const { left, top, width, height } = tile.getBoundingClientRect();
+          return { key: tile.dataset.orderUnit!, left, top, width, height };
+        },
+      );
+      const target = verticalNeighbor(
+        boxes,
+        key,
+        event.key === "ArrowUp" ? "up" : "down",
+      );
+      if (target) move(key, target);
+      return;
+    }
+    const target =
+      visible[index + (event.key === "ArrowLeft" ? -1 : 1)]?.key ?? null;
     if (target) move(key, target);
-  };
-
-  const startDrag = (unit: FloorUnit, event: PointerEvent) => {
-    if (event.button !== 0 || reorder.isPending) return;
-    event.preventDefault();
-    setDraggedKey(unit.key);
   };
 
   const save = async () => {
@@ -205,30 +142,10 @@ export function TableReorderMode({
       </div>
 
       <ul className={floorGridClassName}>
-        {visible.map((unit, index) => {
+        {visible.map((unit) => {
           const name = unit.members.map((table) => table.name).join(" + ");
           const occupied = unit.members.some((table) =>
             occupiedTableIds.has(table.id),
-          );
-          const first = index === 0;
-          const last = index === visible.length - 1;
-          const arrow = (
-            labelKey: "moveUp" | "moveDown" | "moveLeft" | "moveRight",
-            Icon: typeof ArrowUp,
-            disabled: boolean,
-            onClick: (event: MouseEvent<HTMLElement>) => void,
-            place: string,
-          ) => (
-            <Button
-              type="button"
-              variant="outline"
-              aria-label={t(labelKey, { name })}
-              disabled={disabled || reorder.isPending}
-              className={cn("size-11 bg-card", place)}
-              onClick={onClick}
-            >
-              <Icon aria-hidden="true" />
-            </Button>
           );
           return (
             <li
@@ -236,51 +153,28 @@ export function TableReorderMode({
               data-order-unit={unit.key}
               style={unit.isGroup ? groupSpans(unit.members.length) : undefined}
               className={cn(
-                // A narrow card has no room for three targets in a row: the
-                // arrows sit in its corners there, and on its edges from `sm`.
-                "grid min-w-0 grid-cols-2 grid-rows-[auto_1fr_auto] gap-2 rounded-2xl border-2 border-dashed p-1.5 [grid-template-areas:'up_down'_'name_name'_'left_right']",
-                "sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-1 sm:[grid-template-areas:'._up_.'_'left_name_right'_'._down_.']",
+                "grid min-w-0",
+                reorderItemClassName,
                 unit.isGroup && groupCellClassName,
                 occupied
                   ? "border-status-occupied/60 bg-status-occupied/10"
                   : "border-primary/40 bg-background",
-                draggedKey === unit.key && "border-solid ring-2 ring-primary",
+                draggedKey === unit.key && draggedItemClassName,
               )}
             >
-              {arrow(
-                "moveUp",
-                ArrowUp,
-                first,
-                (event) => moveRow(event, unit.key, "up"),
-                "[grid-area:up] justify-self-start sm:justify-self-center",
-              )}
-              {arrow(
-                "moveDown",
-                ArrowDown,
-                last,
-                (event) => moveRow(event, unit.key, "down"),
-                "[grid-area:down] justify-self-end sm:justify-self-center",
-              )}
-              {arrow(
-                "moveLeft",
-                ArrowLeft,
-                first,
-                () => move(unit.key, visible[index - 1]!.key),
-                "[grid-area:left] justify-self-start self-center",
-              )}
-              {arrow(
-                "moveRight",
-                ArrowRight,
-                last,
-                () => move(unit.key, visible[index + 1]!.key),
-                "[grid-area:right] justify-self-end self-center",
-              )}
               <button
                 type="button"
                 aria-label={t("dragTable", { name })}
                 title={t("dragTable", { name })}
-                onPointerDown={(event) => startDrag(unit, event)}
-                className="flex min-h-11 min-w-0 cursor-grab touch-none flex-col items-center justify-center rounded-xl text-center [grid-area:name] focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+                aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+                disabled={reorder.isPending}
+                onPointerDown={handleProps(unit.key, () => {}).onPointerDown}
+                onKeyDown={(event) => {
+                  if (!event.key.startsWith("Arrow")) return;
+                  event.preventDefault();
+                  stepByKey(event, unit.key);
+                }}
+                className="flex min-h-28 min-w-0 cursor-grab touch-none flex-col items-center justify-center rounded-xl p-1.5 text-center focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
               >
                 <GripHorizontal
                   aria-hidden="true"

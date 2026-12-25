@@ -522,8 +522,6 @@
     "navbarTitle": "Navbar applications",
     "navbarBody": "Choose and reorder the applications shown in the navbar. This list is independent from dashboard quick access.",
     "dragLabel": "Drag {app} to reorder",
-    "moveUp": "Move {app} up",
-    "moveDown": "Move {app} down",
     "quickAccess": {
       "orders": {
         "label": "Orders",
@@ -1261,7 +1259,6 @@
     "body": "Group your tables into parts of the cafe, such as a terrace or a garden. Each area is a tab on the floor.",
     "sharedTitle": "Applies to the whole cafe",
     "sharedBody": "Unlike the other settings, areas are saved for the business and change on every device.",
-    "pasteCode": "Paste code",
     "loading": "Loading areas…",
     "loadError": "The areas could not be loaded.",
     "retry": "Try again",
@@ -1275,8 +1272,6 @@
     "empty": "No areas yet. Without areas the floor shows every table together.",
     "tableCount": "{count, plural, =0 {No tables} one {# table} other {# tables}}",
     "withoutArea": "{count, plural, one {# table has} other {# tables have}} no area. The floor keeps the \"All\" tab until every table has one.",
-    "moveUp": "Move {name} up",
-    "moveDown": "Move {name} down",
     "tables": "Tables",
     "tablesOf": "Choose the tables of {name}",
     "renameOf": "Rename {name}",
@@ -1299,11 +1294,11 @@
     "notFound": "This area or one of the tables was deleted on another device. The list is up to date now.",
     "orderChanged": "The areas changed on another device. The list is up to date now; set the order again.",
     "denied": "You are not allowed to do this. The business owner can change it in the permissions.",
-    "readOnly": "The workspace is read-only. Nothing was changed."
+    "readOnly": "The workspace is read-only. Nothing was changed.",
+    "drag": "Drag {name}"
   },
   "TablesPage": {
     "manageAreas": "Manage areas",
-    "pasteCode": "Paste code",
     "areaLabel": "Area",
     "areaKept": "The new table will have no area. You are not allowed to choose one.",
     "areaGone": "This area was deleted on another device. Choose another one and save again.",
@@ -1324,12 +1319,8 @@
     "addTable": "Add table",
     "editOrder": "Edit order",
     "dragTable": "Drag {name}",
-    "moveUp": "Move {name} up",
-    "moveLeft": "Move {name} left",
-    "moveDown": "Move {name} down",
-    "moveRight": "Move {name} right",
     "orderModeTitle": "You are in edit mode",
-    "orderModeBody": "Drag a table by its name, or use the arrows. Save when you are done.",
+    "orderModeBody": "Drag a table to its new place. Save when you are done.",
     "saveOrder": "Save order",
     "cancelOrder": "Cancel",
     "orderSaveError": "The order could not be saved.",
@@ -1554,8 +1545,6 @@
     "addStation": "Add station",
     "stationSaved": "Station saved.",
     "stationArchived": "Station archived.",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
     "unrouted": "No printer assigned",
     "testPrint": "Test print",
     "testPrintQueued": "Test print queued.",
@@ -1609,7 +1598,8 @@
     "downloadButton": "Download POS Cloud",
     "save": "Save",
     "cancel": "Cancel",
-    "actionFailed": "The action could not be completed. Please try again."
+    "actionFailed": "The action could not be completed. Please try again.",
+    "drag": "Drag {name}"
   },
   "OrderPrintStatus": {
     "autoSendActive": "New items are sent to the kitchen automatically.",
@@ -1856,8 +1846,6 @@
     "readOnlyBody": "You can view categories and products here, but you cannot make changes.",
     "categories": "Categories",
     "products": "Products",
-    "pasteCodeCategories": "Paste categories",
-    "pasteCodeProducts": "Paste products",
     "name": "Name",
     "station": "Station",
     "price": "Price",
@@ -2265,11 +2253,11 @@
   },
   "ShareCodes": {
     "exportAction": "Copy code",
-    "exporting": "Copying…",
-    "exportError": "Could not export the code.",
+    "exporting": "Making…",
+    "exportError": "Could not make the code.",
     "codeLabel": "Share code",
     "copied": "Copied",
-    "importTitle": "Paste code",
+    "importTitle": "Paste a code",
     "codePlaceholder": "Paste the code here",
     "previewAction": "Preview",
     "previewing": "Previewing…",
@@ -2283,9 +2271,6 @@
     "importAction": "Import",
     "importing": "Importing…",
     "importError": "Could not import the code.",
-    "cancelAction": "Cancel",
-    "exportCategories": "Copy category code",
-    "exportProducts": "Copy product code",
     "actions": {
       "create": "Will be added",
       "exists": "Already exists",
@@ -2296,7 +2281,30 @@
       "kind": "This code is for another list. Paste it on that screen.",
       "forbidden": "You do not have permission for this.",
       "readOnly": "The subscription is read-only."
-    }
+    },
+    "openAction": "Share code",
+    "closeAction": "Close",
+    "dialogBody": "Make a code to give to another business, or paste one you were given.",
+    "createTab": "Make a code",
+    "createAction": "Make the code",
+    "copyError": "Could not copy. Select the code and copy it by hand.",
+    "tablesTitle": "Share tables",
+    "areasTitle": "Share areas",
+    "menuTitle": "Share the menu",
+    "scopeAreaTables": "The code holds only the tables of “{name}” ({count}).",
+    "scopeAllTables": "The code holds the tables of every area ({count}).",
+    "scopeAreas": "The code holds every area ({count}).",
+    "kinds": {
+      "categories": "Categories",
+      "products": "Products"
+    },
+    "scope": {
+      "categories": "The code holds every category.",
+      "products": "The code holds every product."
+    },
+    "previewTitle": "Preview",
+    "previewBody": "This is how the list will look after importing. Nothing has changed yet.",
+    "backAction": "Back"
   },
   "RequestsPage": {
     "loading": "Loading requests…",

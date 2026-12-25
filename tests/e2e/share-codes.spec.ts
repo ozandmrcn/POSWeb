@@ -10,9 +10,11 @@ import { expectNoHorizontalOverflow } from "./overflow";
 const COPY = {
   en: {
     theme: "dark",
+    open: "Share code",
     copy: "Copy code",
-    paste: "Paste code",
-    pasteDialog: "Paste code",
+    make: "Make the code",
+    paste: "Paste a code",
+    dialog: "Share tables",
     code: "Share code",
     preview: "Preview",
     import: "Import",
@@ -46,19 +48,17 @@ test("en export, preview and import a table code", async ({
   );
 
   await page.goto("/en/tables");
-  await expect(page.getByRole("button", { name: COPY.en.copy })).toBeVisible();
-
-  // Export shows the generated code in a read-only field.
-  await page.getByRole("button", { name: COPY.en.copy }).click();
-  const codeField = page.getByLabel(COPY.en.code);
+  // One button opens the dialog; the code shows in a read-only field.
+  await page.getByRole("button", { name: COPY.en.open }).click();
+  const dialog = page.getByRole("dialog", { name: COPY.en.dialog });
+  await dialog.getByRole("button", { name: COPY.en.make }).click();
+  const codeField = dialog.getByRole("textbox", { name: COPY.en.code });
   await expect(codeField).toBeVisible();
   const code = (await codeField.inputValue()).trim();
   expect(code).toMatch(/^tables-v1-/);
 
-  // Paste it into the import dialog and preview.
-  await page.getByRole("button", { name: COPY.en.paste }).click();
-  const dialog = page.getByRole("dialog", { name: COPY.en.pasteDialog });
-  await expect(dialog).toBeVisible();
+  // Paste it on the other tab and preview.
+  await dialog.getByRole("button", { name: COPY.en.paste }).click();
   await dialog.getByPlaceholder(/Paste the code here/).fill(code);
   await dialog.getByRole("button", { name: COPY.en.preview }).click();
   await expect(dialog.getByText(COPY.en.created)).toBeVisible();
@@ -86,17 +86,18 @@ test("en a wrong-prefix code is rejected on preview", async ({
   );
 
   await page.goto("/en/tables");
-  await page.getByRole("button", { name: COPY.en.paste }).click();
-  const dialog = page.getByRole("dialog", { name: COPY.en.pasteDialog });
+  await page.getByRole("button", { name: COPY.en.open }).click();
+  const dialog = page.getByRole("dialog", { name: COPY.en.dialog });
+  await dialog.getByRole("button", { name: COPY.en.paste }).click();
   await dialog
     .getByPlaceholder(/Paste the code here/)
     .fill("categories-v1-EXPORT");
   await dialog.getByRole("button", { name: COPY.en.preview }).click();
   await expect(dialog.getByText(COPY.en.previewError)).toBeVisible();
-  // Import stays disabled until a preview exists.
+  // Nothing can be imported without a preview.
   await expect(
-    dialog.getByRole("button", { name: COPY.en.import }),
-  ).toBeDisabled();
+    dialog.getByRole("button", { name: COPY.en.import, exact: true }),
+  ).toHaveCount(0);
 });
 
 test("share-code controls fit the mandatory viewports", async ({

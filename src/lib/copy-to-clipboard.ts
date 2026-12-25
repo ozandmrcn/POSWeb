@@ -21,7 +21,11 @@ export async function copyTextToClipboard(text: string): Promise<void> {
   textarea.setAttribute("readonly", "");
   textarea.style.position = "fixed";
   textarea.style.left = "-9999px";
-  document.body.appendChild(textarea);
+  // A dialog traps focus: a field outside it cannot be selected.
+  const host =
+    document.activeElement?.closest('[role="dialog"]') ?? document.body;
+  host.appendChild(textarea);
+  textarea.focus();
   textarea.select();
 
   try {

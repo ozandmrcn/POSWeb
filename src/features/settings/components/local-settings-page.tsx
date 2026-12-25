@@ -8,8 +8,6 @@
 
 import {
   Armchair,
-  ArrowDown,
-  ArrowUp,
   Barcode,
   BellRing,
   ChartNoAxesCombined,
@@ -20,7 +18,7 @@ import {
   Percent,
   QrCode,
   ReceiptText,
-  SlidersHorizontal,
+  GripVertical,
   UserRound,
   UtensilsCrossed,
   ContactRound,
@@ -42,6 +40,11 @@ import {
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { InstallAppButton } from "@/features/settings/components/install-app-button";
 import { Button } from "@/components/ui/button";
+import {
+  draggedItemClassName,
+  reorderItemClassName,
+  useDragReorder,
+} from "@/components/use-drag-reorder";
 import { AreaSettings } from "@/features/tables/components/area-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -121,16 +124,10 @@ export function LocalSettingsPage() {
     updateList(list, next);
   }
 
-  function moveAppByOffset(
-    list: "navbarApps",
-    app: LauncherApp,
-    offset: -1 | 1,
-  ) {
-    const current = settings[list];
-    const index = current.indexOf(app);
-    const target = current[index + offset];
-    if (!target) return;
-    moveApp(list, app, target);
+  function moveAppByOffset(app: LauncherApp, offset: -1 | 1) {
+    const current = settings.navbarApps;
+    const target = current[current.indexOf(app) + offset];
+    if (target) moveApp("navbarApps", app, target);
   }
 
   return (
@@ -287,7 +284,7 @@ export function LocalSettingsPage() {
           t={t}
           onToggle={toggleApp}
           onMove={moveApp}
-          onMoveByOffset={moveAppByOffset}
+          onStep={moveAppByOffset}
         />
         <Button
           type="button"
@@ -317,7 +314,7 @@ function LauncherOptionList({
   t,
   onToggle,
   onMove,
-  onMoveByOffset,
+  onStep,
 }: {
   items: Array<{ key: LauncherApp; icon: LucideIcon }>;
   selected: LauncherApp[];
@@ -325,14 +322,11 @@ function LauncherOptionList({
   t: ReturnType<typeof useTranslations<"LocalSettings">>;
   onToggle: (list: "navbarApps", app: LauncherApp) => void;
   onMove: (list: "navbarApps", app: LauncherApp, target: LauncherApp) => void;
-  onMoveByOffset: (
-    list: "navbarApps",
-    app: LauncherApp,
-    offset: -1 | 1,
-  ) => void;
+  onStep: (app: LauncherApp, offset: -1 | 1) => void;
 }) {
-  const [draggingKey, setDraggingKey] = useState<LauncherApp | null>(null);
-  const [dragOverKey, setDragOverKey] = useState<LauncherApp | null>(null);
+  const { draggedKey, handleProps } = useDragReorder({
+    onMove: (from, to) => onMove(list, from as LauncherApp, to as LauncherApp),
+  });
   const ordered = [
     ...selected.filter((key) => items.some((item) => item.key === key)),
     ...items.map((item) => item.key).filter((key) => !selected.includes(key)),
@@ -345,52 +339,19 @@ function LauncherOptionList({
         const Icon = item.icon;
         const active = selected.includes(key);
         const pinned = key === "settings";
-        const selectedIndex = selected.indexOf(key);
-        return (
-          <div
-            key={key}
-            onDragEnter={() => setDragOverKey(key)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              const source = event.dataTransfer.getData(
-                "text/plain",
-              ) as LauncherApp;
-              if (source) onMove(list, source, key);
-              setDraggingKey(null);
-              setDragOverKey(null);
-            }}
-            onDragLeave={() => setDragOverKey(null)}
-            className={cn(
-              "flex min-h-20 flex-wrap items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm transition-[transform,opacity,background-color,border-color] duration-200",
-              draggingKey === key && "scale-[0.985] opacity-50",
-              dragOverKey === key && "-translate-y-1 border-primary shadow-lg",
+        const movable = active && !pinned;
+        const content = (
+          <>
+            {movable && (
+              <GripVertical
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground"
+              />
             )}
-          >
-            <button
-              type="button"
-              draggable={active && !pinned}
-              aria-label={t("dragLabel", {
-                app: t(`quickAccess.${key}.label`),
-              })}
-              onDragStart={(event) => {
-                event.dataTransfer.setData("text/plain", key);
-                event.dataTransfer.effectAllowed = "move";
-                setDraggingKey(key);
-              }}
-              onDragEnd={() => {
-                setDraggingKey(null);
-                setDragOverKey(null);
-              }}
-              className="grid size-11 shrink-0 cursor-grab place-items-center rounded-2xl text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <SlidersHorizontal aria-hidden="true" className="size-5" />
-            </button>
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
               <Icon aria-hidden="true" className="size-6" />
             </span>
-            {/* On phones the buttons move to a second row, so the label keeps
-                a readable width in every language. */}
-            <span className="min-w-0 flex-[1_1_7rem]">
+            <span className="min-w-0 flex-1">
               <span className="block text-lg font-semibold">
                 {t(`quickAccess.${key}.label`)}
               </span>
@@ -398,6 +359,37 @@ function LauncherOptionList({
                 {t(`quickAccess.${key}.description`)}
               </span>
             </span>
+          </>
+        );
+        return (
+          <div
+            key={key}
+            data-order-unit={movable ? key : undefined}
+            className={cn(
+              "flex min-h-20 items-center gap-3 bg-card p-3 shadow-sm",
+              movable
+                ? cn(reorderItemClassName, "border-primary/40")
+                : "rounded-2xl border",
+              draggedKey === key && draggedItemClassName,
+            )}
+          >
+            {movable ? (
+              <button
+                type="button"
+                aria-label={t("dragLabel", {
+                  app: t(`quickAccess.${key}.label`),
+                })}
+                aria-keyshortcuts="ArrowUp ArrowDown"
+                {...handleProps(key, (offset) => onStep(key, offset))}
+                className="flex min-w-0 flex-1 cursor-grab touch-none items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+              >
+                {content}
+              </button>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                {content}
+              </div>
+            )}
             <button
               type="button"
               aria-pressed={active}
@@ -406,36 +398,10 @@ function LauncherOptionList({
               })}
               onClick={() => onToggle(list, key)}
               disabled={pinned}
-              className="ml-auto grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {active && <Check aria-hidden="true" className="size-5" />}
             </button>
-            {active && (
-              <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  aria-label={t("moveUp", {
-                    app: t(`quickAccess.${key}.label`),
-                  })}
-                  onClick={() => onMoveByOffset(list, key, -1)}
-                  disabled={pinned || selectedIndex <= 0}
-                  className="grid size-11 place-items-center rounded-2xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                >
-                  <ArrowUp aria-hidden="true" className="size-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t("moveDown", {
-                    app: t(`quickAccess.${key}.label`),
-                  })}
-                  onClick={() => onMoveByOffset(list, key, 1)}
-                  disabled={pinned || selectedIndex === selected.length - 1}
-                  className="grid size-11 place-items-center rounded-2xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                >
-                  <ArrowDown aria-hidden="true" className="size-5" />
-                </button>
-              </div>
-            )}
           </div>
         );
       })}

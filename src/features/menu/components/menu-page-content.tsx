@@ -1,6 +1,6 @@
 "use client";
 
-import { ScanBarcode } from "lucide-react";
+import { ScanBarcode, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -20,8 +20,7 @@ import { useSessionState } from "@/lib/session/use-session-state";
 import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { menuKeys } from "../keys";
-import { ShareCodeExportButton } from "@/features/share-codes/components/share-code-export-button";
-import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
+import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { useListStations } from "@/features/printing/hooks/printing-hooks";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
@@ -152,9 +151,7 @@ export function MenuPageContent() {
   const [barcodeDraft, setBarcodeDraft] = useState("");
   const [barcodeError, setBarcodeError] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [importKind, setImportKind] = useState<
-    "categories" | "products" | null
-  >(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const [loading, setLoading] = useState({ cat: false, prod: false });
   const [error, setError] = useState<string | null>(null);
@@ -489,38 +486,16 @@ export function MenuPageContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex flex-wrap items-start gap-2">
-        <ShareCodeExportButton
-          kind="categories"
-          businessId={businessId}
-          label={shareT("exportCategories")}
-        />
-        <ShareCodeExportButton
-          kind="products"
-          businessId={businessId}
-          label={shareT("exportProducts")}
-        />
-        {canWrite && (
-          <>
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              onClick={() => setImportKind("categories")}
-            >
-              {t("pasteCodeCategories")}
-            </Button>
-            <Button
-              type="button"
-              size="lg"
-              variant="outline"
-              onClick={() => setImportKind("products")}
-            >
-              {t("pasteCodeProducts")}
-            </Button>
-          </>
-        )}
-      </div>
+      <Button
+        type="button"
+        size="lg"
+        variant="outline"
+        className="self-start"
+        onClick={() => setShareOpen(true)}
+      >
+        <Share2 aria-hidden="true" />
+        {shareT("openAction")}
+      </Button>
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="mt-2 break-words text-3xl font-semibold sm:text-4xl">
@@ -1429,12 +1404,21 @@ export function MenuPageContent() {
           </Dialog>
         )}
       </section>
-      {importKind && (
-        <ShareCodeImportDialog
-          expectedKind={importKind}
+      {shareOpen && (
+        <ShareCodeDialog
+          title={shareT("menuTitle")}
           businessId={businessId}
-          invalidateKeys={[menuKeys.all(businessId)]}
-          onClose={() => setImportKind(null)}
+          canImport={canWrite}
+          targets={(["categories", "products"] as const).map((kind) => ({
+            kind,
+            label: shareT(`kinds.${kind}`),
+            summary: shareT(`scope.${kind}`),
+            existing: (
+              (kind === "categories" ? catListData : prodListData)?.data ?? []
+            ).map((item) => item.name),
+            invalidateKeys: [menuKeys.all(businessId)],
+          }))}
+          onClose={() => setShareOpen(false)}
         />
       )}
     </main>

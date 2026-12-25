@@ -3392,6 +3392,10 @@ Backend Phase 28.
   - 2026-12-25 review fix: preview/import read fields the backend does not send (preview crashed); now
     follow `share-codes.dto.ts`. Errors and row actions are translated, paste needs write access, menu
     imports refresh the right cache, export buttons are named. Snapshot still stale. Tests written, not run.
+  - 2026-12-25 owner request: one share-code dialog (make/paste, tile preview, tables limited to the open
+    area), copy works over plain HTTP, and every reorderable list drags like the floor, without arrow
+    buttons (arrow keys still move). Tests written, not run.
+
 
 ## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
 

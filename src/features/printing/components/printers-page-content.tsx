@@ -8,8 +8,7 @@
 "use client";
 
 import {
-  ArrowDown,
-  ArrowUp,
+  GripVertical,
   Download,
   Monitor,
   Plus,
@@ -19,6 +18,11 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import {
+  draggedItemClassName,
+  reorderItemClassName,
+  useSortableIds,
+} from "@/components/use-drag-reorder";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
@@ -153,6 +157,17 @@ export function PrintersPageContent() {
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([]);
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>([]);
 
+  const sortable = useSortableIds(
+    (stationsQuery.data?.data ?? []).map((station) => station.id),
+    async (stationIds) => {
+      try {
+        await reorderStations.mutateAsync({ stationIds });
+      } catch {
+        setFeedback({ variant: "error", text: t("actionFailed") });
+      }
+    },
+  );
+
   if (!signedIn || me.isLoading || statusQuery.isLoading) {
     return <PosOsLoader label={t("loading")} />;
   }
@@ -193,21 +208,6 @@ export function PrintersPageContent() {
       setNewStationName("");
       setNewStationReceipt(false);
       notify("success", t("stationSaved"));
-    } catch {
-      notify("error", t("actionFailed"));
-    }
-  };
-
-  const handleMoveStation = async (index: number, delta: -1 | 1) => {
-    const next = [...stations];
-    const target = index + delta;
-    if (target < 0 || target >= next.length) return;
-    const [moved] = next.splice(index, 1);
-    next.splice(target, 0, moved);
-    try {
-      await reorderStations.mutateAsync({
-        stationIds: next.map((s) => s.id),
-      });
     } catch {
       notify("error", t("actionFailed"));
     }
@@ -503,7 +503,9 @@ export function PrintersPageContent() {
           </div>
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
-            {stations.map((station, index) => {
+            {sortable.order.map((stationId) => {
+              const station = stations.find((item) => item.id === stationId);
+              if (!station) return null;
               const stStatus = statusByStation.get(station.id);
               const ready = stStatus?.ready ?? false;
               const route = stStatus?.route ?? null;
@@ -515,10 +517,28 @@ export function PrintersPageContent() {
               return (
                 <li
                   key={station.id}
-                  className="flex min-w-0 flex-col gap-3 rounded-2xl border bg-background p-4"
+                  data-order-unit={station.id}
+                  className={cn(
+                    "flex min-w-0 flex-col gap-3 bg-background p-4",
+                    canManage
+                      ? cn(reorderItemClassName, "border-primary/40")
+                      : "rounded-2xl border",
+                    sortable.draggedKey === station.id && draggedItemClassName,
+                  )}
                 >
                   <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
+                      {canManage && (
+                        <button
+                          type="button"
+                          aria-label={t("drag", { name: station.name })}
+                          aria-keyshortcuts="ArrowUp ArrowDown"
+                          {...sortable.handleProps(station.id)}
+                          className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+                        >
+                          <GripVertical aria-hidden="true" className="size-5" />
+                        </button>
+                      )}
                       <Printer
                         aria-hidden="true"
                         className={cn(
@@ -591,29 +611,6 @@ export function PrintersPageContent() {
 
                     {canManage && (
                       <div className="flex flex-wrap gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="lg"
-                          aria-label={t("moveUp")}
-                          disabled={index === 0 || reorderStations.isPending}
-                          onClick={() => void handleMoveStation(index, -1)}
-                        >
-                          <ArrowUp aria-hidden="true" className="size-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="lg"
-                          aria-label={t("moveDown")}
-                          disabled={
-                            index === stations.length - 1 ||
-                            reorderStations.isPending
-                          }
-                          onClick={() => void handleMoveStation(index, 1)}
-                        >
-                          <ArrowDown aria-hidden="true" className="size-4" />
-                        </Button>
                         <Button
                           type="button"
                           variant="outline"

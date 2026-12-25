@@ -15,8 +15,7 @@ const COPY = {
     editOrder: "Edit order",
     saveOrder: "Save order",
     cancel: "Cancel",
-    moveDown: "Move Table 1 right",
-    moveUp: "Move Table 1 left",
+    handle: "Drag Table 1",
     conflict: /changed on another device/,
     original: ["Table 1", "Table 2", "Table 20", "Terrace corner 4"],
     moved: ["Table 2", "Table 1", "Table 20", "Terrace corner 4"],
@@ -46,13 +45,7 @@ test("en owner reorders with the keyboard and the order persists", async ({
   expect(await tableNames(page)).toEqual(COPY.en.original);
 
   await page.getByRole("button", { name: COPY.en.editOrder }).click();
-  await expect(
-    page.getByRole("button", { name: COPY.en.moveDown }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: COPY.en.moveDown }).click();
-  await expect(
-    page.getByRole("button", { name: COPY.en.moveUp }),
-  ).toBeEnabled();
+  await page.getByRole("button", { name: COPY.en.handle }).press("ArrowRight");
   await page.getByRole("button", { name: COPY.en.saveOrder }).click();
 
   await expect(
@@ -79,7 +72,7 @@ test("en cancel keeps the API order and a 409 shows the conflict banner", async 
   ).toBeVisible();
 
   await page.getByRole("button", { name: COPY.en.editOrder }).click();
-  await page.getByRole("button", { name: COPY.en.moveDown }).click();
+  await page.getByRole("button", { name: COPY.en.handle }).press("ArrowRight");
   await page.getByRole("button", { name: COPY.en.cancel }).click();
   expect(await tableNames(page)).toEqual(COPY.en.original);
 
@@ -93,7 +86,7 @@ test("en cancel keeps the API order and a 409 shows the conflict banner", async 
     }),
   );
   await page.getByRole("button", { name: COPY.en.editOrder }).click();
-  await page.getByRole("button", { name: COPY.en.moveDown }).click();
+  await page.getByRole("button", { name: COPY.en.handle }).press("ArrowRight");
   await page.getByRole("button", { name: COPY.en.saveOrder }).click();
   await expect(page.getByText(COPY.en.conflict)).toBeVisible();
 });
@@ -127,7 +120,7 @@ test("en the down arrow moves a table one row", async ({ page }, testInfo) => {
   await expect(page.getByText("You are in edit mode")).toBeVisible();
 
   // Two columns on a phone: one row down is two places later.
-  await page.getByRole("button", { name: "Move Table 1 down" }).click();
+  await page.getByRole("button", { name: COPY.en.handle }).press("ArrowDown");
   await expect(page.locator("[data-tile-name]").nth(2)).toHaveText("Table 1");
 });
 
@@ -150,7 +143,7 @@ test("en reorder mode fits the mandatory viewports", async ({
     await page.goto("/en/tables");
     await page.getByRole("button", { name: COPY.en.editOrder }).click();
     await expect(
-      page.getByRole("button", { name: COPY.en.moveDown }),
+      page.getByRole("button", { name: COPY.en.handle }),
     ).toBeVisible();
     await expectNoHorizontalOverflow(page);
     await page.getByRole("button", { name: COPY.en.cancel }).click();

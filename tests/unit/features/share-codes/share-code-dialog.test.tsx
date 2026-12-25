@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /*
- * Import dialog (Web PLAN 27.2): counts come from the previewed rows, a missing
+ * Share code dialog (Web PLAN 27): the code holds the chosen rows, counts come from the previewed rows, a missing
  * parent blocks the import until it may be created, and errors are mapped. The
  * data hooks are mocked; share-code-hooks has the MSW tests.
  */
@@ -14,32 +14,52 @@ import {
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import enMessages from "../../../../messages/en.json";
-import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
+import {
+  previewTiles,
+  ShareCodeDialog,
+} from "@/features/share-codes/components/share-code-dialog";
 import { ApiError } from "@/lib/api/client";
 
 const importCode = vi.fn();
 const previewState = vi.fn();
+const exportCode = vi.fn();
 
 vi.mock("@/features/share-codes/hooks/use-preview-share-code", () => ({
   usePreviewShareCode: () => previewState(),
+}));
+vi.mock("@/features/share-codes/hooks/use-export-share-code", () => ({
+  useExportShareCode: () => ({ mutateAsync: exportCode, isPending: false }),
 }));
 vi.mock("@/features/share-codes/hooks/use-import-share-code", () => ({
   useImportShareCode: () => ({ mutateAsync: importCode, isPending: false }),
 }));
 
-function renderDialog() {
+function renderDialog({ paste = true } = {}) {
   render(
     <NextIntlClientProvider locale="en" messages={enMessages}>
-      <ShareCodeImportDialog
-        expectedKind="tables"
+      <ShareCodeDialog
+        title="Share tables"
         businessId="biz-1"
+        canImport
+        targets={[
+          {
+            kind: "tables",
+            label: "Tables",
+            ids: ["t1", "t2"],
+            summary: "Hall tables",
+            existing: ["Table 1"],
+            invalidateKeys: [],
+          },
+        ]}
         onClose={vi.fn()}
       />
     </NextIntlClientProvider>,
   );
+  if (paste)
+    fireEvent.click(screen.getByRole("button", { name: "Paste a code" }));
 }
 
-describe("ShareCodeImportDialog", () => {
+describe("ShareCodeDialog", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
@@ -97,5 +117,36 @@ describe("ShareCodeImportDialog", () => {
     expect(
       await screen.findByText(enMessages.ShareCodes.errors.kind),
     ).not.toBeNull();
+  });
+
+  it("makes a code for the chosen tables only", async () => {
+    previewState.mockReturnValue({ reset: vi.fn() });
+    exportCode.mockResolvedValue({ code: "tables-v1-x" });
+    renderDialog({ paste: false });
+
+    fireEvent.click(screen.getByRole("button", { name: "Make the code" }));
+
+    expect(await screen.findByDisplayValue("tables-v1-x")).not.toBeNull();
+    expect(exportCode).toHaveBeenCalledWith({
+      kind: "tables",
+      ids: ["t1", "t2"],
+    });
+  });
+
+  it("previews the floor as it would be, keeping today's tables", () => {
+    expect(
+      previewTiles(
+        ["Table 1", "Table 2"],
+        [
+          { name: "Table 1", action: "SKIP_EXISTING" },
+          { name: "Table 9", action: "CREATE" },
+        ],
+        "SKIP_EXISTING",
+      ),
+    ).toEqual([
+      { name: "Table 1", state: "exists" },
+      { name: "Table 2", state: "current" },
+      { name: "Table 9", state: "create" },
+    ]);
   });
 });

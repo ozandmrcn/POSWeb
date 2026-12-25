@@ -19,6 +19,7 @@ import { useRouter } from "@/i18n/navigation";
 import {
   Armchair,
   ArrowUpDown,
+  Share2,
   Plus,
   ReceiptText,
   Settings2,
@@ -69,8 +70,7 @@ import { useListTableAreas } from "../hooks/use-list-table-areas";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
 import { tableActionErrorKey } from "../table-actions";
-import { ShareCodeExportButton } from "@/features/share-codes/components/share-code-export-button";
-import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
+import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 import {
   isSaleBill,
   newSaleRouteId,
@@ -103,13 +103,14 @@ function tableSeats(table: Table): number | null {
 
 export function TablesPageContent() {
   const t = useTranslations("TablesPage");
+  const shareT = useTranslations("ShareCodes");
   const router = useRouter();
   const sessionState = useSessionState();
   const signedIn = sessionState.status === "signed-in";
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
-  const [importOpen, setImportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const tables = useListTables({
     businessId,
     enabled: signedIn && Boolean(businessId),
@@ -173,10 +174,8 @@ export function TablesPageContent() {
   );
   const openTab = selectedTab(tabs, areaId);
   const openAreaId = openTab?.id ?? null;
-  const shownTables = useMemo(
-    () => tablesOfTab(tableRows, openAreaId),
-    [openAreaId, tableRows],
-  );
+  const openAreaName = openTab?.name ?? "";
+  const shownTables = tablesOfTab(tableRows, openAreaId);
   /** Area line of a card: on "All", or for a group that spans areas. */
   const areaLabel = (members: readonly Table[]) => {
     const names = areaNamesOf(members, areaById);
@@ -185,12 +184,10 @@ export function TablesPageContent() {
       : names.map((name) => name ?? t("noArea")).join(" + ");
   };
   /** The cards of the open tab, in the saved order (see table-reorder-order). */
-  const shownUnits = useMemo(() => {
-    const shown = new Set(shownTables.map((table) => table.id));
-    return buildFloorUnits(tableRows).filter((unit) =>
-      unit.members.some((table) => shown.has(table.id)),
-    );
-  }, [shownTables, tableRows]);
+  const shownIdSet = new Set(shownTables.map((table) => table.id));
+  const shownUnits = buildFloorUnits(tableRows).filter((unit) =>
+    unit.members.some((table) => shownIdSet.has(table.id)),
+  );
   const openOptions = (tableId: string) =>
     setMenu({ tableId, occupied: openBillByTable.has(tableId) });
   const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
@@ -385,31 +382,49 @@ export function TablesPageContent() {
             </div>
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <ShareCodeExportButton kind="tables" businessId={businessId} />
-            {canWrite && (
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={() => setImportOpen(true)}
-              >
-                {t("pasteCode")}
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setShareOpen(true)}
+            >
+              <Share2 aria-hidden="true" />
+              {shareT("openAction")}
+            </Button>
           </div>
         </div>
       </header>
 
-      {importOpen && (
-        <ShareCodeImportDialog
-          expectedKind="tables"
+      {shareOpen && (
+        <ShareCodeDialog
+          title={shareT("tablesTitle")}
           businessId={businessId}
-          // A table code can create areas as well.
-          invalidateKeys={[
-            ["business", businessId, "tables"],
-            tableAreaKeys.all(businessId),
+          canImport={canWrite}
+          targets={[
+            {
+              kind: "tables",
+              label: shareT("tablesTitle"),
+              // The code holds the tables of the open area tab only.
+              ids:
+                openAreaId === null
+                  ? undefined
+                  : shownTables.map((table) => table.id),
+              summary:
+                openAreaId === null
+                  ? shareT("scopeAllTables", { count: tableRows.length })
+                  : shareT("scopeAreaTables", {
+                      name: openAreaName,
+                      count: shownTables.length,
+                    }),
+              existing: tableRows.map((table) => table.name),
+              // A table code can create areas as well.
+              invalidateKeys: [
+                ["business", businessId, "tables"],
+                tableAreaKeys.all(businessId),
+              ],
+            },
           ]}
-          onClose={() => setImportOpen(false)}
+          onClose={() => setShareOpen(false)}
         />
       )}
 

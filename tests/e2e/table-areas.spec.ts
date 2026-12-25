@@ -17,7 +17,7 @@ const COPY = {
     name: "Area name",
     add: "Add area",
     tables: (area: string) => `Choose the tables of ${area}`,
-    down: (area: string) => `Move ${area} down`,
+    handle: (area: string) => `Drag ${area}`,
     remove: (area: string) => `Delete ${area}`,
     confirm: "Delete area",
     save: "Save",
@@ -39,7 +39,7 @@ const COPY = {
     name: "Salon adı",
     add: "Salon ekle",
     tables: (area: string) => `${area} salonunun masalarını seç`,
-    down: (area: string) => `${area} salonunu aşağı taşı`,
+    handle: (area: string) => `${area}: sürükle`,
     remove: (area: string) => `${area} salonunu sil`,
     confirm: "Salonu sil",
     save: "Kaydet",
@@ -124,7 +124,9 @@ for (const locale of ["en", "tr"] as const) {
       await page.getByRole("button", { name: copy.add }).click();
       await expect(rows).toHaveCount(index + 1);
     }
-    await page.getByRole("button", { name: copy.down("Teras") }).click();
+    await page
+      .getByRole("button", { name: copy.handle("Teras") })
+      .press("ArrowDown");
     await expect(rows.nth(0)).toContainText("Bahçe");
     await expect(rows.nth(1)).toContainText("Teras");
     await expectNoHorizontalOverflow(page);
