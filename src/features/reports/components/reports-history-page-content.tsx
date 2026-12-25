@@ -23,9 +23,17 @@ import { useLocale, useTranslations } from "next-intl";
 import { Ban, ReceiptText } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
+import { Input } from "@/components/ui/input";
 import { Money } from "@/components/money";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { BillAuditLog } from "@/features/bills/components/bill-audit-log";
 import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { useListReceiptsForBill } from "@/features/receipts/hooks/use-list-receipts-for-bill";
@@ -726,6 +734,23 @@ export function ReportsHistoryPageContent() {
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
 
   const [statusFilter, setStatusFilter] = useState<HistoryStatus>("CLOSED");
+  const [sortFilter, setSortFilter] = useState<"newest" | "oldest">("newest");
+  const [dateFieldFilter, setDateFieldFilter] = useState<
+    "openedAt" | "closedAt"
+  >("closedAt");
+  const [fromFilter, setFromFilter] = useState<string | undefined>(undefined);
+  const [toFilter, setToFilter] = useState<string | undefined>(undefined);
+  const [actorFilter, setActorFilter] = useState<string | undefined>(undefined);
+  const [paymentMethodFilter, setPaymentMethodFilter] = useState<
+    "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER" | undefined
+  >(undefined);
+  const [billTypeFilter, setBillTypeFilter] = useState<
+    "DINE_IN" | "TAKEAWAY" | "COUNTER" | undefined
+  >(undefined);
+  const [tableIdFilter, setTableIdFilter] = useState<string | undefined>(
+    undefined,
+  );
+
   const [historyState, dispatch] = useReducer(historyReducer, {
     cursor: undefined,
     bills: [],
@@ -735,6 +760,14 @@ export function ReportsHistoryPageContent() {
   const billsQuery = useListBills({
     businessId,
     status: statusFilter,
+    sort: sortFilter,
+    dateField: dateFieldFilter,
+    from: fromFilter,
+    to: toFilter,
+    actorUserId: actorFilter,
+    paymentMethod: paymentMethodFilter,
+    billType: billTypeFilter,
+    tableId: tableIdFilter,
     cursor: historyState.cursor,
     limit: HISTORY_PAGE_LIMIT,
     enabled: Boolean(businessId),
@@ -743,7 +776,6 @@ export function ReportsHistoryPageContent() {
   const tables = useListTables({
     businessId,
     enabled: Boolean(businessId),
-    isActive: true,
     limit: "all",
   });
 
@@ -757,11 +789,21 @@ export function ReportsHistoryPageContent() {
     [tables.data?.data],
   );
 
-  // Reset the cursor and accumulated rows whenever the status changes so the
-  // next page never mixes CLOSED and CANCELLED bills.
+  // Reset the cursor and accumulated rows whenever the status or any filter
+  // changes so the next page never mixes different filter results.
   useEffect(() => {
     dispatch({ type: "RESET" });
-  }, [statusFilter]);
+  }, [
+    statusFilter,
+    sortFilter,
+    dateFieldFilter,
+    fromFilter,
+    toFilter,
+    actorFilter,
+    paymentMethodFilter,
+    billTypeFilter,
+    tableIdFilter,
+  ]);
 
   useEffect(() => {
     if (!billsQuery.data) return;
@@ -799,6 +841,43 @@ export function ReportsHistoryPageContent() {
 
   const handleToggleExpanded = useCallback((billId: string) => {
     dispatch({ type: "TOGGLE_EXPANDED", billId });
+  }, []);
+
+  const hasAnyFilter = useMemo(
+    () =>
+      statusFilter !== "CLOSED" ||
+      sortFilter !== "newest" ||
+      dateFieldFilter !== "closedAt" ||
+      Boolean(fromFilter) ||
+      Boolean(toFilter) ||
+      Boolean(actorFilter) ||
+      Boolean(paymentMethodFilter) ||
+      Boolean(billTypeFilter) ||
+      Boolean(tableIdFilter),
+    [
+      statusFilter,
+      sortFilter,
+      dateFieldFilter,
+      fromFilter,
+      toFilter,
+      actorFilter,
+      paymentMethodFilter,
+      billTypeFilter,
+      tableIdFilter,
+    ],
+  );
+
+  const handleClearFilters = useCallback(() => {
+    setStatusFilter("CLOSED");
+    setSortFilter("newest");
+    setDateFieldFilter("closedAt");
+    setFromFilter(undefined);
+    setToFilter(undefined);
+    setActorFilter(undefined);
+    setPaymentMethodFilter(undefined);
+    setBillTypeFilter(undefined);
+    setTableIdFilter(undefined);
+    dispatch({ type: "RESET" });
   }, []);
 
   if (isInitialLoading) {
@@ -867,6 +946,194 @@ export function ReportsHistoryPageContent() {
               {value === "CLOSED" ? t("statusClosed") : t("statusCancelled")}
             </button>
           ))}
+        </div>
+        <div className="mt-3 sm:mt-0 flex flex-wrap items-center gap-2 sm:gap-3">
+          <div
+            role="group"
+            aria-label={t("sortLabel")}
+            className="inline-flex overflow-hidden rounded-xl border bg-card p-1 shadow-sm"
+          >
+            {(["newest", "oldest"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={sortFilter === value}
+                onClick={() => setSortFilter(value)}
+                className="min-h-10 rounded-lg px-3 text-xs font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground whitespace-nowrap"
+              >
+                {value === "newest" ? t("sortNewest") : t("sortOldest")}
+              </button>
+            ))}
+          </div>
+          <div
+            role="group"
+            aria-label={t("dateFieldLabel")}
+            className="inline-flex overflow-hidden rounded-xl border bg-card p-1 shadow-sm"
+          >
+            {(["openedAt", "closedAt"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={dateFieldFilter === value}
+                onClick={() => setDateFieldFilter(value)}
+                className="min-h-10 rounded-lg px-3 text-xs font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground whitespace-nowrap"
+              >
+                {value === "openedAt"
+                  ? t("dateFieldOpened")
+                  : t("dateFieldClosed")}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <label
+              htmlFor="from-filter"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {t("from")}
+            </label>
+            <Input
+              id="from-filter"
+              type="date"
+              value={fromFilter ?? ""}
+              onChange={(event) =>
+                setFromFilter(event.target.value || undefined)
+              }
+              className="w-32 sm:w-40 h-9 text-sm"
+            />
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <label
+              htmlFor="to-filter"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {t("to")}
+            </label>
+            <Input
+              id="to-filter"
+              type="date"
+              value={toFilter ?? ""}
+              onChange={(event) => setToFilter(event.target.value || undefined)}
+              className="w-32 sm:w-40 h-9 text-sm"
+            />
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <label
+              htmlFor="actor-filter"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {t("actor")}
+            </label>
+            <Input
+              id="actor-filter"
+              type="text"
+              placeholder={t("actorPlaceholder")}
+              value={actorFilter ?? ""}
+              onChange={(event) =>
+                setActorFilter(event.target.value || undefined)
+              }
+              className="w-32 sm:w-48 h-9 text-sm"
+            />
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <label
+              htmlFor="payment-method-filter"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {t("paymentMethodLabel")}
+            </label>
+            <Select
+              id="payment-method-filter"
+              onValueChange={(value) =>
+                setPaymentMethodFilter(
+                  value === undefined || value === null
+                    ? undefined
+                    : (value as "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER"),
+                )
+              }
+            >
+              <SelectTrigger className="h-9 w-32 sm:w-48 text-sm">
+                <SelectValue placeholder={t("paymentMethodPlaceholder")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="CASH">{t("paymentMethod.cash")}</SelectItem>
+                <SelectItem value="CARD">{t("paymentMethod.card")}</SelectItem>
+                <SelectItem value="MEAL_VOUCHER">
+                  {t("paymentMethod.mealVoucher")}
+                </SelectItem>
+                <SelectItem value="OTHER">
+                  {t("paymentMethod.other")}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <label
+              htmlFor="bill-type-filter"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {t("billTypeLabel")}
+            </label>
+            <Select
+              id="bill-type-filter"
+              onValueChange={(value) =>
+                setBillTypeFilter(
+                  value === undefined || value === null
+                    ? undefined
+                    : (value as "DINE_IN" | "TAKEAWAY" | "COUNTER"),
+                )
+              }
+            >
+              <SelectTrigger className="h-9 w-32 sm:w-48 text-sm">
+                <SelectValue placeholder={t("billTypePlaceholder")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="DINE_IN">{t("billType.dineIn")}</SelectItem>
+                <SelectItem value="TAKEAWAY">
+                  {t("billType.takeaway")}
+                </SelectItem>
+                <SelectItem value="COUNTER">{t("billType.counter")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <label
+              htmlFor="table-filter"
+              className="text-xs font-medium text-muted-foreground"
+            >
+              {t("tableLabel")}
+            </label>
+            <Select
+              id="table-filter"
+              onValueChange={(value) =>
+                setTableIdFilter(
+                  value === undefined || value === null
+                    ? undefined
+                    : (value as string),
+                )
+              }
+            >
+              <SelectTrigger className="h-9 w-32 sm:w-48 text-sm">
+                <SelectValue placeholder={t("tablePlaceholder")} />
+              </SelectTrigger>
+              <SelectContent>
+                {(tables.data?.data ?? []).map((table) => (
+                  <SelectItem key={table.id} value={table.id}>
+                    {table.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {hasAnyFilter && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleClearFilters}
+            >
+              {t("clearFilters")}
+            </Button>
+          )}
         </div>
         <p className="text-sm text-muted-foreground" role="status">
           {t("resultsCount", { count: orderedBills.length })}

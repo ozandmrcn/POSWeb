@@ -66,19 +66,20 @@ function authenticatedClient(manager: SessionManager): ApiClient {
 
 describe("reportKeys.hourly", () => {
   it("stays under the tenant prefix with the business slot", () => {
-    expect(reportKeys.hourly(BUSINESS_ID, HOURLY_DATE)).toEqual([
+    expect(reportKeys.hourly(BUSINESS_ID, { date: HOURLY_DATE })).toEqual([
       "business",
       BUSINESS_ID,
       "reports",
       "hourly",
       HOURLY_DATE,
+      null,
     ]);
   });
 
   it("keeps different dates apart in the key", () => {
-    expect(reportKeys.hourly(BUSINESS_ID, "2026-01-01")).not.toEqual(
-      reportKeys.hourly(BUSINESS_ID, "2026-01-02"),
-    );
+    expect(
+      reportKeys.hourly(BUSINESS_ID, { date: "2026-01-01" }),
+    ).not.toEqual(reportKeys.hourly(BUSINESS_ID, { date: "2026-01-02" }));
   });
 });
 

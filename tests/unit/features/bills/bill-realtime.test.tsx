@@ -64,6 +64,10 @@ function makeBill(overrides: Partial<Bill> = {}): Bill {
     cancellationReason: null,
     cancelledByUserId: null,
     unappliedPaymentKurus: 0,
+    orderPhase: "OPEN_ORDER",
+    orderPhaseUpdatedAt: null,
+    tips: [],
+    tipTotalKurus: 0,
     ...overrides,
   };
 }

@@ -47,6 +47,8 @@ function renderCard(locale: "en" | "tr" = "en") {
           id: "invite-1",
           code: CODE,
           role: "WAITER",
+          customRoleId: null,
+          customRoleName: null,
           expiresAt: "2026-01-02T10:00:00.000Z",
         }}
       />

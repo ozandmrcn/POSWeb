@@ -30,7 +30,7 @@ import type { components } from "./schema";
 
 type Schemas = components["schemas"];
 
-export type Role = Schemas["AuthBusinessDto"]["role"];
+export type BusinessRole = Schemas["AuthBusinessDto"]["role"];
 
 export type StaffRole = Schemas["CreateStaffInviteRequestDto"]["role"];
 
@@ -314,6 +314,20 @@ export type RecordBillPaymentRequest = Schemas["RecordBillPaymentRequestDto"];
 export type SendBillResponse = Schemas["SendBillResponseDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
 
+/* Phase 23 / backend Phase 24: tips */
+export type BillTip = Schemas["BillTipDto"];
+export type AddBillTipRequest = Schemas["AddBillTipRequestDto"];
+export type VoidBillTipRequest = Schemas["VoidBillTipRequestDto"];
+
+/* Phase 22 / backend Phase 23: order phase */
+export type UpdateBillOrderPhaseRequest = Schemas["UpdateBillOrderPhaseRequestDto"];
+
+/* Phase 21 / backend Phase 22: table reorder */
+export interface ReorderTablesRequest {
+  tableIds: string[];
+}
+export type ReorderTablesResponse = Schemas["ReorderTablesResponseDto"];
+
 /* ------------------------------------------------------------------ */
 /* Bill audit log                                                     */
 /* ------------------------------------------------------------------ */
@@ -403,6 +417,7 @@ export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
 export type DailyReportRange = Schemas["DailyReportRangeDto"];
 export type HourlySales = Schemas["HourlySalesDto"];
 export type HourlyBucket = Schemas["HourlyBucketDto"];
+export type MinuteBucket = Schemas["MinuteBucketDto"];
 export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];
@@ -437,6 +452,22 @@ export type ListStaffInvitesResponse = Schemas["ListStaffInvitesResponseDto"];
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
 export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];
+
+/* Phase 27 / backend Phase 28: shareable codes */
+export type ShareCodeExportRequest = Schemas["ShareCodeExportRequestDto"];
+export type ShareCodeExportResponse = Schemas["ShareCodeExportResponseDto"];
+export type ShareCodePreviewRequest = Schemas["ShareCodePreviewRequestDto"];
+export type ShareCodePreviewItem = Schemas["ShareCodePreviewItemDto"];
+export type ShareCodePreviewResponse = Schemas["ShareCodePreviewResponseDto"];
+export type ShareCodeImportRequest = Schemas["ShareCodeImportRequestDto"];
+export type ShareCodeImportResponse = Schemas["ShareCodeImportResponseDto"];
+
+/* Phase 26 / backend Phase 27: roles */
+export type RoleTemplate = Schemas["RoleTemplateDto"];
+export type Role = Schemas["RoleDto"];
+export type ListRolesResponse = Schemas["ListRolesResponseDto"];
+export type CreateRoleRequest = Schemas["CreateRoleRequestDto"];
+export type UpdateRoleRequest = Schemas["UpdateRoleRequestDto"];
 export type ProfileAvatar = Schemas["ProfileAvatarDto"];
 export type ListProfileAvatarsResponse =
   Schemas["ListProfileAvatarsResponseDto"];

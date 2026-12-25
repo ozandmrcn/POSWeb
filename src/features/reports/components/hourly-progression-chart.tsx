@@ -1,22 +1,26 @@
 /*
- * Hourly sales progression chart for the Overview screen (Web PLAN 16.6).
+ * Hourly sales progression chart for the Overview screen (Web PLAN 16.6,
+ * backend Phase 25).
  *
  * A left-to-right bar chart of the 24 hourly buckets (00-23) returned by
- * `GET /v1/reports/hourly`. Every bar height and label comes from the
- * server response; no data is invented on the client. Intentionally kept
- * dependency-free (plain SVG) and lazy-loaded by the Overview page so the
- * mobile bundle does not carry chart code until it is shown.
+ * `GET /v1/reports/hourly`, with optional sparse minute buckets plotted as
+ * thin ticks inside each hour when `includeMinutes` was requested. Every
+ * bar height and label comes from the server response; no data is invented
+ * on the client. Intentionally kept dependency-free (plain SVG) and
+ * lazy-loaded by the Overview page so the mobile bundle does not carry
+ * chart code until it is shown.
  */
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { HourlyBucket } from "@/lib/api/types";
+import type { HourlyBucket, MinuteBucket } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 
 interface HourlyProgressionChartProps {
   buckets: HourlyBucket[];
   currency: string;
   locale: string;
+  minuteBuckets?: Record<string, MinuteBucket> | null;
 }
 
 const CHART_WIDTH = 760;
@@ -35,6 +39,7 @@ export function HourlyProgressionChart({
   buckets,
   currency,
   locale,
+  minuteBuckets,
 }: HourlyProgressionChartProps) {
   const t = useTranslations("OverviewPage");
   const sorted = [...buckets].sort((a, b) => a.hour - b.hour);
@@ -47,10 +52,10 @@ export function HourlyProgressionChart({
       <h2 id="overview-hourly-heading" className="sr-only">
         {t("hourlySales")}
       </h2>
-      <div className="w-full">
+      <div className="w-full overflow-x-auto">
         <svg
-          width="100%"
-          height={220}
+          width={CHART_WIDTH}
+          height={CHART_HEIGHT}
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
           preserveAspectRatio="none"
           role="img"
@@ -82,6 +87,12 @@ export function HourlyProgressionChart({
                 currency,
                 locale,
               )}`;
+              const minuteKey = `${bucket.hour
+                .toString()
+                .padStart(2, "0")}:${(bucket.hour * 0)
+                .toString()
+                .padStart(2, "0")}`;
+              const minute = minuteBuckets?.[minuteKey];
               return (
                 <g key={bucket.hour} className="cursor-pointer">
                   <title>{label}</title>
@@ -94,6 +105,16 @@ export function HourlyProgressionChart({
                     fill="currentColor"
                     aria-label={label}
                   />
+                  {minute && (
+                    <rect
+                      x={x + BAR_WIDTH / 2 - 1}
+                      y={CHART_HEIGHT - PLOT_BOTTOM}
+                      width={2}
+                      height={-Math.min(plotHeight, (minute.totalKurus / Math.max(max, 1)) * plotHeight)}
+                      fill="currentColor"
+                      opacity={0.6}
+                    />
+                  )}
                 </g>
               );
             })}

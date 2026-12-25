@@ -46,7 +46,9 @@ export function OverviewPageContent() {
   const t = useTranslations("OverviewPage");
   const locale = useLocale();
   const targetDate = formatBusinessDate();
-  const { data, isLoading, error, refetch } = useGetHourlyReport(targetDate);
+  const { data, isLoading, error, refetch } = useGetHourlyReport(targetDate, {
+    includeMinutes: true,
+  });
 
   if (isLoading) {
     return <PosOsLoader label={t("loading")} />;
@@ -89,6 +91,7 @@ export function OverviewPageContent() {
         buckets={data.buckets}
         currency="TRY"
         locale={locale}
+        minuteBuckets={data.minuteBuckets ?? undefined}
       />
     </section>
   );

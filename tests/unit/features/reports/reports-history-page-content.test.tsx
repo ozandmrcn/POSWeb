@@ -423,4 +423,129 @@ describe("ReportsHistoryPageContent", () => {
     ).not.toBeNull();
     expect(screen.getByText(/Kapalı:/)).not.toBeNull();
   });
+
+  it("sends payment method filter to the bills hook", async () => {
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Closed: Jan 1, 2026/ }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Reprint/ })).not.toBeNull(),
+    );
+    fireEvent.click(screen.getByRole("combobox", { name: /Payment method/ }));
+    fireEvent.click(screen.getByText("Card"));
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { paymentMethod?: string }).paymentMethod === "CARD",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("sends bill type filter to the bills hook", async () => {
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    fireEvent.click(screen.getByRole("combobox", { name: /Bill type/ }));
+    fireEvent.click(screen.getByText("Takeaway"));
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { billType?: string }).billType === "TAKEAWAY",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("sends table filter to the bills hook", async () => {
+    mockListTables.mockReturnValue({
+      data: { data: [{ id: "table-1", name: "Table 1" }] },
+    });
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    fireEvent.click(screen.getByRole("combobox", { name: /Table/ }));
+    fireEvent.click(screen.getByText("Table 1"));
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { tableId?: string }).tableId === "table-1",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("clears all filters and re-requests the default page", async () => {
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    fireEvent.click(screen.getByRole("combobox", { name: /Bill type/ }));
+    fireEvent.click(screen.getByText("Takeaway"));
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { billType?: string }).billType === "TAKEAWAY",
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Clear filters/ }));
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { billType?: string }).billType === undefined,
+        ),
+      ).toBe(true),
+    );
+  });
 });

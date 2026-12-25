@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
   Armchair,
+  ArrowUpDown,
   Plus,
   ReceiptText,
   Settings2,
@@ -61,6 +62,7 @@ import {
 } from "../floor-areas";
 import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
+import { useReorderTables } from "../hooks/use-reorder-tables";
 import { openFloorArea, useFloorArea } from "../hooks/use-floor-area";
 import { useListTableAreas } from "../hooks/use-list-table-areas";
 import { useListTables } from "../hooks/use-list-tables";
@@ -122,12 +124,15 @@ export function TablesPageContent() {
   const createTable = useCreateTable({ businessId });
   const updateTable = useUpdateTable({ businessId });
   const deleteTable = useDeleteTable({ businessId });
+  const reorderTables = useReorderTables({ businessId });
   const { receiptActions } = useLocalLauncherSettings();
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [reorderMode, setReorderMode] = useState(false);
+  const [reorderError, setReorderError] = useState<string | null>(null);
   /*
    * `occupied` is remembered from the tap: closing or moving the bill must not
    * turn an open bill menu into the edit/remove dialog of a free table.
@@ -195,6 +200,7 @@ export function TablesPageContent() {
   // Waiters take orders too; only the subscription state makes this read-only.
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   const canWrite = accessIsActive && mayUser(me.data, "TABLES_WRITE");
+  const canReorder = accessIsActive && mayUser(me.data, "TABLES_REORDER");
   const canArea = areaPermissions(me.data);
   // Counter work is a till task, not a permission of its own.
   const canStartSale =
@@ -205,7 +211,8 @@ export function TablesPageContent() {
     me.isLoading ||
     tables.isLoading ||
     openBills.isLoading ||
-    areas.isLoading;
+    areas.isLoading ||
+    reorderTables.isPending;
 
   const closeMenu = () => setMenu(null);
 
@@ -290,6 +297,22 @@ export function TablesPageContent() {
     }
   };
 
+  const saveReorder = async () => {
+    setReorderError(null);
+    try {
+      await reorderTables.mutateAsync({
+        tableIds: tableRows.map((table) => table.id),
+      });
+      setReorderMode(false);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "CONFLICT") {
+        setReorderError(t("orderConflict"));
+        return;
+      }
+      setReorderError(t("orderSaveError"));
+    }
+  };
+
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 px-3 py-5 sm:px-6 sm:py-8">
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -328,24 +351,43 @@ export function TablesPageContent() {
               </Button>
             ))}
           {canWrite && (
-            <Button
-              type="button"
-              size="lg"
-              className="col-span-2 min-h-12"
-              onClick={() => {
-                setFormError(null);
-                setEditor({
-                  name: "",
-                  seats: "",
-                  isActive: true,
-                  savedAreaId: null,
-                  areaId: openAreaId,
-                });
-              }}
-            >
-              <Plus aria-hidden="true" />
-              {t("addTable")}
-            </Button>
+            <>
+              {canReorder && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  aria-label={t("editOrder")}
+                  disabled={reorderTables.isPending || !accessIsActive}
+                  onClick={() => {
+                    setReorderError(null);
+                    setReorderMode(true);
+                  }}
+                  className="min-h-12 min-w-12"
+                >
+                  <ArrowUpDown aria-hidden="true" />
+                  <span className="sr-only">{t("editOrder")}</span>
+                </Button>
+              )}
+              <Button
+                type="button"
+                size="lg"
+                className="col-span-2 min-h-12"
+                onClick={() => {
+                  setFormError(null);
+                  setEditor({
+                    name: "",
+                    seats: "",
+                    isActive: true,
+                    savedAreaId: null,
+                    areaId: openAreaId,
+                  });
+                }}
+              >
+                <Plus aria-hidden="true" />
+                {t("addTable")}
+              </Button>
+            </>
           )}
         </div>
       </header>
@@ -358,6 +400,43 @@ export function TablesPageContent() {
         />
       )}
       {actionError && <Banner variant="error" title={actionError} />}
+
+      {reorderMode && (
+        <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4 mb-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold sm:text-xl">
+                {t("orderModeTitle")}
+              </h2>
+              <p className="text-sm text-muted-foreground sm:text-base">
+                {t("orderModeBody")}
+              </p>
+            </div>
+          </div>
+          {reorderError && <Banner variant="error" title={reorderError} />}
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => {
+                setReorderError(null);
+                setReorderMode(false);
+              }}
+            >
+              {t("cancelOrder")}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              disabled={reorderTables.isPending}
+              onClick={() => void saveReorder()}
+            >
+              {reorderTables.isPending ? t("saving") : t("saveOrder")}
+            </Button>
+          </div>
+        </section>
+      )}
 
       <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-3">

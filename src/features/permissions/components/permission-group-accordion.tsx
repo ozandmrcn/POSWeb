@@ -53,7 +53,7 @@ export function groupKeyForPermission(key: PermissionKey): PermissionGroupKey {
   if (key.startsWith("CATALOG_")) return "catalog";
   if (key.startsWith("STOCK_")) return "stock";
   if (key.startsWith("QR_MENUS_")) return "qrMenus";
-  if (key.startsWith("BILLS_")) return "bills";
+  if (key.startsWith("BILLS_") || key.startsWith("ORDERS_")) return "bills";
   if (key.startsWith("RECEIPTS_")) return "receipts";
   if (key.startsWith("FISCAL_") || key.startsWith("INVOICES_")) return "fiscal";
   if (key.startsWith("TABLE_REQUESTS_")) return "requests";

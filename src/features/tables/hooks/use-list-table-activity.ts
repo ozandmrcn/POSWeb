@@ -24,8 +24,8 @@ export interface ListTableActivityOptions extends TableActivityParams {
 }
 
 export function useListTableActivity(options: ListTableActivityOptions) {
-  const { businessId, from, to, tableId, limit } = options;
-  const params = { from, to, tableId, limit };
+  const { businessId, from, to, tableId, actorUserId, limit } = options;
+  const params = { from, to, tableId, actorUserId, limit };
   return useInfiniteQuery({
     queryKey: tableKeys.activity(businessId, params),
     initialPageParam: undefined as string | undefined,

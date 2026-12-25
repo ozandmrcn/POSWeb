@@ -28,6 +28,7 @@ export interface GetHourlyReportOptions {
   manager?: SessionManager;
   businessId?: string | null;
   enabled?: boolean;
+  includeMinutes?: boolean;
 }
 
 export function getHourlyReportQueryOptions(
@@ -37,12 +38,20 @@ export function getHourlyReportQueryOptions(
   const manager = options.manager ?? defaultSession;
   const client = options.client ?? createAuthenticatedClient(manager);
   return queryOptions({
-    queryKey: reportKeys.hourly(options.businessId ?? null, targetDate),
+    queryKey: reportKeys.hourly(options.businessId ?? null, {
+      date: targetDate,
+      includeMinutes: options.includeMinutes,
+    }),
     queryFn: ({ signal }) =>
       manager.withSessionRetry(
         () =>
           client.get<HourlySales>("/v1/reports/hourly", {
-            query: { date: targetDate },
+            query: {
+              date: targetDate,
+              ...(options.includeMinutes !== undefined && {
+                includeMinutes: options.includeMinutes,
+              }),
+            },
             signal,
           }),
         { method: "GET" },

@@ -21,6 +21,11 @@ export interface BillListParams {
   fiscal?: "missing";
   from?: string;
   to?: string;
+  orderPhase?: "OPEN_ORDER" | "PREPARING" | "READY" | "SERVED";
+  sort?: "newest" | "oldest";
+  actorUserId?: string;
+  paymentMethod?: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+  dateField?: "openedAt" | "closedAt";
 }
 
 export const billKeys = {
@@ -38,6 +43,11 @@ export const billKeys = {
       params.fiscal ?? null,
       params.from ?? null,
       params.to ?? null,
+      params.orderPhase ?? null,
+      params.sort ?? null,
+      params.actorUserId ?? null,
+      params.paymentMethod ?? null,
+      params.dateField ?? null,
     ] as const,
   detail: (businessId: string | null, billId: string) =>
     [...billKeys.all(businessId), "detail", billId] as const,
@@ -57,6 +67,12 @@ export const billKeys = {
     [...billKeys.all(businessId), "cancel"] as const,
   close: (businessId: string | null) =>
     [...billKeys.all(businessId), "close"] as const,
+  orderPhase: (businessId: string | null) =>
+    [...billKeys.all(businessId), "orderPhase"] as const,
+  tipAdd: (businessId: string | null) =>
+    [...billKeys.all(businessId), "tip", "add"] as const,
+  tipVoid: (businessId: string | null) =>
+    [...billKeys.all(businessId), "tip", "void"] as const,
   discount: {
     apply: (businessId: string | null) =>
       [...billKeys.all(businessId), "discount", "apply"] as const,

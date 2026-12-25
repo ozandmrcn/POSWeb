@@ -2972,6 +2972,52 @@
         "tags": ["order"]
       }
     },
+    "/v1/tables/order": {
+      "put": {
+        "operationId": "TablesController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderTablesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorderTablesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only a user with TABLES_REORDER may reorder tables."
+          },
+          "409": {
+            "description": "Missing, extra, unknown or duplicate table ids; or a stale idempotency key (IDEMPOTENCY_KEY_REUSED). Changes nothing on conflict."
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED when the same key is sent with a different body."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reorder all tables of the business (TABLES_REORDER)"
+      }
+    },
     "/v1/tables/{tableId}": {
       "get": {
         "operationId": "TablesController_get",
@@ -3521,6 +3567,58 @@
             "schema": {
               "format": "date-time",
               "type": "string"
+            }
+          },
+          {
+            "name": "orderPhase",
+            "required": false,
+            "in": "query",
+            "description": "Only bills in this open-order phase.",
+            "schema": {
+              "type": "string",
+              "enum": ["OPEN_ORDER", "PREPARING", "READY", "SERVED"]
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Order of returned bills: newest first (\"newest\") or oldest first (\"oldest\", the default). \"newest\" cannot be combined with updatedSince.",
+            "schema": {
+              "type": "string",
+              "enum": ["newest", "oldest"],
+              "default": "oldest"
+            }
+          },
+          {
+            "name": "actorUserId",
+            "required": false,
+            "in": "query",
+            "description": "Only bills opened or closed by this user.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "description": "Only bills whose payment parts use this method.",
+            "schema": {
+              "type": "string",
+              "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"]
+            }
+          },
+          {
+            "name": "dateField",
+            "required": false,
+            "in": "query",
+            "description": "Which timestamp the from/to window applies to: openedAt (default) or closedAt.",
+            "schema": {
+              "type": "string",
+              "enum": ["openedAt", "closedAt"],
+              "default": "openedAt"
             }
           }
         ],
@@ -4077,6 +4175,251 @@
         ],
         "summary": "Close a fully paid bill",
         "tags": ["order"]
+      }
+    },
+    "/v1/bills/{billId}/order-phase": {
+      "patch": {
+        "operationId": "BillsController_updateOrderPhase",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional key for safe replay. When present, the same key returns the same result for 24 hours.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "The bill version the client last saw. Required to avoid overwriting a concurrent change.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBillOrderPhaseRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only an owner or cashier may update the order phase."
+          },
+          "404": {
+            "description": "Bill not found in this business."
+          },
+          "409": {
+            "description": "The bill is closed or cancelled (BILL_NOT_OPEN), or the version is stale (VERSION_CONFLICT carries the current bill)."
+          },
+          "412": {
+            "description": "If-Match header missing or stale (VERSION_CONFLICT)."
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED when the same key is sent with a different body."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update the open-order phase of a bill (ORDERS_UPDATE)"
+      }
+    },
+    "/v1/bills/{billId}/tips": {
+      "post": {
+        "operationId": "BillsController_addTip",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "One key per tip intent; reused on retry.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Optional bill version for optimistic concurrency.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBillTipRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillTipDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only an owner or cashier may add a tip."
+          },
+          "404": {
+            "description": "Bill not found in this business."
+          },
+          "409": {
+            "description": "The bill is closed or cancelled (BILL_NOT_OPEN), or the version is stale (VERSION_CONFLICT)."
+          },
+          "412": {
+            "description": "If-Match stale (VERSION_CONFLICT)."
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED when the same key is sent with a different body."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a tip to a bill (BILLS_PAYMENT)"
+      }
+    },
+    "/v1/bills/{billId}/tips/{tipId}/void": {
+      "post": {
+        "operationId": "BillsController_voidTip",
+        "parameters": [
+          {
+            "name": "billId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "One key per void intent; reused on retry.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Optional bill version for optimistic concurrency.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidBillTipRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only an owner or cashier may void a tip."
+          },
+          "404": {
+            "description": "Bill or tip not found in this business."
+          },
+          "409": {
+            "description": "The bill is closed or cancelled (BILL_NOT_OPEN), the tip is already voided, or the version is stale (VERSION_CONFLICT)."
+          },
+          "412": {
+            "description": "If-Match stale (VERSION_CONFLICT)."
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED when the same key is sent with a different body."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a previously added tip (BILLS_PAYMENT)"
       }
     },
     "/v1/bills/{billId}/discounts": {
@@ -5486,6 +5829,16 @@
             }
           },
           {
+            "name": "actorUserId",
+            "required": false,
+            "in": "query",
+            "description": "Only entries performed by this user.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "cursor",
             "required": false,
             "in": "query",
@@ -5801,6 +6154,16 @@
             "schema": {
               "example": "2026-12-05",
               "type": "string"
+            }
+          },
+          {
+            "name": "includeMinutes",
+            "required": false,
+            "in": "query",
+            "description": "When true, adds sparse minuteBuckets for minutes with at least one closed bill.",
+            "schema": {
+              "type": "boolean",
+              "default": false
             }
           }
         ],
@@ -6439,6 +6802,309 @@
         ],
         "summary": "Configure permissions and working-hours enforcement for CASHIER or WAITER",
         "tags": ["permissions"]
+      }
+    },
+    "/v1/roles": {
+      "get": {
+        "operationId": "RolesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListRolesResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only the business owner can list roles."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List built-in role templates and custom roles with member counts"
+      },
+      "post": {
+        "operationId": "RolesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid template or permission key."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only the business owner can create roles."
+          },
+          "409": {
+            "description": "A role with the same name already exists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a custom role from a template or blank"
+      }
+    },
+    "/v1/roles/{roleId}": {
+      "patch": {
+        "operationId": "RolesController_update",
+        "parameters": [
+          {
+            "name": "roleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid permission key."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only the business owner can update roles."
+          },
+          "404": {
+            "description": "Role not found in this business."
+          },
+          "409": {
+            "description": "A role with the same name already exists."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a custom role's name, permissions and working-hours enforcement"
+      },
+      "delete": {
+        "operationId": "RolesController_delete",
+        "parameters": [
+          {
+            "name": "roleId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Role deleted."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "Only the business owner can delete roles."
+          },
+          "404": {
+            "description": "Role not found in this business."
+          },
+          "409": {
+            "description": "The role still has members or pending invites referencing it."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a custom role (rejected while members or invites reference it)"
+      }
+    },
+    "/v1/share-codes/export": {
+      "post": {
+        "operationId": "ShareCodesController_export",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareCodeExportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareCodeExportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid kind, oversized selection, or malformed request."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "The role lacks the read permission for the requested kind."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export a shareable code for tables, areas, categories or products"
+      }
+    },
+    "/v1/share-codes/preview": {
+      "post": {
+        "operationId": "ShareCodesController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareCodePreviewRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareCodePreviewResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed, oversized, wrong-version or wrong-kind code (INVALID_SHARE_CODE, SHARE_CODE_KIND_MISMATCH)."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "The role lacks the read permission for the expected kind."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview a shareable code before importing"
+      }
+    },
+    "/v1/share-codes/import": {
+      "post": {
+        "operationId": "ShareCodesController_import",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareCodeImportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareCodeImportResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed, oversized, wrong-version or wrong-kind code; or import conflicts not covered by the strategy."
+          },
+          "401": {
+            "description": "Missing or invalid access token."
+          },
+          "403": {
+            "description": "The role lacks the write permission for the expected kind."
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED when the same key is sent with a different body; or a conflict strategy cannot be applied."
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED when the same key is sent with a different body."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Import a shareable code (atomic, Idempotency-Key supported)"
       }
     },
     "/v1/permissions/working-hours": {
@@ -8216,7 +8882,7 @@
           },
           "userRole": {
             "type": "string",
-            "enum": ["OWNER", "CASHIER", "WAITER"],
+            "enum": ["OWNER", "MANAGER", "CASHIER", "WAITER"],
             "nullable": true,
             "description": "Role in the active business; null when the account has no business yet"
           },
@@ -8230,6 +8896,18 @@
             "type": "object",
             "example": "Cafe Mavi",
             "nullable": true
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Active custom role id, when the effective role is a custom role."
+          },
+          "customRoleName": {
+            "type": "object",
+            "example": "Shift lead",
+            "nullable": true,
+            "description": "Custom role name snapshot, when the effective role is a custom role."
           },
           "businessStatus": {
             "type": "string",
@@ -8309,7 +8987,10 @@
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
                 "REPORTS_READ",
-                "PRINTERS_MANAGE"
+                "PRINTERS_MANAGE",
+                "TABLES_REORDER",
+                "ORDERS_READ",
+                "ORDERS_UPDATE"
               ]
             }
           }
@@ -8321,6 +9002,8 @@
           "userRole",
           "businessId",
           "businessName",
+          "customRoleId",
+          "customRoleName",
           "businessStatus",
           "accessEndsAt",
           "activeSessionId",
@@ -10218,6 +10901,11 @@
             "type": "string",
             "format": "date-time"
           },
+          "sortOrder": {
+            "type": "number",
+            "example": 0,
+            "description": "Manual floor-plan order; tables sort by (sortOrder ASC, id ASC). New tables start at max(sortOrder) + 1."
+          },
           "openBillId": {
             "type": "object",
             "format": "uuid",
@@ -10254,7 +10942,8 @@
           "isActive",
           "areaId",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "sortOrder"
         ]
       },
       "OrderListMetaDto": {
@@ -10298,6 +10987,33 @@
           }
         },
         "required": ["data", "meta"]
+      },
+      "ReorderTablesRequestDto": {
+        "type": "object",
+        "properties": {
+          "tableIds": {
+            "type": "array",
+            "description": "Every table id of the business, in the new order. Missing, extra, unknown or duplicate ids answer 409 CONFLICT and change nothing.",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": ["tableIds"]
+      },
+      "ReorderTablesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableDto"
+            },
+            "description": "Tables in the new order, with open-bill metadata."
+          }
+        },
+        "required": ["data"]
       },
       "UpdateTableRequestDto": {
         "type": "object",
@@ -11022,6 +11738,30 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "orderPhase": {
+            "type": "string",
+            "enum": ["OPEN_ORDER", "PREPARING", "READY", "SERVED"],
+            "example": "OPEN_ORDER",
+            "description": "Open-order phase of an OPEN bill; financial status is unchanged."
+          },
+          "orderPhaseUpdatedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the order phase was last changed, or null when never changed."
+          },
+          "tips": {
+            "type": "array",
+            "description": "Append-only tip records on this bill (Phase 24). Additive; consumers without it ignore it.",
+            "items": {
+              "$ref": "#/components/schemas/BillTipDto"
+            }
+          },
+          "tipTotalKurus": {
+            "type": "number",
+            "example": 1500,
+            "description": "Sum of non-voided tip amounts in kurus, separate from product revenue, VAT, discounts and paid totals."
           }
         },
         "required": [
@@ -11051,8 +11791,102 @@
           "cancelledByUserId",
           "cancelledAt",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "orderPhase",
+          "orderPhaseUpdatedAt",
+          "tips",
+          "tipTotalKurus"
         ]
+      },
+      "BillTipDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUIDv7"
+          },
+          "amountKurus": {
+            "type": "number",
+            "example": 1500,
+            "description": "Tip amount in kurus."
+          },
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "nullable": true,
+            "example": "CARD",
+            "description": "How the tip was given; null when not specified."
+          },
+          "occurredAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the tip was given, or null when not specified."
+          },
+          "voidedAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the tip was voided, or null when active."
+          },
+          "voidReason": {
+            "type": "object",
+            "nullable": true,
+            "description": "Reason the tip was voided; set only on a voided tip."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "amountKurus", "createdAt"]
+      },
+      "UpdateBillOrderPhaseRequestDto": {
+        "type": "object",
+        "properties": {
+          "orderPhase": {
+            "type": "string",
+            "enum": ["OPEN_ORDER", "PREPARING", "READY", "SERVED"],
+            "description": "New open-order phase of the bill."
+          }
+        },
+        "required": ["orderPhase"]
+      },
+      "AddBillTipRequestDto": {
+        "type": "object",
+        "properties": {
+          "amountKurus": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Tip amount in kurus."
+          },
+          "method": {
+            "type": "string",
+            "enum": ["CASH", "CARD", "MEAL_VOUCHER", "OTHER"],
+            "nullable": true,
+            "description": "How the tip was given; null when not specified."
+          },
+          "occurredAt": {
+            "type": "object",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the tip was given, or null when not specified."
+          }
+        },
+        "required": ["amountKurus"]
+      },
+      "VoidBillTipRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Why the tip is being voided."
+          }
+        },
+        "required": ["reason"]
       },
       "ListBillsResponseDto": {
         "type": "object",
@@ -12874,17 +13708,59 @@
           },
           "tableOccupancy": {
             "$ref": "#/components/schemas/TableOccupancyDto"
+          },
+          "minuteBuckets": {
+            "type": "object",
+            "nullable": true,
+            "description": "Sparse minute buckets keyed by \"HH:mm\"; only minutes with at least one closed bill are present. Returned only when includeMinutes is true.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MinuteBucketDto"
+            }
           }
         },
         "required": ["date", "timezone", "buckets", "tableOccupancy"]
+      },
+      "MinuteBucketDto": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 23,
+            "example": 14
+          },
+          "minute": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 59,
+            "example": 7
+          },
+          "totalKurus": {
+            "type": "number",
+            "example": 3200,
+            "description": "Closed-bill sales total for that minute, in kurus."
+          },
+          "billCount": {
+            "type": "number",
+            "example": 3,
+            "description": "Number of bills closed in that minute."
+          }
+        },
+        "required": ["hour", "minute", "totalKurus", "billCount"]
       },
       "CreateStaffInviteRequestDto": {
         "type": "object",
         "properties": {
           "role": {
             "type": "string",
-            "enum": ["CASHIER", "WAITER"],
+            "enum": ["CASHIER", "WAITER", "MANAGER"],
             "example": "CASHIER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id when role is a custom role."
           }
         },
         "required": ["role"]
@@ -12903,15 +13779,27 @@
           },
           "role": {
             "type": "string",
-            "enum": ["CASHIER", "WAITER"],
+            "enum": ["CASHIER", "WAITER", "MANAGER"],
             "example": "CASHIER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id when role is a custom role."
+          },
+          "customRoleName": {
+            "type": "object",
+            "example": "Shift lead",
+            "nullable": true,
+            "description": "Custom role name snapshot, when the role is a custom role."
           },
           "expiresAt": {
             "type": "string",
             "format": "date-time"
           }
         },
-        "required": ["id", "code", "role", "expiresAt"]
+        "required": ["id", "code", "role", "customRoleId", "customRoleName", "expiresAt"]
       },
       "StaffInviteCodeRequestDto": {
         "type": "object",
@@ -12938,11 +13826,23 @@
           },
           "role": {
             "type": "string",
-            "enum": ["CASHIER", "WAITER"],
+            "enum": ["CASHIER", "WAITER", "MANAGER"],
             "example": "CASHIER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id when role is a custom role."
+          },
+          "customRoleName": {
+            "type": "object",
+            "example": "Shift lead",
+            "nullable": true,
+            "description": "Custom role name snapshot, when the role is a custom role."
           }
         },
-        "required": ["businessId", "businessName", "role"]
+        "required": ["businessId", "businessName", "role", "customRoleId", "customRoleName"]
       },
       "PendingStaffInviteDto": {
         "type": "object",
@@ -12953,8 +13853,20 @@
           },
           "role": {
             "type": "string",
-            "enum": ["CASHIER", "WAITER"],
+            "enum": ["CASHIER", "WAITER", "MANAGER"],
             "example": "CASHIER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id when role is a custom role."
+          },
+          "customRoleName": {
+            "type": "object",
+            "example": "Shift lead",
+            "nullable": true,
+            "description": "Custom role name snapshot, when the role is a custom role."
           },
           "createdAt": {
             "type": "string",
@@ -12969,7 +13881,7 @@
             "example": "Ayse Yilmaz"
           }
         },
-        "required": ["id", "role", "createdAt", "expiresAt", "createdByName"]
+        "required": ["id", "role", "customRoleId", "customRoleName", "createdAt", "expiresAt", "createdByName"]
       },
       "ListStaffInvitesResponseDto": {
         "type": "object",
@@ -12995,15 +13907,27 @@
           },
           "role": {
             "type": "string",
-            "enum": ["CASHIER", "WAITER"],
+            "enum": ["CASHIER", "WAITER", "MANAGER"],
             "example": "CASHIER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id when role is a custom role."
+          },
+          "customRoleName": {
+            "type": "object",
+            "example": "Shift lead",
+            "nullable": true,
+            "description": "Custom role name snapshot, when the role is a custom role."
           },
           "expiresAt": {
             "type": "string",
             "format": "date-time"
           }
         },
-        "required": ["businessName", "role", "expiresAt"]
+        "required": ["businessName", "role", "customRoleId", "customRoleName", "expiresAt"]
       },
       "RedeemStaffInviteRequestDto": {
         "type": "object",
@@ -13050,8 +13974,20 @@
           },
           "role": {
             "type": "string",
-            "enum": ["OWNER", "CASHIER", "WAITER"],
+            "enum": ["OWNER", "MANAGER", "CASHIER", "WAITER"],
             "example": "CASHIER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id, when the role is a custom role."
+          },
+          "customRoleName": {
+            "type": "object",
+            "example": "Shift lead",
+            "nullable": true,
+            "description": "Custom role name snapshot, when the role is a custom role."
           },
           "isActive": {
             "type": "boolean",
@@ -13062,7 +13998,7 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "name", "email", "role", "isActive", "createdAt"]
+        "required": ["id", "name", "email", "role", "customRoleId", "customRoleName", "isActive", "createdAt"]
       },
       "StaffListMetaDto": {
         "type": "object",
@@ -13099,8 +14035,14 @@
         "properties": {
           "role": {
             "type": "string",
-            "enum": ["CASHIER", "WAITER"],
+            "enum": ["CASHIER", "WAITER", "MANAGER"],
             "example": "WAITER"
+          },
+          "customRoleId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Custom role id when role is a custom role."
           }
         },
         "required": ["role"]
@@ -13153,7 +14095,10 @@
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
                 "REPORTS_READ",
-                "PRINTERS_MANAGE"
+                "PRINTERS_MANAGE",
+                "TABLES_REORDER",
+                "ORDERS_READ",
+                "ORDERS_UPDATE"
               ]
             }
           },
@@ -13223,7 +14168,10 @@
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
                 "REPORTS_READ",
-                "PRINTERS_MANAGE"
+                "PRINTERS_MANAGE",
+                "TABLES_REORDER",
+                "ORDERS_READ",
+                "ORDERS_UPDATE"
               ]
             }
           },
@@ -13331,7 +14279,10 @@
               "TABLE_REQUESTS_HANDLE",
               "TABLE_ACTIVITY_READ",
               "REPORTS_READ",
-              "PRINTERS_MANAGE"
+              "PRINTERS_MANAGE",
+              "TABLES_REORDER",
+              "ORDERS_READ",
+              "ORDERS_UPDATE"
             ]
           },
           "group": {
@@ -13489,7 +14440,10 @@
                 "TABLE_REQUESTS_HANDLE",
                 "TABLE_ACTIVITY_READ",
                 "REPORTS_READ",
-                "PRINTERS_MANAGE"
+                "PRINTERS_MANAGE",
+                "TABLES_REORDER",
+                "ORDERS_READ",
+                "ORDERS_UPDATE"
               ]
             }
           },
@@ -13499,6 +14453,150 @@
           }
         },
         "required": ["permissions"]
+      },
+      "RoleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUIDv7"
+          },
+          "name": {
+            "type": "string",
+            "example": "Shift lead"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["builtin", "custom"],
+            "description": "builtin for OWNER/MANAGER/CASHIER/WAITER templates, custom for owner-created roles."
+          },
+          "template": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["MANAGER", "CASHIER", "WAITER"],
+            "description": "The built-in template a custom role was created from, or null for blank/builtin."
+          },
+          "memberCount": {
+            "type": "number",
+            "example": 2,
+            "description": "Number of staff members (and pending invites) assigned this role."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enforceWorkingHours": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "name", "kind", "template", "memberCount", "permissions", "enforceWorkingHours", "createdAt", "updatedAt"]
+      },
+      "RoleTemplateDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": ["MANAGER", "CASHIER", "WAITER"],
+            "description": "Built-in template key."
+          },
+          "name": {
+            "type": "string",
+            "example": "Manager"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Human readable description of the template."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Default permission keys of the template."
+          }
+        },
+        "required": ["key", "name", "permissions"]
+      },
+      "ListRolesResponseDto": {
+        "type": "object",
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleTemplateDto"
+            }
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleDto"
+            }
+          }
+        },
+        "required": ["templates", "roles"]
+      },
+      "CreateRoleRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "example": "Shift lead"
+          },
+          "template": {
+            "type": "string",
+            "nullable": true,
+            "enum": ["MANAGER", "CASHIER", "WAITER"],
+            "description": "Built-in template to copy permissions from, or null to start blank."
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Permission keys for the role. Defaults to the template's permissions when template is set."
+          },
+          "enforceWorkingHours": {
+            "type": "boolean",
+            "description": "Whether members with this role are restricted to business working hours."
+          }
+        },
+        "required": ["name"]
+      },
+      "UpdateRoleRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "nullable": true
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "enforceWorkingHours": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
       },
       "WorkingHoursConfigDto": {
         "type": "object",
@@ -14418,6 +15516,172 @@
           }
         },
         "required": ["autoSendToKitchen"]
+      },
+      "ShareCodeExportRequestDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["tables", "areas", "categories", "products"],
+            "description": "Which entity kind to encode into the shareable code."
+          },
+          "includeInactive": {
+            "type": "boolean",
+            "description": "Whether inactive rows are included in the export."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional explicit ids to export. When omitted, all visible rows of the kind are exported."
+          }
+        },
+        "required": ["kind"]
+      },
+      "ShareCodeExportResponseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "tables-v1-ABCD....",
+            "description": "Opaque shareable code: <kind>-v1-<base64url(deflate(json))>.<checksum>."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["tables", "areas", "categories", "products"]
+          },
+          "itemCount": {
+            "type": "number",
+            "example": 12,
+            "description": "Number of items encoded in the code."
+          }
+        },
+        "required": ["code", "kind", "itemCount"]
+      },
+      "ShareCodePreviewRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedKind": {
+            "type": "string",
+            "enum": ["tables", "areas", "categories", "products"],
+            "description": "The kind the importing screen expects; a mismatch answers 400 SHARE_CODE_KIND_MISMATCH."
+          },
+          "code": {
+            "type": "string",
+            "description": "The shareable code to preview."
+          }
+        },
+        "required": ["expectedKind", "code"]
+      },
+      "ShareCodePreviewItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Existing id when the item already exists locally, or null when it will be created."
+          },
+          "name": {
+            "type": "string",
+            "example": "Table 1"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["CREATE", "SKIP", "UPDATE"],
+            "description": "What the chosen conflict strategy will do with this item."
+          }
+        },
+        "required": ["id", "name", "action"]
+      },
+      "ShareCodePreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["tables", "areas", "categories", "products"]
+          },
+          "created": {
+            "type": "number",
+            "example": 8,
+            "description": "Items that would be created."
+          },
+          "skipped": {
+            "type": "number",
+            "example": 4,
+            "description": "Items that would be skipped under SKIP_EXISTING."
+          },
+          "missingParents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "example": "area-7"
+            },
+            "description": "Referenced parents that do not exist locally; import may fail unless createMissingParents is set."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShareCodePreviewItemDto"
+            }
+          }
+        },
+        "required": ["kind", "created", "skipped", "missingParents", "items"]
+      },
+      "ShareCodeImportRequestDto": {
+        "type": "object",
+        "properties": {
+          "expectedKind": {
+            "type": "string",
+            "enum": ["tables", "areas", "categories", "products"],
+            "description": "The kind the importing screen expects."
+          },
+          "code": {
+            "type": "string",
+            "description": "The shareable code to import."
+          },
+          "conflictStrategy": {
+            "type": "string",
+            "enum": ["SKIP_EXISTING", "CREATE_ALL"],
+            "description": "How to treat items whose key already exists locally."
+          },
+          "createMissingParents": {
+            "type": "boolean",
+            "description": "Whether missing parent rows (for example areas for tables) may be created during import."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "One key per import intent; reused on retry."
+          }
+        },
+        "required": ["expectedKind", "code", "conflictStrategy"]
+      },
+      "ShareCodeImportResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["tables", "areas", "categories", "products"]
+          },
+          "created": {
+            "type": "number",
+            "example": 8,
+            "description": "Items created."
+          },
+          "skipped": {
+            "type": "number",
+            "example": 4,
+            "description": "Items skipped under SKIP_EXISTING."
+          },
+          "updated": {
+            "type": "number",
+            "example": 0,
+            "description": "Items updated."
+          }
+        },
+        "required": ["kind", "created", "skipped", "updated"]
       }
     }
   }

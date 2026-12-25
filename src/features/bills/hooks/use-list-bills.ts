@@ -34,6 +34,11 @@ export interface ListBillsOptions {
   fiscal?: "missing";
   from?: string;
   to?: string;
+  orderPhase?: "OPEN_ORDER" | "PREPARING" | "READY" | "SERVED";
+  sort?: "newest" | "oldest";
+  actorUserId?: string;
+  paymentMethod?: "CASH" | "CARD" | "MEAL_VOUCHER" | "OTHER";
+  dateField?: "openedAt" | "closedAt";
 }
 
 export function listBillsQueryOptions(options: ListBillsOptions = {}) {
@@ -49,6 +54,11 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
       fiscal: options.fiscal,
       from: options.from,
       to: options.to,
+      orderPhase: options.orderPhase,
+      sort: options.sort,
+      actorUserId: options.actorUserId,
+      paymentMethod: options.paymentMethod,
+      dateField: options.dateField,
     }),
     queryFn: ({ signal }) => {
       const fetchPage = (page: { limit?: number; cursor?: string }) =>
@@ -63,6 +73,11 @@ export function listBillsQueryOptions(options: ListBillsOptions = {}) {
                 fiscal: options.fiscal,
                 from: options.from,
                 to: options.to,
+                orderPhase: options.orderPhase,
+                sort: options.sort,
+                actorUserId: options.actorUserId,
+                paymentMethod: options.paymentMethod,
+                dateField: options.dateField,
               },
               signal,
             }),
