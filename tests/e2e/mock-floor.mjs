@@ -136,6 +136,7 @@ export function createFloor({
         seats: 4,
         isActive: true,
         areaId: null,
+        sortOrder: index,
         createdAt: "2026-01-01T09:00:00.000Z",
         updatedAt: "2026-01-01T09:00:00.000Z",
       })),
@@ -502,6 +503,41 @@ export function createFloor({
     const isActivity = path === "/v1/table-activity";
     const isAreaRoute = path.startsWith("/v1/table-areas");
     const tableMatch = /^\/v1\/tables(?:\/([^/]+))?$/.exec(path);
+    // Reordering sends every table id once; anything else is a 409 and changes
+    // nothing, like the backend. Applies to floor businesses (the shared cafe
+    // has no floor record and falls through to the main mock).
+    if (path === "/v1/tables/order" && request.method === "PUT") {
+      const token = request.headers.authorization;
+      if (!token) return false;
+      const auth = requireAuth(request, response);
+      if (!auth) return true;
+      const floor = floors.get(auth.user.businessId);
+      if (!floor) {
+        sendError(response, 403, "FORBIDDEN", "Not allowed.");
+        return true;
+      }
+      const body = await readJson(request);
+      const ids = Array.isArray(body.tableIds) ? body.tableIds : [];
+      const known = new Set(floor.tables.map((table) => table.id));
+      const valid =
+        ids.length === floor.tables.length &&
+        new Set(ids).size === ids.length &&
+        ids.every((id) => known.has(id));
+      if (!valid) {
+        sendError(response, 409, "CONFLICT", "The table order changed.");
+        return true;
+      }
+      ids.forEach((id, index) => {
+        const table = floor.tables.find((item) => item.id === id);
+        if (table) table.sortOrder = index;
+      });
+      sendJson(response, 200, {
+        data: [...floor.tables]
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((table) => tableDto(floor, auth.user.businessId, table)),
+      });
+      return true;
+    }
     const isBillList = path === "/v1/bills" && request.method === "GET";
     const billWrite = /^\/v1\/bills\/([^/]+)\/(merge|move)$/.exec(path);
     if (
@@ -540,9 +576,9 @@ export function createFloor({
     }
 
     if (tableMatch) {
-      const rows = floor.tables.map((table) =>
-        tableDto(floor, user.businessId, table),
-      );
+      const rows = [...floor.tables]
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((table) => tableDto(floor, user.businessId, table));
       if (!tableMatch[1]) list(rows);
       else {
         const row = rows.find((table) => table.id === tableMatch[1]);
