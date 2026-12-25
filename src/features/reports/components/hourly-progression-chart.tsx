@@ -35,6 +35,14 @@ function plotX(index: number): number {
   return PLOT_LEFT + index * (BAR_WIDTH + BAR_GAP);
 }
 
+function pad2(value: number): string {
+  return value.toString().padStart(2, "0");
+}
+
+function formatMinute(bucket: MinuteBucket): string {
+  return `${pad2(bucket.hour)}:${pad2(bucket.minute)}`;
+}
+
 export function HourlyProgressionChart({
   buckets,
   currency,
@@ -46,6 +54,26 @@ export function HourlyProgressionChart({
   const max = Math.max(...sorted.map((bucket) => bucket.totalKurus), 0);
   const plotHeight = CHART_HEIGHT - PLOT_TOP - PLOT_BOTTOM;
   const peak = max > 0 ? formatMoney(max, currency, locale) : null;
+
+  // Sparse minutes are keyed by "HH:mm"; group them per hour so each hour
+  // draws one small polyline connecting the minutes that had closed bills.
+  // Missing minutes stay missing: the chart never fakes a zero sale.
+  const minutesByHour = new Map<number, MinuteBucket[]>();
+  for (const minute of Object.values(minuteBuckets ?? {})) {
+    const list = minutesByHour.get(minute.hour) ?? [];
+    list.push(minute);
+    minutesByHour.set(minute.hour, list);
+  }
+  for (const list of minutesByHour.values()) {
+    list.sort((a, b) => a.minute - b.minute);
+  }
+
+  const minuteX = (baseX: number, minute: MinuteBucket) =>
+    baseX + (minute.minute / 60) * BAR_WIDTH;
+  const minuteY = (minute: MinuteBucket) =>
+    CHART_HEIGHT -
+    PLOT_BOTTOM -
+    Math.max(1, (minute.totalKurus / Math.max(max, 1)) * plotHeight);
 
   return (
     <section aria-labelledby="overview-hourly-heading" className="mt-4">
@@ -87,12 +115,7 @@ export function HourlyProgressionChart({
                 currency,
                 locale,
               )}`;
-              const minuteKey = `${bucket.hour
-                .toString()
-                .padStart(2, "0")}:${(bucket.hour * 0)
-                .toString()
-                .padStart(2, "0")}`;
-              const minute = minuteBuckets?.[minuteKey];
+              const hourMinutes = minutesByHour.get(bucket.hour) ?? [];
               return (
                 <g key={bucket.hour} className="cursor-pointer">
                   <title>{label}</title>
@@ -105,16 +128,45 @@ export function HourlyProgressionChart({
                     fill="currentColor"
                     aria-label={label}
                   />
-                  {minute && (
-                    <rect
-                      x={x + BAR_WIDTH / 2 - 1}
-                      y={CHART_HEIGHT - PLOT_BOTTOM}
-                      width={2}
-                      height={-Math.min(plotHeight, (minute.totalKurus / Math.max(max, 1)) * plotHeight)}
-                      fill="currentColor"
-                      opacity={0.6}
+                  {hourMinutes.length > 0 && (
+                    <polyline
+                      points={hourMinutes
+                        .map(
+                          (minute) =>
+                            `${minuteX(x, minute).toFixed(2)},${minuteY(
+                              minute,
+                            ).toFixed(2)}`,
+                        )
+                        .join(" ")}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                      opacity={0.85}
                     />
                   )}
+                  {hourMinutes.map((minute) => (
+                    <line
+                      key={minute.minute}
+                      x1={minuteX(x, minute)}
+                      y1={CHART_HEIGHT - PLOT_BOTTOM}
+                      x2={minuteX(x, minute)}
+                      y2={minuteY(minute)}
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <title>
+                        {t("minuteTitle", {
+                          time: formatMinute(minute),
+                          amount: formatMoney(
+                            minute.totalKurus,
+                            currency,
+                            locale,
+                          ),
+                          count: minute.billCount,
+                        })}
+                      </title>
+                    </line>
+                  ))}
                 </g>
               );
             })}
@@ -133,6 +185,17 @@ export function HourlyProgressionChart({
           ))}
         </svg>
       </div>
+      <ul className="sr-only">
+        {sorted.map((bucket) => (
+          <li key={bucket.hour}>
+            {t("hourSummary", {
+              hour: pad2(bucket.hour),
+              amount: formatMoney(bucket.totalKurus, currency, locale),
+              count: bucket.billCount,
+            })}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

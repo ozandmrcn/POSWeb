@@ -2503,7 +2503,10 @@
     "noData": "No overview data for this date.",
     "hourlySales": "Hourly sales",
     "hourlyChartLabel": "Hourly sales progression, 00-23, revenue in the API currency",
+    "minuteTitle": "{time} · {amount} · {count, plural, one {# bill} other {# bills}}",
+    "hourSummary": "{hour} — {amount} — {count, plural, one {# bill} other {# bills}}",
     "tableOccupancy": "Table occupancy",
+    "occupancyChartLabel": "{occupied} of {total} tables occupied",
     "totalTables": "Total tables",
     "occupiedTables": "Occupied tables",
     "freeTables": "Free tables"

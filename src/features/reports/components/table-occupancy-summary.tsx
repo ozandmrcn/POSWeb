@@ -57,17 +57,19 @@ export function TableOccupancySummary({
               cy={CY}
               r={R}
               fill="none"
-              stroke="muted"
+              stroke="currentColor"
               strokeWidth={STROKE}
+              className="text-muted-foreground"
             />
             <circle
               cx={CX}
               cy={CY}
               r={R}
               fill="none"
-              stroke="primary"
+              stroke="currentColor"
               strokeWidth={STROKE}
               strokeLinecap="round"
+              className="text-primary"
               strokeDasharray={strokeDasharray(occupiedPct)}
               data-occupied={occupied}
               data-total={total}
