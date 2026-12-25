@@ -1783,6 +1783,8 @@
   "MenuPage": {
     "title": "Menü yönetimi",
     "body": "Kategorileri ve ürünleri oluşturun ve yönetin. Sahipler ve kasiyerler ekleyebilir, düzenleyebilir ve öğeleri aktif/pasif yapabilir; garsonların salt okunur erişimi vardır.",
+    "readOnlyTitle": "Salt okunur erişim",
+    "readOnlyBody": "Buradaki kategorileri ve ürünleri görüntüleyebilirsiniz; ancak değişiklik yapamazsınız.",
     "categories": "Kategoriler",
     "products": "Ürünler",
     "name": "Ad",

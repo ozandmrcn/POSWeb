@@ -1783,6 +1783,8 @@
   "MenuPage": {
     "title": "Menu management",
     "body": "Create and manage categories and products. Owners and cashiers can add, edit and activate/deactivate items; waiters have read-only access.",
+    "readOnlyTitle": "Read-only access",
+    "readOnlyBody": "You can view categories and products here, but you cannot make changes.",
     "categories": "Categories",
     "products": "Products",
     "name": "Name",
