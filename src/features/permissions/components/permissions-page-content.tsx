@@ -10,7 +10,6 @@
 import { useSearchParams } from "next/navigation";
 import { Clock, ShieldCheck, UserCog } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { getPosAccessState } from "@/components/layout/pos-route-guard";
@@ -24,7 +23,8 @@ import { MemberPermissionsSection } from "./member-permissions-section";
 import { RolePermissionEditor } from "./role-permissions-editor";
 import { WorkingHoursEditor } from "./working-hours-editor";
 
-type PermissionsTab = "cashier" | "waiter" | "hours" | "members" | "manager";
+const TABS = ["manager", "cashier", "waiter", "hours", "members"] as const;
+type PermissionsTab = (typeof TABS)[number];
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -33,11 +33,16 @@ function getStringId(value: unknown): string | null {
 export function PermissionsPageContent() {
   const t = useTranslations("Permissions");
   const me = useMe();
-  // A link from the roles list names the tab: ?role=waiter.
-  const requested = useSearchParams().get("role");
-  const [activeTab, setActiveTab] = useState<PermissionsTab>(
-    requested === "manager" || requested === "waiter" ? requested : "cashier",
-  );
+  // The address is the only memory of the open tab. Next.js keeps a left page
+  // alive with its state, so a copied initial value would show the old tab when
+  // the roles list links here again.
+  const requested = useSearchParams().get("tab");
+  const activeTab: PermissionsTab = TABS.includes(requested as PermissionsTab)
+    ? (requested as PermissionsTab)
+    : "cashier";
+  // Next.js follows the History API, so this re-renders without a navigation.
+  const setActiveTab = (tab: PermissionsTab) =>
+    window.history.replaceState(null, "", `?tab=${tab}`);
   const activeBusinessId = getStringId(me.data?.businessId);
   const access = me.data?.businessId
     ? getPosAccessState(me.data.businessStatus)

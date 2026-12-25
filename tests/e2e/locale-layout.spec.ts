@@ -58,6 +58,7 @@ const STAFF_ANSWERS: Record<string, unknown> = {
     meta: { nextCursor: null, hasMore: false },
   },
   "/v1/permissions/catalog": { permissions: PERMISSIONS },
+  "/v1/permissions/roles": { builtInRoles: [], customRoles: [] },
   "/v1/permissions/working-hours": {
     enabled: true,
     startTime: "09:00",

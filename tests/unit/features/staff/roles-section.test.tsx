@@ -98,7 +98,7 @@ describe("RolesSection", () => {
       screen
         .getByRole("link", { name: "Edit permissions" })
         .getAttribute("href"),
-    ).toContain("/staff/permissions?role=manager");
+    ).toContain("/staff/permissions?tab=manager");
   });
 
   it("explains a duplicate name", async () => {

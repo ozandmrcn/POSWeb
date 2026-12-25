@@ -10,7 +10,7 @@ import { PermissionsPageContent } from "@/features/permissions/components/permis
 export const instant = false;
 
 export default function PermissionsPage() {
-  // The content reads ?role= from the address.
+  // The content reads ?tab= from the address.
   return (
     <Suspense>
       <PermissionsPageContent />

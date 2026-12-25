@@ -145,7 +145,7 @@ export function RolesSection({
               <Link
                 href={{
                   pathname: "/staff/permissions",
-                  query: { role: role.role.toLowerCase() },
+                  query: { tab: role.role.toLowerCase() },
                 }}
                 className="inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
