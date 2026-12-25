@@ -94,12 +94,12 @@ describe("HourlyProgressionChart", () => {
 
     const minute30 = all.find((title) => title.startsWith("08:30"));
     expect(minute30).toMatch(/08:30/);
-    expect(minute30).toMatch(/9,800|9800/);
+    expect(minute30).toMatch(/98[.,]00/);
     expect(minute30).toMatch(/3 bills/);
 
     const minute20 = all.find((title) => title.startsWith("12:20"));
     expect(minute20).toMatch(/12:20/);
-    expect(minute20).toMatch(/45,000|45000/);
+    expect(minute20).toMatch(/450[.,]00/);
     expect(minute20).toMatch(/7 bills/);
 
     // One polyline per hour that has minutes, connecting them left-to-right.
