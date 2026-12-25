@@ -3554,3 +3554,24 @@ Depends on Backend Phase 33.
 - [ ] 33.2 Sent history with read counts, and messages in the notification list. The permission is
   translated in the permission screens.
   - Tests: visibility, each target, errors, read-only, both themes and locales, 320 px.
+
+## Phase 34: Sign in with Google
+
+Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Firebase project as push.
+
+- [ ] 34.1 "Continue with Google" on the sign-in, register and join screens.
+  - Uses the Firebase web SDK for the Google step only (a new dependency, loaded when the button is
+    pressed), then sends its ID token to `POST /v1/auth/google` through the server like the password
+    login. Our own session cookies stay the only session; sign out of Firebase right after.
+  - The button is hidden when the backend reports Google sign-in as unavailable.
+  - The Firebase web settings are public values; document them in `.env.example`, and allow only the
+    needed Firebase and Google hosts in the content security policy.
+  - Check the installed app on iPhone and Android, where a popup may be blocked.
+
+- [ ] 34.2 Link an existing account and handle errors.
+  - When the email already has a password account, ask for that password once and finish the sign-in.
+  - A closed popup is not an error; inactive account, working hours, rate limit and `503` are explained.
+  - The Google name and photo appear on the profile; an account without a password is offered "forgot
+    password" to add one.
+  - Tests: new and known account, linking, wrong password, cancelled popup, hidden button, no token in
+    storage, URL or logs, both locales and themes, 320 px.
