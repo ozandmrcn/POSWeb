@@ -3529,3 +3529,28 @@ Depends on Backend Phase 31.
   - Numbers are never put in a URL query, logs or browser storage.
 
 - Tests: switch, required field, errors, visibility per permission, both locales and themes, 320 px.
+
+## Phase 32: Push notifications in the installed app
+
+Depends on Backend Phase 32. Needs HTTPS; on iPhone only the installed app (iOS 16.4+) can receive.
+
+- [ ] 32.1 Turn notifications on per device.
+  - A switch in settings. The browser permission is asked only after the user presses it; denied,
+    unsupported and `503` states are explained.
+  - Subscribe with the Push API, register the device, unregister on sign-out.
+
+- [ ] 32.2 Show them.
+  - `public/sw.js` handles `push` and `notificationclick` and opens the right screen; no tenant data is
+    cached. No second notice while the app is in front.
+  - Tests: permission states, register and unregister, click targets, both locales.
+
+## Phase 33: Send a message to staff
+
+Depends on Backend Phase 33.
+
+- [ ] 33.1 A "Send notification" form for `NOTIFICATIONS_SEND`: everyone, roles or people; title and
+  body with their limits; a confirmation showing how many people will receive it; one
+  `Idempotency-Key` per intent.
+- [ ] 33.2 Sent history with read counts, and messages in the notification list. The permission is
+  translated in the permission screens.
+  - Tests: visibility, each target, errors, read-only, both themes and locales, 320 px.
