@@ -4590,7 +4590,7 @@ export const handlers = [
       defaults: {},
     });
   }),
-  http.get(`${API_BASE}/v1/permissions/roles/:role`, ({ request, params }) => {
+  http.get(`${API_BASE}/v1/permissions/roles`, ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(
         {
@@ -4599,14 +4599,21 @@ export const handlers = [
         { status: 401 },
       );
     }
-    const roleParam = String(params.role).toUpperCase();
-    const roleKey = roleParam === "CASHIER" ? "cashier" : "waiter";
-    const state = permissionsState[roleKey];
     return HttpResponse.json({
-      role: roleParam,
-      permissions: state.permissions,
-      enforceWorkingHours: state.enforceWorkingHours,
-      isCustomized: state.isCustomized,
+      roles: [
+        {
+          role: "CASHIER",
+          permissions: permissionsState.cashier.permissions,
+          enforceWorkingHours: permissionsState.cashier.enforceWorkingHours,
+          isCustomized: permissionsState.cashier.isCustomized,
+        },
+        {
+          role: "WAITER",
+          permissions: permissionsState.waiter.permissions,
+          enforceWorkingHours: permissionsState.waiter.enforceWorkingHours,
+          isCustomized: permissionsState.waiter.isCustomized,
+        },
+      ],
     });
   }),
   http.put(

@@ -1,11 +1,13 @@
 /*
- * Hooks for `GET/PUT /v1/permissions/roles/{role}` (Web PLAN 16.1).
+ * Hooks for `GET /v1/permissions/roles` and `PUT /v1/permissions/roles/{role}`
+ * (Web PLAN 16.1).
  *
- * Configures permissions and working-hours enforcement for the CASHIER or
- * WAITER role of the active business. Both endpoints are owner-only:
- * `403` is returned to anyone else, and the components map that to a
- * translated "owner only" message. Mutations invalidate the role list and
- * the edited role so the editors reflect the saved state.
+ * The backend exposes role reads only as the list endpoint
+ * `GET /v1/permissions/roles` (no single-role GET exists in OpenAPI). Both
+ * CASHIER and WAITER share that cached query via `permissionKeys.roles` and
+ * pick their entry with `select`. Updates go to
+ * `PUT /v1/permissions/roles/{role}`. Both endpoints are owner-only: `403` is
+ * returned to anyone else, and mutations invalidate the role list cache.
  */
 "use client";
 
@@ -18,6 +20,7 @@ import {
 import type { PermissionHookOptions } from "./use-get-permission-catalog";
 import type {
   RolePermissionConfig,
+  RolePermissionsListResponse,
   UpdateRolePermissionsRequest,
 } from "@/lib/api/types";
 import {
@@ -42,21 +45,37 @@ function getRoleContext(options: RolePermissionHookOptions) {
   };
 }
 
-export function rolePermissionsQueryOptions(
-  options: RolePermissionHookOptions,
+export function rolePermissionsListQueryOptions(
+  options: PermissionHookOptions = {},
 ) {
-  const { manager, client } = getRoleContext(options);
+  const manager = options.manager ?? defaultSession;
+  const client = options.client ?? createAuthenticatedClient(manager);
   return queryOptions({
-    queryKey: permissionKeys.role(options.businessId ?? null, {
-      role: options.role,
-    }),
+    queryKey: permissionKeys.roles(options.businessId ?? null),
     queryFn: ({ signal }) =>
       manager.withSessionRetry(
         () =>
-          client.get<RolePermissionConfig>(roleUrl(options.role), { signal }),
+          client.get<RolePermissionsListResponse>("/v1/permissions/roles", {
+            signal,
+          }),
         { method: "GET" },
       ),
     enabled: options.enabled ?? true,
+  });
+}
+
+export function rolePermissionsQueryOptions(
+  options: RolePermissionHookOptions,
+) {
+  return queryOptions({
+    ...rolePermissionsListQueryOptions(options),
+    select: (response): RolePermissionConfig =>
+      response.roles.find((entry) => entry.role === options.role) ?? {
+        role: options.role,
+        permissions: [],
+        enforceWorkingHours: false,
+        isCustomized: false,
+      },
   });
 }
 
@@ -79,11 +98,6 @@ export function useUpdateRolePermissions(options: RolePermissionHookOptions) {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: permissionKeys.roles(options.businessId ?? null),
-      });
-      queryClient.invalidateQueries({
-        queryKey: permissionKeys.role(options.businessId ?? null, {
-          role: options.role,
-        }),
       });
     },
   });
