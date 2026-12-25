@@ -12,6 +12,7 @@ import {
   screen,
   cleanup,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -262,5 +263,24 @@ describe("StaffPageContent basic behavior", () => {
       expect(screen.getByText(/CAFE-1234/)).not.toBeNull();
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("confirms a deactivation in a dialog, not inside the row", async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    mockUseDeactivateStaffMember.mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "Deactivate Test Cashier?",
+    });
+    expect(mutateAsync).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith("staff-1"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });

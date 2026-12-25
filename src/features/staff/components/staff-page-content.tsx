@@ -18,6 +18,15 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/banner";
 import { Link } from "@/i18n/navigation";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -159,6 +168,10 @@ export function StaffPageContent() {
   }
 
   const staff = list.data?.data ?? [];
+  const confirmMember = staff.find(
+    (member) => member.id === (deactivateConfirmId ?? reactivateConfirmId),
+  );
+  const confirmPending = deactivate.isPending || reactivate.isPending;
 
   const handleCreateInvite = async () => {
     setInviteError(null);
@@ -180,6 +193,11 @@ export function StaffPageContent() {
       const key = getStaffErrorKey(error, "status");
       setInviteError(t(`inviteErrors.${key}`));
     }
+  };
+
+  const closeConfirm = () => {
+    setDeactivateConfirmId(null);
+    setReactivateConfirmId(null);
   };
 
   const handleRequestDeactivate = (id: string) => setDeactivateConfirmId(id);
@@ -452,13 +470,7 @@ export function StaffPageContent() {
                     customRoleOptions={customRoleOptions}
                     onDeactivate={() => handleRequestDeactivate(member.id)}
                     onReactivate={() => handleRequestReactivate(member.id)}
-                    onConfirmDeactivate={(id) => handleConfirmDeactivate(id)}
-                    onConfirmReactivate={(id) => handleConfirmReactivate(id)}
                     onRoleChange={handleRoleChange}
-                    deactivateConfirmId={deactivateConfirmId}
-                    reactivateConfirmId={reactivateConfirmId}
-                    setDeactivateConfirmId={setDeactivateConfirmId}
-                    setReactivateConfirmId={setReactivateConfirmId}
                     deactivating={
                       deactivate.isPending && deactivate.variables === member.id
                     }
@@ -482,6 +494,65 @@ export function StaffPageContent() {
           </div>
         </div>
       </section>
+
+      {confirmMember && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !confirmPending) closeConfirm();
+          }}
+        >
+          <DialogContent closeLabel={t("actions.cancelAction")}>
+            <DialogHeader>
+              <DialogTitle className="pr-10 leading-snug break-words">
+                {t(
+                  confirmMember.isActive
+                    ? "actions.deactivateTitle"
+                    : "actions.reactivateTitle",
+                  { name: confirmMember.name },
+                )}
+              </DialogTitle>
+              <DialogDescription>
+                {t(
+                  confirmMember.isActive
+                    ? "actions.deactivateBody"
+                    : "actions.reactivateBody",
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={confirmPending}
+                onClick={closeConfirm}
+              >
+                {t("actions.cancelAction")}
+              </Button>
+              <Button
+                type="button"
+                variant={confirmMember.isActive ? "destructive" : "default"}
+                className="min-h-11"
+                disabled={confirmPending}
+                onClick={() =>
+                  confirmMember.isActive
+                    ? handleConfirmDeactivate(confirmMember.id)
+                    : handleConfirmReactivate(confirmMember.id)
+                }
+              >
+                {confirmPending
+                  ? t("actions.submitting")
+                  : t(
+                      confirmMember.isActive
+                        ? "actions.confirmDeactivate"
+                        : "actions.confirmReactivate",
+                    )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </main>
   );
 }
@@ -498,13 +569,7 @@ interface StaffRowProps {
   customRoleOptions: CustomRoleOption[];
   onDeactivate: () => void;
   onReactivate: () => void;
-  onConfirmDeactivate: (id: string) => void;
-  onConfirmReactivate: (id: string) => void;
   onRoleChange: (id: string, option: InviteRole) => void;
-  deactivateConfirmId: string | null;
-  reactivateConfirmId: string | null;
-  setDeactivateConfirmId: (id: string | null) => void;
-  setReactivateConfirmId: (id: string | null) => void;
   deactivating: boolean;
   reactivating: boolean;
   changingRole: boolean;
@@ -518,21 +583,13 @@ function StaffRow({
   customRoleOptions,
   onDeactivate,
   onReactivate,
-  onConfirmDeactivate,
-  onConfirmReactivate,
   onRoleChange,
-  deactivateConfirmId,
-  reactivateConfirmId,
-  setDeactivateConfirmId,
-  setReactivateConfirmId,
   deactivating,
   reactivating,
   changingRole,
 }: StaffRowProps) {
   const isOwner = member.role === "OWNER";
   const RoleIcon = ROLE_ICONS[member.role];
-  const showDeactivateConfirm = deactivateConfirmId === member.id;
-  const showReactivateConfirm = reactivateConfirmId === member.id;
 
   const statusText = member.isActive
     ? t("statuses.active")
@@ -642,13 +699,14 @@ function StaffRow({
       </td>
       <td data-row-actions className="px-4 py-3">
         <div className="flex flex-wrap items-center justify-end gap-2 md:flex-nowrap md:justify-start">
-          {!isOwner && !pendingAction && (
+          {!isOwner && (
             <>
               {member.isActive ? (
                 <button
                   type="button"
                   onClick={onDeactivate}
-                  className="touch-target inline-flex items-center justify-center rounded-xl border border-destructive/40 px-3 text-sm font-medium text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  disabled={pendingAction}
+                  className="touch-target inline-flex items-center justify-center rounded-xl border border-destructive/40 px-3 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   aria-label={t("actions.deactivate")}
                 >
                   <UserMinus className="size-4" />
@@ -658,7 +716,8 @@ function StaffRow({
                 <button
                   type="button"
                   onClick={onReactivate}
-                  className="touch-target inline-flex items-center justify-center rounded-xl border border-status-free/40 px-3 text-sm font-medium text-status-free hover:bg-status-free/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  disabled={pendingAction}
+                  className="touch-target inline-flex items-center justify-center rounded-xl border border-status-free/40 px-3 text-sm font-medium text-status-free hover:bg-status-free/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   aria-label={t("actions.reactivate")}
                 >
                   <UserPlus className="size-4" />
@@ -666,54 +725,6 @@ function StaffRow({
                 </button>
               )}
             </>
-          )}
-          {showDeactivateConfirm && (
-            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
-              <span className="text-sm text-destructive">
-                {t("actions.confirmDeactivate")}
-              </span>
-              <button
-                type="button"
-                onClick={() => onConfirmDeactivate(member.id)}
-                disabled={deactivating}
-                className="touch-target inline-flex items-center justify-center rounded-lg bg-destructive px-2 text-xs font-medium text-destructive-foreground disabled:opacity-60"
-              >
-                {deactivating
-                  ? t("actions.submitting")
-                  : t("actions.confirmAction")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeactivateConfirmId(null)}
-                className="touch-target inline-flex items-center justify-center rounded-lg border px-2 text-xs"
-              >
-                {t("actions.cancelAction")}
-              </button>
-            </div>
-          )}
-          {showReactivateConfirm && (
-            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
-              <span className="text-sm text-status-free">
-                {t("actions.confirmReactivate")}
-              </span>
-              <button
-                type="button"
-                onClick={() => onConfirmReactivate(member.id)}
-                disabled={reactivating}
-                className="touch-target inline-flex items-center justify-center rounded-lg bg-status-free px-2 text-xs font-medium text-status-free-foreground disabled:opacity-60"
-              >
-                {reactivating
-                  ? t("actions.submitting")
-                  : t("actions.confirmAction")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setReactivateConfirmId(null)}
-                className="touch-target inline-flex items-center justify-center rounded-lg border px-2 text-xs"
-              >
-                {t("actions.cancelAction")}
-              </button>
-            </div>
           )}
         </div>
       </td>

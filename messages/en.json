@@ -1724,7 +1724,11 @@
       "confirmReactivate": "Reactivate",
       "submitting": "Submitting…",
       "confirmAction": "Confirm",
-      "cancelAction": "Cancel"
+      "cancelAction": "Cancel",
+      "deactivateTitle": "Deactivate {name}?",
+      "deactivateBody": "Their access to this business ends right away. You can reactivate them at any time.",
+      "reactivateTitle": "Reactivate {name}?",
+      "reactivateBody": "They can access this business again with their role."
     }
   },
   "RolesSection": {

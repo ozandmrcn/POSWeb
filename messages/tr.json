@@ -1724,7 +1724,11 @@
       "confirmReactivate": "Etkinleştir",
       "submitting": "Gönderiliyor…",
       "confirmAction": "Onayla",
-      "cancelAction": "İptal"
+      "cancelAction": "İptal",
+      "deactivateTitle": "{name} pasifleştirilsin mi?",
+      "deactivateBody": "Bu işletmeye erişimi hemen kapanır. İstediğiniz zaman yeniden etkinleştirebilirsiniz.",
+      "reactivateTitle": "{name} etkinleştirilsin mi?",
+      "reactivateBody": "Rolüyle birlikte bu işletmeye yeniden erişebilir."
     }
   },
   "RolesSection": {
