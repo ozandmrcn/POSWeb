@@ -3643,7 +3643,7 @@ Depends on Backend Phase 40. Cannot promise a search rank.
 Depends on Backend Phase 41. Needs the scope in `AGENTS.md` changed first.
 
 - [ ] 41.1 Table QR codes to print; menu mode and auto accept settings.
-- [ ] 41.2 Cart, order, order state, call the waiter and ask for the bill, without an account; staff
+- [ ] 41.2 Cart, order, order state, without an account; staff
   see the orders in the requests screen.
 
 ## Phase 42: Customer accounts
@@ -3665,6 +3665,18 @@ Depends on Backend Phase 41. Needs the scope in `AGENTS.md` changed first.
 Depends on Backend Phase 45.
 
 - [ ] 45.1 Admin panel: per business amount owed, iyzico fee, commission, paid and waiting; commission
-  rate; "mark as sent" with a note; refund button with a confirmation; refund requests.
-- [ ] 45.2 Business screen: IBAN, sales, deductions, payouts, balance and asking for a refund.
+  rate; saved IBANs and aliases; "mark as sent" choosing bank transfer, cash or other, with a note;
+  refund button with a confirmation; refund requests.
+- [ ] 45.2 Business screen: payout accounts, sales, deductions, payouts and how they were paid, balance
+  and asking for a refund.
   - Tests: admin and owner separation, amounts shown as the server sends them, both locales, 320 px.
+
+## Phase 46: Calling the waiter
+
+Depends on Backend Phase 46.
+
+- [ ] 46.1 Settings: on or off, where the button appears, roles and how long a call stays open.
+- [ ] 46.2 The button on the table code page and the printed menu (with a table picker), reason and
+  "a waiter is on the way" state. Never on the search engine pages.
+- [ ] 46.3 Staff: the notification opens the calls; "I will take it", taken and expired states, sound.
+  - Tests: every state, both locales and themes, 320 px.
