@@ -3611,3 +3611,51 @@ Depends on Backend Phases 36 and 37. Owner request (2026-12-25). Tracking off ke
 - [ ] 37.4 Work log and "most hours" list with date and member filters for `SHIFTS_READ`; own hours for
   everyone. Translate the permission.
   - Tests: every state, role and permission, tracking off, read-only, both locales and themes, 320 px.
+
+## Phase 38: Menu designs
+
+Owner request (2026-12-26). Customers scan with a phone, so every menu is designed for a phone held
+upright first. 38.1 needs no backend.
+
+- [ ] 38.1 Modernise today's public menu and render it on the server.
+- [ ] 38.2 Depends on Backend Phase 38: ready templates, today's one named and default; a phone-sized
+  live preview; editing by tapping parts of the preview; product details; publish.
+- [ ] 38.3 `QR_MENUS_DESIGN` in the permission screens; copy and paste a design with a share code.
+
+## Phase 39: Product import from files
+
+Depends on Backend Phase 39.
+
+- [ ] 39.1 Choose a CSV or Excel file, map columns, see each row's result, then import. Template
+  download and export.
+
+## Phase 40: Menus in search engines and a directory
+
+Depends on Backend Phase 40. Cannot promise a search rank.
+
+- [ ] 40.1 Readable menu addresses, server-rendered pages with titles, descriptions, structured data
+  and a sitemap; `noindex` for unlisted menus; old QR links keep working.
+- [ ] 40.2 A "Menus" page on the site with search by menu, business and city; listing switch and public
+  profile in the QR menu settings.
+
+## Phase 41: Ordering from the table
+
+Depends on Backend Phase 41. Needs the scope in `AGENTS.md` changed first.
+
+- [ ] 41.1 Table QR codes to print; menu mode and auto accept settings.
+- [ ] 41.2 Cart, order, order state, call the waiter and ask for the bill, without an account; staff
+  see the orders in the requests screen.
+
+## Phase 42: Customer accounts
+
+- [ ] 42.1 Depends on Backend Phase 42: optional sign-in, own orders, delete account.
+
+## Phase 43: Self-service kiosk
+
+- [ ] 43.1 Depends on Backend Phase 43: full-screen tablet ordering that resets when idle and leaves
+  only with a PIN; order number and QR; cashier lookup; pickup screen.
+
+## Phase 44: Paying for an order
+
+- [ ] 44.1 Depends on Backend Phase 44: online payment through the hosted form, or pay at the counter
+  with the order number.
