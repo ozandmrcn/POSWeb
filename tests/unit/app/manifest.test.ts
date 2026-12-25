@@ -4,8 +4,10 @@
  * and install shortcuts. Guards against a regression that would make Brave or
  * Chrome refuse to offer install.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import manifest from "@/app/manifest";
+import { THEME_BAR_COLORS } from "@/lib/theme";
 
 describe("manifest", () => {
   const manifest_ = manifest();
@@ -16,6 +18,15 @@ describe("manifest", () => {
     expect(manifest_.display).toBe("standalone");
     expect(manifest_.display_override).toContain("standalone");
     expect(manifest_.scope).toBe("/");
+  });
+
+  it("colors the system bars like the dock in both themes", () => {
+    expect(manifest_.theme_color).toBe(THEME_BAR_COLORS.dark);
+    const css = readFileSync("src/app/globals.css", "utf-8");
+    const cards = [...css.matchAll(/--card: (#[0-9a-f]{6});/g)].map(
+      (match) => match[1],
+    );
+    expect(cards).toEqual([THEME_BAR_COLORS.light, THEME_BAR_COLORS.dark]);
   });
 
   it("does not lock orientation", () => {

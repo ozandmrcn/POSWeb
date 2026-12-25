@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { THEME_BAR_COLORS } from "@/lib/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -12,7 +13,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // Orientation is never locked: tablets and phones run both ways (AGENTS.md).
     orientation: "any",
     background_color: "#1f1a17",
-    theme_color: "#c2410c",
+    // The dark theme is the default; the page updates it for light.
+    theme_color: THEME_BAR_COLORS.dark,
     scope: "/",
     icons: [
       {

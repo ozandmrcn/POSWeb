@@ -3429,6 +3429,9 @@ manifest, splash/install UX, and offline-shell polish.
   - Partial: `appleWebApp` and `viewportFit: "cover"` are set in 6f00df9. Startup images are still
     open: the repo has no `apple-touch-startup-image` assets, and inventing brand splash images is
     not acceptable; the owner must supply the iPhone/iPad sizes. Documented in 28.4's note below.
+  - 2026-12-25 review fix: the installed app painted the system bars copper (`theme_color`). They now
+    use the dock color in both themes, and iOS uses the `default` status bar. Startup images still
+    wait for the owner. Tests written, not run; not seen on a device.
 
 - [x] 28.3 Add in-app install button & static offline fallback page (security-safe).
   - Capture `beforeinstallprompt` in a small client component/hook (`usePwaInstall`) and show an
