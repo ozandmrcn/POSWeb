@@ -26,8 +26,37 @@ function timeOrderedId(number) {
 
 const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
 
-const users = new Map();
-const sessions = new Map();
+const roles = new Map();
+const BUILTIN_ROLES = [
+  {
+    id: "role-owner",
+    name: "Owner",
+    isBuiltin: true,
+    permissions: null,
+    enforceWorkingHours: false,
+  },
+  {
+    id: "role-cashier",
+    name: "Cashier",
+    isBuiltin: true,
+    permissions: null,
+    enforceWorkingHours: false,
+  },
+  {
+    id: "role-waiter",
+    name: "Waiter",
+    isBuiltin: true,
+    permissions: null,
+    enforceWorkingHours: false,
+  },
+];
+function seedRoles(businessId) {
+  if (roles.has(businessId)) return;
+  roles.set(businessId, new Map());
+  for (const r of BUILTIN_ROLES) {
+    roles.get(businessId).set(r.id, { ...r, businessId });
+  }
+}
 const accessIndex = new Map();
 // Unused staff invites by code; a redeemed code is removed.
 const staffInvites = new Map();
@@ -1077,6 +1106,98 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Web PLAN 26.3: custom roles (test-only mock support).
+  if (path === "/v1/roles" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const list = [...roles.get(bid).values()].map((r) => ({
+      id: r.id,
+      name: r.name,
+      isBuiltin: r.isBuiltin,
+      permissions:
+        r.permissions ?? ROLE_PERMISSIONS[r.name?.toUpperCase()] ?? [],
+      enforceWorkingHours: r.enforceWorkingHours ?? false,
+    }));
+    sendJson(response, 200, {
+      data: list,
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+  if (path === "/v1/roles" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const id = `role-custom-${Date.now()}`;
+    const role = {
+      id,
+      businessId: bid,
+      name: body.name,
+      isBuiltin: false,
+      permissions: body.permissions ?? [],
+      enforceWorkingHours: body.enforceWorkingHours ?? false,
+    };
+    roles.get(bid).set(id, role);
+    sendJson(response, 201, {
+      id: role.id,
+      name: role.name,
+      isBuiltin: false,
+      permissions: role.permissions,
+      enforceWorkingHours: role.enforceWorkingHours,
+    });
+    return;
+  }
+  const roleMatch = path.match(/^\/v1\/roles\/([^/]+)$/);
+  if (roleMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const r = roles.get(bid)?.get(roleMatch[1]);
+    if (!r) {
+      sendError(response, 404, "NOT_FOUND", "Role not found.");
+      return;
+    }
+    const body = await readJson(request);
+    if (typeof body.name === "string") r.name = body.name;
+    if (Array.isArray(body.permissions)) r.permissions = body.permissions;
+    if (typeof body.enforceWorkingHours === "boolean")
+      r.enforceWorkingHours = body.enforceWorkingHours;
+    sendJson(response, 200, {
+      id: r.id,
+      name: r.name,
+      isBuiltin: r.isBuiltin,
+      permissions: r.permissions,
+      enforceWorkingHours: r.enforceWorkingHours,
+    });
+    return;
+  }
+  if (roleMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const r = roles.get(bid)?.get(roleMatch[1]);
+    if (!r) {
+      sendError(response, 404, "NOT_FOUND", "Role not found.");
+      return;
+    }
+    const inUse = [...users.values()].some(
+      (u) => u.businessId === bid && u.customRoleId === roleMatch[1],
+    );
+    if (inUse) {
+      sendError(response, 409, "ROLE_IN_USE", "Role in use.");
+      return;
+    }
+    roles.get(bid).delete(roleMatch[1]);
+    sendJson(response, 204, null);
+    return;
+  }
+
   if (path === "/v1/staff-members" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -1088,6 +1209,7 @@ const server = createServer(async (request, response) => {
           name: user.name,
           email: user.email,
           role: user.userRole,
+          customRoleId: user.customRoleId ?? null,
           isActive: true,
           createdAt: "2026-01-01T10:00:00.000Z",
         })),
@@ -1508,6 +1630,7 @@ const server = createServer(async (request, response) => {
     staffInvites.set(code, {
       id: inviteId,
       role: body.role,
+      customRoleId: body.customRoleId ?? null,
       businessId: auth.user.businessId,
       businessName: auth.user.businessName,
       businessStatus: auth.user.businessStatus,
@@ -1519,6 +1642,7 @@ const server = createServer(async (request, response) => {
       id: inviteId,
       code,
       role: body.role,
+      customRoleId: body.customRoleId ?? null,
       expiresAt,
     });
     return;
@@ -1564,6 +1688,12 @@ const server = createServer(async (request, response) => {
     auth.user.businessId = invite.businessId;
     auth.user.businessName = invite.businessName;
     auth.user.businessStatus = invite.businessStatus;
+    const role = invite.customRoleId
+      ? roles.get(invite.businessId)?.get(invite.customRoleId)
+      : undefined;
+    auth.user.customRoleId = invite.customRoleId ?? null;
+    auth.user.customPermissions =
+      role && !role.isBuiltin ? role.permissions : undefined;
     sendJson(response, 201, {
       businessId: invite.businessId,
       businessName: invite.businessName,
@@ -1602,6 +1732,12 @@ const server = createServer(async (request, response) => {
     user.businessId = invite.businessId;
     user.businessName = invite.businessName;
     user.businessStatus = invite.businessStatus;
+    const role = invite.customRoleId
+      ? roles.get(invite.businessId)?.get(invite.customRoleId)
+      : undefined;
+    user.customRoleId = invite.customRoleId ?? null;
+    user.customPermissions =
+      role && !role.isBuiltin ? role.permissions : undefined;
     users.set(email, user);
     sendJson(response, 201, {
       id: user.id,

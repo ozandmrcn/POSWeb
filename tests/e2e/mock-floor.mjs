@@ -64,14 +64,20 @@ const CASHIER_PERMISSIONS = [
 const ROLE_PERMISSIONS = {
   OWNER: [...CASHIER_PERMISSIONS, ...AREA_PERMISSIONS],
   CASHIER: CASHIER_PERMISSIONS,
+  MANAGER: [...CASHIER_PERMISSIONS, "TABLES_WRITE", "TABLES_REORDER"],
   WAITER: WAITER_PERMISSIONS,
 };
 
 /** `permissions` of `/v1/auth/me`; empty without an active business. */
-export const permissionsOf = (user) => [
-  ...(ROLE_PERMISSIONS[user.userRole] ?? []),
-  ...(user.extraPermissions ?? []),
-];
+export const permissionsOf = (user) => {
+  if (Array.isArray(user.customPermissions)) {
+    return [...user.customPermissions, ...(user.extraPermissions ?? [])];
+  }
+  return [
+    ...(ROLE_PERMISSIONS[user.userRole] ?? []),
+    ...(user.extraPermissions ?? []),
+  ];
+};
 
 const sum = (rows, field) => rows.reduce((total, row) => total + row[field], 0);
 
