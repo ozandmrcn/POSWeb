@@ -37,6 +37,14 @@ test("overview shows live table occupancy and the hourly chart in Turkish", asyn
   await expect(page.getByText("12", { exact: true })).toBeVisible();
   await expect(page.getByText("23", { exact: true })).toBeVisible();
 
+  // Sparse minute buckets render one polyline per active hour and a
+  // HH:mm tooltip per minute; the mock supplies them for the day.
+  await expect(page.locator("svg polyline").first()).toBeVisible();
+  await expect(page.locator("svg polyline")).toHaveCount(7);
+  await expect(
+    page.locator("svg title").filter({ hasText: "08:30" }).first(),
+  ).toBeVisible();
+
   await expectNoHorizontalOverflow(page);
 });
 
