@@ -254,6 +254,17 @@
     "moveUp": "Move {app} up",
     "moveDown": "Move {app} down",
     "notifications": {
+      "dismiss": "Dismiss notification",
+      "order": {
+        "table": "A table",
+        "sale": "Counter or takeaway order",
+        "body": "{name}",
+        "phase": {
+          "PREPARING": "Order is being prepared",
+          "READY": "Order is ready",
+          "SERVED": "Order was served"
+        }
+      },
       "table-request": {
         "title": "New table request",
         "body": "A guest is waiting for service."
@@ -286,6 +297,10 @@
     "dockLabel": "Application dock",
     "homeLabel": "Home",
     "apps": {
+      "orders": {
+        "title": "Orders",
+        "description": "Follow open orders until they are served."
+      },
       "tables": {
         "title": "Tables",
         "description": "See the floor and start service."
@@ -531,6 +546,7 @@
     "moveUp": "Move {app} up",
     "moveDown": "Move {app} down",
     "quickAccess": {
+      "orders": { "label": "Orders", "description": "Orders" },
       "tables": {
         "label": "Tables",
         "description": "Open the live floor map."

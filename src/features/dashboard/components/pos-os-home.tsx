@@ -42,6 +42,9 @@ import {
   getDashboardNotifications,
   subscribeDashboardNotifications,
 } from "@/features/requests/notifications";
+import { NotificationRow } from "@/features/requests/components/notification-row";
+import { orderDetailPath } from "@/features/orders/get-order-detail-path";
+import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -189,6 +192,17 @@ export function PosOsHome() {
   const [dashboardNotifications, setDashboardNotifications] = useState(
     getDashboardNotifications,
   );
+  const tables = useListTables({
+    businessId:
+      typeof me.data?.businessId === "string" ? me.data.businessId : null,
+    enabled:
+      dashboardNotifications.some((item) => item.order?.tableId) &&
+      mayUser(me.data, "TABLES_READ"),
+    limit: "all",
+  });
+  const tableNames = new Map(
+    (tables.data?.data ?? []).map((table) => [table.id, table.name]),
+  );
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -278,6 +292,14 @@ export function PosOsHome() {
     typeof me.data?.userName === "string" ? me.data.userName : null;
   const businessName =
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
+  const businessId =
+    typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  // The store outlives a workspace switch and roles differ per business.
+  const ownNotifications = dashboardNotifications.filter(
+    (notification) =>
+      (!notification.businessId || notification.businessId === businessId) &&
+      (!notification.order || mayUser(me.data, "ORDERS_READ")),
+  );
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
     if (app.key === "tables") return mayUser(me.data, "TABLES_READ");
@@ -301,12 +323,25 @@ export function PosOsHome() {
     (_, index) => visibleApps.slice(index * pageSize, (index + 1) * pageSize),
   );
   const pageCount = Math.max(appPages.length, 1);
-  const notificationItems = dashboardNotifications.length
-    ? dashboardNotifications.map((notification) => ({
-        id: notification.id,
-        title: t(`notifications.${notification.kind}.title`),
-        body: t(`notifications.${notification.kind}.body`),
-      }))
+  const notificationItems = ownNotifications.length
+    ? ownNotifications.map((notification) => {
+        const order = notification.order;
+        if (!order)
+          return {
+            id: notification.id,
+            title: t(`notifications.${notification.kind}.title`),
+            body: t(`notifications.${notification.kind}.body`),
+          };
+        const name = order.tableId
+          ? (tableNames.get(order.tableId) ?? t("notifications.order.table"))
+          : t("notifications.order.sale");
+        return {
+          id: notification.id,
+          title: t(`notifications.order.phase.${order.phase}`),
+          body: t("notifications.order.body", { name }),
+          href: orderDetailPath(order.billId, order.tableId),
+        };
+      })
     : (["one", "two", "three"] as const).map((item) => ({
         id: item,
         title: t(`notifications.${item}.title`),
@@ -476,8 +511,9 @@ export function PosOsHome() {
             <div className="mt-4 md:hidden">
               <NotificationRail
                 items={notificationItems}
-                animated={dashboardNotifications.length > 0}
+                animated={ownNotifications.length > 0}
                 title={t("notificationsTitle")}
+                dismissLabel={t("notifications.dismiss")}
                 mobile
               />
             </div>
@@ -485,8 +521,9 @@ export function PosOsHome() {
           <aside className="hidden min-h-0 min-w-0 overflow-hidden md:block">
             <NotificationRail
               items={notificationItems}
-              animated={dashboardNotifications.length > 0}
+              animated={ownNotifications.length > 0}
               title={t("notificationsTitle")}
+              dismissLabel={t("notifications.dismiss")}
             />
           </aside>
         </div>
@@ -499,11 +536,13 @@ function NotificationRail({
   items,
   animated,
   title,
+  dismissLabel,
   mobile = false,
 }: {
-  items: { id: string; title: string; body: string }[];
+  items: { id: string; title: string; body: string; href?: string }[];
   animated: boolean;
   title: string;
+  dismissLabel: string;
   mobile?: boolean;
 }) {
   return (
@@ -524,85 +563,17 @@ function NotificationRail({
         )}
       >
         {items.map((item) => (
-          <DashboardNotificationRow
+          <NotificationRow
             key={item.id}
             item={item}
             animated={animated}
             dismissible={animated}
+            dismissLabel={dismissLabel}
+            onDismiss={dismissDashboardNotification}
           />
         ))}
       </div>
     </section>
-  );
-}
-
-function DashboardNotificationRow({
-  item,
-  animated,
-  dismissible,
-}: {
-  item: { id: string; title: string; body: string };
-  animated: boolean;
-  dismissible: boolean;
-}) {
-  const [offset, setOffset] = useState(0);
-  const [isDismissing, setIsDismissing] = useState(false);
-  const startX = useRef<number | null>(null);
-
-  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
-    if (!dismissible) return;
-    startX.current = event.touches[0]?.clientX ?? null;
-  }
-
-  function handleTouchMove(event: React.TouchEvent<HTMLDivElement>) {
-    if (startX.current === null) return;
-    const delta = event.touches[0]?.clientX;
-    if (delta === undefined || delta <= startX.current) return;
-    setOffset(Math.min(delta - startX.current, 220));
-  }
-
-  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
-    if (startX.current === null) return;
-    const delta = event.changedTouches[0]?.clientX ?? startX.current;
-    const distance = delta - startX.current;
-    startX.current = null;
-    if (distance > 96) {
-      setIsDismissing(true);
-      setOffset(260);
-      window.setTimeout(() => dismissDashboardNotification(item.id), 320);
-      return;
-    }
-    setOffset(0);
-  }
-
-  return (
-    <div
-      role="status"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      style={{
-        transform: `translateX(${offset}px)`,
-        opacity: isDismissing ? 0 : 1,
-        maxHeight: isDismissing ? 0 : "12rem",
-      }}
-      className={cn(
-        "flex min-w-0 touch-pan-y items-start gap-3 overflow-hidden rounded-2xl p-3 transition-[max-height,opacity,transform] duration-300 ease-out",
-        item.id === "one"
-          ? "bg-primary/10"
-          : item.id === "two"
-            ? "bg-accent/70"
-            : "bg-secondary/70",
-        animated && !isDismissing && "dashboard-notification-enter",
-        isDismissing && "pointer-events-none",
-      )}
-    >
-      <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{item.title}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{item.body}</p>
-      </div>
-    </div>
   );
 }
 

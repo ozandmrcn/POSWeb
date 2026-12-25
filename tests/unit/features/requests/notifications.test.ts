@@ -6,6 +6,8 @@ import {
   getDashboardNotifications,
   dismissDashboardNotification,
   markTableRequestsRead,
+  notifyOrderPhase,
+  rememberOwnOrderPhase,
   notifyNewTableRequest,
   pushDemoNotification,
   subscribeTableRequestNotifications,
@@ -59,5 +61,33 @@ describe("table request notifications", () => {
     expect(
       getDashboardNotifications().some((item) => item.id === notification!.id),
     ).toBe(false);
+  });
+});
+
+describe("order phase notifications", () => {
+  const forBill = (billId: string) =>
+    getDashboardNotifications().filter((item) => item.order?.billId === billId);
+
+  it("keeps only the latest phase of a bill, with its business", () => {
+    const notice = { billId: "bill-a", tableId: "table-1" } as const;
+    notifyOrderPhase("business-1", { ...notice, phase: "PREPARING" }, 2);
+    notifyOrderPhase("business-1", { ...notice, phase: "READY" }, 3);
+
+    expect(forBill("bill-a")).toHaveLength(1);
+    expect(forBill("bill-a")[0]).toMatchObject({
+      kind: "order-phase",
+      businessId: "business-1",
+      order: { phase: "READY" },
+    });
+  });
+
+  it("stays quiet about a change this device made", () => {
+    const notice = { billId: "bill-b", tableId: null } as const;
+    notifyOrderPhase("business-1", { ...notice, phase: "PREPARING" }, 2);
+    rememberOwnOrderPhase("bill-b", 3);
+    notifyOrderPhase("business-1", { ...notice, phase: "READY" }, 3);
+
+    // The outdated notice goes, and no new one is added.
+    expect(forBill("bill-b")).toHaveLength(0);
   });
 });

@@ -17,7 +17,10 @@ import { billKeys } from "./keys";
 import { billTableIds } from "./bill-display";
 import { tableKeys } from "@/features/tables/keys";
 import { requestKeys } from "@/features/requests/keys";
-import { notifyNewTableRequest } from "@/features/requests/notifications";
+import {
+  notifyNewTableRequest,
+  notifyOrderPhase,
+} from "@/features/requests/notifications";
 import {
   reconcilePrinterStatus,
   reconcilePrintJobUpdated,
@@ -29,6 +32,14 @@ import { beginRealtimeConnection } from "./realtime-status";
 export interface BillUpdatedPayload {
   bill: Bill;
   previousTableId: string | null;
+}
+
+/** `order.phase.updated`; the bill itself arrives as `bill.updated`. */
+export interface OrderPhaseUpdatedPayload {
+  billId: string;
+  tableId: string | null;
+  orderPhase: NonNullable<Bill["orderPhase"]>;
+  version: number;
 }
 
 export interface TableRequestUpdatedPayload {
@@ -245,7 +256,7 @@ export function connectBillRealtime({
 
   const handleTableRequestUpdated = (payload: TableRequestUpdatedPayload) => {
     if (!disposed) {
-      if (payload.status === "PENDING") notifyNewTableRequest();
+      if (payload.status === "PENDING") notifyNewTableRequest(businessId);
       reconcileTableRequestUpdated(queryClient, businessId, payload);
     }
   };
@@ -265,6 +276,16 @@ export function connectBillRealtime({
       void queryClient.invalidateQueries({
         queryKey: tableKeys.all(businessId),
       });
+  };
+
+  const handleOrderPhase = (payload: OrderPhaseUpdatedPayload) => {
+    const { billId, tableId, orderPhase, version } = payload;
+    if (disposed || orderPhase === "OPEN_ORDER") return;
+    notifyOrderPhase(
+      businessId,
+      { billId, tableId, phase: orderPhase },
+      version,
+    );
   };
 
   const handlePrinterStatus = (payload: PrinterStatusEventPayload) => {
@@ -299,6 +320,7 @@ export function connectBillRealtime({
   socket.on("table-request.created", handleTableRequestUpdated);
   socket.on("table-request.updated", handleTableRequestUpdated);
   socket.on("tables.reordered", handleTablesReordered);
+  socket.on("order.phase.updated", handleOrderPhase);
   socket.on("printer.status", handlePrinterStatus);
   socket.on("print.job.updated", handlePrintJobUpdated);
   socket.on("connect", handleConnect);
@@ -328,6 +350,7 @@ export function connectBillRealtime({
     socket.off("table-request.created", handleTableRequestUpdated);
     socket.off("table-request.updated", handleTableRequestUpdated);
     socket.off("tables.reordered", handleTablesReordered);
+    socket.off("order.phase.updated", handleOrderPhase);
     socket.off("printer.status", handlePrinterStatus);
     socket.off("print.job.updated", handlePrintJobUpdated);
     socket.off("connect", handleConnect);

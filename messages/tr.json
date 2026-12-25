@@ -254,6 +254,17 @@
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
     "notifications": {
+      "dismiss": "Bildirimi sil",
+      "order": {
+        "table": "Bir masa",
+        "sale": "Tezgah veya paket siparişi",
+        "body": "{name}",
+        "phase": {
+          "PREPARING": "Sipariş hazırlanıyor",
+          "READY": "Sipariş hazır",
+          "SERVED": "Sipariş servis edildi"
+        }
+      },
       "table-request": {
         "title": "Yeni masa isteği",
         "body": "Bir misafir servis bekliyor."
@@ -286,6 +297,10 @@
     "dockLabel": "Uygulama dock'u",
     "homeLabel": "Ana ekran",
     "apps": {
+      "orders": {
+        "title": "Siparişler",
+        "description": "Açık siparişleri servise kadar izleyin."
+      },
       "tables": {
         "title": "Masalar",
         "description": "Salonu görün ve servisi başlatın."
@@ -531,6 +546,7 @@
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
     "quickAccess": {
+      "orders": { "label": "Siparişler", "description": "Siparişler" },
       "tables": {
         "label": "Masalar",
         "description": "Canlı masa planını açın."

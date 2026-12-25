@@ -3142,6 +3142,10 @@ building the notification UI/delivery flow yet. Depends on Backend Phase 23.
   - `tests/e2e/orders.spec.ts` covers advance + detail link + filters + viewports (2489dad);
     not executed here (owner test session).
 
+- 2026-12-25 (owner request): `order.phase.updated` now reaches the dashboard rail (other devices
+  only, deep-linked, per business, `ORDERS_READ`), notifications swipe away with a red bin, and the
+  missing Orders tile and settings texts were added. Tests written, not run.
+
 ## Phase 23: Tip entry keypad, audit display, and tip reporting
 
 Add an "Add tip" button next to payment methods on the payment screen that swaps the methods panel

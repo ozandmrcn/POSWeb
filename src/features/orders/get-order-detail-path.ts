@@ -11,8 +11,13 @@ import { billTableIds } from "@/features/bills/bill-display";
 import { saleRouteId } from "@/features/tables/order-target";
 import type { Bill } from "@/lib/api/types";
 
+export function orderDetailPath(
+  billId: string,
+  tableId: string | null | undefined,
+): string {
+  return `/tables/${tableId || saleRouteId(billId)}/order`;
+}
+
 export function getOrderDetailPath(bill: Bill): string {
-  const tableId = billTableIds(bill)[0];
-  if (tableId) return `/tables/${tableId}/order`;
-  return `/tables/${saleRouteId(bill.id)}/order`;
+  return orderDetailPath(bill.id, billTableIds(bill)[0]);
 }
