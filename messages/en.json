@@ -587,10 +587,14 @@
     "installAppLabel": "Download the app",
     "installAppAvailable": "Installable",
     "installAppDescription": "Add POSWeb to your home screen for quick access and a native app experience.",
-    "installAppIosTitle": "Install on iOS",
-    "installAppIosDescription": "Tap the Share button <span role=\"img\" aria-label=\"share icon\"> ⎋ </span> in Safari, then choose \"Add to Home Screen\".",
-    "installAppIosDismiss": "Dismiss",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "installHelp": {
+      "insecure": "To install, open the site from its secure address that starts with https.",
+      "ios": "In Safari tap Share, then “Add to Home Screen”.",
+      "safari": "In Safari choose “Add to Dock” from the File menu.",
+      "firefox": "This browser cannot install apps. Open the site in Chrome or Edge.",
+      "menu": "Choose “Install app” or “Add to Home screen” in the browser menu. If it is already installed, open it from its icon."
+    }
   },
   "AdminShell": {
     "skipToContent": "Skip to content",

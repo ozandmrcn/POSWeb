@@ -14,63 +14,61 @@ import {
   subscribePwaInstall,
 } from "../pwa-install-store";
 
-const getIsIOS = () =>
-  /iPad|iPhone|iPod/.test(navigator.userAgent) && !("MSStream" in window);
+/* Which written steps to show when the browser offers no install window. */
+export type InstallHelp = "insecure" | "ios" | "safari" | "firefox" | "menu";
 
-export interface UsePwaInstallResult {
-  status: "idle" | "promptable" | "installed";
-  canPrompt: boolean;
-  isIOS: boolean;
-  isInstalled: boolean;
-  showIOSGuidance: boolean;
-  prompt: () => Promise<"accepted" | "dismissed" | null>;
-  dismissIOSGuidance: () => void;
+export function getInstallHelp(
+  userAgent: string,
+  isSecureContext: boolean,
+): InstallHelp {
+  if (!isSecureContext) return "insecure";
+  if (/iPad|iPhone|iPod/.test(userAgent)) return "ios";
+  if (/Firefox\//.test(userAgent) && !/Android/.test(userAgent)) {
+    return "firefox";
+  }
+  // Every Chromium browser also says "Safari" in its user agent.
+  if (/Safari\//.test(userAgent) && !/Chrom|Android/.test(userAgent)) {
+    return "safari";
+  }
+  return "menu";
 }
 
-export function usePwaInstall(): UsePwaInstallResult {
-  // The server renders "nothing to install"; the browser's answer follows.
+/*
+ * One press of an install button: the browser's own window when it offered
+ * one, written steps everywhere else. `available` is false on the server and in
+ * the installed app.
+ */
+export function usePwaInstall() {
   const deferredPrompt = useSyncExternalStore(
     subscribePwaInstall,
     getDeferredPrompt,
     () => null,
   );
+  // The server answers "installed" so nothing is drawn before the browser does.
   const isInstalled = useSyncExternalStore(
     subscribePwaInstall,
     getIsInstalled,
-    () => false,
+    () => true,
   );
-  const isIOS = useSyncExternalStore(
-    subscribePwaInstall,
-    getIsIOS,
-    () => false,
-  );
-  const [showIOSGuidance, setShowIOSGuidance] = useState(false);
+  const [help, setHelp] = useState<InstallHelp | null>(null);
 
-  const prompt = useCallback(async (): Promise<
+  const install = useCallback(async (): Promise<
     "accepted" | "dismissed" | null
   > => {
     if (!deferredPrompt) {
-      if (isIOS) {
-        setShowIOSGuidance(true);
-        return null;
-      }
+      setHelp(getInstallHelp(navigator.userAgent, window.isSecureContext));
       return null;
     }
     await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
     return outcome;
-  }, [deferredPrompt, isIOS]);
-
-  const dismissIOSGuidance = useCallback(() => setShowIOSGuidance(false), []);
+  }, [deferredPrompt]);
 
   return {
-    status: isInstalled ? "installed" : deferredPrompt ? "promptable" : "idle",
+    available: !isInstalled,
     canPrompt: !isInstalled && Boolean(deferredPrompt),
-    isIOS,
-    isInstalled,
-    showIOSGuidance,
-    prompt,
-    dismissIOSGuidance,
+    help,
+    install,
   };
 }

@@ -1,37 +1,21 @@
 "use client";
 
-import { Download, MonitorSmartphone, X } from "lucide-react";
+import { Download, MonitorSmartphone } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/utils";
 import { usePwaInstall } from "../hooks/use-pwa-install";
 
 export function InstallAppButton() {
   const t = useTranslations("LocalSettings");
-  const {
-    canPrompt,
-    isIOS,
-    isInstalled,
-    showIOSGuidance,
-    prompt,
-    dismissIOSGuidance,
-  } = usePwaInstall();
+  const { available, canPrompt, help, install } = usePwaInstall();
 
-  if (isInstalled) return null;
-
-  const handleInstallClick = async () => {
-    await prompt();
-  };
+  if (!available) return null;
 
   return (
     <div className="space-y-3">
       <button
         type="button"
-        onClick={handleInstallClick}
-        disabled={!canPrompt && !isIOS}
-        className={cn(
-          "flex min-h-32 items-start gap-4 rounded-3xl border bg-card p-5 text-left shadow-sm transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-          !canPrompt && !isIOS && "opacity-50 cursor-not-allowed",
-        )}
+        onClick={() => void install()}
+        className="flex min-h-32 items-start gap-4 rounded-3xl border bg-card p-5 text-left shadow-sm transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         aria-label={t("installAppLabel")}
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
@@ -53,31 +37,10 @@ export function InstallAppButton() {
         </span>
       </button>
 
-      {isIOS && showIOSGuidance && (
-        <div
-          className="rounded-3xl border border-amber-300 bg-amber-50 p-4 text-left shadow-sm dark:border-amber-700 dark:bg-amber-900/30"
-          role="alert"
-        >
-          <div className="flex items-start gap-3">
-            <MonitorSmartphone className="size-5 shrink-0 mt-0.5 text-amber-700 dark:text-amber-300" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-                {t("installAppIosTitle")}
-              </p>
-              <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
-                {t("installAppIosDescription")}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={dismissIOSGuidance}
-              className="shrink-0 rounded-full p-1 text-amber-600 hover:bg-amber-200 dark:text-amber-400 dark:hover:bg-amber-800"
-              aria-label={t("installAppIosDismiss")}
-            >
-              <X className="size-4" />
-            </button>
-          </div>
-        </div>
+      {help && (
+        <p role="status" className="max-w-prose text-sm text-muted-foreground">
+          {t(`installHelp.${help}`)}
+        </p>
       )}
     </div>
   );

@@ -587,10 +587,14 @@
     "installAppLabel": "Uygulamayı indir",
     "installAppAvailable": "Kurulabilir",
     "installAppDescription": "POSWeb'i ana ekranınıza ekleyin, hızlı erişim ve yerel uygulama deneyimi için.",
-    "installAppIosTitle": "iOS'ta kur",
-    "installAppIosDescription": "Safari'de Paylaş butonuna <span role=\"img\" aria-label=\"paylaş simgesi\"> ⎋ </span> dokunun, ardından \"Ana Ekrana Ekle\"yi seçin.",
-    "installAppIosDismiss": "Kapat",
-    "comingSoon": "Çok yakında"
+    "comingSoon": "Çok yakında",
+    "installHelp": {
+      "insecure": "Kurulum için siteyi https ile başlayan güvenli adresten açın.",
+      "ios": "Safari’de Paylaş düğmesine, ardından “Ana Ekrana Ekle”ye dokunun.",
+      "safari": "Safari’de Dosya menüsünden “Dock’a Ekle”yi seçin.",
+      "firefox": "Bu tarayıcı uygulama kuramıyor. Siteyi Chrome ya da Edge ile açın.",
+      "menu": "Tarayıcı menüsünden “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin. Zaten kuruluysa uygulamayı simgesinden açın."
+    }
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",
