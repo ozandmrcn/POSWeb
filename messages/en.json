@@ -593,7 +593,12 @@
       "firefox": "This browser cannot install apps. Open the site in Chrome or Edge.",
       "menu": "Choose “Install app” or “Add to Home screen” in the browser menu. If it is already installed, open it from its icon."
     },
-    "resetNavbar": "Restore default navbar"
+    "resetNavbar": "Restore default navbar",
+    "resetAll": "Reset all settings",
+    "resetAllTitle": "Reset all settings?",
+    "resetAllBody": "The dock, optional apps, sound, full screen and theme on this device go back to their defaults. Business data does not change.",
+    "resetAllConfirm": "Reset",
+    "resetCancel": "Cancel"
   },
   "AdminShell": {
     "skipToContent": "Skip to content",

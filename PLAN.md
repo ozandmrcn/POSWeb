@@ -3470,6 +3470,8 @@ manifest, splash/install UX, and offline-shell polish.
     `offline.html`). Manual HTTPS install is the human step; e2e written, not run.
   - 2026-12-25 owner request (outside the plan): default navbar is Tables, Orders, Requests, Menu,
     Reports, Settings (Profile stays on the launcher); settings can restore it. Tests written, not run.
+  - 2026-12-25 owner request: settings can reset this device's preferences after a confirmation.
+    Tests written, not run.
 
 ## Phase 29: Requests workspace fixes and approved orders
 

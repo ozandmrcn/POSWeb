@@ -19,6 +19,7 @@ import {
   QrCode,
   ReceiptText,
   GripVertical,
+  RotateCcw,
   UserRound,
   UtensilsCrossed,
   ContactRound,
@@ -40,6 +41,15 @@ import {
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { InstallAppButton } from "@/features/settings/components/install-app-button";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { resetDeviceSettings } from "@/features/settings/reset-device-settings";
 import {
   draggedItemClassName,
   reorderItemClassName,
@@ -69,6 +79,8 @@ export function LocalSettingsPage() {
   const [settings, setSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
+
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -302,7 +314,47 @@ export function LocalSettingsPage() {
 
       <AreaSettings />
 
+      <Button
+        type="button"
+        variant="destructive"
+        className="min-h-12 self-start"
+        onClick={() => setConfirmReset(true)}
+      >
+        <RotateCcw aria-hidden="true" />
+        {t("resetAll")}
+      </Button>
+
       <p className="text-sm text-muted-foreground">{t("authorityNote")}</p>
+
+      <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <DialogContent closeLabel={t("resetCancel")}>
+          <DialogHeader>
+            <DialogTitle className="pr-10">{t("resetAllTitle")}</DialogTitle>
+            <DialogDescription>{t("resetAllBody")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => setConfirmReset(false)}
+            >
+              {t("resetCancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              className="min-h-11"
+              onClick={() => {
+                setSettings(resetDeviceSettings());
+                setConfirmReset(false);
+              }}
+            >
+              {t("resetAllConfirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

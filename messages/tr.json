@@ -593,7 +593,12 @@
       "firefox": "Bu tarayıcı uygulama kuramıyor. Siteyi Chrome ya da Edge ile açın.",
       "menu": "Tarayıcı menüsünden “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin. Zaten kuruluysa uygulamayı simgesinden açın."
     },
-    "resetNavbar": "Varsayılan menüye dön"
+    "resetNavbar": "Varsayılan menüye dön",
+    "resetAll": "Tüm ayarları sıfırla",
+    "resetAllTitle": "Tüm ayarlar sıfırlansın mı?",
+    "resetAllBody": "Bu cihazdaki alt menü, açık uygulamalar, ses, tam ekran ve tema varsayılana döner. İşletme verileri değişmez.",
+    "resetAllConfirm": "Sıfırla",
+    "resetCancel": "Vazgeç"
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",
