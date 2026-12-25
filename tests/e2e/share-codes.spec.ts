@@ -17,9 +17,9 @@ const COPY = {
     preview: "Preview",
     import: "Import",
     cancel: "Cancel",
-    created: /created/,
+    created: /2 to add/,
     table1: /Table 1/,
-    previewError: /Could not preview the code\./,
+    previewError: /This code is for another list\./,
   },
 } as const;
 

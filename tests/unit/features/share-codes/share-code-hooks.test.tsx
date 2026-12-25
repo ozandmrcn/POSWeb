@@ -85,7 +85,7 @@ describe("share code hooks", () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.created).toBe(1);
+    expect(result.current.data?.items).toHaveLength(1);
   });
 
   it("imports with an idempotency key", async () => {
@@ -108,6 +108,6 @@ describe("share code hooks", () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.created).toBe(1);
+    expect(result.current.data?.createdCount).toBe(1);
   });
 });

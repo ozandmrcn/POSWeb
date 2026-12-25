@@ -57,6 +57,8 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "OUTSIDE_WORKING_HOURS"
   | "ACCESS_READ_ONLY"
+  | "INVALID_SHARE_CODE"
+  | "SHARE_CODE_KIND_MISMATCH"
   | "NOT_FOUND"
   | "REGISTRATION_REJECTED"
   | "CONFLICT"
@@ -478,10 +480,31 @@ export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];
 export type ShareCodeExportRequest = Schemas["ShareCodeExportRequestDto"];
 export type ShareCodeExportResponse = Schemas["ShareCodeExportResponseDto"];
 export type ShareCodePreviewRequest = Schemas["ShareCodePreviewRequestDto"];
-export type ShareCodePreviewItem = Schemas["ShareCodePreviewItemDto"];
-export type ShareCodePreviewResponse = Schemas["ShareCodePreviewResponseDto"];
+/*
+ * The snapshot describes preview and import answers the backend does not send;
+ * these follow `share-codes.dto.ts` until it is refreshed.
+ */
+export interface ShareCodePreviewItem {
+  action: "CREATE" | "SKIP_EXISTING" | "MISSING_PARENT";
+  name: string;
+  detail?: string | null;
+}
+export interface ShareCodePreviewResponse {
+  kind: ShareCodeExportRequest["kind"];
+  items: ShareCodePreviewItem[];
+}
 export type ShareCodeImportRequest = Schemas["ShareCodeImportRequestDto"];
-export type ShareCodeImportResponse = Schemas["ShareCodeImportResponseDto"];
+export interface ShareCodeImportResponse {
+  kind: ShareCodeExportRequest["kind"];
+  createdCount: number;
+  skippedCount: number;
+  createdParentsCount: number;
+  items: {
+    action: "CREATED" | "SKIPPED" | "PARENT_CREATED";
+    name: string;
+    id?: string | null;
+  }[];
+}
 
 /* Phase 26 / backend Phase 27: roles */
 /*

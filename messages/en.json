@@ -2265,16 +2265,29 @@
     "previewAction": "Preview",
     "previewing": "Previewing…",
     "previewError": "Could not preview the code.",
-    "previewCounts": "{created} created, {skipped} skipped",
-    "missingParents": "{count} missing parent(s)",
-    "conflictStrategyLabel": "Conflict strategy",
-    "skipExisting": "Skip existing",
-    "createAll": "Create all",
-    "createMissingParents": "Create missing parents",
+    "previewCounts": "{created} to add, {skipped} to skip",
+    "missingParents": "{count} rows belong to an area or station that does not exist.",
+    "conflictStrategyLabel": "Already existing",
+    "skipExisting": "Skip",
+    "createAll": "Add anyway",
+    "createMissingParents": "Create the missing areas and stations too",
     "importAction": "Import",
     "importing": "Importing…",
     "importError": "Could not import the code.",
-    "cancelAction": "Cancel"
+    "cancelAction": "Cancel",
+    "exportCategories": "Copy category code",
+    "exportProducts": "Copy product code",
+    "actions": {
+      "create": "Will be added",
+      "exists": "Already exists",
+      "missingParent": "Parent missing"
+    },
+    "errors": {
+      "invalid": "This code is not valid or was copied only partly.",
+      "kind": "This code is for another list. Paste it on that screen.",
+      "forbidden": "You do not have permission for this.",
+      "readOnly": "The subscription is read-only."
+    }
   },
   "RequestsPage": {
     "loading": "Loading requests…",

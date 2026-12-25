@@ -19,6 +19,7 @@ import {
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { menuKeys } from "../keys";
 import { ShareCodeExportButton } from "@/features/share-codes/components/share-code-export-button";
 import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
@@ -130,6 +131,7 @@ export function MenuPageContent() {
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const shareT = useTranslations("ShareCodes");
   const userRole = me.data?.userRole ?? null;
   const businessStatus = me.data?.businessStatus ?? null;
   const canWrite =
@@ -487,25 +489,37 @@ export function MenuPageContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex flex-wrap gap-2">
-        <ShareCodeExportButton kind="categories" businessId={businessId} />
-        <ShareCodeExportButton kind="products" businessId={businessId} />
-        <Button
-          type="button"
-          size="lg"
-          variant="outline"
-          onClick={() => setImportKind("categories")}
-        >
-          {t("pasteCodeCategories")}
-        </Button>
-        <Button
-          type="button"
-          size="lg"
-          variant="outline"
-          onClick={() => setImportKind("products")}
-        >
-          {t("pasteCodeProducts")}
-        </Button>
+      <div className="flex flex-wrap items-start gap-2">
+        <ShareCodeExportButton
+          kind="categories"
+          businessId={businessId}
+          label={shareT("exportCategories")}
+        />
+        <ShareCodeExportButton
+          kind="products"
+          businessId={businessId}
+          label={shareT("exportProducts")}
+        />
+        {canWrite && (
+          <>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => setImportKind("categories")}
+            >
+              {t("pasteCodeCategories")}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              onClick={() => setImportKind("products")}
+            >
+              {t("pasteCodeProducts")}
+            </Button>
+          </>
+        )}
       </div>
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
@@ -1419,10 +1433,7 @@ export function MenuPageContent() {
         <ShareCodeImportDialog
           expectedKind={importKind}
           businessId={businessId}
-          invalidateKeys={[
-            ["business", businessId, "categories"],
-            ["business", businessId, "products"],
-          ]}
+          invalidateKeys={[menuKeys.all(businessId)]}
           onClose={() => setImportKind(null)}
         />
       )}

@@ -1,31 +1,54 @@
 /*
- * Shareable code import dialog (Web PLAN 27.2).
+ * Shareable code import dialog (Web PLAN 27.2): paste, preview, then import.
  *
- * Bottom sheet on phones, centered dialog from `md`. Two steps:
- * 1. Paste the code and click "Preview" to see the counts and item list.
- * 2. Choose a conflict strategy and (optionally) create missing parents,
- *    then confirm the import. The import button is disabled during the
- *    mutation or when the preview has errors.
+ * The preview lists what each row would do; the counts shown follow the chosen
+ * options. Rows whose table area or station is missing can only be imported by
+ * creating it too. Editing the code drops the preview, and one intent keeps one
+ * Idempotency-Key, so a retry never imports twice.
  */
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ApiError, createIdempotencyKey } from "@/lib/api/client";
+import type { ShareCodeImportRequest } from "@/lib/api/types";
 import { usePreviewShareCode } from "../hooks/use-preview-share-code";
 import {
   useImportShareCode,
   type ShareCodeHookOptions,
-  type ImportShareCodeVariables,
 } from "../hooks/use-import-share-code";
-import { createIdempotencyKey } from "@/lib/api/client";
-import type { ShareCodeImportRequest } from "@/lib/api/types";
 
 interface ShareCodeImportDialogProps extends ShareCodeHookOptions {
   expectedKind: ShareCodeImportRequest["expectedKind"];
   invalidateKeys?: readonly unknown[];
   onClose: () => void;
 }
+
+type Strategy = ShareCodeImportRequest["conflictStrategy"];
+
+const ERROR_KEYS: Partial<Record<string, string>> = {
+  INVALID_SHARE_CODE: "errors.invalid",
+  SHARE_CODE_KIND_MISMATCH: "errors.kind",
+  FORBIDDEN: "errors.forbidden",
+  ACCESS_READ_ONLY: "errors.readOnly",
+};
+
+const ACTION_KEYS = {
+  CREATE: "actions.create",
+  SKIP_EXISTING: "actions.exists",
+  MISSING_PARENT: "actions.missingParent",
+} as const;
+
+const SELECT_CLASS =
+  "mt-1 min-h-11 w-full rounded-xl border bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function ShareCodeImportDialog({
   expectedKind,
@@ -43,150 +66,177 @@ export function ShareCodeImportDialog({
   );
 
   const [code, setCode] = useState("");
-  const [conflictStrategy, setConflictStrategy] = useState<
-    "SKIP_EXISTING" | "CREATE_ALL"
-  >("SKIP_EXISTING");
+  const [conflictStrategy, setStrategy] = useState<Strategy>("SKIP_EXISTING");
   const [createMissingParents, setCreateMissingParents] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const intent = useRef<{ body: string; key: string } | null>(null);
+
+  const items = preview.data?.items ?? [];
+  const count = (action: keyof typeof ACTION_KEYS) =>
+    items.filter((item) => item.action === action).length;
+  const existing = count("SKIP_EXISTING");
+  const orphans = count("MISSING_PARENT");
+  const skipped = conflictStrategy === "SKIP_EXISTING" ? existing : 0;
+  const created = items.length - skipped;
+  const blocked = orphans > 0 && !createMissingParents;
+
+  const fail = (failure: unknown, fallback: string) => {
+    const known =
+      failure instanceof ApiError ? ERROR_KEYS[failure.code] : undefined;
+    setError(t(known ?? fallback));
+  };
 
   const handlePreview = async () => {
-    setErrorMessage(null);
+    setError(null);
     try {
-      await preview.mutateAsync({ expectedKind, code });
-    } catch {
-      setErrorMessage(t("previewError"));
+      await preview.mutateAsync({ expectedKind, code: code.trim() });
+    } catch (failure) {
+      fail(failure, "previewError");
     }
   };
 
   const handleImport = async () => {
-    setErrorMessage(null);
+    setError(null);
+    const input: ShareCodeImportRequest = {
+      expectedKind,
+      code: code.trim(),
+      conflictStrategy,
+      createMissingParents,
+    };
+    const body = JSON.stringify(input);
+    if (intent.current?.body !== body) {
+      intent.current = { body, key: createIdempotencyKey() };
+    }
     try {
-      const input: ShareCodeImportRequest = {
-        expectedKind,
-        code,
-        conflictStrategy,
-        createMissingParents,
-      };
-      const variables: ImportShareCodeVariables = {
+      await importCode.mutateAsync({
         input,
-        idempotencyKey: createIdempotencyKey(),
-      };
-      await importCode.mutateAsync(variables);
+        idempotencyKey: intent.current.key,
+      });
       onClose();
-    } catch {
-      setErrorMessage(t("importError"));
+    } catch (failure) {
+      fail(failure, "importError");
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 grid place-items-center bg-background/60 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-code-import-title"
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border bg-card p-5 shadow-lg sm:p-6">
-        <h2 id="share-code-import-title" className="text-lg font-semibold">
-          {t("importTitle")}
-        </h2>
+      <DialogContent
+        closeLabel={t("cancelAction")}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+      >
+        <DialogHeader>
+          <DialogTitle>{t("importTitle")}</DialogTitle>
+        </DialogHeader>
 
-        <div className="mt-4 flex flex-col gap-2">
-          <label htmlFor="share-code-input" className="text-sm font-medium">
-            {t("codeLabel")}
-          </label>
+        <label className="block min-w-0 text-sm font-medium">
+          {t("codeLabel")}
           <textarea
-            id="share-code-input"
             value={code}
-            onChange={(event) => setCode(event.target.value)}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setError(null);
+              preview.reset();
+            }}
             rows={4}
-            className="touch-target w-full rounded-xl border bg-background px-3 py-2 text-base font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="mt-1 w-full rounded-xl border bg-background px-3 py-2 font-mono text-base break-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             placeholder={t("codePlaceholder")}
           />
-        </div>
+        </label>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handlePreview}
-            disabled={preview.isPending || code.trim().length === 0}
-          >
-            {preview.isPending ? t("previewing") : t("previewAction")}
-          </Button>
-          {errorMessage && (
-            <p className="text-sm text-destructive">{errorMessage}</p>
-          )}
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={handlePreview}
+          disabled={preview.isPending || code.trim().length === 0}
+        >
+          {preview.isPending ? t("previewing") : t("previewAction")}
+        </Button>
+
+        {error && <Banner variant="error" title={error} />}
 
         {preview.data && (
-          <div className="mt-4 space-y-3 rounded-2xl border bg-muted/30 p-3">
+          <div className="min-w-0 space-y-3 rounded-2xl border bg-muted/30 p-3">
             <p className="text-sm font-medium">
-              {t("previewCounts", {
-                created: preview.data.created,
-                skipped: preview.data.skipped,
-              })}
+              {t("previewCounts", { created, skipped })}
             </p>
-            {preview.data.missingParents.length > 0 && (
-              <p className="text-sm text-muted-foreground">
-                {t("missingParents", {
-                  count: preview.data.missingParents.length,
-                })}
-              </p>
-            )}
             <ul className="max-h-40 overflow-y-auto text-sm">
-              {preview.data.items.map((item, index) => (
-                <li key={`${item.name}-${index}`} className="py-1">
-                  {item.name}{" "}
-                  <span className="text-muted-foreground">({item.action})</span>
+              {items.map((item, index) => (
+                <li
+                  key={`${item.name}-${index}`}
+                  className="flex justify-between gap-3 py-1"
+                >
+                  <span className="min-w-0 break-words">{item.name}</span>
+                  <span className="shrink-0 text-muted-foreground">
+                    {t(ACTION_KEYS[item.action])}
+                  </span>
                 </li>
               ))}
             </ul>
 
-            <div className="flex flex-col gap-2">
-              <span className="text-sm font-medium">
+            {existing > 0 && (
+              <label className="block text-sm font-medium">
                 {t("conflictStrategyLabel")}
-              </span>
-              <select
-                value={conflictStrategy}
-                onChange={(event) =>
-                  setConflictStrategy(
-                    event.target.value as "SKIP_EXISTING" | "CREATE_ALL",
-                  )
-                }
-                className="touch-target h-10 rounded-xl border bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <option value="SKIP_EXISTING">{t("skipExisting")}</option>
-                <option value="CREATE_ALL">{t("createAll")}</option>
-              </select>
-            </div>
+                <select
+                  value={conflictStrategy}
+                  onChange={(event) =>
+                    setStrategy(event.target.value as Strategy)
+                  }
+                  className={SELECT_CLASS}
+                >
+                  <option value="SKIP_EXISTING">{t("skipExisting")}</option>
+                  <option value="CREATE_ALL">{t("createAll")}</option>
+                </select>
+              </label>
+            )}
 
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={createMissingParents}
-                onChange={(event) =>
-                  setCreateMissingParents(event.target.checked)
-                }
-                className="size-4"
-              />
-              {t("createMissingParents")}
-            </label>
+            {orphans > 0 && (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  {t("missingParents", { count: orphans })}
+                </p>
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={createMissingParents}
+                    onChange={(event) =>
+                      setCreateMissingParents(event.target.checked)
+                    }
+                    className="size-5"
+                  />
+                  {t("createMissingParents")}
+                </label>
+              </>
+            )}
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
+            className="min-h-11"
             onClick={handleImport}
-            disabled={importCode.isPending || !preview.data}
+            disabled={
+              importCode.isPending || !preview.data || blocked || created === 0
+            }
           >
             {importCode.isPending ? t("importing") : t("importAction")}
           </Button>
-          <Button type="button" variant="outline" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={onClose}
+          >
             {t("cancelAction")}
           </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

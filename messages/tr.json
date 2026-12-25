@@ -2265,16 +2265,29 @@
     "previewAction": "Önizle",
     "previewing": "Önizleniyor…",
     "previewError": "Kod önizlenemedi.",
-    "previewCounts": "{created} oluşturuldu, {skipped} atlandı",
-    "missingParents": "{count} eksik üst kayıt",
-    "conflictStrategyLabel": "Çakışma stratejisi",
-    "skipExisting": "Mevcut olanları atla",
-    "createAll": "Hepsini oluştur",
-    "createMissingParents": "Eksik üst kayıtları oluştur",
+    "previewCounts": "{created} eklenecek, {skipped} atlanacak",
+    "missingParents": "{count} kaydın bağlı olduğu alan ya da istasyon yok.",
+    "conflictStrategyLabel": "Zaten var olanlar",
+    "skipExisting": "Atla",
+    "createAll": "Yine de ekle",
+    "createMissingParents": "Eksik alan ve istasyonları da oluştur",
     "importAction": "İçe aktar",
     "importing": "İçe aktarılıyor…",
     "importError": "Kod içe aktarılamadı.",
-    "cancelAction": "İptal"
+    "cancelAction": "İptal",
+    "exportCategories": "Kategori kodunu kopyala",
+    "exportProducts": "Ürün kodunu kopyala",
+    "actions": {
+      "create": "Eklenecek",
+      "exists": "Zaten var",
+      "missingParent": "Bağlı kayıt yok"
+    },
+    "errors": {
+      "invalid": "Bu kod geçersiz ya da eksik kopyalanmış.",
+      "kind": "Bu kod başka bir liste için. Doğru ekranda yapıştırın.",
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "readOnly": "Abonelik salt okunur durumda."
+    }
   },
   "RequestsPage": {
     "loading": "İstekler yükleniyor…",

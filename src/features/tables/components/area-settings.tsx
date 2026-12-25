@@ -291,14 +291,16 @@ function AreaManager({
       {error && <Banner variant="error" title={error} />}
       <div className="flex flex-wrap gap-2">
         <ShareCodeExportButton kind="areas" businessId={businessId} />
-        <Button
-          type="button"
-          size="lg"
-          variant="outline"
-          onClick={() => setImportOpen(true)}
-        >
-          {t("pasteCode")}
-        </Button>
+        {can.create && (
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            onClick={() => setImportOpen(true)}
+          >
+            {t("pasteCode")}
+          </Button>
+        )}
       </div>
       {content}
 

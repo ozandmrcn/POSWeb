@@ -3313,12 +3313,9 @@ const server = createServer(async (request, response) => {
     }
     sendJson(response, 200, {
       kind: expectedKind,
-      created: 2,
-      skipped: 0,
-      missingParents: [],
       items: [
-        { id: null, name: "Table 1", action: "CREATE" },
-        { id: null, name: "Table 2", action: "CREATE" },
+        { name: "Table 1", action: "CREATE" },
+        { name: "Table 2", action: "CREATE" },
       ],
     });
     return;
@@ -3342,9 +3339,10 @@ const server = createServer(async (request, response) => {
     sequence += 1;
     sendJson(response, 201, {
       kind: expectedKind,
-      created: 2,
-      skipped: 0,
-      updated: 0,
+      createdCount: 2,
+      skippedCount: 0,
+      createdParentsCount: 0,
+      items: [],
     });
     return;
   }

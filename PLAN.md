@@ -3389,6 +3389,9 @@ Backend Phase 28.
   - Cover exporting `tables-v1-...`, pasting into "Add table" with preview, confirming import,
     rejecting a wrong-prefix code (`categories-` pasted into `tables-`), and 320 px / tablet views.
     DONE in 9cf2e76 (`tests/e2e/share-codes.spec.ts`); not executed here.
+  - 2026-12-25 review fix: preview/import read fields the backend does not send (preview crashed); now
+    follow `share-codes.dto.ts`. Errors and row actions are translated, paste needs write access, menu
+    imports refresh the right cache, export buttons are named. Snapshot still stale. Tests written, not run.
 
 ## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
 

@@ -3205,10 +3205,7 @@ export const handlers = [
     }
     return HttpResponse.json({
       kind: body.expectedKind,
-      created: 1,
-      skipped: 0,
-      missingParents: [],
-      items: [{ id: null, name: "Table 1", action: "CREATE" }],
+      items: [{ name: "Table 1", action: "CREATE" }],
     });
   }),
   http.post(`${API_BASE}/v1/share-codes/import`, async ({ request }) => {
@@ -3225,9 +3222,10 @@ export const handlers = [
     }
     return HttpResponse.json({
       kind: "tables",
-      created: 1,
-      skipped: 0,
-      updated: 0,
+      createdCount: 1,
+      skippedCount: 0,
+      createdParentsCount: 0,
+      items: [{ action: "CREATED", name: "Table 1" }],
     });
   }),
   http.get(`${API_BASE}/v1/profile-avatars`, ({ request }) => {

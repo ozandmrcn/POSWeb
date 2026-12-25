@@ -21,12 +21,15 @@ interface ShareCodeExportButtonProps extends ShareCodeHookOptions {
   kind: ShareCodeExportRequest["kind"];
   includeInactive?: boolean;
   ids?: string[];
+  /** Names what is copied where a screen has more than one of these. */
+  label?: string;
 }
 
 export function ShareCodeExportButton({
   kind,
   includeInactive,
   ids,
+  label,
   ...options
 }: ShareCodeExportButtonProps) {
   const t = useTranslations("ShareCodes");
@@ -57,7 +60,7 @@ export function ShareCodeExportButton({
   };
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2">
       <Button
         type="button"
         variant="outline"
@@ -66,7 +69,7 @@ export function ShareCodeExportButton({
         disabled={exportCode.isPending}
       >
         <Copy aria-hidden="true" className="size-4" />
-        {exportCode.isPending ? t("exporting") : t("exportAction")}
+        {exportCode.isPending ? t("exporting") : (label ?? t("exportAction"))}
       </Button>
       {code && (
         <div className="flex items-center gap-2">

@@ -52,6 +52,7 @@ import { useListBills } from "@/features/bills/hooks/use-list-bills";
 import { mayUser } from "@/features/permissions/may-user";
 import { ReceiptPrintSheet } from "@/features/receipts/components/receipt-print-sheet";
 import { useLocalLauncherSettings } from "@/features/settings/hooks/use-local-launcher-settings";
+import { tableAreaKeys } from "../keys";
 import { areaPermissions } from "../area-permissions";
 import {
   areaNamesOf,
@@ -385,14 +386,16 @@ export function TablesPageContent() {
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <ShareCodeExportButton kind="tables" businessId={businessId} />
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => setImportOpen(true)}
-            >
-              {t("pasteCode")}
-            </Button>
+            {canWrite && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={() => setImportOpen(true)}
+              >
+                {t("pasteCode")}
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -401,7 +404,11 @@ export function TablesPageContent() {
         <ShareCodeImportDialog
           expectedKind="tables"
           businessId={businessId}
-          invalidateKeys={[["business", businessId, "tables"]]}
+          // A table code can create areas as well.
+          invalidateKeys={[
+            ["business", businessId, "tables"],
+            tableAreaKeys.all(businessId),
+          ]}
           onClose={() => setImportOpen(false)}
         />
       )}
