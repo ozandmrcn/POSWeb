@@ -12,6 +12,8 @@
  */
 "use client";
 
+import { OutsideHoursScreen } from "@/components/layout/outside-hours-screen";
+import { useWorkingHoursWatch } from "@/features/permissions/hooks/use-working-hours-watch";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
@@ -184,9 +186,16 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
       ? getPosAccessState(me.data.businessStatus)
       : null;
 
+  // Owners are never limited by working hours.
+  const hours = useWorkingHoursWatch({
+    businessId: activeBusinessId,
+    enabled: signedIn && me.data?.userRole !== "OWNER",
+  });
+
   useBillRealtime({
     businessId: activeBusinessId,
-    enabled: Boolean(activeBusinessId) && activeAccess !== "NONE",
+    enabled:
+      Boolean(activeBusinessId) && activeAccess !== "NONE" && !hours.outside,
   });
 
   useEffect(() => {
@@ -244,6 +253,20 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     !isWorkspaceSetupPath(pathname)
   ) {
     return <GuardLoading />;
+  }
+
+  // The business chooser stays reachable, to switch or sign out.
+  if (hours.outside && !isWorkspaceSetupPath(pathname)) {
+    return (
+      <OutsideHoursScreen
+        businessName={
+          typeof me.data.businessName === "string" ? me.data.businessName : null
+        }
+        schedule={hours.schedule}
+        checking={hours.checking}
+        onCheck={hours.check}
+      />
+    );
   }
 
   if (isPaymentPath(pathname)) {

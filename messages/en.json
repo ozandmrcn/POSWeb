@@ -2754,5 +2754,15 @@
     "versionConflict": "This order changed on another device. The list was reloaded; try again.",
     "billNotOpen": "This order is already closed or cancelled.",
     "advanceDenied": "You are not allowed to change order phases."
+  },
+  "OutsideHours": {
+    "title": "You are outside working hours",
+    "body": "The screens of {business} are closed outside its working hours. You are still signed in and can carry on when the shift starts.",
+    "bodyUnnamed": "The business screens are closed outside working hours. You are still signed in and can carry on when the shift starts.",
+    "hours": "Working hours: {start} – {end}",
+    "businesses": "Back to my businesses",
+    "check": "Check again",
+    "checking": "Checking…",
+    "ownerNote": "If you need to work now, ask the business owner."
   }
 }

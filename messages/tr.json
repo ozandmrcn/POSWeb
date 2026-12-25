@@ -2754,5 +2754,15 @@
     "versionConflict": "Bu sipariş başka bir cihazda değişti. Liste yenilendi; tekrar deneyin.",
     "billNotOpen": "Bu sipariş zaten kapatılmış veya iptal edilmiş.",
     "advanceDenied": "Sipariş aşamasını değiştirme izniniz yok."
+  },
+  "OutsideHours": {
+    "title": "Şu an mesai dışındasınız",
+    "body": "{business} için çalışma saatleri dışında olduğunuzdan işletme ekranları kapalı. Hesabınız açık; mesai başlayınca devam edebilirsiniz.",
+    "bodyUnnamed": "Çalışma saatleri dışında olduğunuzdan işletme ekranları kapalı. Hesabınız açık; mesai başlayınca devam edebilirsiniz.",
+    "hours": "Çalışma saatleri: {start} – {end}",
+    "businesses": "İşletmelerime dön",
+    "check": "Tekrar kontrol et",
+    "checking": "Kontrol ediliyor…",
+    "ownerNote": "Bu saatte çalışmanız gerekiyorsa işletme sahibine başvurun."
   }
 }

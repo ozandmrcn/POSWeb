@@ -3400,6 +3400,9 @@ Backend Phase 28.
   - 2026-12-25 owner request: the permissions screen lists all 44 backend keys, and write buttons follow
     permissions, not role names. No web screen yet for `BILLS_VOID_PAYMENT`, `FISCAL_WRITE`, `INVOICES_READ`,
     `STAFF_PHONES_READ` (Phase 31) or `NOTIFICATIONS_SEND` (Phase 33). Tests not run.
+  - 2026-12-25 owner request: staff outside working hours see one screen with the hours and ways out
+    (my businesses, check again, sign out), checked just after every minute. The session still ends
+    when the token expires until Backend Phase 36. Tests written, not run.
 
 ## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
 
