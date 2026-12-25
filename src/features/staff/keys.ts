@@ -45,6 +45,8 @@ export const staffKeys = {
     [...staffKeys.all(businessId), "revoke-invite"] as const,
   role: (businessId: string | null) =>
     [...staffKeys.all(businessId), "role"] as const,
+  roles: (businessId: string | null) =>
+    [...staffKeys.all(businessId), "roles"] as const,
   status: (businessId: string | null) =>
     [...staffKeys.all(businessId), "status"] as const,
 };

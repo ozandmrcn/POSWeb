@@ -649,6 +649,7 @@
     },
     "roles": {
       "OWNER": "İşletme sahibi",
+      "MANAGER": "Müdür",
       "CASHIER": "Kasiyer",
       "WAITER": "Garson"
     },
@@ -925,6 +926,7 @@
       "outsideWorkingHours": "Bu işletme şu anda çalışma saatleri dışında.",
       "roles": {
         "OWNER": "Sahip",
+        "MANAGER": "Müdür",
         "CASHIER": "Kasiyer",
         "WAITER": "Garson"
       }
@@ -1703,6 +1705,7 @@
     },
     "roles": {
       "cashier": "Kasiyer",
+      "manager": "Müdür",
       "waiter": "Garson",
       "owner": "Sahip"
     },
@@ -1714,6 +1717,42 @@
       "submitting": "Gönderiliyor…",
       "confirmAction": "Onayla",
       "cancelAction": "İptal"
+    }
+  },
+  "RolesSection": {
+    "loading": "Roller yükleniyor…",
+    "error": "Roller yüklenemedi.",
+    "errorBody": "Çalışma alanınızı yenileyip tekrar deneyin.",
+    "eyebrow": "Özel roller",
+    "title": "Roller",
+    "body": "Yerleşik rol şablonları ve ektiğiniz, kendi kurduğunuz özel rolleriniz.",
+    "addRole": "Rola ekle",
+    "edit": "Düzelt",
+    "delete": "Sil",
+    "newRole": "Yeni rol",
+    "editRole": "Rolü düzelt",
+    "nameLabel": "Rol adı",
+    "templateLabel": "Şablon",
+    "templateBlank": "Boş",
+    "templateBuiltin": "Yerleşik rol",
+    "template": {
+      "MANAGER": "Müdür",
+      "CASHIER": "Kasiyer",
+      "WAITER": "Garson",
+      "blank": "Boş"
+    },
+    "permissionsLabel": "İzinler",
+    "enforceWorkingHours": "Üyeleri işletme çalışma saatlerine kısıtla",
+    "save": "Kaydet",
+    "submitting": "Kaydediliyor…",
+    "cancelAction": "İptal",
+    "deleteConfirmTitle": "Bu rol silinsin mi?",
+    "deleteConfirmBody": "Bu role sahip üyeler ve bekleyen davetlar bu role devam edemez.",
+    "confirmDelete": "Sil",
+    "memberCount": "{count} üye",
+    "errors": {
+      "generic": "Rol kaydedilemedi. Lütfen tekrar deneyin.",
+      "roleInUse": "Bu rolün hâlâ üyesi veya bekleyen daveti var ve silinemez."
     }
   },
   "InviteRedeem": {
@@ -2289,6 +2328,7 @@
     "memberInactive": "Pasif",
     "roles": {
       "OWNER": "İşletme sahibi",
+      "MANAGER": "Müdür",
       "CASHIER": "Kasiyer",
       "WAITER": "Garson"
     }

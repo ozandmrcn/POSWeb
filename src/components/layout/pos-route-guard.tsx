@@ -99,10 +99,16 @@ export function roleCanAccessPath(
 ): boolean {
   if (!requirement) return true;
   if (requirement === "OWNER") return role === "OWNER";
-  if (requirement === "STAFF") return role === "CASHIER" || role === "WAITER";
+  if (requirement === "STAFF")
+    return role === "MANAGER" || role === "CASHIER" || role === "WAITER";
   if (requirement === "REQUESTS")
-    return role === "OWNER" || role === "CASHIER" || role === "WAITER";
-  return role === "OWNER" || role === "CASHIER";
+    return (
+      role === "OWNER" ||
+      role === "MANAGER" ||
+      role === "CASHIER" ||
+      role === "WAITER"
+    );
+  return role === "OWNER" || role === "MANAGER" || role === "CASHIER";
 }
 
 export function canAccessPath(me: PermissionHolder, pathname: string): boolean {

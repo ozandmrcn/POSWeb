@@ -44,6 +44,7 @@ const mockUseCreateStaffInvite = vi.fn();
 const mockUseDeactivateStaffMember = vi.fn();
 const mockUseReactivateStaffMember = vi.fn();
 const mockUseChangeStaffRole = vi.fn();
+const mockUseListRoles = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => mockUseSessionState(),
@@ -79,6 +80,16 @@ vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
   useReactivateStaffMember: () => mockUseReactivateStaffMember(),
   useChangeStaffRole: () => mockUseChangeStaffRole(),
 }));
+vi.mock("@/features/staff/hooks/role-hooks", () => ({
+  useListRoles: () => mockUseListRoles(),
+  useCreateRole: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateRole: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteRole: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    variables: null,
+  }),
+}));
 
 const API_BASE = "http://localhost:3000";
 
@@ -107,6 +118,13 @@ beforeEach(() => {
     isFetching: false,
     refetch: vi.fn(),
   });
+  mockUseListRoles.mockReturnValue({
+    data: { templates: [], roles: [] },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
   mockUseListStaffMembers.mockReturnValue({
     data: {
       data: [
@@ -129,6 +147,13 @@ beforeEach(() => {
       ],
       meta: { nextCursor: null, hasMore: false },
     },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseListRoles.mockReturnValue({
+    data: { templates: [], roles: [] },
     isLoading: false,
     isError: false,
     isFetching: false,

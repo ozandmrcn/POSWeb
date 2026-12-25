@@ -649,6 +649,7 @@
     },
     "roles": {
       "OWNER": "Owner",
+      "MANAGER": "Manager",
       "CASHIER": "Cashier",
       "WAITER": "Waiter"
     },
@@ -925,6 +926,7 @@
       "outsideWorkingHours": "This business is outside its working hours right now.",
       "roles": {
         "OWNER": "Owner",
+        "MANAGER": "Manager",
         "CASHIER": "Cashier",
         "WAITER": "Waiter"
       }
@@ -1703,6 +1705,7 @@
     },
     "roles": {
       "cashier": "Cashier",
+      "manager": "Manager",
       "waiter": "Waiter",
       "owner": "Owner"
     },
@@ -1714,6 +1717,42 @@
       "submitting": "Submitting…",
       "confirmAction": "Confirm",
       "cancelAction": "Cancel"
+    }
+  },
+  "RolesSection": {
+    "loading": "Loading roles…",
+    "error": "Could not load roles.",
+    "errorBody": "Refresh the workspace and try again.",
+    "eyebrow": "Custom roles",
+    "title": "Roles",
+    "body": "Built-in role templates and the custom roles you create for your team.",
+    "addRole": "Add role",
+    "edit": "Edit",
+    "delete": "Delete",
+    "newRole": "New role",
+    "editRole": "Edit role",
+    "nameLabel": "Role name",
+    "templateLabel": "Template",
+    "templateBlank": "Blank",
+    "templateBuiltin": "Built-in role",
+    "template": {
+      "MANAGER": "Manager",
+      "CASHIER": "Cashier",
+      "WAITER": "Waiter",
+      "blank": "Blank"
+    },
+    "permissionsLabel": "Permissions",
+    "enforceWorkingHours": "Restrict members to business working hours",
+    "save": "Save",
+    "submitting": "Saving…",
+    "cancelAction": "Cancel",
+    "deleteConfirmTitle": "Delete this role?",
+    "deleteConfirmBody": "Members and pending invites using this role will not be able to keep it.",
+    "confirmDelete": "Delete",
+    "memberCount": "{count} member(s)",
+    "errors": {
+      "generic": "Could not save the role. Please try again.",
+      "roleInUse": "This role still has members or pending invites and cannot be deleted."
     }
   },
   "InviteRedeem": {
@@ -2289,6 +2328,7 @@
     "memberInactive": "Inactive",
     "roles": {
       "OWNER": "Owner",
+      "MANAGER": "Manager",
       "CASHIER": "Cashier",
       "WAITER": "Waiter"
     }

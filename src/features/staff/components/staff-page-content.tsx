@@ -23,7 +23,12 @@ import { Banner } from "@/components/banner";
 import { Link } from "@/i18n/navigation";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import type { ApiError } from "@/lib/api/client";
-import type { StaffInvite, StaffMember } from "@/lib/api/types";
+import type {
+  ChangeStaffRoleRequest,
+  CreateStaffInviteRequest,
+  StaffInvite,
+  StaffMember,
+} from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useGetBusiness } from "@/features/businesses/hooks/use-get-business";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -34,11 +39,22 @@ import {
   useReactivateStaffMember,
   useChangeStaffRole,
 } from "../hooks/staff-profile-hooks";
+import { useListRoles } from "../hooks/role-hooks";
 import { InviteShareCard } from "./invite-share-card";
 import { PendingInvitesSection } from "./pending-invites-section";
+import { RolesSection } from "./roles-section";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+/**
+ * The generated schema types the nullable uuid `customRoleId` as
+ * `Record<string, never> | null` because it is declared `type: object` with a
+ * `format: uuid`. At runtime it is a uuid string; narrow it for comparisons.
+ */
+function getCustomRoleId(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
 }
 
 function formatDate(dateStr: string, locale: string): string {
@@ -61,7 +77,11 @@ function getStaffErrorKey(error: unknown, action: "role" | "status"): string {
   return "generic";
 }
 
-type InviteRole = "CASHIER" | "WAITER";
+type InviteRole =
+  | "CASHIER"
+  | "WAITER"
+  | "MANAGER"
+  | { customRoleId: string; customRoleName: string };
 
 export function StaffPageContent() {
   const t = useTranslations("StaffPage");
@@ -101,6 +121,27 @@ export function StaffPageContent() {
   const deactivate = useDeactivateStaffMember({ businessId: activeBusinessId });
   const reactivate = useReactivateStaffMember({ businessId: activeBusinessId });
   const changeRole = useChangeStaffRole({ businessId: activeBusinessId });
+  const roles = useListRoles({
+    businessId: activeBusinessId,
+    enabled:
+      signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
+  });
+
+  const customRoleOptions = (roles.data?.roles ?? []).map((role) => ({
+    customRoleId: role.id,
+    customRoleName: role.name,
+  }));
+
+  const roleOptions: StaffRowProps["roleOptions"] = [
+    { value: "OWNER", label: t("roles.owner"), disabled: true },
+    { value: "CASHIER", label: t("roles.cashier") },
+    { value: "MANAGER", label: t("roles.manager") },
+    { value: "WAITER", label: t("roles.waiter") },
+    ...customRoleOptions.map((option) => ({
+      value: option,
+      label: option.customRoleName,
+    })),
+  ];
 
   if (!signedIn || me.isLoading || list.isLoading) {
     return <PosOsLoader label={t("loading")} />;
@@ -118,7 +159,16 @@ export function StaffPageContent() {
     setInviteError(null);
     setInviteSuccess(null);
     try {
-      const result = await createInvite.mutateAsync({ role: inviteRole });
+      const input =
+        typeof inviteRole === "string"
+          ? { role: inviteRole }
+          : {
+              role: "MANAGER" as const,
+              customRoleId: inviteRole.customRoleId,
+            };
+      const result = await createInvite.mutateAsync(
+        input as CreateStaffInviteRequest,
+      );
       setInviteSuccess(result);
       setInviteOpen(false);
     } catch (error) {
@@ -153,14 +203,18 @@ export function StaffPageContent() {
     }
   };
 
-  const handleRoleChange = async (
-    id: string,
-    newRole: "CASHIER" | "WAITER",
-  ) => {
+  const handleRoleChange = async (id: string, option: InviteRole) => {
     try {
+      const input =
+        typeof option === "string"
+          ? { role: option }
+          : {
+              role: "MANAGER" as const,
+              customRoleId: option.customRoleId,
+            };
       await changeRole.mutateAsync({
         staffMemberId: id,
-        input: { role: newRole },
+        input: input as ChangeStaffRoleRequest,
       });
     } catch (error) {
       const key = getStaffErrorKey(error, "role");
@@ -204,6 +258,8 @@ export function StaffPageContent() {
           </Link>
         </div>
       </section>
+
+      <RolesSection businessId={activeBusinessId} />
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
@@ -251,12 +307,43 @@ export function StaffPageContent() {
               </label>
               <select
                 id="invite-role"
-                value={inviteRole}
-                onChange={(e) => setInviteRole(e.target.value as InviteRole)}
+                value={
+                  typeof inviteRole === "string"
+                    ? inviteRole
+                    : `custom:${inviteRole.customRoleId}`
+                }
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value.startsWith("custom:")) {
+                    const customRoleId = value.slice("custom:".length);
+                    const customRole = customRoleOptions.find(
+                      (option) => option.customRoleId === customRoleId,
+                    );
+                    setInviteRole(
+                      customRole
+                        ? {
+                            customRoleId: customRole.customRoleId,
+                            customRoleName: customRole.customRoleName,
+                          }
+                        : "WAITER",
+                    );
+                  } else {
+                    setInviteRole(value as InviteRole);
+                  }
+                }}
                 className="touch-target flex h-10 min-w-[140px] items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <option value="WAITER">{t("roles.waiter")}</option>
                 <option value="CASHIER">{t("roles.cashier")}</option>
+                <option value="MANAGER">{t("roles.manager")}</option>
+                {customRoleOptions.map((option) => (
+                  <option
+                    key={option.customRoleId}
+                    value={`custom:${option.customRoleId}`}
+                  >
+                    {option.customRoleName}
+                  </option>
+                ))}
               </select>
               <button
                 type="button"
@@ -360,6 +447,8 @@ export function StaffPageContent() {
                     member={member}
                     locale={locale}
                     t={t}
+                    roleOptions={roleOptions}
+                    customRoleOptions={customRoleOptions}
                     onDeactivate={() => handleRequestDeactivate(member.id)}
                     onReactivate={() => handleRequestReactivate(member.id)}
                     onConfirmDeactivate={(id) => handleConfirmDeactivate(id)}
@@ -400,11 +489,22 @@ interface StaffRowProps {
   member: StaffMember;
   locale: string;
   t: ReturnType<typeof useTranslations<"StaffPage">>;
+  roleOptions: {
+    value:
+      | "OWNER"
+      | "CASHIER"
+      | "WAITER"
+      | "MANAGER"
+      | { customRoleId: string; customRoleName: string };
+    label: string;
+    disabled?: boolean;
+  }[];
+  customRoleOptions: { customRoleId: string; customRoleName: string }[];
   onDeactivate: () => void;
   onReactivate: () => void;
   onConfirmDeactivate: (id: string) => void;
   onConfirmReactivate: (id: string) => void;
-  onRoleChange: (id: string, newRole: "CASHIER" | "WAITER") => void;
+  onRoleChange: (id: string, option: InviteRole) => void;
   deactivateConfirmId: string | null;
   reactivateConfirmId: string | null;
   setDeactivateConfirmId: (id: string | null) => void;
@@ -418,6 +518,8 @@ function StaffRow({
   member,
   locale,
   t,
+  roleOptions,
+  customRoleOptions,
   onDeactivate,
   onReactivate,
   onConfirmDeactivate,
@@ -439,16 +541,6 @@ function StaffRow({
     ? t("statuses.active")
     : t("statuses.inactive");
   const statusTone = member.isActive ? "text-status-free" : "text-status-error";
-
-  const roleOptions: {
-    value: "OWNER" | "CASHIER" | "WAITER";
-    label: string;
-    disabled?: boolean;
-  }[] = [
-    { value: "OWNER", label: t("roles.owner"), disabled: true },
-    { value: "CASHIER", label: t("roles.cashier") },
-    { value: "WAITER", label: t("roles.waiter") },
-  ];
 
   const pendingAction = deactivating || reactivating || changingRole;
 
@@ -489,11 +581,27 @@ function StaffRow({
       </td>
       <td data-label={t("columns.role")} className="px-4 py-3">
         <select
-          value={member.role}
+          value={
+            getCustomRoleId(member.customRoleId)
+              ? `custom:${getCustomRoleId(member.customRoleId)}`
+              : member.role
+          }
           onChange={(e) => {
-            const newRole = e.target.value as "CASHIER" | "WAITER";
-            if (newRole !== member.role) {
-              onRoleChange(member.id, newRole);
+            const value = e.target.value;
+            const currentCustomId = getCustomRoleId(member.customRoleId);
+            if (value === member.role && !currentCustomId) return;
+            if (value.startsWith("custom:")) {
+              const customRoleId = value.slice("custom:".length);
+              if (customRoleId === currentCustomId) return;
+              const option = customRoleOptions.find(
+                (item) => item.customRoleId === customRoleId,
+              );
+              if (option) onRoleChange(member.id, option);
+            } else if (value !== member.role || currentCustomId) {
+              onRoleChange(
+                member.id,
+                value as "CASHIER" | "WAITER" | "MANAGER",
+              );
             }
           }}
           disabled={isOwner || pendingAction}
@@ -501,7 +609,23 @@ function StaffRow({
           aria-label={t("columns.role")}
         >
           {roleOptions.map((opt) => (
-            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+            <option
+              key={
+                opt.value === "OWNER"
+                  ? "OWNER"
+                  : typeof opt.value === "object"
+                    ? opt.value.customRoleId
+                    : opt.value
+              }
+              value={
+                opt.value === "OWNER"
+                  ? "OWNER"
+                  : typeof opt.value === "object"
+                    ? `custom:${opt.value.customRoleId}`
+                    : opt.value
+              }
+              disabled={opt.disabled}
+            >
               {opt.label}
             </option>
           ))}

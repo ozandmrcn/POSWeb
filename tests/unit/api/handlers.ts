@@ -2889,6 +2889,115 @@ export const handlers = [
       createdAt: "2026-01-01T10:00:00.000Z",
     }),
   ),
+  http.get(`${API_BASE}/v1/roles`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      templates: [
+        { key: "MANAGER", name: "Manager", permissions: ["BILLS_READ", "BILLS_CLOSE"] },
+        { key: "CASHIER", name: "Cashier", permissions: ["BILLS_READ"] },
+        { key: "WAITER", name: "Waiter", permissions: ["TABLES_READ"] },
+      ],
+      roles: [
+        {
+          id: "role-custom-1",
+          name: "Shift lead",
+          kind: "custom",
+          template: "MANAGER",
+          memberCount: 2,
+          permissions: ["BILLS_READ", "BILLS_CLOSE", "TABLES_READ"],
+          enforceWorkingHours: false,
+          createdAt: "2026-01-01T09:00:00.000Z",
+          updatedAt: "2026-01-01T09:00:00.000Z",
+        },
+      ],
+    });
+  }),
+  http.post(`${API_BASE}/v1/roles`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      name: string;
+      template?: string | null;
+      permissions?: string[];
+      enforceWorkingHours?: boolean;
+    };
+    return HttpResponse.json(
+      {
+        id: "role-custom-new",
+        name: body.name,
+        kind: "custom",
+        template: body.template ?? null,
+        memberCount: 0,
+        permissions: body.permissions ?? [],
+        enforceWorkingHours: body.enforceWorkingHours ?? false,
+        createdAt: "2026-01-01T12:00:00.000Z",
+        updatedAt: "2026-01-01T12:00:00.000Z",
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch(`${API_BASE}/v1/roles/:roleId`, async ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      name?: string | null;
+      permissions?: string[] | null;
+      enforceWorkingHours?: boolean | null;
+    };
+    return HttpResponse.json({
+      id: params.roleId,
+      name: body.name ?? "Shift lead",
+      kind: "custom",
+      template: "MANAGER",
+      memberCount: 2,
+      permissions: body.permissions ?? [],
+      enforceWorkingHours: body.enforceWorkingHours ?? false,
+      createdAt: "2026-01-01T09:00:00.000Z",
+      updatedAt: "2026-01-01T12:00:00.000Z",
+    });
+  }),
+  http.delete(`${API_BASE}/v1/roles/:roleId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.get(`${API_BASE}/v1/profile-avatars`, ({ request }) => {
     if (!request.headers.get("Authorization"))
       return HttpResponse.json(
