@@ -51,7 +51,7 @@ function menuImage(menu: QrMenu): string | null {
     : null;
 }
 
-const FALLBACK_QR_SIZE = 320;
+const FALLBACK_QR_SIZE = 480;
 
 function GeneratedQrCode({
   menuUrl,
@@ -83,6 +83,10 @@ function GeneratedQrCode({
         );
         svg.setAttribute("width", "100%");
         svg.setAttribute("height", "100%");
+        svg.setAttribute(
+          "viewBox",
+          `0 0 ${FALLBACK_QR_SIZE} ${FALLBACK_QR_SIZE}`,
+        );
         svg.setAttribute("aria-hidden", "true");
         boxRef.current?.replaceChildren(svg);
       })
@@ -107,7 +111,7 @@ function GeneratedQrCode({
       ref={boxRef}
       role="img"
       aria-label={alt}
-      className="qr-menu-print-image mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white p-2"
+      className="qr-menu-print-image mx-auto mt-4 aspect-square size-48 rounded-2xl border bg-white p-1"
     />
   );
 }
@@ -464,10 +468,10 @@ export function QrMenusPageContent() {
                   <Image
                     src={image}
                     alt={t("qrAlt", { name: menu.name })}
-                    width={160}
-                    height={160}
+                    width={192}
+                    height={192}
                     unoptimized
-                    className="qr-menu-print-image mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white object-contain p-2"
+                    className="qr-menu-print-image mx-auto mt-4 aspect-square size-48 rounded-2xl border bg-white object-contain p-1"
                   />
                 ) : (
                   <GeneratedQrCode
@@ -491,9 +495,11 @@ export function QrMenusPageContent() {
                 >
                   {menu.menuPath}
                 </a>
-                <p className="text-sm text-muted-foreground">
-                  {t("productCount", { count: menu.productIds.length })}
-                </p>
+                {(canWrite || menu.productIds.length > 0) && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("productCount", { count: menu.productIds.length })}
+                  </p>
+                )}
                 {/* Two columns on a 320 px phone are narrower than the longest
                     Turkish label, so the labels may wrap to a second line. */}
                 <div className="qr-menu-print-controls mt-4 grid grid-cols-2 gap-2 *:h-auto *:min-h-11 *:min-w-0 *:py-1.5 *:whitespace-normal print:hidden">
