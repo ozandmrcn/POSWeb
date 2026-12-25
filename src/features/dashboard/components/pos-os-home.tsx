@@ -61,7 +61,6 @@ type AppDefinition = {
     | "reports"
     | "analytics"
     | "staff"
-    | "staffWorkspace"
     | "stock"
     | "qrMenus"
     | "profile"
@@ -75,7 +74,6 @@ type AppDefinition = {
     | "/reports"
     | "/analytics"
     | "/staff"
-    | "/staff-workspace"
     | "/stock"
     | "/qr-menus"
     | "/printers"
@@ -117,12 +115,6 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/staff",
     icon: ContactRound,
     tone: "bg-accent text-accent-foreground",
-  },
-  {
-    key: "staffWorkspace",
-    href: "/staff-workspace",
-    icon: LayoutGrid,
-    tone: "bg-primary/15 text-primary",
   },
   {
     key: "stock",
@@ -279,8 +271,6 @@ export function PosOsHome() {
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
-    if (app.key === "staffWorkspace")
-      return role === "CASHIER" || role === "WAITER";
     if (app.key === "tables") return mayUser(me.data, "TABLES_READ");
     if (app.key === "menu") return mayUser(me.data, "CATALOG_READ");
     if (app.key === "stock")

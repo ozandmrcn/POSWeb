@@ -23,7 +23,6 @@ import {
   PackageSearch,
   QrCode,
   Settings2,
-  UserRound as StaffWorkspaceIcon,
   CreditCard,
   BellRing,
   TestTube2,
@@ -69,7 +68,6 @@ const DOCK_ITEMS: NavItem[] = [
 const NAVBAR_APP_ITEMS: NavItem[] = [
   ...DOCK_ITEMS.filter((item) => item.key !== "dashboard"),
   { key: "staff", href: "/staff", icon: ContactRound },
-  { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
   { key: "stock", href: "/stock", icon: PackageSearch },
   { key: "qrMenus", href: "/qr-menus", icon: QrCode },
   { key: "requests", href: "/requests", icon: BellRing },
@@ -184,10 +182,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     .filter((item) => {
       if (item.key === "staff" || item.key === "subscription")
         return me.data?.userRole === "OWNER";
-      if (item.key === "staffWorkspace")
-        return (
-          me.data?.userRole === "CASHIER" || me.data?.userRole === "WAITER"
-        );
       if (item.key === "tables") return mayUser(me.data, "TABLES_READ");
       if (item.key === "menu") return mayUser(me.data, "CATALOG_READ");
       if (item.key === "stock") return mayUser(me.data, "STOCK_READ");

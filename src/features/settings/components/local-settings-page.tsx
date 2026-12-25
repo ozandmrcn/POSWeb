@@ -16,7 +16,6 @@ import {
   Check,
   CreditCard,
   FileText,
-  LayoutGrid,
   PackageSearch,
   Percent,
   QrCode,
@@ -52,7 +51,6 @@ const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "menu", icon: UtensilsCrossed },
   { key: "reports", icon: ChartNoAxesCombined },
   { key: "staff", icon: ContactRound },
-  { key: "staffWorkspace", icon: LayoutGrid },
   { key: "stock", icon: PackageSearch },
   { key: "qrMenus", icon: QrCode },
   { key: "requests", icon: BellRing },
@@ -84,8 +82,6 @@ export function LocalSettingsPage() {
   function canUseApp(key: LauncherApp) {
     const role = me.data?.userRole;
     if (key === "staff" || key === "subscription") return role === "OWNER";
-    if (key === "staffWorkspace")
-      return role === "CASHIER" || role === "WAITER";
     if (key === "tables") return mayUser(me.data, "TABLES_READ");
     if (key === "menu") return mayUser(me.data, "CATALOG_READ");
     if (key === "stock") return mayUser(me.data, "STOCK_READ");

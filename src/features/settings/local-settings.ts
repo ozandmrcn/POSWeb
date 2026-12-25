@@ -15,7 +15,6 @@ export type LauncherApp =
   | "menu"
   | "reports"
   | "staff"
-  | "staffWorkspace"
   | "stock"
   | "qrMenus"
   | "requests"
@@ -119,7 +118,6 @@ function isLauncherApp(value: string): value is LauncherApp {
     "menu",
     "reports",
     "staff",
-    "staffWorkspace",
     "stock",
     "qrMenus",
     "requests",
