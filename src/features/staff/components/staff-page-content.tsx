@@ -167,7 +167,10 @@ export function StaffPageContent() {
     );
   }
 
-  const staff = list.data?.data ?? [];
+  // Active members first; the server's order is kept within each group.
+  const staff = [...(list.data?.data ?? [])].sort(
+    (a, b) => Number(b.isActive) - Number(a.isActive),
+  );
   const confirmMember = staff.find(
     (member) => member.id === (deactivateConfirmId ?? reactivateConfirmId),
   );
