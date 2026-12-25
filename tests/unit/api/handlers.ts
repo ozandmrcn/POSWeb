@@ -2154,6 +2154,94 @@ export const handlers = [
       });
     },
   ),
+  /*
+   * Tip endpoints (Web PLAN 23.1). Both need an Idempotency-Key and accept
+   * If-Match; the add returns the tip, the void returns the updated bill.
+   */
+  http.post(
+    `${API_BASE}/v1/bills/:billId/tips`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        amountKurus?: number;
+        method?: string;
+      };
+      return HttpResponse.json({
+        id: "tip-new",
+        billId: params.billId,
+        amountKurus: body.amountKurus ?? 0,
+        method: body.method ?? "CASH",
+        createdAt: "2026-01-01T11:30:00.000Z",
+      });
+    },
+  ),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/tips/:tipId/void`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        reason?: string;
+      };
+      return HttpResponse.json({
+        id: params.billId,
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 3,
+        items: [],
+        subtotalKurus: 0,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [],
+        tips: [
+          {
+            id: params.tipId,
+            billId: params.billId,
+            amountKurus: 500,
+            method: "CASH",
+            voidedAt: "2026-01-01T11:35:00.000Z",
+            voidReason: body.reason ?? null,
+          },
+        ],
+        tipTotalKurus: 0,
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 0,
+        totalKurus: 0,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:35:00.000Z",
+      });
+    },
+  ),
   http.post(`${API_BASE}/v1/bills/:billId/payments`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(
