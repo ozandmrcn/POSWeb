@@ -1,14 +1,19 @@
 /*
  * Swiping between the pages of the dashboard launcher. The pages follow the
- * pointer, and the page only changes when it was pulled far enough; anything
- * shorter springs back. Past the first and last page the pull resists.
+ * pointer; the page changes after a quick flick or a long enough slow pull, and
+ * anything else springs back. Past the first and last page the pull resists.
  */
 "use client";
 
 import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
-/** Share of the page width that turns the page on release. */
-export const PAGE_TURN_SHARE = 0.4;
+/** Share of the page width that turns the page on a slow release. */
+export const PAGE_TURN_SHARE = 0.2;
+/** A flick turns the page: this much travel within this much time. */
+const FLICK_DISTANCE = 30;
+const FLICK_MS = 300;
+/** A thumb moves in an arc: how much steeper than level still counts. */
+const SLOPE = 1.5;
 /** Travel before a press counts as a swipe and not as a tap or a scroll. */
 const SWIPE_START = 8;
 
@@ -23,7 +28,7 @@ export function usePageSwipe({
 }) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const press = useRef<{ x: number; y: number } | null>(null);
+  const press = useRef<{ x: number; y: number; at: number } | null>(null);
   const swiped = useRef(false);
 
   const release = () => {
@@ -39,7 +44,7 @@ export function usePageSwipe({
       onPointerDown: (event: PointerEvent) => {
         swiped.current = false;
         if (pageCount < 2 || event.button !== 0) return;
-        press.current = { x: event.clientX, y: event.clientY };
+        press.current = { x: event.clientX, y: event.clientY, at: Date.now() };
       },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
         if (!press.current) return;
@@ -47,8 +52,9 @@ export function usePageSwipe({
         if (!swiped.current) {
           const dy = Math.abs(event.clientY - press.current.y);
           // A vertical start belongs to the page scroll.
-          if (dy > SWIPE_START && dy > Math.abs(dx)) press.current = null;
-          if (Math.abs(dx) < SWIPE_START || Math.abs(dx) <= dy) return;
+          const reach = Math.abs(dx) * SLOPE;
+          if (dy > SWIPE_START && dy > reach) press.current = null;
+          if (Math.abs(dx) < SWIPE_START || dy > reach) return;
           swiped.current = true;
           setDragging(true);
           event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -61,8 +67,12 @@ export function usePageSwipe({
         if (!press.current) return;
         const dx = event.clientX - press.current.x;
         const width = event.currentTarget.clientWidth;
+        const flicked =
+          Math.abs(dx) >= FLICK_DISTANCE &&
+          Date.now() - press.current.at <= FLICK_MS;
         release();
-        if (!swiped.current || Math.abs(dx) < width * PAGE_TURN_SHARE) return;
+        const pulled = Math.abs(dx) >= width * PAGE_TURN_SHARE;
+        if (!swiped.current || (!flicked && !pulled)) return;
         const next = page + (dx < 0 ? 1 : -1);
         if (next >= 0 && next < pageCount) onPageChange(next);
       },
