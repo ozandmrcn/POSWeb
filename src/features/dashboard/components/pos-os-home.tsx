@@ -31,6 +31,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { InstallAppBanner } from "@/features/settings/components/install-app-banner";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { mayUser } from "@/features/permissions/may-user";
@@ -434,6 +435,7 @@ export function PosOsHome() {
             </div>
           </div>
         </header>
+        <InstallAppBanner />
         <div className="grid grid-cols-1 min-w-0 flex-1 gap-5 md:min-h-0 md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] md:max-lg:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <section
             aria-labelledby="pos-apps-title"

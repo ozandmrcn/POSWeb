@@ -10,7 +10,7 @@
  */
 
 // v1 also stored pages; the new name makes `activate` delete that cache.
-const CACHE_NAME = "posweb-static-v2";
+const CACHE_NAME = "posweb-static-v3";
 const STATIC_ASSETS = ["/manifest.webmanifest", "/offline.html"];
 
 self.addEventListener("install", (event) => {
@@ -72,6 +72,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // The manifest describes the installed app, so a new version must reach it:
+  // network first, the stored copy only when offline.
+  if (url.pathname === "/manifest.webmanifest") {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
+
   // Never cache authenticated pages (they have dynamic content)
   // The app shell pages are served with no-store or dynamic rendering
   // For static assets (icons, manifest, fonts), use cache-first
@@ -79,9 +86,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".png") ||
     url.pathname.endsWith(".svg") ||
     url.pathname.endsWith(".ico") ||
-    url.pathname.endsWith(".woff2") ||
-    url.pathname.endsWith(".webmanifest") ||
-    url.pathname === "/manifest.webmanifest";
+    url.pathname.endsWith(".woff2");
 
   if (isStaticAsset) {
     event.respondWith(

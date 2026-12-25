@@ -7,6 +7,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePwaInstall } from "@/features/settings/hooks/use-pwa-install";
+import { resetPwaInstallForTests } from "@/features/settings/pwa-install-store";
 
 function stubMatchMedia(matches: Record<string, boolean>) {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -36,6 +37,7 @@ function fireBeforeInstallPrompt() {
 }
 
 afterEach(() => {
+  resetPwaInstallForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -90,5 +92,11 @@ describe("usePwaInstall", () => {
     expect(result.current.showIOSGuidance).toBe(true);
     act(() => result.current.dismissIOSGuidance());
     expect(result.current.showIOSGuidance).toBe(false);
+  });
+
+  it("keeps a prompt that fired before any button was on screen", () => {
+    fireBeforeInstallPrompt();
+    const { result } = renderHook(() => usePwaInstall());
+    expect(result.current.canPrompt).toBe(true);
   });
 });

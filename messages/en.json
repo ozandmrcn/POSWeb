@@ -584,7 +584,7 @@
     },
     "toggleLabel": "Toggle {app} application",
     "authorityNote": "To reset these preferences, clear this site's cookies. Hiding an application never removes backend access or changes server data.",
-    "installAppLabel": "Install app",
+    "installAppLabel": "Download the app",
     "installAppAvailable": "Installable",
     "installAppDescription": "Add POSWeb to your home screen for quick access and a native app experience.",
     "installAppIosTitle": "Install on iOS",

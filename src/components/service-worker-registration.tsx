@@ -9,6 +9,8 @@
 "use client";
 
 import { useEffect } from "react";
+// Imported here so the install prompt is caught on the first page load.
+import "@/features/settings/pwa-install-store";
 
 export function ServiceWorkerRegistration() {
   useEffect(() => {

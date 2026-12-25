@@ -3448,6 +3448,9 @@ manifest, splash/install UX, and offline-shell polish.
     `public/offline.html`, `sw.js` navigation fallback, and
     `tests/unit/features/settings/use-pwa-install.test.tsx` (idle/promptable/installed/iOS).
     Unit tests written, not run; no e2e yet.
+  - 2026-12-25 fix: the prompt fired before the settings page existed, so the button stayed disabled.
+    It is now captured from the root layout and the launcher shows "Download the app". The service
+    worker fetches the manifest from the network first. Tests written, not run.
 
 - [x] 28.4 Document HTTPS testing setup (Tailscale Serve / production) & verify installability.
   - Add a short note in `docs/` (or README) explaining how to expose the local dev server over HTTPS

@@ -6,12 +6,16 @@
  * "Share → Add to Home Screen" fallback. The hook only decides what to show;
  * it never stores tokens or tenant data.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import {
+  getDeferredPrompt,
+  getIsInstalled,
+  setDeferredPrompt,
+  subscribePwaInstall,
+} from "../pwa-install-store";
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
+const getIsIOS = () =>
+  /iPad|iPhone|iPod/.test(navigator.userAgent) && !("MSStream" in window);
 
 export interface UsePwaInstallResult {
   status: "idle" | "promptable" | "installed";
@@ -24,35 +28,23 @@ export interface UsePwaInstallResult {
 }
 
 export function usePwaInstall(): UsePwaInstallResult {
-  const [deferredPrompt, setDeferredPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      window.matchMedia("(display-mode: standalone)").matches,
+  // The server renders "nothing to install"; the browser's answer follows.
+  const deferredPrompt = useSyncExternalStore(
+    subscribePwaInstall,
+    getDeferredPrompt,
+    () => null,
+  );
+  const isInstalled = useSyncExternalStore(
+    subscribePwaInstall,
+    getIsInstalled,
+    () => false,
+  );
+  const isIOS = useSyncExternalStore(
+    subscribePwaInstall,
+    getIsIOS,
+    () => false,
   );
   const [showIOSGuidance, setShowIOSGuidance] = useState(false);
-  const isIOS =
-    typeof window !== "undefined" &&
-    /iPad|iPhone|iPod/.test(navigator.userAgent) &&
-    !("MSStream" in window);
-
-  useEffect(() => {
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
-    };
-    const onInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-    };
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onInstalled);
-    return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
 
   const prompt = useCallback(async (): Promise<
     "accepted" | "dismissed" | null
