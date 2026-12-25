@@ -3233,7 +3233,7 @@ Support the built-in `MANAGER` role across role routing, invites, and staff mana
 owner-only UI to create, edit, and delete custom roles starting from a chosen template. Depends on
 Backend Phase 27.
 
-- [ ] 26.1 Sync OpenAPI types, `MANAGER` role labels/routing, and role hooks.
+- [x] 26.1 Sync OpenAPI types, `MANAGER` role labels/routing, and role hooks.
   - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 27) and run
     `npm run api:types`.
   - Add `MANAGER` to `en`/`tr` role labels ("Manager" / "Müdür"), `pos-route-guard.tsx`
@@ -3244,7 +3244,7 @@ Backend Phase 27.
     `useUpdateRole`, `useDeleteRole`.
   - Add MSW handlers and unit tests for all hooks and `MANAGER` route guards.
 
-- [ ] 26.2 Add custom role creation and editing UI in Staff / Roles (`OWNER`-only).
+- [x] 26.2 Add custom role creation and editing UI in Staff / Roles (`OWNER`-only).
   - Add a **Roles** section/tab inside `/staff` (visible only to `OWNER`, disabled when read-only):
     - Lists built-in roles (`MANAGER`, `CASHIER`, `WAITER`) with their editable permissions and all
       custom roles with name, base template badge, and active member count.
