@@ -9,7 +9,8 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/client";
 import type { Bill } from "@/lib/api/types";
 import { getOrderDetailPath } from "../get-order-detail-path";
+import { isTableNumber } from "../table-title";
 import {
   ORDER_PHASES,
   ordersByPhase,
@@ -88,6 +90,8 @@ export function OrdersPageContent() {
   const readOnly = me.data?.businessStatus !== "ACTIVE";
   const [phase, setPhase] = useState<OrderPhase | "ALL">("ALL");
   const [error, setError] = useState<string | null>(null);
+  // A notification links here as `?order={billId}`.
+  const focusedId = useSearchParams()?.get("order") ?? null;
 
   const orders = useOpenOrders({ businessId, enabled: signedIn && canRead });
   const tables = useListTables({
@@ -171,6 +175,7 @@ export function OrdersPageContent() {
           <OrderCard
             key={bill.id}
             bill={bill}
+            focused={bill.id === focusedId}
             tableName={joinTableNames(billTableIds(bill), tableNames)}
             asOf={orders.dataUpdatedAt}
             canAdvance={canAdvance && !readOnly}
@@ -204,6 +209,13 @@ export function OrdersPageContent() {
 
       {error && <Banner variant="error" title={error} />}
 
+      {focusedId &&
+        orders.data &&
+        !orders.isFetching &&
+        !all.some((bill) => bill.id === focusedId) && (
+          <Banner variant="warning" title={t("orderGone")} />
+        )}
+
       <div
         role="group"
         aria-label={t("filterLabel")}
@@ -235,6 +247,7 @@ export function OrdersPageContent() {
 
 function OrderCard({
   bill,
+  focused,
   tableName,
   asOf,
   canAdvance,
@@ -243,6 +256,8 @@ function OrderCard({
   onAdvance,
 }: {
   bill: Bill;
+  /** The order a notification pointed at. */
+  focused: boolean;
   /** Null for a sale without a table, or while the names are unknown. */
   tableName: string | null;
   /** When the bill's `openDurationSeconds` was received (epoch ms). */
@@ -253,9 +268,15 @@ function OrderCard({
   onAdvance: (target: OrderPhase) => void;
 }) {
   const t = useTranslations("OrdersPage");
+  const card = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (focused) card.current?.scrollIntoView?.({ block: "center" });
+  }, [focused]);
   const hasTable = billTableIds(bill).length > 0;
   const title = hasTable
-    ? (tableName ?? t("table"))
+    ? tableName && isTableNumber(tableName)
+      ? t("numberedTable", { name: tableName })
+      : (tableName ?? t("table"))
     : saleName(
         bill,
         t(saleTypeOf(bill) === "TAKEAWAY" ? "takeaway" : "counter"),
@@ -264,7 +285,14 @@ function OrderCard({
   const items = itemSummary(bill.items);
 
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm">
+    <li
+      ref={card}
+      aria-current={focused || undefined}
+      className={cn(
+        "flex min-w-0 flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm",
+        focused && "border-primary ring-2 ring-primary",
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold break-words">{title}</h2>

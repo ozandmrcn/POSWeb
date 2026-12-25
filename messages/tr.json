@@ -259,6 +259,7 @@
         "table": "Bir masa",
         "sale": "Tezgah veya paket siparişi",
         "body": "{name}",
+        "numberedTable": "Masa {name}",
         "phase": {
           "NEW": "Yeni sipariş",
           "PREPARING": "Sipariş hazırlanıyor",
@@ -2646,6 +2647,8 @@
     "openCalendar": "Takvimden seç: {field}"
   },
   "OrdersPage": {
+    "numberedTable": "Masa {name}",
+    "orderGone": "Bu sipariş artık açık değil.",
     "title": "Siparişler",
     "body": "Açık siparişleri yeni alınandan servis edilene kadar izleyin. En uzun bekleyen en başta.",
     "loading": "Siparişler yükleniyor…",

@@ -24,6 +24,11 @@ import { ApiError } from "@/lib/api/client";
 const mockOpenOrders = vi.fn();
 const mockAdvance = { mutateAsync: vi.fn(), isPending: false };
 const mockUseMe = vi.fn();
+let search = "";
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(search),
+}));
 
 vi.mock("@/features/orders/use-orders", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/orders/use-orders")>()),
@@ -105,6 +110,7 @@ function renderWith(locale: "en" | "tr") {
 const ALL = ["ORDERS_READ", "ORDERS_UPDATE", "TABLES_READ"];
 
 beforeEach(() => {
+  search = "";
   mockAdvance.mutateAsync.mockReset().mockResolvedValue({});
   asUser(ALL);
   withBills(makeBill());
@@ -120,6 +126,31 @@ describe("OrdersPageContent", () => {
     expect(
       screen.getByRole("link", { name: "Order detail" }).getAttribute("href"),
     ).toBe("/tables/table-abc/order");
+  });
+
+  it("marks the order a notification points at", () => {
+    search = "order=bill-2";
+    withBills(makeBill(), makeBill({ id: "bill-2" }));
+    renderWith("en");
+
+    const marked = screen
+      .getAllByRole("listitem")
+      .filter((card) => card.getAttribute("aria-current"));
+    expect(marked).toHaveLength(1);
+  });
+
+  it("says when the linked order is no longer open", () => {
+    search = "order=gone";
+    renderWith("en");
+
+    expect(screen.getByText("This order is no longer open.")).toBeTruthy();
+  });
+
+  it("puts the word Table before a bare number", () => {
+    renderWith("tr");
+    expect(
+      screen.queryByRole("heading", { name: "Masa Terrace 4" }),
+    ).toBeNull();
   });
 
   it("lists the longest waiting first and filters by phase", () => {

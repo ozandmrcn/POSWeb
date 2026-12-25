@@ -4,6 +4,7 @@
  * Metadata is localized through the same messages namespace as the heading.
  */
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { OrdersPageContent } from "@/features/orders/components/orders-page-content";
 
@@ -18,5 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function OrdersPage() {
-  return <OrdersPageContent />;
+  // The content reads `?order=`, which is only known per request.
+  return (
+    <Suspense>
+      <OrdersPageContent />
+    </Suspense>
+  );
 }

@@ -259,6 +259,7 @@
         "table": "A table",
         "sale": "Counter or takeaway order",
         "body": "{name}",
+        "numberedTable": "Table {name}",
         "phase": {
           "NEW": "New order",
           "PREPARING": "Order is being prepared",
@@ -2646,6 +2647,8 @@
     "openCalendar": "Choose from calendar: {field}"
   },
   "OrdersPage": {
+    "numberedTable": "Table {name}",
+    "orderGone": "This order is no longer open.",
     "title": "Orders",
     "body": "Follow every open order from new to served. The longest waiting one comes first.",
     "loading": "Loading orders…",

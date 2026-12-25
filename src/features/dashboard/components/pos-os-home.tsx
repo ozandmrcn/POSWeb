@@ -43,7 +43,8 @@ import {
   subscribeDashboardNotifications,
 } from "@/features/requests/notifications";
 import { NotificationRow } from "@/features/requests/components/notification-row";
-import { orderDetailPath } from "@/features/orders/get-order-detail-path";
+import { orderListPath } from "@/features/orders/get-order-detail-path";
+import { isTableNumber } from "@/features/orders/table-title";
 import { usePageSwipe } from "@/features/dashboard/use-page-swipe";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import {
@@ -337,8 +338,10 @@ export function PosOsHome() {
     return {
       id: notification.id,
       title: t(`notifications.order.phase.${order.phase}`),
-      body: t("notifications.order.body", { name }),
-      href: orderDetailPath(order.billId, order.tableId),
+      body: isTableNumber(name)
+        ? t("notifications.order.numberedTable", { name })
+        : name,
+      href: orderListPath(order.billId),
     };
   });
 
