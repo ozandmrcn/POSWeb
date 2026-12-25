@@ -694,3 +694,116 @@ describe("TablesPageContent table cards", () => {
     expect(await screen.findByDisplayValue("Table 2")).toBeTruthy();
   });
 });
+
+describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
+  const reorderTable = (
+    id: string,
+    group?: { id: string; tableIds: string[] },
+  ) => ({
+    id,
+    name:
+      id === "table-1" ? "Table 1" : id === "table-2" ? "Table 2" : "Table 3",
+    seats: 2,
+    isActive: true,
+    sortOrder: Number(id.slice(-1)) - 1,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+    ...(group ? { group } : {}),
+  });
+
+  it("saves the full ordered list, expanding a linked group", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          reorderTable("table-1"),
+          reorderTable("table-2", {
+            id: "group-1",
+            tableIds: ["table-2", "table-3"],
+          }),
+          reorderTable("table-3"),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+    let payload: { tableIds?: string[] } | undefined;
+    server.use(
+      http.put(`${API_BASE}/v1/tables/order`, async ({ request }) => {
+        payload = (await request.json()) as { tableIds?: string[] };
+        return HttpResponse.json({
+          data: (payload?.tableIds ?? []).map((id, index) => ({
+            id,
+            name: id,
+            seats: 2,
+            isActive: true,
+            sortOrder: index,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          })),
+        });
+      }),
+    );
+
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 down" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save order" }));
+
+    await waitFor(() =>
+      expect(payload?.tableIds).toEqual(["table-2", "table-3", "table-1"]),
+    );
+    expect(screen.queryByRole("button", { name: "Save order" })).toBeNull();
+  });
+
+  it("cancels back to the API order and keeps the full list on save", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          reorderTable("table-1"),
+          reorderTable("table-2"),
+          reorderTable("table-3"),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+    const payloads: string[][] = [];
+    server.use(
+      http.put(`${API_BASE}/v1/tables/order`, async ({ request }) => {
+        const body = (await request.json()) as { tableIds?: string[] };
+        payloads.push(body.tableIds ?? []);
+        return HttpResponse.json({
+          data: (body.tableIds ?? []).map((id, index) => ({
+            id,
+            name: id,
+            seats: 2,
+            isActive: true,
+            sortOrder: index,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          })),
+        });
+      }),
+    );
+
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move Table 1 down" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(payloads).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save order" }));
+    await waitFor(() =>
+      expect(payloads).toEqual([["table-1", "table-2", "table-3"]]),
+    );
+  });
+});
