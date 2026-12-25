@@ -3275,7 +3275,7 @@ Add "Copy code" export buttons and "Paste code" import flows (with preview befor
 Tables, Table Areas, Categories, and Products, using the backend share-code endpoints. Depends on
 Backend Phase 28.
 
-- [ ] 27.1 Sync OpenAPI types and add share-code hooks.
+- [x] 27.1 Sync OpenAPI types and add share-code hooks.
   - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 28) and run
     `npm run api:types`.
   - Add hooks in `src/features/share-codes/hooks/`: `useExportShareCode`, `usePreviewShareCode`,
@@ -3284,7 +3284,7 @@ Backend Phase 28.
   - Add MSW handlers and unit tests (success, `INVALID_SHARE_CODE`, `SHARE_CODE_KIND_MISMATCH`,
     `403`).
 
-- [ ] 27.2 Build reusable `ShareCodeExportButton` and `ShareCodeImportDialog` components.
+- [x] 27.2 Build reusable `ShareCodeExportButton` and `ShareCodeImportDialog` components.
   - `ShareCodeExportButton`: requests the code from `POST /v1/share-codes/export`, copies it to
     the clipboard (with a visible read-only code box fallback if clipboard permission is denied), and
     shows clear success/error feedback.
@@ -3301,6 +3301,9 @@ Backend Phase 28.
 
 - [ ] 27.3 Wire export/import into Tables, Table Areas, Categories, and Products screens.
   - `/tables`: "Copy code" action + "Paste code" inside the **Add table** dialog/header (`tables-`).
+    DONE in a48d1a4: header shows `ShareCodeExportButton kind="tables"` + `Paste code` trigger that
+    opens `ShareCodeImportDialog expectedKind="tables"`, invalidating `["business",id,"tables"]`.
+  - `/tables` area settings, `/menu` categories/products, and `stations-`/`roles-` remain.
   - `/tables` area settings: "Copy code" + "Paste code" (`areas-`).
   - `/menu`: "Copy code" + "Paste code" for categories (`categories-`) and products (`products-`).
   - Respect read-only subscription state and each entity's read/write permissions.
