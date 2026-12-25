@@ -72,7 +72,7 @@ export function PublicQrMenuPageContent({ qrMenuId }: { qrMenuId: string }) {
   return (
     <main className="min-h-dvh bg-background pt-cutout px-cutout text-foreground">
       <div className="mx-auto w-full max-w-md px-4 pb-10 pt-4 sm:max-w-2xl sm:px-6 sm:pt-8">
-        <header className="relative overflow-hidden rounded-[2rem] bg-primary px-5 pb-6 pt-4 text-primary-foreground shadow-xl shadow-primary/15 sm:px-8 sm:pb-8">
+        <header className="relative overflow-hidden rounded-[2rem] bg-primary px-5 pb-6 pt-4 text-primary-foreground sm:px-8 sm:pb-8">
           <div className="absolute -right-16 -top-20 size-48 rounded-full bg-white/10" />
           <div className="relative flex items-center justify-between">
             <div className="grid size-11 place-items-center rounded-2xl bg-white/15">
