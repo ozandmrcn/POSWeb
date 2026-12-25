@@ -3095,7 +3095,12 @@ Add a dedicated `/orders` workspace (default `OWNER` and `CASHIER`, gated by `OR
 `/tables/{tableId}/order`. Prepare the deep-link foundation for future cashier notifications without
 building the notification UI/delivery flow yet. Depends on Backend Phase 23.
 
-- [ ] 22.1 Sync OpenAPI types, permissions, and add order-phase hook.
+- [x] 22.1 Sync OpenAPI types, permissions, and add order-phase hook.
+  - Review and rework (2026-12-25, owner-requested), covering 22.1 to 22.4: phase labels rendered as raw
+    keys, cards showed a table id fragment, refusals were silent and left a stale version, the detail link
+    dropped the locale, the launcher ignored `ORDERS_READ`, and the Turkish counter label said "kitchen".
+    Added the missing hook test. Typecheck, lint, i18n parity pass; `format:check` flags only
+    `schema.d.ts`. Tests written, not run; no browser or live-backend check.
   - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 23) and run
     `npm run api:types`.
   - Surface `ORDERS_READ` and `ORDERS_UPDATE` in permission helpers, `pos-route-guard.tsx`

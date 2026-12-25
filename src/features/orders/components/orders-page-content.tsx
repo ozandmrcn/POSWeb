@@ -1,26 +1,31 @@
 /*
- * Live order tracking (Web PLAN 22.2). Lists every open bill, groups it by
- * order phase, and advances a bill to the next phase when the user holds
- * ORDERS_UPDATE. Read-only subscriptions show a banner and disable the action;
- * the backend still enforces the permission on every request. Detail links use
- * getOrderDetailPath so the /orders screen and future notifications share one
- * route.
+ * Live order tracking (Web PLAN 22.2). Lists every open bill, longest waiting
+ * first, filtered by order phase, and advances a bill to the next phase when
+ * the user holds ORDERS_UPDATE. A card names its tables (a bill only carries
+ * ids) and shows what was ordered. Read-only subscriptions show a banner and
+ * disable the action; the backend still checks every request, and a refusal is
+ * explained while the hook reloads the list. Detail links use
+ * getOrderDetailPath so this screen and future notifications share one route.
  */
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { LiveDuration } from "@/components/live-duration";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { mayUser } from "@/features/permissions/may-user";
-import { billTableIds } from "@/features/bills/bill-display";
+import { billTableIds, joinTableNames } from "@/features/bills/bill-display";
 import { formatMoney } from "@/lib/money";
-import { formatDuration } from "@/lib/duration";
+import { cn } from "@/lib/utils";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useUpdateBillOrderPhase } from "@/features/bills/hooks/use-update-bill-order-phase";
+import { saleName, saleTypeOf } from "@/features/tables/order-target";
+import { useListTables } from "@/features/tables/hooks/use-list-tables";
+import { Link } from "@/i18n/navigation";
+import { ApiError } from "@/lib/api/client";
 import type { Bill } from "@/lib/api/types";
 import { getOrderDetailPath } from "../get-order-detail-path";
 import {
@@ -38,12 +43,37 @@ const NEXT_PHASE: Record<OrderPhase, OrderPhase | null> = {
   SERVED: null,
 };
 
-const NEXT_KEY: Record<OrderPhase, string> = {
-  OPEN_ORDER: "advanceToPreparing",
-  PREPARING: "advanceToReady",
-  READY: "advanceToServed",
-  SERVED: "served",
-};
+const NEXT_KEY = {
+  PREPARING: "advanceToPreparing",
+  READY: "advanceToReady",
+  SERVED: "advanceToServed",
+} as const;
+
+/** Why the server refused to advance an order (`OrdersPage` keys). */
+function advanceErrorKey(error: unknown) {
+  if (!(error instanceof ApiError)) return "advanceError" as const;
+  if (error.code === "VERSION_CONFLICT") return "versionConflict" as const;
+  if (error.code === "BILL_NOT_OPEN") return "billNotOpen" as const;
+  return error.status === 403
+    ? ("advanceDenied" as const)
+    : ("advanceError" as const);
+}
+
+/** "2× Tea, 1× Cake": the same product on several lines counts once. */
+function itemSummary(items: Bill["items"]) {
+  const quantities = new Map<string, number>();
+  for (const item of items)
+    quantities.set(
+      item.productName,
+      (quantities.get(item.productName) ?? 0) + item.quantity,
+    );
+  return {
+    count: [...quantities.values()].reduce((sum, value) => sum + value, 0),
+    text: [...quantities]
+      .map(([name, quantity]) => `${quantity}× ${name}`)
+      .join(", "),
+  };
+}
 
 export function OrdersPageContent() {
   const t = useTranslations("OrdersPage");
@@ -57,42 +87,59 @@ export function OrdersPageContent() {
   const canAdvance = mayUser(me.data, "ORDERS_UPDATE");
   const readOnly = me.data?.businessStatus !== "ACTIVE";
   const [phase, setPhase] = useState<OrderPhase | "ALL">("ALL");
+  const [error, setError] = useState<string | null>(null);
 
   const orders = useOpenOrders({ businessId, enabled: signedIn && canRead });
+  const tables = useListTables({
+    businessId,
+    enabled: signedIn && canRead && mayUser(me.data, "TABLES_READ"),
+    limit: "all",
+  });
   const advance = useUpdateBillOrderPhase({ businessId });
 
-  const grouped = useMemo(
-    () => ordersByPhase(orders.data?.data ?? []),
+  const tableNames = useMemo(
+    () =>
+      new Map((tables.data?.data ?? []).map((table) => [table.id, table.name])),
+    [tables.data],
+  );
+  const all = useMemo(
+    () =>
+      [...(orders.data?.data ?? [])].sort(
+        (a, b) => Date.parse(a.openedAt) - Date.parse(b.openedAt),
+      ),
     [orders.data],
   );
-  const counts = useMemo(() => {
-    const all = orders.data?.data ?? [];
-    return {
-      ALL: all.length,
-      ...ORDER_PHASES.reduce<Record<OrderPhase, number>>(
-        (acc, value) => {
-          acc[value] = grouped[value].length;
-          return acc;
-        },
-        {} as Record<OrderPhase, number>,
-      ),
-    };
-  }, [orders.data, grouped]);
+  const grouped = useMemo(() => ordersByPhase(all), [all]);
+  const visible = phase === "ALL" ? all : grouped[phase];
 
-  const visible = phase === "ALL" ? (orders.data?.data ?? []) : grouped[phase];
-
-  const handleAdvance = (
-    billId: string,
-    target: OrderPhase,
-    version: number,
-  ) => {
-    void advance
-      .mutateAsync({ billId, orderPhase: target, version })
-      .catch(() => {
-        // The hook invalidates lists and seeds the detail on success; a failure
-        // leaves the server state untouched and the list refetches on next load.
+  const handleAdvance = async (bill: Bill, target: OrderPhase) => {
+    setError(null);
+    try {
+      await advance.mutateAsync({
+        billId: bill.id,
+        orderPhase: target,
+        version: bill.version,
       });
+    } catch (failure) {
+      setError(t(advanceErrorKey(failure)));
+    }
   };
+
+  if (!signedIn || me.isLoading) {
+    return <PosOsLoader label={t("loading")} />;
+  }
+  if (me.isError) {
+    return <Banner variant="error" title={t("loadError")} />;
+  }
+  if (!canRead) {
+    return (
+      <Banner
+        variant="warning"
+        title={t("deniedTitle")}
+        description={t("deniedBody")}
+      />
+    );
+  }
 
   let content;
   if (orders.isLoading) {
@@ -124,10 +171,12 @@ export function OrdersPageContent() {
           <OrderCard
             key={bill.id}
             bill={bill}
+            tableName={joinTableNames(billTableIds(bill), tableNames)}
+            asOf={orders.dataUpdatedAt}
             canAdvance={canAdvance && !readOnly}
             advancing={advance.isPending}
             locale={locale}
-            onAdvance={handleAdvance}
+            onAdvance={(target) => void handleAdvance(bill, target)}
           />
         ))}
       </ul>
@@ -145,13 +194,6 @@ export function OrdersPageContent() {
         </p>
       </header>
 
-      {!canRead && (
-        <Banner
-          variant="warning"
-          title={t("deniedTitle")}
-          description={t("deniedBody")}
-        />
-      )}
       {readOnly && (
         <Banner
           variant="warning"
@@ -160,25 +202,29 @@ export function OrdersPageContent() {
         />
       )}
 
+      {error && <Banner variant="error" title={error} />}
+
       <div
-        role="tablist"
+        role="group"
         aria-label={t("filterLabel")}
-        className="flex gap-2 overflow-x-auto pb-1"
+        className="flex flex-wrap gap-2"
       >
-        <PhaseChip
-          active={phase === "ALL"}
-          count={counts.ALL}
-          onClick={() => setPhase("ALL")}
-          label={t("filterAll")}
-        />
-        {ORDER_PHASES.map((value) => (
-          <PhaseChip
+        {(["ALL", ...ORDER_PHASES] as const).map((value) => (
+          <button
             key={value}
-            active={phase === value}
-            count={counts[value]}
+            type="button"
+            aria-pressed={phase === value}
             onClick={() => setPhase(value)}
-            label={t(phaseLabelKey(value))}
-          />
+            className={cn(
+              "min-h-11 rounded-2xl border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              phase === value
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-foreground",
+            )}
+          >
+            {value === "ALL" ? t("filterAll") : t(phaseLabelKey(value))} (
+            {value === "ALL" ? all.length : grouped[value].length})
+          </button>
         ))}
       </div>
 
@@ -187,96 +233,79 @@ export function OrdersPageContent() {
   );
 }
 
-function PhaseChip({
-  active,
-  count,
-  onClick,
-  label,
-}: {
-  active: boolean;
-  count: number;
-  onClick: () => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className={`touch-target shrink-0 rounded-2xl border px-4 text-sm font-medium ${
-        active
-          ? "bg-primary text-primary-foreground"
-          : "bg-card text-foreground"
-      }`}
-    >
-      {label} ({count})
-    </button>
-  );
-}
-
 function OrderCard({
   bill,
+  tableName,
+  asOf,
   canAdvance,
   advancing,
   locale,
   onAdvance,
 }: {
   bill: Bill;
+  /** Null for a sale without a table, or while the names are unknown. */
+  tableName: string | null;
+  /** When the bill's `openDurationSeconds` was received (epoch ms). */
+  asOf: number;
   canAdvance: boolean;
   advancing: boolean;
   locale: string;
-  onAdvance: (billId: string, target: OrderPhase, version: number) => void;
+  onAdvance: (target: OrderPhase) => void;
 }) {
   const t = useTranslations("OrdersPage");
-  const duration = formatDuration(bill.openDurationSeconds, (key, values) =>
-    t(key, values),
-  );
-  const tableId = billTableIds(bill)[0];
-  const title = tableId
-    ? `#${tableId.slice(0, 8)}`
-    : t(bill.billType === "TAKEAWAY" ? "takeaway" : "counter");
-  const href = getOrderDetailPath(bill);
+  const hasTable = billTableIds(bill).length > 0;
+  const title = hasTable
+    ? (tableName ?? t("table"))
+    : saleName(
+        bill,
+        t(saleTypeOf(bill) === "TAKEAWAY" ? "takeaway" : "counter"),
+      );
   const next = NEXT_PHASE[bill.orderPhase];
+  const items = itemSummary(bill.items);
 
   return (
     <li className="flex min-w-0 flex-col gap-3 rounded-3xl border bg-card p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-lg font-semibold break-words">{title}</p>
-          {duration && (
+          <h2 className="text-lg font-semibold break-words">{title}</h2>
+          {typeof bill.openDurationSeconds === "number" && (
             <p className="text-sm text-muted-foreground">
-              {t("duration", { duration })}
+              {t("openFor")}{" "}
+              <LiveDuration seconds={bill.openDurationSeconds} asOf={asOf} />
             </p>
           )}
         </div>
-        <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary">
+        <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
           {t(phaseLabelKey(bill.orderPhase))}
         </span>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        {t("itemsSummary", { count: bill.items.length })}
-      </p>
-      <p className="text-base font-semibold" data-order-total>
-        {formatMoney(bill.remainingTotalKurus, bill.currency, locale)}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-muted-foreground">
+          {t("itemsSummary", { count: items.count })}
+        </p>
+        <p className="line-clamp-3 text-base break-words">{items.text}</p>
+      </div>
+      <p className="text-lg font-semibold tabular-nums" data-order-total>
+        {formatMoney(bill.totalKurus, bill.currency, locale)}
       </p>
 
       <div className="flex flex-wrap gap-2">
         <Link
-          href={href}
-          className="touch-target inline-flex items-center justify-center rounded-2xl border border-border bg-background px-4 text-base font-medium min-h-12"
+          href={getOrderDetailPath(bill)}
+          className="inline-flex min-h-12 items-center justify-center rounded-2xl border bg-background px-4 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("orderDetail")}
         </Link>
-        {next && (
+        {next && next !== "OPEN_ORDER" && (
           <Button
             type="button"
             size="lg"
+            className="h-auto min-h-12 flex-1 whitespace-normal"
             disabled={!canAdvance || advancing}
-            onClick={() => onAdvance(bill.id, next, bill.version)}
+            onClick={() => onAdvance(next)}
           >
-            {t(NEXT_KEY[bill.orderPhase])}
+            {t(NEXT_KEY[next])}
           </Button>
         )}
       </div>

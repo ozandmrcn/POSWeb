@@ -2103,6 +2103,10 @@ const server = createServer(async (request, response) => {
       sendError(response, 400, "INVALID_ORDER_PHASE", "Invalid order phase.");
       return;
     }
+    if (staleVersion(request, bill)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill has changed.");
+      return;
+    }
     const updated = {
       ...bill,
       orderPhase,

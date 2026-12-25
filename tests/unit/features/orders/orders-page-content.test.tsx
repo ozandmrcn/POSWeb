@@ -1,24 +1,25 @@
 // @vitest-environment jsdom
 /*
  * /orders screen UI tests (Web PLAN 22.2). Renders OrdersPageContent with the
- * data hooks mocked and asserts the phase chips and counts, the phase advance
- * action (gated by ORDERS_UPDATE and read-only), the order-detail link and the
- * empty state, in both locales.
+ * data hooks mocked: cards name their table and items, the phase filter and
+ * advance action work, a refused advance is explained, and the permission and
+ * read-only states hold in both locales.
  */
-import { QueryClientProvider } from "@tanstack/react-query";
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
-  cleanup,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import enMessages from "../../../../messages/en.json";
 import trMessages from "../../../../messages/tr.json";
 import { OrdersPageContent } from "@/features/orders/components/orders-page-content";
-import { createQueryClient } from "@/lib/query/create-query-client";
+import { ApiError } from "@/lib/api/client";
 
 const mockOpenOrders = vi.fn();
 const mockAdvance = { mutateAsync: vi.fn(), isPending: false };
@@ -28,14 +29,24 @@ vi.mock("@/features/orders/use-orders", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/orders/use-orders")>()),
   useOpenOrders: (options: unknown) => mockOpenOrders(options),
 }));
+vi.mock("@/features/tables/hooks/use-list-tables", () => ({
+  useListTables: () => ({
+    data: { data: [{ id: "table-abc", name: "Terrace 4" }] },
+  }),
+}));
 vi.mock("@/features/bills/hooks/use-update-bill-order-phase", () => ({
   useUpdateBillOrderPhase: () => mockAdvance,
 }));
 vi.mock("@/features/auth/hooks/use-me", () => ({
-  useMe: (options: unknown) => mockUseMe(options),
+  useMe: () => mockUseMe(),
 }));
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => ({ status: "signed-in" }),
+}));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children }: { href: string; children: ReactNode }) => (
+    <a href={href}>{children}</a>
+  ),
 }));
 
 function makeBill(overrides: Record<string, unknown> = {}) {
@@ -47,107 +58,143 @@ function makeBill(overrides: Record<string, unknown> = {}) {
     status: "OPEN",
     orderPhase: "OPEN_ORDER",
     currency: "TRY",
-    items: [{ id: "i1", name: "Tea", quantity: 2 }],
-    subtotalKurus: 10000,
+    items: [
+      { id: "i1", productName: "Tea", quantity: 2 },
+      { id: "i2", productName: "Tea", quantity: 1 },
+    ],
     totalKurus: 10000,
-    remainingTotalKurus: 10000,
     openDurationSeconds: 125,
+    openedAt: "2026-01-01T10:00:00.000Z",
     version: 3,
     ...overrides,
-  } as never;
+  };
+}
+
+function asUser(permissions: string[], businessStatus = "ACTIVE") {
+  mockUseMe.mockReturnValue({
+    data: {
+      businessId: "biz-1",
+      userRole: "CASHIER",
+      businessStatus,
+      permissions,
+    },
+  });
+}
+
+function withBills(...bills: unknown[]) {
+  mockOpenOrders.mockReturnValue({
+    data: { data: bills },
+    dataUpdatedAt: Date.now(),
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  });
 }
 
 function renderWith(locale: "en" | "tr") {
-  const queryClient = createQueryClient();
-  const messages = locale === "en" ? enMessages : trMessages;
   return render(
-    <QueryClientProvider client={queryClient}>
-      <NextIntlClientProvider locale={locale} messages={messages}>
-        <OrdersPageContent />
-      </NextIntlClientProvider>
-    </QueryClientProvider>,
+    <NextIntlClientProvider
+      locale={locale}
+      messages={locale === "en" ? enMessages : trMessages}
+    >
+      <OrdersPageContent />
+    </NextIntlClientProvider>,
   );
 }
 
+const ALL = ["ORDERS_READ", "ORDERS_UPDATE", "TABLES_READ"];
+
+beforeEach(() => {
+  mockAdvance.mutateAsync.mockReset().mockResolvedValue({});
+  asUser(ALL);
+  withBills(makeBill());
+});
 afterEach(cleanup);
 
 describe("OrdersPageContent", () => {
-  it("filters by phase and opens the detail route", async () => {
-    mockUseMe.mockReturnValue({
-      data: {
-        businessId: "biz-1",
-        userRole: "CASHIER",
-        businessStatus: "ACTIVE",
-        permissions: ["ORDERS_READ", "ORDERS_UPDATE"],
-      },
-    });
-    mockOpenOrders.mockReturnValue({
-      data: {
-        data: [makeBill(), makeBill({ id: "bill-2", orderPhase: "SERVED" })],
-      },
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    });
-
+  it("names the table and the ordered items, and links to the order", () => {
     renderWith("en");
-    expect(screen.getByRole("heading", { name: "Orders" })).toBeTruthy();
-
-    // Advance action calls the mutation with the next phase.
-    fireEvent.click(screen.getByRole("button", { name: /Start preparing/i }));
-    await waitFor(() =>
-      expect(mockAdvance.mutateAsync).toHaveBeenCalledWith(
-        expect.objectContaining({ billId: "bill-1", orderPhase: "PREPARING" }),
-      ),
-    );
-
-    // Detail link points at the table order route.
-    const detail = screen.getByRole("link", { name: /Order detail/i });
-    expect(detail.getAttribute("href")).toBe("/tables/table-abc/order");
-
-    // Filtering to "Served" keeps the served order and hides the new one.
-    fireEvent.click(screen.getByRole("tab", { name: /Served/i }));
-    expect(screen.getByText(/item\(s\)/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Terrace 4" })).toBeTruthy();
+    expect(screen.getByText("3× Tea")).toBeTruthy();
+    expect(screen.getByText("3 items")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Order detail" }).getAttribute("href"),
+    ).toBe("/tables/table-abc/order");
   });
 
-  it("disables the advance action without ORDERS_UPDATE", () => {
-    mockUseMe.mockReturnValue({
-      data: {
-        businessId: "biz-1",
-        userRole: "WAITER",
-        businessStatus: "ACTIVE",
-        permissions: ["ORDERS_READ"],
-      },
-    });
-    mockOpenOrders.mockReturnValue({
-      data: { data: [makeBill()] },
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    });
+  it("lists the longest waiting first and filters by phase", () => {
+    withBills(
+      makeBill({
+        id: "bill-2",
+        tableId: null,
+        tableIds: [],
+        billType: "TAKEAWAY",
+        label: "Ada",
+        orderPhase: "SERVED",
+        openedAt: "2026-01-01T11:00:00.000Z",
+      }),
+      makeBill(),
+    );
+    renderWith("en");
+    const titles = () =>
+      screen
+        .getAllByRole("listitem")
+        .map((card) => within(card).getByRole("heading").textContent);
+    expect(titles()).toEqual(["Terrace 4", "Takeaway · Ada"]);
 
+    fireEvent.click(screen.getByRole("button", { name: "Served (1)" }));
+    expect(titles()).toEqual(["Takeaway · Ada"]);
+  });
+
+  it("advances with the version of the bill it shows", async () => {
+    renderWith("en");
+    fireEvent.click(screen.getByRole("button", { name: "Start preparing" }));
+    await waitFor(() =>
+      expect(mockAdvance.mutateAsync).toHaveBeenCalledWith({
+        billId: "bill-1",
+        orderPhase: "PREPARING",
+        version: 3,
+      }),
+    );
+  });
+
+  it.each([
+    ["VERSION_CONFLICT", 409, /changed on another device/],
+    ["BILL_NOT_OPEN", 409, /already closed or cancelled/],
+    ["FORBIDDEN", 403, /not allowed to change order phases/],
+  ] as const)("explains a %s refusal", async (code, status, message) => {
+    mockAdvance.mutateAsync.mockRejectedValue(
+      new ApiError({ status, code, message: "raw" }),
+    );
+    renderWith("en");
+    fireEvent.click(screen.getByRole("button", { name: "Start preparing" }));
+    expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it.each([
+    ["without ORDERS_UPDATE", ["ORDERS_READ"], "ACTIVE"],
+    ["when read-only", ALL, "PAST_DUE"],
+  ])("disables advancing %s", (_, permissions, status) => {
+    asUser(permissions, status);
     renderWith("tr");
-    const advance = screen.getByRole("button", { name: /Hazırlamaya başla/i });
-    expect((advance as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "Hazırlamaya başla",
+      }).disabled,
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "Yeni (1)" })).toBeTruthy();
+  });
+
+  it("shows only the refusal without ORDERS_READ", () => {
+    asUser([]);
+    renderWith("en");
+    expect(screen.getByText("You cannot see orders")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows the empty state when there are no open orders", () => {
-    mockUseMe.mockReturnValue({
-      data: {
-        businessId: "biz-1",
-        userRole: "OWNER",
-        businessStatus: "ACTIVE",
-        permissions: [],
-      },
-    });
-    mockOpenOrders.mockReturnValue({
-      data: { data: [] },
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    });
-
+    withBills();
     renderWith("en");
-    expect(screen.getByText(/No open orders right now/i)).toBeTruthy();
+    expect(screen.getByText("No open orders right now.")).toBeTruthy();
   });
 });

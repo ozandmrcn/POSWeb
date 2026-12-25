@@ -281,6 +281,7 @@ export function PosOsHome() {
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
     if (app.key === "tables") return mayUser(me.data, "TABLES_READ");
+    if (app.key === "orders") return mayUser(me.data, "ORDERS_READ");
     if (app.key === "menu") return mayUser(me.data, "CATALOG_READ");
     if (app.key === "stock")
       return mayUser(me.data, "STOCK_READ") && localSettings.stock;

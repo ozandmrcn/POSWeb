@@ -2652,7 +2652,7 @@
   },
   "OrdersPage": {
     "title": "Orders",
-    "body": "Watch every open order move from new to served, and open its detail when you need it.",
+    "body": "Follow every open order from new to served. The longest waiting one comes first.",
     "loading": "Loading orders…",
     "loadError": "The orders could not be loaded.",
     "retry": "Try again",
@@ -2662,23 +2662,26 @@
     "readOnlyBody": "You can see orders here, but you cannot advance their phase.",
     "filterLabel": "Filter orders by phase",
     "filterAll": "All",
-    "phase.open": "New",
-    "phase.preparing": "Preparing",
-    "phase.ready": "Ready",
-    "phase.served": "Served",
+    "phase": {
+      "open": "New",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "served": "Served"
+    },
     "emptyAll": "No open orders right now.",
     "emptyPhase": "No orders in this phase.",
-    "duration": "{duration} open",
-    "durationMinutes": "{count} min",
-    "durationHours": "{hours} h {minutes} min",
-    "durationSeconds": "{count} s",
-    "itemsSummary": "{count} item(s)",
+    "itemsSummary": "{count, plural, one {# item} other {# items}}",
     "orderDetail": "Order detail",
     "advanceToPreparing": "Start preparing",
     "advanceToReady": "Mark ready",
     "advanceToServed": "Mark served",
-    "served": "Served",
     "takeaway": "Takeaway",
-    "counter": "Counter"
+    "counter": "Counter",
+    "openFor": "Open for",
+    "table": "Table",
+    "advanceError": "The order phase could not be changed.",
+    "versionConflict": "This order changed on another device. The list was reloaded; try again.",
+    "billNotOpen": "This order is already closed or cancelled.",
+    "advanceDenied": "You are not allowed to change order phases."
   }
 }

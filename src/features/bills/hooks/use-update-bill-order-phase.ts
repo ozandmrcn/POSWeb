@@ -3,7 +3,8 @@
  * open bill (`ORDERS_UPDATE`). It requires `If-Match` with the bill version
  * the caller last saw; a stale version answers `409 VERSION_CONFLICT`. A
  * closed or cancelled bill answers `409 BILL_NOT_OPEN`. On success the bill
- * detail cache is seeded and bill lists are invalidated.
+ * caches take the returned bill. Bills are refetched after a refusal too, so
+ * the next attempt starts from the current version.
  */
 "use client";
 
@@ -69,7 +70,7 @@ export function useUpdateBillOrderPhase(
   return useMutation({
     mutationKey,
     mutationFn,
-    onSuccess: async (data, variables) => {
+    onSuccess: (data, variables) => {
       queryClient.setQueryData(
         billKeys.detail(options.businessId ?? null, variables.billId),
         data,
@@ -86,9 +87,10 @@ export function useUpdateBillOrderPhase(
               }
             : current,
       );
-      await queryClient.invalidateQueries({
-        queryKey: billKeys.all(options.businessId ?? null),
-      });
     },
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: billKeys.all(options.businessId ?? null),
+      }),
   });
 }

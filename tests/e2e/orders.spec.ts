@@ -11,9 +11,9 @@ const COPY = {
   en: {
     theme: "dark",
     title: "Orders",
-    filterAll: /^All/,
-    newPhase: /New/,
-    preparing: /Preparing/,
+    filterAll: /^All \(/,
+    newPhase: /^New \(/,
+    preparing: /^Preparing \(/,
     startPreparing: /Start preparing/,
     markReady: /Mark ready/,
     markServed: /Mark served/,
@@ -41,7 +41,14 @@ test("en opens, advances and opens the detail of an order", async ({
   await expect(
     page.getByRole("heading", { name: COPY.en.title }),
   ).toBeVisible();
-  await expect(page.getByRole("tab", { name: COPY.en.newPhase })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: COPY.en.newPhase }),
+  ).toBeVisible();
+
+  // The card names the table, not its id.
+  await expect(
+    page.getByRole("heading", { name: "Table 1", exact: true }),
+  ).toBeVisible();
 
   // The open bill is listed and its advance action moves it to PREPARING.
   await expect(
@@ -70,12 +77,14 @@ test("en the all filter shows every phase and the empty state is explicit", asyn
 
   await page.goto("/en/orders");
   await expect(
-    page.getByRole("tab", { name: COPY.en.filterAll }),
+    page.getByRole("button", { name: COPY.en.filterAll }),
   ).toBeVisible();
   // The "All" chip is the active one and every phase chip is present.
-  await expect(page.getByRole("tab", { name: COPY.en.newPhase })).toBeVisible();
   await expect(
-    page.getByRole("tab", { name: COPY.en.preparing }),
+    page.getByRole("button", { name: COPY.en.newPhase }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: COPY.en.preparing }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
@@ -87,6 +96,7 @@ test("orders fits the mandatory viewports", async ({ page }, testInfo) => {
 
   for (const [width, height] of [
     [320, 568],
+    [360, 640],
     [390, 844],
     [768, 1024],
     [1024, 768],
