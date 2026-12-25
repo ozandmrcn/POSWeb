@@ -3248,6 +3248,10 @@ already available).
     nodes clearly without faking minute points).
   - Tests: circular occupancy calculations (0 tables, partial, full), minute-to-hour chart rendering,
     tooltip keyboard accessibility, both locales (`en`, `tr`) and themes, mandatory viewports.
+  - 2026-12-25 review fix: the overview was on `/overview`, not on `/analytics`; it now sits there
+    (`/overview` redirects). Donut text no longer rotates, the minute line is visible, the chart
+    keeps a readable size on phones, hours are focusable, and Turkish wording is corrected.
+    `minuteBuckets` is a list in the backend (snapshot says map). Tests written, not run.
 
 - [x] 24.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/analytics` overview.
   - Done in 31cd620 (mock sparse `minuteBuckets`) and ffd290c (`overview.spec.ts` asserts 7

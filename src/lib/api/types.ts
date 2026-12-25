@@ -427,9 +427,15 @@ export type DailyReportRange = Omit<
   Schemas["DailyReportRangeDto"],
   "paymentMethodTotals"
 > & { tipTotalKurus?: number; paymentMethodTotals: PaymentMethodReport[] };
-export type HourlySales = Schemas["HourlySalesDto"];
-export type HourlyBucket = Schemas["HourlyBucketDto"];
 export type MinuteBucket = Schemas["MinuteBucketDto"];
+/*
+ * The backend sends `minuteBuckets` as a list; the OpenAPI snapshot still
+ * describes a map by "HH:mm". Both are read with `Object.values`.
+ */
+export type HourlySales = Omit<Schemas["HourlySalesDto"], "minuteBuckets"> & {
+  minuteBuckets?: MinuteBucket[] | Record<string, MinuteBucket> | null;
+};
+export type HourlyBucket = Schemas["HourlyBucketDto"];
 export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
 export type StaffMember = Schemas["StaffMemberDto"];

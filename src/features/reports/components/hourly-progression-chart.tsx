@@ -1,47 +1,37 @@
 /*
- * Hourly sales progression chart for the Overview screen (Web PLAN 16.6,
- * backend Phase 25).
- *
- * A left-to-right bar chart of the 24 hourly buckets (00-23) returned by
- * `GET /v1/reports/hourly`, with optional sparse minute buckets plotted as
- * thin ticks inside each hour when `includeMinutes` was requested. Every
- * bar height and label comes from the server response; no data is invented
- * on the client. Intentionally kept dependency-free (plain SVG) and
- * lazy-loaded by the Overview page so the mobile bundle does not carry
- * chart code until it is shown.
+ * Today's sales from left to right (Web PLAN 24.2, backend Phase 25): a soft
+ * bar per hour (00-23) and one line through the minutes that had closed bills,
+ * so rises and dips inside an hour stay visible. Without minute data the line
+ * joins the hourly totals instead; no point is invented. An hour can be
+ * pointed at, tapped or focused to read its exact times and amounts. Plain
+ * SVG, lazy-loaded so phones do not carry chart code until it is shown.
  */
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { HourlyBucket, MinuteBucket } from "@/lib/api/types";
+import type { HourlyBucket, HourlySales, MinuteBucket } from "@/lib/api/types";
 import { formatMoney } from "@/lib/money";
 
 interface HourlyProgressionChartProps {
   buckets: HourlyBucket[];
   currency: string;
   locale: string;
-  minuteBuckets?: Record<string, MinuteBucket> | null;
+  minuteBuckets?: HourlySales["minuteBuckets"];
 }
 
-const CHART_WIDTH = 760;
-const CHART_HEIGHT = 300;
+const SLOT = 32;
+const BAR_WIDTH = 24;
 const PLOT_LEFT = 16;
-const PLOT_BOTTOM = 42; // space for hour labels
-const PLOT_TOP = 20; // space for the peak value label
-const BAR_WIDTH = 26;
-const BAR_GAP = 4;
+const PLOT_TOP = 24; // room for the peak value
+const PLOT_HEIGHT = 200;
+const BASE = PLOT_TOP + PLOT_HEIGHT;
+const CHART_WIDTH = PLOT_LEFT * 2 + 24 * SLOT;
+const CHART_HEIGHT = BASE + 28; // room for the hour labels
 
-function plotX(index: number): number {
-  return PLOT_LEFT + index * (BAR_WIDTH + BAR_GAP);
-}
-
-function pad2(value: number): string {
-  return value.toString().padStart(2, "0");
-}
-
-function formatMinute(bucket: MinuteBucket): string {
-  return `${pad2(bucket.hour)}:${pad2(bucket.minute)}`;
-}
+const pad2 = (value: number) => value.toString().padStart(2, "0");
+/** Left edge of an hour's slot. */
+const slotX = (hour: number) => PLOT_LEFT + hour * SLOT;
 
 export function HourlyProgressionChart({
   buckets,
@@ -50,152 +40,176 @@ export function HourlyProgressionChart({
   minuteBuckets,
 }: HourlyProgressionChartProps) {
   const t = useTranslations("OverviewPage");
+  const [selected, setSelected] = useState<number | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const sorted = [...buckets].sort((a, b) => a.hour - b.hour);
+  const minutes = Object.values(minuteBuckets ?? {}).sort(
+    (a: MinuteBucket, b: MinuteBucket) =>
+      a.hour - b.hour || a.minute - b.minute,
+  );
   const max = Math.max(...sorted.map((bucket) => bucket.totalKurus), 0);
-  const plotHeight = CHART_HEIGHT - PLOT_TOP - PLOT_BOTTOM;
-  const peak = max > 0 ? formatMoney(max, currency, locale) : null;
+  const money = (kurus: number) => formatMoney(kurus, currency, locale);
+  const y = (kurus: number) => BASE - (kurus / Math.max(max, 1)) * PLOT_HEIGHT;
 
-  // Sparse minutes are keyed by "HH:mm"; group them per hour so each hour
-  // draws one small polyline connecting the minutes that had closed bills.
-  // Missing minutes stay missing: the chart never fakes a zero sale.
-  const minutesByHour = new Map<number, MinuteBucket[]>();
-  for (const minute of Object.values(minuteBuckets ?? {})) {
-    const list = minutesByHour.get(minute.hour) ?? [];
-    list.push(minute);
-    minutesByHour.set(minute.hour, list);
-  }
-  for (const list of minutesByHour.values()) {
-    list.sort((a, b) => a.minute - b.minute);
-  }
+  const points = minutes.length
+    ? minutes.map((minute) => ({
+        x: slotX(minute.hour) + (minute.minute / 60) * SLOT,
+        y: y(minute.totalKurus),
+        label: t("minuteTitle", {
+          time: `${pad2(minute.hour)}:${pad2(minute.minute)}`,
+          amount: money(minute.totalKurus),
+          count: minute.billCount,
+        }),
+        key: `${minute.hour}:${minute.minute}`,
+      }))
+    : max > 0
+      ? sorted.map((bucket) => ({
+          x: slotX(bucket.hour) + SLOT / 2,
+          y: y(bucket.totalKurus),
+          label: null,
+          key: String(bucket.hour),
+        }))
+      : [];
 
-  const minuteX = (baseX: number, minute: MinuteBucket) =>
-    baseX + (minute.minute / 60) * BAR_WIDTH;
-  const minuteY = (minute: MinuteBucket) =>
-    CHART_HEIGHT -
-    PLOT_BOTTOM -
-    Math.max(1, (minute.totalKurus / Math.max(max, 1)) * plotHeight);
+  // A narrow screen opens at the latest sale, not at an empty midnight.
+  const lastHour = sorted.findLast((bucket) => bucket.totalKurus > 0)?.hour;
+  useEffect(() => {
+    const element = scroller.current;
+    if (element && lastHour !== undefined)
+      element.scrollLeft = slotX(lastHour + 1) - element.clientWidth;
+  }, [lastHour]);
+
+  const summary = (bucket: HourlyBucket) =>
+    t("hourSummary", {
+      hour: pad2(bucket.hour),
+      amount: money(bucket.totalKurus),
+      count: bucket.billCount,
+    });
+  const chosen = sorted.find((bucket) => bucket.hour === selected);
 
   return (
-    <section aria-labelledby="overview-hourly-heading" className="mt-4">
-      <h2 id="overview-hourly-heading" className="sr-only">
+    <section
+      aria-labelledby="overview-hourly-heading"
+      className="min-w-0 rounded-3xl border bg-card p-4 shadow-sm"
+    >
+      <h3 id="overview-hourly-heading" className="text-base font-semibold">
         {t("hourlySales")}
-      </h2>
-      <div className="w-full overflow-x-auto">
+      </h3>
+      <p className="text-sm text-muted-foreground">
+        {minutes.length ? t("legendMinutes") : t("legendHours")}
+      </p>
+      {/* The chart keeps a readable size and scrolls inside its own box. */}
+      <div ref={scroller} className="mt-2 w-full overflow-x-auto">
         <svg
-          width={CHART_WIDTH}
-          height={CHART_HEIGHT}
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-          preserveAspectRatio="none"
-          role="img"
+          role="group"
           aria-label={t("hourlyChartLabel")}
-          className="w-full max-w-none"
+          className="block w-full min-w-[50rem] text-primary"
         >
-          {/* Peak value reference at the top left. */}
-          {peak && (
+          {max > 0 && (
             <text
               x={PLOT_LEFT}
-              y={PLOT_TOP - 4}
-              className="text-[10px] text-muted-foreground"
+              y={PLOT_TOP - 8}
+              className="fill-muted-foreground text-xs"
             >
-              {peak}
+              {money(max)}
             </text>
           )}
-          <g className="text-primary">
-            {sorted.map((bucket) => {
-              const barHeight =
-                max > 0
-                  ? Math.max(1, (bucket.totalKurus / max) * plotHeight)
-                  : 1;
-              const y = CHART_HEIGHT - PLOT_BOTTOM - barHeight;
-              const x = plotX(bucket.hour);
-              const label = `${bucket.hour
-                .toString()
-                .padStart(2, "0")}: ${formatMoney(
-                bucket.totalKurus,
-                currency,
-                locale,
-              )}`;
-              const hourMinutes = minutesByHour.get(bucket.hour) ?? [];
-              return (
-                <g key={bucket.hour} className="cursor-pointer">
-                  <title>{label}</title>
-                  <desc>{label}</desc>
-                  <rect
-                    x={x}
-                    y={y}
-                    width={BAR_WIDTH}
-                    height={barHeight}
-                    fill="currentColor"
-                    aria-label={label}
-                  />
-                  {hourMinutes.length > 0 && (
-                    <polyline
-                      points={hourMinutes
-                        .map(
-                          (minute) =>
-                            `${minuteX(x, minute).toFixed(2)},${minuteY(
-                              minute,
-                            ).toFixed(2)}`,
-                        )
-                        .join(" ")}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.5}
-                      opacity={0.85}
-                    />
-                  )}
-                  {hourMinutes.map((minute) => (
-                    <line
-                      key={minute.minute}
-                      x1={minuteX(x, minute)}
-                      y1={CHART_HEIGHT - PLOT_BOTTOM}
-                      x2={minuteX(x, minute)}
-                      y2={minuteY(minute)}
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <title>
-                        {t("minuteTitle", {
-                          time: formatMinute(minute),
-                          amount: formatMoney(
-                            minute.totalKurus,
-                            currency,
-                            locale,
-                          ),
-                          count: minute.billCount,
-                        })}
-                      </title>
-                    </line>
-                  ))}
-                </g>
-              );
-            })}
-          </g>
-          {/* Hour labels along the bottom (00-23). */}
+          <line
+            x1={PLOT_LEFT}
+            x2={CHART_WIDTH - PLOT_LEFT}
+            y1={BASE}
+            y2={BASE}
+            className="stroke-border"
+          />
           {sorted.map((bucket) => (
-            <text
-              key={bucket.hour}
-              x={plotX(bucket.hour) + BAR_WIDTH / 2}
-              y={CHART_HEIGHT - PLOT_BOTTOM + 16}
-              className="text-[10px] text-muted-foreground"
-              textAnchor="middle"
+            <g key={bucket.hour}>
+              {bucket.totalKurus > 0 && (
+                <rect
+                  data-hour-bar={bucket.hour}
+                  x={slotX(bucket.hour) + (SLOT - BAR_WIDTH) / 2}
+                  y={y(bucket.totalKurus)}
+                  width={BAR_WIDTH}
+                  height={BASE - y(bucket.totalKurus)}
+                  rx={4}
+                  fill="currentColor"
+                  opacity={selected === bucket.hour ? 0.45 : 0.2}
+                />
+              )}
+              <text
+                x={slotX(bucket.hour) + SLOT / 2}
+                y={BASE + 18}
+                textAnchor="middle"
+                className="fill-muted-foreground text-xs"
+              >
+                {pad2(bucket.hour)}
+              </text>
+            </g>
+          ))}
+          {points.length > 1 && (
+            <polyline
+              points={points
+                .map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`)
+                .join(" ")}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+          )}
+          {points.map((point) => (
+            <circle
+              key={point.key}
+              cx={point.x}
+              cy={point.y}
+              r={3}
+              fill="currentColor"
             >
-              {bucket.hour.toString().padStart(2, "0")}
-            </text>
+              {point.label && <title>{point.label}</title>}
+            </circle>
+          ))}
+          {sorted.map((bucket) => (
+            <rect
+              key={bucket.hour}
+              role="button"
+              tabIndex={0}
+              aria-label={summary(bucket)}
+              aria-pressed={selected === bucket.hour}
+              x={slotX(bucket.hour)}
+              y={PLOT_TOP}
+              width={SLOT}
+              height={CHART_HEIGHT - PLOT_TOP}
+              fill="transparent"
+              onClick={() => setSelected(bucket.hour)}
+              onFocus={() => setSelected(bucket.hour)}
+              onPointerEnter={() => setSelected(bucket.hour)}
+              className="cursor-pointer outline-none focus-visible:stroke-ring focus-visible:stroke-2"
+            />
           ))}
         </svg>
       </div>
-      <ul className="sr-only">
-        {sorted.map((bucket) => (
-          <li key={bucket.hour}>
-            {t("hourSummary", {
-              hour: pad2(bucket.hour),
-              amount: formatMoney(bucket.totalKurus, currency, locale),
-              count: bucket.billCount,
-            })}
-          </li>
-        ))}
-      </ul>
+      <div role="status" className="mt-2 min-h-12 text-sm">
+        {chosen ? (
+          <>
+            <p className="font-semibold tabular-nums">{summary(chosen)}</p>
+            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground tabular-nums">
+              {minutes
+                .filter((minute) => minute.hour === chosen.hour)
+                .map((minute) => (
+                  <li key={minute.minute}>
+                    {t("minuteTitle", {
+                      time: `${pad2(minute.hour)}:${pad2(minute.minute)}`,
+                      amount: money(minute.totalKurus),
+                      count: minute.billCount,
+                    })}
+                  </li>
+                ))}
+            </ul>
+          </>
+        ) : (
+          <p className="text-muted-foreground">{t("pickHour")}</p>
+        )}
+      </div>
     </section>
   );
 }

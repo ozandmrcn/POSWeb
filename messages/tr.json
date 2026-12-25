@@ -2509,11 +2509,14 @@
     "hourlyChartLabel": "Saatlik satış ilerlemesi, 00-23, gelir API para biriminde",
     "minuteTitle": "{time} · {amount} · {count, plural, one {# fiş} other {# fiş}}",
     "hourSummary": "{hour} — {amount} — {count, plural, one {# fiş} other {# fiş}}",
-    "tableOccupancy": "Masa doluluku",
-    "occupancyChartLabel": "{occupied} dari {total} masa dolu",
+    "tableOccupancy": "Masa doluluğu",
+    "occupancyChartLabel": "{total} masanın {occupied} tanesi dolu",
     "totalTables": "Toplam masa",
     "occupiedTables": "Dolu masa",
-    "freeTables": "Boş masa"
+    "freeTables": "Boş masa",
+    "legendMinutes": "Çubuklar saatlik toplam, çizgi dakika dakika satış.",
+    "legendHours": "Çubuklar ve çizgi saatlik toplam.",
+    "pickHour": "Ayrıntı için bir saate dokunun."
   },
   "PaymentWorkspace": {
     "title": "Ödeme",

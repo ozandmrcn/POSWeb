@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 /*
- * Hourly progression chart unit tests (Web PLAN 24.2). The chart is plain
- * SVG, so these tests assert the 00-23 hour nodes, one polyline per hour
- * that has sparse minutes, a tooltip per minute with HH:mm/amount/bill
- * count, and that missing `minuteBuckets` draw no ticks instead of faked
- * zeros. Both locales render through the real next-intl messages; the
- * hidden per-hour summary list is covered too. The components are
- * dependency-free, so no chart library mocks are needed.
+ * Hourly progression chart (Web PLAN 24.2): 00-23 hour nodes, one line through
+ * the sparse minutes (or through the hourly totals without them), and an hour
+ * readout reachable by pointer and keyboard, in both locales.
  */
-import { render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import enMessages from "../../../../../messages/en.json";
 import trMessages from "../../../../../messages/tr.json";
 import { HourlyProgressionChart } from "@/features/reports/components/hourly-progression-chart";
@@ -60,7 +62,7 @@ function renderChart(
 }
 
 function chartSvg(name: string | RegExp): Element {
-  return screen.getByRole("img", { name });
+  return screen.getByRole("group", { name });
 }
 
 function titles(svg: Element): string[] {
@@ -69,66 +71,54 @@ function titles(svg: Element): string[] {
   );
 }
 
+afterEach(cleanup);
+
 describe("HourlyProgressionChart", () => {
-  it("renders the 00-23 hour nodes with accessible totals", () => {
+  it("renders the 00-23 hour nodes as buttons with their totals", () => {
     renderChart();
     const svg = chartSvg(EN_LABEL);
     const axisLabels = Array.from(svg.querySelectorAll("text")).filter((text) =>
       /^\d{2}$/.test(text.textContent ?? ""),
     );
-    expect(axisLabels.map((text) => text.textContent)).toEqual(
-      Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, "0")),
-    );
-
-    const hourTitles = titles(svg).filter((title) => /^\d{2}: /.test(title));
-    expect(hourTitles).toHaveLength(24);
-    expect(hourTitles[0]).toMatch(/^00: /);
-    expect(hourTitles[11]).toMatch(/^12: /);
-    expect(hourTitles[23]).toMatch(/^23: /);
+    expect(axisLabels).toHaveLength(24);
+    const hours = within(svg as HTMLElement).getAllByRole("button");
+    expect(hours).toHaveLength(24);
+    expect(hours[12]?.getAttribute("aria-label")).toMatch(/^12 .*18 bills/);
   });
 
-  it("draws each sparse minute with an HH:mm amount and bill-count tooltip", () => {
-    renderChart({ minuteBuckets });
+  it("draws one line through the minutes of the whole day", () => {
+    renderChart({ minuteBuckets: Object.values(minuteBuckets) });
     const svg = chartSvg(EN_LABEL);
-    const all = titles(svg);
 
-    const minute30 = all.find((title) => title.startsWith("08:30"));
-    expect(minute30).toMatch(/08:30/);
-    expect(minute30).toMatch(/98[.,]00/);
-    expect(minute30).toMatch(/3 bills/);
-
-    const minute20 = all.find((title) => title.startsWith("12:20"));
-    expect(minute20).toMatch(/12:20/);
-    expect(minute20).toMatch(/450[.,]00/);
-    expect(minute20).toMatch(/7 bills/);
-
-    // One polyline per hour that has minutes, connecting them left-to-right.
-    expect(svg.querySelectorAll("polyline")).toHaveLength(2);
+    expect(svg.querySelectorAll("polyline")).toHaveLength(1);
+    expect(svg.querySelectorAll("circle")).toHaveLength(2);
+    expect(titles(svg)[0]).toMatch(/^08:30 .*98[.,]00.*3 bills/);
   });
 
-  it("renders Turkish minute tooltips and the hidden hour summary list", () => {
+  it("reads out the minutes of a focused hour in Turkish", () => {
     renderChart({ minuteBuckets }, "tr");
-    const svg = chartSvg(TR_LABEL);
-    const all = titles(svg);
-    expect(all.find((title) => title.startsWith("08:30"))).toMatch(/fiş/);
-    expect(screen.getAllByRole("listitem")).toHaveLength(24);
-    expect(screen.getByText(/^12 — .*— 18 fiş$/)).toBeTruthy();
+    const hour = within(chartSvg(TR_LABEL) as HTMLElement).getAllByRole(
+      "button",
+    )[12]!;
+
+    fireEvent.focus(hour);
+
+    const readout = screen.getByRole("status");
+    expect(readout.textContent).toContain("12:20");
+    expect(readout.textContent).toContain("fiş");
   });
 
-  it("draws no minute ticks when minuteBuckets is absent", () => {
+  it("joins the hourly totals when there are no minutes", () => {
     renderChart({ minuteBuckets: null });
     const svg = chartSvg(EN_LABEL);
-    expect(titles(svg).some((title) => /^\d{2}:\d{2} /.test(title))).toBe(
-      false,
-    );
-    expect(svg.querySelectorAll("polyline")).toHaveLength(0);
+    expect(titles(svg)).toHaveLength(0);
+    expect(svg.querySelectorAll("circle")).toHaveLength(24);
   });
 
-  it("renders an empty day without a peak or minute progression", () => {
+  it("draws no line or bars on an empty day", () => {
     renderChart({ buckets: zeroBuckets });
     const svg = chartSvg(EN_LABEL);
-    expect(titles(svg)).toHaveLength(24);
     expect(svg.querySelectorAll("polyline")).toHaveLength(0);
-    expect(within(svg as HTMLElement).queryByText(/₺/)).toBeNull();
+    expect(svg.querySelectorAll("[data-hour-bar]")).toHaveLength(0);
   });
 });

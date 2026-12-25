@@ -51,7 +51,7 @@ describe("TableOccupancySummary", () => {
   it("renders a full floor and Turkish labels", () => {
     renderOccupancy({ totalTables: 8, occupiedTables: 8, freeTables: 0 }, "tr");
     expect(
-      screen.getByRole("img", { name: "8 dari 8 masa dolu" }),
+      screen.getByRole("img", { name: "8 masanın 8 tanesi dolu" }),
     ).toBeTruthy();
     expect(screen.getByText("Toplam masa")).toBeTruthy();
     expect(screen.getByText("Dolu masa")).toBeTruthy();

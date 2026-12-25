@@ -1,13 +1,8 @@
 /*
- * Overview page content (Web PLAN 16.6).
- *
- * The live operating view: current table occupancy plus a left-to-right
- * hourly sales progression chart (00-23) from `GET /v1/reports/hourly`.
- * The primary question is "what is happening right now?", so it leads with
- * the floor occupancy and today's hourly progression, never a historical
- * range. Loading, error and empty states are explicitly labelled so no
- * placeholder is ever mistaken for backend truth. The chart is lazy-loaded
- * with next/dynamic to protect the mobile bundle size.
+ * The live part at the top of Analytics (Web PLAN 24.2): which tables are
+ * occupied now and how today's sales ran, both from `GET /v1/reports/hourly`.
+ * It refreshes every minute and keeps its own loading and error states, so a
+ * failure never hides the reports below. The chart is lazy-loaded.
  */
 "use client";
 
@@ -20,8 +15,6 @@ import { TableOccupancySummary } from "./table-occupancy-summary";
 import { useGetHourlyReport } from "../hooks/use-get-hourly-report";
 import { formatBusinessDate } from "@/lib/dates/business-date";
 
-const chartLoadingLabel = "Loading the hourly sales chart…";
-
 const LazyHourlyProgressionChart = dynamic(
   () =>
     import("./hourly-progression-chart").then(
@@ -29,15 +22,10 @@ const LazyHourlyProgressionChart = dynamic(
     ),
   {
     loading: () => (
-      <section
-        className="mt-4 rounded-2xl border bg-card p-4 shadow-sm"
-        aria-label={chartLoadingLabel}
-      >
-        <span
-          aria-hidden="true"
-          className="block h-12 w-full rounded-full bg-secondary/40 animate-pulse"
-        />
-      </section>
+      <span
+        aria-hidden="true"
+        className="block h-72 w-full animate-pulse rounded-3xl bg-secondary/40 motion-reduce:animate-none"
+      />
     ),
   },
 );
@@ -48,13 +36,14 @@ export function OverviewPageContent() {
   const targetDate = formatBusinessDate();
   const { data, isLoading, error, refetch } = useGetHourlyReport(targetDate, {
     includeMinutes: true,
+    refetchInterval: 60_000,
   });
 
   if (isLoading) {
     return <PosOsLoader label={t("loading")} />;
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <Banner
         variant="error"
@@ -77,14 +66,17 @@ export function OverviewPageContent() {
   }
 
   return (
-    <section className="space-y-5">
+    <section aria-labelledby="overview-title" className="min-w-0 space-y-4">
       <header>
         <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
           {t("eyebrow")}
         </p>
-        <h1 className="mt-1 font-heading text-xl font-semibold sm:text-2xl">
+        <h2
+          id="overview-title"
+          className="mt-1 font-heading text-xl font-semibold sm:text-2xl"
+        >
           {t("title")}
-        </h1>
+        </h2>
       </header>
       <TableOccupancySummary occupancy={data.tableOccupancy} />
       <LazyHourlyProgressionChart

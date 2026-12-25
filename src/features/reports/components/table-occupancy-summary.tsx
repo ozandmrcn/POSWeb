@@ -48,7 +48,6 @@ export function TableOccupancySummary({
           <svg
             width={SIZE}
             height={SIZE}
-            className="transform -rotate-90"
             role="img"
             aria-label={t("occupancyChartLabel", { occupied, total })}
           >
@@ -59,7 +58,7 @@ export function TableOccupancySummary({
               fill="none"
               stroke="currentColor"
               strokeWidth={STROKE}
-              className="text-muted-foreground"
+              className="text-muted"
             />
             <circle
               cx={CX}
@@ -69,6 +68,10 @@ export function TableOccupancySummary({
               stroke="currentColor"
               strokeWidth={STROKE}
               strokeLinecap="round"
+              // Only the arc starts at twelve o'clock; the text stays upright.
+              transform={`rotate(-90 ${CX} ${CY})`}
+              // A zero-length round cap would still draw a dot.
+              opacity={occupied > 0 ? 1 : 0}
               className="text-primary"
               strokeDasharray={strokeDasharray(occupiedPct)}
               data-occupied={occupied}
@@ -78,7 +81,7 @@ export function TableOccupancySummary({
               x={CX}
               y={CY + 5}
               textAnchor="middle"
-              className="text-2xl font-bold text-foreground"
+              className="fill-foreground text-2xl font-bold"
             >
               {occupied}
             </text>
@@ -86,7 +89,7 @@ export function TableOccupancySummary({
               x={CX}
               y={CY + 24}
               textAnchor="middle"
-              className="text-[10px] text-muted-foreground uppercase tracking-wider"
+              className="fill-muted-foreground text-[10px] tracking-wider uppercase"
             >
               {t("occupiedTables")}
             </text>

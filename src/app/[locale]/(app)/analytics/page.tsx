@@ -7,6 +7,7 @@
  */
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { OverviewPageContent } from "@/features/reports/components/overview-page-content";
 import { ReportsPageContent } from "@/features/reports/components/reports-page-content";
 
 export const instant = false;
@@ -20,5 +21,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function AnalyticsPage() {
-  return <ReportsPageContent />;
+  return <ReportsPageContent overview={<OverviewPageContent />} />;
 }

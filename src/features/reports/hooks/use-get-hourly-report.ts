@@ -29,6 +29,8 @@ export interface GetHourlyReportOptions {
   businessId?: string | null;
   enabled?: boolean;
   includeMinutes?: boolean;
+  /** Keeps a live screen current; off by default. */
+  refetchInterval?: number;
 }
 
 export function getHourlyReportQueryOptions(
@@ -66,5 +68,6 @@ export function useGetHourlyReport(
   return useQuery({
     ...getHourlyReportQueryOptions(targetDate ?? "", options),
     enabled: (options.enabled ?? true) && Boolean(targetDate),
+    refetchInterval: options.refetchInterval,
   });
 }

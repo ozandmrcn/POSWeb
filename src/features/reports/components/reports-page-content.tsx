@@ -15,7 +15,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Banner } from "@/components/banner";
 import { DateInput } from "@/components/date-input";
 import { Money } from "@/components/money";
@@ -109,7 +109,12 @@ function ReportBarChart({
   );
 }
 
-export function ReportsPageContent() {
+export function ReportsPageContent({
+  overview,
+}: {
+  /** The live overview, shown above the report workspace. */
+  overview?: ReactNode;
+} = {}) {
   const t = useTranslations("ReportsPage");
   const locale = useLocale();
   const [view, setView] = useState<ReportView>("daily");
@@ -256,6 +261,8 @@ export function ReportsPageContent() {
           </p>
         </div>
       </header>
+
+      {overview}
 
       {/* View selector */}
       <div

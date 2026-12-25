@@ -2513,7 +2513,10 @@
     "occupancyChartLabel": "{occupied} of {total} tables occupied",
     "totalTables": "Total tables",
     "occupiedTables": "Occupied tables",
-    "freeTables": "Free tables"
+    "freeTables": "Free tables",
+    "legendMinutes": "Bars are hourly totals, the line is sales minute by minute.",
+    "legendHours": "Bars and line are hourly totals.",
+    "pickHour": "Tap an hour for details."
   },
   "PaymentWorkspace": {
     "title": "Payment",

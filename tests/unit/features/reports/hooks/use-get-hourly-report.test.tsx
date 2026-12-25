@@ -152,7 +152,7 @@ describe("useGetHourlyReport", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     const data = result.current.data as HourlySales;
-    expect(data.minuteBuckets?.["08:30"]).toMatchObject({
+    expect(Object.values(data.minuteBuckets ?? {})).toContainEqual({
       hour: 8,
       minute: 30,
       totalKurus: 9800,
