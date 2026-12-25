@@ -58,6 +58,11 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t("description"),
       type: "website",
     },
+    appleWebApp: {
+      capable: true,
+      title: t("siteName"),
+      statusBarStyle: "black-translucent",
+    },
   };
 }
 
