@@ -3308,10 +3308,11 @@ Backend Phase 28.
   - Respect read-only subscription state and each entity's read/write permissions.
   - Pattern extends to `stations-` and `roles-` later.
 
-- [ ] 27.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for share codes.
-  - Add export/preview/import handlers for all 4 kinds in the mock backend.
+- [x] 27.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for share codes.
+  - Add export/preview/import handlers for all 4 kinds in the mock backend. DONE in 9cf2e76.
   - Cover exporting `tables-v1-...`, pasting into "Add table" with preview, confirming import,
     rejecting a wrong-prefix code (`categories-` pasted into `tables-`), and 320 px / tablet views.
+    DONE in 9cf2e76 (`tests/e2e/share-codes.spec.ts`); not executed here.
 
 ## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
 
