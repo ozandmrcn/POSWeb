@@ -344,3 +344,7 @@ Notes:
 - **Rejected alternative:** Separate login endpoints or storing a role flag on the client, which
   would drift from backend membership truth.
 - **Revisit if:** the backend introduces distinct account types or server-persisted UI preferences.
+- **Update (2026-12-25):** Removed the selector from `login-form.tsx` so sign-in is a single
+  email/password screen. Backend memberships determine the destination (`/dashboard` for one
+  membership, `/signed-in` for zero or multiple). The selector stays on `register-form.tsx`, and
+  `/signed-in` continues to group workspaces into Corporate and Employee tabs.

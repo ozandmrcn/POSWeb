@@ -7,7 +7,7 @@
  *   business" without re-entering a password, and lands on the dashboard;
  * - a used code fails preview immediately and offers to enter another code;
  * - declining removes the pending invite;
- * - corporate/employee selector appears on login and registration.
+ * - login uses a single form without the corporate/employee selector.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
@@ -17,8 +17,8 @@ const PASSWORD = "Demo!2345";
 
 async function createInvite(page: Page): Promise<string> {
   await page.goto("/tr/login");
-  await expect(page.getByText("Kurumsal")).toBeVisible();
-  await expect(page.getByText("Çalışan")).toBeVisible();
+  await expect(page.getByText("Kurumsal")).toHaveCount(0);
+  await expect(page.getByText("Çalışan")).toHaveCount(0);
   await page.getByLabel("E-posta").fill("realtime@demo.cafe");
   await page.getByLabel("Parola", { exact: true }).fill(PASSWORD);
   await page.locator("form button[type=submit]").click();

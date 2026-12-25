@@ -1,7 +1,8 @@
 /*
  * Login form (Web PLAN 3.3 / 19.4, D19). Controlled by react-hook-form + zod;
- * the corporate / employee selector chooses only the first screen and is
- * never sent to the backend.
+ * a single email/password form without a corporate / employee selector.
+ * Backend memberships decide where the user lands (dashboard for a single
+ * membership, session center for zero or multiple memberships).
  */
 "use client";
 
@@ -12,24 +13,17 @@ import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
-import { useSwitchBusiness } from "@/features/businesses/hooks/use-switch-business";
 import { Link, useRouter } from "@/i18n/navigation";
 import { mapAuthError } from "../auth-errors";
 import { useLogin } from "../hooks/use-login";
 import { meQueryOptions } from "../hooks/use-me";
-import {
-  getPostLoginTarget,
-  readStoredAccountIntent,
-  writeStoredAccountIntent,
-  type AccountIntent,
-} from "../role-routing";
+import { getPostLoginTarget } from "../role-routing";
 import {
   createLoginSchema,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   type LoginValues,
 } from "../schemas";
-import { AccountIntentSelector } from "./account-intent-selector";
 import { AuthPasswordField, AuthTextField } from "./form-fields";
 import { useAuthErrorText } from "./use-auth-error-text";
 
@@ -40,12 +34,8 @@ export function LoginForm() {
   const errorText = useAuthErrorText();
   const router = useRouter();
   const login = useLogin();
-  const switchBusiness = useSwitchBusiness();
   const queryClient = useQueryClient();
   const [formError, setFormError] = useState<string | null>(null);
-  const [intent, setIntent] = useState<AccountIntent>(() =>
-    readStoredAccountIntent(),
-  );
   const submittingRef = useRef(false);
 
   const schema = useMemo(
@@ -75,12 +65,7 @@ export function LoginForm() {
     mode: "onSubmit",
   });
 
-  const pending = login.isPending || switchBusiness.isPending;
-
-  const handleIntentChange = (next: AccountIntent) => {
-    setIntent(next);
-    writeStoredAccountIntent(next);
-  };
+  const pending = login.isPending;
 
   // eslint-disable-next-line react-hooks/refs -- the latch is read only inside this submit event handler, never during render output
   const onSubmit = handleSubmit(async (values) => {
@@ -89,7 +74,6 @@ export function LoginForm() {
     }
     submittingRef.current = true;
     setFormError(null);
-    writeStoredAccountIntent(intent);
     try {
       const loginResponse = await login.mutateAsync({
         email: values.email,
@@ -106,22 +90,11 @@ export function LoginForm() {
         activeBusinessId,
         userRole: meResponse.userRole,
         membershipCount: loginResponse.businesses.length,
-        intent,
         memberships: loginResponse.businesses.map((b) => ({
           businessId: b.businessId,
           role: b.role,
         })),
       });
-      if (target.switchBusinessId) {
-        try {
-          await switchBusiness.mutateAsync({
-            businessId: target.switchBusinessId,
-          });
-        } catch {
-          router.push("/signed-in");
-          return;
-        }
-      }
       router.push(target.path);
     } catch (error) {
       setFormError(errorText(mapAuthError(error, "login")));
@@ -138,12 +111,6 @@ export function LoginForm() {
       className="flex min-w-0 flex-col gap-5"
     >
       {formError && <Banner variant="error" title={formError} />}
-      <AccountIntentSelector
-        value={intent}
-        onChange={handleIntentChange}
-        disabled={pending}
-        name="login-intent"
-      />
       <AuthTextField
         label={tCommon("email")}
         error={errors.email?.message}
