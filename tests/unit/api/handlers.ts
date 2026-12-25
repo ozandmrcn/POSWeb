@@ -37,6 +37,20 @@ const barcodeProducts: Record<
 };
 const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
 
+/* A minimal table row for the reorder handlers; the full GET list above is
+ * authoritative for the screens. */
+function tableRow(id: string, name: string, seats: number, sortOrder: number) {
+  return {
+    id,
+    name,
+    seats,
+    isActive: true,
+    sortOrder,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+  };
+}
+
 /*
  * Mutable state for permissions tests (shared across handlers).
  * This module-level state is reset by `resetPermissionsState()` between tests.
@@ -1227,6 +1241,49 @@ export const handlers = [
       );
     }
     return new HttpResponse(null, { status: 204 });
+  }),
+  /*
+   * Table order (Web PLAN 21.1). Accepts the full ordered id list and answers
+   * the reordered tables; anything missing, duplicated or unknown is a 409
+   * CONFLICT, like the backend.
+   */
+  http.put(`${API_BASE}/v1/tables/order`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      tableIds?: string[];
+    };
+    const tableIds = body.tableIds ?? [];
+    const known = new Set(["table-1", "table-2"]);
+    const isPermutation =
+      tableIds.length === 2 &&
+      new Set(tableIds).size === 2 &&
+      tableIds.every((id) => known.has(id));
+    if (!isPermutation) {
+      return HttpResponse.json(
+        { error: { code: "CONFLICT", message: "The table order changed." } },
+        { status: 409 },
+      );
+    }
+    return HttpResponse.json({
+      data: tableIds.map((id, index) =>
+        tableRow(
+          id,
+          id === "table-1" ? "Table 1" : "Table 2",
+          id === "table-1" ? 4 : 2,
+          index,
+        ),
+      ),
+    });
   }),
   /*
    * Table areas (Web PLAN 18.2). The default cafe has none, like a cafe that
@@ -2903,7 +2960,11 @@ export const handlers = [
     }
     return HttpResponse.json({
       templates: [
-        { key: "MANAGER", name: "Manager", permissions: ["BILLS_READ", "BILLS_CLOSE"] },
+        {
+          key: "MANAGER",
+          name: "Manager",
+          permissions: ["BILLS_READ", "BILLS_CLOSE"],
+        },
         { key: "CASHIER", name: "Cashier", permissions: ["BILLS_READ"] },
         { key: "WAITER", name: "Waiter", permissions: ["TABLES_READ"] },
       ],
@@ -3029,7 +3090,10 @@ export const handlers = [
         { status: 401 },
       );
     }
-    const body = (await request.json()) as { code: string; expectedKind: string };
+    const body = (await request.json()) as {
+      code: string;
+      expectedKind: string;
+    };
     if (!body.code.includes(body.expectedKind)) {
       return HttpResponse.json(
         {
