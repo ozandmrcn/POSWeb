@@ -32,6 +32,7 @@ import {
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { mayUser } from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
@@ -187,15 +188,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         return (
           me.data?.userRole === "CASHIER" || me.data?.userRole === "WAITER"
         );
-      if (item.key === "stock")
-        return me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
-      if (item.key === "qrMenus")
-        return (
-          me.data?.userRole === "OWNER" ||
-          me.data?.userRole === "CASHIER" ||
-          me.data?.userRole === "WAITER"
-        );
-      if (item.key === "reports") return me.data?.userRole !== "WAITER";
+      if (item.key === "tables") return mayUser(me.data, "TABLES_READ");
+      if (item.key === "menu") return mayUser(me.data, "CATALOG_READ");
+      if (item.key === "stock") return mayUser(me.data, "STOCK_READ");
+      if (item.key === "qrMenus") return mayUser(me.data, "QR_MENUS_READ");
+      if (item.key === "requests")
+        return mayUser(me.data, "TABLE_REQUESTS_READ");
+      if (item.key === "reports") return mayUser(me.data, "REPORTS_READ");
       return true;
     });
   /* Home stays reachable; every other navbar entry follows the saved order. */

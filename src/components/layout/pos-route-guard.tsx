@@ -21,8 +21,12 @@ import { AppShell } from "./app-shell";
 import { PosOsLoader } from "./pos-os-loader";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useBillRealtime } from "@/features/bills/hooks/use-bill-realtime";
+import {
+  mayUser,
+  type PermissionHolder,
+} from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
-import type { MeResponse } from "@/lib/api/types";
+import type { MeResponse, PermissionKey } from "@/lib/api/types";
 
 export type PosAccessState = "FULL" | "READ_ONLY" | "NONE";
 
@@ -63,6 +67,32 @@ export function requiredRoleForPath(
   return null;
 }
 
+export function requiredPermissionForPath(
+  pathname: string,
+): PermissionKey | null {
+  if (pathname === "/tables" || pathname.startsWith("/tables/"))
+    return "TABLES_READ";
+  if (pathname === "/menu" || pathname.startsWith("/menu/"))
+    return "CATALOG_READ";
+  if (pathname === "/bills" || pathname.startsWith("/bills/"))
+    return "BILLS_READ";
+  if (pathname === "/stock" || pathname.startsWith("/stock/"))
+    return "STOCK_READ";
+  if (pathname === "/qr-menus" || pathname.startsWith("/qr-menus/"))
+    return "QR_MENUS_READ";
+  if (pathname === "/requests" || pathname.startsWith("/requests/"))
+    return "TABLE_REQUESTS_READ";
+  if (
+    pathname === "/reports" ||
+    pathname.startsWith("/reports/") ||
+    pathname === "/analytics" ||
+    pathname.startsWith("/analytics/")
+  ) {
+    return "REPORTS_READ";
+  }
+  return null;
+}
+
 export function roleCanAccessPath(
   role: MeResponse["userRole"],
   requirement: PosRoleRequirement | null,
@@ -73,6 +103,21 @@ export function roleCanAccessPath(
   if (requirement === "REQUESTS")
     return role === "OWNER" || role === "CASHIER" || role === "WAITER";
   return role === "OWNER" || role === "CASHIER";
+}
+
+export function canAccessPath(me: PermissionHolder, pathname: string): boolean {
+  if (!me) return false;
+  const requiredRole = requiredRoleForPath(pathname);
+  if (
+    requiredRole === "OWNER" ||
+    requiredRole === "STAFF" ||
+    requiredRole === "REQUESTS"
+  ) {
+    if (!roleCanAccessPath(me.userRole ?? null, requiredRole)) return false;
+  }
+  const requiredPermission = requiredPermissionForPath(pathname);
+  if (requiredPermission) return mayUser(me, requiredPermission);
+  return roleCanAccessPath(me.userRole ?? null, requiredRole);
 }
 
 function isWorkspaceSetupPath(pathname: string) {
@@ -149,8 +194,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     }
     if (!me.data.businessId) return;
 
-    const requiredRole = requiredRoleForPath(pathname);
-    if (!roleCanAccessPath(me.data.userRole, requiredRole)) {
+    if (!canAccessPath(me.data, pathname)) {
       router.replace("/dashboard");
       return;
     }
@@ -181,9 +225,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     return <GuardLoading />;
   }
 
-  const requiredRole = requiredRoleForPath(pathname);
-  if (!roleCanAccessPath(me.data.userRole, requiredRole))
-    return <GuardLoading />;
+  if (!canAccessPath(me.data, pathname)) return <GuardLoading />;
 
   const access = me.data.businessId
     ? getPosAccessState(me.data.businessStatus)

@@ -31,6 +31,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { cn } from "@/lib/utils";
+import { mayUser } from "@/features/permissions/may-user";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -85,10 +86,12 @@ export function LocalSettingsPage() {
     if (key === "staff" || key === "subscription") return role === "OWNER";
     if (key === "staffWorkspace")
       return role === "CASHIER" || role === "WAITER";
-    if (key === "stock") return role === "OWNER" || role === "CASHIER";
-    if (key === "qrMenus")
-      return role === "OWNER" || role === "CASHIER" || role === "WAITER";
-    if (key === "reports") return role !== "WAITER";
+    if (key === "tables") return mayUser(me.data, "TABLES_READ");
+    if (key === "menu") return mayUser(me.data, "CATALOG_READ");
+    if (key === "stock") return mayUser(me.data, "STOCK_READ");
+    if (key === "qrMenus") return mayUser(me.data, "QR_MENUS_READ");
+    if (key === "requests") return mayUser(me.data, "TABLE_REQUESTS_READ");
+    if (key === "reports") return mayUser(me.data, "REPORTS_READ");
     return true;
   }
 
@@ -168,47 +171,55 @@ export function LocalSettingsPage() {
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <PreferenceToggle
-            active={settings.stock}
-            icon={PackageSearch}
-            label={t("stockLabel")}
-            description={t("stockDescription")}
-            onToggle={() => toggle("stock")}
-            toggleLabel={t("toggleLabel", { app: t("stockLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.qrMenus}
-            icon={QrCode}
-            label={t("qrMenusLabel")}
-            description={t("qrMenusDescription")}
-            onToggle={() => toggle("qrMenus")}
-            toggleLabel={t("toggleLabel", { app: t("qrMenusLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.discounts}
-            icon={Percent}
-            label={t("discountsLabel")}
-            description={t("discountsDescription")}
-            onToggle={() => toggle("discounts")}
-            toggleLabel={t("toggleLabel", { app: t("discountsLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.receiptActions}
-            icon={ReceiptText}
-            label={t("receiptActionsLabel")}
-            description={t("receiptActionsDescription")}
-            onToggle={() => {
-              const next = {
-                ...settings,
-                receiptActions: !settings.receiptActions,
-              };
-              saveLocalLauncherSettings(next);
-              setSettings(next);
-            }}
-            toggleLabel={t("toggleLabel", {
-              app: t("receiptActionsLabel"),
-            })}
-          />
+          {mayUser(me.data, "STOCK_READ") && (
+            <PreferenceToggle
+              active={settings.stock}
+              icon={PackageSearch}
+              label={t("stockLabel")}
+              description={t("stockDescription")}
+              onToggle={() => toggle("stock")}
+              toggleLabel={t("toggleLabel", { app: t("stockLabel") })}
+            />
+          )}
+          {mayUser(me.data, "QR_MENUS_READ") && (
+            <PreferenceToggle
+              active={settings.qrMenus}
+              icon={QrCode}
+              label={t("qrMenusLabel")}
+              description={t("qrMenusDescription")}
+              onToggle={() => toggle("qrMenus")}
+              toggleLabel={t("toggleLabel", { app: t("qrMenusLabel") })}
+            />
+          )}
+          {mayUser(me.data, "BILLS_DISCOUNT") && (
+            <PreferenceToggle
+              active={settings.discounts}
+              icon={Percent}
+              label={t("discountsLabel")}
+              description={t("discountsDescription")}
+              onToggle={() => toggle("discounts")}
+              toggleLabel={t("toggleLabel", { app: t("discountsLabel") })}
+            />
+          )}
+          {mayUser(me.data, "RECEIPTS_READ") && (
+            <PreferenceToggle
+              active={settings.receiptActions}
+              icon={ReceiptText}
+              label={t("receiptActionsLabel")}
+              description={t("receiptActionsDescription")}
+              onToggle={() => {
+                const next = {
+                  ...settings,
+                  receiptActions: !settings.receiptActions,
+                };
+                saveLocalLauncherSettings(next);
+                setSettings(next);
+              }}
+              toggleLabel={t("toggleLabel", {
+                app: t("receiptActionsLabel"),
+              })}
+            />
+          )}
           <PreferenceToggle
             active={settings.barcodeEnabled}
             icon={Barcode}
@@ -217,24 +228,28 @@ export function LocalSettingsPage() {
             onToggle={() => toggle("barcodeEnabled")}
             toggleLabel={t("toggleLabel", { app: t("barcodeLabel") })}
           />
-          <PreferenceToggle
-            active={settings.requestSound}
-            icon={BellRing}
-            label={t("requestSoundLabel")}
-            description={t("requestSoundDescription")}
-            onToggle={() => toggle("requestSound")}
-            toggleLabel={t("toggleLabel", { app: t("requestSoundLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.fiscalDocuments}
-            icon={FileText}
-            label={t("fiscalDocumentsLabel")}
-            description={t("fiscalDocumentsDescription")}
-            comingSoon={t("comingSoon")}
-            toggleLabel={t("toggleLabel", {
-              app: t("fiscalDocumentsLabel"),
-            })}
-          />
+          {mayUser(me.data, "TABLE_REQUESTS_READ") && (
+            <PreferenceToggle
+              active={settings.requestSound}
+              icon={BellRing}
+              label={t("requestSoundLabel")}
+              description={t("requestSoundDescription")}
+              onToggle={() => toggle("requestSound")}
+              toggleLabel={t("toggleLabel", { app: t("requestSoundLabel") })}
+            />
+          )}
+          {mayUser(me.data, "FISCAL_READ") && (
+            <PreferenceToggle
+              active={settings.fiscalDocuments}
+              icon={FileText}
+              label={t("fiscalDocumentsLabel")}
+              description={t("fiscalDocumentsDescription")}
+              comingSoon={t("comingSoon")}
+              toggleLabel={t("toggleLabel", {
+                app: t("fiscalDocumentsLabel"),
+              })}
+            />
+          )}
         </div>
       </section>
 

@@ -32,6 +32,7 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { mayUser } from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
 import { PrinterStatusIndicator } from "@/features/printing/components/printer-status-indicator";
@@ -280,17 +281,17 @@ export function PosOsHome() {
     if (app.key === "profile") return false;
     if (app.key === "staffWorkspace")
       return role === "CASHIER" || role === "WAITER";
+    if (app.key === "tables") return mayUser(me.data, "TABLES_READ");
+    if (app.key === "menu") return mayUser(me.data, "CATALOG_READ");
     if (app.key === "stock")
-      return (role === "OWNER" || role === "CASHIER") && localSettings.stock;
+      return mayUser(me.data, "STOCK_READ") && localSettings.stock;
     if (app.key === "qrMenus")
-      return (
-        (role === "OWNER" || role === "CASHIER" || role === "WAITER") &&
-        localSettings.qrMenus
-      );
+      return mayUser(me.data, "QR_MENUS_READ") && localSettings.qrMenus;
+    if (app.key === "requests") return mayUser(me.data, "TABLE_REQUESTS_READ");
     if (app.key === "staff" || app.key === "subscription")
       return role === "OWNER";
     if (app.key === "reports" || app.key === "analytics")
-      return role !== "WAITER";
+      return mayUser(me.data, "REPORTS_READ");
     return true;
   });
   const layout = getLauncherLayout(launcherArea, visibleApps.length);
