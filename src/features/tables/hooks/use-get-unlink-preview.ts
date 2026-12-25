@@ -19,13 +19,20 @@ import { tableKeys, type UnlinkPreviewParams } from "../keys";
 
 export interface GetUnlinkPreviewOptions extends UnlinkPreviewParams {
   businessId: string | null;
+  enabled?: boolean;
   client?: ApiClient;
   manager?: SessionManager;
 }
 
 export function useGetUnlinkPreview(options: GetUnlinkPreviewOptions) {
-  const { businessId, groupId, groupVersion, billVersion, keepTableId } =
-    options;
+  const {
+    businessId,
+    groupId,
+    groupVersion,
+    billVersion,
+    keepTableId,
+    enabled = true,
+  } = options;
   return useQuery({
     queryKey: tableKeys.unlinkPreview(businessId, {
       groupId,
@@ -49,6 +56,6 @@ export function useGetUnlinkPreview(options: GetUnlinkPreviewOptions) {
     // The amounts are confirmed by the user, so never show remembered ones.
     staleTime: 0,
     gcTime: 0,
-    enabled: Boolean(businessId),
+    enabled: Boolean(businessId) && enabled,
   });
 }
