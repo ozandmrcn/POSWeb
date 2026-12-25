@@ -55,10 +55,13 @@ export function RequestsPageContent() {
   const isWaiter = me.data?.userRole === "WAITER";
   const canCreate =
     me.data?.userRole === "OWNER" ||
+    me.data?.userRole === "MANAGER" ||
     me.data?.userRole === "CASHIER" ||
     me.data?.userRole === "WAITER";
   const canHandle =
-    me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
+    me.data?.userRole === "OWNER" ||
+    me.data?.userRole === "MANAGER" ||
+    me.data?.userRole === "CASHIER";
   const [status, setStatus] = useState<StatusFilter>(
     isWaiter ? "ALL" : "PENDING",
   );

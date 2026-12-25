@@ -136,7 +136,9 @@ export function StockPageContent() {
     me.data?.businessStatus === "EXPIRED";
   const canAdjust =
     !readOnly &&
-    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
+    (me.data?.userRole === "OWNER" ||
+      me.data?.userRole === "MANAGER" ||
+      me.data?.userRole === "CASHIER") &&
     me.data?.businessStatus === "ACTIVE";
 
   const openAdjustment = (productId = trackedProducts[0]?.id ?? "") => {

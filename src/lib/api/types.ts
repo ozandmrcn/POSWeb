@@ -450,9 +450,12 @@ export type PermissionKey = Schemas["PermissionCatalogItemDto"]["key"];
 
 export type PermissionCatalog = Schemas["PermissionCatalogResponseDto"];
 export type PermissionCatalogItem = Schemas["PermissionCatalogItemDto"];
-export type RolePermissionConfig = Schemas["RolePermissionConfigDto"];
-export type RolePermissionsListResponse =
-  Schemas["RolePermissionsListResponseDto"];
+export type RolePermissionConfig = Omit<
+  Schemas["RolePermissionConfigDto"],
+  "role"
+> & { role: StaffRole };
+/* `GET /v1/permissions/roles` and `GET /v1/roles` answer the same shape. */
+export type RolePermissionsListResponse = ListRolesResponse;
 export type UpdateRolePermissionsRequest =
   Schemas["UpdateRolePermissionsRequestDto"];
 export type WorkingHoursConfig = Schemas["WorkingHoursConfigDto"];
@@ -481,11 +484,36 @@ export type ShareCodeImportRequest = Schemas["ShareCodeImportRequestDto"];
 export type ShareCodeImportResponse = Schemas["ShareCodeImportResponseDto"];
 
 /* Phase 26 / backend Phase 27: roles */
-export type RoleTemplate = Schemas["RoleTemplateDto"];
-export type Role = Schemas["RoleDto"];
-export type ListRolesResponse = Schemas["ListRolesResponseDto"];
-export type CreateRoleRequest = Schemas["CreateRoleRequestDto"];
-export type UpdateRoleRequest = Schemas["UpdateRoleRequestDto"];
+/*
+ * Custom roles. The OpenAPI snapshot describes an older, different shape, so
+ * these follow the backend DTOs (`permissions.dto.ts`) until it is refreshed.
+ */
+export interface CustomRole {
+  id: string;
+  name: string;
+  /** The built-in role a member of this custom role is assigned. */
+  templateRole: StaffRole;
+  permissions: PermissionKey[];
+  enforceWorkingHours: boolean;
+  memberCount: number;
+  pendingInviteCount: number;
+}
+export interface ListRolesResponse {
+  builtInRoles: RolePermissionConfig[];
+  customRoles: CustomRole[];
+}
+export interface CreateRoleRequest {
+  name: string;
+  templateRole?: StaffRole | null;
+  copyFromRoleId?: string;
+  permissions?: PermissionKey[];
+  enforceWorkingHours?: boolean;
+}
+export interface UpdateRoleRequest {
+  name?: string;
+  permissions?: PermissionKey[];
+  enforceWorkingHours?: boolean;
+}
 export type ProfileAvatar = Schemas["ProfileAvatarDto"];
 export type ListProfileAvatarsResponse =
   Schemas["ListProfileAvatarsResponseDto"];

@@ -22,7 +22,7 @@ import { MemberPermissionsSection } from "./member-permissions-section";
 import { RolePermissionEditor } from "./role-permissions-editor";
 import { WorkingHoursEditor } from "./working-hours-editor";
 
-type PermissionsTab = "cashier" | "waiter" | "hours" | "members";
+type PermissionsTab = "cashier" | "waiter" | "hours" | "members" | "manager";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -39,6 +39,11 @@ export function PermissionsPageContent() {
   const readOnly = access !== "FULL";
 
   const catalog = useGetPermissionCatalog({
+    businessId: activeBusinessId,
+    enabled: Boolean(activeBusinessId),
+  });
+  const manager = useGetRolePermissions({
+    role: "MANAGER",
     businessId: activeBusinessId,
     enabled: Boolean(activeBusinessId),
   });
@@ -77,8 +82,15 @@ export function PermissionsPageContent() {
 
   const catalogData = catalog.data!;
   const rolesReady =
-    cashier.isSuccess && waiter.isSuccess && workingHours.isSuccess;
-  const rolesError = cashier.isError || waiter.isError || workingHours.isError;
+    manager.isSuccess &&
+    cashier.isSuccess &&
+    waiter.isSuccess &&
+    workingHours.isSuccess;
+  const rolesError =
+    manager.isError ||
+    cashier.isError ||
+    waiter.isError ||
+    workingHours.isError;
 
   if (rolesError) {
     return (
@@ -91,6 +103,7 @@ export function PermissionsPageContent() {
     label: string;
     icon: typeof ShieldCheck;
   }> = [
+    { key: "manager", label: t("roleManager"), icon: UserCog },
     { key: "cashier", label: t("roleCashier"), icon: ShieldCheck },
     { key: "waiter", label: t("roleWaiter"), icon: Users },
     { key: "hours", label: t("workingHours.title"), icon: Clock },
@@ -141,6 +154,14 @@ export function PermissionsPageContent() {
 
       {!rolesReady ? (
         <PosOsLoader label={t("loading")} inline />
+      ) : activeTab === "manager" ? (
+        <RolePermissionEditor
+          key="MANAGER"
+          role="MANAGER"
+          catalog={catalogData}
+          businessId={activeBusinessId}
+          readOnly={readOnly}
+        />
       ) : activeTab === "cashier" ? (
         <RolePermissionEditor
           role="CASHIER"

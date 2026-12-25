@@ -205,7 +205,9 @@ export function TablesPageContent() {
   // Counter work is a till task, not a permission of its own.
   const canStartSale =
     accessIsActive &&
-    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER");
+    (me.data?.userRole === "OWNER" ||
+      me.data?.userRole === "MANAGER" ||
+      me.data?.userRole === "CASHIER");
   const loading =
     !signedIn ||
     me.isLoading ||

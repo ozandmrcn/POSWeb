@@ -133,7 +133,9 @@ export function MenuPageContent() {
   const userRole = me.data?.userRole ?? null;
   const businessStatus = me.data?.businessStatus ?? null;
   const canWrite =
-    (userRole === "OWNER" || userRole === "CASHIER") &&
+    (userRole === "OWNER" ||
+      userRole === "MANAGER" ||
+      userRole === "CASHIER") &&
     businessStatus === "ACTIVE";
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryStatus>("all");

@@ -3060,27 +3060,27 @@ export const handlers = [
         { status: 401 },
       );
     }
+    const builtIn = (role: string, permissions: string[]) => ({
+      role,
+      permissions,
+      enforceWorkingHours: false,
+      isCustomized: false,
+    });
     return HttpResponse.json({
-      templates: [
-        {
-          key: "MANAGER",
-          name: "Manager",
-          permissions: ["BILLS_READ", "BILLS_CLOSE"],
-        },
-        { key: "CASHIER", name: "Cashier", permissions: ["BILLS_READ"] },
-        { key: "WAITER", name: "Waiter", permissions: ["TABLES_READ"] },
+      builtInRoles: [
+        builtIn("MANAGER", ["BILLS_READ", "BILLS_CLOSE"]),
+        builtIn("CASHIER", ["BILLS_READ"]),
+        builtIn("WAITER", ["TABLES_READ"]),
       ],
-      roles: [
+      customRoles: [
         {
           id: "role-custom-1",
           name: "Shift lead",
-          kind: "custom",
-          template: "MANAGER",
-          memberCount: 2,
+          templateRole: "MANAGER",
           permissions: ["BILLS_READ", "BILLS_CLOSE", "TABLES_READ"],
           enforceWorkingHours: false,
-          createdAt: "2026-01-01T09:00:00.000Z",
-          updatedAt: "2026-01-01T09:00:00.000Z",
+          memberCount: 2,
+          pendingInviteCount: 0,
         },
       ],
     });
@@ -3099,7 +3099,7 @@ export const handlers = [
     }
     const body = (await request.json()) as {
       name: string;
-      template?: string | null;
+      templateRole?: string | null;
       permissions?: string[];
       enforceWorkingHours?: boolean;
     };
@@ -3107,13 +3107,11 @@ export const handlers = [
       {
         id: "role-custom-new",
         name: body.name,
-        kind: "custom",
-        template: body.template ?? null,
-        memberCount: 0,
+        templateRole: body.templateRole ?? "CASHIER",
         permissions: body.permissions ?? [],
         enforceWorkingHours: body.enforceWorkingHours ?? false,
-        createdAt: "2026-01-01T12:00:00.000Z",
-        updatedAt: "2026-01-01T12:00:00.000Z",
+        memberCount: 0,
+        pendingInviteCount: 0,
       },
       { status: 201 },
     );
@@ -3131,20 +3129,18 @@ export const handlers = [
       );
     }
     const body = (await request.json()) as {
-      name?: string | null;
-      permissions?: string[] | null;
-      enforceWorkingHours?: boolean | null;
+      name?: string;
+      permissions?: string[];
+      enforceWorkingHours?: boolean;
     };
     return HttpResponse.json({
       id: params.roleId,
       name: body.name ?? "Shift lead",
-      kind: "custom",
-      template: "MANAGER",
-      memberCount: 2,
+      templateRole: "MANAGER",
       permissions: body.permissions ?? [],
       enforceWorkingHours: body.enforceWorkingHours ?? false,
-      createdAt: "2026-01-01T09:00:00.000Z",
-      updatedAt: "2026-01-01T12:00:00.000Z",
+      memberCount: 2,
+      pendingInviteCount: 0,
     });
   }),
   http.delete(`${API_BASE}/v1/roles/:roleId`, ({ request }) => {
@@ -3159,7 +3155,7 @@ export const handlers = [
         { status: 401 },
       );
     }
-    return new HttpResponse(null, { status: 204 });
+    return HttpResponse.json({ deleted: true });
   }),
   http.post(`${API_BASE}/v1/share-codes/export`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
@@ -4945,7 +4941,8 @@ export const handlers = [
       );
     }
     return HttpResponse.json({
-      roles: [
+      customRoles: [],
+      builtInRoles: [
         {
           role: "CASHIER",
           permissions: permissionsState.cashier.permissions,

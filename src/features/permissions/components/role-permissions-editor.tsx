@@ -16,7 +16,11 @@ import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import type { PermissionCatalog, PermissionKey } from "@/lib/api/types";
+import type {
+  PermissionCatalog,
+  PermissionKey,
+  StaffRole,
+} from "@/lib/api/types";
 import {
   useGetRolePermissions,
   useUpdateRolePermissions,
@@ -24,8 +28,14 @@ import {
 import { mapPermissionsError } from "../permissions-errors";
 import { PermissionGroupAccordion } from "./permission-group-accordion";
 
+const ROLE_LABEL_KEYS = {
+  MANAGER: "roleManager",
+  CASHIER: "roleCashier",
+  WAITER: "roleWaiter",
+} as const;
+
 interface RolePermissionEditorProps {
-  role: "CASHIER" | "WAITER";
+  role: StaffRole;
   catalog: PermissionCatalog;
   businessId: string | null;
   readOnly: boolean;
@@ -106,7 +116,7 @@ function RolePermissionEditorContent({
     }
   };
 
-  const roleLabel = role === "CASHIER" ? t("roleCashier") : t("roleWaiter");
+  const roleLabel = t(ROLE_LABEL_KEYS[role]);
 
   return (
     <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">

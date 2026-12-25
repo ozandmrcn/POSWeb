@@ -171,7 +171,13 @@ export function InviteWelcome({
   }
 
   const { businessName, role, expiresAt } = preview.data;
-  const roleLabel = role === "CASHIER" ? t("roleCashier") : t("roleWaiter");
+  const roleLabel = t(
+    role === "MANAGER"
+      ? "roleManager"
+      : role === "CASHIER"
+        ? "roleCashier"
+        : "roleWaiter",
+  );
   const expiresLabel = format.dateTime(new Date(expiresAt), {
     dateStyle: "medium",
   });

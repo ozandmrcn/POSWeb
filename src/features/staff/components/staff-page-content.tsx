@@ -28,6 +28,7 @@ import type {
   CreateStaffInviteRequest,
   StaffInvite,
   StaffMember,
+  StaffRole,
 } from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useGetBusiness } from "@/features/businesses/hooks/use-get-business";
@@ -77,11 +78,14 @@ function getStaffErrorKey(error: unknown, action: "role" | "status"): string {
   return "generic";
 }
 
-type InviteRole =
-  | "CASHIER"
-  | "WAITER"
-  | "MANAGER"
-  | { customRoleId: string; customRoleName: string };
+interface CustomRoleOption {
+  customRoleId: string;
+  customRoleName: string;
+  /* The backend rejects a custom role sent with any other base role. */
+  templateRole: StaffRole;
+}
+
+type InviteRole = "CASHIER" | "WAITER" | "MANAGER" | CustomRoleOption;
 
 export function StaffPageContent() {
   const t = useTranslations("StaffPage");
@@ -127,9 +131,10 @@ export function StaffPageContent() {
       signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
   });
 
-  const customRoleOptions = (roles.data?.roles ?? []).map((role) => ({
+  const customRoleOptions = (roles.data?.customRoles ?? []).map((role) => ({
     customRoleId: role.id,
     customRoleName: role.name,
+    templateRole: role.templateRole,
   }));
 
   const roleOptions: StaffRowProps["roleOptions"] = [
@@ -163,7 +168,7 @@ export function StaffPageContent() {
         typeof inviteRole === "string"
           ? { role: inviteRole }
           : {
-              role: "MANAGER" as const,
+              role: inviteRole.templateRole,
               customRoleId: inviteRole.customRoleId,
             };
       const result = await createInvite.mutateAsync(
@@ -209,7 +214,7 @@ export function StaffPageContent() {
         typeof option === "string"
           ? { role: option }
           : {
-              role: "MANAGER" as const,
+              role: option.templateRole,
               customRoleId: option.customRoleId,
             };
       await changeRole.mutateAsync({
@@ -259,7 +264,10 @@ export function StaffPageContent() {
         </div>
       </section>
 
-      <RolesSection businessId={activeBusinessId} />
+      <RolesSection
+        businessId={activeBusinessId}
+        readOnly={business.data?.accessLevel === "READ_ONLY"}
+      />
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
@@ -319,14 +327,7 @@ export function StaffPageContent() {
                     const customRole = customRoleOptions.find(
                       (option) => option.customRoleId === customRoleId,
                     );
-                    setInviteRole(
-                      customRole
-                        ? {
-                            customRoleId: customRole.customRoleId,
-                            customRoleName: customRole.customRoleName,
-                          }
-                        : "WAITER",
-                    );
+                    setInviteRole(customRole ?? "WAITER");
                   } else {
                     setInviteRole(value as InviteRole);
                   }
@@ -490,16 +491,11 @@ interface StaffRowProps {
   locale: string;
   t: ReturnType<typeof useTranslations<"StaffPage">>;
   roleOptions: {
-    value:
-      | "OWNER"
-      | "CASHIER"
-      | "WAITER"
-      | "MANAGER"
-      | { customRoleId: string; customRoleName: string };
+    value: "OWNER" | "CASHIER" | "WAITER" | "MANAGER" | CustomRoleOption;
     label: string;
     disabled?: boolean;
   }[];
-  customRoleOptions: { customRoleId: string; customRoleName: string }[];
+  customRoleOptions: CustomRoleOption[];
   onDeactivate: () => void;
   onReactivate: () => void;
   onConfirmDeactivate: (id: string) => void;

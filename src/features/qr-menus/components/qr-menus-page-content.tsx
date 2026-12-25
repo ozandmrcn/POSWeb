@@ -141,7 +141,9 @@ export function QrMenusPageContent() {
     enabled: sessionState.status === "signed-in" && Boolean(businessId),
   });
   const canManageMenus =
-    me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
+    me.data?.userRole === "OWNER" ||
+    me.data?.userRole === "MANAGER" ||
+    me.data?.userRole === "CASHIER";
   const products = useListProducts({
     businessId,
     enabled:
@@ -187,7 +189,9 @@ export function QrMenusPageContent() {
     me.data?.businessStatus === "CANCELLED" ||
     me.data?.businessStatus === "EXPIRED";
   const canWrite =
-    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
+    (me.data?.userRole === "OWNER" ||
+      me.data?.userRole === "MANAGER" ||
+      me.data?.userRole === "CASHIER") &&
     !readOnly;
   const items = menus.data?.data ?? [];
   const availableProducts = products.data?.data ?? [];

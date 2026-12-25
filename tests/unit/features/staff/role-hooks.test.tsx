@@ -78,12 +78,12 @@ describe("role hooks", () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.templates.map((t) => t.key)).toEqual([
+    expect(result.current.data?.builtInRoles.map((r) => r.role)).toEqual([
       "MANAGER",
       "CASHIER",
       "WAITER",
     ]);
-    expect(result.current.data?.roles[0]?.name).toBe("Shift lead");
+    expect(result.current.data?.customRoles[0]?.name).toBe("Shift lead");
   });
 
   it("creates a role from a manager template", async () => {
@@ -93,7 +93,7 @@ describe("role hooks", () => {
     await act(async () => {
       await result.current.mutateAsync({
         name: "Shift lead",
-        template: "MANAGER",
+        templateRole: "MANAGER",
         permissions: ["BILLS_READ"],
         enforceWorkingHours: false,
       });
@@ -101,7 +101,7 @@ describe("role hooks", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.name).toBe("Shift lead");
-    expect(result.current.data?.kind).toBe("custom");
+    expect(result.current.data?.templateRole).toBe("MANAGER");
   });
 
   it("updates a custom role's permissions", async () => {

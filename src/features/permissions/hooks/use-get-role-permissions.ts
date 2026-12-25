@@ -22,6 +22,7 @@ import type {
   RolePermissionConfig,
   RolePermissionsListResponse,
   UpdateRolePermissionsRequest,
+  StaffRole,
 } from "@/lib/api/types";
 import {
   createAuthenticatedClient,
@@ -30,10 +31,10 @@ import {
 import { permissionKeys } from "../keys";
 
 export interface RolePermissionHookOptions extends PermissionHookOptions {
-  role: "CASHIER" | "WAITER";
+  role: StaffRole;
 }
 
-function roleUrl(role: "CASHIER" | "WAITER"): string {
+function roleUrl(role: StaffRole): string {
   return `/v1/permissions/roles/${role}`;
 }
 
@@ -70,7 +71,7 @@ export function rolePermissionsQueryOptions(
   return queryOptions({
     ...rolePermissionsListQueryOptions(options),
     select: (response): RolePermissionConfig =>
-      response.roles.find((entry) => entry.role === options.role) ?? {
+      response.builtInRoles.find((entry) => entry.role === options.role) ?? {
         role: options.role,
         permissions: [],
         enforceWorkingHours: false,
@@ -96,6 +97,10 @@ export function useUpdateRolePermissions(options: RolePermissionHookOptions) {
     mutationFn: (input: UpdateRolePermissionsRequest) =>
       context.client.put<RolePermissionConfig>(roleUrl(options.role), input),
     onSuccess: () => {
+      // The roles section on /staff reads the same built-in roles.
+      queryClient.invalidateQueries({
+        queryKey: ["business", options.businessId ?? null, "staff"],
+      });
       queryClient.invalidateQueries({
         queryKey: permissionKeys.roles(options.businessId ?? null),
       });

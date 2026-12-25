@@ -19,8 +19,8 @@ import {
 import type { ApiClient } from "@/lib/api/client";
 import type {
   CreateRoleRequest,
+  CustomRole,
   ListRolesResponse,
-  Role,
   UpdateRoleRequest,
 } from "@/lib/api/types";
 import {
@@ -73,7 +73,7 @@ export function useCreateRole(options: RoleHookOptions = {}) {
     mutationOptions({
       mutationKey: staffKeys.role(businessId),
       mutationFn: (input: CreateRoleRequest) =>
-        client.post<Role>("/v1/roles", input),
+        client.post<CustomRole>("/v1/roles", input),
       onSuccess: () =>
         queryClient.invalidateQueries({
           queryKey: staffKeys.all(businessId),
@@ -95,7 +95,7 @@ export function useUpdateRole(options: RoleHookOptions = {}) {
       }: {
         roleId: string;
         input: UpdateRoleRequest;
-      }) => client.patch<Role>(`/v1/roles/${roleId}`, input),
+      }) => client.patch<CustomRole>(`/v1/roles/${roleId}`, input),
       onSuccess: () =>
         queryClient.invalidateQueries({
           queryKey: staffKeys.all(businessId),

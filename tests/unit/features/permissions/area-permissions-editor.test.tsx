@@ -49,7 +49,7 @@ it.each(AREA_KEYS)("switches %s on by itself", async (key) => {
   };
   server.use(
     http.get(`${V1}/permissions/roles`, () =>
-      HttpResponse.json({ roles: [config] }),
+      HttpResponse.json({ builtInRoles: [config], customRoles: [] }),
     ),
     http.all(`${V1}/permissions/roles/CASHIER`, async ({ request }) => {
       if (request.method === "GET") return HttpResponse.json(config);

@@ -5,9 +5,10 @@
  * The active business is part of every key so a business switch cannot show
  * cached permission configuration from the previous tenant.
  */
+import type { StaffRole } from "@/lib/api/types";
 
 export interface PermissionKeyOptions {
-  role: "CASHIER" | "WAITER";
+  role: StaffRole;
 }
 
 export const permissionKeys = {

@@ -62,7 +62,7 @@ export function ProfilePageContent() {
   const activeBusinessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const isOwner = role === "OWNER";
-  const isStaff = role === "CASHIER" || role === "WAITER";
+  const isStaff = role === "MANAGER" || role === "CASHIER" || role === "WAITER";
 
   // Owner profile query (only enabled for OWNER)
   const ownerProfile = useGetOwnerProfile({

@@ -133,8 +133,13 @@ function MemberPermissionsDialogContent({
   };
 
   const hasOverride = selected.length > 0;
-  const roleLabel =
-    member.role === "CASHIER" ? t("roleCashier") : t("roleWaiter");
+  const roleLabel = t(
+    member.role === "MANAGER"
+      ? "roleManager"
+      : member.role === "CASHIER"
+        ? "roleCashier"
+        : "roleWaiter",
+  );
 
   return (
     <DialogContent

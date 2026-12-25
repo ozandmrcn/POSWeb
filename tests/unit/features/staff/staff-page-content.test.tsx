@@ -119,7 +119,7 @@ beforeEach(() => {
     refetch: vi.fn(),
   });
   mockUseListRoles.mockReturnValue({
-    data: { templates: [], roles: [] },
+    data: { builtInRoles: [], customRoles: [] },
     isLoading: false,
     isError: false,
     isFetching: false,
@@ -153,7 +153,7 @@ beforeEach(() => {
     refetch: vi.fn(),
   });
   mockUseListRoles.mockReturnValue({
-    data: { templates: [], roles: [] },
+    data: { builtInRoles: [], customRoles: [] },
     isLoading: false,
     isError: false,
     isFetching: false,

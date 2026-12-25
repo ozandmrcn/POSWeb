@@ -36,6 +36,7 @@ test("a custom role gates the staff actions a cashier may use", async ({
   const token = await ownerToken(request, key);
   const roleResponse = await ownerPost(request, token, "/v1/roles", {
     name: "Runner",
+    templateRole: "CASHIER",
     permissions: ["TABLES_WRITE"],
   });
   expect(roleResponse.ok()).toBeTruthy();

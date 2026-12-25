@@ -366,7 +366,8 @@
     "welcome": "Welcome, {name}. Choose the workspace you need next.",
     "roles": {
       "cashier": "Cashier",
-      "waiter": "Waiter"
+      "waiter": "Waiter",
+      "manager": "Manager"
     },
     "readOnlyTitle": "Read-only access",
     "readOnlyBody": "This business is not currently active. Read actions remain available; the backend controls which writes are allowed.",
@@ -1754,13 +1755,17 @@
     "submitting": "Saving…",
     "cancelAction": "Cancel",
     "deleteConfirmTitle": "Delete this role?",
-    "deleteConfirmBody": "Members and pending invites using this role will not be able to keep it.",
+    "deleteConfirmBody": "This cannot be undone. A role with members or pending invites is not deleted.",
     "confirmDelete": "Delete",
     "memberCount": "{count} member(s)",
     "errors": {
       "generic": "Could not save the role. Please try again.",
-      "roleInUse": "This role still has members or pending invites and cannot be deleted."
-    }
+      "roleInUse": "This role still has members or pending invites and cannot be deleted.",
+      "duplicate": "A role with this name already exists."
+    },
+    "editBuiltin": "Edit permissions",
+    "copyOf": "Copy of {name}",
+    "basedOn": "Based on {role}"
   },
   "InviteRedeem": {
     "title": "Join a business",
@@ -1799,7 +1804,8 @@
     "membershipInactive": "Your membership in this business is inactive. Ask the owner to reactivate your account.",
     "accountUnavailable": "Your account could not be loaded.",
     "retry": "Try again",
-    "inviteUnusable": "The invite could not be used. The code may be wrong, expired, or already used."
+    "inviteUnusable": "The invite could not be used. The code may be wrong, expired, or already used.",
+    "roleManager": "Manager"
   },
   "InviteScanner": {
     "cameraEyebrow": "Camera scanner",
@@ -2501,7 +2507,8 @@
       "server": "An unexpected error occurred."
     },
     "noBusiness": "No active business",
-    "noBusinessBody": "Select a business first to manage permissions."
+    "noBusinessBody": "Select a business first to manage permissions.",
+    "roleManager": "Manager"
   },
   "OverviewPage": {
     "title": "Overview",

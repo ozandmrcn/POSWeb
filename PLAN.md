@@ -3340,6 +3340,10 @@ Backend Phase 27.
   - Add `MANAGER` default permissions and custom role CRUD endpoints to the mock backend.
   - Cover creating a custom role from the `MANAGER` template, customizing its permissions, assigning
     it to a staff member, creating a `MANAGER` invite, and verifying `OWNER`-only restrictions.
+  - 2026-12-25 review fix: roles UI and /staff/permissions were built on a contract the backend does
+    not have (`templates`/`roles`/`template`); both now follow `permissions.dto.ts`. Custom roles send
+    their own base role on invite/assign; MANAGER can be edited and gets the operational buttons.
+    `docs/openapi.json` is still stale for these shapes. Tests written, not run.
 
 ## Phase 27: Shareable copy/paste codes UI (`tables-`, `areas-`, `categories-`, `products-`)
 

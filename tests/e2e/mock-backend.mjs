@@ -50,6 +50,17 @@ const BUILTIN_ROLES = [
     enforceWorkingHours: false,
   },
 ];
+function customRoleBody(role) {
+  return {
+    id: role.id,
+    name: role.name,
+    templateRole: role.templateRole ?? "CASHIER",
+    permissions: role.permissions,
+    enforceWorkingHours: role.enforceWorkingHours,
+    memberCount: 0,
+    pendingInviteCount: 0,
+  };
+}
 function seedRoles(businessId) {
   if (roles.has(businessId)) return;
   roles.set(businessId, new Map());
@@ -1147,17 +1158,16 @@ const server = createServer(async (request, response) => {
     if (!auth) return;
     const bid = auth.user.businessId;
     seedRoles(bid);
-    const list = [...roles.get(bid).values()].map((r) => ({
-      id: r.id,
-      name: r.name,
-      isBuiltin: r.isBuiltin,
-      permissions:
-        r.permissions ?? ROLE_PERMISSIONS[r.name?.toUpperCase()] ?? [],
-      enforceWorkingHours: r.enforceWorkingHours ?? false,
-    }));
     sendJson(response, 200, {
-      data: list,
-      meta: { nextCursor: null, hasMore: false },
+      builtInRoles: ["MANAGER", "CASHIER", "WAITER"].map((role) => ({
+        role,
+        permissions: ROLE_PERMISSIONS[role] ?? [],
+        enforceWorkingHours: false,
+        isCustomized: false,
+      })),
+      customRoles: [...roles.get(bid).values()]
+        .filter((r) => !r.isBuiltin)
+        .map((r) => customRoleBody(r)),
     });
     return;
   }
@@ -1167,23 +1177,17 @@ const server = createServer(async (request, response) => {
     const body = await readJson(request);
     const bid = auth.user.businessId;
     seedRoles(bid);
-    const id = `role-custom-${Date.now()}`;
     const role = {
-      id,
+      id: `role-custom-${Date.now()}`,
       businessId: bid,
       name: body.name,
       isBuiltin: false,
+      templateRole: body.templateRole ?? "CASHIER",
       permissions: body.permissions ?? [],
       enforceWorkingHours: body.enforceWorkingHours ?? false,
     };
-    roles.get(bid).set(id, role);
-    sendJson(response, 201, {
-      id: role.id,
-      name: role.name,
-      isBuiltin: false,
-      permissions: role.permissions,
-      enforceWorkingHours: role.enforceWorkingHours,
-    });
+    roles.get(bid).set(role.id, role);
+    sendJson(response, 201, customRoleBody(role));
     return;
   }
   const roleMatch = path.match(/^\/v1\/roles\/([^/]+)$/);
@@ -1202,13 +1206,7 @@ const server = createServer(async (request, response) => {
     if (Array.isArray(body.permissions)) r.permissions = body.permissions;
     if (typeof body.enforceWorkingHours === "boolean")
       r.enforceWorkingHours = body.enforceWorkingHours;
-    sendJson(response, 200, {
-      id: r.id,
-      name: r.name,
-      isBuiltin: r.isBuiltin,
-      permissions: r.permissions,
-      enforceWorkingHours: r.enforceWorkingHours,
-    });
+    sendJson(response, 200, customRoleBody(r));
     return;
   }
   if (roleMatch && request.method === "DELETE") {
@@ -1225,11 +1223,11 @@ const server = createServer(async (request, response) => {
       (u) => u.businessId === bid && u.customRoleId === roleMatch[1],
     );
     if (inUse) {
-      sendError(response, 409, "ROLE_IN_USE", "Role in use.");
+      sendError(response, 409, "CONFLICT", "Role in use.");
       return;
     }
     roles.get(bid).delete(roleMatch[1]);
-    sendJson(response, 204, null);
+    sendJson(response, 200, { deleted: true });
     return;
   }
 

@@ -366,7 +366,8 @@
     "welcome": "Hoş geldiniz, {name}. Sıradaki görev için bir çalışma alanı seçin.",
     "roles": {
       "cashier": "Kasiyer",
-      "waiter": "Garson"
+      "waiter": "Garson",
+      "manager": "Müdür"
     },
     "readOnlyTitle": "Salt okunur erişim",
     "readOnlyBody": "Bu işletme şu anda aktif değil. Okuma işlemleri kullanılabilir; yazma yetkilerini backend belirler.",
@@ -1732,12 +1733,12 @@
     "errorBody": "Çalışma alanınızı yenileyip tekrar deneyin.",
     "eyebrow": "Özel roller",
     "title": "Roller",
-    "body": "Yerleşik rol şablonları ve ektiğiniz, kendi kurduğunuz özel rolleriniz.",
-    "addRole": "Rola ekle",
-    "edit": "Düzelt",
+    "body": "Hazır roller ve kendi oluşturduğunuz özel roller.",
+    "addRole": "Rol ekle",
+    "edit": "Düzenle",
     "delete": "Sil",
     "newRole": "Yeni rol",
-    "editRole": "Rolü düzelt",
+    "editRole": "Rolü düzenle",
     "nameLabel": "Rol adı",
     "templateLabel": "Şablon",
     "templateBlank": "Boş",
@@ -1754,13 +1755,17 @@
     "submitting": "Kaydediliyor…",
     "cancelAction": "İptal",
     "deleteConfirmTitle": "Bu rol silinsin mi?",
-    "deleteConfirmBody": "Bu role sahip üyeler ve bekleyen davetlar bu role devam edemez.",
+    "deleteConfirmBody": "Bu işlem geri alınamaz. Üyesi ya da bekleyen daveti olan rol silinmez.",
     "confirmDelete": "Sil",
     "memberCount": "{count} üye",
     "errors": {
       "generic": "Rol kaydedilemedi. Lütfen tekrar deneyin.",
-      "roleInUse": "Bu rolün hâlâ üyesi veya bekleyen daveti var ve silinemez."
-    }
+      "roleInUse": "Bu rolün hâlâ üyesi veya bekleyen daveti var ve silinemez.",
+      "duplicate": "Bu adda bir rol zaten var."
+    },
+    "editBuiltin": "İzinleri düzenle",
+    "copyOf": "{name} kopyası",
+    "basedOn": "Temel: {role}"
   },
   "InviteRedeem": {
     "title": "İşletmeye katıl",
@@ -1799,7 +1804,8 @@
     "membershipInactive": "Bu işletmedeki üyeliğiniz pasif durumda. Hesabınızı yeniden aktif etmesi için işletme sahibinden yardım isteyin.",
     "accountUnavailable": "Hesabınız yüklenemedi.",
     "retry": "Tekrar dene",
-    "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir."
+    "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir.",
+    "roleManager": "Müdür"
   },
   "InviteScanner": {
     "cameraEyebrow": "Kamera tarayıcı",
@@ -2501,7 +2507,8 @@
       "server": "Beklenmeyen bir hata oluştu."
     },
     "noBusiness": "Etkin işletme yok",
-    "noBusinessBody": "İzinleri yönetmek için önce bir işletme seçin."
+    "noBusinessBody": "İzinleri yönetmek için önce bir işletme seçin.",
+    "roleManager": "Müdür"
   },
   "OverviewPage": {
     "title": "Genel bakış",
