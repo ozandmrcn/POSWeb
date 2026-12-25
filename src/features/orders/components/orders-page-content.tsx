@@ -45,6 +45,19 @@ const NEXT_PHASE: Record<OrderPhase, OrderPhase | null> = {
   SERVED: null,
 };
 
+/*
+ * One colour per phase, so the state is read before the word: new waits for
+ * the kitchen, preparing is in progress, ready is to be carried out.
+ */
+const PHASE_TONE: Record<OrderPhase, string> = {
+  OPEN_ORDER:
+    "border-status-occupied/40 bg-status-occupied/10 text-status-occupied",
+  PREPARING: "border-status-paid/40 bg-status-paid/10 text-status-paid",
+  READY: "border-status-free/40 bg-status-free/10 text-status-free",
+  SERVED:
+    "border-status-readonly/40 bg-status-readonly/10 text-status-readonly",
+};
+
 const NEXT_KEY = {
   PREPARING: "advanceToPreparing",
   READY: "advanceToReady",
@@ -303,7 +316,13 @@ function OrderCard({
             </p>
           )}
         </div>
-        <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
+        <span
+          data-phase={bill.orderPhase}
+          className={cn(
+            "shrink-0 rounded-full border px-3 py-1 text-sm font-semibold",
+            PHASE_TONE[bill.orderPhase],
+          )}
+        >
           {t(phaseLabelKey(bill.orderPhase))}
         </span>
       </div>

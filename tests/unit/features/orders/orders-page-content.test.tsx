@@ -128,6 +128,16 @@ describe("OrdersPageContent", () => {
     ).toBe("/tables/table-abc/order");
   });
 
+  it("gives each phase tag its own colour", () => {
+    renderWith("en");
+    const tags = [...document.querySelectorAll("[data-phase]")];
+    expect(tags.length).toBeGreaterThan(1);
+    const byPhase = new Map(
+      tags.map((tag) => [tag.getAttribute("data-phase"), tag.className]),
+    );
+    expect(new Set(byPhase.values()).size).toBe(byPhase.size);
+  });
+
   it("marks the order a notification points at", () => {
     search = "order=bill-2";
     withBills(makeBill(), makeBill({ id: "bill-2" }));
