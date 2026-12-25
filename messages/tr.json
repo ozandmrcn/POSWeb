@@ -1705,7 +1705,8 @@
       "confirmDeactivate": "Pasifleştir",
       "confirmReactivate": "Etkinleştir",
       "submitting": "Gönderiliyor…",
-      "confirmAction": "Onayla"
+      "confirmAction": "Onayla",
+      "cancelAction": "İptal"
     }
   },
   "InviteRedeem": {

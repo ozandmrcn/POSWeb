@@ -1705,7 +1705,8 @@
       "confirmDeactivate": "Deactivate",
       "confirmReactivate": "Reactivate",
       "submitting": "Submitting…",
-      "confirmAction": "Confirm"
+      "confirmAction": "Confirm",
+      "cancelAction": "Cancel"
     }
   },
   "InviteRedeem": {

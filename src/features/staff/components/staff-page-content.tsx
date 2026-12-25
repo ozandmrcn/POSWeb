@@ -555,7 +555,7 @@ function StaffRow({
           {showDeactivateConfirm && (
             <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
               <span className="text-sm text-destructive">
-                {t("confirmDeactivate")}
+                {t("actions.confirmDeactivate")}
               </span>
               <button
                 type="button"
@@ -563,21 +563,23 @@ function StaffRow({
                 disabled={deactivating}
                 className="touch-target inline-flex items-center justify-center rounded-lg bg-destructive px-2 text-xs font-medium text-destructive-foreground disabled:opacity-60"
               >
-                {deactivating ? t("submitting") : t("confirmAction")}
+                {deactivating
+                  ? t("actions.submitting")
+                  : t("actions.confirmAction")}
               </button>
               <button
                 type="button"
                 onClick={() => setDeactivateConfirmId(null)}
                 className="touch-target inline-flex items-center justify-center rounded-lg border px-2 text-xs"
               >
-                {t("cancelAction")}
+                {t("actions.cancelAction")}
               </button>
             </div>
           )}
           {showReactivateConfirm && (
             <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
               <span className="text-sm text-status-free">
-                {t("confirmReactivate")}
+                {t("actions.confirmReactivate")}
               </span>
               <button
                 type="button"
@@ -585,14 +587,16 @@ function StaffRow({
                 disabled={reactivating}
                 className="touch-target inline-flex items-center justify-center rounded-lg bg-status-free px-2 text-xs font-medium text-status-free-foreground disabled:opacity-60"
               >
-                {reactivating ? t("submitting") : t("confirmAction")}
+                {reactivating
+                  ? t("actions.submitting")
+                  : t("actions.confirmAction")}
               </button>
               <button
                 type="button"
                 onClick={() => setReactivateConfirmId(null)}
                 className="touch-target inline-flex items-center justify-center rounded-lg border px-2 text-xs"
               >
-                {t("cancelAction")}
+                {t("actions.cancelAction")}
               </button>
             </div>
           )}
