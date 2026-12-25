@@ -3299,11 +3299,12 @@ Backend Phase 28.
   - Tests: copy/fallback, paste & preview, confirm import, invalid/wrong-prefix errors, 320 px /
     tablet / desktop, both locales and themes.
 
-- [ ] 27.3 Wire export/import into Tables, Table Areas, Categories, and Products screens.
-  - `/tables`: "Copy code" action + "Paste code" inside the **Add table** dialog/header (`tables-`).
-    DONE in a48d1a4: header shows `ShareCodeExportButton kind="tables"` + `Paste code` trigger that
-    opens `ShareCodeImportDialog expectedKind="tables"`, invalidating `["business",id,"tables"]`.
-  - `/tables` area settings, `/menu` categories/products, and `stations-`/`roles-` remain.
+- [x] 27.3 Wire export/import into Tables, Table Areas, Categories, and Products screens.
+  - `/tables`: header shows `ShareCodeExportButton kind="tables"` + `Paste code` opening
+    `ShareCodeImportDialog expectedKind="tables"` (invalidates `["business",id,"tables"]`).
+  - `/settings` areas: toolbar `ShareCodeExportButton kind="areas"` + `Paste code` → import areas
+    (invalidates `tableAreaKeys.all`). 
+  - `/menu`: toolbar exports `categories`/`products` and two `Paste code` buttons (`pasteCodeCategories`/`pasteCodeProducts`) opening import dialogs (invalidates categories+products keys). (DONE a48d1a4 + follow-up commit)
   - `/tables` area settings: "Copy code" + "Paste code" (`areas-`).
   - `/menu`: "Copy code" + "Paste code" for categories (`categories-`) and products (`products-`).
   - Respect read-only subscription state and each entity's read/write permissions.

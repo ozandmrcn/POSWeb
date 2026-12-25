@@ -39,10 +39,13 @@ import { areaOf, areasById } from "../floor-areas";
 import { useCreateTableArea } from "../hooks/use-create-table-area";
 import { useDeleteTableArea } from "../hooks/use-delete-table-area";
 import { useListTableAreas } from "../hooks/use-list-table-areas";
+import { tableAreaKeys } from "../keys";
 import { useListTables } from "../hooks/use-list-tables";
 import { useReorderTableAreas } from "../hooks/use-reorder-table-areas";
 import { useUpdateTableArea } from "../hooks/use-update-table-area";
 import { AreaTablesDialog } from "./area-tables-dialog";
+import { ShareCodeExportButton } from "@/features/share-codes/components/share-code-export-button";
+import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
 
 /** Address of this section, used by the shortcut on the floor. */
 export const AREA_SETTINGS_ID = "areas";
@@ -82,6 +85,7 @@ function AreaManager({
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const section = useRef<HTMLElement>(null);
 
   // The section appears after the browser looked for `#areas`.
@@ -285,7 +289,27 @@ function AreaManager({
         description={t("sharedBody")}
       />
       {error && <Banner variant="error" title={error} />}
+      <div className="flex flex-wrap gap-2">
+        <ShareCodeExportButton kind="areas" businessId={businessId} />
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          onClick={() => setImportOpen(true)}
+        >
+          {t("pasteCode")}
+        </Button>
+      </div>
       {content}
+
+      {importOpen && (
+        <ShareCodeImportDialog
+          expectedKind="areas"
+          businessId={businessId}
+          invalidateKeys={[[...tableAreaKeys.all(businessId)]]}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
 
       {dialog?.kind === "tables" && (
         <AreaTablesDialog
