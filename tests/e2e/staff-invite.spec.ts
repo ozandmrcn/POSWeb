@@ -7,7 +7,7 @@
  *   business" without re-entering a password, and lands on the dashboard;
  * - a used code fails preview immediately and offers to enter another code;
  * - declining removes the pending invite;
- * - login uses a single form without the corporate/employee selector.
+ * - login and registration use single forms without the corporate/employee selector.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
