@@ -227,17 +227,19 @@ export function HistoryFilters({
           {PRESETS.map((preset) => {
             const from = daysAgo(preset.from);
             const to = daysAgo(preset.to);
+            const active = values.from === from && values.to === to;
             return (
               <Button
                 key={preset.key}
                 type="button"
-                variant={
-                  values.from === from && values.to === to
-                    ? "default"
-                    : "outline"
+                variant={active ? "default" : "outline"}
+                aria-pressed={active}
+                // Pressing the active one again removes the date filter.
+                onClick={() =>
+                  onChange(
+                    active ? { from: undefined, to: undefined } : { from, to },
+                  )
                 }
-                aria-pressed={values.from === from && values.to === to}
-                onClick={() => onChange({ from, to })}
                 className="min-h-11"
               >
                 {t(preset.key)}

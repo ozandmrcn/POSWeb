@@ -594,4 +594,22 @@ describe("ReportsHistoryPageContent", () => {
       ),
     );
   });
+
+  it("removes the date filter when the active preset is pressed again", () => {
+    mockListBills.mockReturnValue(closedPage);
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+    const today = screen.getByRole("button", { name: "Today" });
+
+    fireEvent.click(today);
+    expect(today.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(today);
+
+    expect(today.getAttribute("aria-pressed")).toBe("false");
+    expect(mockListBills).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: undefined, to: undefined }),
+    );
+  });
 });
