@@ -3027,6 +3027,74 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Share-code endpoints (Web PLAN 27): export returns a code with the kind
+  // prefix, preview validates the prefix and item count, import applies it.
+  if (path === "/v1/share-codes/export" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const kind = String(body.kind ?? "tables");
+    sendJson(response, 201, {
+      code: `${kind}-v1-EXPORT`,
+      kind,
+      itemCount: 2,
+    });
+    return;
+  }
+
+  if (path === "/v1/share-codes/preview" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const code = String(body.code ?? "");
+    const expectedKind = String(body.expectedKind ?? "tables");
+    if (!code.startsWith(`${expectedKind}-`)) {
+      sendError(
+        response,
+        400,
+        "SHARE_CODE_KIND_MISMATCH",
+        "The code kind does not match.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      kind: expectedKind,
+      created: 2,
+      skipped: 0,
+      missingParents: [],
+      items: [
+        { id: null, name: "Table 1", action: "CREATE" },
+        { id: null, name: "Table 2", action: "CREATE" },
+      ],
+    });
+    return;
+  }
+
+  if (path === "/v1/share-codes/import" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const code = String(body.code ?? "");
+    const expectedKind = String(body.expectedKind ?? "tables");
+    if (!code.startsWith(`${expectedKind}-`)) {
+      sendError(
+        response,
+        400,
+        "SHARE_CODE_KIND_MISMATCH",
+        "The code kind does not match.",
+      );
+      return;
+    }
+    sequence += 1;
+    sendJson(response, 201, {
+      kind: expectedKind,
+      created: 2,
+      skipped: 0,
+      updated: 0,
+    });
+    return;
+  }
+
   sendError(response, 404, "NOT_FOUND", "Not found.");
 });
 

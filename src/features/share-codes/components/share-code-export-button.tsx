@@ -61,7 +61,7 @@ export function ShareCodeExportButton({
       <Button
         type="button"
         variant="outline"
-        size="sm"
+        size="lg"
         onClick={handleExport}
         disabled={exportCode.isPending}
       >
