@@ -12,6 +12,7 @@ export type OptionalLauncherApp =
   | "fullscreenEnabled";
 export type LauncherApp =
   | "tables"
+  | "orders"
   | "menu"
   | "reports"
   | "staff"
@@ -49,7 +50,7 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   requestSound: true,
   fiscalDocuments: false,
   fullscreenEnabled: false,
-  navbarApps: ["tables", "menu", "reports", "requests", "profile", "settings"],
+  navbarApps: ["tables", "orders", "menu", "reports", "requests", "profile", "settings"],
 };
 
 /** Settings is a permanent OS destination and always occupies the final slot. */
@@ -115,6 +116,7 @@ export function localLauncherCookieValue(
 function isLauncherApp(value: string): value is LauncherApp {
   return [
     "tables",
+    "orders",
     "menu",
     "reports",
     "staff",

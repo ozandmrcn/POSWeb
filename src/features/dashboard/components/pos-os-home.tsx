@@ -19,6 +19,7 @@ import {
   CreditCard,
   History,
   LayoutGrid,
+  ListOrdered,
   PackageSearch,
   Printer,
   QrCode,
@@ -57,6 +58,7 @@ import {
 type AppDefinition = {
   key:
     | "tables"
+    | "orders"
     | "menu"
     | "reports"
     | "analytics"
@@ -70,6 +72,7 @@ type AppDefinition = {
     | "requests";
   href:
     | "/tables"
+    | "/orders"
     | "/menu"
     | "/reports"
     | "/analytics"
@@ -91,6 +94,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/tables",
     icon: Armchair,
     tone: "bg-primary text-primary-foreground",
+  },
+  {
+    key: "orders",
+    href: "/orders",
+    icon: ListOrdered,
+    tone: "bg-primary/15 text-primary",
   },
   {
     key: "menu",

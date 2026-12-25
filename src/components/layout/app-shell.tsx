@@ -18,6 +18,7 @@ import {
   Armchair,
   ChartNoAxesCombined,
   LayoutGrid,
+  ListOrdered,
   UserRound,
   UtensilsCrossed,
   PackageSearch,
@@ -67,6 +68,7 @@ const DOCK_ITEMS: NavItem[] = [
 
 const NAVBAR_APP_ITEMS: NavItem[] = [
   ...DOCK_ITEMS.filter((item) => item.key !== "dashboard"),
+  { key: "orders", href: "/orders", icon: ListOrdered },
   { key: "staff", href: "/staff", icon: ContactRound },
   { key: "stock", href: "/stock", icon: PackageSearch },
   { key: "qrMenus", href: "/qr-menus", icon: QrCode },
@@ -183,6 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       if (item.key === "staff" || item.key === "subscription")
         return me.data?.userRole === "OWNER";
       if (item.key === "tables") return mayUser(me.data, "TABLES_READ");
+      if (item.key === "orders") return mayUser(me.data, "ORDERS_READ");
       if (item.key === "menu") return mayUser(me.data, "CATALOG_READ");
       if (item.key === "stock") return mayUser(me.data, "STOCK_READ");
       if (item.key === "qrMenus") return mayUser(me.data, "QR_MENUS_READ");

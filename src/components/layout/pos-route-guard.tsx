@@ -76,6 +76,8 @@ export function requiredPermissionForPath(
     return "CATALOG_READ";
   if (pathname === "/bills" || pathname.startsWith("/bills/"))
     return "BILLS_READ";
+  if (pathname === "/orders" || pathname.startsWith("/orders/"))
+    return "ORDERS_READ";
   if (pathname === "/stock" || pathname.startsWith("/stock/"))
     return "STOCK_READ";
   if (pathname === "/qr-menus" || pathname.startsWith("/qr-menus/"))
