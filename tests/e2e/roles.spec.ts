@@ -66,6 +66,11 @@ test("a custom role gates the staff actions a cashier may use", async ({
   await page.goto("/en/tables");
   await expect(page.getByRole("button", { name: "Add table" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Edit order" })).toBeHidden();
+
+  // OWNER-only screens redirect instead of rendering for a non-owner role.
+  await page.goto("/en/staff");
+  await expect(page).toHaveURL(/\/en\/dashboard$/);
+  await expect(page.getByRole("button", { name: "Add staff" })).toBeHidden();
 });
 
 test("a manager keeps floor write access without the owner staff screen", async ({
@@ -76,4 +81,9 @@ test("a manager keeps floor write access without the owner staff screen", async 
   await page.goto("/en/tables");
   await expect(page.getByRole("heading", { name: /Tables/i })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add table" })).toBeVisible();
+
+  // MANAGER keeps floor writes but cannot open the OWNER-only staff screen.
+  await page.goto("/en/staff");
+  await expect(page).toHaveURL(/\/en\/dashboard$/);
+  await expect(page.getByRole("button", { name: "Add staff" })).toBeHidden();
 });
