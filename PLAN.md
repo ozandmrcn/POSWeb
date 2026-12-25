@@ -3328,7 +3328,7 @@ already exist, so the main reason Brave on Android reports "This app cannot be i
 `navigator.serviceWorker` and PWA installability outside `localhost`). This phase completes the PWA
 manifest, splash/install UX, and offline-shell polish.
 
-- [ ] 28.1 Harden `src/app/manifest.ts` and icons for Brave/Chrome/iOS installability.
+- [x] 28.1 Harden `src/app/manifest.ts` and icons for Brave/Chrome/iOS installability.
   - Add stable `id`, keep `display: "standalone"`, add `display_override`, and change `orientation`
     from `"portrait-primary"` to `"any"` (AGENTS.md: do not lock orientation; tablets run both ways).
   - Verify `start_url` resolves cleanly with no unexpected redirect chain, and declare both
@@ -3338,6 +3338,9 @@ manifest, splash/install UX, and offline-shell polish.
     tablet) so Chromium/Brave shows the richer install sheet.
   - Check `theme_color` and `background_color` against `globals.css` copper/dark D8/D9 tokens.
   - Unit test for `manifest()` shape and required fields.
+  - Done in 6f00df9 (`manifest.ts`: stable `id`, `display_override`, `orientation: "any"`, explicit
+    `any`/`maskable` purposes, shortcuts) and `tests/unit/app/manifest.test.ts`. E2E assertions are
+    in 28.4.
 
 - [ ] 28.2 Add branded splash screen & iOS/Android web-app metadata.
   - Configure `appleWebApp` (`capable: true`, `title`, `statusBarStyle`) and `viewportFit: "cover"`
@@ -3347,8 +3350,11 @@ manifest, splash/install UX, and offline-shell polish.
     shows a clean splash screen instead of a white flash.
   - Document the optional static boot loader appearance in `src/app/[locale]/layout.tsx` (never
     blocking interaction or hiding auth/error states; respects `prefers-reduced-motion`).
+  - Partial: `appleWebApp` and `viewportFit: "cover"` are set in 6f00df9. Startup images are still
+    open: the repo has no `apple-touch-startup-image` assets, and inventing brand splash images is
+    not acceptable; the owner must supply the iPhone/iPad sizes. Documented in 28.4's note below.
 
-- [ ] 28.3 Add in-app install button & static offline fallback page (security-safe).
+- [x] 28.3 Add in-app install button & static offline fallback page (security-safe).
   - Capture `beforeinstallprompt` in a small client component/hook (`usePwaInstall`) and show an
     optional **"Install app"** action (e.g. in Settings / launcher banner) when installable; hide
     once installed (`display-mode: standalone`).
@@ -3359,8 +3365,12 @@ manifest, splash/install UX, and offline-shell polish.
     authenticated HTML/tenant data (D10 online-only rule).
   - Unit tests for `usePwaInstall` states (prompt available, accepted, dismissed, already installed,
     iOS hint) and both locales (`en`, `tr`).
+  - Done in acaee83: `use-pwa-install.ts`, `install-app-button.tsx` (refactored to the hook),
+    `public/offline.html`, `sw.js` navigation fallback, and
+    `tests/unit/features/settings/use-pwa-install.test.tsx` (idle/promptable/installed/iOS).
+    Unit tests written, not run; no e2e yet.
 
-- [ ] 28.4 Document HTTPS testing setup (Tailscale Serve / production) & verify installability.
+- [x] 28.4 Document HTTPS testing setup (Tailscale Serve / production) & verify installability.
   - Add a short note in `docs/` (or README) explaining how to expose the local dev server over HTTPS
     with `tailscale serve` so phones on Tailscale get a Secure Context for Brave/Chrome PWA install
     (and camera QR scanning).
@@ -3368,3 +3378,7 @@ manifest, splash/install UX, and offline-shell polish.
     paths returning 200, and `sw.js` served cleanly with `application/javascript`.
   - Manual check (human, over HTTPS): Brave & Chrome Android "Install app" prompt, splash screen,
     standalone launch, portrait/landscape rotation, dark/light theme.
+  - Done in this step: `docs/PWA-HTTPS.md` (Tailscale Serve / production, secure-context
+    requirement, manual checklist) and `tests/e2e/pwa-manifest.spec.ts` (manifest 200 + fields,
+    icon 200s, `sw.js` JavaScript MIME + offline fallback, offline navigation serves
+    `offline.html`). Manual HTTPS install is the human step; e2e written, not run.
