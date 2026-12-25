@@ -3597,3 +3597,17 @@ Depends on Backend Phase 35. Owner request (2026-12-25).
 - [ ] 35.2 The share button and its "Make a code" and "Paste a code" tabs follow them, together with
   the list's own permission; neither permission hides the button.
   - Tests: each permission alone, both, none, read-only, both locales.
+
+## Phase 37: Work time tracking
+
+Depends on Backend Phases 36 and 37. Owner request (2026-12-25). Tracking off keeps today's app.
+
+- [ ] 37.1 Settings: the owner turns the business's work counter on or off.
+- [ ] 37.2 Dashboard for staff.
+  - Not started and required: only "Start work" (with the ways out); other screens are closed, tables too.
+  - Not required: a "Start work" button next to the normal dashboard.
+  - Working: time worked so far and "End work", with a confirmation. An automatic end is explained.
+- [ ] 37.3 The outside-hours screen gets "End work" while a session is open.
+- [ ] 37.4 Work log and "most hours" list with date and member filters for `SHIFTS_READ`; own hours for
+  everyone. Translate the permission.
+  - Tests: every state, role and permission, tracking off, read-only, both locales and themes, 320 px.
