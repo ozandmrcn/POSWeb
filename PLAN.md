@@ -3439,3 +3439,48 @@ manifest, splash/install UX, and offline-shell polish.
     requirement, manual checklist) and `tests/e2e/pwa-manifest.spec.ts` (manifest 200 + fields,
     icon 200s, `sw.js` JavaScript MIME + offline fallback, offline navigation serves
     `offline.html`). Manual HTTPS install is the human step; e2e written, not run.
+
+## Phase 29: Requests workspace fixes and approved orders
+
+29.1 needs no backend change. 29.2 and 29.3 depend on Backend Phase 29.
+
+- [ ] 29.1 Fix the Requests workspace.
+  - Gate create, handle and cancel by permissions (`TABLE_REQUESTS_CREATE`,
+    `TABLE_REQUESTS_HANDLE`), not role names.
+  - No notification for the device that created the request; notify the creator when it is accepted
+    or rejected.
+  - Replace the barcode and bill-id fields with table and product pickers; show item names and
+    quantities on the cards.
+  - Show dialog errors inside the dialog; add "load more".
+  - Tests: MANAGER and a custom role, own-request silence, accept/reject notice, dialog error.
+
+- [ ] 29.2 Add the "accept orders automatically" switch.
+  - Sync OpenAPI types; one hook per endpoint; business-scoped query key; realtime invalidation.
+  - Settings screen: OWNER edits, others see the state; read-only subscription disables it.
+
+- [ ] 29.3 Send orders for approval from the order screen.
+  - With the setting off and no `TABLE_REQUESTS_HANDLE`, the primary button reads "Send for approval"
+    and creates an `ADD_ITEMS` request (one `Idempotency-Key` per intent).
+  - Show the table's waiting items apart from the bill lines; they are not part of the total.
+  - On `ORDER_APPROVAL_REQUIRED` (setting changed meanwhile), keep the draft and offer to send it.
+  - Accept errors keep the card pending and show the translated reason.
+  - Extend the mock backend; tests for both setting values, 320 px, tablet, both locales and themes.
+
+## Phase 30: Persistent notifications and the admin log
+
+Depends on Backend Phase 30.
+
+- [ ] 30.1 Read notifications from the backend.
+  - One hook per endpoint, business-scoped keys, `notification.created` invalidates them.
+  - Replace the in-memory store and the client-side detection of new orders with the server records;
+    keep the sound and the swipe.
+
+- [ ] 30.2 Read and dismissed state.
+  - Unread notices are marked and counted; opening one marks it read.
+  - Swipe dismisses on the server and restores the card when the call fails.
+  - Tests: reload keeps unread notices, dismiss, failure, "load more", both locales and themes.
+
+- [ ] 30.3 Show the log in the admin panel.
+  - A "Notification log" section on the business detail with date and type filters, read-only,
+    through the admin session only.
+  - Tests: list, filters, empty and error states, 320 px.
