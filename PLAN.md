@@ -3032,7 +3032,9 @@ Allow owners and cashiers to reorder tables on `/tables` from an icon-only edit-
 "Add table", using press-and-hold drag-and-drop. Depends on Backend Phase 22 (`sortOrder` +
 `PUT /v1/tables/order`).
 
-- [ ] 21.1 Sync OpenAPI types, permission key, and add the reorder hook.
+- [x] 21.1 Sync OpenAPI types, permission key, and add the reorder hook.
+  - Done in 9b61874 (hook/key/types) and 5cf52ba (PUT /v1/tables/order MSW handler + hook test
+    for seeded order, 409, 403). Tests written, not run.
   - Refresh `docs/openapi.json` (or apply a targeted patch matching Backend Phase 22, including the new
     `TABLES_REORDER` permission) and run `npm run api:types`.
   - Surface `TABLES_REORDER` in permission helpers and staff role/member permission editors (with `en`
@@ -3044,7 +3046,11 @@ Allow owners and cashiers to reorder tables on `/tables` from an icon-only edit-
   - Add MSW handler in `tests/unit/api/handlers.ts` and hook unit tests (success, `409 CONFLICT`,
     `403`, payload shape).
 
-- [ ] 21.2 Add the icon-only "Edit order" button and reorder mode on `/tables`.
+- [x] 21.2 Add the icon-only "Edit order" button and reorder mode on `/tables`.
+  - Done in 6bf686d: drag handles (pointer press-and-hold, 6 px threshold, touch-action none) and
+    move up/down buttons; linked groups move as one unit; hidden area-tab tables keep their slots
+    in the full saved list (`table-reorder-order.ts` + component/pure tests). en/tr keys added.
+    Tests written, not run.
   - In `src/features/tables/components/tables-page-content.tsx`, immediately to the left of the
     "Add table" button (visible when the user has `TABLES_REORDER`, and disabled/hidden when read-only):
     - Add an icon-only button (`ArrowUpDown` or `GripHorizontal` from `lucide-react`, minimum 44x44 px
@@ -3066,7 +3072,10 @@ Allow owners and cashiers to reorder tables on `/tables` from an icon-only edit-
     area-filter preservation of hidden tables, `409` conflict recovery, both locales and themes,
     mandatory viewports (including 320 px and touch viewport).
 
-- [ ] 21.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for table reordering.
+- [x] 21.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for table reordering.
+  - Done in ff9be3c: mock floor sorts by `sortOrder`, implements PUT /v1/tables/order (409 on a
+    non-permutation), and `tests/e2e/table-reorder.spec.ts` covers keyboard move, reload
+    persistence, cancel reset, the 409 banner and viewports. E2E written, not run.
   - Add `sortOrder`, `TABLES_REORDER` permission, and `PUT /v1/tables/order` to the mock backend.
   - Cover reorder persistence across reload, cancelling without saving, conflict error handling,
     permission hiding/allowing, and 320 px / tablet layouts.
@@ -3126,7 +3135,10 @@ Add an "Add tip" button next to payment methods on the payment screen that swaps
 for a dedicated keypad tip-entry view, show tips in bill history/audit logs, and display tip totals
 in `/reports`. Depends on Backend Phase 24.
 
-- [ ] 23.1 Sync OpenAPI types and add tip hooks.
+- [x] 23.1 Sync OpenAPI types and add tip hooks.
+  - Hooks existed in 5c879b6 (`useAddBillTip`, `useVoidBillTip` with If-Match/idempotency and cache
+    updates). 6865fad adds the tip/void MSW handlers and `tip-hooks.test.tsx` (headers, seeded total,
+    409 BILL_NOT_OPEN). Tests written, not run.
   - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 24) and run
     `npm run api:types`.
   - Add `useAddBillTip` (`POST /v1/bills/{billId}/tips`) and `useVoidBillTip`
@@ -3162,6 +3174,10 @@ in `/reports`. Depends on Backend Phase 24.
     `tipTotalKurus` (and per-method tip totals) to the report DTOs; then a totals line can be added.
 
 - [ ] 23.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for tips and reports.
+  - Not ticked: tips UI/handlers/unit tests are done (5c879b6, 6865fad) but no tips e2e exists, and
+    `/reports` tip totals are blocked: `DailyReportDto`/`DailyReportRangeDto` in
+    `src/lib/api/types.ts` (~4818/~4862) carry no tip fields, so the totals cannot come from the
+    backend. Reported, not reconstructed.
   - Add `tips`, `tipTotalKurus`, tip add/void endpoints, audit log entries, and report tip fields to
     the mock backend.
   - Cover switching from payment methods to the tip keypad, adding a tip, verifying summary/log
@@ -3175,7 +3191,11 @@ occupancy chart and a left-to-right daily sales chart with hourly nodes and minu
 progression inside each hour. Depends on Backend Phase 25 for minute buckets (`tableOccupancy` is
 already available).
 
-- [ ] 24.1 Sync OpenAPI types and update the hourly report hook.
+- [x] 24.1 Sync OpenAPI types and update the hourly report hook.
+  - Done in 9b61874 (types/hook accept `includeMinutes`, `minuteBuckets`, `reportKeys.hourly`
+    carries it) and 31cd620: `use-get-hourly-report.test.tsx` now asserts sparse `minuteBuckets`
+    (key `"08:30"`) and the legacy response without them, using an all-zero 24-hour payload as the
+    empty day. Tests written, not run.
   - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 25) and run
     `npm run api:types`.
   - Update `useGetHourlyReport` and `reportKeys` to accept the optional `includeMinutes` /
@@ -3184,6 +3204,10 @@ already available).
     `minuteBuckets`.
 
 - [ ] 24.2 Put the **Overview** section at the very top of `/analytics`.
+  - Not ticked: the components are implemented in 9b61874 (`overview-page-content.tsx`,
+    `hourly-progression-chart.tsx`, `table-occupancy-summary.tsx`) and `tests/e2e/overview.spec.ts`
+    covers both locales, occupancy labels, the 00-23 nodes and 320 px overflow. Component unit tests
+    for the occupancy math, minute-to-hour rendering and tooltip keyboard access are still missing.
   - Place the overview section at the top of the `/analytics` page (above existing analytics cards),
     lazy-loading heavy chart code with `next/dynamic`.
   - **Circular table occupancy chart:** replace or upgrade `table-occupancy-summary.tsx` into a
@@ -3203,6 +3227,9 @@ already available).
     tooltip keyboard accessibility, both locales (`en`, `tr`) and themes, mandatory viewports.
 
 - [ ] 24.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/analytics` overview.
+  - Not ticked: the mock now returns sparse `minuteBuckets` (31cd620) and `overview.spec.ts` covers
+    the top Overview section, occupancy, the 00-23 chart, en/tr and overflow at the project
+    viewports. Empty-day and minute-level assertions are still missing; e2e written, not run.
   - Return `minuteBuckets` alongside `buckets` and `tableOccupancy` from `/v1/reports/hourly`.
   - Cover the top Overview section on `/tr/analytics`, circular occupancy chart, hourly+minute sales
     chart, empty day, and 320 px / tablet / desktop viewports.
@@ -3229,6 +3256,10 @@ table) to `/reports`, request newest-first ordering so the latest events appear 
     collapsible phone drawer, E2E coverage (25.3).
 
 - [ ] 25.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/reports` filters.
+  - Not ticked: 0c2cd09 adds mock filtering/sorting/seeded actors and `reports-filters.spec.ts`
+    (sort/date pass-through, payment/type/table/actor + clear + nobody-actor empty, from/to then
+    clear). Still open: the "load more loads strictly older bills" and newest-first visual order
+    are not asserted; e2e written, not run.
   - Support `order`/`sort=desc`, `actorUserId`, `paymentMethod`, and `dateField` in the mock backend.
   - Cover newest bill appearing at top, "Load more" loading older bills below, single-day and
     date-range filtering, user ("who did it") filtering, clearing filters, and 320 px / tablet views.
@@ -3271,6 +3302,10 @@ Backend Phase 27.
     custom role, 320 px / tablet / desktop, both locales and themes.
 
 - [ ] 26.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `MANAGER` & custom roles.
+  - Not ticked: e16767e adds `/v1/roles` CRUD, custom-role invite/redeem in the mock and
+    `tests/e2e/roles.spec.ts`, which covers a custom `Runner` role (TABLES_WRITE only), its cashier
+    permission gating and MANAGER floor write. Still open: the MANAGER-template UI is not exercised
+    (roles are created via the API in the test) and MANAGER `/staff` restriction is not asserted.
   - Add `MANAGER` default permissions and custom role CRUD endpoints to the mock backend.
   - Cover creating a custom role from the `MANAGER` template, customizing its permissions, assigning
     it to a staff member, creating a `MANAGER` invite, and verifying `OWNER`-only restrictions.
@@ -3343,6 +3378,9 @@ manifest, splash/install UX, and offline-shell polish.
     in 28.4.
 
 - [ ] 28.2 Add branded splash screen & iOS/Android web-app metadata.
+  - Still open: `appleWebApp` and `viewportFit: "cover"` are set (6f00df9), but there are no
+    `apple-touch-startup-image` assets in `public/` and no brand splash imagery exists to reuse; the
+    owner must supply the iPhone/iPad sizes or approve a documented placeholder.
   - Configure `appleWebApp` (`capable: true`, `title`, `statusBarStyle`) and `viewportFit: "cover"`
     in root metadata/viewport.
   - Polish Android splash appearance (maskable icon safe zone, dark copper background `#1f1a17`) and
