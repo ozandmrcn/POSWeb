@@ -80,6 +80,7 @@ const e2eBills = new Map([
       billType: "DINE_IN",
       status: "CLOSED",
       paymentMethod: "CASH",
+      openedByUserId: "u-1",
       currency: "TRY",
       version: 2,
       items: [
@@ -155,6 +156,7 @@ const e2eBills = new Map([
       billType: "TAKEAWAY",
       status: "CLOSED",
       paymentMethod: "CARD",
+      openedByUserId: "u-1",
       currency: "TRY",
       version: 1,
       items: [
@@ -1855,13 +1857,37 @@ const server = createServer(async (request, response) => {
     if (!auth) return;
     const status = url.searchParams.get("status");
     const tableId = url.searchParams.get("tableId");
+    const paymentMethod = url.searchParams.get("paymentMethod");
+    const billType = url.searchParams.get("billType");
+    const actorUserId = url.searchParams.get("actorUserId");
+    const sort =
+      url.searchParams.get("sort") === "oldest" ? "oldest" : "newest";
+    const dateField =
+      url.searchParams.get("dateField") === "openedAt"
+        ? "openedAt"
+        : "closedAt";
+    const from = url.searchParams.get("from");
+    const to = url.searchParams.get("to");
     const data = [...e2eBills.values()]
-      .filter(
-        (bill) =>
-          !floor.owns(bill) &&
-          (!status || bill.status === status) &&
-          (!tableId || bill.tableId === tableId),
-      )
+      .filter((bill) => !floor.owns(bill))
+      .filter((bill) => !status || bill.status === status)
+      .filter((bill) => !tableId || bill.tableId === tableId)
+      .filter((bill) => !paymentMethod || bill.paymentMethod === paymentMethod)
+      .filter((bill) => !billType || bill.billType === billType)
+      .filter((bill) => !actorUserId || bill.openedByUserId === actorUserId)
+      .filter((bill) => {
+        const value = bill[dateField];
+        if (!value) return false;
+        const day = value.slice(0, 10);
+        return (!from || day >= from) && (!to || day <= to);
+      })
+      .sort((a, b) => {
+        const left = a[dateField] ?? "";
+        const right = b[dateField] ?? "";
+        return sort === "oldest"
+          ? left.localeCompare(right)
+          : right.localeCompare(left);
+      })
       .map((bill) =>
         bill.status === "OPEN" && !bill.orderPhase
           ? { ...bill, orderPhase: "OPEN_ORDER", orderPhaseUpdatedAt: null }
