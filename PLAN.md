@@ -3585,3 +3585,12 @@ Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Fire
     password" to add one.
   - Tests: new and known account, linking, wrong password, cancelled popup, hidden button, no token in
     storage, URL or logs, both locales and themes, 320 px.
+
+## Phase 35: Permissions for share codes
+
+Depends on Backend Phase 35. Owner request (2026-12-25).
+
+- [ ] 35.1 Add `SHARE_CODES_CREATE` and `SHARE_CODES_IMPORT` to the permission screens, translated.
+- [ ] 35.2 The share button and its "Make a code" and "Paste a code" tabs follow them, together with
+  the list's own permission; neither permission hides the button.
+  - Tests: each permission alone, both, none, read-only, both locales.
