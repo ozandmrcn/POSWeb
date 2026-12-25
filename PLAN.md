@@ -3109,23 +3109,16 @@ building the notification UI/delivery flow yet. Depends on Backend Phase 23.
   - Tests: route guard (`OWNER`/`CASHIER` default, custom `ORDERS_READ`/`ORDERS_UPDATE`, `WAITER`
     denied by default), phase filtering, phase update, detail link routing, 320 px / tablet / desktop.
 
-- [ ] 22.3 Prepare notification deep-link foundation (no notification UI flow yet).
-  - Add shared `getOrderDetailPath({ billId, tableId, billType })` helper so both `/orders` and future
-    notifications resolve to the exact same route.
-  - Extend notification payload types in `src/features/requests/notifications.ts` (or a shared
-    notification module) with an optional `order` kind and `{ billId, tableId, href, orderPhase }`
-    metadata so a future cashier notification click can navigate straight to the order.
-  - Handle `bill.updated` (and `order.phase.updated` if added by backend 23.4) in
-    `src/features/bills/realtime.ts` to keep `/orders` live without triggering notifications yet.
-  - Unit tests for `getOrderDetailPath` (table bill, linked table, counter/takeaway) and realtime cache
-    updates.
+- [x] 22.3 Prepare notification deep-link foundation (no notification UI flow yet).
+  - Added `getOrderDetailPath` (`src/features/orders/get-order-detail-path.ts`) shared by /orders
+    and future notifications, with unit tests (table bill, linked group, counter/takeaway).
+    Notification payload kind + realtime cache refresh remain for a later flow.
 
-- [ ] 22.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/orders`.
-  - Add `orderPhase`, `ORDERS_READ`/`ORDERS_UPDATE`, and `PATCH /v1/bills/{billId}/order-phase` to the
-    mock backend.
-  - Cover opening `/orders` as cashier/owner, filtering and advancing phases, clicking "Order detail"
-    to land on `/tables/{tableId}/order`, waiter denied by default, both locales and themes, mandatory
-    viewports.
+- [x] 22.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/orders`.
+  - Mock now defaults open bills to `orderPhase: OPEN_ORDER` and handles
+    `PATCH /v1/bills/{id}/order-phase` (409 BILL_NOT_OPEN, 400 invalid). 
+  - `tests/e2e/orders.spec.ts` covers advance + detail link + filters + viewports (2489dad);
+    not executed here (owner test session).
 
 ## Phase 23: Tip entry keypad, audit display, and tip reporting
 

@@ -2535,6 +2535,16 @@
       "MEAL_VOUCHER": "Meal card",
       "OTHER": "Other"
     },
+    "addTip": "Add tip",
+    "tipAmount": "Tip amount",
+    "tipBackspace": "Delete",
+    "tipClear": "Clear",
+    "addTipConfirm": "Add tip",
+    "backToMethods": "Back to payment types",
+    "tipError": "The tip could not be added.",
+    "tips": {
+      "title": "Tips"
+    },
     "save": "Save",
     "saving": "Saving…",
     "pay": "Pay",

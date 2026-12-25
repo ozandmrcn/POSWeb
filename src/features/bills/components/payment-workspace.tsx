@@ -63,6 +63,7 @@ import {
   type PaymentMethod,
 } from "../payment-draft";
 import { settleErrorKey } from "../settle-error";
+import { useAddBillTip } from "../hooks/use-add-bill-tip";
 import { DiscountDialog, discountErrorKey } from "./discount-dialog";
 import { PaymentKeypad } from "./payment-keypad";
 import { PaymentMethodIcon, PaymentMethodTiles } from "./payment-method-tiles";
@@ -106,6 +107,9 @@ export function PaymentWorkspace({
   const [result, setResult] = useState<SettleBillResult | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [discountOpen, setDiscountOpen] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
+  const [tipEntry, setTipEntry] = useState("");
+  const addTip = useAddBillTip({ businessId });
 
   // Closing removes the bill from the list before the closing screen shows.
   const bill = target.bill ?? settle.variables?.bill ?? null;
@@ -398,6 +402,31 @@ export function PaymentWorkspace({
                   {money(bill.totalKurus)}
                 </span>
               </div>
+              {bill.tips && bill.tips.length > 0 && (
+                <div
+                  data-tips-summary="true"
+                  className="rounded-2xl bg-muted/40 p-3"
+                >
+                  <p className="flex items-baseline justify-between gap-3 text-sm font-medium">
+                    <span>{t("tips.title")}</span>
+                    <span className="tabular-nums">
+                      {money(bill.tipTotalKurus ?? 0)}
+                    </span>
+                  </p>
+                  <ul className="mt-1 grid gap-1 text-sm text-muted-foreground">
+                    {bill.tips
+                      .filter((tip) => !tip.voidedAt)
+                      .map((tip) => (
+                        <li key={tip.id} className="flex justify-between gap-2">
+                          <span>{t(`method.${tip.method ?? "OTHER"}`)}</span>
+                          <span className="tabular-nums">
+                            {money(tip.amountKurus)}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )}
               <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:min-h-12 md:flex-1 md:overflow-y-auto">
                 {bill.discounts.map((discount) => (
                   <li
@@ -537,12 +566,143 @@ export function PaymentWorkspace({
               aria-label={t("methods")}
               className={cn(columnClassName, "lg:content-start")}
             >
-              <h2 className="text-lg font-semibold">{t("methods")}</h2>
-              <PaymentMethodTiles
-                disabled={saving || left === 0}
-                onSelect={pay}
-                className="lg:auto-rows-[7rem]"
-              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold">{t("methods")}</h2>
+                {!tipOpen && bill && bill.status === "OPEN" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="min-h-12"
+                    onClick={() => {
+                      setTipOpen(true);
+                      setTipEntry("");
+                      setError(null);
+                    }}
+                  >
+                    <Plus aria-hidden="true" className="size-4" />
+                    {t("addTip")}
+                  </Button>
+                )}
+              </div>
+              {tipOpen ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    {t("tipAmount")}
+                  </p>
+                  <output
+                    data-tip-amount="true"
+                    className="text-2xl font-bold tabular-nums"
+                  >
+                    {tipEntry === "" ? money(0) : tipEntry}
+                  </output>
+                  <div
+                    data-testid="tip-keypad"
+                    className="grid grid-cols-3 gap-1"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => (
+                      <button
+                        key={digit}
+                        type="button"
+                        disabled={saving || addTip.isPending}
+                        onClick={() =>
+                          setTipEntry((current) => {
+                            const next = `${current}${digit}`;
+                            return /^\d{0,7}([.,]\d{0,2})?$/.test(next)
+                              ? next
+                              : current;
+                          })
+                        }
+                        className="grid min-h-14 place-items-center rounded-xl bg-background text-lg font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                      >
+                        {digit}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      disabled={saving || addTip.isPending}
+                      onClick={() =>
+                        setTipEntry((current) => current.slice(0, -1))
+                      }
+                      className="grid min-h-14 place-items-center rounded-xl bg-muted text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                    >
+                      {t("tipBackspace")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving || addTip.isPending}
+                      onClick={() =>
+                        setTipEntry((current) =>
+                          /^\d{0,7}([.,]\d{0,2})?$/.test(`${current}.`)
+                            ? `${current}.`
+                            : current,
+                        )
+                      }
+                      className="grid min-h-14 place-items-center rounded-xl bg-muted text-lg font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                    >
+                      .
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving || addTip.isPending}
+                      onClick={() => setTipEntry("")}
+                      className="grid min-h-14 place-items-center rounded-xl bg-muted text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                    >
+                      {t("tipClear")}
+                    </button>
+                  </div>
+                  {error && <Banner variant="error" title={error} />}
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="lg"
+                      className="min-h-12"
+                      disabled={
+                        saving ||
+                        addTip.isPending ||
+                        parseKurus(tipEntry) === null ||
+                        parseKurus(tipEntry) === 0
+                      }
+                      onClick={() => {
+                        const amountKurus = parseKurus(tipEntry);
+                        if (amountKurus === null || bill === null) return;
+                        setError(null);
+                        addTip
+                          .mutateAsync({
+                            billId: bill.id,
+                            amountKurus,
+                            version: bill.version,
+                          })
+                          .then(() => {
+                            setTipOpen(false);
+                            setTipEntry("");
+                          })
+                          .catch(() => setError(t("tipError")));
+                      }}
+                    >
+                      {addTip.isPending ? t("saving") : t("addTipConfirm")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="lg"
+                      variant="outline"
+                      className="min-h-12"
+                      onClick={() => {
+                        setTipOpen(false);
+                        setTipEntry("");
+                      }}
+                    >
+                      {t("backToMethods")}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <PaymentMethodTiles
+                  disabled={saving || left === 0}
+                  onSelect={pay}
+                  className="lg:auto-rows-[7rem]"
+                />
+              )}
             </section>
           </div>
         </div>

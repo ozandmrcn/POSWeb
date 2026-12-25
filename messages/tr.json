@@ -2535,6 +2535,16 @@
       "MEAL_VOUCHER": "Yemek kartı",
       "OTHER": "Diğer"
     },
+    "addTip": "Bahşiş ekle",
+    "tipAmount": "Bahşiş tutarı",
+    "tipBackspace": "Sil",
+    "tipClear": "Temizle",
+    "addTipConfirm": "Bahşiş ekle",
+    "backToMethods": "Ödeme tiplerine dön",
+    "tipError": "Bahşiş eklenemedi.",
+    "tips": {
+      "title": "Bahşişler"
+    },
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
     "pay": "Öde",
