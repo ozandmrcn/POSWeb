@@ -1855,16 +1855,53 @@ const server = createServer(async (request, response) => {
     if (!auth) return;
     const status = url.searchParams.get("status");
     const tableId = url.searchParams.get("tableId");
-    const data = [...e2eBills.values()].filter(
-      (bill) =>
-        !floor.owns(bill) &&
-        (!status || bill.status === status) &&
-        (!tableId || bill.tableId === tableId),
-    );
+    const data = [...e2eBills.values()]
+      .filter(
+        (bill) =>
+          !floor.owns(bill) &&
+          (!status || bill.status === status) &&
+          (!tableId || bill.tableId === tableId),
+      )
+      .map((bill) =>
+        bill.status === "OPEN" && !bill.orderPhase
+          ? { ...bill, orderPhase: "OPEN_ORDER", orderPhaseUpdatedAt: null }
+          : bill,
+      );
     sendJson(response, 200, {
       data,
       meta: { nextCursor: null, hasMore: false },
     });
+    return;
+  }
+
+  const orderPhaseMatch = path.match(/^\/v1\/bills\/([^/]+)\/order-phase$/);
+  if (orderPhaseMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bill = e2eBills.get(orderPhaseMatch[1]);
+    if (!bill) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (bill.status !== "OPEN") {
+      sendError(response, 409, "BILL_NOT_OPEN", "Bill is not open.");
+      return;
+    }
+    const body = await readJson(request);
+    const orderPhase = body.orderPhase;
+    if (!["OPEN_ORDER", "PREPARING", "READY", "SERVED"].includes(orderPhase)) {
+      sendError(response, 400, "INVALID_ORDER_PHASE", "Invalid order phase.");
+      return;
+    }
+    const updated = {
+      ...bill,
+      orderPhase,
+      orderPhaseUpdatedAt: new Date().toISOString(),
+      version: bill.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    broadcastBillUpdated(auth.user.businessId, updated, null);
+    sendJson(response, 200, updated);
     return;
   }
 
@@ -2010,6 +2047,8 @@ const server = createServer(async (request, response) => {
       vatBreakdown: [],
       openedAt: new Date().toISOString(),
       openDurationSeconds: 0,
+      orderPhase: "OPEN_ORDER",
+      orderPhaseUpdatedAt: null,
       openedByUserId: auth.user.id,
       openedByUserName: auth.user.displayName ?? auth.user.name ?? "Demo Owner",
       closedAt: null,

@@ -3089,7 +3089,13 @@ building the notification UI/delivery flow yet. Depends on Backend Phase 23.
   - Extend `useListBills` / `billKeys` to accept optional `orderPhase` filter.
   - Add MSW handlers and unit tests (success, `403`, `409`/`412`, `If-Match` header).
 
-- [ ] 22.2 Build the `/orders` screen (`src/app/[locale]/(app)/orders/page.tsx`).
+- [x] 22.2 Build the `/orders` screen (`src/app/[locale]/(app)/orders/page.tsx`).
+  - Created `src/features/orders/` (getOrderDetailPath, use-orders, page content) and the route:
+    phase chips with counts, cards (table/counter+takeaway label, elapsed, item count, remaining
+    total, phase badge), advance action gated by ORDERS_UPDATE, detail link via getOrderDetailPath,
+    empty/loading/error/read-only states. Route guard `/orders` → ORDERS_READ; nav entries in the
+    dashboard launcher and app shell; `nav.orders` + `OrdersPage` en/tr. Unit tests added.
+    Done in 6448861; e2e coverage is 22.4 (not run here).
   - Create `src/features/orders/` (or extend `features/bills/`) with its own layout tailored to live
     order tracking:
     - Phase filter tabs/chips (`ALL`, `OPEN_ORDER`, `PREPARING`, `READY`, `SERVED`) with counts.
