@@ -537,6 +537,7 @@ export function createFloor({
         const table = floor.tables.find((item) => item.id === id);
         if (table) table.sortOrder = index;
       });
+      broadcast(auth.user.businessId, "tables.reordered", { tableIds: ids });
       sendJson(response, 200, {
         data: [...floor.tables]
           .sort((a, b) => a.sortOrder - b.sortOrder)

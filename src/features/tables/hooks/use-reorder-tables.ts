@@ -1,9 +1,9 @@
 /*
  * `PUT /v1/tables/order` saves the order of all tables (`TABLES_REORDER`).
  * The body names every table id exactly once; missing, extra, unknown or
- * duplicate ids answer `409 CONFLICT` and change nothing. On success the
- * table list cache is seeded with the returned order and invalidated on
- * settlement so the next read reflects the authoritative state.
+ * duplicate ids answer `409 CONFLICT` and change nothing. On success every
+ * cached table list takes the returned order at once; the tables are refetched
+ * after success and refusal alike, and the mutation resolves after that.
  */
 "use client";
 
@@ -27,25 +27,34 @@ export interface ReorderTablesHookOptions {
 }
 
 export function useReorderTables(options: ReorderTablesHookOptions = {}) {
-  const client =
-    options.client ??
-    createAuthenticatedClient(options.manager ?? defaultSession);
+  const manager = options.manager ?? defaultSession;
+  const client = options.client ?? createAuthenticatedClient(manager);
   const businessId = options.businessId ?? null;
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationKey: tableKeys.reorder(businessId),
     mutationFn: (input: ReorderTablesRequest) =>
-      client.put<ReorderTablesResponse>("/v1/tables/order", input),
+      manager.withSessionRetry(
+        () => client.put<ReorderTablesResponse>("/v1/tables/order", input),
+        { method: "PUT" },
+      ),
     onSuccess: ({ data }) => {
-      // Seed the list cache with the returned order so the UI updates
-      // immediately; invalidation below confirms server state.
-      queryClient.setQueryData(
-        tableKeys.list(businessId),
-        (current: { data: Table[]; meta: unknown } | undefined) =>
-          current && Array.isArray(current.data)
-            ? { ...current, data }
-            : current,
+      const saved = new Map(data.map((table, index) => [table.id, index]));
+      // Lists differ by page and filter, so each keeps its own rows and only
+      // takes the new order.
+      queryClient.setQueriesData<{ data: Table[] }>(
+        { queryKey: [...tableKeys.all(businessId), "list"] },
+        (current) =>
+          current && {
+            ...current,
+            data: current.data
+              .map((table) => ({
+                ...table,
+                sortOrder: saved.get(table.id) ?? table.sortOrder,
+              }))
+              .sort((a, b) => a.sortOrder - b.sortOrder),
+          },
       );
     },
     onSettled: () =>

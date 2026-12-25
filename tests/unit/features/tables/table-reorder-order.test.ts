@@ -1,14 +1,15 @@
 /*
- * Table ordering model (Web PLAN 21.2): linked tables are one unit, an area
- * tab hides whole units without dropping them from the saved list, and a move
- * writes the visible subsequence back into the full id list. Pure functions,
- * no component or network needed.
+ * Floor ordering model (Web PLAN 21): linked tables are one unit placed at
+ * their first member, a draft order survives tables that come and go, an area
+ * tab keeps hidden units in place, and a save names every table once. Pure
+ * functions, no component or network needed.
  */
 import { describe, expect, it } from "vitest";
 import {
-  buildReorderUnits,
-  reorderVisibleUnits,
-  visibleUnitsFor,
+  buildFloorUnits,
+  moveUnit,
+  orderUnits,
+  tableIdsOf,
 } from "@/features/tables/table-reorder-order";
 import type { Table } from "@/lib/api/types";
 
@@ -24,81 +25,63 @@ const table = (id: string, extra: Partial<Table> = {}): Table => ({
   ...extra,
 });
 
+const group = { id: "group-1", version: 1, tableIds: ["table-2", "table-4"] };
 const tables = [
   table("table-1"),
-  table("table-2", {
-    group: {
-      id: "group-1",
-      version: 1,
-      tableIds: ["table-2", "table-3"],
-    },
-  }),
+  table("table-2", { group }),
   table("table-3"),
-  table("table-4"),
+  table("table-4", { group }),
+  table("table-5"),
 ];
-const orderedIds = ["table-1", "table-2", "table-3", "table-4"];
+const units = buildFloorUnits(tables);
+const keys = (list: ReturnType<typeof buildFloorUnits>) =>
+  list.map((unit) => unit.key);
 
-describe("buildReorderUnits", () => {
-  it("emits a linked group once, with its members in group order", () => {
-    const units = buildReorderUnits(tables);
-    expect(units.map((unit) => unit.key)).toEqual([
-      "table-1",
-      "group-1",
+describe("buildFloorUnits", () => {
+  it("places a linked group once, at its first member", () => {
+    expect(keys(units)).toEqual(["table-1", "group-1", "table-3", "table-5"]);
+    expect(units[1]!.isGroup).toBe(true);
+    expect(units[1]!.members.map((member) => member.id)).toEqual([
+      "table-2",
       "table-4",
     ]);
-    const group = units.find((unit) => unit.kind === "group");
-    expect(
-      group && group.kind === "group" && group.members.map((m) => m.id),
-    ).toEqual(["table-2", "table-3"]);
   });
 });
 
-describe("visibleUnitsFor", () => {
-  it("hides a single and a group with a hidden member, keeping the rest", () => {
-    const units = buildReorderUnits(tables);
-    const shown = new Set(["table-1", "table-2", "table-3"]);
-    expect(
-      visibleUnitsFor(units, orderedIds, shown).map((unit) => unit.key),
-    ).toEqual(["table-1", "group-1"]);
+describe("orderUnits", () => {
+  it("follows the draft, puts new tables last and ignores removed ones", () => {
+    const ordered = orderUnits(units, ["table-3", "gone", "table-1"]);
+    expect(keys(ordered)).toEqual(["table-3", "table-1", "group-1", "table-5"]);
   });
 
-  it("does not emit a group twice", () => {
-    const units = buildReorderUnits(tables);
-    const shown = new Set(["table-2", "table-3"]);
-    expect(
-      visibleUnitsFor(units, orderedIds, shown).map((unit) => unit.key),
-    ).toEqual(["group-1"]);
+  it("keeps the API order without a draft", () => {
+    expect(keys(orderUnits(units, null))).toEqual(keys(units));
   });
 });
 
-describe("reorderVisibleUnits", () => {
-  it("moves a visible unit and keeps hidden ids in place", () => {
-    const units = buildReorderUnits(tables);
-    const shown = new Set(["table-1", "table-2", "table-3"]);
-    const visible = visibleUnitsFor(units, orderedIds, shown);
-    expect(reorderVisibleUnits(orderedIds, visible, 0, 1)).toEqual([
-      "table-2",
-      "table-3",
-      "table-1",
-      "table-4",
-    ]);
+describe("moveUnit", () => {
+  it("leaves hidden units where they are", () => {
+    // table-3 and the group are hidden by an area tab.
+    expect(
+      moveUnit(units, ["table-1", "table-5"], "table-5", "table-1"),
+    ).toEqual(["table-5", "group-1", "table-3", "table-1"]);
   });
 
-  it("moves a whole group as one unit", () => {
-    const units = buildReorderUnits(tables);
-    const visible = visibleUnitsFor(units, orderedIds, new Set(orderedIds));
-    expect(reorderVisibleUnits(orderedIds, visible, 1, 2)).toEqual([
-      "table-1",
-      "table-4",
-      "table-2",
-      "table-3",
-    ]);
+  it("changes nothing for a unit that is not visible", () => {
+    expect(moveUnit(units, ["table-1"], "table-3", "table-1")).toEqual(
+      keys(units),
+    );
   });
+});
 
-  it("is a no-op at the boundaries", () => {
-    const units = buildReorderUnits(tables);
-    const visible = visibleUnitsFor(units, orderedIds, new Set(orderedIds));
-    expect(reorderVisibleUnits(orderedIds, visible, 0, -1)).toEqual(orderedIds);
-    expect(reorderVisibleUnits(orderedIds, visible, 2, 2)).toEqual(orderedIds);
+describe("tableIdsOf", () => {
+  it("names every table once, group members next to each other", () => {
+    expect(tableIdsOf(units)).toEqual([
+      "table-1",
+      "table-2",
+      "table-4",
+      "table-3",
+      "table-5",
+    ]);
   });
 });

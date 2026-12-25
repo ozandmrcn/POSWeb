@@ -117,6 +117,37 @@ describe("useReorderTables", () => {
     expect(order()).toEqual(["table-2", "table-1"]);
   });
 
+  it("reorders every cached list, keeping what else a row holds", async () => {
+    // The floor reads all pages under its own key.
+    const floorKey = tableKeys.list(BUSINESS_ID, { limit: "all" });
+    queryClient.setQueryData(floorKey, {
+      data: [{ ...table1, openBillId: "bill-1" }, table2],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    server.use(
+      http.put(`${V1}/tables/order`, () =>
+        HttpResponse.json({
+          data: [
+            { ...table2, sortOrder: 0 },
+            { ...table1, sortOrder: 1 },
+          ],
+        }),
+      ),
+    );
+
+    const result = render();
+    await act(async () => {
+      await result.current.mutateAsync({ tableIds: ["table-2", "table-1"] });
+    });
+
+    expect(queryClient.getQueryData(floorKey)).toMatchObject({
+      data: [
+        { id: "table-2", sortOrder: 0 },
+        { id: "table-1", sortOrder: 1, openBillId: "bill-1" },
+      ],
+    });
+  });
+
   it("refreshes the list after a conflict", async () => {
     server.use(
       http.put(`${V1}/tables/order`, () =>

@@ -320,7 +320,8 @@ export type AddBillTipRequest = Schemas["AddBillTipRequestDto"];
 export type VoidBillTipRequest = Schemas["VoidBillTipRequestDto"];
 
 /* Phase 22 / backend Phase 23: order phase */
-export type UpdateBillOrderPhaseRequest = Schemas["UpdateBillOrderPhaseRequestDto"];
+export type UpdateBillOrderPhaseRequest =
+  Schemas["UpdateBillOrderPhaseRequestDto"];
 
 /* Phase 21 / backend Phase 22: table reorder */
 export interface ReorderTablesRequest {

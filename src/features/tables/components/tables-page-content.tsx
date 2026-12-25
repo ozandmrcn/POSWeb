@@ -13,27 +13,19 @@
  */
 "use client";
 
-import {
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import {
   Armchair,
   ArrowUpDown,
-  ChevronDown,
-  ChevronUp,
-  GripVertical,
   Plus,
   ReceiptText,
   Settings2,
   ShoppingBag,
   Store,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -71,7 +63,6 @@ import {
 } from "../floor-areas";
 import { useCreateTable } from "../hooks/use-create-table";
 import { useDeleteTable } from "../hooks/use-delete-table";
-import { useReorderTables } from "../hooks/use-reorder-tables";
 import { openFloorArea, useFloorArea } from "../hooks/use-floor-area";
 import { useListTableAreas } from "../hooks/use-list-table-areas";
 import { useListTables } from "../hooks/use-list-tables";
@@ -86,12 +77,14 @@ import {
   saleRouteId,
   saleTypeOf,
 } from "../order-target";
+import { buildFloorUnits } from "../table-reorder-order";
 import { AREA_SETTINGS_PATH } from "./area-settings";
 import { AreaTabs, areaTabId } from "./area-tabs";
 import { FreeTableMenu } from "./free-table-menu";
 import { TableBillActionsMenu } from "./table-bill-actions-menu";
 import { TableCard } from "./table-card";
 import { TableGroupCard, floorGridClassName } from "./table-group-card";
+import { TableReorderMode } from "./table-reorder-mode";
 
 type EditorState = {
   id?: string;
@@ -106,13 +99,6 @@ type EditorState = {
 function tableSeats(table: Table): number | null {
   return typeof table.seats === "number" ? table.seats : null;
 }
-
-import {
-  buildReorderUnits,
-  reorderVisibleUnits,
-  visibleUnitsFor,
-  type ReorderUnit,
-} from "../table-reorder-order";
 
 export function TablesPageContent() {
   const t = useTranslations("TablesPage");
@@ -143,7 +129,6 @@ export function TablesPageContent() {
   const createTable = useCreateTable({ businessId });
   const updateTable = useUpdateTable({ businessId });
   const deleteTable = useDeleteTable({ businessId });
-  const reorderTables = useReorderTables({ businessId });
   const { receiptActions } = useLocalLauncherSettings();
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -151,20 +136,6 @@ export function TablesPageContent() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [reorderMode, setReorderMode] = useState(false);
-  const [reorderError, setReorderError] = useState<string | null>(null);
-  // Full ordered id list used while reordering, including tables hidden by
-  // the active area tab, so a save always sends every table exactly once.
-  const [orderedIds, setOrderedIds] = useState<string[]>([]);
-  // The unit under a pointer drag, if any: the handle keeps pointer capture
-  // so moves keep arriving outside the handle itself.
-  const [draggingKey, setDraggingKey] = useState<string | null>(null);
-  const dragRef = useRef<{
-    key: string;
-    pointerId: number;
-    startX: number;
-    startY: number;
-    active: boolean;
-  } | null>(null);
   /*
    * `occupied` is remembered from the tap: closing or moving the bill must not
    * turn an open bill menu into the edit/remove dialog of a free table.
@@ -212,30 +183,13 @@ export function TablesPageContent() {
       ? null
       : names.map((name) => name ?? t("noArea")).join(" + ");
   };
-  /** Members per group, in group order, by the first member still listed. */
-  const groups = useMemo(() => {
-    const byId = new Map(tableRows.map((table) => [table.id, table]));
-    const seen = new Map<string, Table[]>();
-    for (const { group } of shownTables)
-      if (group && !seen.has(group.id))
-        seen.set(
-          group.id,
-          group.tableIds.flatMap((id) => byId.get(id) ?? []),
-        );
-    return [...seen];
+  /** The cards of the open tab, in the saved order (see table-reorder-order). */
+  const shownUnits = useMemo(() => {
+    const shown = new Set(shownTables.map((table) => table.id));
+    return buildFloorUnits(tableRows).filter((unit) =>
+      unit.members.some((table) => shown.has(table.id)),
+    );
   }, [shownTables, tableRows]);
-  const singleTables = shownTables.filter((table) => !table.group);
-  // Units come from every table (not the visible tab) so an area filter can
-  // never drop a table from the saved order; visibility only affects rendering.
-  const reorderUnits = useMemo(() => buildReorderUnits(tableRows), [tableRows]);
-  const shownIds = useMemo(
-    () => new Set(shownTables.map((table) => table.id)),
-    [shownTables],
-  );
-  const visibleUnits = useMemo(
-    () => visibleUnitsFor(reorderUnits, orderedIds, shownIds),
-    [reorderUnits, orderedIds, shownIds],
-  );
   const openOptions = (tableId: string) =>
     setMenu({ tableId, occupied: openBillByTable.has(tableId) });
   const menuTable = tableRows.find((table) => table.id === menuTableId) ?? null;
@@ -243,7 +197,10 @@ export function TablesPageContent() {
   // Waiters take orders too; only the subscription state makes this read-only.
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   const canWrite = accessIsActive && mayUser(me.data, "TABLES_WRITE");
+  // Its own permission: ordering the floor does not need TABLES_WRITE.
   const canReorder = accessIsActive && mayUser(me.data, "TABLES_REORDER");
+  // Losing the permission or the subscription also ends the mode.
+  const reordering = reorderMode && canReorder;
   const canArea = areaPermissions(me.data);
   // Counter work is a till task, not a permission of its own.
   const canStartSale =
@@ -254,8 +211,7 @@ export function TablesPageContent() {
     me.isLoading ||
     tables.isLoading ||
     openBills.isLoading ||
-    areas.isLoading ||
-    reorderTables.isPending;
+    areas.isLoading;
 
   const closeMenu = () => setMenu(null);
 
@@ -340,98 +296,6 @@ export function TablesPageContent() {
     }
   };
 
-  const saveReorder = async () => {
-    setReorderError(null);
-    try {
-      await reorderTables.mutateAsync({
-        tableIds:
-          reorderMode && orderedIds.length
-            ? orderedIds
-            : tableRows.map((table) => table.id),
-      });
-      setReorderMode(false);
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "CONFLICT") {
-        setReorderError(t("orderConflict"));
-        return;
-      }
-      setReorderError(t("orderSaveError"));
-    }
-  };
-
-  const moveUnit = (unit: ReorderUnit, direction: -1 | 1) => {
-    setOrderedIds((current) => {
-      const currentVisible = visibleUnitsFor(reorderUnits, current, shownIds);
-      const from = currentVisible.findIndex(
-        (candidate) => candidate.key === unit.key,
-      );
-      return reorderVisibleUnits(
-        current,
-        currentVisible,
-        from,
-        from + direction,
-      );
-    });
-  };
-
-  // Press-and-hold on the handle starts a pointer drag; moving over another
-  // unit reorders live. The 6 px threshold keeps a tap/scroll from reordering.
-  const startDrag = (
-    unit: ReorderUnit,
-    event: ReactPointerEvent<HTMLButtonElement>,
-  ) => {
-    if (!reorderMode || event.button !== 0) return;
-    event.preventDefault();
-    dragRef.current = {
-      key: unit.key,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      active: false,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const moveDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    if (
-      !drag.active &&
-      Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6
-    ) {
-      return;
-    }
-    if (!drag.active) {
-      drag.active = true;
-      setDraggingKey(drag.key);
-    }
-    const target = document
-      .elementFromPoint(event.clientX, event.clientY)
-      ?.closest<HTMLElement>("[data-order-unit]");
-    const targetKey = target?.dataset.orderUnitKey;
-    if (!targetKey || targetKey === drag.key) return;
-    setOrderedIds((current) => {
-      const currentVisible = visibleUnitsFor(reorderUnits, current, shownIds);
-      const from = currentVisible.findIndex(
-        (candidate) => candidate.key === drag.key,
-      );
-      const to = currentVisible.findIndex(
-        (candidate) => candidate.key === targetKey,
-      );
-      if (from < 0 || to < 0) return current;
-      return reorderVisibleUnits(current, currentVisible, from, to);
-    });
-  };
-
-  const endDrag = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragRef.current;
-    dragRef.current = null;
-    setDraggingKey(null);
-    if (drag && event.currentTarget.hasPointerCapture(drag.pointerId)) {
-      event.currentTarget.releasePointerCapture(drag.pointerId);
-    }
-  };
-
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 px-3 py-5 sm:px-6 sm:py-8">
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -446,7 +310,13 @@ export function TablesPageContent() {
             {t("body")}
           </p>
         </div>
-        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+        <div
+          // Saving or cancelling the order is the only action while reordering.
+          className={cn(
+            "shrink-0 grid-cols-2 gap-2 sm:flex-wrap sm:justify-end",
+            reordering ? "hidden" : "grid sm:flex",
+          )}
+        >
           {canStartSale &&
             (["COUNTER", "TAKEAWAY"] as const).map((billType) => (
               <Button
@@ -469,45 +339,47 @@ export function TablesPageContent() {
                 {t(`newSale.${billType}`)}
               </Button>
             ))}
-          {canWrite && (
-            <>
+          {(canWrite || canReorder) && (
+            <div className="col-span-2 flex gap-2">
               {canReorder && (
                 <Button
                   type="button"
                   variant="outline"
                   size="lg"
                   aria-label={t("editOrder")}
-                  disabled={reorderTables.isPending || !accessIsActive}
+                  title={t("editOrder")}
+                  disabled={tableRows.length < 2}
+                  className="min-h-12 min-w-12"
                   onClick={() => {
-                    setReorderError(null);
-                    setOrderedIds(tableRows.map((t) => t.id));
+                    closeMenu();
+                    setSaleMenuId(null);
                     setReorderMode(true);
                   }}
-                  className="min-h-12 min-w-12"
                 >
                   <ArrowUpDown aria-hidden="true" />
-                  <span className="sr-only">{t("editOrder")}</span>
                 </Button>
               )}
-              <Button
-                type="button"
-                size="lg"
-                className="col-span-2 min-h-12"
-                onClick={() => {
-                  setFormError(null);
-                  setEditor({
-                    name: "",
-                    seats: "",
-                    isActive: true,
-                    savedAreaId: null,
-                    areaId: openAreaId,
-                  });
-                }}
-              >
-                <Plus aria-hidden="true" />
-                {t("addTable")}
-              </Button>
-            </>
+              {canWrite && (
+                <Button
+                  type="button"
+                  size="lg"
+                  className="h-auto min-h-12 flex-1 whitespace-normal"
+                  onClick={() => {
+                    setFormError(null);
+                    setEditor({
+                      name: "",
+                      seats: "",
+                      isActive: true,
+                      savedAreaId: null,
+                      areaId: openAreaId,
+                    });
+                  }}
+                >
+                  <Plus aria-hidden="true" />
+                  {t("addTable")}
+                </Button>
+              )}
+            </div>
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             <ShareCodeExportButton kind="tables" businessId={businessId} />
@@ -541,44 +413,6 @@ export function TablesPageContent() {
       )}
       {actionError && <Banner variant="error" title={actionError} />}
 
-      {reorderMode && (
-        <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4 mb-4">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold sm:text-xl">
-                {t("orderModeTitle")}
-              </h2>
-              <p className="text-sm text-muted-foreground sm:text-base">
-                {t("orderModeBody")}
-              </p>
-            </div>
-          </div>
-          {reorderError && <Banner variant="error" title={reorderError} />}
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => {
-                setReorderError(null);
-                setOrderedIds([]);
-                setReorderMode(false);
-              }}
-            >
-              {t("cancelOrder")}
-            </Button>
-            <Button
-              type="button"
-              size="lg"
-              disabled={reorderTables.isPending}
-              onClick={() => void saveReorder()}
-            >
-              {reorderTables.isPending ? t("saving") : t("saveOrder")}
-            </Button>
-          </div>
-        </section>
-      )}
-
       <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm sm:p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
@@ -593,7 +427,7 @@ export function TablesPageContent() {
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold sm:text-sm">
               {t("tableCount", { count: tableRows.length })}
             </span>
-            {canArea.any && (
+            {canArea.any && !reordering && (
               <Button
                 type="button"
                 variant="outline"
@@ -632,7 +466,15 @@ export function TablesPageContent() {
             "aria-labelledby": areaTabId(openAreaId),
           })}
         >
-          {tableRows.length === 0 && sales.length === 0 && !openTab ? (
+          {reordering ? (
+            <TableReorderMode
+              tables={tableRows}
+              shownTables={shownTables}
+              occupiedTableIds={new Set(openBillByTable.keys())}
+              businessId={businessId}
+              onClose={() => setReorderMode(false)}
+            />
+          ) : tableRows.length === 0 && sales.length === 0 && !openTab ? (
             <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed p-6 text-center">
               <div>
                 <ReceiptText
@@ -666,121 +508,36 @@ export function TablesPageContent() {
                     onOptions={() => setSaleMenuId(bill.id)}
                   />
                 ))}
-                {reorderMode ? (
-                  visibleUnits.map((unit) => {
-                    const index = visibleUnits.findIndex(
-                      (candidate) => candidate.key === unit.key,
-                    );
-                    const label =
-                      unit.kind === "group"
-                        ? unit.members.map((member) => member.name).join(" + ")
-                        : unit.table.name;
-                    return (
-                      <div
-                        key={unit.key}
-                        data-order-unit
-                        data-order-unit-key={unit.key}
-                        className="relative"
-                      >
-                        <div className="mb-1 flex items-center gap-1">
-                          <button
-                            type="button"
-                            aria-label={t("dragTable", { name: label })}
-                            title={t("dragTable", { name: label })}
-                            onPointerDown={(event) => startDrag(unit, event)}
-                            onPointerMove={moveDrag}
-                            onPointerUp={endDrag}
-                            onPointerCancel={endDrag}
-                            style={{ touchAction: "none" }}
-                            className="grid size-11 cursor-grab place-items-center rounded-xl text-muted-foreground active:cursor-grabbing"
-                          >
-                            <GripVertical
-                              aria-hidden="true"
-                              className="size-5"
-                            />
-                          </button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            aria-label={t("moveUp", { name: label })}
-                            disabled={index <= 0 || draggingKey !== null}
-                            className="min-h-11 min-w-11"
-                            onClick={() => moveUnit(unit, -1)}
-                          >
-                            <ChevronUp aria-hidden="true" />
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            aria-label={t("moveDown", { name: label })}
-                            disabled={
-                              index < 0 ||
-                              index >= visibleUnits.length - 1 ||
-                              draggingKey !== null
-                            }
-                            className="min-h-11 min-w-11"
-                            onClick={() => moveUnit(unit, 1)}
-                          >
-                            <ChevronDown aria-hidden="true" />
-                          </Button>
-                        </div>
-                        {unit.kind === "group" ? (
-                          <TableGroupCard
-                            tables={unit.members}
-                            area={areaLabel(unit.members)}
-                            bill={openBillByTable.get(unit.members[0]!.id)}
-                            durationAsOf={openBills.dataUpdatedAt}
-                            showOptions={false}
-                            onOpen={() => {}}
-                            onOptions={() => {}}
-                          />
-                        ) : (
-                          <TableCard
-                            table={unit.table}
-                            area={areaLabel([unit.table])}
-                            bill={openBillByTable.get(unit.table.id)}
-                            durationAsOf={openBills.dataUpdatedAt}
-                            showOptions={false}
-                            onOpen={() => {}}
-                            onOptions={() => {}}
-                          />
-                        )}
-                      </div>
-                    );
-                  })
-                ) : (
-                  <>
-                    {/* Linked tables come first and take one cell per member. */}
-                    {groups.map(([groupId, members]) => (
-                      <TableGroupCard
-                        key={groupId}
-                        tables={members}
-                        area={areaLabel(members)}
-                        bill={openBillByTable.get(members[0]!.id)}
-                        durationAsOf={openBills.dataUpdatedAt}
-                        showOptions={accessIsActive}
-                        onOpen={(tableId) =>
-                          router.push(withArea(`/tables/${tableId}/order`))
-                        }
-                        onOptions={() => openOptions(members[0]!.id)}
-                      />
-                    ))}
-                    {singleTables.map((table) => (
-                      <TableCard
-                        key={table.id}
-                        table={table}
-                        area={areaLabel([table])}
-                        bill={openBillByTable.get(table.id)}
-                        durationAsOf={openBills.dataUpdatedAt}
-                        // Waiters too: they may merge and separate tables.
-                        showOptions={accessIsActive}
-                        onOpen={() =>
-                          router.push(withArea(`/tables/${table.id}/order`))
-                        }
-                        onOptions={() => openOptions(table.id)}
-                      />
-                    ))}
-                  </>
+                {shownUnits.map(({ key, isGroup, members }) =>
+                  isGroup ? (
+                    // Linked tables are one card with one cell per member.
+                    <TableGroupCard
+                      key={key}
+                      tables={members}
+                      area={areaLabel(members)}
+                      bill={openBillByTable.get(members[0]!.id)}
+                      durationAsOf={openBills.dataUpdatedAt}
+                      showOptions={accessIsActive}
+                      onOpen={(tableId) =>
+                        router.push(withArea(`/tables/${tableId}/order`))
+                      }
+                      onOptions={() => openOptions(members[0]!.id)}
+                    />
+                  ) : (
+                    <TableCard
+                      key={key}
+                      table={members[0]!}
+                      area={areaLabel(members)}
+                      bill={openBillByTable.get(key)}
+                      durationAsOf={openBills.dataUpdatedAt}
+                      // Waiters too: they may merge and separate tables.
+                      showOptions={accessIsActive}
+                      onOpen={() =>
+                        router.push(withArea(`/tables/${key}/order`))
+                      }
+                      onOptions={() => openOptions(key)}
+                    />
+                  ),
                 )}
               </div>
               {shownTables.length === 0 && openTab && (

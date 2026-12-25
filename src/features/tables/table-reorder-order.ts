@@ -1,108 +1,83 @@
 /*
- * Table ordering model (Web PLAN 21.2). A reorder unit is a linked-table
- * group (its members move together) or a single table, in API order. The
- * saved order is a flat table-id list, so a group is emitted at its first
- * member followed by its other ids. Hidden tables (an area tab) keep their
- * slots in that list: moving a visible unit reorders only the visible
- * subsequence and writes it back into the full list, so a save never drops a
- * hidden table or silently reorders it.
+ * The floor as an ordered list of units (Web PLAN 21). A unit is one card: a
+ * single table, or linked tables that share a frame and move together. A group
+ * sits where its first member is in the saved order, so the floor and the
+ * reorder mode show the same thing.
+ *
+ * The order is saved as a flat list of every table id. An area tab only hides
+ * units: a move reorders the visible ones among their own positions and leaves
+ * the hidden ones exactly where they are.
  */
 
 import type { Table } from "@/lib/api/types";
 
-export type ReorderUnit =
-  | { key: string; kind: "group"; groupId: string; members: Table[] }
-  | { key: string; kind: "single"; table: Table };
+export interface FloorUnit {
+  /** The group id of linked tables, otherwise the table id. */
+  key: string;
+  isGroup: boolean;
+  /** One table, or the members in the order of the group. */
+  members: Table[];
+}
 
-export function buildReorderUnits(tables: readonly Table[]): ReorderUnit[] {
+/** Units in the order of `tables` (the API order). */
+export function buildFloorUnits(tables: readonly Table[]): FloorUnit[] {
   const byId = new Map(tables.map((table) => [table.id, table]));
-  const units: ReorderUnit[] = [];
-  const seen = new Set<string>();
+  const grouped = new Set<string>();
+  const units: FloorUnit[] = [];
   for (const table of tables) {
-    if (table.group) {
-      if (seen.has(table.group.id)) continue;
-      seen.add(table.group.id);
-      const members = table.group.tableIds
-        .map((id) => byId.get(id))
-        .filter((member): member is Table => member !== undefined);
-      if (members.length > 0) {
-        units.push({
-          key: table.group.id,
-          kind: "group",
-          groupId: table.group.id,
-          members,
-        });
-      }
+    const group = table.group;
+    if (!group) {
+      units.push({ key: table.id, isGroup: false, members: [table] });
       continue;
     }
-    if (seen.has(table.id)) continue;
-    seen.add(table.id);
-    units.push({ key: table.id, kind: "single", table });
+    if (grouped.has(group.id)) continue;
+    grouped.add(group.id);
+    units.push({
+      key: group.id,
+      isGroup: true,
+      members: group.tableIds.flatMap((id) => byId.get(id) ?? []),
+    });
   }
   return units;
 }
 
-/** The units to show, in the user's order, skipping tables hidden by the area tab. */
-export function visibleUnitsFor(
-  units: readonly ReorderUnit[],
-  orderedIds: readonly string[],
-  shownIds: ReadonlySet<string>,
-): ReorderUnit[] {
-  const visible: ReorderUnit[] = [];
-  const emitted = new Set<string>();
-  for (const id of orderedIds) {
-    const unit = units.find((candidate) =>
-      candidate.kind === "group"
-        ? candidate.members.some((member) => member.id === id)
-        : candidate.table.id === id,
-    );
-    if (!unit || emitted.has(unit.key)) continue;
-    const shown =
-      unit.kind === "group"
-        ? unit.members.every((member) => shownIds.has(member.id))
-        : shownIds.has(unit.table.id);
-    if (!shown) continue;
-    visible.push(unit);
-    emitted.add(unit.key);
-  }
-  return visible;
+/**
+ * `units` arranged as the draft `keys` says. A unit the draft does not know
+ * (a table added meanwhile) goes to the end; a key without a unit is ignored.
+ */
+export function orderUnits(
+  units: readonly FloorUnit[],
+  keys: readonly string[] | null,
+): FloorUnit[] {
+  if (!keys) return [...units];
+  const rank = new Map(keys.map((key, index) => [key, index]));
+  const rankOf = (unit: FloorUnit) => rank.get(unit.key) ?? keys.length;
+  return [...units].sort((a, b) => rankOf(a) - rankOf(b));
 }
 
 /**
- * Moves one visible unit within the visible subsequence and writes it back
- * into the full id list: hidden tables keep their exact positions and
- * relative order, so a save never drops them or reorders them by accident.
+ * Moves the unit `fromKey` to the place of `toKey`, both among the visible
+ * units, and answers the keys of all units. Hidden units keep their positions.
  */
-export function reorderVisibleUnits(
-  orderedIds: readonly string[],
-  visible: readonly ReorderUnit[],
-  from: number,
-  to: number,
+export function moveUnit(
+  units: readonly FloorUnit[],
+  visibleKeys: readonly string[],
+  fromKey: string,
+  toKey: string,
 ): string[] {
-  if (
-    from === to ||
-    from < 0 ||
-    to < 0 ||
-    from >= visible.length ||
-    to >= visible.length
-  ) {
-    return [...orderedIds];
-  }
-  const reordered = [...visible];
-  const moved = reordered.splice(from, 1)[0];
-  if (!moved) return [...orderedIds];
-  reordered.splice(to, 0, moved);
-  const nextVisible = reordered.flatMap((unit) =>
-    unit.kind === "group"
-      ? unit.members.map((member) => member.id)
-      : [unit.table.id],
-  );
-  const visibleIds = new Set(nextVisible);
-  let cursor = 0;
-  return orderedIds.map((id) => {
-    if (!visibleIds.has(id)) return id;
-    const next = nextVisible[cursor];
-    cursor += 1;
-    return next ?? id;
-  });
+  const keys = units.map((unit) => unit.key);
+  const from = visibleKeys.indexOf(fromKey);
+  const to = visibleKeys.indexOf(toKey);
+  if (from < 0 || to < 0 || from === to) return keys;
+  const moved = [...visibleKeys];
+  moved.splice(from, 1);
+  moved.splice(to, 0, fromKey);
+  const visible = new Set(visibleKeys);
+  let next = 0;
+  return keys.map((key) => (visible.has(key) ? moved[next++]! : key));
+}
+
+/** The body of `PUT /v1/tables/order`: every table once. */
+export function tableIdsOf(units: readonly FloorUnit[]): string[] {
+  return units.flatMap((unit) => unit.members.map((table) => table.id));
 }

@@ -326,8 +326,16 @@ describe("linked tables", () => {
     );
     expect(isStale()).toBe(true);
 
+    queryClient.setQueryData(tablesKey, makeListResponse([]));
+    act(() => socket.emitEvent("tables.reordered", { tableIds: tables }));
+    expect(isStale()).toBe(true);
+
     unmount();
-    for (const event of ["table-group.updated", "table-group.dissolved"])
+    for (const event of [
+      "table-group.updated",
+      "table-group.dissolved",
+      "tables.reordered",
+    ])
       expect(socket.handlers.get(event)?.size).toBe(0);
   });
 });

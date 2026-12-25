@@ -3032,6 +3032,14 @@ Allow owners and cashiers to reorder tables on `/tables` from an icon-only edit-
 "Add table", using press-and-hold drag-and-drop. Depends on Backend Phase 22 (`sortOrder` +
 `PUT /v1/tables/order`).
 
+**Review and rework (2026-12-25, owner-requested).** Reorder mode rewritten in
+`table-reorder-mode.tsx`: it overflowed at 320 px, squeezed linked groups into one cell, left cards
+clickable, kept a stale draft after `409` and could lose a drag release. Also fixed: full-screen loader
+while saving, cache seeding under the wrong key, the button needing `TABLES_WRITE`, and the missing
+`tables.reordered` listener. Owner decision: linked tables now sit in the saved order (replaces 17.5
+"groups come first"). Typecheck, lint, i18n parity pass; `format:check` still flags `schema.d.ts`.
+Tests written, not run; no browser, device or live-backend check.
+
 - [x] 21.1 Sync OpenAPI types, permission key, and add the reorder hook.
   - Done in 9b61874 (hook/key/types) and 5cf52ba (PUT /v1/tables/order MSW handler + hook test
     for seeded order, 409, 403). Tests written, not run.

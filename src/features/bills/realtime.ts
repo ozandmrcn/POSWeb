@@ -259,6 +259,14 @@ export function connectBillRealtime({
     if (!disposed) reconcileTableGroupChanged(queryClient, businessId);
   };
 
+  // The event only names the new order; the table lists are the source.
+  const handleTablesReordered = () => {
+    if (!disposed)
+      void queryClient.invalidateQueries({
+        queryKey: tableKeys.all(businessId),
+      });
+  };
+
   const handlePrinterStatus = (payload: PrinterStatusEventPayload) => {
     if (!disposed) reconcilePrinterStatus(queryClient, businessId, payload);
   };
@@ -290,6 +298,7 @@ export function connectBillRealtime({
   socket.on("table-group.dissolved", handleTableGroupDissolved);
   socket.on("table-request.created", handleTableRequestUpdated);
   socket.on("table-request.updated", handleTableRequestUpdated);
+  socket.on("tables.reordered", handleTablesReordered);
   socket.on("printer.status", handlePrinterStatus);
   socket.on("print.job.updated", handlePrintJobUpdated);
   socket.on("connect", handleConnect);
@@ -318,6 +327,7 @@ export function connectBillRealtime({
     socket.off("table-group.dissolved", handleTableGroupDissolved);
     socket.off("table-request.created", handleTableRequestUpdated);
     socket.off("table-request.updated", handleTableRequestUpdated);
+    socket.off("tables.reordered", handleTablesReordered);
     socket.off("printer.status", handlePrinterStatus);
     socket.off("print.job.updated", handlePrintJobUpdated);
     socket.off("connect", handleConnect);

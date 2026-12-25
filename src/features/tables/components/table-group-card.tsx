@@ -38,8 +38,12 @@ export function groupColumns(count: number, columns: number): number {
   return best;
 }
 
+/** The floor grid cells a group covers; needs `groupSpans` as its style. */
+export const groupCellClassName =
+  "col-span-(--cols-base) row-span-(--rows-base) sm:col-span-(--cols-sm) sm:row-span-(--rows-sm) lg:col-span-(--cols-lg) lg:row-span-(--rows-lg) xl:col-span-(--cols-xl) xl:row-span-(--rows-xl)";
+
 /** Column and row span of a group at every breakpoint, as CSS variables. */
-function groupSpans(count: number): CSSProperties {
+export function groupSpans(count: number): CSSProperties {
   return Object.fromEntries(
     Object.entries(FLOOR_COLUMNS).flatMap(([breakpoint, columns]) => {
       const width = groupColumns(count, columns);
@@ -83,7 +87,8 @@ export function TableGroupCard({
       data-table-group={bill ? "occupied" : "free"}
       style={groupSpans(tables.length)}
       className={cn(
-        "col-span-(--cols-base) row-span-(--rows-base) flex min-w-0 flex-col gap-1.5 rounded-2xl border p-3 sm:col-span-(--cols-sm) sm:row-span-(--rows-sm) lg:col-span-(--cols-lg) lg:row-span-(--rows-lg) xl:col-span-(--cols-xl) xl:row-span-(--rows-xl)",
+        groupCellClassName,
+        "flex min-w-0 flex-col gap-1.5 rounded-2xl border p-3",
         bill
           ? "border-status-occupied/50 bg-status-occupied/10"
           : "border-primary/40 bg-background",

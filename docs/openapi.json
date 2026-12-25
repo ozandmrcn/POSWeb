@@ -13799,7 +13799,14 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "code", "role", "customRoleId", "customRoleName", "expiresAt"]
+        "required": [
+          "id",
+          "code",
+          "role",
+          "customRoleId",
+          "customRoleName",
+          "expiresAt"
+        ]
       },
       "StaffInviteCodeRequestDto": {
         "type": "object",
@@ -13842,7 +13849,13 @@
             "description": "Custom role name snapshot, when the role is a custom role."
           }
         },
-        "required": ["businessId", "businessName", "role", "customRoleId", "customRoleName"]
+        "required": [
+          "businessId",
+          "businessName",
+          "role",
+          "customRoleId",
+          "customRoleName"
+        ]
       },
       "PendingStaffInviteDto": {
         "type": "object",
@@ -13881,7 +13894,15 @@
             "example": "Ayse Yilmaz"
           }
         },
-        "required": ["id", "role", "customRoleId", "customRoleName", "createdAt", "expiresAt", "createdByName"]
+        "required": [
+          "id",
+          "role",
+          "customRoleId",
+          "customRoleName",
+          "createdAt",
+          "expiresAt",
+          "createdByName"
+        ]
       },
       "ListStaffInvitesResponseDto": {
         "type": "object",
@@ -13927,7 +13948,13 @@
             "format": "date-time"
           }
         },
-        "required": ["businessName", "role", "customRoleId", "customRoleName", "expiresAt"]
+        "required": [
+          "businessName",
+          "role",
+          "customRoleId",
+          "customRoleName",
+          "expiresAt"
+        ]
       },
       "RedeemStaffInviteRequestDto": {
         "type": "object",
@@ -13998,7 +14025,16 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "name", "email", "role", "customRoleId", "customRoleName", "isActive", "createdAt"]
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "customRoleId",
+          "customRoleName",
+          "isActive",
+          "createdAt"
+        ]
       },
       "StaffListMetaDto": {
         "type": "object",
@@ -14500,7 +14536,17 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "name", "kind", "template", "memberCount", "permissions", "enforceWorkingHours", "createdAt", "updatedAt"]
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "template",
+          "memberCount",
+          "permissions",
+          "enforceWorkingHours",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "RoleTemplateDto": {
         "type": "object",
