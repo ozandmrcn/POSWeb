@@ -1248,7 +1248,9 @@
       "BILL_CLOSED": "Hesap kapatıldı",
       "BILL_CANCELLED": "Hesap iptal edildi",
       "TABLES_LINKED": "Masalar birleştirildi",
-      "TABLES_UNLINKED": "Masalar ayrıldı"
+      "TABLES_UNLINKED": "Masalar ayrıldı",
+      "TIP_ADDED": "Bahşiş eklendi",
+      "TIP_VOIDED": "Bahşiş iptal edildi"
     }
   },
   "TableAreas": {

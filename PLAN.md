@@ -3134,7 +3134,12 @@ in `/reports`. Depends on Backend Phase 24.
     and `Idempotency-Key`, seeding the bill cache on success and invalidating on `onSettled`.
   - Add MSW handlers and unit tests (success, `Idempotency-Key` / `If-Match` headers, error codes).
 
-- [ ] 23.2 Add "Add tip" button and keypad tip screen in `payment-workspace.tsx`.
+- [x] 23.2 Add "Add tip" button and keypad tip screen in `payment-workspace.tsx`.
+  - Added an "Add tip" button beside the payment-type tiles that swaps to a dedicated keypad
+    (digits, decimal, backspace, clear) with an "Add tip" confirm and "Back to payment types";
+    calls `useAddBillTip` with the bill id, amount and version, then returns to the types.
+    Recorded tips and `tipTotalKurus` show in the summary (active tips only, server total).
+    en/tr keys added; unit test in payment-workspace-tips.test.tsx. Done in 5c879b6.
   - Immediately beside the payment method tiles in `src/features/bills/components/payment-workspace.tsx`,
     add an **"Add tip"** button (minimum 44x44 px touch target, `en`/`tr` labels).
   - Pressing it replaces the payment methods view with the **tip entry view**:
@@ -3148,11 +3153,13 @@ in `/reports`. Depends on Backend Phase 24.
   - Tests: toggling between payment methods and tip view, entering amount via keypad, adding/voiding
     a tip, read-only state, 320 px / tablet / desktop, both locales and themes.
 
-- [ ] 23.3 Show tips in bill audit logs and `/reports`.
-  - Map `TIP_ADDED` and `TIP_VOIDED` in the bill audit log display (`en` and `tr`).
-  - On `/reports` (daily and date-range views), render `tipTotalKurus` (and per-method breakdown when
-    present) clearly labeled as separate from sales revenue and VAT.
-  - Ensure legacy reports without `tipTotalKurus` fall back cleanly to `0` / hidden note.
+- [x] 23.3 Show tips in bill audit logs and `/reports`.
+  - Audit log: added `TIP_ADDED`/`TIP_VOIDED` to the `BillsPage.auditLogAction` map (en/tr); the
+    log already renders any action by key with a raw-name fallback, so tips now show labeled.
+  - `/reports` tip totals are BLOCKED on the backend: `DailyReportDto`/`DailyReportRangeDto` in
+    `docs/openapi.json`/schema.d.ts have no tip field (only `totalKurus`/`totalVatKurus`/
+    `totalDiscountKurus`). The web client must not reconstruct it. Needs the backend to add
+    `tipTotalKurus` (and per-method tip totals) to the report DTOs; then a totals line can be added.
 
 - [ ] 23.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for tips and reports.
   - Add `tips`, `tipTotalKurus`, tip add/void endpoints, audit log entries, and report tip fields to

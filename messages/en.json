@@ -1248,7 +1248,9 @@
       "BILL_CLOSED": "Bill closed",
       "BILL_CANCELLED": "Bill cancelled",
       "TABLES_LINKED": "Tables merged",
-      "TABLES_UNLINKED": "Tables separated"
+      "TABLES_UNLINKED": "Tables separated",
+      "TIP_ADDED": "Tip added",
+      "TIP_VOIDED": "Tip voided"
     }
   },
   "TableAreas": {
