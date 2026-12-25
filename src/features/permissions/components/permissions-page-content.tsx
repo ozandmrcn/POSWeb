@@ -1,26 +1,28 @@
 /*
  * Permissions workspace route content (Web PLAN 16.1).
  *
- * OWNER-only surface to configure role permissions (CASHIER / WAITER),
- * business working hours, and per-staff-member permission overrides. The
- * route guard already gates /staff/* to OWNER and the app shell shows a
- * read-only banner when access is READ_ONLY; editors additionally disable
- * writes when access is READ_ONLY and surface mapped backend errors.
+ * OWNER-only surface organized into clean tabs (Cashier, Waiter, Working
+ * hours, Staff overrides) so each editor has comfortable width on desktop
+ * and stays clean and thumb-friendly on phones.
  */
-
 "use client";
 
+import { Clock, ShieldCheck, UserCog, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
-import { useMe } from "@/features/auth/hooks/use-me";
 import { getPosAccessState } from "@/components/layout/pos-route-guard";
+import { useMe } from "@/features/auth/hooks/use-me";
+import { cn } from "@/lib/utils";
 import { useGetPermissionCatalog } from "../hooks/use-get-permission-catalog";
 import { useGetRolePermissions } from "../hooks/use-get-role-permissions";
 import { useGetWorkingHours } from "../hooks/use-get-working-hours";
+import { MemberPermissionsSection } from "./member-permissions-section";
 import { RolePermissionEditor } from "./role-permissions-editor";
 import { WorkingHoursEditor } from "./working-hours-editor";
-import { MemberPermissionsSection } from "./member-permissions-section";
+
+type PermissionsTab = "cashier" | "waiter" | "hours" | "members";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
@@ -29,6 +31,7 @@ function getStringId(value: unknown): string | null {
 export function PermissionsPageContent() {
   const t = useTranslations("Permissions");
   const me = useMe();
+  const [activeTab, setActiveTab] = useState<PermissionsTab>("cashier");
   const activeBusinessId = getStringId(me.data?.businessId);
   const access = me.data?.businessId
     ? getPosAccessState(me.data.businessStatus)
@@ -72,7 +75,6 @@ export function PermissionsPageContent() {
     );
   }
 
-  // At this point, all queries are successful so data is defined
   const catalogData = catalog.data!;
   const rolesReady =
     cashier.isSuccess && waiter.isSuccess && workingHours.isSuccess;
@@ -84,42 +86,78 @@ export function PermissionsPageContent() {
     );
   }
 
+  const tabs: Array<{
+    key: PermissionsTab;
+    label: string;
+    icon: typeof ShieldCheck;
+  }> = [
+    { key: "cashier", label: t("roleCashier"), icon: ShieldCheck },
+    { key: "waiter", label: t("roleWaiter"), icon: Users },
+    { key: "hours", label: t("workingHours.title"), icon: Clock },
+    { key: "members", label: t("tabs.members"), icon: UserCog },
+  ];
+
   return (
-    <main className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      <header className="flex min-w-0 flex-col gap-2">
+    <main className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-5 px-4 py-5 pb-10 sm:gap-6 sm:px-6 sm:py-8">
+      <header className="rounded-3xl border bg-card/80 p-5 shadow-sm sm:p-7">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
           {t("eyebrow")}
         </p>
-        <h1 className="text-3xl font-semibold break-words">{t("title")}</h1>
-        <p className="max-w-prose text-base text-muted-foreground">
+        <h1 className="mt-2 text-3xl font-semibold break-words">
+          {t("title")}
+        </h1>
+        <p className="mt-2 max-w-prose text-base text-muted-foreground">
           {t("body")}
         </p>
       </header>
 
-      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        role="tablist"
+        aria-label={t("title")}
+        className="grid grid-cols-2 gap-2 rounded-2xl border bg-card/70 p-1.5 sm:flex sm:flex-wrap"
+      >
+        {tabs.map(({ key, label, icon: Icon }) => {
+          const selected = activeTab === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActiveTab(key)}
+              className={cn(
+                "flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                selected
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {!rolesReady ? (
+        <PosOsLoader label={t("loading")} inline />
+      ) : activeTab === "cashier" ? (
         <RolePermissionEditor
           role="CASHIER"
           catalog={catalogData}
           businessId={activeBusinessId}
           readOnly={readOnly}
         />
+      ) : activeTab === "waiter" ? (
         <RolePermissionEditor
           role="WAITER"
           catalog={catalogData}
           businessId={activeBusinessId}
           readOnly={readOnly}
         />
-        {!rolesReady ? (
-          <PosOsLoader label={t("loading")} inline />
-        ) : (
-          <WorkingHoursEditor
-            businessId={activeBusinessId}
-            readOnly={readOnly}
-          />
-        )}
-      </section>
-
-      {!rolesReady ? null : (
+      ) : activeTab === "hours" ? (
+        <WorkingHoursEditor businessId={activeBusinessId} readOnly={readOnly} />
+      ) : (
         <MemberPermissionsSection
           businessId={activeBusinessId}
           catalogItems={catalogData.permissions}

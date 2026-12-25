@@ -10,12 +10,15 @@
 
 "use client";
 
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { z } from "zod";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import {
   workingHoursSchema,
   type WorkingHoursValues,
@@ -45,6 +48,7 @@ function WorkingHoursEditorContent({
   const locale = useLocale();
   const update = useUpdateWorkingHours({ businessId });
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [savedNotice, setSavedNotice] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   // Initialize from config; track edits locally
@@ -74,11 +78,10 @@ function WorkingHoursEditorContent({
 
   const onSave = async () => {
     setSubmitError(null);
+    setSavedNotice(false);
     setIsSaving(true);
     try {
       workingHoursSchema.parse(values);
-      // Cast form values to API request type (startTime/endTime are string | null in form,
-      // but Record<string, never> | null in API due to schema quirk).
       const apiValues: UpdateWorkingHoursRequest = {
         enabled: values.enabled,
         startTime: values.startTime as UpdateWorkingHoursRequest["startTime"],
@@ -86,6 +89,7 @@ function WorkingHoursEditorContent({
         daysOfWeek: values.daysOfWeek ?? undefined,
       };
       await update.mutateAsync(apiValues);
+      setSavedNotice(true);
     } catch (error) {
       if (error instanceof z.ZodError) {
         setSubmitError(t("errors.validation"));
@@ -99,71 +103,93 @@ function WorkingHoursEditorContent({
 
   return (
     <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
-      <div className="flex min-w-0 flex-col items-start gap-4">
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            {t("eyebrow")}
-          </p>
-          <h2 className="mt-1 text-2xl font-semibold break-words">
+          <h2 className="text-2xl font-semibold break-words">
             {t("workingHours.title")}
           </h2>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="mt-1 max-w-prose text-base text-muted-foreground">
             {t("workingHours.body")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {t("workingHours.timezoneLabel")}: {config.timezone}
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          size="lg"
           disabled={readOnly || isSaving}
           onClick={onSave}
-          className="touch-target-primary inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
+          className="min-h-12 w-full shrink-0 sm:w-auto"
         >
           {isSaving ? t("saving") : t("workingHours.saveAction")}
-        </button>
+        </Button>
       </div>
 
       {submitError && (
         <Banner variant="error" title={submitError} className="mt-4" />
       )}
+      {savedNotice && (
+        <Banner variant="success" title={t("savedNotice")} className="mt-4" />
+      )}
 
-      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-3">
-        <div className="min-w-0 rounded-xl border bg-muted/50 p-3 col-span-full">
-          <label className="flex min-h-11 items-center gap-2 cursor-pointer">
-            <input
-              id="working-hours-enabled"
-              type="checkbox"
-              checked={values.enabled}
-              onChange={(e) =>
-                setValues({ ...values, enabled: e.target.checked })
-              }
-              disabled={readOnly}
-              className="shrink-0"
-            />
-            <span className="text-sm font-medium">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label
+          htmlFor="working-hours-enabled"
+          className={cn(
+            "col-span-full flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
+            values.enabled ? "border-primary/40 bg-primary/8" : "bg-muted/30",
+            readOnly && "cursor-not-allowed opacity-70",
+          )}
+        >
+          <input
+            id="working-hours-enabled"
+            type="checkbox"
+            checked={values.enabled}
+            onChange={(e) => {
+              setSavedNotice(false);
+              setValues({ ...values, enabled: e.target.checked });
+            }}
+            disabled={readOnly}
+            className="sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition-colors",
+              values.enabled
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-muted-foreground/40 bg-background",
+            )}
+          >
+            {values.enabled && <Check className="size-3.5 stroke-[3]" />}
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">
               {t("workingHours.enabledLabel")}
             </span>
-          </label>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("workingHours.enabledDescription")}
-          </p>
-        </div>
+            <span className="mt-0.5 block text-sm text-muted-foreground">
+              {t("workingHours.enabledDescription")}
+            </span>
+          </span>
+        </label>
 
         <div className="min-w-0">
           <label
             htmlFor="working-hours-start"
-            className="text-sm font-medium block mb-1.5"
+            className="mb-1.5 block text-sm font-medium"
           >
             {t("workingHours.startTimeLabel")}
           </label>
           <Input
             id="working-hours-start"
             type="time"
+            className="min-h-12"
             value={values.startTime ?? ""}
-            onChange={(e) =>
-              setValues({ ...values, startTime: e.target.value || null })
-            }
+            onChange={(e) => {
+              setSavedNotice(false);
+              setValues({ ...values, startTime: e.target.value || null });
+            }}
             disabled={readOnly || !values.enabled}
           />
         </div>
@@ -171,42 +197,49 @@ function WorkingHoursEditorContent({
         <div className="min-w-0">
           <label
             htmlFor="working-hours-end"
-            className="text-sm font-medium block mb-1.5"
+            className="mb-1.5 block text-sm font-medium"
           >
             {t("workingHours.endTimeLabel")}
           </label>
           <Input
             id="working-hours-end"
             type="time"
+            className="min-h-12"
             value={values.endTime ?? ""}
-            onChange={(e) =>
-              setValues({ ...values, endTime: e.target.value || null })
-            }
+            onChange={(e) => {
+              setSavedNotice(false);
+              setValues({ ...values, endTime: e.target.value || null });
+            }}
             disabled={readOnly || !values.enabled}
           />
         </div>
 
         <div className="col-span-full min-w-0">
-          <label className="text-sm font-medium block mb-2">
+          <p className="mb-2 text-sm font-medium">
             {t("workingHours.daysLabel")}
-          </label>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
+          </p>
+          <div className="flex flex-wrap gap-2">
             {WEEKDAYS_ISO.map((iso) => {
               const selected = (values.daysOfWeek ?? []).includes(iso);
               return (
-                <label
+                <button
                   key={iso}
-                  className="touch-target flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring cursor-pointer"
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={readOnly || !values.enabled}
+                  onClick={() => {
+                    setSavedNotice(false);
+                    toggleDay(iso);
+                  }}
+                  className={cn(
+                    "inline-flex min-h-11 min-w-14 items-center justify-center rounded-xl border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50",
+                    selected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "bg-background text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                  )}
                 >
-                  <input
-                    type="checkbox"
-                    checked={selected}
-                    onChange={() => toggleDay(iso)}
-                    disabled={readOnly || !values.enabled}
-                    className="shrink-0"
-                  />
-                  <span className="min-w-0 truncate">{dayLabel(iso)}</span>
-                </label>
+                  {dayLabel(iso)}
+                </button>
               );
             })}
           </div>

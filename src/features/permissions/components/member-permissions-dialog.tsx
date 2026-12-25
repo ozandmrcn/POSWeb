@@ -1,18 +1,19 @@
 /*
  * Member permissions dialog (Web PLAN 16.1).
  *
- * Edits one staff member's permission override and working-hours bypass.
- * Owner-only: writes are disabled in read-only workspaces and backend errors
- * are mapped to translated messages. Leaving every permission unchecked sends
- * a null override, which makes the member inherit their role's defaults.
+ * Edits one staff member's permission override and working-hours bypass using
+ * the shared translated collapsible category accordion. Leaving every
+ * permission unchecked sends a null override so the member inherits their
+ * role defaults.
  */
-
 "use client";
 
-import { useState } from "react";
+import { Check, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { z } from "zod";
 import { Banner } from "@/components/banner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -21,18 +22,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import type {
   PermissionCatalogItem,
   PermissionKey,
   StaffMember,
 } from "@/lib/api/types";
 import { useUpdateStaffMemberPermissions } from "../hooks/use-update-staff-member-permissions";
+import { mapPermissionsError } from "../permissions-errors";
 import {
   memberPermissionsSchema,
   type MemberPermissionValues,
 } from "../permissions-schemas";
-import { mapPermissionsError } from "../permissions-errors";
+import { PermissionGroupAccordion } from "./permission-group-accordion";
 
 /** Staff member with optional permission override fields (not in backend list). */
 export interface StaffMemberWithPermissions extends StaffMember {
@@ -66,26 +69,46 @@ function MemberPermissionsDialogContent({
   });
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Initialize from member props; track edits locally
   const [values, setValues] = useState<MemberPermissionValues>({
     permissionsOverride: member.permissionsOverride ?? null,
     bypassWorkingHours: member.bypassWorkingHours ?? false,
   });
 
+  const selected = values.permissionsOverride ?? [];
+
   const togglePermission = (key: PermissionKey) => {
     setValues((prev) => {
       const current = prev.permissionsOverride ?? [];
       if (current.includes(key)) {
+        const next = current.filter((k) => k !== key);
         return {
           ...prev,
-          permissionsOverride:
-            current.length === 1 ? null : current.filter((k) => k !== key),
+          permissionsOverride: next.length === 0 ? null : next,
         };
       }
       return {
         ...prev,
         permissionsOverride: [...current, key].sort(),
+      };
+    });
+  };
+
+  const setManyPermissions = (
+    keys: readonly PermissionKey[],
+    enabled: boolean,
+  ) => {
+    setValues((prev) => {
+      const next = new Set(prev.permissionsOverride ?? []);
+      for (const key of keys) {
+        if (enabled) next.add(key);
+        else next.delete(key);
+      }
+      const sorted = [...next].sort();
+      return {
+        ...prev,
+        permissionsOverride: sorted.length === 0 ? null : sorted,
       };
     });
   };
@@ -109,12 +132,15 @@ function MemberPermissionsDialogContent({
     }
   };
 
-  const hasOverride = (member.permissionsOverride ?? []).length > 0;
+  const hasOverride = selected.length > 0;
   const roleLabel =
     member.role === "CASHIER" ? t("roleCashier") : t("roleWaiter");
 
   return (
-    <DialogContent className="md:max-w-[480px]" closeLabel={closeLabel}>
+    <DialogContent
+      className="flex max-h-[85dvh] flex-col md:max-w-[640px]"
+      closeLabel={closeLabel}
+    >
       <DialogHeader>
         <DialogTitle>
           {t("members.dialogTitle", { name: member.name })}
@@ -123,67 +149,76 @@ function MemberPermissionsDialogContent({
       </DialogHeader>
 
       {submitError && (
-        <Banner variant="error" title={submitError} className="mt-3" />
+        <Banner variant="error" title={submitError} className="mt-2" />
       )}
 
-      <div className="mt-4 space-y-4">
-        <div className="rounded-xl border bg-muted/50 p-3">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">
-            {t("members.permissionsLabel")}
-          </h3>
-          <p className="text-xs text-muted-foreground mb-3">
-            {t("members.inheritHint")}
-          </p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {catalogItems.map((item) => {
-              const current = values.permissionsOverride ?? [];
-              const checked = current.includes(item.key);
-              return (
-                <label
-                  key={item.key}
-                  className="touch-target flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring cursor-pointer"
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => togglePermission(item.key)}
-                    disabled={readOnly}
-                    className="shrink-0"
-                  />
-                  <span className="min-w-0 break-words">
-                    {item.description}
-                  </span>
-                </label>
-              );
-            })}
-            {catalogItems.length === 0 && (
-              <p className="text-sm text-muted-foreground">
-                {t("errors.notFound")}
-              </p>
-            )}
-          </div>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
+        <div className="relative">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchPlaceholder")}
+            className="min-h-11 pl-10"
+          />
         </div>
 
-        <div className="rounded-xl border bg-muted/50 p-3">
-          <label className="flex min-h-11 items-center gap-2 cursor-pointer">
-            <input
-              id="member-bypass-working-hours"
-              type="checkbox"
-              checked={values.bypassWorkingHours ?? false}
-              onChange={(e) =>
-                setValues({ ...values, bypassWorkingHours: e.target.checked })
-              }
-              disabled={readOnly}
-              className="shrink-0"
-            />
-            <span className="text-sm font-medium">
+        <PermissionGroupAccordion
+          items={catalogItems}
+          selected={selected}
+          onToggle={togglePermission}
+          onSetMany={setManyPermissions}
+          disabled={readOnly}
+          searchQuery={searchQuery}
+        />
+
+        <label
+          htmlFor="member-bypass-working-hours"
+          className={cn(
+            "flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
+            values.bypassWorkingHours
+              ? "border-primary/40 bg-primary/8"
+              : "bg-muted/30",
+            readOnly && "cursor-not-allowed opacity-70",
+          )}
+        >
+          <input
+            id="member-bypass-working-hours"
+            type="checkbox"
+            checked={values.bypassWorkingHours ?? false}
+            onChange={(e) =>
+              setValues({ ...values, bypassWorkingHours: e.target.checked })
+            }
+            disabled={readOnly}
+            className="sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition-colors",
+              values.bypassWorkingHours
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-muted-foreground/40 bg-background",
+            )}
+          >
+            {values.bypassWorkingHours && (
+              <Check className="size-3.5 stroke-[3]" />
+            )}
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">
               {t("members.bypassWorkingHoursLabel")}
             </span>
-          </label>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("members.bypassWorkingHoursDescription")}
-          </p>
-        </div>
+            <span className="mt-0.5 block text-sm text-muted-foreground">
+              {t("members.bypassWorkingHoursDescription")}
+            </span>
+          </span>
+        </label>
 
         <p className="text-xs text-muted-foreground">
           {hasOverride
@@ -199,7 +234,7 @@ function MemberPermissionsDialogContent({
           onClick={onClose}
           disabled={isSaving}
         >
-          {t("cancelAction")}
+          {t("members.cancelAction")}
         </Button>
         <Button type="button" onClick={onSave} disabled={readOnly || isSaving}>
           {isSaving ? t("saving") : t("members.saveAction")}
@@ -228,8 +263,6 @@ export function MemberPermissionsDialog({
         if (!next) onClose();
       }}
     >
-      {/* Key by member ID so the content remounts when the member changes,
-          avoiding useEffect sync and the lint warning. */}
       <MemberPermissionsDialogContent
         key={member.id}
         member={member}
