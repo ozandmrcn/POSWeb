@@ -323,30 +323,24 @@ export function PosOsHome() {
     (_, index) => visibleApps.slice(index * pageSize, (index + 1) * pageSize),
   );
   const pageCount = Math.max(appPages.length, 1);
-  const notificationItems = ownNotifications.length
-    ? ownNotifications.map((notification) => {
-        const order = notification.order;
-        if (!order)
-          return {
-            id: notification.id,
-            title: t(`notifications.${notification.kind}.title`),
-            body: t(`notifications.${notification.kind}.body`),
-          };
-        const name = order.tableId
-          ? (tableNames.get(order.tableId) ?? t("notifications.order.table"))
-          : t("notifications.order.sale");
-        return {
-          id: notification.id,
-          title: t(`notifications.order.phase.${order.phase}`),
-          body: t("notifications.order.body", { name }),
-          href: orderDetailPath(order.billId, order.tableId),
-        };
-      })
-    : (["one", "two", "three"] as const).map((item) => ({
-        id: item,
-        title: t(`notifications.${item}.title`),
-        body: t(`notifications.${item}.body`),
-      }));
+  const notificationItems = ownNotifications.map((notification) => {
+    const order = notification.order;
+    if (!order)
+      return {
+        id: notification.id,
+        title: t(`notifications.${notification.kind}.title`),
+        body: t(`notifications.${notification.kind}.body`),
+      };
+    const name = order.tableId
+      ? (tableNames.get(order.tableId) ?? t("notifications.order.table"))
+      : t("notifications.order.sale");
+    return {
+      id: notification.id,
+      title: t(`notifications.order.phase.${order.phase}`),
+      body: t("notifications.order.body", { name }),
+      href: orderDetailPath(order.billId, order.tableId),
+    };
+  });
 
   const displayPage = Math.min(currentPage, pageCount - 1);
 
@@ -487,9 +481,9 @@ export function PosOsHome() {
             <div className="mt-4 md:hidden">
               <NotificationRail
                 items={notificationItems}
-                animated={ownNotifications.length > 0}
                 title={t("notificationsTitle")}
                 dismissLabel={t("notifications.dismiss")}
+                emptyLabel={t("notifications.empty")}
                 mobile
               />
             </div>
@@ -497,9 +491,9 @@ export function PosOsHome() {
           <aside className="hidden min-h-0 min-w-0 overflow-hidden md:block">
             <NotificationRail
               items={notificationItems}
-              animated={ownNotifications.length > 0}
               title={t("notificationsTitle")}
               dismissLabel={t("notifications.dismiss")}
+              emptyLabel={t("notifications.empty")}
             />
           </aside>
         </div>
@@ -510,15 +504,15 @@ export function PosOsHome() {
 
 function NotificationRail({
   items,
-  animated,
   title,
   dismissLabel,
+  emptyLabel,
   mobile = false,
 }: {
   items: { id: string; title: string; body: string; href?: string }[];
-  animated: boolean;
   title: string;
   dismissLabel: string;
+  emptyLabel: string;
   mobile?: boolean;
 }) {
   return (
@@ -538,12 +532,20 @@ function NotificationRail({
           !mobile && "pos-os-scrollbar min-h-0 flex-1 overflow-y-auto pr-1",
         )}
       >
+        {items.length === 0 && (
+          <p
+            role="status"
+            className="rounded-2xl border border-dashed p-4 text-base text-muted-foreground"
+          >
+            {emptyLabel}
+          </p>
+        )}
         {items.map((item) => (
           <NotificationRow
             key={item.id}
             item={item}
-            animated={animated}
-            dismissible={animated}
+            animated
+            dismissible
             dismissLabel={dismissLabel}
             onDismiss={dismissDashboardNotification}
           />

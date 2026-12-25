@@ -137,7 +137,6 @@
       "stock": "Stok",
       "qrMenus": "QR menüler",
       "requests": "İstekler",
-      "notificationTest": "Test bildirimi oluştur",
       "requestsUnread": "{count} okunmamış istek",
       "workspace": "Çalışma alanları"
     },
@@ -254,6 +253,7 @@
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
     "notifications": {
+      "empty": "Bildirim yok",
       "dismiss": "Bildirimi sil",
       "order": {
         "table": "Bir masa",
@@ -268,30 +268,6 @@
       "table-request": {
         "title": "Yeni masa isteği",
         "body": "Bir misafir servis bekliyor."
-      },
-      "demo-one": {
-        "title": "Test bildirimi",
-        "body": "Bildirim animasyonu çalışıyor."
-      },
-      "demo-two": {
-        "title": "Servis hareketi",
-        "body": "Geliştirme ortamında rastgele bir bildirim geldi."
-      },
-      "demo-three": {
-        "title": "Mutfak güncellemesi",
-        "body": "Bu, test amacıyla oluşturulmuş simüle bir bildirimdir."
-      },
-      "one": {
-        "title": "Bildirimler hazır",
-        "body": "Yeni servis güncellemeleri burada görünecek."
-      },
-      "two": {
-        "title": "Akışta kalın",
-        "body": "İstekler ve operasyon uyarıları bu alanda toplanacak."
-      },
-      "three": {
-        "title": "Backend bağlantısı hazır",
-        "body": "Akış uygulandığında bu yer tutucular canlı verilerle değişecek."
       }
     },
     "dockLabel": "Uygulama dock'u",

@@ -12,8 +12,7 @@ let unreadCount = 0;
 const listeners = new Set<() => void>();
 const dashboardNotifications: DashboardNotification[] = [];
 
-export type DashboardNotificationKind =
-  "table-request" | "order-phase" | "demo-one" | "demo-two" | "demo-three";
+export type DashboardNotificationKind = "table-request" | "order-phase";
 
 /** The phases worth telling others about; a new order is not one. */
 export type NotifiedOrderPhase = Exclude<
@@ -111,15 +110,6 @@ export function notifyNewTableRequest(businessId?: string): void {
   unreadCount += 1;
   addDashboardNotification("table-request", { businessId });
   playNotificationSound();
-}
-
-export function pushDemoNotification(): void {
-  const kinds: DashboardNotificationKind[] = [
-    "demo-one",
-    "demo-two",
-    "demo-three",
-  ];
-  addDashboardNotification(kinds[Math.floor(Math.random() * kinds.length)]);
 }
 
 export function getDashboardNotifications(): DashboardNotification[] {

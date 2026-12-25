@@ -26,7 +26,6 @@ import {
   Settings2,
   CreditCard,
   BellRing,
-  TestTube2,
   ContactRound,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -42,7 +41,6 @@ import {
   type NavbarApp,
 } from "@/features/settings/local-settings";
 import { useTableRequestUnread } from "@/features/requests/hooks/use-table-request-unread";
-import { pushDemoNotification } from "@/features/requests/notifications";
 
 type NavItem = {
   key:
@@ -52,7 +50,6 @@ type NavItem = {
     | "reports"
     | "profile"
     | "requests"
-    | "notificationTest"
     | NavbarApp;
   href: string;
   icon: LucideIcon;
@@ -76,12 +73,6 @@ const NAVBAR_APP_ITEMS: NavItem[] = [
   { key: "subscription", href: "/subscription", icon: CreditCard },
   { key: "settings", href: "/settings", icon: Settings2 },
 ];
-
-const DEV_NOTIFICATION_ITEM: NavItem = {
-  key: "notificationTest",
-  href: "#notification-test",
-  icon: TestTube2,
-};
 
 /*
  * The base classes in the markup draw the square bar; these add the floating
@@ -195,11 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       return true;
     });
   /* Home stays reachable; every other navbar entry follows the saved order. */
-  const visibleDockItems = [
-    DOCK_ITEMS[0],
-    ...configuredNavbarItems,
-    ...(process.env.NODE_ENV === "development" ? [DEV_NOTIFICATION_ITEM] : []),
-  ];
+  const visibleDockItems = [DOCK_ITEMS[0], ...configuredNavbarItems];
   const floating = floatingDockFor(visibleDockItems.length);
 
   return (
@@ -250,14 +237,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
                 title={label}
-                onClick={
-                  item.key === "notificationTest"
-                    ? (event) => {
-                        event.preventDefault();
-                        pushDemoNotification();
-                      }
-                    : undefined
-                }
                 className={cn(
                   // The bar clips its overflow, so its focus ring is drawn
                   // inside the link; on the active link it needs a color that

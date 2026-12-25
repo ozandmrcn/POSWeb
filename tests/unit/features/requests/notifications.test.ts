@@ -9,7 +9,6 @@ import {
   notifyOrderPhase,
   rememberOwnOrderPhase,
   notifyNewTableRequest,
-  pushDemoNotification,
   subscribeTableRequestNotifications,
 } from "@/features/requests/notifications";
 
@@ -34,25 +33,28 @@ describe("table request notifications", () => {
     unsubscribe();
   });
 
-  it("stores a random development notification for the dashboard", () => {
+  it("stores a new request for the dashboard", () => {
     const before = getDashboardNotifications().length;
 
-    pushDemoNotification();
+    notifyNewTableRequest("business-1");
 
     expect(getDashboardNotifications()).toHaveLength(before + 1);
-    expect(getDashboardNotifications()[0]?.kind).toMatch(/^demo-/);
+    expect(getDashboardNotifications()[0]).toMatchObject({
+      kind: "table-request",
+      businessId: "business-1",
+    });
   });
 
   it("does not cap the dashboard notification history", () => {
     const before = getDashboardNotifications().length;
 
-    for (let index = 0; index < 8; index += 1) pushDemoNotification();
+    for (let index = 0; index < 8; index += 1) notifyNewTableRequest();
 
     expect(getDashboardNotifications()).toHaveLength(before + 8);
   });
 
   it("dismisses a dashboard notification locally", () => {
-    pushDemoNotification();
+    notifyNewTableRequest();
     const notification = getDashboardNotifications()[0];
     expect(notification).toBeDefined();
 

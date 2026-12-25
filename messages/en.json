@@ -137,7 +137,6 @@
       "stock": "Stock",
       "qrMenus": "QR menus",
       "requests": "Requests",
-      "notificationTest": "Create test notification",
       "requestsUnread": "{count} unread requests",
       "workspace": "Workspaces"
     },
@@ -254,6 +253,7 @@
     "moveUp": "Move {app} up",
     "moveDown": "Move {app} down",
     "notifications": {
+      "empty": "No notifications",
       "dismiss": "Dismiss notification",
       "order": {
         "table": "A table",
@@ -268,30 +268,6 @@
       "table-request": {
         "title": "New table request",
         "body": "A guest is waiting for service."
-      },
-      "demo-one": {
-        "title": "Test notification",
-        "body": "The notification animation is working."
-      },
-      "demo-two": {
-        "title": "Service pulse",
-        "body": "A random development notification arrived."
-      },
-      "demo-three": {
-        "title": "Kitchen update",
-        "body": "This is a simulated notification for testing."
-      },
-      "one": {
-        "title": "Notifications are ready",
-        "body": "New service updates will appear here."
-      },
-      "two": {
-        "title": "Stay in the flow",
-        "body": "Requests and operational alerts will collect in this space."
-      },
-      "three": {
-        "title": "Backend connected",
-        "body": "Live data will replace these placeholders when the feed is implemented."
       }
     },
     "dockLabel": "Application dock",

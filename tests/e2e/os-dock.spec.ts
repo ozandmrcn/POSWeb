@@ -101,9 +101,8 @@ test("all authenticated POS routes share the bottom OS dock with no left sidebar
     await expect(dock).toBeVisible();
     await expect(page.locator('[data-app-nav="side"]')).toHaveCount(0);
 
-    // Home plus the six default navbar apps an OWNER sees. The dev server
-    // adds a notification test link that production builds do not have.
-    const links = dock.locator('a:not([href*="notification-test"])');
+    // Home plus the six default navbar apps an OWNER sees.
+    const links = dock.locator("a");
     await expect(links).toHaveCount(7);
     const linkCount = await links.count();
     for (let i = 0; i < linkCount; i++) {
