@@ -37,7 +37,6 @@ export function TableOccupancySummary({
   const occupied = occupancy.occupiedTables ?? 0;
   const free = occupancy.freeTables ?? 0;
   const occupiedPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
-  const freePct = total > 0 ? Math.round((free / total) * 100) : 0;
 
   return (
     <section aria-labelledby="overview-occupancy-heading" className="mt-4">
@@ -92,9 +91,7 @@ export function TableOccupancySummary({
           </svg>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 sm:gap-x-6 sm:gap-y-2 min-w-0">
-          <div
-            className="rounded-xl border bg-card p-3 text-center shadow-sm"
-          >
+          <div className="rounded-xl border bg-card p-3 text-center shadow-sm">
             <span className="block text-sm font-bold text-foreground">
               {total}
             </span>
@@ -102,9 +99,7 @@ export function TableOccupancySummary({
               {t("totalTables")}
             </span>
           </div>
-          <div
-            className="rounded-xl border bg-card p-3 text-center shadow-sm"
-          >
+          <div className="rounded-xl border bg-card p-3 text-center shadow-sm">
             <span className="block text-sm font-bold text-foreground">
               {free}
             </span>

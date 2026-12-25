@@ -8,7 +8,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Bill, ListResponse } from "@/lib/api/types";
+import type { Bill } from "@/lib/api/types";
 import { createIdempotencyKey } from "@/lib/api/client";
 import {
   createAuthenticatedClient,
@@ -31,7 +31,9 @@ export interface VoidBillTipInput {
   idempotencyKey?: string;
 }
 
-export function voidBillTipMutationOptions(options: VoidBillTipHookOptions = {}) {
+export function voidBillTipMutationOptions(
+  options: VoidBillTipHookOptions = {},
+) {
   const manager = options.manager ?? defaultSession;
   const client = options.client ?? createAuthenticatedClient(manager);
   return {

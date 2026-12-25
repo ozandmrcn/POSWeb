@@ -1076,6 +1076,16 @@ const server = createServer(async (request, response) => {
           vatTotalKurus: 273,
         },
       ],
+      minuteBuckets: {
+        "06:05": { hour: 6, minute: 5, totalKurus: 1200, billCount: 1 },
+        "07:14": { hour: 7, minute: 14, totalKurus: 4500, billCount: 2 },
+        "08:30": { hour: 8, minute: 30, totalKurus: 9800, billCount: 3 },
+        "09:12": { hour: 9, minute: 12, totalKurus: 15000, billCount: 4 },
+        "10:07": { hour: 10, minute: 7, totalKurus: 22000, billCount: 5 },
+        "11:45": { hour: 11, minute: 45, totalKurus: 31000, billCount: 6 },
+        "12:20": { hour: 12, minute: 20, totalKurus: 45000, billCount: 7 },
+        "12:58": { hour: 12, minute: 58, totalKurus: 26000, billCount: 4 },
+      },
       tableOccupancy: {
         totalTables: 8,
         occupiedTables: 3,

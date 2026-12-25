@@ -9,7 +9,6 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Bill, ListResponse } from "@/lib/api/types";
-import type { UpdateBillOrderPhaseRequest } from "@/lib/api/types";
 import { createIdempotencyKey } from "@/lib/api/client";
 import {
   createAuthenticatedClient,
@@ -47,19 +46,26 @@ export function updateBillOrderPhaseMutationOptions(
       const key = idempotencyKey ?? createIdempotencyKey();
       return manager.withSessionRetry(
         () =>
-          client.patch<Bill>(`/v1/bills/${billId}/order-phase`, { orderPhase }, {
-            idempotencyKey: key,
-            ifMatch: version,
-          }),
+          client.patch<Bill>(
+            `/v1/bills/${billId}/order-phase`,
+            { orderPhase },
+            {
+              idempotencyKey: key,
+              ifMatch: version,
+            },
+          ),
         { method: "PATCH", idempotencyKey: key, ifMatch: version },
       );
     },
   };
 }
 
-export function useUpdateBillOrderPhase(options: UpdateBillOrderPhaseOptions = {}) {
+export function useUpdateBillOrderPhase(
+  options: UpdateBillOrderPhaseOptions = {},
+) {
   const queryClient = useQueryClient();
-  const { mutationKey, mutationFn } = updateBillOrderPhaseMutationOptions(options);
+  const { mutationKey, mutationFn } =
+    updateBillOrderPhaseMutationOptions(options);
   return useMutation({
     mutationKey,
     mutationFn,

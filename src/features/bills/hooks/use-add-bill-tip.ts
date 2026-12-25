@@ -9,7 +9,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Bill, BillTip, ListResponse } from "@/lib/api/types";
+import type { Bill, BillTip } from "@/lib/api/types";
 import { createIdempotencyKey } from "@/lib/api/client";
 import {
   createAuthenticatedClient,
@@ -49,14 +49,18 @@ export function addBillTipMutationOptions(options: AddBillTipHookOptions = {}) {
       const key = idempotencyKey ?? createIdempotencyKey();
       return manager.withSessionRetry(
         () =>
-          client.post<BillTip>(`/v1/bills/${billId}/tips`, {
-            amountKurus,
-            ...(method !== undefined && { method }),
-            ...(occurredAt !== undefined && { occurredAt }),
-          }, {
-            idempotencyKey: key,
-            ifMatch: version,
-          }),
+          client.post<BillTip>(
+            `/v1/bills/${billId}/tips`,
+            {
+              amountKurus,
+              ...(method !== undefined && { method }),
+              ...(occurredAt !== undefined && { occurredAt }),
+            },
+            {
+              idempotencyKey: key,
+              ifMatch: version,
+            },
+          ),
         { method: "POST", idempotencyKey: key, ifMatch: version },
       );
     },
