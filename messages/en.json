@@ -1296,6 +1296,7 @@
   },
   "TablesPage": {
     "manageAreas": "Manage areas",
+    "pasteCode": "Paste code",
     "areaLabel": "Area",
     "areaKept": "The new table will have no area. You are not allowed to choose one.",
     "areaGone": "This area was deleted on another device. Choose another one and save again.",
@@ -2226,6 +2227,28 @@
     "actorPlaceholder": "Staff member",
     "paymentMethodLabel": "Payment method",
     "paymentMethodPlaceholder": "All methods"
+  },
+  "ShareCodes": {
+    "exportAction": "Copy code",
+    "exporting": "Copying…",
+    "exportError": "Could not export the code.",
+    "codeLabel": "Share code",
+    "copied": "Copied",
+    "importTitle": "Paste code",
+    "codePlaceholder": "Paste the code here",
+    "previewAction": "Preview",
+    "previewing": "Previewing…",
+    "previewError": "Could not preview the code.",
+    "previewCounts": "{created} created, {skipped} skipped",
+    "missingParents": "{count} missing parent(s)",
+    "conflictStrategyLabel": "Conflict strategy",
+    "skipExisting": "Skip existing",
+    "createAll": "Create all",
+    "createMissingParents": "Create missing parents",
+    "importAction": "Import",
+    "importing": "Importing…",
+    "importError": "Could not import the code.",
+    "cancelAction": "Cancel"
   },
   "RequestsPage": {
     "loading": "Loading requests…",

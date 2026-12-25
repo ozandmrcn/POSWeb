@@ -2998,6 +2998,76 @@ export const handlers = [
     }
     return new HttpResponse(null, { status: 204 });
   }),
+  http.post(`${API_BASE}/v1/share-codes/export`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as { kind: string };
+    return HttpResponse.json({
+      code: `${body.kind}-v1-EXPORT`,
+      kind: body.kind,
+      itemCount: 1,
+    });
+  }),
+  http.post(`${API_BASE}/v1/share-codes/preview`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as { code: string; expectedKind: string };
+    if (!body.code.includes(body.expectedKind)) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "SHARE_CODE_KIND_MISMATCH",
+            message: "The code kind does not match.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      kind: body.expectedKind,
+      created: 1,
+      skipped: 0,
+      missingParents: [],
+      items: [{ id: null, name: "Table 1", action: "CREATE" }],
+    });
+  }),
+  http.post(`${API_BASE}/v1/share-codes/import`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      kind: "tables",
+      created: 1,
+      skipped: 0,
+      updated: 0,
+    });
+  }),
   http.get(`${API_BASE}/v1/profile-avatars`, ({ request }) => {
     if (!request.headers.get("Authorization"))
       return HttpResponse.json(

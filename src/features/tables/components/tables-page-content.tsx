@@ -68,6 +68,8 @@ import { useListTableAreas } from "../hooks/use-list-table-areas";
 import { useListTables } from "../hooks/use-list-tables";
 import { useUpdateTable } from "../hooks/use-update-table";
 import { tableActionErrorKey } from "../table-actions";
+import { ShareCodeExportButton } from "@/features/share-codes/components/share-code-export-button";
+import { ShareCodeImportDialog } from "@/features/share-codes/components/share-code-import-dialog";
 import {
   isSaleBill,
   newSaleRouteId,
@@ -104,6 +106,7 @@ export function TablesPageContent() {
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const [importOpen, setImportOpen] = useState(false);
   const tables = useListTables({
     businessId,
     enabled: signedIn && Boolean(businessId),
@@ -389,8 +392,28 @@ export function TablesPageContent() {
               </Button>
             </>
           )}
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <ShareCodeExportButton kind="tables" businessId={businessId} />
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setImportOpen(true)}
+            >
+              {t("pasteCode")}
+            </Button>
+          </div>
         </div>
       </header>
+
+      {importOpen && (
+        <ShareCodeImportDialog
+          expectedKind="tables"
+          businessId={businessId}
+          invalidateKeys={[["business", businessId, "tables"]]}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
 
       {!accessIsActive && (
         <Banner
