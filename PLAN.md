@@ -3657,5 +3657,14 @@ Depends on Backend Phase 41. Needs the scope in `AGENTS.md` changed first.
 
 ## Phase 44: Paying for an order
 
-- [ ] 44.1 Depends on Backend Phase 44: online payment through the hosted form, or pay at the counter
-  with the order number.
+- [ ] 44.1 Depends on Backend Phase 44: pay at the counter with the order number or QR (always), and
+  online through the hosted form when the business turns it on.
+
+## Phase 45: Business balances, payouts and refunds
+
+Depends on Backend Phase 45.
+
+- [ ] 45.1 Admin panel: per business amount owed, iyzico fee, commission, paid and waiting; commission
+  rate; "mark as sent" with a note; refund button with a confirmation; refund requests.
+- [ ] 45.2 Business screen: IBAN, sales, deductions, payouts, balance and asking for a refund.
+  - Tests: admin and owner separation, amounts shown as the server sends them, both locales, 320 px.
