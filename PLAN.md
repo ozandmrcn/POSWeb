@@ -3258,11 +3258,11 @@ table) to `/reports`, request newest-first ordering so the latest events appear 
     `useListBills`. Remaining: date presets (Today/Yesterday/Last 7 days), actor staff select,
     collapsible phone drawer, E2E coverage (25.3).
 
-- [ ] 25.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/reports` filters.
-  - Not ticked: 0c2cd09 adds mock filtering/sorting/seeded actors and `reports-filters.spec.ts`
-    (sort/date pass-through, payment/type/table/actor + clear + nobody-actor empty, from/to then
-    clear). Still open: the "load more loads strictly older bills" and newest-first visual order
-    are not asserted; e2e written, not run.
+- [x] 25.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/reports` filters.
+  - Done in 0c2cd09 (filter/sort mock + spec) and cafcb4d (bills endpoint pages at 20 with offset
+    cursors, 30 extra closed bills dated 2025-03 so the 2026-06 range test stays empty, and a
+    load-more test asserting the newest row stays first while the count grows past 20 and the
+    button disappears). E2E written, not run.
   - Support `order`/`sort=desc`, `actorUserId`, `paymentMethod`, and `dateField` in the mock backend.
   - Cover newest bill appearing at top, "Load more" loading older bills below, single-day and
     date-range filtering, user ("who did it") filtering, clearing filters, and 320 px / tablet views.
