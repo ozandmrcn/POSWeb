@@ -40,5 +40,5 @@ test("owner manages stations, auto-send, and test print in Printers app", async 
   await expectNoHorizontalOverflow(page);
 
   await page.goto("/en/dashboard");
-  await expect(page.locator("[data-printer-status]").first()).toBeVisible();
+  await expect(page.locator("[data-printer-status]:visible")).toBeVisible();
 });
