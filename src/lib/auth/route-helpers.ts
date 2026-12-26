@@ -39,6 +39,8 @@ export const REFRESH_COOKIE_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 export interface RefreshCookieSettings {
   name: string;
   path: string;
+  /** Customer tokens carry no session id (backend Phase 42). */
+  sessionless?: boolean;
 }
 
 export const USER_COOKIE_SETTINGS: RefreshCookieSettings = {
@@ -49,6 +51,12 @@ export const USER_COOKIE_SETTINGS: RefreshCookieSettings = {
 export const ADMIN_COOKIE_SETTINGS: RefreshCookieSettings = {
   name: ADMIN_REFRESH_COOKIE,
   path: "/api/admin/auth",
+};
+
+export const CUSTOMER_COOKIE_SETTINGS: RefreshCookieSettings = {
+  name: "pos_customer_refresh_token",
+  path: "/api/customer/auth",
+  sessionless: true,
 };
 
 export type StrippedAuthTokens = Omit<AuthTokens, "refreshToken">;
@@ -150,6 +158,7 @@ export function forwardedClientIpHeaders(request: Request): Headers {
  */
 export function stripRefreshToken(
   value: unknown,
+  sessionless = false,
 ): { refreshToken: string; body: StrippedAuthTokens } | null {
   if (typeof value !== "object" || value === null) {
     return null;
@@ -158,7 +167,7 @@ export function stripRefreshToken(
   if (
     typeof tokens.refreshToken !== "string" ||
     typeof tokens.accessToken !== "string" ||
-    typeof tokens.sessionId !== "string" ||
+    (!sessionless && typeof tokens.sessionId !== "string") ||
     typeof tokens.expiresIn !== "number"
   ) {
     return null;
@@ -263,7 +272,7 @@ export async function proxyTokenEndpoint(
       backendResponse.headers.get("retry-after"),
     );
   }
-  const stripped = stripRefreshToken(body);
+  const stripped = stripRefreshToken(body, settings.sessionless);
   if (!stripped) {
     return errorResponse(
       500,
@@ -331,7 +340,7 @@ export async function handleRefresh(
     }
     return response;
   }
-  const stripped = stripRefreshToken(body);
+  const stripped = stripRefreshToken(body, settings.sessionless);
   if (!stripped) {
     return errorResponse(
       500,

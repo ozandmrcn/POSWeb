@@ -3222,7 +3222,8 @@
       "FEATURE_DISABLED": "Online ödeme kullanılamıyor. Kasada öde.",
       "NOT_FOUND": "Bu kod artık geçerli değil.",
       "generic": "Olmadı. Tekrar dene."
-    }
+    },
+    "saveToAccount": "Hesabıma kaydet (isteğe bağlı)"
   },
   "WaiterCalls": {
     "title": "Garson çağrıları",
@@ -3338,5 +3339,29 @@
     "revoke": "İptal et",
     "empty": "Henüz kiosk yok.",
     "pickup": "Teslim ekranını aç"
+  },
+  "Account": {
+    "title": "Hesabım",
+    "loading": "Yükleniyor…",
+    "optional": "Hesap zorunlu değil. Siparişlerini bir arada tutar.",
+    "name": "Ad",
+    "email": "E-posta",
+    "password": "Şifre",
+    "login": "Giriş yap",
+    "register": "Hesap oluştur",
+    "toRegister": "Hesabım yok",
+    "toLogin": "Hesabım var",
+    "signInError": "Giriş olmadı. Bilgileri kontrol et.",
+    "orders": "Siparişlerim",
+    "noOrders": "Henüz sipariş yok.",
+    "claimed": "Sipariş hesabına kaydedildi.",
+    "claimError": "Sipariş kaydedilemedi.",
+    "loadError": "Bir şeyler ters gitti. Tekrar dene.",
+    "signOut": "Çıkış yap",
+    "delete": "Hesabımı sil",
+    "deleteWarning": "Hesabın ve kişisel verilerin kalıcı olarak silinir. Siparişler işletmelerde adın olmadan kalır.",
+    "deleteConfirm": "Kalıcı olarak sil",
+    "keep": "Vazgeç",
+    "wrongPassword": "Şifre yanlış."
   }
 }

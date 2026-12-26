@@ -11,6 +11,7 @@ import { Banner } from "@/components/banner";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/client";
 import { createReplayGuard } from "@/lib/api/replay-guard";
 import { useGuestOrder, useStartOrderPayment, type Buyer } from "../api";
@@ -146,6 +147,12 @@ export function OrderPageContent({
           {t("payment.counter")}
         </p>
       )}
+      <Link
+        href={`/account?claim=${encodeURIComponent(orderCode)}`}
+        className="inline-flex min-h-11 items-center justify-center rounded-2xl border px-4 text-base font-medium"
+      >
+        {t("saveToAccount")}
+      </Link>
       {data.canPayOnline && !paying && (
         <Button
           type="button"

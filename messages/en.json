@@ -3222,7 +3222,8 @@
       "FEATURE_DISABLED": "Online payment is not available. Pay at the counter.",
       "NOT_FOUND": "This code is no longer valid.",
       "generic": "That did not work. Try again."
-    }
+    },
+    "saveToAccount": "Save to my account (optional)"
   },
   "WaiterCalls": {
     "title": "Waiter calls",
@@ -3338,5 +3339,29 @@
     "revoke": "Revoke",
     "empty": "No kiosks yet.",
     "pickup": "Open the pickup screen"
+  },
+  "Account": {
+    "title": "My account",
+    "loading": "Loading…",
+    "optional": "An account is optional. It keeps your orders together.",
+    "name": "Name",
+    "email": "E-mail",
+    "password": "Password",
+    "login": "Sign in",
+    "register": "Create account",
+    "toRegister": "I have no account",
+    "toLogin": "I have an account",
+    "signInError": "Sign-in failed. Check the details.",
+    "orders": "My orders",
+    "noOrders": "No orders yet.",
+    "claimed": "The order is saved to your account.",
+    "claimError": "The order could not be saved.",
+    "loadError": "Something went wrong. Try again.",
+    "signOut": "Sign out",
+    "delete": "Delete my account",
+    "deleteWarning": "Your account and personal data are deleted for good. Orders stay with the businesses, without your name.",
+    "deleteConfirm": "Delete for good",
+    "keep": "Keep my account",
+    "wrongPassword": "Wrong password."
   }
 }
