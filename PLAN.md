@@ -3749,3 +3749,14 @@ Depends on Backend Phase 46.
 - 2026-12-26 (3b1b884, 9cbe31a): Settings, guest button on table page and QR menu, staff calls list.
   Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
   the new screens, no build, no viewport/theme or live-backend check.
+
+## Test session 2026-12-26
+- The first test run since Phases 29-46. It replaces the "written, not run" notes above for tests that
+  already existed. Results: unit 1100/1100, build 208 pages, e2e 897 passed, 131 skipped by the specs'
+  own project rules, 0 failed; typecheck and lint pass; `format:check` flags only the generated
+  `schema.d.ts`. Viewports: the four Playwright projects, `en` and `tr`, against the mock backend.
+- App fixes: 46785af (phone grids, pointer capture, reorder toolbar, empty product details), a79d6d4
+  (the production build failed on `/balances`, `/work` and `/settings`). Test and mock fixes:
+  6d55af2..0e5fee4.
+- Not verified: live backend, real devices, hosted environment. Screens of Phases 29-46 that have no
+  e2e spec are still untested end to end.
