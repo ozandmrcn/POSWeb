@@ -15,11 +15,13 @@ import {
   ExternalLink,
   Pencil,
   Plus,
+  Palette,
   Printer,
   QrCode,
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
@@ -547,6 +549,15 @@ export function QrMenusPageContent() {
                     <Printer aria-hidden="true" />
                     {t("print")}
                   </Button>
+                  {mayUser(me.data, "QR_MENUS_DESIGN") && !readOnly && (
+                    <Link
+                      href={`/qr-menus/${menu.id}/design`}
+                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-center text-sm font-medium"
+                    >
+                      <Palette aria-hidden="true" className="size-4 shrink-0" />
+                      {t("design")}
+                    </Link>
+                  )}
                   {canWrite && (
                     <Button
                       type="button"

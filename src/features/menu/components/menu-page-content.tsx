@@ -21,6 +21,13 @@ import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { menuKeys } from "../keys";
 import { mayUser } from "@/features/permissions/may-user";
+import {
+  detailsInput,
+  detailsOf,
+  NO_DETAILS,
+  ProductDetailsFields,
+} from "./product-details-fields";
+import type { ProductDetails } from "@/features/public-menu/types";
 import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { useListStations } from "@/features/printing/hooks/printing-hooks";
@@ -49,6 +56,7 @@ type CategoryEditor = {
 
 type ProductEditor = {
   id: string | null;
+  details: ProductDetails;
   name: string;
   priceLira: string;
   vatRatePercent: number;
@@ -323,6 +331,7 @@ export function MenuPageContent() {
           unitPriceKurus: priceKurus,
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           currency: "TRY",
+          ...detailsInput(prodEditor.details),
           ...(prodEditor.categoryId
             ? { categoryId: prodEditor.categoryId }
             : {}),
@@ -378,6 +387,7 @@ export function MenuPageContent() {
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           categoryId: prodEditor.categoryId as Record<string, never> | null,
           stationId: prodEditor.stationId,
+          ...detailsInput(prodEditor.details),
           trackStock: prodEditor.trackStock,
           lowStockThreshold: prodEditor.lowStockThreshold as Record<
             string,
@@ -531,6 +541,7 @@ export function MenuPageContent() {
                   name: "",
                   priceLira: "",
                   vatRatePercent: 0,
+                  details: NO_DETAILS,
                   categoryId: null,
                   stationId: null,
                   trackStock: false,
@@ -835,6 +846,7 @@ export function MenuPageContent() {
                   name: "",
                   priceLira: "",
                   vatRatePercent: 0,
+                  details: NO_DETAILS,
                   categoryId: null,
                   stationId: null,
                   trackStock: false,
@@ -901,6 +913,7 @@ export function MenuPageContent() {
                     name: "",
                     priceLira: "",
                     vatRatePercent: 0,
+                    details: NO_DETAILS,
                     categoryId: null,
                     stationId: null,
                     trackStock: false,
@@ -1027,6 +1040,7 @@ export function MenuPageContent() {
                                   2,
                                 ),
                                 vatRatePercent: prod.vatRatePercent ?? 10,
+                                details: detailsOf(prod),
                                 categoryId: catId,
                                 stationId: prod.stationId ?? null,
                                 trackStock: prod.trackStock ?? false,
@@ -1205,6 +1219,12 @@ export function MenuPageContent() {
                       <option value="__new__">{t("newStation")}</option>
                     </select>
                   </label>
+                  <ProductDetailsFields
+                    value={prodEditor.details}
+                    onChange={(details) =>
+                      setProdEditor({ ...prodEditor, details })
+                    }
+                  />
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
                     {t("trackStockLabel")}
                     <select

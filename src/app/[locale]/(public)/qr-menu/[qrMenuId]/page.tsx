@@ -5,6 +5,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { readMenuById } from "@/features/public-menu/server";
+import type { PublicQrMenuResponse } from "@/lib/api/types";
 import { PublicQrMenuPageContent } from "@/features/qr-menus/components/public-qr-menu-page-content";
 
 // The public id is runtime data from a printed QR code, so this dynamic page
@@ -18,16 +20,24 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, qrMenuId } = await params;
   const t = await getTranslations({ locale, namespace: "PublicQrMenuPage" });
+  const menu = await readMenuById(qrMenuId);
+  // A listed menu has one address for search engines: the readable one.
+  const path =
+    menu?.business?.slug && menu.slug
+      ? `/menus/${menu.business.slug}/${menu.slug}`
+      : `/qr-menu/${qrMenuId}`;
   return {
-    title: t("metadataTitle"),
+    title: menu
+      ? [menu.business?.name, menu.name].filter(Boolean).join(" · ")
+      : t("metadataTitle"),
     description: t("metadataDescription"),
-    robots: { index: true, follow: true },
+    robots: { index: menu?.indexable !== false, follow: true },
     alternates: {
-      canonical: `/${locale}/qr-menu/${qrMenuId}`,
+      canonical: `/${locale}${path}`,
       languages: {
-        en: `/en/qr-menu/${qrMenuId}`,
-        tr: `/tr/qr-menu/${qrMenuId}`,
-        "x-default": `/en/qr-menu/${qrMenuId}`,
+        en: `/en${path}`,
+        tr: `/tr${path}`,
+        "x-default": `/en${path}`,
       },
     },
   };
@@ -39,9 +49,15 @@ export default async function PublicQrMenuPage({
   params: Promise<{ qrMenuId: string }>;
 }) {
   const { qrMenuId } = await params;
+  const initial = await readMenuById(qrMenuId);
   return (
     <QueryProvider>
-      <PublicQrMenuPageContent qrMenuId={qrMenuId} />
+      <PublicQrMenuPageContent
+        qrMenuId={qrMenuId}
+        initialData={
+          (initial as unknown as PublicQrMenuResponse | null) ?? undefined
+        }
+      />
     </QueryProvider>
   );
 }

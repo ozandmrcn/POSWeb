@@ -19,6 +19,8 @@ export interface GetPublicQrMenuOptions {
   client?: ApiClient;
   ifNoneMatch?: string;
   enabled?: boolean;
+  /** A server-rendered answer to start from. */
+  initialData?: PublicQrMenuResponse;
 }
 
 export function getPublicQrMenuQueryOptions(
@@ -46,5 +48,6 @@ export function useGetPublicQrMenu(
   return useQuery({
     ...getPublicQrMenuQueryOptions(qrMenuId ?? "", options),
     enabled: (options.enabled ?? true) && Boolean(qrMenuId),
+    initialData: options.initialData,
   });
 }

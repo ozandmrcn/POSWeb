@@ -86,6 +86,8 @@ export function requiredPermissionForPath(
     return "NOTIFICATIONS_SEND";
   if (pathname === "/stock" || pathname.startsWith("/stock/"))
     return "STOCK_READ";
+  if (pathname.startsWith("/qr-menus/") && pathname.endsWith("/design"))
+    return "QR_MENUS_DESIGN";
   if (pathname === "/qr-menus" || pathname.startsWith("/qr-menus/"))
     return "QR_MENUS_READ";
   if (pathname === "/requests" || pathname.startsWith("/requests/"))

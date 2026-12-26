@@ -469,7 +469,8 @@
     "regenerateConfirm": "Create a new QR for {name}? The current menu will be deleted after the new QR is created.",
     "regenerateError": "The new QR was created, but the old menu could not be deleted. Check the QR Menus list.",
     "qrAlt": "QR code for {name}",
-    "noImage": "No QR image was returned by the backend."
+    "noImage": "No QR image was returned by the backend.",
+    "design": "Design"
   },
   "PublicQrMenuPage": {
     "loading": "Loading menu…",
@@ -486,7 +487,13 @@
     "errorTitle": "Menu unavailable",
     "errorBody": "The live menu could not be loaded. Please try again later.",
     "metadataTitle": "Live QR menu",
-    "metadataDescription": "View the live menu and prices."
+    "metadataDescription": "View the live menu and prices.",
+    "editHeader": "Edit logo, cover and colours",
+    "editItem": "Edit {name}",
+    "featured": "Featured",
+    "soldOut": "Sold out",
+    "details": "Ingredients and allergens",
+    "allergens": "Allergens"
   },
   "LocalSettings": {
     "eyebrow": "This device",
@@ -2957,5 +2964,101 @@
     "empty": "Nothing sent yet.",
     "readCount": "{read} of {total} read",
     "loadMore": "Load more"
+  },
+  "ProductDetails": {
+    "allergens": {
+      "GLUTEN": "Gluten",
+      "CRUSTACEANS": "Crustaceans",
+      "EGGS": "Eggs",
+      "FISH": "Fish",
+      "PEANUTS": "Peanuts",
+      "SOY": "Soy",
+      "MILK": "Milk",
+      "NUTS": "Nuts",
+      "CELERY": "Celery",
+      "MUSTARD": "Mustard",
+      "SESAME": "Sesame",
+      "SULPHITES": "Sulphites",
+      "LUPIN": "Lupin",
+      "MOLLUSCS": "Molluscs"
+    },
+    "badges": {
+      "NEW": "New",
+      "POPULAR": "Popular",
+      "VEGETARIAN": "Vegetarian"
+    },
+    "title": "Details for guests",
+    "description": "Description",
+    "ingredients": "Ingredients",
+    "allergensTitle": "Allergens",
+    "badgesTitle": "Labels"
+  },
+  "MenuDesign": {
+    "title": "Menu design",
+    "back": "QR menus",
+    "loading": "Loading the design…",
+    "loadError": "The design could not be loaded.",
+    "unpublished": "Guests do not see your latest changes yet.",
+    "upToDate": "Guests see this design.",
+    "template": "Template",
+    "accent": "Accent colour",
+    "background": "Background",
+    "layout": "Layout",
+    "itemDetails": "Show ingredients and allergens",
+    "logo": "Logo",
+    "cover": "Cover photo",
+    "removeLogo": "Remove logo",
+    "removeCover": "Remove cover",
+    "products": "Products",
+    "featured": "Featured",
+    "hidden": "Hidden",
+    "menuDescription": "Description on this menu",
+    "preview": "Phone preview",
+    "save": "Save draft",
+    "publish": "Publish",
+    "saved": "Draft saved.",
+    "published": "Published.",
+    "conflict": "Someone else changed the design. It has been reloaded.",
+    "imageTooLarge": "The image is too large.",
+    "error": "That did not work. Try again.",
+    "shareTitle": "Share this design",
+    "copyCode": "Copy design code",
+    "codeCopied": "Code copied.",
+    "pasteCode": "Paste a design code",
+    "useCode": "Use this design",
+    "codeImported": "The design is in your draft.",
+    "codeError": "This code could not be used.",
+    "templates": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "minimal": "Minimal",
+      "gallery": "Gallery",
+      "night": "Night"
+    },
+    "layouts": {
+      "list": "List",
+      "grid": "Grid",
+      "cards": "Cards"
+    },
+    "accents": {
+      "espresso": "Espresso",
+      "terracotta": "Terracotta",
+      "olive": "Olive",
+      "forest": "Forest",
+      "teal": "Teal",
+      "navy": "Navy",
+      "plum": "Plum",
+      "rose": "Rose",
+      "slate": "Slate",
+      "black": "Black"
+    },
+    "backgrounds": {
+      "white": "White",
+      "cream": "Cream",
+      "sand": "Sand",
+      "mist": "Mist",
+      "charcoal": "Charcoal",
+      "midnight": "Midnight"
+    }
   }
 }

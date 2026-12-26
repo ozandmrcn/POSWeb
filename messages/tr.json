@@ -469,7 +469,8 @@
     "regenerateConfirm": "{name} menüsü için yeni QR oluşturulsun mu? Yeni QR oluşturulunca mevcut menü silinecek.",
     "regenerateError": "Yeni QR oluşturuldu ancak eski menü silinemedi. QR Menüler listesini kontrol edin.",
     "qrAlt": "{name} için QR kodu",
-    "noImage": "Backend QR görseli döndürmedi."
+    "noImage": "Backend QR görseli döndürmedi.",
+    "design": "Tasarım"
   },
   "PublicQrMenuPage": {
     "loading": "Menü yükleniyor…",
@@ -486,7 +487,13 @@
     "errorTitle": "Menü kullanılamıyor",
     "errorBody": "Canlı menü yüklenemedi. Lütfen daha sonra tekrar deneyin.",
     "metadataTitle": "Canlı QR menüsü",
-    "metadataDescription": "Güncel menüyü ve fiyatları görüntüleyin."
+    "metadataDescription": "Güncel menüyü ve fiyatları görüntüleyin.",
+    "editHeader": "Logo, kapak ve renkleri düzenle",
+    "editItem": "{name} düzenle",
+    "featured": "Öne çıkanlar",
+    "soldOut": "Tükendi",
+    "details": "İçindekiler ve alerjenler",
+    "allergens": "Alerjenler"
   },
   "LocalSettings": {
     "eyebrow": "Bu cihaz",
@@ -2957,5 +2964,101 @@
     "empty": "Henüz bir şey gönderilmedi.",
     "readCount": "{total} kişiden {read} okudu",
     "loadMore": "Daha fazla göster"
+  },
+  "ProductDetails": {
+    "allergens": {
+      "GLUTEN": "Gluten",
+      "CRUSTACEANS": "Kabuklu deniz ürünü",
+      "EGGS": "Yumurta",
+      "FISH": "Balık",
+      "PEANUTS": "Yer fıstığı",
+      "SOY": "Soya",
+      "MILK": "Süt",
+      "NUTS": "Sert kabuklu yemişler",
+      "CELERY": "Kereviz",
+      "MUSTARD": "Hardal",
+      "SESAME": "Susam",
+      "SULPHITES": "Sülfit",
+      "LUPIN": "Acı bakla",
+      "MOLLUSCS": "Yumuşakçalar"
+    },
+    "badges": {
+      "NEW": "Yeni",
+      "POPULAR": "Popüler",
+      "VEGETARIAN": "Vejetaryen"
+    },
+    "title": "Müşteriye gösterilecek ayrıntılar",
+    "description": "Açıklama",
+    "ingredients": "İçindekiler",
+    "allergensTitle": "Alerjenler",
+    "badgesTitle": "Etiketler"
+  },
+  "MenuDesign": {
+    "title": "Menü tasarımı",
+    "back": "QR menüler",
+    "loading": "Tasarım yükleniyor…",
+    "loadError": "Tasarım yüklenemedi.",
+    "unpublished": "Müşteriler son değişiklikleri henüz görmüyor.",
+    "upToDate": "Müşteriler bu tasarımı görüyor.",
+    "template": "Şablon",
+    "accent": "Vurgu rengi",
+    "background": "Arka plan",
+    "layout": "Yerleşim",
+    "itemDetails": "İçindekiler ve alerjenleri göster",
+    "logo": "Logo",
+    "cover": "Kapak fotoğrafı",
+    "removeLogo": "Logoyu kaldır",
+    "removeCover": "Kapağı kaldır",
+    "products": "Ürünler",
+    "featured": "Öne çıkar",
+    "hidden": "Gizle",
+    "menuDescription": "Bu menüdeki açıklama",
+    "preview": "Telefon önizlemesi",
+    "save": "Taslağı kaydet",
+    "publish": "Yayınla",
+    "saved": "Taslak kaydedildi.",
+    "published": "Yayınlandı.",
+    "conflict": "Tasarımı başka biri değiştirdi. Yeniden yüklendi.",
+    "imageTooLarge": "Görsel çok büyük.",
+    "error": "Olmadı. Tekrar dene.",
+    "shareTitle": "Bu tasarımı paylaş",
+    "copyCode": "Tasarım kodunu kopyala",
+    "codeCopied": "Kod kopyalandı.",
+    "pasteCode": "Tasarım kodu yapıştır",
+    "useCode": "Bu tasarımı kullan",
+    "codeImported": "Tasarım taslağına alındı.",
+    "codeError": "Bu kod kullanılamadı.",
+    "templates": {
+      "classic": "Klasik",
+      "modern": "Modern",
+      "minimal": "Sade",
+      "gallery": "Galeri",
+      "night": "Gece"
+    },
+    "layouts": {
+      "list": "Liste",
+      "grid": "Izgara",
+      "cards": "Kartlar"
+    },
+    "accents": {
+      "espresso": "Espresso",
+      "terracotta": "Kiremit",
+      "olive": "Zeytin",
+      "forest": "Orman",
+      "teal": "Turkuaz",
+      "navy": "Lacivert",
+      "plum": "Mürdüm",
+      "rose": "Gül",
+      "slate": "Arduvaz",
+      "black": "Siyah"
+    },
+    "backgrounds": {
+      "white": "Beyaz",
+      "cream": "Krem",
+      "sand": "Kum",
+      "mist": "Sis",
+      "charcoal": "Antrasit",
+      "midnight": "Gece mavisi"
+    }
   }
 }
