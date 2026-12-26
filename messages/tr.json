@@ -2501,7 +2501,11 @@
       "ORDERS_READ": "Sipariş çalışma alanını görüntüle",
       "ORDERS_UPDATE": "Sipariş aşamasını değiştir",
       "STAFF_PHONES_READ": "Çalışan telefon numaralarını gör",
-      "NOTIFICATIONS_SEND": "Çalışanlara bildirim gönder"
+      "NOTIFICATIONS_SEND": "Çalışanlara bildirim gönder",
+      "SHARE_CODES_CREATE": "Paylaşım kodu oluşturma",
+      "SHARE_CODES_IMPORT": "Paylaşım kodu içe aktarma",
+      "SHIFTS_READ": "Herkesin çalışma saatlerini görme",
+      "QR_MENUS_DESIGN": "QR menü tasarlama"
     },
     "workingHours": {
       "title": "Çalışma saatleri",

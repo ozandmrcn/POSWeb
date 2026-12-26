@@ -50,6 +50,7 @@ import { useListTables } from "../hooks/use-list-tables";
 import { useReorderTableAreas } from "../hooks/use-reorder-table-areas";
 import { useUpdateTableArea } from "../hooks/use-update-table-area";
 import { AreaTablesDialog } from "./area-tables-dialog";
+import { mayUser } from "@/features/permissions/may-user";
 import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 
 /** Address of this section, used by the shortcut on the floor. */
@@ -70,17 +71,23 @@ export function AreaSettings() {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const can = areaPermissions(me.data);
+  const share = {
+    out: mayUser(me.data, "SHARE_CODES_CREATE"),
+    in: can.create && mayUser(me.data, "SHARE_CODES_IMPORT"),
+  };
   return businessId && can.any ? (
-    <AreaManager businessId={businessId} can={can} />
+    <AreaManager businessId={businessId} can={can} share={share} />
   ) : null;
 }
 
 function AreaManager({
   businessId,
   can,
+  share,
 }: {
   businessId: string;
   can: ReturnType<typeof areaPermissions>;
+  share: { out: boolean; in: boolean };
 }) {
   const t = useTranslations("TableAreas");
   const shareT = useTranslations("ShareCodes");
@@ -301,7 +308,7 @@ function AreaManager({
         description={t("sharedBody")}
       />
       {error && <Banner variant="error" title={error} />}
-      {can.create && (
+      {(share.out || share.in) && (
         <Button
           type="button"
           size="lg"
@@ -319,7 +326,8 @@ function AreaManager({
         <ShareCodeDialog
           title={shareT("areasTitle")}
           businessId={businessId}
-          canImport={can.create}
+          canExport={share.out}
+          canImport={share.in}
           targets={[
             {
               kind: "areas",

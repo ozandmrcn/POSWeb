@@ -195,6 +195,8 @@ export function TablesPageContent() {
   // Waiters take orders too; only the subscription state makes this read-only.
   const accessIsActive = me.data?.businessStatus === "ACTIVE";
   const canWrite = accessIsActive && mayUser(me.data, "TABLES_WRITE");
+  const canShareOut = mayUser(me.data, "SHARE_CODES_CREATE");
+  const canShareIn = canWrite && mayUser(me.data, "SHARE_CODES_IMPORT");
   // Its own permission: ordering the floor does not need TABLES_WRITE.
   const canReorder = accessIsActive && mayUser(me.data, "TABLES_REORDER");
   // Losing the permission or the subscription also ends the mode.
@@ -378,7 +380,7 @@ export function TablesPageContent() {
             </div>
           )}
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            {mayUser(me.data, "TABLES_WRITE") && (
+            {(canShareOut || canShareIn) && (
               <Button
                 type="button"
                 variant="outline"
@@ -397,7 +399,8 @@ export function TablesPageContent() {
         <ShareCodeDialog
           title={shareT("tablesTitle")}
           businessId={businessId}
-          canImport={canWrite}
+          canExport={canShareOut}
+          canImport={canShareIn}
           targets={[
             {
               kind: "tables",

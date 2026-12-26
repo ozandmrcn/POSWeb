@@ -135,6 +135,8 @@ export function MenuPageContent() {
   const businessStatus = me.data?.businessStatus ?? null;
   const canWrite =
     businessStatus === "ACTIVE" && mayUser(me.data, "CATALOG_WRITE");
+  const canShareOut = mayUser(me.data, "SHARE_CODES_CREATE");
+  const canShareIn = canWrite && mayUser(me.data, "SHARE_CODES_IMPORT");
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryStatus>("all");
   const [productFilterActive, setProductFilterActive] =
@@ -483,7 +485,7 @@ export function MenuPageContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
-      {mayUser(me.data, "CATALOG_WRITE") && (
+      {(canShareOut || canShareIn) && (
         <Button
           type="button"
           size="lg"
@@ -1407,7 +1409,8 @@ export function MenuPageContent() {
         <ShareCodeDialog
           title={shareT("menuTitle")}
           businessId={businessId}
-          canImport={canWrite}
+          canExport={canShareOut}
+          canImport={canShareIn}
           targets={(["categories", "products"] as const).map((kind) => ({
             kind,
             label: shareT(`kinds.${kind}`),

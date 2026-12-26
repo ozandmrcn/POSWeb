@@ -2501,7 +2501,11 @@
       "ORDERS_READ": "View the orders workspace",
       "ORDERS_UPDATE": "Change order phases",
       "STAFF_PHONES_READ": "View staff phone numbers",
-      "NOTIFICATIONS_SEND": "Send notifications to staff"
+      "NOTIFICATIONS_SEND": "Send notifications to staff",
+      "SHARE_CODES_CREATE": "Make share codes",
+      "SHARE_CODES_IMPORT": "Import share codes",
+      "SHIFTS_READ": "View everyone's work hours",
+      "QR_MENUS_DESIGN": "Design QR menus"
     },
     "workingHours": {
       "title": "Working hours",

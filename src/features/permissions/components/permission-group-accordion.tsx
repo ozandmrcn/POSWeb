@@ -61,7 +61,11 @@ export function groupKeyForPermission(key: PermissionKey): PermissionGroupKey {
   if (key.startsWith("TABLE_REQUESTS_")) return "requests";
   if (key.startsWith("REPORTS_")) return "reports";
   if (key.startsWith("PRINTERS_")) return "printers";
-  if (key === "STAFF_PHONES_READ" || key === "NOTIFICATIONS_SEND") {
+  if (
+    key === "STAFF_PHONES_READ" ||
+    key === "NOTIFICATIONS_SEND" ||
+    key === "SHIFTS_READ"
+  ) {
     return "staff";
   }
   return "other";

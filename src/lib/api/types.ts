@@ -452,7 +452,12 @@ export type PermissionKey =
   | Schemas["PermissionCatalogItemDto"]["key"]
   // Added by the backend after the schema snapshot (Phases 31 and 33).
   | "STAFF_PHONES_READ"
-  | "NOTIFICATIONS_SEND";
+  | "NOTIFICATIONS_SEND"
+  // Phases 35, 37 and 38.
+  | "SHARE_CODES_CREATE"
+  | "SHARE_CODES_IMPORT"
+  | "SHIFTS_READ"
+  | "QR_MENUS_DESIGN";
 
 /* A schema type with every permission key in it widened to the current list. */
 type WithAllPermissions<T> =

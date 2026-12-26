@@ -61,6 +61,10 @@ export const PERMISSION_KEYS = [
   "ORDERS_UPDATE",
   "STAFF_PHONES_READ",
   "NOTIFICATIONS_SEND",
+  "SHARE_CODES_CREATE",
+  "SHARE_CODES_IMPORT",
+  "SHIFTS_READ",
+  "QR_MENUS_DESIGN",
 ] as const satisfies PermissionKey[];
 
 export type PermissionKeySchema = (typeof PERMISSION_KEYS)[number];

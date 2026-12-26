@@ -53,6 +53,9 @@ export interface ShareTarget {
 interface ShareCodeDialogProps extends ShareCodeHookOptions {
   title: string;
   targets: ShareTarget[];
+  /** `SHARE_CODES_CREATE`; the list itself was already readable. */
+  canExport: boolean;
+  /** `SHARE_CODES_IMPORT` and the right to write the list. */
   canImport: boolean;
   onClose: () => void;
 }
@@ -155,12 +158,15 @@ function Segments<T extends string>({
 export function ShareCodeDialog({
   title,
   targets,
+  canExport,
   canImport,
   onClose,
   ...options
 }: ShareCodeDialogProps) {
   const t = useTranslations("ShareCodes");
-  const [tab, setTab] = useState<"create" | "paste">("create");
+  const [chosenTab, setTab] = useState<"create" | "paste">("create");
+  // With one permission only, its tab is the whole dialog.
+  const tab = !canExport ? "paste" : canImport ? chosenTab : "create";
   const [kind, setKind] = useState(targets[0]!.kind);
   const target = targets.find((item) => item.kind === kind) ?? targets[0]!;
   const [previewing, setPreviewing] = useState(false);
@@ -189,7 +195,7 @@ export function ShareCodeDialog({
             {previewing ? t("previewBody") : t("dialogBody")}
           </DialogDescription>
         </DialogHeader>
-        {canImport && !previewing && (
+        {canExport && canImport && !previewing && (
           <Segments
             value={tab}
             onChange={setTab}

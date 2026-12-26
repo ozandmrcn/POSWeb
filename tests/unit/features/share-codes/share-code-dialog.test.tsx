@@ -34,12 +34,13 @@ vi.mock("@/features/share-codes/hooks/use-import-share-code", () => ({
   useImportShareCode: () => ({ mutateAsync: importCode, isPending: false }),
 }));
 
-function renderDialog({ paste = true } = {}) {
+function renderDialog({ paste = true, canExport = true } = {}) {
   render(
     <NextIntlClientProvider locale="en" messages={enMessages}>
       <ShareCodeDialog
         title="Share tables"
         businessId="biz-1"
+        canExport={canExport}
         canImport
         targets={[
           {
@@ -55,7 +56,7 @@ function renderDialog({ paste = true } = {}) {
       />
     </NextIntlClientProvider>,
   );
-  if (paste)
+  if (paste && canExport)
     fireEvent.click(screen.getByRole("button", { name: "Paste a code" }));
 }
 
@@ -119,6 +120,13 @@ describe("ShareCodeDialog", () => {
     ).not.toBeNull();
   });
 
+  it("opens straight on pasting without the export permission", () => {
+    previewState.mockReturnValue({ reset: vi.fn() });
+    renderDialog({ canExport: false });
+    expect(screen.queryByRole("button", { name: "Make the code" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Paste a code" })).toBeNull();
+    expect(screen.getByRole("textbox")).not.toBeNull();
+  });
   it("makes a code for the chosen tables only", async () => {
     previewState.mockReturnValue({ reset: vi.fn() });
     exportCode.mockResolvedValue({ code: "tables-v1-x" });
