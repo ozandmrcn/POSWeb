@@ -3220,7 +3220,8 @@
         "identityNumber": "Kimlik numarası",
         "address": "Adres",
         "city": "Şehir"
-      }
+      },
+      "onlineSoon": "Online ödeme pek yakında"
     },
     "errors": {
       "ORDERING_DISABLED": "Masadan sipariş şu an kapalı.",
@@ -3290,7 +3291,8 @@
     },
     "openMinutes": "Çağrı açık kalma süresi (dakika)",
     "save": "Kaydet",
-    "balances": "Online paralar"
+    "balances": "Online paralar",
+    "soon": "Pek yakında"
   },
   "TableCodes": {
     "title": "Masa kodları",
@@ -3465,7 +3467,9 @@
       "DONE": "İade edildi",
       "FAILED": "Başarısız"
     },
-    "ownerOnly": "Bunu yalnızca işletme sahibi görebilir."
+    "ownerOnly": "Bunu yalnızca işletme sahibi görebilir.",
+    "soonTitle": "Pek yakında",
+    "soonBody": "Online ödemeler geliştirme aşamasında; henüz kullanılamıyor."
   },
   "Push": {
     "label": "Bu cihazda bildirimler",

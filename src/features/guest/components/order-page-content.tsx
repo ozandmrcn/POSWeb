@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api/client";
 import { createReplayGuard } from "@/lib/api/replay-guard";
+import { ONLINE_PAYMENTS_AVAILABLE } from "@/lib/features";
 import { useGuestOrder, useStartOrderPayment, type Buyer } from "../api";
 import { guestErrorKey } from "../errors";
 
@@ -153,7 +154,12 @@ export function OrderPageContent({
       >
         {t("saveToAccount")}
       </Link>
-      {data.canPayOnline && !paying && (
+      {data.canPayOnline && !ONLINE_PAYMENTS_AVAILABLE && (
+        <Button type="button" size="lg" className="min-h-12" disabled>
+          {t("payment.onlineSoon")}
+        </Button>
+      )}
+      {data.canPayOnline && ONLINE_PAYMENTS_AVAILABLE && !paying && (
         <Button
           type="button"
           size="lg"

@@ -3785,3 +3785,7 @@ What a reading of the code showed (not tried in a browser):
   - Tests: prefill, station change, both locales, 320 px.
 - [ ] 47.3 (decision) Taking an item off a station needs a backend change: the API has no way to do it.
   The owner decides whether the backend gets one.
+- 2026-12-26, owner request: online payments are "coming soon" (`src/lib/features.ts`,
+  `ONLINE_PAYMENTS_AVAILABLE`): guest pay button disabled, the owner's switch locked, `/balances` and
+  `/admin/online-payments` show a notice and read nothing. The backend switch is unchanged.
+  Tests: `coming-soon.test.tsx`, `online-payments-soon.spec.ts` (passed, four projects).

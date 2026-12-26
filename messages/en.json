@@ -3220,7 +3220,8 @@
         "identityNumber": "Identity number",
         "address": "Address",
         "city": "City"
-      }
+      },
+      "onlineSoon": "Online payment is coming soon"
     },
     "errors": {
       "ORDERING_DISABLED": "Ordering from the table is off right now.",
@@ -3290,7 +3291,8 @@
     },
     "openMinutes": "A call stays open (minutes)",
     "save": "Save",
-    "balances": "Online money"
+    "balances": "Online money",
+    "soon": "Coming soon"
   },
   "TableCodes": {
     "title": "Table codes",
@@ -3465,7 +3467,9 @@
       "DONE": "Refunded",
       "FAILED": "Failed"
     },
-    "ownerOnly": "Only the owner can see this."
+    "ownerOnly": "Only the owner can see this.",
+    "soonTitle": "Coming soon",
+    "soonBody": "Online payments are still being built and cannot be used yet."
   },
   "Push": {
     "label": "Notifications on this device",
