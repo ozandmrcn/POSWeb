@@ -2864,7 +2864,8 @@
     "readAll": "Mark all read",
     "loadMore": "Load more",
     "error": "Notifications could not be loaded.",
-    "dismissError": "The notification could not be removed."
+    "dismissError": "The notification could not be removed.",
+    "send": "Send a notification"
   },
   "Work": {
     "title": "Work time",
@@ -2922,5 +2923,39 @@
     "invalid": "Enter a valid phone number.",
     "error": "The number could not be saved.",
     "loadError": "The numbers could not be loaded."
+  },
+  "Messages": {
+    "title": "Send a notification",
+    "subject": "Title",
+    "body": "Message",
+    "to": "To",
+    "targets": {
+      "ALL": "Everyone",
+      "ROLES": "Roles",
+      "CUSTOM_ROLES": "Custom roles",
+      "MEMBERS": "People"
+    },
+    "roles": {
+      "OWNER": "Owners",
+      "MANAGER": "Managers",
+      "CASHIER": "Cashiers",
+      "WAITER": "Waiters"
+    },
+    "required": "Write a title and a message.",
+    "nobody": "Nobody would receive this. Choose who it is for.",
+    "review": "Send",
+    "confirmTitle": "Send this notification?",
+    "confirmBody": "{count, plural, one {# person} other {# people}} will receive it.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Sent to {count, plural, one {# person} other {# people}}.",
+    "cancel": "Cancel",
+    "rateLimited": "Too many messages. Wait a minute.",
+    "denied": "You cannot send notifications now.",
+    "error": "Something went wrong. Try again.",
+    "history": "Sent",
+    "empty": "Nothing sent yet.",
+    "readCount": "{read} of {total} read",
+    "loadMore": "Load more"
   }
 }

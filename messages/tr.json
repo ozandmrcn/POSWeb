@@ -2864,7 +2864,8 @@
     "readAll": "Tümünü okundu yap",
     "loadMore": "Daha fazla göster",
     "error": "Bildirimler yüklenemedi.",
-    "dismissError": "Bildirim kaldırılamadı."
+    "dismissError": "Bildirim kaldırılamadı.",
+    "send": "Bildirim gönder"
   },
   "Work": {
     "title": "Çalışma süresi",
@@ -2922,5 +2923,39 @@
     "invalid": "Geçerli bir telefon numarası yaz.",
     "error": "Numara kaydedilemedi.",
     "loadError": "Numaralar yüklenemedi."
+  },
+  "Messages": {
+    "title": "Bildirim gönder",
+    "subject": "Başlık",
+    "body": "Mesaj",
+    "to": "Kime",
+    "targets": {
+      "ALL": "Herkese",
+      "ROLES": "Rollere",
+      "CUSTOM_ROLES": "Özel rollere",
+      "MEMBERS": "Kişilere"
+    },
+    "roles": {
+      "OWNER": "Sahipler",
+      "MANAGER": "Müdürler",
+      "CASHIER": "Kasiyerler",
+      "WAITER": "Garsonlar"
+    },
+    "required": "Başlık ve mesaj yaz.",
+    "nobody": "Bunu kimse almaz. Kime gideceğini seç.",
+    "review": "Gönder",
+    "confirmTitle": "Bu bildirim gönderilsin mi?",
+    "confirmBody": "{count} kişi alacak.",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "sent": "{count} kişiye gönderildi.",
+    "cancel": "Vazgeç",
+    "rateLimited": "Çok fazla mesaj. Bir dakika bekle.",
+    "denied": "Şu an bildirim gönderemezsin.",
+    "error": "Bir şeyler ters gitti. Tekrar dene.",
+    "history": "Gönderilenler",
+    "empty": "Henüz bir şey gönderilmedi.",
+    "readCount": "{total} kişiden {read} okudu",
+    "loadMore": "Daha fazla göster"
   }
 }

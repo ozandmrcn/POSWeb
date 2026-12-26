@@ -352,6 +352,7 @@ export function PosOsHome() {
       : undefined,
     readAllLabel: tNotice("readAll"),
     moreLabel: tNotice("loadMore"),
+    sendLabel: mayUser(me.data, "NOTIFICATIONS_SEND") ? tNotice("send") : null,
     errorText: notifications.isError
       ? tNotice("error")
       : dismissNotification.isError
@@ -535,6 +536,7 @@ function NotificationRail({
   readAllLabel,
   moreLabel,
   errorText,
+  sendLabel,
 }: {
   items: {
     id: string;
@@ -555,6 +557,7 @@ function NotificationRail({
   readAllLabel: string;
   moreLabel: string;
   errorText: string | null;
+  sendLabel: string | null;
 }) {
   return (
     <section
@@ -577,6 +580,14 @@ function NotificationRail({
           <BellRing aria-hidden="true" className="size-5 text-primary" />
         )}
       </div>
+      {sendLabel && (
+        <Link
+          href="/messages"
+          className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {sendLabel}
+        </Link>
+      )}
       {errorText && (
         <p role="alert" className="mt-2 text-sm text-destructive">
           {errorText}
