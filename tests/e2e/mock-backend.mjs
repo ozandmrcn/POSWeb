@@ -16,7 +16,7 @@
  * so a UI that leaks raw backend text fails loudly.
  */
 import { createServer } from "node:http";
-import { createFloor, permissionsOf } from "./mock-floor.mjs";
+import { createFloor, permissionsOf, ROLE_PERMISSIONS } from "./mock-floor.mjs";
 
 /** A UUIDv7 like the backend's line ids: the web reads the time from it. */
 function timeOrderedId(number) {
