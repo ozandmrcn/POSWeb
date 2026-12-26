@@ -3760,3 +3760,28 @@ Depends on Backend Phase 46.
   6d55af2..0e5fee4.
 - Not verified: live backend, real devices, hosted environment. Screens of Phases 29-46 that have no
   e2e spec are still untested end to end.
+
+## Phase 47: Station products screen
+
+Owner request (2026-12-26): look at the "Station products" block of the Printers app and check what is
+there, whether it works and what it is for.
+
+Purpose: it decides which station prints each product. A product's own station wins over its category's
+station; a product with no station at all is left off the kitchen tickets.
+
+What a reading of the code showed (not tried in a browser):
+- `printers-page-content.tsx`: the checkboxes start empty and are never filled from the current
+  `stationId` of categories and products, so an assigned item looks unassigned. The owner saw a product
+  that was not ticked still print.
+- The selection is kept when another station is picked in the list.
+- `PUT /v1/stations/{stationId}/products` only moves what is sent to that station. Unticking removes
+  nothing, and saving with nothing ticked changes nothing.
+
+- [ ] 47.1 Audit the block against the live backend: assign a category, override one product, send an
+  order and compare each ticket's station with the screen. Record what works and what does not.
+- [ ] 47.2 Show the current assignment: tick what already belongs to the picked station, say where the
+  other items are now ("Bar", "no station", "from its category"), and reset the selection when the
+  station changes. Explain the purpose in one short line a cafe owner understands.
+  - Tests: prefill, station change, both locales, 320 px.
+- [ ] 47.3 (decision) Taking an item off a station needs a backend change: the API has no way to do it.
+  The owner decides whether the backend gets one.
