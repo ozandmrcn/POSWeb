@@ -80,5 +80,5 @@ above.
 ## Phases 29-46 (2026-12-26)
 
 Screens exist for backend Phases 29-33 and 35-46 (see the dated notes in `PLAN.md`). Open: Google sign-in
-(34, needs a new dependency), customer password reset and consent texts. Not verified live; the mock
+for customers, customer password reset and consent texts. Not verified live; the mock
 backend and MSW handlers do not yet cover the newer endpoints.

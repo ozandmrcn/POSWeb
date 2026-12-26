@@ -177,5 +177,5 @@ backend contract gap.
 The table above is older. The web now also calls the Phase 29-33 and 35-46 endpoints (requests, stored
 notifications, phones, push devices, messages, shifts, menu design, product import, public menus, table
 ordering and calls, customer accounts, kiosk, order payment, online money). Google sign-in (Phase 34) is
-not called. These were written from the backend DTOs and `docs/openapi.json` was not refreshed; none is
+called for staff and owners, not for customers. These were written from the backend DTOs and `docs/openapi.json` was not refreshed; none is
 verified against the live backend.

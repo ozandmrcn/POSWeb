@@ -3592,7 +3592,7 @@ Depends on Backend Phase 33.
 
 Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Firebase project as push.
 
-- [ ] 34.1 "Continue with Google" on the sign-in, register and join screens.
+- [x] 34.1 "Continue with Google" on the sign-in, register and join screens.
   - Uses the Firebase web SDK for the Google step only (a new dependency, loaded when the button is
     pressed), then sends its ID token to `POST /v1/auth/google` through the server like the password
     login. Our own session cookies stay the only session; sign out of Firebase right after.
@@ -3601,7 +3601,7 @@ Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Fire
     needed Firebase and Google hosts in the content security policy.
   - Check the installed app on iPhone and Android, where a popup may be blocked.
 
-- [ ] 34.2 Link an existing account and handle errors.
+- [x] 34.2 Link an existing account and handle errors.
   - When the email already has a password account, ask for that password once and finish the sign-in.
   - A closed popup is not an error; inactive account, working hours, rate limit and `503` are explained.
   - The Google name and photo appear on the profile; an account without a password is offered "forgot
@@ -3609,8 +3609,10 @@ Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Fire
   - Tests: new and known account, linking, wrong password, cancelled popup, hidden button, no token in
     storage, URL or logs, both locales and themes, 320 px.
 
-- 2026-12-26: not built. Needs the owner's OK for the `firebase` dependency, and installing it changes
-  `package-lock.json`, which this session may not edit. The Firebase web settings are also needed.
+- 2026-12-26 (9e5a30b): Google button on sign-in, register and join, linking, password hint in settings.
+  The SDK loads when the button shows, not on press, so iOS does not block the popup. Typecheck, lint,
+  i18n parity pass; failure mapping tested, not run; no screen tests, e2e, device or live check. Needs the
+  four `NEXT_PUBLIC_FIREBASE_*` values and the web domain in Firebase's authorised domains.
 
 ## Phase 35: Permissions for share codes
 
