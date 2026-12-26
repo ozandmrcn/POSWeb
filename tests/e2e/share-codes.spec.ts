@@ -62,7 +62,7 @@ test("en export, preview and import a table code", async ({
   await dialog.getByPlaceholder(/Paste the code here/).fill(code);
   await dialog.getByRole("button", { name: COPY.en.preview }).click();
   await expect(dialog.getByText(COPY.en.created)).toBeVisible();
-  await expect(dialog.getByText(COPY.en.table1)).toBeVisible();
+  await expect(dialog.getByText(COPY.en.table1).first()).toBeVisible();
 
   // Importing writes the tables and closes the dialog.
   await dialog.getByRole("button", { name: COPY.en.import }).click();

@@ -2088,6 +2088,8 @@ const server = createServer(async (request, response) => {
       .filter((bill) => !billType || bill.billType === billType)
       .filter((bill) => !actorUserId || bill.openedByUserId === actorUserId)
       .filter((bill) => {
+        // Without a range, an open bill (no closing time) is listed too.
+        if (!from && !to) return true;
         const value = bill[dateField];
         if (!value) return false;
         // The client sends instants, like the real backend takes them.
@@ -2097,8 +2099,8 @@ const server = createServer(async (request, response) => {
         );
       })
       .sort((a, b) => {
-        const left = a[dateField] ?? "";
-        const right = b[dateField] ?? "";
+        const left = a[dateField] ?? a.openedAt ?? "";
+        const right = b[dateField] ?? b.openedAt ?? "";
         return sort === "oldest"
           ? left.localeCompare(right)
           : right.localeCompare(left);

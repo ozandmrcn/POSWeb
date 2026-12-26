@@ -29,9 +29,27 @@ test("overview shows live table occupancy and the hourly chart in Turkish", asyn
       name: "Saatlik satış ilerlemesi, 00-23, gelir API para biriminde",
     }),
   ).toBeVisible();
-  await expect(page.getByText("00", { exact: true })).toBeVisible();
-  await expect(page.getByText("12", { exact: true })).toBeVisible();
-  await expect(page.getByText("23", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Saatlik satış ilerlemesi, 00-23, gelir API para biriminde",
+      })
+      .getByText("00", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Saatlik satış ilerlemesi, 00-23, gelir API para biriminde",
+      })
+      .getByText("12", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Saatlik satış ilerlemesi, 00-23, gelir API para biriminde",
+      })
+      .getByText("23", { exact: true }),
+  ).toBeVisible();
 
   // One line through the minute points; a tapped hour lists its times.
   await expect(page.locator("svg polyline")).toHaveCount(1);
@@ -62,9 +80,27 @@ test("overview renders English labels and values", async ({ page }) => {
       name: "Hourly sales progression, 00-23, revenue in the API currency",
     }),
   ).toBeVisible();
-  await expect(page.getByText("00", { exact: true })).toBeVisible();
-  await expect(page.getByText("12", { exact: true })).toBeVisible();
-  await expect(page.getByText("23", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Hourly sales progression, 00-23, revenue in the API currency",
+      })
+      .getByText("00", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Hourly sales progression, 00-23, revenue in the API currency",
+      })
+      .getByText("12", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", {
+        name: "Hourly sales progression, 00-23, revenue in the API currency",
+      })
+      .getByText("23", { exact: true }),
+  ).toBeVisible();
 
   await expectNoHorizontalOverflow(page);
 });

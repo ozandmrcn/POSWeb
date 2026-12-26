@@ -18,6 +18,9 @@ async function openReports(page: Page) {
     page.getByRole("heading", { name: "Reports history", exact: true }),
   ).toBeVisible();
   await expect(page.locator("article").first()).toBeVisible();
+  // Phones keep the filters folded away until asked for.
+  const filters = page.getByRole("button", { name: "Filters", exact: true });
+  if (await filters.isVisible()) await filters.click();
 }
 
 test("en sort and date field reach the backend", async ({ page }) => {
@@ -35,11 +38,11 @@ test("en sort and date field reach the backend", async ({ page }) => {
   await oldest;
 
   const closedField = page.waitForRequest(
-    (request) => paramsOf(request).get("dateField") === "closedAt",
+    (request) => paramsOf(request).get("dateField") === "openedAt",
   );
   await page
     .getByRole("group", { name: "Date field" })
-    .getByRole("button", { name: "Closed" })
+    .getByRole("button", { name: "Opened" })
     .click();
   await closedField;
 
@@ -106,8 +109,8 @@ test("en from/to range narrows the list", async ({ page }) => {
       paramsOf(request).get("from") === "2026-05-31T21:00:00.000Z" &&
       paramsOf(request).get("to") === "2026-06-30T20:59:59.999Z",
   );
-  await page.getByLabel("From").fill("2026-06-01");
-  await page.getByLabel("To").fill("2026-06-30");
+  await page.getByLabel("From", { exact: true }).fill("2026-06-01");
+  await page.getByLabel("To", { exact: true }).fill("2026-06-30");
   await range;
   await expect(page.getByText("No closed bills here")).toBeVisible();
 
@@ -130,6 +133,11 @@ test("en load more appends the next page below the current bills", async ({
   await expect(page.locator("article").first().innerText()).resolves.toBe(
     firstBefore,
   );
-  await expect(page.locator("article").count()).toBeGreaterThan(20);
-  await expect(page.getByRole("button", { name: "Load more" })).toHaveCount(0);
+  await expect.poll(() => page.locator("article").count()).toBeGreaterThan(20);
+  // Other specs close bills in the same mock, so there may be further pages.
+  const more = page.getByRole("button", { name: "Load more" });
+  await expect(async () => {
+    if (await more.isVisible()) await more.click();
+    await expect(more).toHaveCount(0, { timeout: 500 });
+  }).toPass();
 });
