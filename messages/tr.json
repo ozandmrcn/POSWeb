@@ -1288,7 +1288,8 @@
       "TABLES_UNLINKED": "Masalar ayrıldı",
       "TIP_ADDED": "Bahşiş eklendi",
       "TIP_VOIDED": "Bahşiş iptal edildi"
-    }
+    },
+    "online": "Online"
   },
   "TableAreas": {
     "title": "Salonlar",
@@ -2156,7 +2157,8 @@
       "cash": "Nakit",
       "card": "Kart",
       "meal_voucher": "Çeşitli kart",
-      "other": "Diğer"
+      "other": "Diğer",
+      "online": "Online"
     },
     "paymentMethodsNone": "Bu dönemde ödeme yöntemi yok.",
     "rangeChartTitle": "Ödeme yöntemi grafiği",
@@ -2257,7 +2259,8 @@
       "cash": "Nakit",
       "card": "Kart",
       "mealVoucher": "Yemek kartı",
-      "other": "Diğer"
+      "other": "Diğer",
+      "online": "Online"
     },
     "voided": "iptal",
     "voidReason": "Sebep: {reason}",
@@ -2683,7 +2686,8 @@
       "CASH": "Nakit",
       "CARD": "Kredi kartı",
       "MEAL_VOUCHER": "Yemek kartı",
-      "OTHER": "Diğer"
+      "OTHER": "Diğer",
+      "ONLINE": "Online"
     },
     "addTip": "Bahşiş ekle",
     "tipAmount": "Bahşiş tutarı",

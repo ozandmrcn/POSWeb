@@ -105,10 +105,12 @@ function billTypeKey(
 
 function paymentMethodKey(
   method: BillPayment["method"],
-): "cash" | "card" | "mealVoucher" | "other" {
+): "cash" | "card" | "mealVoucher" | "online" | "other" {
   if (method === "CASH") return "cash";
   if (method === "CARD") return "card";
   if (method === "MEAL_VOUCHER") return "mealVoucher";
+  // The committed snapshot is older than online payments.
+  if ((method as string) === "ONLINE") return "online";
   return "other";
 }
 

@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { Banknote, CreditCard, Ticket, WalletCards } from "lucide-react";
+import { Banknote, CreditCard, Globe, Ticket, WalletCards } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { PAYMENT_METHODS, type PaymentMethod } from "../payment-draft";
@@ -14,6 +14,8 @@ const ICONS = {
   CARD: CreditCard,
   MEAL_VOUCHER: Ticket,
   OTHER: WalletCards,
+  // Recorded by the server only; never a tile to choose.
+  ONLINE: Globe,
 } as const;
 
 /** The icon of a method, the same on the tiles and in the payment list. */
@@ -21,7 +23,7 @@ export function PaymentMethodIcon({
   method,
   className,
 }: {
-  method: PaymentMethod;
+  method: PaymentMethod | "ONLINE";
   className?: string;
 }) {
   const Icon = ICONS[method];

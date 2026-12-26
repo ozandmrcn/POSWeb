@@ -310,7 +310,8 @@ export type BillStatus = Schemas["BillDto"]["status"];
 export type PaymentMethod = NonNullable<Schemas["BillDto"]["paymentMethod"]>;
 
 /** Payment record method; split payments are defined in the schema. */
-export type BillPaymentMethod = Schemas["BillPaymentDto"]["method"];
+/** `ONLINE` is recorded by the server only (backend Phase 44). */
+export type BillPaymentMethod = Schemas["BillPaymentDto"]["method"] | "ONLINE";
 
 export type BillItem = Schemas["BillItemDto"];
 export type DiscountKind = Schemas["BillDiscountDto"]["kind"];

@@ -34,6 +34,7 @@ export function ReceiptPrintSheet({ receipt }: { receipt: Receipt | null }) {
         card: t("card"),
         mealVoucher: t("mealVoucher"),
         other: t("other"),
+        online: t("online"),
         nonFiscal: t("receiptNonFiscal"),
       })}
     />

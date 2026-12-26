@@ -1288,7 +1288,8 @@
       "TABLES_UNLINKED": "Tables separated",
       "TIP_ADDED": "Tip added",
       "TIP_VOIDED": "Tip voided"
-    }
+    },
+    "online": "Online"
   },
   "TableAreas": {
     "title": "Areas",
@@ -2156,7 +2157,8 @@
       "cash": "Cash",
       "card": "Card",
       "meal_voucher": "Meal voucher",
-      "other": "Other"
+      "other": "Other",
+      "online": "Online"
     },
     "paymentMethodsNone": "No payment methods for this period.",
     "rangeChartTitle": "Payment method chart",
@@ -2257,7 +2259,8 @@
       "cash": "Cash",
       "card": "Card",
       "mealVoucher": "Meal voucher",
-      "other": "Other"
+      "other": "Other",
+      "online": "Online"
     },
     "voided": "voided",
     "voidReason": "Reason: {reason}",
@@ -2683,7 +2686,8 @@
       "CASH": "Cash",
       "CARD": "Card",
       "MEAL_VOUCHER": "Meal card",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "ONLINE": "Online"
     },
     "addTip": "Add tip",
     "tipAmount": "Tip amount",
