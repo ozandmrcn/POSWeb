@@ -3060,5 +3060,51 @@
       "charcoal": "Antrasit",
       "midnight": "Gece mavisi"
     }
+  },
+  "ProductImport": {
+    "open": "Dosyadan içe aktar",
+    "title": "Ürünleri içe aktar",
+    "body": "En fazla 2 MB ve 2000 satırlık bir CSV (UTF-8) ya da Excel dosyası seç.",
+    "template": "Şablonu indir",
+    "export": "Ürünlerimi indir",
+    "file": "Dosya",
+    "onExisting": "Ürün zaten varsa",
+    "skip": "Olduğu gibi bırak",
+    "update": "Güncelle",
+    "checking": "Dosya kontrol ediliyor…",
+    "columns": "Sütunları eşleştir",
+    "notUsed": "Kullanılmıyor",
+    "summary": "{create} yeni, {update} güncellenecek, {skip} atlanacak, {error} hatalı",
+    "newCategories": "Yeni kategoriler: {names}",
+    "rowError": "{column} sütununu kontrol et.",
+    "import": "İçe aktar",
+    "importing": "İçe aktarılıyor…",
+    "done": "Bitti: {create} eklendi, {update} güncellendi, {skip} atlandı.",
+    "close": "Kapat",
+    "errors": {
+      "tooLarge": "Dosya 2 MB’den büyük.",
+      "unsupported": "Yalnızca CSV ve Excel dosyaları okunur.",
+      "invalid": "Bazı satırlar hatalı; hiçbir şey içe aktarılmadı.",
+      "readOnly": "Bu işletme salt okunur.",
+      "generic": "Dosya işlenemedi."
+    },
+    "action": {
+      "CREATE": "yeni",
+      "UPDATE": "güncelleme",
+      "SKIP": "atlanacak",
+      "ERROR": "hata"
+    },
+    "column": {
+      "name": "Ad",
+      "category": "Kategori",
+      "price": "Fiyat",
+      "vat": "KDV",
+      "barcode": "Barkod",
+      "description": "Açıklama",
+      "ingredients": "İçindekiler",
+      "allergens": "Alerjenler",
+      "badges": "Etiketler",
+      "active": "Aktif"
+    }
   }
 }

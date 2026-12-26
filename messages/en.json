@@ -3060,5 +3060,51 @@
       "charcoal": "Charcoal",
       "midnight": "Midnight"
     }
+  },
+  "ProductImport": {
+    "open": "Import from file",
+    "title": "Import products",
+    "body": "Choose a CSV (UTF-8) or Excel file, up to 2 MB and 2000 rows.",
+    "template": "Download template",
+    "export": "Download my products",
+    "file": "File",
+    "onExisting": "If a product already exists",
+    "skip": "Leave it as it is",
+    "update": "Update it",
+    "checking": "Checking the file…",
+    "columns": "Match the columns",
+    "notUsed": "Not used",
+    "summary": "{create} new, {update} updated, {skip} skipped, {error} with errors",
+    "newCategories": "New categories: {names}",
+    "rowError": "Check the {column} column.",
+    "import": "Import",
+    "importing": "Importing…",
+    "done": "Done: {create} added, {update} updated, {skip} skipped.",
+    "close": "Close",
+    "errors": {
+      "tooLarge": "The file is larger than 2 MB.",
+      "unsupported": "Only CSV and Excel files can be read.",
+      "invalid": "Some rows are wrong; nothing was imported.",
+      "readOnly": "This business is read-only.",
+      "generic": "The file could not be processed."
+    },
+    "action": {
+      "CREATE": "new",
+      "UPDATE": "update",
+      "SKIP": "skipped",
+      "ERROR": "error"
+    },
+    "column": {
+      "name": "Name",
+      "category": "Category",
+      "price": "Price",
+      "vat": "VAT",
+      "barcode": "Barcode",
+      "description": "Description",
+      "ingredients": "Ingredients",
+      "allergens": "Allergens",
+      "badges": "Labels",
+      "active": "Active"
+    }
   }
 }

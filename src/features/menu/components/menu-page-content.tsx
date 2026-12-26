@@ -1,6 +1,6 @@
 "use client";
 
-import { ScanBarcode, Share2 } from "lucide-react";
+import { FileUp, ScanBarcode, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -28,6 +28,7 @@ import {
   ProductDetailsFields,
 } from "./product-details-fields";
 import type { ProductDetails } from "@/features/public-menu/types";
+import { ProductImportDialog } from "./product-import-dialog";
 import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { useListStations } from "@/features/printing/hooks/printing-hooks";
@@ -158,6 +159,8 @@ export function MenuPageContent() {
   const [barcodeDraft, setBarcodeDraft] = useState("");
   const [barcodeError, setBarcodeError] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const importT = useTranslations("ProductImport");
+  const [importOpen, setImportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
 
   const [loading, setLoading] = useState({ cat: false, prod: false });
@@ -495,6 +498,24 @@ export function MenuPageContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+      {canWrite && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          className="self-start"
+          onClick={() => setImportOpen(true)}
+        >
+          <FileUp aria-hidden="true" />
+          {importT("open")}
+        </Button>
+      )}
+      {importOpen && canWrite && (
+        <ProductImportDialog
+          businessId={businessId}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
       {(canShareOut || canShareIn) && (
         <Button
           type="button"
