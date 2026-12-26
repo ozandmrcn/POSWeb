@@ -171,3 +171,11 @@ backend contract gap.
 - This is a contract inventory, not a claim that every referenced endpoint has complete UI, MSW, and Playwright coverage.
 - Authenticated requests may be routed through the thin Next.js auth handlers; those proxy files are listed when they reference the backend endpoint.
 - Realtime Socket.IO events and browser-only printing are not REST methods and are outside this table.
+
+## Phases 29-46 (2026-12-26)
+
+The table above is older. The web now also calls the Phase 29-33 and 35-46 endpoints (requests, stored
+notifications, phones, push devices, messages, shifts, menu design, product import, public menus, table
+ordering and calls, customer accounts, kiosk, order payment, online money). Google sign-in (Phase 34) is
+not called. These were written from the backend DTOs and `docs/openapi.json` was not refreshed; none is
+verified against the live backend.

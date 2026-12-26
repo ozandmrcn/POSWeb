@@ -76,3 +76,9 @@ type change was needed for PLAN 13.0. Phase 13 is a confirmed web parity gap,
 not a backend contract drift. The next implementation item is PLAN 13.2 after
 the owner-approved Phase 13 sequence, with the missing states and tests listed
 above.
+
+## Phases 29-46 (2026-12-26)
+
+Screens exist for backend Phases 29-33 and 35-46 (see the dated notes in `PLAN.md`). Open: Google sign-in
+(34, needs a new dependency), customer password reset and consent texts. Not verified live; the mock
+backend and MSW handlers do not yet cover the newer endpoints.

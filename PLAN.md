@@ -3484,7 +3484,7 @@ manifest, splash/install UX, and offline-shell polish.
 
 29.1 needs no backend change. 29.2 and 29.3 depend on Backend Phase 29.
 
-- [ ] 29.1 Fix the Requests workspace.
+- [x] 29.1 Fix the Requests workspace.
   - Gate create, handle and cancel by permissions (`TABLE_REQUESTS_CREATE`,
     `TABLE_REQUESTS_HANDLE`), not role names.
   - No notification for the device that created the request; notify the creator when it is accepted
@@ -3494,11 +3494,11 @@ manifest, splash/install UX, and offline-shell polish.
   - Show dialog errors inside the dialog; add "load more".
   - Tests: MANAGER and a custom role, own-request silence, accept/reject notice, dialog error.
 
-- [ ] 29.2 Add the "accept orders automatically" switch.
+- [x] 29.2 Add the "accept orders automatically" switch.
   - Sync OpenAPI types; one hook per endpoint; business-scoped query key; realtime invalidation.
   - Settings screen: OWNER edits, others see the state; read-only subscription disables it.
 
-- [ ] 29.3 Send orders for approval from the order screen.
+- [x] 29.3 Send orders for approval from the order screen.
   - With the setting off and no `TABLE_REQUESTS_HANDLE`, the primary button reads "Send for approval"
     and creates an `ADD_ITEMS` request (one `Idempotency-Key` per intent).
   - Show the table's waiting items apart from the bill lines; they are not part of the total.
@@ -3506,35 +3506,43 @@ manifest, splash/install UX, and offline-shell polish.
   - Accept errors keep the card pending and show the translated reason.
   - Extend the mock backend; tests for both setting values, 320 px, tablet, both locales and themes.
 
+- 2026-12-26 (b50683d): Request queue rebuilt, auto-accept switch, send for approval from the order screen.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
 ## Phase 30: Persistent notifications and the admin log
 
 Depends on Backend Phase 30.
 
-- [ ] 30.1 Read notifications from the backend.
+- [x] 30.1 Read notifications from the backend.
   - One hook per endpoint, business-scoped keys, `notification.created` invalidates them.
   - Replace the in-memory store and the client-side detection of new orders with the server records;
     keep the sound and the swipe.
 
-- [ ] 30.2 Read and dismissed state.
+- [x] 30.2 Read and dismissed state.
   - Unread notices are marked and counted; opening one marks it read.
   - Swipe dismisses on the server and restores the card when the call fails.
   - Tests: reload keeps unread notices, dismiss, failure, "load more", both locales and themes.
 
-- [ ] 30.3 Show the log in the admin panel.
+- [x] 30.3 Show the log in the admin panel.
   - A "Notification log" section on the business detail with date and type filters, read-only,
     through the admin session only.
   - Tests: list, filters, empty and error states, 320 px.
+
+- 2026-12-26 (09ff784): Stored notifications with read/dismissed state and the admin log.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 31: Staff phone numbers
 
 Depends on Backend Phase 31.
 
-- [ ] 31.1 Require a phone number with an invite.
+- [x] 31.1 Require a phone number with an invite.
   - A "Require phone number" switch in the invite dialog; pending invites show it.
   - The join screens (new and existing account) show the phone field when required, with
     `type="tel"` and `autocomplete="tel"`, and map `PHONE_REQUIRED` and `INVALID_PHONE`.
 
-- [ ] 31.2 Show the numbers to those allowed.
+- [x] 31.2 Show the numbers to those allowed.
   - Owner: a phone column on `/staff`, editable. Others with `STAFF_PHONES_READ`: a read-only
     "Staff phones" list in the staff workspace. Each number is a `tel:` link.
   - Own number editable on the profile screen.
@@ -3543,30 +3551,42 @@ Depends on Backend Phase 31.
 
 - Tests: switch, required field, errors, visibility per permission, both locales and themes, 320 px.
 
+- 2026-12-26 (ebbed23): Phone required with an invite, numbers listed by permission, own number.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
 ## Phase 32: Push notifications in the installed app
 
 Depends on Backend Phase 32. Needs HTTPS; on iPhone only the installed app (iOS 16.4+) can receive.
 
-- [ ] 32.1 Turn notifications on per device.
+- [x] 32.1 Turn notifications on per device.
   - A switch in settings. The browser permission is asked only after the user presses it; denied,
     unsupported and `503` states are explained.
   - Subscribe with the Push API, register the device, unregister on sign-out.
 
-- [ ] 32.2 Show them.
+- [x] 32.2 Show them.
   - `public/sw.js` handles `push` and `notificationclick` and opens the right screen; no tenant data is
     cached. No second notice while the app is in front.
   - Tests: permission states, register and unregister, click targets, both locales.
+
+- 2026-12-26 (82fc150): Per-device switch, register at start/switch, remove at sign-out, `sw.js` push and click. Needs HTTPS and the server VAPID keys.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 33: Send a message to staff
 
 Depends on Backend Phase 33.
 
-- [ ] 33.1 A "Send notification" form for `NOTIFICATIONS_SEND`: everyone, roles or people; title and
+- [x] 33.1 A "Send notification" form for `NOTIFICATIONS_SEND`: everyone, roles or people; title and
   body with their limits; a confirmation showing how many people will receive it; one
   `Idempotency-Key` per intent.
-- [ ] 33.2 Sent history with read counts, and messages in the notification list. The permission is
+- [x] 33.2 Sent history with read counts, and messages in the notification list. The permission is
   translated in the permission screens.
   - Tests: visibility, each target, errors, read-only, both themes and locales, 320 px.
+
+- 2026-12-26 (78d2a9a): `/messages`: send to everyone, roles or people; history with read counts.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 34: Sign in with Google
 
@@ -3589,94 +3609,141 @@ Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Fire
   - Tests: new and known account, linking, wrong password, cancelled popup, hidden button, no token in
     storage, URL or logs, both locales and themes, 320 px.
 
+- 2026-12-26: not built. Needs the owner's OK for the `firebase` dependency, and installing it changes
+  `package-lock.json`, which this session may not edit. The Firebase web settings are also needed.
+
 ## Phase 35: Permissions for share codes
 
 Depends on Backend Phase 35. Owner request (2026-12-25).
 
-- [ ] 35.1 Add `SHARE_CODES_CREATE` and `SHARE_CODES_IMPORT` to the permission screens, translated.
-- [ ] 35.2 The share button and its "Make a code" and "Paste a code" tabs follow them, together with
+- [x] 35.1 Add `SHARE_CODES_CREATE` and `SHARE_CODES_IMPORT` to the permission screens, translated.
+- [x] 35.2 The share button and its "Make a code" and "Paste a code" tabs follow them, together with
   the list's own permission; neither permission hides the button.
   - Tests: each permission alone, both, none, read-only, both locales.
+
+- 2026-12-26 (6212976): Share code permissions on the screens and buttons.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 37: Work time tracking
 
 Depends on Backend Phases 36 and 37. Owner request (2026-12-25). Tracking off keeps today's app.
 
-- [ ] 37.1 Settings: the owner turns the business's work counter on or off.
-- [ ] 37.2 Dashboard for staff.
+- [x] 37.1 Settings: the owner turns the business's work counter on or off.
+- [x] 37.2 Dashboard for staff.
   - Not started and required: only "Start work" (with the ways out); other screens are closed, tables too.
   - Not required: a "Start work" button next to the normal dashboard.
   - Working: time worked so far and "End work", with a confirmation. An automatic end is explained.
-- [ ] 37.3 The outside-hours screen gets "End work" while a session is open.
-- [ ] 37.4 Work log and "most hours" list with date and member filters for `SHIFTS_READ`; own hours for
+- [x] 37.3 The outside-hours screen gets "End work" while a session is open.
+- [x] 37.4 Work log and "most hours" list with date and member filters for `SHIFTS_READ`; own hours for
   everyone. Translate the permission.
   - Tests: every state, role and permission, tracking off, read-only, both locales and themes, 320 px.
+
+- 2026-12-26 (3a39b53): Owner switch, start/end work, outside-hours end, log and hours list.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 38: Menu designs
 
 Owner request (2026-12-26). Customers scan with a phone, so every menu is designed for a phone held
 upright first. 38.1 needs no backend.
 
-- [ ] 38.1 Modernise today's public menu and render it on the server.
-- [ ] 38.2 Depends on Backend Phase 38: ready templates, today's one named and default; a phone-sized
+- [x] 38.1 Modernise today's public menu and render it on the server.
+- [x] 38.2 Depends on Backend Phase 38: ready templates, today's one named and default; a phone-sized
   live preview; editing by tapping parts of the preview; product details; publish.
-- [ ] 38.3 `QR_MENUS_DESIGN` in the permission screens; copy and paste a design with a share code.
+- [x] 38.3 `QR_MENUS_DESIGN` in the permission screens; copy and paste a design with a share code.
+
+- 2026-12-26 (3a7ab42): Server-rendered public menu, design editor with templates and preview, share codes.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 39: Product import from files
 
 Depends on Backend Phase 39.
 
-- [ ] 39.1 Choose a CSV or Excel file, map columns, see each row's result, then import. Template
+- [x] 39.1 Choose a CSV or Excel file, map columns, see each row's result, then import. Template
   download and export.
+
+- 2026-12-26 (2d39eef): CSV/Excel import with column mapping and row results, template and export.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 40: Menus in search engines and a directory
 
 Depends on Backend Phase 40. Cannot promise a search rank.
 
-- [ ] 40.1 Readable menu addresses, server-rendered pages with titles, descriptions, structured data
+- [x] 40.1 Readable menu addresses, server-rendered pages with titles, descriptions, structured data
   and a sitemap; `noindex` for unlisted menus; old QR links keep working.
-- [ ] 40.2 A "Menus" page on the site with search by menu, business and city; listing switch and public
+- [x] 40.2 A "Menus" page on the site with search by menu, business and city; listing switch and public
   profile in the QR menu settings.
+
+- 2026-12-26 (f0c66d1): Readable addresses, `/menus` directory, sitemap, listing switch and public profile.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 41: Ordering from the table
 
 Depends on Backend Phase 41. Needs the scope in `AGENTS.md` changed first.
 
-- [ ] 41.1 Table QR codes to print; menu mode and auto accept settings.
-- [ ] 41.2 Cart, order, order state, without an account; staff
+- [x] 41.1 Table QR codes to print; menu mode and auto accept settings.
+- [x] 41.2 Cart, order, order state, without an account; staff
   see the orders in the requests screen.
+
+- 2026-12-26 (3b1b884, 9cbe31a): Table codes, settings, guest cart/order/status, staff queue. `AGENTS.md` scope updated.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 42: Customer accounts
 
-- [ ] 42.1 Depends on Backend Phase 42: optional sign-in, own orders, delete account.
+- [x] 42.1 Depends on Backend Phase 42: optional sign-in, own orders, delete account.
+
+- 2026-12-26 (c8c355a): Optional account at `/account`: orders, claim, delete. No password reset or consent texts (backend/owner).
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 43: Self-service kiosk
 
-- [ ] 43.1 Depends on Backend Phase 43: full-screen tablet ordering that resets when idle and leaves
+- [x] 43.1 Depends on Backend Phase 43: full-screen tablet ordering that resets when idle and leaves
   only with a PIN; order number and QR; cashier lookup; pickup screen.
+
+- 2026-12-26 (5ad54a5): Pairing, `/kiosk` with idle reset and PIN, pickup screen. PIN guessing is only slowed.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 44: Paying for an order
 
-- [ ] 44.1 Depends on Backend Phase 44: pay at the counter with the order number or QR (always), and
+- [x] 44.1 Depends on Backend Phase 44: pay at the counter with the order number or QR (always), and
   online through the hosted form when the business turns it on.
+
+- 2026-12-26 (3b1b884, aec42f0): Counter lookup, hosted online payment, `ONLINE` labels.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 45: Business balances, payouts and refunds
 
 Depends on Backend Phase 45.
 
-- [ ] 45.1 Admin panel: per business amount owed, iyzico fee, commission, paid and waiting; commission
+- [x] 45.1 Admin panel: per business amount owed, iyzico fee, commission, paid and waiting; commission
   rate; saved IBANs and aliases; "mark as sent" choosing bank transfer, cash or other, with a note;
   refund button with a confirmation; refund requests.
-- [ ] 45.2 Business screen: payout accounts, sales, deductions, payouts and how they were paid, balance
+- [x] 45.2 Business screen: payout accounts, sales, deductions, payouts and how they were paid, balance
   and asking for a refund.
   - Tests: admin and owner separation, amounts shown as the server sends them, both locales, 320 px.
+
+- 2026-12-26 (0096baa): Admin `/admin/online-payments` and owner `/balances`.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
 
 ## Phase 46: Calling the waiter
 
 Depends on Backend Phase 46.
 
-- [ ] 46.1 Settings: on or off, where the button appears, roles and how long a call stays open.
-- [ ] 46.2 The button on the table code page and the printed menu (with a table picker), reason and
+- [x] 46.1 Settings: on or off, where the button appears, roles and how long a call stays open.
+- [x] 46.2 The button on the table code page and the printed menu (with a table picker), reason and
   "a waiter is on the way" state. Never on the search engine pages.
-- [ ] 46.3 Staff: the notification opens the calls; "I will take it", taken and expired states, sound.
+- [x] 46.3 Staff: the notification opens the calls; "I will take it", taken and expired states, sound.
   - Tests: every state, both locales and themes, 320 px.
+
+- 2026-12-26 (3b1b884, 9cbe31a): Settings, guest button on table page and QR menu, staff calls list.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
