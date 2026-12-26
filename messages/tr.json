@@ -100,7 +100,8 @@
       "pricing": "Fiyatlandırma",
       "contact": "İletişim",
       "login": "Giriş yap",
-      "register": "Kayıt ol"
+      "register": "Kayıt ol",
+      "menus": "Menüler"
     },
     "menu": {
       "open": "Menüyü aç",
@@ -470,7 +471,9 @@
     "regenerateError": "Yeni QR oluşturuldu ancak eski menü silinemedi. QR Menüler listesini kontrol edin.",
     "qrAlt": "{name} için QR kodu",
     "noImage": "Backend QR görseli döndürmedi.",
-    "design": "Tasarım"
+    "design": "Tasarım",
+    "listed": "Arama motorlarında ve menü rehberinde göster",
+    "listedError": "Listeleme değiştirilemedi."
   },
   "PublicQrMenuPage": {
     "loading": "Menü yükleniyor…",
@@ -3106,5 +3109,27 @@
       "badges": "Etiketler",
       "active": "Aktif"
     }
+  },
+  "MenuDirectory": {
+    "title": "Menüler",
+    "body": "Bir kafe ya da restoranın menüsünü bul.",
+    "search": "Menü ya da işletme",
+    "city": "Şehir",
+    "submit": "Ara",
+    "empty": "Eşleşen menü yok.",
+    "error": "Menüler yüklenemedi.",
+    "more": "Daha fazla menü"
+  },
+  "PublicProfile": {
+    "title": "Herkese açık profil",
+    "body": "Bunları menülerinde ve menü rehberinde herkes görebilir.",
+    "displayName": "İşletme adı",
+    "city": "Şehir",
+    "district": "İlçe",
+    "address": "Adres",
+    "phone": "Telefon",
+    "save": "Profili kaydet",
+    "saved": "Kaydedildi.",
+    "error": "Profil kaydedilemedi. Telefon numarasını kontrol et."
   }
 }

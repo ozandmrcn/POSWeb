@@ -100,7 +100,8 @@
       "pricing": "Pricing",
       "contact": "Contact",
       "login": "Sign in",
-      "register": "Register"
+      "register": "Register",
+      "menus": "Menus"
     },
     "menu": {
       "open": "Open menu",
@@ -470,7 +471,9 @@
     "regenerateError": "The new QR was created, but the old menu could not be deleted. Check the QR Menus list.",
     "qrAlt": "QR code for {name}",
     "noImage": "No QR image was returned by the backend.",
-    "design": "Design"
+    "design": "Design",
+    "listed": "Show in search engines and the menu directory",
+    "listedError": "The listing could not be changed."
   },
   "PublicQrMenuPage": {
     "loading": "Loading menu…",
@@ -3106,5 +3109,27 @@
       "badges": "Labels",
       "active": "Active"
     }
+  },
+  "MenuDirectory": {
+    "title": "Menus",
+    "body": "Find the menu of a café or restaurant.",
+    "search": "Menu or business",
+    "city": "City",
+    "submit": "Search",
+    "empty": "No menu matched.",
+    "error": "Menus could not be loaded.",
+    "more": "More menus"
+  },
+  "PublicProfile": {
+    "title": "Public profile",
+    "body": "Everyone can read these on your menus and in the menu directory.",
+    "displayName": "Business name",
+    "city": "City",
+    "district": "District",
+    "address": "Address",
+    "phone": "Phone",
+    "save": "Save profile",
+    "saved": "Saved.",
+    "error": "The profile could not be saved. Check the phone number."
   }
 }

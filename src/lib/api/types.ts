@@ -399,10 +399,15 @@ export type ListStockMovementsResponse =
 /* QR menus                                                           */
 /* ------------------------------------------------------------------ */
 
-export type QrMenu = Schemas["QrMenuDto"];
+export type QrMenu = Schemas["QrMenuDto"] & {
+  /** In the public directory and search engines (backend Phase 40). */
+  listed?: boolean;
+};
 export type CreateQrMenuRequest = Schemas["CreateQrMenuRequestDto"];
-export type ListQrMenusResponse = Schemas["ListQrMenusResponseDto"];
-export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"];
+export type ListQrMenusResponse = { data: QrMenu[] };
+export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"] & {
+  listed?: boolean;
+};
 export type PublicQrMenuResponse = Schemas["PublicQrMenuResponseDto"];
 
 /* ------------------------------------------------------------------ */

@@ -27,6 +27,7 @@ import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
+import { PublicProfileSection } from "@/features/qr-menus/components/public-profile-section";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useCreateQrMenu } from "@/features/qr-menus/hooks/use-create-qr-menu";
@@ -351,6 +352,9 @@ export function QrMenusPageContent() {
         />
       )}
       {actionError && <Banner variant="error" title={actionError} />}
+      {me.data?.userRole === "OWNER" && !readOnly && (
+        <PublicProfileSection businessId={businessId} />
+      )}
       {copyState && <Banner variant="success" title={t("copied")} />}
 
       {showEditor && canWrite && (
@@ -500,6 +504,25 @@ export function QrMenusPageContent() {
                   <p className="text-sm text-muted-foreground">
                     {t("productCount", { count: menu.productIds.length })}
                   </p>
+                )}
+                {canWrite && menu.listed !== undefined && (
+                  <label className="mt-2 flex min-h-11 items-center gap-3 text-sm print:hidden">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      checked={menu.listed}
+                      disabled={updateMenu.isPending}
+                      onChange={(event) =>
+                        void updateMenu
+                          .mutateAsync({
+                            qrMenuId: menu.id,
+                            input: { listed: event.target.checked },
+                          })
+                          .catch(() => setActionError(t("listedError")))
+                      }
+                    />
+                    {t("listed")}
+                  </label>
                 )}
                 {/* Two columns on a 320 px phone are narrower than the longest
                     Turkish label, so the labels may wrap to a second line. */}
