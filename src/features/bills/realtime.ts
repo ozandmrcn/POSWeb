@@ -14,6 +14,7 @@ import { io, type Socket } from "socket.io-client";
 import type { Bill, ListResponse, TableGroup } from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { billKeys } from "./keys";
+import { orderSettingsKeys } from "@/features/orders/keys";
 import { workKeys } from "@/features/work/keys";
 import { billTableIds } from "./bill-display";
 import { tableKeys } from "@/features/tables/keys";
@@ -326,6 +327,13 @@ export function connectBillRealtime({
     });
   };
 
+  const handleOrderSettings = () => {
+    if (!disposed)
+      void queryClient.invalidateQueries({
+        queryKey: orderSettingsKeys.all(businessId),
+      });
+  };
+
   const handleConnect = () => {
     connectionStatus.setStatus("connected");
   };
@@ -340,6 +348,7 @@ export function connectBillRealtime({
   socket.on("printer.status", handlePrinterStatus);
   socket.on("print.job.updated", handlePrintJobUpdated);
   socket.on("access.blocked", handleAccessBlocked);
+  socket.on("order-settings.updated", handleOrderSettings);
   socket.on("connect", handleConnect);
   socket.on("disconnect", handleDisconnect);
   socket.on("connect_error", handleConnectError);
@@ -371,6 +380,7 @@ export function connectBillRealtime({
     socket.off("printer.status", handlePrinterStatus);
     socket.off("print.job.updated", handlePrintJobUpdated);
     socket.off("access.blocked", handleAccessBlocked);
+    socket.off("order-settings.updated", handleOrderSettings);
     socket.off("connect", handleConnect);
     socket.off("disconnect", handleDisconnect);
     socket.off("connect_error", handleConnectError);

@@ -16,6 +16,11 @@
  */
 "use client";
 
+import { useOrderSettings } from "@/features/orders/hooks/use-order-settings";
+import { useCreateTableRequest } from "@/features/requests/hooks/use-create-table-request";
+import type { CreateTableRequestInput } from "@/features/requests/types";
+import { createReplayGuard } from "@/lib/api/replay-guard";
+import { WaitingOrderItems } from "./waiting-order-items";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ChevronUp, MoreHorizontal, Printer } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -91,6 +96,8 @@ function saveErrorKey(error: unknown) {
       return "tableInactive" as const;
     case "BILL_NOT_OPEN":
       return "billNotOpen" as const;
+    case "ORDER_APPROVAL_REQUIRED":
+      return "approvalRequired" as const;
     case "CONFLICT":
       return "paidConflict" as const;
     case "OUTSIDE_WORKING_HOURS":
@@ -133,6 +140,9 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   });
   const saveOrder = useSaveTableOrder({ businessId });
   const createReceipt = useCreateReceipt({ businessId });
+  const orderSettings = useOrderSettings({ businessId, enabled });
+  const createRequest = useCreateTableRequest({ businessId });
+  const [approvalAttempt] = useState(createReplayGuard);
   const lookupBarcode = useLookupProductByBarcode({ businessId });
 
   const [draft, setDraft] = useState(EMPTY_ORDER_DRAFT);
@@ -186,7 +196,11 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   );
 
   const dirty = !isDraftEmpty(draft);
-  const saving = saveOrder.isPending;
+  const saving = saveOrder.isPending || createRequest.isPending;
+  // With the setting off, only whoever handles requests orders directly.
+  const needsApproval =
+    orderSettings.data?.autoAcceptOrders === false &&
+    !mayUser(me.data, "TABLE_REQUESTS_HANDLE");
 
   const leaveTo = useCallback(
     (target: string) => {
@@ -239,9 +253,10 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
   const canPrint = accessIsActive && mayUser(me.data, "RECEIPTS_CREATE");
   const usable =
     bill !== null || (table?.isActive ?? routeTarget.kind === "newSale");
-  const canAdd =
-    mayUser(me.data, "BILLS_ADD_ITEMS") &&
-    (bill !== null || mayUser(me.data, "BILLS_OPEN"));
+  const canAdd = needsApproval
+    ? mayUser(me.data, "TABLE_REQUESTS_CREATE")
+    : mayUser(me.data, "BILLS_ADD_ITEMS") &&
+      (bill !== null || mayUser(me.data, "BILLS_OPEN"));
   // Lines that were never saved may always be taken back.
   const canRemoveSaved = mayUser(me.data, "BILLS_REMOVE_ITEMS");
   const permitted = canAdd || (bill !== null && canRemoveSaved);
@@ -307,9 +322,52 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
     return true;
   };
 
+  /** Sends the new products as an order request; nothing reaches the bill. */
+  const sendForApproval = async () => {
+    const additions = Object.values(draft.additions);
+    const input: CreateTableRequestInput = {
+      type: "ADD_ITEMS",
+      ...(bill
+        ? { billId: bill.id, ...(table && { tableId: table.id }) }
+        : table
+          ? { tableId: table.id }
+          : routeTarget.kind === "newSale" && {
+              billType: routeTarget.billType,
+            }),
+      items: additions.map((addition) => ({
+        productId: addition.productId,
+        quantity: addition.quantity,
+        ...(addition.note && { note: addition.note }),
+      })),
+    };
+    await approvalAttempt(JSON.stringify(input), undefined, (idempotencyKey) =>
+      createRequest.mutateAsync({ input, idempotencyKey }),
+    );
+    setDraft((current) => ({ ...current, additions: {} }));
+  };
+
   const handleSave = async () => {
     if (!dirty || saving) return;
     setNotice(null);
+    if (needsApproval && Object.keys(draft.additions).length > 0) {
+      try {
+        await sendForApproval();
+        // Lines taken off the bill still need to be saved the normal way.
+        if (bill && Object.keys(draft.removals).length > 0) {
+          await saveOrder.mutateAsync({
+            tableId: table ? table.id : null,
+            bill,
+            draft: { ...draft, additions: {} },
+            onProgress: setDraft,
+          });
+        }
+        setNotice({ variant: "success", text: t("sentForApproval") });
+      } catch (error) {
+        setNotice({ variant: "error", text: t(saveErrorKey(error)) });
+      }
+      setSheetOpen(false);
+      return;
+    }
     try {
       const saved = await saveOrder.mutateAsync({
         tableId: table ? table.id : null,
@@ -330,6 +388,9 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
       }
       setNotice({ variant: "success", text: t("saved") });
     } catch (error) {
+      // The setting changed meanwhile: keep the draft and offer to send it.
+      if (error instanceof ApiError && error.code === "ORDER_APPROVAL_REQUIRED")
+        void orderSettings.refetch();
       setNotice({ variant: "error", text: t(saveErrorKey(error)) });
     }
     // The notice is on the page itself, which the sheet covers.
@@ -384,6 +445,16 @@ export function OrderEntryPageContent({ tableId }: { tableId: string }) {
         change((current) => setPendingNote(current, line.key, note))
       }
       onSave={() => void handleSave()}
+      needsApproval={needsApproval}
+      waiting={
+        businessId && mayUser(me.data, "TABLE_REQUESTS_READ") ? (
+          <WaitingOrderItems
+            businessId={businessId}
+            tableId={table?.id ?? null}
+            billId={bill?.id ?? null}
+          />
+        ) : null
+      }
       onContinueToPayment={
         canPay && bill && bill.items.length > 0 && !dirty
           ? () => router.push(withArea(`/tables/${tableId}/pay`))

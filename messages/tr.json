@@ -1519,7 +1519,11 @@
     "leaveStay": "Siparişe dön",
     "leaveDiscard": "Kaydetmeden çık",
     "saleClosed": "Bu satış kapandı, değiştirilemez.",
-    "noPermission": "Bu siparişi değiştirme izniniz yok."
+    "noPermission": "Bu siparişi değiştirme izniniz yok.",
+    "sendForApproval": "Onaya gönder",
+    "sentForApproval": "Onaya gönderildi.",
+    "waitingTitle": "Onay bekliyor",
+    "approvalRequired": "Siparişler artık onay istiyor. Göndermek için düğmeye tekrar bas."
   },
   "PrintersPage": {
     "loading": "Yazıcılar yükleniyor…",
@@ -2323,32 +2327,24 @@
     "body": "Misafir isteklerini salon ve hesap çalışma alanlarını kalabalıklaştırmadan görünür tutun.",
     "count": "{count} bekleyen istek",
     "createTitle": "İstek oluştur",
-    "createBody": "Seçili masa için servis veya ürün ekleme isteği gönderin.",
+    "createBody": "Hizmet iste ya da siparişi onaya gönder.",
     "table": "Masa",
-    "bill": "Açık hesap",
-    "chooseBill": "Hesap seçin",
     "chooseTable": "Masa seçin",
     "requestType": "İstek tipi",
     "service": "Servis",
     "addItems": "Ürün ekle",
-    "barcode": "Ürün barkodu",
     "quantity": "Adet",
     "note": "Not",
     "create": "İstek oluştur",
     "creating": "Oluşturuluyor…",
-    "createValidation": "Bir masa seçin ve 1–500 karakter arası not girin.",
-    "itemValidation": "Barkod ve 1–1000 arasında tam sayı adet girin.",
+    "createValidation": "1 ile 500 karakter arasında bir not yaz.",
+    "itemValidation": "Bir ürün ve 1 ile 1000 arasında tam sayı adet seç.",
     "createError": "İstek oluşturulamadı.",
     "writeDenied": "Bu işletme salt okunur veya bu işlem için yetkiniz yok.",
     "statusFilter": "Durum",
     "typeFilter": "Tip",
     "allStatuses": "Tüm durumlar",
     "allTypes": "Tüm tipler",
-    "pending": "Bekliyor",
-    "accepted": "Kabul edildi",
-    "completed": "Tamamlandı",
-    "rejected": "Reddedildi",
-    "cancelled": "İptal edildi",
     "tableValue": "Masa: {table}",
     "unknownTable": "Bilinmiyor",
     "accept": "Kabul et",
@@ -2363,7 +2359,44 @@
     "close": "Kapat",
     "emptyTitle": "İstek yok",
     "emptyBody": "Yeni servis istekleri burada görünecek.",
-    "versionConflict": "Bu istek başka bir yerde değişti. Devam etmeden yenileyip kontrol edin."
+    "versionConflict": "Bu istek başka bir yerde değişti. Devam etmeden yenileyip kontrol edin.",
+    "status": {
+      "PENDING": "Bekliyor",
+      "ACCEPTED": "Kabul edildi",
+      "COMPLETED": "Tamamlandı",
+      "REJECTED": "Reddedildi",
+      "CANCELLED": "İptal edildi",
+      "EXPIRED": "Süresi doldu"
+    },
+    "source": {
+      "TABLE_CODE": "Masa QR kodundan",
+      "KIOSK": "Kiosktan",
+      "PUBLIC_MENU": "QR menüden"
+    },
+    "takeaway": "Paket",
+    "counter": "Tezgâh",
+    "unknownProduct": "Bilinmeyen ürün",
+    "paidOnline": "Online ödendi: {amount}",
+    "refundDue": "Online ödenen {amount} adisyonda yok; iade edilmesi gerekiyor.",
+    "orderFor": "Sipariş türü",
+    "customerLabel": "Müşteri adı (isteğe bağlı)",
+    "product": "Ürün",
+    "chooseProduct": "Ürün seç",
+    "addLine": "Ekle",
+    "removeLine": "{name} ürününü çıkar",
+    "chooseTableError": "Bir masa seç.",
+    "linesRequired": "En az bir ürün ekle.",
+    "loadMore": "Daha fazla göster",
+    "loadingMore": "Yükleniyor…",
+    "errors": {
+      "productInactive": "Bu istekteki bir ürün artık satışta değil.",
+      "productSoldOut": "Bu istekteki bir ürün tükendi.",
+      "billNotOpen": "Adisyon artık açık değil.",
+      "tableOccupied": "Masada başka bir adisyon var.",
+      "tableInactive": "Masa kullanımda değil.",
+      "notFound": "Bu isteğin ihtiyaç duyduğu bir kayıt artık yok.",
+      "rateLimited": "Çok fazla deneme. Biraz bekle."
+    }
   },
   "AdminUsers": {
     "title": "Kullanıcı yönetimi",
@@ -2768,5 +2801,12 @@
     "check": "Tekrar kontrol et",
     "checking": "Kontrol ediliyor…",
     "ownerNote": "Bu saatte çalışmanız gerekiyorsa işletme sahibine başvurun."
+  },
+  "OrderApproval": {
+    "title": "Personel siparişleri",
+    "label": "Siparişleri otomatik kabul et",
+    "description": "Kapalıyken istekleri yönetemeyen personelin siparişi onay bekler.",
+    "ownerOnly": "Bunu yalnızca işletme sahibi değiştirir.",
+    "error": "Ayar kaydedilemedi."
   }
 }

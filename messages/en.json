@@ -1519,7 +1519,11 @@
     "leaveStay": "Keep editing",
     "leaveDiscard": "Leave without saving",
     "saleClosed": "This sale is closed and cannot be changed.",
-    "noPermission": "You do not have permission to change this order."
+    "noPermission": "You do not have permission to change this order.",
+    "sendForApproval": "Send for approval",
+    "sentForApproval": "Sent for approval.",
+    "waitingTitle": "Waiting for approval",
+    "approvalRequired": "Orders now need approval. Press the button again to send it."
   },
   "PrintersPage": {
     "loading": "Loading printers…",
@@ -2323,32 +2327,24 @@
     "body": "Keep guest requests visible without crowding the floor or bill workspaces.",
     "count": "{count} pending requests",
     "createTitle": "Create a request",
-    "createBody": "Send a service or add-items request for the selected table.",
+    "createBody": "Ask for service, or send an order for approval.",
     "table": "Table",
-    "bill": "Open bill",
-    "chooseBill": "Choose a bill",
     "chooseTable": "Choose a table",
     "requestType": "Request type",
     "service": "Service",
     "addItems": "Add items",
-    "barcode": "Product barcode",
     "quantity": "Quantity",
     "note": "Note",
     "create": "Create request",
     "creating": "Creating…",
-    "createValidation": "Choose a table and enter a note between 1 and 500 characters.",
-    "itemValidation": "Enter a barcode and a whole quantity from 1 to 1000.",
+    "createValidation": "Enter a note between 1 and 500 characters.",
+    "itemValidation": "Choose a product and a whole quantity from 1 to 1000.",
     "createError": "The request could not be created.",
     "writeDenied": "This business is read-only or you do not have permission for this action.",
     "statusFilter": "Status",
     "typeFilter": "Type",
     "allStatuses": "All statuses",
     "allTypes": "All types",
-    "pending": "Pending",
-    "accepted": "Accepted",
-    "completed": "Completed",
-    "rejected": "Rejected",
-    "cancelled": "Cancelled",
     "tableValue": "Table: {table}",
     "unknownTable": "Unknown",
     "accept": "Accept",
@@ -2363,7 +2359,44 @@
     "close": "Close",
     "emptyTitle": "No requests",
     "emptyBody": "New service requests will appear here.",
-    "versionConflict": "This request changed elsewhere. Refresh and review it before continuing."
+    "versionConflict": "This request changed elsewhere. Refresh and review it before continuing.",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Timed out"
+    },
+    "source": {
+      "TABLE_CODE": "From the table QR",
+      "KIOSK": "From the kiosk",
+      "PUBLIC_MENU": "From the QR menu"
+    },
+    "takeaway": "Takeaway",
+    "counter": "Counter",
+    "unknownProduct": "Unknown product",
+    "paidOnline": "Paid online: {amount}",
+    "refundDue": "{amount} paid online is not on the bill and has to be refunded.",
+    "orderFor": "Order for",
+    "customerLabel": "Customer name (optional)",
+    "product": "Product",
+    "chooseProduct": "Choose a product",
+    "addLine": "Add",
+    "removeLine": "Remove {name}",
+    "chooseTableError": "Choose a table.",
+    "linesRequired": "Add at least one product.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "errors": {
+      "productInactive": "A product on this request is no longer sold.",
+      "productSoldOut": "A product on this request is sold out.",
+      "billNotOpen": "The bill is no longer open.",
+      "tableOccupied": "The table already has another bill.",
+      "tableInactive": "The table is not in use.",
+      "notFound": "Something this request needs no longer exists.",
+      "rateLimited": "Too many tries. Wait a moment."
+    }
   },
   "AdminUsers": {
     "title": "User administration",
@@ -2768,5 +2801,12 @@
     "check": "Check again",
     "checking": "Checking…",
     "ownerNote": "If you need to work now, ask the business owner."
+  },
+  "OrderApproval": {
+    "title": "Staff orders",
+    "label": "Accept orders automatically",
+    "description": "Off: orders of staff who cannot handle requests wait for approval.",
+    "ownerOnly": "Only the owner changes this.",
+    "error": "The setting could not be saved."
   }
 }

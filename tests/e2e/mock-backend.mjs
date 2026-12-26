@@ -1813,6 +1813,28 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Order approval (Phase 29) and the work counter (Phases 36 and 37): both
+  // off by default, so the other specs keep their behavior.
+  if (path === "/v1/order-settings") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, { autoAcceptOrders: true, updatedAt: null });
+    return;
+  }
+
+  if (path === "/v1/work-sessions/me" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      timeTrackingEnabled: false,
+      outsideWorkingHours: false,
+      shiftNotStarted: false,
+      current: null,
+      totals: { todaySeconds: 0, weekSeconds: 0, monthSeconds: 0 },
+    });
+    return;
+  }
+
   if (path === "/v1/table-requests" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;

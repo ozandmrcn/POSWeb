@@ -1,7 +1,7 @@
-/* Reads the cursor-paginated table-request queue for the active business. */
+/* Reads the cursor-paginated table-request queue, newest first, page by page. */
 "use client";
 
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { infiniteQueryOptions, useInfiniteQuery } from "@tanstack/react-query";
 import type { ApiClient } from "@/lib/api/client";
 import {
   createAuthenticatedClient,
@@ -9,7 +9,7 @@ import {
   type SessionManager,
 } from "@/lib/session/session";
 import { requestKeys, type TableRequestListParams } from "../keys";
-import type { ListTableRequestsResponse } from "../types";
+import type { ListTableRequestsResponse, TableRequest } from "../types";
 
 export interface ListTableRequestsOptions extends TableRequestListParams {
   client?: ApiClient;
@@ -23,9 +23,9 @@ export function listTableRequestsQueryOptions(
 ) {
   const manager = options.manager ?? defaultSession;
   const client = options.client ?? createAuthenticatedClient(manager);
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey: requestKeys.list(options.businessId ?? null, options),
-    queryFn: ({ signal }) =>
+    queryFn: ({ pageParam, signal }) =>
       manager.withSessionRetry(
         () =>
           client.get<ListTableRequestsResponse>("/v1/table-requests", {
@@ -35,16 +35,22 @@ export function listTableRequestsQueryOptions(
               tableId: options.tableId,
               billId: options.billId,
               limit: options.limit ?? 50,
-              cursor: options.cursor,
+              cursor: pageParam,
             },
             signal,
           }),
         { method: "GET" },
       ),
+    initialPageParam: options.cursor,
+    getNextPageParam: (last) =>
+      last.meta.hasMore ? (last.meta.nextCursor ?? undefined) : undefined,
+    select: (result): { data: TableRequest[] } => ({
+      data: result.pages.flatMap((page) => page.data),
+    }),
     enabled: options.enabled ?? true,
   });
 }
 
 export function useListTableRequests(options: ListTableRequestsOptions = {}) {
-  return useQuery(listTableRequestsQueryOptions(options));
+  return useInfiniteQuery(listTableRequestsQueryOptions(options));
 }

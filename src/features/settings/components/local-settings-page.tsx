@@ -57,6 +57,7 @@ import {
   reorderItemClassName,
   useDragReorder,
 } from "@/components/use-drag-reorder";
+import { OrderApprovalSetting } from "@/features/orders/components/order-approval-setting";
 import { AreaSettings } from "@/features/tables/components/area-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -333,6 +334,8 @@ export function LocalSettingsPage() {
       </section>
 
       <AreaSettings />
+
+      <OrderApprovalSetting />
 
       <Button
         type="button"

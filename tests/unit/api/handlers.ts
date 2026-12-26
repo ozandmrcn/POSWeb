@@ -4652,6 +4652,18 @@ export const handlers = [
     },
   ),
 
+  http.get("http://localhost:3000/v1/order-settings", () =>
+    HttpResponse.json({ autoAcceptOrders: true, updatedAt: null }),
+  ),
+  http.get("http://localhost:3000/v1/work-sessions/me", () =>
+    HttpResponse.json({
+      timeTrackingEnabled: false,
+      outsideWorkingHours: false,
+      shiftNotStarted: false,
+      current: null,
+      totals: { todaySeconds: 0, weekSeconds: 0, monthSeconds: 0 },
+    }),
+  ),
   http.get("http://localhost:3000/v1/table-requests", ({ request }) => {
     if (!request.headers.get("authorization")) {
       return HttpResponse.json(
