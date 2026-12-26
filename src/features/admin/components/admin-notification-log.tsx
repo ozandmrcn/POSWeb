@@ -60,7 +60,7 @@ export function AdminNotificationLog({
         {t("title")}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block text-sm font-medium">
           {t("from")}
           <input

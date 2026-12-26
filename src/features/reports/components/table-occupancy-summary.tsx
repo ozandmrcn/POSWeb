@@ -95,7 +95,7 @@ export function TableOccupancySummary({
             </text>
           </svg>
         </div>
-        <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 sm:gap-x-6 sm:gap-y-2 min-w-0">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 sm:gap-x-6 sm:gap-y-2 min-w-0">
           <div className="rounded-xl border bg-card p-3 text-center shadow-sm">
             <span className="block text-sm font-bold text-foreground">
               {total}

@@ -182,7 +182,7 @@ export function ProductImportDialog({
             <summary className="min-h-11 cursor-pointer py-2.5 font-medium">
               {t("columns")}
             </summary>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {IMPORT_COLUMNS.map((column) => (
                 <label key={column} className="block text-sm">
                   {t(`column.${column}`)}

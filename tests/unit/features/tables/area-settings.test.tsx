@@ -282,12 +282,17 @@ describe("permissions", () => {
     ["TABLE_AREAS_CREATE", /^Add area/],
     ["TABLE_AREAS_UPDATE", /^Rename /],
     ["TABLE_AREAS_DELETE", /^Delete /],
-    ["TABLE_AREAS_REORDER", /^Move /],
+    ["TABLE_AREAS_REORDER", /^(Move|Drag) /],
     ["TABLE_AREAS_ASSIGN", /^Choose the tables/],
   ];
 
   it.each(ACTIONS)("%s alone shows only its own action", async (key, own) => {
-    await open(staffMember("CASHIER", key));
+    const member = staffMember("CASHIER", key);
+    // Share codes have their own permissions and their own button.
+    member.permissions = member.permissions.filter(
+      (item) => !item.startsWith("SHARE_CODES_"),
+    );
+    await open(member);
     const names = screen
       .getAllByRole("button")
       .map((item) => item.getAttribute("aria-label") ?? item.textContent!);

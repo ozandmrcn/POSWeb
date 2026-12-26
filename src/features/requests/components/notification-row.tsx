@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { capturePointer } from "@/lib/pointer";
 import { useRef, useState, type PointerEvent } from "react";
 import { Trash2, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -67,7 +68,7 @@ export function NotificationRow({
       if (dx < SWIPE_START || dx <= dy) return;
       swiped.current = true;
       setDragging(true);
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      capturePointer(event.currentTarget, event.pointerId);
     }
     setOffset(Math.max(0, dx));
   };

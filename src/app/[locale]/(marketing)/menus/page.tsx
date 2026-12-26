@@ -52,7 +52,7 @@ export default async function MenuDirectoryPage({
       <p className="mt-2 text-base text-muted-foreground">{t("body")}</p>
       <form
         method="get"
-        className="mt-6 grid gap-3 sm:grid-cols-[2fr_1fr_auto]"
+        className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_auto]"
       >
         <label className="block text-sm font-medium">
           {t("search")}

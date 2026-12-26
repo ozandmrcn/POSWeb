@@ -93,7 +93,13 @@ describe("billKeys", () => {
       null,
       "bills",
       "list",
-      // cursor, limit, status, tableId, billType, fiscal, from, to
+      // cursor, limit, status, tableId, billType, fiscal, from, to,
+      // orderPhase, sort, actorUserId, paymentMethod, dateField
+      null,
+      null,
+      null,
+      null,
+      null,
       null,
       null,
       null,

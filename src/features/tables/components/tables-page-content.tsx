@@ -310,6 +310,7 @@ export function TablesPageContent() {
         </div>
         <div
           // Saving or cancelling the order is the only action while reordering.
+          hidden={reordering}
           className={cn(
             "shrink-0 grid-cols-2 gap-2 sm:flex-wrap sm:justify-end",
             reordering ? "hidden" : "grid sm:flex",

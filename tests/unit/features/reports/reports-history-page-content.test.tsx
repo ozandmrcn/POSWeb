@@ -266,6 +266,14 @@ function renderHistory(locale: "en" | "tr", messages: typeof enMessages) {
   );
 }
 
+/* The filter is a Base UI select: it picks on a pointer press, not a click. */
+async function choose(select: RegExp, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: select }));
+  const item = await screen.findByRole("option", { name: option });
+  fireEvent.pointerDown(item, { pointerType: "mouse" });
+  fireEvent.click(item);
+}
+
 describe("ReportsHistoryPageContent", () => {
   afterEach(() => {
     cleanup();
@@ -384,7 +392,7 @@ describe("ReportsHistoryPageContent", () => {
     expect(screen.getByText(/Customer left/)).not.toBeNull();
   });
 
-  it("appends the next page and shows the newest bill first", async () => {
+  it("appends the next page and keeps the server order", async () => {
     mockListBills.mockImplementation((options: { cursor?: string }) =>
       options.cursor === "page-2" ? closedPageTwo : closedPageWithMore,
     );
@@ -403,7 +411,7 @@ describe("ReportsHistoryPageContent", () => {
         screen
           .getAllByRole("button", { name: /Closed: / })
           .map((row) => /Jan \d/.exec(row.textContent ?? "")?.[0]),
-      ).toEqual(["Jan 2", "Jan 1"]),
+      ).toEqual(["Jan 1", "Jan 2"]),
     );
   });
 
@@ -447,8 +455,7 @@ describe("ReportsHistoryPageContent", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: /Reprint/ })).not.toBeNull(),
     );
-    fireEvent.click(screen.getByRole("combobox", { name: /Payment method/ }));
-    fireEvent.click(screen.getByText("Card"));
+    await choose(/Payment method/, "Card");
 
     await waitFor(() =>
       expect(
@@ -473,8 +480,7 @@ describe("ReportsHistoryPageContent", () => {
 
     renderHistory("en", enMessages);
 
-    fireEvent.click(screen.getByRole("combobox", { name: /Bill type/ }));
-    fireEvent.click(screen.getByText("Takeaway"));
+    await choose(/Bill type/, "Takeaway");
 
     await waitFor(() =>
       expect(
@@ -501,8 +507,7 @@ describe("ReportsHistoryPageContent", () => {
 
     renderHistory("en", enMessages);
 
-    fireEvent.click(screen.getByRole("combobox", { name: /Table/ }));
-    fireEvent.click(screen.getByText("Table 1"));
+    await choose(/Table/, "Table 1");
 
     await waitFor(() =>
       expect(
@@ -527,8 +532,7 @@ describe("ReportsHistoryPageContent", () => {
 
     renderHistory("en", enMessages);
 
-    fireEvent.click(screen.getByRole("combobox", { name: /Bill type/ }));
-    fireEvent.click(screen.getByText("Takeaway"));
+    await choose(/Bill type/, "Takeaway");
 
     await waitFor(() =>
       expect(
@@ -585,8 +589,7 @@ describe("ReportsHistoryPageContent", () => {
     });
 
     renderHistory("en", enMessages);
-    fireEvent.click(screen.getByRole("combobox", { name: /Handled by/ }));
-    fireEvent.click(screen.getByText("Ayşe"));
+    await choose(/Handled by/, "Ayşe");
 
     await waitFor(() =>
       expect(mockListBills).toHaveBeenLastCalledWith(

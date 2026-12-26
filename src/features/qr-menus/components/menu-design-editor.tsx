@@ -205,7 +205,7 @@ export function MenuDesignEditor({ qrMenuId }: { qrMenuId: string }) {
       {errorText && <Banner variant="error" title={errorText} />}
       {notice && <Banner variant="success" title={notice} />}
 
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <section id="design-look" className={`${CARD} grid gap-4`}>
             <fieldset>

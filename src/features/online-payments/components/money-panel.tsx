@@ -449,7 +449,7 @@ function AccountsSection({
       </ul>
       {!readOnly && (
         <form
-          className="mt-3 grid gap-2 sm:grid-cols-2"
+          className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
           autoComplete="off"
           onSubmit={(event) => {
             event.preventDefault();
@@ -534,7 +534,7 @@ function AdminForms({
   return (
     <section className={`${CARD} grid gap-4`}>
       <form
-        className="grid gap-2 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-2 sm:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault();
           if (!ready) return;

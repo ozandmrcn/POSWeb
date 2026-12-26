@@ -5,6 +5,7 @@
  */
 "use client";
 
+import { capturePointer } from "@/lib/pointer";
 import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
 /** Share of the page width that turns the page on a slow release. */
@@ -57,7 +58,7 @@ export function usePageSwipe({
           if (Math.abs(dx) < SWIPE_START || dy > reach) return;
           swiped.current = true;
           setDragging(true);
-          event.currentTarget.setPointerCapture?.(event.pointerId);
+          capturePointer(event.currentTarget, event.pointerId);
         }
         const atEnd =
           (dx > 0 && page === 0) || (dx < 0 && page === pageCount - 1);

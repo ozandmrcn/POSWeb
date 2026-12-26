@@ -40,6 +40,15 @@ export function detailsInput(details: ProductDetails) {
   };
 }
 
+/** For a new product there is nothing to clear: empty details are left out. */
+export function newDetails(details: ProductDetails) {
+  return Object.fromEntries(
+    Object.entries(detailsInput(details)).filter(([, value]) =>
+      Array.isArray(value) ? value.length > 0 : value !== null,
+    ),
+  ) as Partial<ReturnType<typeof detailsInput>>;
+}
+
 function toggle<T>(values: T[], value: T): T[] {
   return values.includes(value)
     ? values.filter((entry) => entry !== value)

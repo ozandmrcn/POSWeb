@@ -23,6 +23,7 @@ import { menuKeys } from "../keys";
 import { mayUser } from "@/features/permissions/may-user";
 import {
   detailsInput,
+  newDetails,
   detailsOf,
   NO_DETAILS,
   ProductDetailsFields,
@@ -334,7 +335,8 @@ export function MenuPageContent() {
           unitPriceKurus: priceKurus,
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           currency: "TRY",
-          ...detailsInput(prodEditor.details),
+          // A new product sends only the details that were filled in.
+          ...newDetails(prodEditor.details),
           ...(prodEditor.categoryId
             ? { categoryId: prodEditor.categoryId }
             : {}),

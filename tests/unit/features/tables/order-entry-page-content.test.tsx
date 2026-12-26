@@ -108,6 +108,15 @@ vi.mock("@/features/tables/hooks/use-save-table-order", () => ({
 vi.mock("@/features/receipts/hooks/use-create-receipt", () => ({
   useCreateReceipt: () => ({ mutateAsync: createReceipt, isPending: false }),
 }));
+vi.mock("@/features/orders/hooks/use-order-settings", () => ({
+  useOrderSettings: () => ({ data: undefined }),
+}));
+vi.mock("@/features/requests/hooks/use-create-table-request", () => ({
+  useCreateTableRequest: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
+vi.mock("@/features/tables/components/waiting-order-items", () => ({
+  WaitingOrderItems: () => null,
+}));
 vi.mock("@/features/printing/components/bill-print-status-strip", () => ({
   BillPrintStatusStrip: () => null,
 }));

@@ -157,7 +157,7 @@ export function MessagesPageContent() {
           </select>
         </label>
         {options.length > 0 && (
-          <fieldset className="grid gap-1 sm:grid-cols-2">
+          <fieldset className="grid grid-cols-1 gap-1 sm:grid-cols-2">
             <legend className="sr-only">{t("to")}</legend>
             {options.map((option) => (
               <label

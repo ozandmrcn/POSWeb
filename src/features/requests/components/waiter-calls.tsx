@@ -79,7 +79,7 @@ export function WaiterCalls({
           {t("empty")}
         </p>
       )}
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {rows.map((call) => {
           const isMuted = Boolean(
             call.tableId && muted.data?.tableIds.includes(call.tableId),

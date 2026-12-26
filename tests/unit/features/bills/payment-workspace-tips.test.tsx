@@ -123,7 +123,7 @@ describe("PaymentWorkspace tips", () => {
         permissions: ["BILLS_PAYMENT"],
       },
     });
-    mockUseOrderTarget.mockReturnValue({ bill: bill() });
+    mockUseOrderTarget.mockReturnValue({ bill: bill(), isReady: true });
 
     renderWith("en");
     fireEvent.click(screen.getByRole("button", { name: /Add tip/i }));
@@ -146,7 +146,8 @@ describe("PaymentWorkspace tips", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add tip$/i }));
     await waitFor(() =>
       expect(mockAddTip.mutateAsync).toHaveBeenCalledWith(
-        expect.objectContaining({ billId: "bill-1", amountKurus: 500 }),
+        // The keys type lira, like the payment keypad.
+        expect.objectContaining({ billId: "bill-1", amountKurus: 50000 }),
       ),
     );
   });
@@ -161,6 +162,7 @@ describe("PaymentWorkspace tips", () => {
       },
     });
     mockUseOrderTarget.mockReturnValue({
+      isReady: true,
       bill: bill({
         tipTotalKurus: 500,
         tips: [
@@ -183,6 +185,7 @@ describe("PaymentWorkspace tips", () => {
 
   it("voids a tip only with a reason", async () => {
     mockUseOrderTarget.mockReturnValue({
+      isReady: true,
       bill: bill({
         tipTotalKurus: 500,
         tips: [{ id: "tip-1", amountKurus: 500, voidedAt: null }],

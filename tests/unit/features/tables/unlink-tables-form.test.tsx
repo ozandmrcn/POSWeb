@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
 import { HttpResponse, http } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import messages from "../../../../messages/tr.json";
 import { UnlinkTablesForm } from "@/features/tables/components/unlink-tables-form";
 import { server } from "../../api/server";
@@ -41,6 +42,9 @@ const bill = {
   createdAt: "2026-12-25T10:00:00.000Z",
   updatedAt: "2026-12-25T10:00:00.000Z",
 } as unknown as Bill;
+
+beforeAll(() => server.listen());
+afterAll(() => server.close());
 
 describe("UnlinkTablesForm", () => {
   it("does not refetch preview or flash an error after unlinking succeeds", async () => {

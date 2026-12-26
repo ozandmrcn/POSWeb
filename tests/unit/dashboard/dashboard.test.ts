@@ -26,12 +26,11 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("SystemStatusPanel");
     expect(launcher).toContain("indicatorsOnly");
     expect(launcher).toContain('t("launcherTitle")');
-    expect(launcher).toContain('key: "staffWorkspace"');
-    expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
+    expect(launcher).not.toContain('key: "staffWorkspace"');
+    // What an app needs is a permission; only the owner's apps go by role.
+    expect(launcher).toContain('mayUser(me.data, "TABLES_READ")');
     expect(launcher).toContain('app.key === "qrMenus"');
-    expect(launcher).toContain(
-      'role === "OWNER" || role === "CASHIER" || role === "WAITER"',
-    );
+    expect(launcher).toContain('return role === "OWNER";');
     expect(launcher).toContain('key: "settings"');
     expect(launcher).toContain('t("notificationsTitle")');
     expect(launcher).toContain('useTranslations("Notifications")');
@@ -42,7 +41,8 @@ describe("POS operating-system dashboard", () => {
   });
 
   test("keeps preview copy localized and out of the component", () => {
-    expect(launcher).not.toContain("Tables");
+    // Hook names may say "Tables"; copy in quotes or markup may not.
+    expect(launcher).not.toMatch(/["'>]Tables["'<]/);
     expect(launcher).not.toContain("System status");
     expect(en.DashboardOS.systemTitle).not.toBe(tr.DashboardOS.systemTitle);
     expect(en.DashboardOS.apps.tables.title).not.toBe(
