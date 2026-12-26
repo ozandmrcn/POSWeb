@@ -623,7 +623,8 @@
       "businesses": "İşletmeler",
       "subscriptions": "Abonelikler",
       "users": "Kullanıcılar",
-      "design": "Tasarım referansları"
+      "design": "Tasarım referansları",
+      "onlinePayments": "Online ödemeler"
     }
   },
   "AdminOverview": {
@@ -3278,7 +3279,8 @@
       "WAITER": "Garsonlar"
     },
     "openMinutes": "Çağrı açık kalma süresi (dakika)",
-    "save": "Kaydet"
+    "save": "Kaydet",
+    "balances": "Online paralar"
   },
   "TableCodes": {
     "title": "Masa kodları",
@@ -3367,5 +3369,92 @@
     "deleteConfirm": "Kalıcı olarak sil",
     "keep": "Vazgeç",
     "wrongPassword": "Şifre yanlış."
+  },
+  "Balances": {
+    "title": "Online paralar",
+    "adminTitle": "Online ödemeler",
+    "body": "Müşterilerin online ödediği, yapılan kesintiler ve sana gönderilen paralar.",
+    "loadError": "Yüklenemedi.",
+    "saveError": "Olmadı. Değerleri kontrol edip tekrar dene.",
+    "nothing": "Henüz bir şey yok.",
+    "loadMore": "Daha fazla göster",
+    "payments": "Ödemeler",
+    "refunds": "İadeler",
+    "refundRequests": "İade talepleri",
+    "payouts": "Gönderilen paralar",
+    "entries": "Tüm hareketler",
+    "accounts": "Ödeme hesapları",
+    "deductions": "Ödeme ücreti {fee} · Komisyon {commission} · İade {refunded}",
+    "askRefund": "İade et",
+    "amount": "Tutar (₺)",
+    "reason": "Neden",
+    "confirmRefund": "İade talebini gönder",
+    "cancel": "Vazgeç",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "wasRefunded": "İade edilmiş",
+    "wasNotRefunded": "İade edilmemiş",
+    "reversed": "geri alındı",
+    "newAccount": "Yeni ya da yakın zamanda değişmiş hesap",
+    "newAccountWarning": "Bu hesap yeni. Para göndermeden önce sahibiyle doğrula.",
+    "remove": "Kaldır",
+    "kind": "Tür",
+    "value": "IBAN, telefon ya da e-posta",
+    "holderName": "Hesap sahibi",
+    "addAccount": "Hesap ekle",
+    "markSent": "Gönderildi olarak işaretle",
+    "confirmSent": "Evet, bu para gönderildi",
+    "paidOn": "Tarih",
+    "how": "Nasıl",
+    "choose": "Seç…",
+    "note": "Not",
+    "commissionRate": "Komisyon % (şu an {current})",
+    "useDefault": "Varsayılan",
+    "save": "Kaydet",
+    "correction": "Düzeltme (₺, eksi olabilir)",
+    "addCorrection": "Düzeltme ekle",
+    "defaultCommission": "Varsayılan komisyon %",
+    "waitingDays": "Bekleme günü",
+    "businesses": "İşletmeler",
+    "csv": "Bekleyen transferleri indir",
+    "owed": "Ödenecek {payable} · bakiye {balance}",
+    "totals": {
+      "balanceKurus": "Bakiye",
+      "payableKurus": "Gönderilmeye hazır",
+      "waitingKurus": "Bekleyen",
+      "grossKurus": "Müşterilerin ödediği",
+      "providerFeeKurus": "Ödeme kuruluşu ücreti",
+      "commissionKurus": "Komisyon",
+      "refundedKurus": "İade edilen",
+      "paidOutKurus": "Gönderilen",
+      "correctionKurus": "Düzeltmeler"
+    },
+    "kinds": {
+      "IBAN": "IBAN",
+      "PHONE": "Telefon",
+      "EMAIL": "E-posta"
+    },
+    "method": {
+      "ACCOUNT": "Banka transferi",
+      "CASH": "Nakit",
+      "OTHER": "Diğer"
+    },
+    "entry": {
+      "PAYMENT": "Ödeme",
+      "PROVIDER_FEE": "Kuruluş ücreti",
+      "COMMISSION": "Komisyon",
+      "REFUND": "İade",
+      "PAYOUT": "Gönderim",
+      "CORRECTION": "Düzeltme"
+    },
+    "refundStatus": {
+      "REQUESTED": "Talep edildi",
+      "REJECTED": "Reddedildi",
+      "SENDING": "İade ediliyor",
+      "UNKNOWN": "Yönetici bekleniyor",
+      "DONE": "İade edildi",
+      "FAILED": "Başarısız"
+    },
+    "ownerOnly": "Bunu yalnızca işletme sahibi görebilir."
   }
 }

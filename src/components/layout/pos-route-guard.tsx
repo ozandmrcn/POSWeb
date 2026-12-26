@@ -147,6 +147,8 @@ export function isBillingPath(pathname: string) {
   return (
     pathname === "/subscription" ||
     pathname.startsWith("/subscription/") ||
+    // Money owed stays reachable after the subscription ended.
+    pathname === "/balances" ||
     pathname === "/payment" ||
     pathname.startsWith("/payment/")
   );

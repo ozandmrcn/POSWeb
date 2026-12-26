@@ -57,6 +57,11 @@ export function GuestOrderingSettings() {
           {t("kiosks")}
         </Link>
       )}
+      {owner && (
+        <Link href="/balances" className={LINK}>
+          {t("balances")}
+        </Link>
+      )}
     </div>
   );
   if (!owner) return links;

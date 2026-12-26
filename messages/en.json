@@ -623,7 +623,8 @@
       "businesses": "Businesses",
       "subscriptions": "Subscriptions",
       "users": "Users",
-      "design": "Design references"
+      "design": "Design references",
+      "onlinePayments": "Online payments"
     }
   },
   "AdminOverview": {
@@ -3278,7 +3279,8 @@
       "WAITER": "Waiters"
     },
     "openMinutes": "A call stays open (minutes)",
-    "save": "Save"
+    "save": "Save",
+    "balances": "Online money"
   },
   "TableCodes": {
     "title": "Table codes",
@@ -3367,5 +3369,92 @@
     "deleteConfirm": "Delete for good",
     "keep": "Keep my account",
     "wrongPassword": "Wrong password."
+  },
+  "Balances": {
+    "title": "Online money",
+    "adminTitle": "Online payments",
+    "body": "What guests paid online, what was deducted and what was sent to you.",
+    "loadError": "This could not be loaded.",
+    "saveError": "That did not work. Check the values and try again.",
+    "nothing": "Nothing yet.",
+    "loadMore": "Load more",
+    "payments": "Payments",
+    "refunds": "Refunds",
+    "refundRequests": "Refund requests",
+    "payouts": "Sent money",
+    "entries": "All entries",
+    "accounts": "Payout accounts",
+    "deductions": "Payment fee {fee} · Commission {commission} · Refunded {refunded}",
+    "askRefund": "Refund",
+    "amount": "Amount (₺)",
+    "reason": "Reason",
+    "confirmRefund": "Send the refund request",
+    "cancel": "Cancel",
+    "approve": "Approve",
+    "reject": "Reject",
+    "wasRefunded": "It was refunded",
+    "wasNotRefunded": "It was not refunded",
+    "reversed": "reversed",
+    "newAccount": "New or recently changed account",
+    "newAccountWarning": "This account is new. Confirm it with the owner before sending money.",
+    "remove": "Remove",
+    "kind": "Type",
+    "value": "IBAN, phone or e-mail",
+    "holderName": "Account holder",
+    "addAccount": "Add account",
+    "markSent": "Mark as sent",
+    "confirmSent": "Yes, this money was sent",
+    "paidOn": "Date",
+    "how": "How",
+    "choose": "Choose…",
+    "note": "Note",
+    "commissionRate": "Commission % (now {current})",
+    "useDefault": "Default",
+    "save": "Save",
+    "correction": "Correction (₺, may be negative)",
+    "addCorrection": "Add correction",
+    "defaultCommission": "Default commission %",
+    "waitingDays": "Waiting days",
+    "businesses": "Businesses",
+    "csv": "Download pending transfers",
+    "owed": "To pay {payable} · balance {balance}",
+    "totals": {
+      "balanceKurus": "Balance",
+      "payableKurus": "Ready to be sent",
+      "waitingKurus": "Still waiting",
+      "grossKurus": "Guests paid",
+      "providerFeeKurus": "Payment provider fee",
+      "commissionKurus": "Commission",
+      "refundedKurus": "Refunded",
+      "paidOutKurus": "Sent",
+      "correctionKurus": "Corrections"
+    },
+    "kinds": {
+      "IBAN": "IBAN",
+      "PHONE": "Phone",
+      "EMAIL": "E-mail"
+    },
+    "method": {
+      "ACCOUNT": "Bank transfer",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "entry": {
+      "PAYMENT": "Payment",
+      "PROVIDER_FEE": "Provider fee",
+      "COMMISSION": "Commission",
+      "REFUND": "Refund",
+      "PAYOUT": "Sent",
+      "CORRECTION": "Correction"
+    },
+    "refundStatus": {
+      "REQUESTED": "Requested",
+      "REJECTED": "Rejected",
+      "SENDING": "Being refunded",
+      "UNKNOWN": "Waiting for the admin",
+      "DONE": "Refunded",
+      "FAILED": "Failed"
+    },
+    "ownerOnly": "Only the owner can see this."
   }
 }

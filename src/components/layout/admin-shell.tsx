@@ -18,6 +18,7 @@ import {
   Palette,
   ShieldCheck,
   Users,
+  Wallet,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
@@ -29,6 +30,7 @@ const NAV_ITEMS: { key: string; href: string; icon: LucideIcon }[] = [
   { key: "businesses", href: "/admin/businesses", icon: BuildingComplex },
   { key: "subscriptions", href: "/admin/subscriptions", icon: CreditCard },
   { key: "users", href: "/admin/users", icon: Users },
+  { key: "onlinePayments", href: "/admin/online-payments", icon: Wallet },
   { key: "design", href: "/admin/design/tokens", icon: Palette },
 ];
 
