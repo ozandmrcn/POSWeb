@@ -71,7 +71,9 @@ export function useWorkStatus({
       return { ...status, schedule };
     },
     retry: false,
-    refetchInterval: () => msToNextMinute(Date.now()),
+    // A prerender has no clock to read (Cache Components fails the build).
+    refetchInterval: () =>
+      typeof window === "undefined" ? false : msToNextMinute(Date.now()),
   });
 
   const { refetch } = query;
