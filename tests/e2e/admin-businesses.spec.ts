@@ -146,7 +146,9 @@ for (const locale of LOCALES) {
           name: /Subscription administration|Abonelik yönetimi/,
         }),
       ).toBeVisible();
-      await expect(page.getByText("manual").first()).toBeVisible();
+      await expect(
+        page.getByText(/Granted by hand|Elle verildi/).first(),
+      ).toBeVisible();
       await page.getByRole("button", { name: c.loadMoreHistory }).click();
       await expect(page.getByText(c.cancelledStatus).first()).toBeVisible();
       await expectNoHorizontalOverflow(page);

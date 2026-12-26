@@ -23,6 +23,7 @@ import {
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { ONLINE_PAYMENTS_AVAILABLE } from "@/lib/features";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS: { key: string; href: string; icon: LucideIcon }[] = [
@@ -98,6 +99,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     <Icon aria-hidden="true" className="size-6 shrink-0" />
                     <span className="min-w-0 break-words">
                       {t(`nav.${item.key}`)}
+                      {item.key === "onlinePayments" &&
+                        !ONLINE_PAYMENTS_AVAILABLE && (
+                          <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                            {t("soonBadge")}
+                          </span>
+                        )}
                     </span>
                   </Link>
                 </li>
@@ -156,6 +163,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     )}
                   >
                     {t(`nav.${item.key}`)}
+                    {item.key === "onlinePayments" &&
+                      !ONLINE_PAYMENTS_AVAILABLE && (
+                        <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                          {t("soonBadge")}
+                        </span>
+                      )}
                   </Link>
                 </li>
               );

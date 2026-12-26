@@ -625,31 +625,32 @@
       "users": "Users",
       "design": "Design references",
       "onlinePayments": "Online payments"
-    }
+    },
+    "soonBadge": "Soon"
   },
   "AdminOverview": {
     "eyebrow": "Operations overview",
     "title": "Admin command center",
-    "description": "Monitor the businesses known to this page and move directly to the workspace that needs attention.",
+    "description": "See which businesses need attention and open them directly.",
     "viewBusinesses": "Open businesses",
     "loading": "Loading admin overview",
     "errorTitle": "Could not load the admin overview.",
     "retry": "Try again",
     "emptyTitle": "No businesses yet",
-    "emptyDescription": "The backend returned no businesses for this administrator.",
+    "emptyDescription": "Businesses appear here once they sign up.",
     "metricsTitle": "Business metrics",
     "metrics": {
-      "businesses": "Businesses loaded",
-      "loadedWithMore": "More businesses are available",
-      "loadedComplete": "Complete result set",
+      "businesses": "Businesses",
+      "loadedWithMore": "First page; there are more",
+      "loadedComplete": "All of them",
       "active": "Active businesses",
       "attention": "Needs attention",
-      "attentionDetail": "Loaded businesses outside Active",
-      "members": "Members loaded",
-      "membersDetail": "Across loaded businesses"
+      "attentionDetail": "Not active",
+      "members": "Members",
+      "membersDetail": "In these businesses"
     },
     "statusTitle": "Business status",
-    "statusDescription": "Counts are derived from the businesses currently returned by the backend.",
+    "statusDescription": "How many businesses are in each state.",
     "attentionTitle": "Attention queue",
     "attentionDescription": "Open a business to review its lifecycle, members or subscription history.",
     "attentionEmpty": "No loaded businesses need attention.",
@@ -781,7 +782,12 @@
           "title": "End the subscription?",
           "description": "This ends the current subscription without closing the business."
         }
-      }
+      },
+      "sources": {
+        "IYZICO": "Paid by card (iyzico)",
+        "MANUAL": "Granted by hand"
+      },
+      "periodEnd": "Ends"
     },
     "log": {
       "title": "Notification log",
@@ -3478,5 +3484,16 @@
     "denied": "Notifications are blocked in the browser settings.",
     "unavailable": "Notifications are not set up on the server yet.",
     "error": "That did not work. Try again."
+  },
+  "AdminSubscriptions": {
+    "title": "Subscriptions",
+    "subtitle": "Choose a business to see its subscription history and to grant, extend or end access by hand.",
+    "business": "Business",
+    "choose": "Choose a business",
+    "more": "Only the first 100 businesses are listed. Open others from Businesses.",
+    "openBusiness": "Open the business",
+    "emptyTitle": "No business chosen",
+    "loadError": "Businesses could not be loaded.",
+    "retry": "Try again"
   }
 }

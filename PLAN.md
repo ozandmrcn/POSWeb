@@ -3789,3 +3789,8 @@ What a reading of the code showed (not tried in a browser):
   `ONLINE_PAYMENTS_AVAILABLE`): guest pay button disabled, the owner's switch locked, `/balances` and
   `/admin/online-payments` show a notice and read nothing. The backend switch is unchanged.
   Tests: `coming-soon.test.tsx`, `online-payments-soon.spec.ts` (passed, four projects).
+- 2026-12-26, owner request: admin panel brought up to date: a real subscriptions workspace (shared
+  `admin-subscription-panel`), MANAGER in user creation, Turkish dates in the notification log, words
+  instead of subscription codes, plainer overview copy, a "soon" mark on online payments. Unit
+  1105/1105 and the admin e2e (64) pass. `docs/openapi.json` is still at backend 451963d (backend head
+  16ec95f): the MANAGER role is overridden in `types.ts` until it is refreshed.

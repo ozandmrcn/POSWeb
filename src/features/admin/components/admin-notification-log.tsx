@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BellRing } from "lucide-react";
+import { DateInput } from "@/components/date-input";
 import { Button } from "@/components/ui/button";
 import type { NotificationType } from "@/features/notifications/types";
 import type { ApiClient } from "@/lib/api/client";
@@ -61,24 +62,30 @@ export function AdminNotificationLog({
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="block text-sm font-medium">
-          {t("from")}
-          <input
-            type="date"
+        <div>
+          <label htmlFor="admin-log-from" className="block text-sm font-medium">
+            {t("from")}
+          </label>
+          <DateInput
+            id="admin-log-from"
+            label={t("from")}
             value={filters.from}
-            onChange={(event) => set({ from: event.target.value })}
+            onValueChange={(value) => set({ from: value })}
             className={FIELD}
           />
-        </label>
-        <label className="block text-sm font-medium">
-          {t("to")}
-          <input
-            type="date"
+        </div>
+        <div>
+          <label htmlFor="admin-log-to" className="block text-sm font-medium">
+            {t("to")}
+          </label>
+          <DateInput
+            id="admin-log-to"
+            label={t("to")}
             value={filters.to}
-            onChange={(event) => set({ to: event.target.value })}
+            onValueChange={(value) => set({ to: value })}
             className={FIELD}
           />
-        </label>
+        </div>
         <label className="block text-sm font-medium">
           {t("type")}
           <select
