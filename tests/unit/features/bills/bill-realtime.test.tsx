@@ -17,6 +17,7 @@ import { billKeys } from "@/features/bills/keys";
 import { tableKeys } from "@/features/tables/keys";
 import { useBillRealtime } from "@/features/bills/hooks/use-bill-realtime";
 import {
+  connectBillRealtime,
   reconcileBillUpdated,
   type RealtimeSocket,
   type SocketFactory,
@@ -469,5 +470,28 @@ describe("useBillRealtime", () => {
     unmount();
     expect(activeSocket!.disconnectCalls).toBe(callsAfterFailedRefresh);
     expect(getRealtimeStatus()).toBe("disconnected");
+  });
+
+  it("stays away after the gateway blocks the business", () => {
+    const socket = new FakeSocket("token-1");
+    const refreshAccessToken = vi.fn(async () => "token-2");
+    const manager = {
+      getAccessToken: () => "token-1",
+      refreshAccessToken,
+      subscribe: () => () => undefined,
+    } as unknown as SessionManager;
+    const disconnect = connectBillRealtime({
+      businessId: "b1",
+      manager,
+      queryClient: createQueryClient(),
+      origin: "http://test",
+      socketFactory: () => socket as unknown as RealtimeSocket,
+    });
+
+    socket.emitEvent("access.blocked", { reason: "SHIFT_NOT_STARTED" });
+    socket.emitEvent("disconnect", "io server disconnect");
+
+    expect(refreshAccessToken).not.toHaveBeenCalled();
+    disconnect();
   });
 });

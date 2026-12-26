@@ -13,7 +13,7 @@
 "use client";
 
 import { OutsideHoursScreen } from "@/components/layout/outside-hours-screen";
-import { useWorkingHoursWatch } from "@/features/permissions/hooks/use-working-hours-watch";
+import { useWorkStatus } from "@/features/work/hooks/use-work-status";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
@@ -187,7 +187,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
       : null;
 
   // Owners are never limited by working hours.
-  const hours = useWorkingHoursWatch({
+  const work = useWorkStatus({
     businessId: activeBusinessId,
     enabled: signedIn && me.data?.userRole !== "OWNER",
   });
@@ -195,7 +195,10 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
   useBillRealtime({
     businessId: activeBusinessId,
     enabled:
-      Boolean(activeBusinessId) && activeAccess !== "NONE" && !hours.outside,
+      Boolean(activeBusinessId) &&
+      activeAccess !== "NONE" &&
+      !work.outside &&
+      !work.shiftNotStarted,
   });
 
   useEffect(() => {
@@ -256,15 +259,15 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
   }
 
   // The business chooser stays reachable, to switch or sign out.
-  if (hours.outside && !isWorkspaceSetupPath(pathname)) {
+  if (work.outside && !isWorkspaceSetupPath(pathname)) {
     return (
       <OutsideHoursScreen
         businessName={
           typeof me.data.businessName === "string" ? me.data.businessName : null
         }
-        schedule={hours.schedule}
-        checking={hours.checking}
-        onCheck={hours.check}
+        schedule={work.schedule}
+        checking={work.checking}
+        onCheck={work.check}
       />
     );
   }

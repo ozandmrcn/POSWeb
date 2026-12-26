@@ -14,6 +14,7 @@ import { io, type Socket } from "socket.io-client";
 import type { Bill, ListResponse, TableGroup } from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { billKeys } from "./keys";
+import { workKeys } from "@/features/work/keys";
 import { billTableIds } from "./bill-display";
 import { tableKeys } from "@/features/tables/keys";
 import { requestKeys } from "@/features/requests/keys";
@@ -225,9 +226,12 @@ export function connectBillRealtime({
 
   let disposed = false;
   let refreshing = false;
+  // The gateway closed the business to this person; do not come back until
+  // the work status says so and the hook opens a new connection.
+  let blocked = false;
 
   const refreshAndReconnect = async () => {
-    if (disposed || refreshing) {
+    if (disposed || refreshing || blocked) {
       return;
     }
     refreshing = true;
@@ -312,6 +316,16 @@ export function connectBillRealtime({
     void refreshAndReconnect();
   };
 
+  /** Outside working hours, or before the shift was started. */
+  const handleAccessBlocked = () => {
+    if (disposed) return;
+    blocked = true;
+    socket.disconnect();
+    void queryClient.invalidateQueries({
+      queryKey: workKeys.all(businessId),
+    });
+  };
+
   const handleConnect = () => {
     connectionStatus.setStatus("connected");
   };
@@ -325,6 +339,7 @@ export function connectBillRealtime({
   socket.on("order.phase.updated", handleOrderPhase);
   socket.on("printer.status", handlePrinterStatus);
   socket.on("print.job.updated", handlePrintJobUpdated);
+  socket.on("access.blocked", handleAccessBlocked);
   socket.on("connect", handleConnect);
   socket.on("disconnect", handleDisconnect);
   socket.on("connect_error", handleConnectError);
@@ -355,6 +370,7 @@ export function connectBillRealtime({
     socket.off("order.phase.updated", handleOrderPhase);
     socket.off("printer.status", handlePrinterStatus);
     socket.off("print.job.updated", handlePrintJobUpdated);
+    socket.off("access.blocked", handleAccessBlocked);
     socket.off("connect", handleConnect);
     socket.off("disconnect", handleDisconnect);
     socket.off("connect_error", handleConnectError);

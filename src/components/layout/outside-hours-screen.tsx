@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Building2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
-import type { WorkingHoursSchedule } from "@/features/permissions/hooks/use-working-hours-watch";
+import type { WorkingHoursSchedule } from "@/features/work/types";
 import { Link } from "@/i18n/navigation";
 
 export function OutsideHoursScreen({
