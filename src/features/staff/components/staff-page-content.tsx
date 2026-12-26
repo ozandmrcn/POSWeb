@@ -48,6 +48,7 @@ import {
   useReactivateStaffMember,
   useChangeStaffRole,
 } from "../hooks/staff-profile-hooks";
+import { PhoneField } from "./phone-field";
 import { useListRoles } from "../hooks/role-hooks";
 import { InviteShareCard } from "./invite-share-card";
 import { PendingInvitesSection } from "./pending-invites-section";
@@ -143,6 +144,7 @@ export function StaffPageContent() {
       signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
   });
   const createInvite = useCreateStaffInvite({ businessId: activeBusinessId });
+  const [requirePhone, setRequirePhone] = useState(false);
   const deactivate = useDeactivateStaffMember({ businessId: activeBusinessId });
   const reactivate = useReactivateStaffMember({ businessId: activeBusinessId });
   const changeRole = useChangeStaffRole({ businessId: activeBusinessId });
@@ -193,16 +195,17 @@ export function StaffPageContent() {
     setInviteError(null);
     setInviteSuccess(null);
     try {
-      const input =
+      const chosen =
         typeof inviteRole === "string"
           ? { role: inviteRole }
           : {
               role: inviteRole.templateRole,
               customRoleId: inviteRole.customRoleId,
             };
-      const result = await createInvite.mutateAsync(
-        input as CreateStaffInviteRequest,
-      );
+      const result = await createInvite.mutateAsync({
+        ...chosen,
+        ...(requirePhone && { requirePhone: true }),
+      } as CreateStaffInviteRequest);
       setInviteSuccess(result);
       setInviteOpen(false);
     } catch (error) {
@@ -380,6 +383,15 @@ export function StaffPageContent() {
                   </option>
                 ))}
               </select>
+              <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={requirePhone}
+                  onChange={(event) => setRequirePhone(event.target.checked)}
+                  className="size-5"
+                />
+                {t("requirePhone")}
+              </label>
               <button
                 type="button"
                 disabled={createInvite.isPending}
@@ -453,6 +465,12 @@ export function StaffPageContent() {
                     scope="col"
                     className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
                   >
+                    {t("columns.phone")}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.role")}
                   </th>
                   <th
@@ -479,6 +497,7 @@ export function StaffPageContent() {
                 {staff.map((member) => (
                   <StaffRow
                     key={member.id}
+                    businessId={activeBusinessId}
                     member={member}
                     locale={locale}
                     t={t}
@@ -574,6 +593,7 @@ export function StaffPageContent() {
 }
 
 interface StaffRowProps {
+  businessId: string | null;
   member: StaffMember;
   locale: string;
   t: ReturnType<typeof useTranslations<"StaffPage">>;
@@ -592,6 +612,7 @@ interface StaffRowProps {
 }
 
 function StaffRow({
+  businessId,
   member,
   locale,
   t,
@@ -642,6 +663,17 @@ function StaffRow({
           <Mail className="mr-1 hidden size-3.5 md:inline" aria-hidden="true" />
           {member.email}
         </p>
+      </td>
+      <td data-label={t("columns.phone")} className="px-4 py-3 text-sm">
+        {!isOwner && (
+          <PhoneField
+            businessId={businessId}
+            memberId={member.id}
+            name={member.name}
+            phone={member.phone ?? null}
+            editable
+          />
+        )}
       </td>
       <td data-label={t("columns.role")} className="px-4 py-3">
         <select

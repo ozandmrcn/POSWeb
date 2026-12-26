@@ -7,6 +7,7 @@
 
 import { Armchair, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StaffPhonesList } from "./staff-phones-list";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Link } from "@/i18n/navigation";
 import { Banner } from "@/components/banner";
@@ -125,6 +126,8 @@ export function StaffWorkspace() {
             ))}
           </div>
         </section>
+
+        <StaffPhonesList />
 
         <p className="max-w-prose text-sm text-muted-foreground">
           {t("honesty")}

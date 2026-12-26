@@ -194,6 +194,11 @@ export function PendingInvitesSection({
                       {/* A custom role is known by its own name. */}
                       {(invite as { customRoleName?: string | null })
                         .customRoleName ?? roleLabel(invite.role)}
+                      {invite.requirePhone && (
+                        <span className="block text-sm text-muted-foreground">
+                          {t("phoneRequired")}
+                        </span>
+                      )}
                     </td>
                     <td
                       data-label={t("columns.createdBy")}

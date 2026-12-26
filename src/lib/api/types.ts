@@ -464,7 +464,10 @@ export type HourlySales = Omit<Schemas["HourlySalesDto"], "minuteBuckets"> & {
 export type HourlyBucket = Schemas["HourlyBucketDto"];
 export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
-export type StaffMember = WithAllPermissions<Schemas["StaffMemberDto"]>;
+export type StaffMember = WithAllPermissions<Schemas["StaffMemberDto"]> & {
+  /** Sent to the owner with the list (backend Phase 31). */
+  phone?: string | null;
+};
 
 /* ------------------------------------------------------------------ */
 /* Permissions (backend Phase 16, Web PLAN 16.1)                      */
@@ -516,13 +519,24 @@ export type MemberPermissions = WithAllPermissions<
 export type UpdateMemberPermissionsRequest = WithAllPermissions<
   Schemas["UpdateMemberPermissionsRequestDto"]
 >;
-export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
+export type CreateStaffInviteRequest =
+  Schemas["CreateStaffInviteRequestDto"] & { requirePhone?: boolean };
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type StaffInviteCodeRequest = Schemas["StaffInviteCodeRequestDto"];
-export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"];
+export type AcceptStaffInviteRequest = StaffInviteCodeRequest & {
+  phone?: string;
+};
+export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"] & {
+  requirePhone?: boolean;
+};
 export type AcceptStaffInviteResponse = Schemas["AcceptStaffInviteResponseDto"];
-export type PendingStaffInvite = Schemas["PendingStaffInviteDto"];
-export type ListStaffInvitesResponse = Schemas["ListStaffInvitesResponseDto"];
+export type PendingStaffInvite = Schemas["PendingStaffInviteDto"] & {
+  requirePhone?: boolean;
+};
+export type ListStaffInvitesResponse = Omit<
+  Schemas["ListStaffInvitesResponseDto"],
+  "data"
+> & { data: PendingStaffInvite[] };
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
 export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];

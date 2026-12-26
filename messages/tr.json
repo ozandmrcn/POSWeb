@@ -1708,7 +1708,8 @@
       "keepAction": "Daveti koru",
       "cancelling": "İptal ediliyor…",
       "alreadyUsed": "Bu davet zaten kullanılmış. Liste yenilendi.",
-      "cancelFailed": "Davet iptal edilemedi. Lütfen tekrar deneyin."
+      "cancelFailed": "Davet iptal edilemedi. Lütfen tekrar deneyin.",
+      "phoneRequired": "Telefon numarası zorunlu"
     },
     "inviteErrors": {
       "generic": "Personel daveti başarısız oldu.",
@@ -1731,7 +1732,8 @@
       "role": "Rol",
       "status": "Durum",
       "created": "Katılım",
-      "actions": "İşlemler"
+      "actions": "İşlemler",
+      "phone": "Telefon"
     },
     "statuses": {
       "active": "Aktif",
@@ -1755,7 +1757,8 @@
       "deactivateBody": "Bu işletmeye erişimi hemen kapanır. İstediğiniz zaman yeniden etkinleştirebilirsiniz.",
       "reactivateTitle": "{name} etkinleştirilsin mi?",
       "reactivateBody": "Rolüyle birlikte bu işletmeye yeniden erişebilir."
-    }
+    },
+    "requirePhone": "Telefon numarası iste"
   },
   "RolesSection": {
     "loading": "Roller yükleniyor…",
@@ -1835,7 +1838,10 @@
     "accountUnavailable": "Hesabınız yüklenemedi.",
     "retry": "Tekrar dene",
     "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir.",
-    "roleManager": "Müdür"
+    "roleManager": "Müdür",
+    "phoneLabel": "Telefon numarası",
+    "phoneRequired": "Katılmak için telefon numarası gerekli.",
+    "phoneInvalid": "Geçerli bir telefon numarası yaz."
   },
   "InviteScanner": {
     "cameraEyebrow": "Kamera tarayıcı",
@@ -2903,5 +2909,18 @@
     "durationHours": "{hours} sa {minutes} dk",
     "durationMinutes": "{count} dk",
     "durationSeconds": "{count} sn"
+  },
+  "StaffPhones": {
+    "title": "Personel telefonları",
+    "ownTitle": "Telefon numaram",
+    "ownBody": "Yalnızca bu işletme görebilir.",
+    "none": "Numara yok",
+    "edit": "{name} numarasını düzenle",
+    "numberOf": "{name} telefon numarası",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "invalid": "Geçerli bir telefon numarası yaz.",
+    "error": "Numara kaydedilemedi.",
+    "loadError": "Numaralar yüklenemedi."
   }
 }

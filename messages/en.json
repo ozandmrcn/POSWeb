@@ -1708,7 +1708,8 @@
       "keepAction": "Keep invite",
       "cancelling": "Cancelling…",
       "alreadyUsed": "This invite was already used. The list has been refreshed.",
-      "cancelFailed": "Could not cancel the invite. Please try again."
+      "cancelFailed": "Could not cancel the invite. Please try again.",
+      "phoneRequired": "Phone number required"
     },
     "inviteErrors": {
       "generic": "Failed to invite staff member.",
@@ -1731,7 +1732,8 @@
       "role": "Role",
       "status": "Status",
       "created": "Joined",
-      "actions": "Actions"
+      "actions": "Actions",
+      "phone": "Phone"
     },
     "statuses": {
       "active": "Active",
@@ -1755,7 +1757,8 @@
       "deactivateBody": "Their access to this business ends right away. You can reactivate them at any time.",
       "reactivateTitle": "Reactivate {name}?",
       "reactivateBody": "They can access this business again with their role."
-    }
+    },
+    "requirePhone": "Require phone number"
   },
   "RolesSection": {
     "loading": "Loading roles…",
@@ -1835,7 +1838,10 @@
     "accountUnavailable": "Your account could not be loaded.",
     "retry": "Try again",
     "inviteUnusable": "The invite could not be used. The code may be wrong, expired, or already used.",
-    "roleManager": "Manager"
+    "roleManager": "Manager",
+    "phoneLabel": "Phone number",
+    "phoneRequired": "A phone number is required to join.",
+    "phoneInvalid": "Enter a valid phone number."
   },
   "InviteScanner": {
     "cameraEyebrow": "Camera scanner",
@@ -2903,5 +2909,18 @@
     "durationHours": "{hours} h {minutes} min",
     "durationMinutes": "{count} min",
     "durationSeconds": "{count} s"
+  },
+  "StaffPhones": {
+    "title": "Staff phones",
+    "ownTitle": "My phone number",
+    "ownBody": "Only this business can see it.",
+    "none": "No number",
+    "edit": "Edit the number of {name}",
+    "numberOf": "Phone number of {name}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "invalid": "Enter a valid phone number.",
+    "error": "The number could not be saved.",
+    "loadError": "The numbers could not be loaded."
   }
 }

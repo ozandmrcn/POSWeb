@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { OwnPhoneSection } from "@/features/staff/components/own-phone-section";
 import { useState, type FormEvent } from "react";
 import {
   LoaderCircle,
@@ -839,6 +840,8 @@ export function ProfilePageContent() {
             )}
           </section>
         )}
+
+        <OwnPhoneSection />
 
         {/* Selected staff profile detail (OWNER only) */}
         {isOwner && selectedStaffId && selectedStaffProfile.data && (
