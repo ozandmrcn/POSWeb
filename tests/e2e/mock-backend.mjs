@@ -1813,6 +1813,13 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (path === "/v1/work-sessions/settings") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, { timeTrackingEnabled: false });
+    return;
+  }
+
   // Stored notifications (Phase 30): the shared mock starts with none.
   if (path.startsWith("/v1/notifications")) {
     const auth = requireAuth(request, response);

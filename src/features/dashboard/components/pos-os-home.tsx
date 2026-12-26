@@ -42,6 +42,7 @@ import { useDismissNotification } from "@/features/notifications/hooks/use-dismi
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
 import { useReadNotifications } from "@/features/notifications/hooks/use-read-notifications";
 import { NotificationRow } from "@/features/requests/components/notification-row";
+import { WorkCard } from "@/features/work/components/work-card";
 import { usePageSwipe } from "@/features/dashboard/use-page-swipe";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import {
@@ -447,6 +448,7 @@ export function PosOsHome() {
             </div>
           </div>
         </header>
+        <WorkCard />
         <div className="grid grid-cols-1 min-w-0 flex-1 gap-5 md:min-h-0 md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] md:max-lg:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <section
             aria-labelledby="pos-apps-title"

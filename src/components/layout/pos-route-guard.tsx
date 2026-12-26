@@ -12,6 +12,8 @@
  */
 "use client";
 
+import { StartWorkScreen } from "@/features/work/components/start-work-screen";
+import { EndWorkButton } from "@/features/work/components/work-buttons";
 import { OutsideHoursScreen } from "@/components/layout/outside-hours-screen";
 import { useWorkStatus } from "@/features/work/hooks/use-work-status";
 import type { ReactNode } from "react";
@@ -269,6 +271,26 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
         schedule={work.schedule}
         checking={work.checking}
         onCheck={work.check}
+      >
+        {work.status?.current && activeBusinessId && (
+          <EndWorkButton businessId={activeBusinessId} />
+        )}
+      </OutsideHoursScreen>
+    );
+  }
+
+  // With the work counter on, the business opens only after "Start work".
+  if (
+    work.shiftNotStarted &&
+    activeBusinessId &&
+    !isWorkspaceSetupPath(pathname)
+  ) {
+    return (
+      <StartWorkScreen
+        businessId={activeBusinessId}
+        businessName={
+          typeof me.data.businessName === "string" ? me.data.businessName : null
+        }
       />
     );
   }

@@ -4,6 +4,7 @@
  */
 "use client";
 
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Building2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,14 @@ export function OutsideHoursScreen({
   schedule,
   checking,
   onCheck,
+  children,
 }: {
   businessName: string | null;
   schedule: WorkingHoursSchedule | null;
   checking: boolean;
   onCheck: () => void;
+  /** "End work", while a shift is still open. */
+  children?: ReactNode;
 }) {
   const t = useTranslations("OutsideHours");
 
@@ -41,6 +45,7 @@ export function OutsideHoursScreen({
             {t("hours", { start: schedule.startTime, end: schedule.endTime })}
           </p>
         )}
+        {children}
         <Link
           href="/signed-in"
           className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
