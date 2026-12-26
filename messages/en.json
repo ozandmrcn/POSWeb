@@ -771,6 +771,25 @@
           "description": "This ends the current subscription without closing the business."
         }
       }
+    },
+    "log": {
+      "title": "Notification log",
+      "description": "Kept for 90 days, also after a person removed them.",
+      "from": "From",
+      "to": "To",
+      "type": "Type",
+      "allTypes": "All types",
+      "types": {
+        "ORDER_NEW": "New order",
+        "ORDER_PHASE": "Order stage",
+        "TABLE_REQUEST": "Request",
+        "MESSAGE": "Staff message"
+      },
+      "loading": "Loading the log…",
+      "error": "The log could not be loaded.",
+      "empty": "No notifications for these filters.",
+      "receipts": "Read: {read}, removed: {removed}",
+      "loadMore": "Load more"
     }
   },
   "Placeholder": {
@@ -2808,5 +2827,37 @@
     "description": "Off: orders of staff who cannot handle requests wait for approval.",
     "ownerOnly": "Only the owner changes this.",
     "error": "The setting could not be saved."
+  },
+  "Notifications": {
+    "message": "Message",
+    "numberedTable": "Table {name}",
+    "table": "Table",
+    "sale": "Counter sale",
+    "newOrder": "New order",
+    "orderChanged": "Order updated",
+    "phase": {
+      "OPEN_ORDER": "Order waiting",
+      "PREPARING": "Order being prepared",
+      "READY": "Order ready",
+      "SERVED": "Order served"
+    },
+    "request": {
+      "PENDING": "New request",
+      "ACCEPTED": "Request accepted",
+      "COMPLETED": "Request completed",
+      "REJECTED": "Request rejected",
+      "CANCELLED": "Request cancelled",
+      "EXPIRED": "Request timed out"
+    },
+    "call": {
+      "ORDER": "Guest wants to order",
+      "BILL": "Guest asks for the bill",
+      "OTHER": "Guest calls the waiter",
+      "expired": "Nobody answered the call"
+    },
+    "readAll": "Mark all read",
+    "loadMore": "Load more",
+    "error": "Notifications could not be loaded.",
+    "dismissError": "The notification could not be removed."
   }
 }

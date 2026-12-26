@@ -9,7 +9,6 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { rememberOwnOrderPhase } from "@/features/requests/notifications";
 import type { Bill, ListResponse } from "@/lib/api/types";
 import { createIdempotencyKey } from "@/lib/api/client";
 import {
@@ -46,8 +45,6 @@ export function updateBillOrderPhaseMutationOptions(
       idempotencyKey,
     }: UpdateBillOrderPhaseInput) => {
       const key = idempotencyKey ?? createIdempotencyKey();
-      // Before sending: the broadcast can arrive ahead of the response.
-      rememberOwnOrderPhase(billId, Number(version) + 1);
       return manager.withSessionRetry(
         () =>
           client.patch<Bill>(

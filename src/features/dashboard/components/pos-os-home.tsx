@@ -37,14 +37,11 @@ import { mayUser } from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
 import { PrinterStatusIndicator } from "@/features/printing/components/printer-status-indicator";
-import {
-  dismissDashboardNotification,
-  getDashboardNotifications,
-  subscribeDashboardNotifications,
-} from "@/features/requests/notifications";
+import { describeNotification } from "@/features/notifications/describe";
+import { useDismissNotification } from "@/features/notifications/hooks/use-dismiss-notification";
+import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useReadNotifications } from "@/features/notifications/hooks/use-read-notifications";
 import { NotificationRow } from "@/features/requests/components/notification-row";
-import { orderListPath } from "@/features/orders/get-order-detail-path";
-import { isTableNumber } from "@/features/orders/table-title";
 import { usePageSwipe } from "@/features/dashboard/use-page-swipe";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import {
@@ -191,36 +188,46 @@ export function PosOsHome() {
   });
   const launcherAreaRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [dashboardNotifications, setDashboardNotifications] = useState(
-    getDashboardNotifications,
-  );
+  const activeBusinessId =
+    typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const notifications = useNotifications({
+    businessId: activeBusinessId,
+    enabled: sessionState.status === "signed-in",
+  });
+  const readNotifications = useReadNotifications({
+    businessId: activeBusinessId,
+  });
+  const dismissNotification = useDismissNotification({
+    businessId: activeBusinessId,
+  });
+  /* A refused dismiss brings the card back: its key changes with the count. */
+  const [failedDismissals, setFailedDismissals] = useState<
+    Record<string, number>
+  >({});
+  const records = notifications.data?.data ?? [];
   const tables = useListTables({
-    businessId:
-      typeof me.data?.businessId === "string" ? me.data.businessId : null,
+    businessId: activeBusinessId,
     enabled:
-      dashboardNotifications.some((item) => item.order?.tableId) &&
+      records.some((record) => record.tableId) &&
       mayUser(me.data, "TABLES_READ"),
     limit: "all",
   });
   const tableNames = new Map(
     (tables.data?.data ?? []).map((table) => [table.id, table.name]),
   );
+  const tNotice = useTranslations("Notifications");
 
   useEffect(() => {
     const update = () => setNow(new Date());
     const frame = window.requestAnimationFrame(() =>
       setLocalSettings(readLocalLauncherSettings()),
     );
-    const unsubscribe = subscribeDashboardNotifications(() => {
-      setDashboardNotifications(getDashboardNotifications());
-    });
     const firstUpdate = window.setTimeout(update, 0);
     const timer = window.setInterval(update, 30_000);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(firstUpdate);
       window.clearInterval(timer);
-      unsubscribe();
     };
   }, []);
 
@@ -293,14 +300,6 @@ export function PosOsHome() {
     typeof me.data?.userName === "string" ? me.data.userName : null;
   const businessName =
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
-  const businessId =
-    typeof me.data?.businessId === "string" ? me.data.businessId : null;
-  // The store outlives a workspace switch and roles differ per business.
-  const ownNotifications = dashboardNotifications.filter(
-    (notification) =>
-      (!notification.businessId || notification.businessId === businessId) &&
-      (!notification.order || mayUser(me.data, "ORDERS_READ")),
-  );
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
     if (app.key === "tables") return mayUser(me.data, "TABLES_READ");
@@ -324,26 +323,40 @@ export function PosOsHome() {
     (_, index) => visibleApps.slice(index * pageSize, (index + 1) * pageSize),
   );
   const pageCount = Math.max(appPages.length, 1);
-  const notificationItems = ownNotifications.map((notification) => {
-    const order = notification.order;
-    if (!order)
-      return {
-        id: notification.id,
-        title: t(`notifications.${notification.kind}.title`),
-        body: t(`notifications.${notification.kind}.body`),
-      };
-    const name = order.tableId
-      ? (tableNames.get(order.tableId) ?? t("notifications.order.table"))
-      : t("notifications.order.sale");
-    return {
-      id: notification.id,
-      title: t(`notifications.order.phase.${order.phase}`),
-      body: isTableNumber(name)
-        ? t("notifications.order.numberedTable", { name })
-        : name,
-      href: orderListPath(order.billId),
-    };
-  });
+  const notificationItems = records.map((record) => ({
+    id: record.id,
+    key: `${record.id}:${failedDismissals[record.id] ?? 0}`,
+    unread: !record.readAt,
+    ...describeNotification(
+      record,
+      tNotice,
+      record.tableId ? (tableNames.get(record.tableId) ?? null) : null,
+    ),
+  }));
+  const railActions = {
+    onDismiss: (id: string) =>
+      dismissNotification.mutate(id, {
+        onError: () =>
+          setFailedDismissals((current) => ({
+            ...current,
+            [id]: (current[id] ?? 0) + 1,
+          })),
+      }),
+    onOpen: (id: string) => readNotifications.mutate({ ids: [id] }),
+    onReadAll: notifications.data?.unreadCount
+      ? () => readNotifications.mutate({ all: true })
+      : undefined,
+    onMore: notifications.hasNextPage
+      ? () => void notifications.fetchNextPage()
+      : undefined,
+    readAllLabel: tNotice("readAll"),
+    moreLabel: tNotice("loadMore"),
+    errorText: notifications.isError
+      ? tNotice("error")
+      : dismissNotification.isError
+        ? tNotice("dismissError")
+        : null,
+  };
 
   const displayPage = Math.min(currentPage, pageCount - 1);
 
@@ -486,6 +499,7 @@ export function PosOsHome() {
                 items={notificationItems}
                 title={t("notificationsTitle")}
                 dismissLabel={t("notifications.dismiss")}
+                {...railActions}
                 emptyLabel={t("notifications.empty")}
                 mobile
               />
@@ -496,6 +510,7 @@ export function PosOsHome() {
               items={notificationItems}
               title={t("notificationsTitle")}
               dismissLabel={t("notifications.dismiss")}
+              {...railActions}
               emptyLabel={t("notifications.empty")}
             />
           </aside>
@@ -511,12 +526,33 @@ function NotificationRail({
   dismissLabel,
   emptyLabel,
   mobile = false,
+  onDismiss,
+  onOpen,
+  onReadAll,
+  onMore,
+  readAllLabel,
+  moreLabel,
+  errorText,
 }: {
-  items: { id: string; title: string; body: string; href?: string }[];
+  items: {
+    id: string;
+    key: string;
+    title: string;
+    body: string;
+    href?: string;
+    unread: boolean;
+  }[];
   title: string;
   dismissLabel: string;
   emptyLabel: string;
   mobile?: boolean;
+  onDismiss: (id: string) => void;
+  onOpen: (id: string) => void;
+  onReadAll?: () => void;
+  onMore?: () => void;
+  readAllLabel: string;
+  moreLabel: string;
+  errorText: string | null;
 }) {
   return (
     <section
@@ -527,8 +563,23 @@ function NotificationRail({
         <h2 id="notifications-title" className="text-xl font-semibold">
           {title}
         </h2>
-        <BellRing aria-hidden="true" className="size-5 text-primary" />
+        {onReadAll ? (
+          <button
+            type="button"
+            onClick={onReadAll}
+            className="min-h-11 rounded-xl px-3 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {readAllLabel}
+          </button>
+        ) : (
+          <BellRing aria-hidden="true" className="size-5 text-primary" />
+        )}
       </div>
+      {errorText && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {errorText}
+        </p>
+      )}
       <div
         className={cn(
           "mt-3 space-y-2",
@@ -545,14 +596,24 @@ function NotificationRail({
         )}
         {items.map((item) => (
           <NotificationRow
-            key={item.id}
+            key={item.key}
             item={item}
             animated
             dismissible
             dismissLabel={dismissLabel}
-            onDismiss={dismissDashboardNotification}
+            onDismiss={onDismiss}
+            onOpen={onOpen}
           />
         ))}
+        {onMore && (
+          <button
+            type="button"
+            onClick={onMore}
+            className="min-h-11 w-full rounded-2xl border text-base font-medium focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {moreLabel}
+          </button>
+        )}
       </div>
     </section>
   );

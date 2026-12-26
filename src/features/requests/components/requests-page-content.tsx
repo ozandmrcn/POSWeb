@@ -30,7 +30,8 @@ import { useCancelTableRequest } from "../hooks/use-cancel-table-request";
 import { useCompleteTableRequest } from "../hooks/use-complete-table-request";
 import { useListTableRequests } from "../hooks/use-list-table-requests";
 import { useRejectTableRequest } from "../hooks/use-reject-table-request";
-import { markTableRequestsRead } from "../notifications";
+import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useReadNotifications } from "@/features/notifications/hooks/use-read-notifications";
 import { requestErrorKey } from "../request-errors";
 import type {
   TableRequest,
@@ -73,9 +74,16 @@ export function RequestsPageContent() {
     null,
   );
 
+  // Opening the queue reads its notices.
+  const notifications = useNotifications({ businessId, enabled });
+  const { mutate: markRead } = useReadNotifications({ businessId });
+  const unreadIds = (notifications.data?.data ?? [])
+    .filter((row) => row.type === "TABLE_REQUEST" && !row.readAt)
+    .map((row) => row.id)
+    .join();
   useEffect(() => {
-    markTableRequestsRead();
-  }, []);
+    if (unreadIds) markRead({ ids: unreadIds.split(",") });
+  }, [markRead, unreadIds]);
 
   const tables = useListTables({
     businessId,

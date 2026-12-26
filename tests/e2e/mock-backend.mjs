@@ -1813,6 +1813,18 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Stored notifications (Phase 30): the shared mock starts with none.
+  if (path.startsWith("/v1/notifications")) {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+      unreadCount: 0,
+    });
+    return;
+  }
+
   // Order approval (Phase 29) and the work counter (Phases 36 and 37): both
   // off by default, so the other specs keep their behavior.
   if (path === "/v1/order-settings") {

@@ -24,8 +24,16 @@ export function NotificationRow({
   dismissible,
   dismissLabel,
   onDismiss,
+  onOpen,
 }: {
-  item: { id: string; title: string; body: string; href?: string };
+  item: {
+    id: string;
+    title: string;
+    body: string;
+    href?: string;
+    unread?: boolean;
+  };
+  onOpen?: (id: string) => void;
   /** A real notification slides in; the preview ones do not move. */
   animated: boolean;
   dismissible: boolean;
@@ -82,9 +90,20 @@ export function NotificationRow({
   const armed = offset > DISMISS_DISTANCE;
   const content = (
     <>
-      <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
+      <span
+        data-unread={item.unread || undefined}
+        className={cn(
+          "mt-1 size-2 shrink-0 rounded-full",
+          item.unread ? "bg-primary" : "bg-transparent",
+        )}
+      />
       <span className="block min-w-0">
-        <span className="block truncate text-sm font-semibold">
+        <span
+          className={cn(
+            "block truncate text-sm",
+            item.unread ? "font-semibold" : "font-normal",
+          )}
+        >
           {item.title}
         </span>
         <span className="mt-1 block text-xs text-muted-foreground">
@@ -122,6 +141,9 @@ export function NotificationRow({
         )}
         <div
           role="status"
+          onClick={() => {
+            if (item.unread) onOpen?.(item.id);
+          }}
           onPointerDown={start}
           onPointerMove={move}
           onPointerUp={end}
@@ -148,11 +170,7 @@ export function NotificationRow({
           <div
             className={cn(
               "flex min-w-0 items-start gap-3 rounded-2xl p-3",
-              item.id === "one"
-                ? "bg-primary/10"
-                : item.id === "two"
-                  ? "bg-accent/70"
-                  : "bg-secondary/70",
+              item.unread ? "bg-primary/10" : "bg-secondary/70",
             )}
           >
             {item.href ? (

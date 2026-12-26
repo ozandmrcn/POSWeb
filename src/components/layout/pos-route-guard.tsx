@@ -194,6 +194,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
 
   useBillRealtime({
     businessId: activeBusinessId,
+    userId: me.data?.userId ?? null,
     enabled:
       Boolean(activeBusinessId) &&
       activeAccess !== "NONE" &&

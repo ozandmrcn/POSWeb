@@ -11,7 +11,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { getDashboardNotifications } from "@/features/requests/notifications";
+import { notificationKeys } from "@/features/notifications/keys";
 import type { Bill, ListResponse } from "@/lib/api/types";
 import { billKeys } from "@/features/bills/keys";
 import { tableKeys } from "@/features/tables/keys";
@@ -332,22 +332,23 @@ describe("linked tables", () => {
     act(() => socket.emitEvent("tables.reordered", { tableIds: tables }));
     expect(isStale()).toBe(true);
 
+    queryClient.setQueryData(notificationKeys.list(BUSINESS_ID), {
+      pages: [],
+    });
     act(() =>
-      socket.emitEvent("order.phase.updated", {
-        billId: "bill-ready",
-        tableId: "table-1",
-        orderPhase: "READY",
-        version: 5,
+      socket.emitEvent("notification.created", {
+        id: "notification-1",
+        actorUserId: null,
       }),
     );
-    expect(getDashboardNotifications()[0]).toMatchObject({
-      businessId: BUSINESS_ID,
-      order: { billId: "bill-ready", phase: "READY" },
-    });
+    expect(
+      queryClient.getQueryState(notificationKeys.list(BUSINESS_ID))
+        ?.isInvalidated,
+    ).toBe(true);
 
     unmount();
     for (const event of [
-      "order.phase.updated",
+      "notification.created",
       "table-group.updated",
       "table-group.dissolved",
       "tables.reordered",

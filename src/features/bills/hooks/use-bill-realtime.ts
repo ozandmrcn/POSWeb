@@ -23,6 +23,7 @@ export interface UseBillRealtimeOptions {
   manager?: SessionManager;
   origin?: string;
   socketFactory?: SocketFactory;
+  userId?: string | null;
 }
 
 export function useBillRealtime({
@@ -31,6 +32,7 @@ export function useBillRealtime({
   manager = defaultSession,
   origin,
   socketFactory,
+  userId = null,
 }: UseBillRealtimeOptions): void {
   const queryClient = useQueryClient();
   const sessionState = useSessionState(manager);
@@ -46,6 +48,7 @@ export function useBillRealtime({
       queryClient,
       origin,
       socketFactory,
+      userId,
     });
   }, [
     businessId,
@@ -55,5 +58,6 @@ export function useBillRealtime({
     queryClient,
     signedIn,
     socketFactory,
+    userId,
   ]);
 }

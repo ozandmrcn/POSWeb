@@ -34,7 +34,7 @@ describe("POS operating-system dashboard", () => {
     );
     expect(launcher).toContain('key: "settings"');
     expect(launcher).toContain('t("notificationsTitle")');
-    expect(launcher).toContain("notifications.${item}.title");
+    expect(launcher).toContain('useTranslations("Notifications")');
     expect(launcher).not.toContain("notificationsEyebrow");
     expect(launcher).not.toContain("QuickAccessDialog");
     expect(launcher).not.toContain("quickAccess");
@@ -101,7 +101,7 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).not.toContain("mobileAppPages");
     expect(launcher).toContain("LauncherPager");
     expect(launcher).toContain("overflow-y-auto pr-1");
-    expect(launcher).toContain("dismissDashboardNotification");
+    expect(launcher).toContain("useDismissNotification");
     expect(launcher).toContain("launcherPreviousPage");
     expect(launcher).toContain("launcherNextPage");
     expect(launcher).toContain("function NotificationRail");

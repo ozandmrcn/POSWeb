@@ -4652,6 +4652,21 @@ export const handlers = [
     },
   ),
 
+  http.get("http://localhost:3000/v1/notifications", () =>
+    HttpResponse.json({
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+      unreadCount: 0,
+    }),
+  ),
+  http.get(
+    "http://localhost:3000/v1/admin/businesses/:businessId/notifications",
+    () =>
+      HttpResponse.json({
+        data: [],
+        meta: { nextCursor: null, hasMore: false },
+      }),
+  ),
   http.get("http://localhost:3000/v1/order-settings", () =>
     HttpResponse.json({ autoAcceptOrders: true, updatedAt: null }),
   ),

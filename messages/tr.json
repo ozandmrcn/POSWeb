@@ -771,6 +771,25 @@
           "description": "İşletme kapanmadan mevcut abonelik sonlandırılır."
         }
       }
+    },
+    "log": {
+      "title": "Bildirim kayıtları",
+      "description": "Kişiler silse bile 90 gün saklanır.",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "type": "Tür",
+      "allTypes": "Tüm türler",
+      "types": {
+        "ORDER_NEW": "Yeni sipariş",
+        "ORDER_PHASE": "Sipariş aşaması",
+        "TABLE_REQUEST": "İstek",
+        "MESSAGE": "Personel mesajı"
+      },
+      "loading": "Kayıtlar yükleniyor…",
+      "error": "Kayıtlar yüklenemedi.",
+      "empty": "Bu filtrelerle bildirim yok.",
+      "receipts": "Okuyan: {read}, silen: {removed}",
+      "loadMore": "Daha fazla göster"
     }
   },
   "Placeholder": {
@@ -2808,5 +2827,37 @@
     "description": "Kapalıyken istekleri yönetemeyen personelin siparişi onay bekler.",
     "ownerOnly": "Bunu yalnızca işletme sahibi değiştirir.",
     "error": "Ayar kaydedilemedi."
+  },
+  "Notifications": {
+    "message": "Mesaj",
+    "numberedTable": "Masa {name}",
+    "table": "Masa",
+    "sale": "Tezgâh satışı",
+    "newOrder": "Yeni sipariş",
+    "orderChanged": "Sipariş güncellendi",
+    "phase": {
+      "OPEN_ORDER": "Sipariş bekliyor",
+      "PREPARING": "Sipariş hazırlanıyor",
+      "READY": "Sipariş hazır",
+      "SERVED": "Sipariş servis edildi"
+    },
+    "request": {
+      "PENDING": "Yeni istek",
+      "ACCEPTED": "İstek kabul edildi",
+      "COMPLETED": "İstek tamamlandı",
+      "REJECTED": "İstek reddedildi",
+      "CANCELLED": "İstek iptal edildi",
+      "EXPIRED": "İsteğin süresi doldu"
+    },
+    "call": {
+      "ORDER": "Müşteri sipariş vermek istiyor",
+      "BILL": "Müşteri hesap istiyor",
+      "OTHER": "Müşteri garson çağırıyor",
+      "expired": "Çağrıya kimse bakmadı"
+    },
+    "readAll": "Tümünü okundu yap",
+    "loadMore": "Daha fazla göster",
+    "error": "Bildirimler yüklenemedi.",
+    "dismissError": "Bildirim kaldırılamadı."
   }
 }
