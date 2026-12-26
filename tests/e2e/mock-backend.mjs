@@ -3307,6 +3307,17 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (
+    /^\/v1\/admin\/businesses\/[^/]+\/notifications$/.test(path) &&
+    request.method === "GET"
+  ) {
+    sendJson(response, 200, {
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+    });
+    return;
+  }
+
   if (path.startsWith("/v1/admin/businesses/") && request.method === "GET") {
     const authHeader = String(request.headers.authorization ?? "");
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";

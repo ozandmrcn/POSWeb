@@ -188,9 +188,9 @@ describe("AdminOverviewPageContent", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Businesses loaded")).toBeTruthy();
+      expect(screen.getByText("First page; there are more")).toBeTruthy();
     });
-    expect(screen.getByText("Businesses loaded")).toBeTruthy();
+    expect(screen.getByText("First page; there are more")).toBeTruthy();
     expect(screen.getByText("Attention queue")).toBeTruthy();
     expect(screen.getAllByText("Roast House").length).toBeGreaterThan(0);
   });
@@ -205,9 +205,9 @@ describe("AdminOverviewPageContent", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Daha fazla işletme var")).toBeTruthy();
+      expect(screen.getByText("İlk sayfa; daha fazlası var")).toBeTruthy();
     });
-    expect(screen.getByText("Daha fazla işletme var")).toBeTruthy();
+    expect(screen.getByText("İlk sayfa; daha fazlası var")).toBeTruthy();
     expect(
       screen.getByText(/Bu özet ilk işletme sayfasını gösterir/),
     ).toBeTruthy();
@@ -238,7 +238,7 @@ describe("AdminBusinessDetailContent", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "Load more history" }),
     );
-    expect(await screen.findByText(/manual .*Cancelled/)).toBeTruthy();
+    expect(await screen.findByText(/Granted by hand .*Cancelled/)).toBeTruthy();
   });
 
   it("renders 404 banner when business is not found", async () => {

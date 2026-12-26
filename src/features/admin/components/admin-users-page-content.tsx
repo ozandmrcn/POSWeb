@@ -31,7 +31,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@/i18n/navigation";
 import type { ApiClient } from "@/lib/api/client";
-import type { AdminBusinessMember } from "@/lib/api/types";
+import type {
+  AdminBusinessMember,
+  AdminCreateUserRequest,
+} from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { useAdminBusiness } from "../hooks/use-admin-business";
 import { useAdminBusinesses } from "../hooks/use-admin-businesses";
@@ -48,7 +51,7 @@ export function AdminUsersPageContent({
   manager?: SessionManager;
 }) {
   const t = useTranslations("AdminUsers");
-  const businessesQuery = useAdminBusinesses({ client, manager, limit: 20 });
+  const businessesQuery = useAdminBusinesses({ client, manager, limit: 100 });
   const [selectedBusinessId, setSelectedBusinessId] = useState<string>("");
   const selectedBusiness =
     businessesQuery.data?.data.find(
@@ -66,7 +69,8 @@ export function AdminUsersPageContent({
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
-  const [userRole, setUserRole] = useState<"CASHIER" | "WAITER">("CASHIER");
+  const [userRole, setUserRole] =
+    useState<AdminCreateUserRequest["role"]>("CASHIER");
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState<string | null>(
@@ -408,10 +412,13 @@ export function AdminUsersPageContent({
                   id="admin-users-role"
                   value={userRole}
                   onChange={(event) =>
-                    setUserRole(event.target.value as "CASHIER" | "WAITER")
+                    setUserRole(
+                      event.target.value as AdminCreateUserRequest["role"],
+                    )
                   }
                   className="h-11 rounded-lg border bg-background px-3"
                 >
+                  <option value="MANAGER">{t("roles.MANAGER")}</option>
                   <option value="CASHIER">{t("roles.CASHIER")}</option>
                   <option value="WAITER">{t("roles.WAITER")}</option>
                 </select>

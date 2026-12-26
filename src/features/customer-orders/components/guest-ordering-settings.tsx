@@ -13,6 +13,7 @@ import { mayUser } from "@/features/permissions/may-user";
 import { useListQrMenus } from "@/features/qr-menus/hooks/use-list-qr-menus";
 import { useListRoles } from "@/features/staff/hooks/role-hooks";
 import { Link } from "@/i18n/navigation";
+import { ONLINE_PAYMENTS_AVAILABLE } from "@/lib/features";
 import { useSessionState } from "@/lib/session/use-session-state";
 import {
   CALL_ROLES,
@@ -57,11 +58,16 @@ export function GuestOrderingSettings() {
           {t("kiosks")}
         </Link>
       )}
-      {owner && (
-        <Link href="/balances" className={LINK}>
-          {t("balances")}
-        </Link>
-      )}
+      {owner &&
+        (ONLINE_PAYMENTS_AVAILABLE ? (
+          <Link href="/balances" className={LINK}>
+            {t("balances")}
+          </Link>
+        ) : (
+          <span className={`${LINK} border-dashed text-muted-foreground`}>
+            {t("balances")} · {t("soon")}
+          </span>
+        ))}
     </div>
   );
   if (!owner) return links;
@@ -140,10 +146,14 @@ export function GuestOrderingSettings() {
             }
           />
           <SettingSwitch
-            label={t("online")}
+            label={
+              ONLINE_PAYMENTS_AVAILABLE
+                ? t("online")
+                : `${t("online")} · ${t("soon")}`
+            }
             description={t("onlineHint")}
-            checked={data.onlinePayments}
-            disabled={!writable}
+            checked={ONLINE_PAYMENTS_AVAILABLE && data.onlinePayments}
+            disabled={!writable || !ONLINE_PAYMENTS_AVAILABLE}
             onChange={(value) => patchOrders({ onlinePayments: value })}
           />
         </>

@@ -625,31 +625,32 @@
       "users": "Kullanıcılar",
       "design": "Tasarım referansları",
       "onlinePayments": "Online ödemeler"
-    }
+    },
+    "soonBadge": "Yakında"
   },
   "AdminOverview": {
     "eyebrow": "Operasyon özeti",
     "title": "Yönetim kontrol merkezi",
-    "description": "Bu sayfada bilinen işletmeleri izleyin ve ilgilenilmesi gereken çalışma alanına doğrudan geçin.",
+    "description": "İlgi bekleyen işletmeleri görün ve doğrudan açın.",
     "viewBusinesses": "İşletmeleri aç",
     "loading": "Yönetim özeti yükleniyor",
     "errorTitle": "Yönetim özeti yüklenemedi.",
     "retry": "Tekrar dene",
     "emptyTitle": "Henüz işletme yok",
-    "emptyDescription": "Backend bu yönetici için herhangi bir işletme döndürmedi.",
+    "emptyDescription": "İşletmeler kayıt oldukça burada görünür.",
     "metricsTitle": "İşletme metrikleri",
     "metrics": {
-      "businesses": "Yüklenen işletmeler",
-      "loadedWithMore": "Daha fazla işletme var",
-      "loadedComplete": "Sonuç kümesinin tamamı",
+      "businesses": "İşletmeler",
+      "loadedWithMore": "İlk sayfa; daha fazlası var",
+      "loadedComplete": "Tamamı",
       "active": "Aktif işletmeler",
       "attention": "İlgi gerekenler",
-      "attentionDetail": "Aktif dışındaki yüklenen işletmeler",
-      "members": "Yüklenen üyeler",
-      "membersDetail": "Yüklenen işletmeler genelinde"
+      "attentionDetail": "Aktif olmayanlar",
+      "members": "Üyeler",
+      "membersDetail": "Bu işletmelerdeki toplam"
     },
     "statusTitle": "İşletme durumu",
-    "statusDescription": "Sayılar backend tarafından döndürülen işletmelerden türetilir.",
+    "statusDescription": "Her durumda kaç işletme olduğu.",
     "attentionTitle": "İlgi kuyruğu",
     "attentionDescription": "Yaşam döngüsünü, üyeleri veya abonelik geçmişini incelemek için işletmeyi açın.",
     "attentionEmpty": "Yüklenen işletmeler arasında ilgi gerektiren yok.",
@@ -781,7 +782,12 @@
           "title": "Abonelik sonlandırılsın mı?",
           "description": "İşletme kapanmadan mevcut abonelik sonlandırılır."
         }
-      }
+      },
+      "sources": {
+        "IYZICO": "Kartla ödendi (iyzico)",
+        "MANUAL": "Elle verildi"
+      },
+      "periodEnd": "Bitiş"
     },
     "log": {
       "title": "Bildirim kayıtları",
@@ -3220,7 +3226,8 @@
         "identityNumber": "Kimlik numarası",
         "address": "Adres",
         "city": "Şehir"
-      }
+      },
+      "onlineSoon": "Online ödeme pek yakında"
     },
     "errors": {
       "ORDERING_DISABLED": "Masadan sipariş şu an kapalı.",
@@ -3290,7 +3297,8 @@
     },
     "openMinutes": "Çağrı açık kalma süresi (dakika)",
     "save": "Kaydet",
-    "balances": "Online paralar"
+    "balances": "Online paralar",
+    "soon": "Pek yakında"
   },
   "TableCodes": {
     "title": "Masa kodları",
@@ -3465,7 +3473,9 @@
       "DONE": "İade edildi",
       "FAILED": "Başarısız"
     },
-    "ownerOnly": "Bunu yalnızca işletme sahibi görebilir."
+    "ownerOnly": "Bunu yalnızca işletme sahibi görebilir.",
+    "soonTitle": "Pek yakında",
+    "soonBody": "Online ödemeler geliştirme aşamasında; henüz kullanılamıyor."
   },
   "Push": {
     "label": "Bu cihazda bildirimler",
@@ -3474,5 +3484,16 @@
     "denied": "Bildirimler tarayıcı ayarlarında engelli.",
     "unavailable": "Bildirimler sunucuda henüz kurulu değil.",
     "error": "Olmadı. Tekrar dene."
+  },
+  "AdminSubscriptions": {
+    "title": "Abonelikler",
+    "subtitle": "Abonelik geçmişini görmek ve elle erişim vermek, uzatmak ya da sonlandırmak için bir işletme seçin.",
+    "business": "İşletme",
+    "choose": "Bir işletme seçin",
+    "more": "Yalnızca ilk 100 işletme listelenir. Diğerlerini İşletmeler ekranından açın.",
+    "openBusiness": "İşletmeyi aç",
+    "emptyTitle": "İşletme seçilmedi",
+    "loadError": "İşletmeler yüklenemedi.",
+    "retry": "Tekrar dene"
   }
 }

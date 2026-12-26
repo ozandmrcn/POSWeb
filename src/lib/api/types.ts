@@ -222,7 +222,11 @@ export type AdminBusinessListMeta = Schemas["AdminBusinessListMetaDto"];
 export type AdminCloseBusinessRequest = Schemas["AdminCloseBusinessRequestDto"];
 export type AdminReopenBusinessRequest =
   Schemas["AdminReopenBusinessRequestDto"];
-export type AdminCreateUserRequest = Schemas["AdminCreateUserRequestDto"];
+/* The backend also takes MANAGER; the OpenAPI snapshot is older. */
+export type AdminCreateUserRequest = Omit<
+  Schemas["AdminCreateUserRequestDto"],
+  "role"
+> & { role: "MANAGER" | "CASHIER" | "WAITER" };
 export type AdminCreateUserResponse = Schemas["AdminCreateUserResponseDto"];
 export type AdminDeactivateUserRequest =
   Schemas["AdminDeactivateUserRequestDto"];

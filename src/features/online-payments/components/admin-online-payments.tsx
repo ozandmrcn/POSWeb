@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { Button } from "@/components/ui/button";
 import { createReplayGuard } from "@/lib/api/replay-guard";
+import { ONLINE_PAYMENTS_AVAILABLE } from "@/lib/features";
 import {
   parseBasisPoints,
   useMoneyList,
@@ -28,12 +29,25 @@ import {
   RefundRow,
   useMoneyFormat,
 } from "./money-panel";
+import { OnlinePaymentsSoon } from "./online-payments-soon";
 
 const ADMIN = "/v1/admin/online-payments";
 /* Platform-wide reads are not tied to one business. */
 const PLATFORM: Surface = { kind: "admin", businessId: "platform" };
 
 export function AdminOnlinePayments() {
+  const t = useTranslations("Balances");
+  if (ONLINE_PAYMENTS_AVAILABLE) return <AdminMoney />;
+  // Nothing is read while the feature is closed.
+  return (
+    <main className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-4 px-4 py-5 sm:px-6">
+      <h1 className="text-3xl font-semibold">{t("adminTitle")}</h1>
+      <OnlinePaymentsSoon />
+    </main>
+  );
+}
+
+function AdminMoney() {
   const t = useTranslations("Balances");
   const { money } = useMoneyFormat();
   const settings = useMoneyRead<Settings>(PLATFORM, `${ADMIN}/settings`);

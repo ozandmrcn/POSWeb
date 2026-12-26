@@ -1,19 +1,32 @@
 /*
- * Placeholder admin page (item 1.2 stub). It exists so the admin shell
- * navigation is fully usable before the real panel arrives in Phase 9;
- * that item replaces this file, keeping the route and shell intact.
+ * Admin subscriptions workspace.
+ *
+ * The route keeps the admin QueryProvider and session guard scoped to the
+ * protected admin surface. The business selector and the subscription actions are
+ * handled by the AdminSubscriptionsPageContent client component.
  */
-import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { QueryProvider } from "@/components/providers/query-provider";
+import dynamic from "next/dynamic";
+import { AdminRouteGuard } from "@/features/admin/components/admin-route-guard";
 
-export default async function AdminSubscriptionsPage() {
-  const t = await getTranslations("AdminShell");
-  const placeholder = await getTranslations("Placeholder");
+const AdminSubscriptionsPageContent = dynamic(
+  () =>
+    import("@/features/admin/components/admin-subscriptions-page-content").then(
+      (module) => module.AdminSubscriptionsPageContent,
+    ),
+  {
+    loading: () => (
+      <div aria-hidden="true" className="min-h-64 animate-pulse" />
+    ),
+  },
+);
 
+export default function AdminSubscriptionsPage() {
   return (
-    <PlaceholderPage
-      title={t("nav.subscriptions")}
-      description={placeholder("description")}
-    />
+    <QueryProvider>
+      <AdminRouteGuard>
+        <AdminSubscriptionsPageContent />
+      </AdminRouteGuard>
+    </QueryProvider>
   );
 }
