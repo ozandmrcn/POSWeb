@@ -35,7 +35,8 @@ test("owner manages stations, auto-send, and test print in Printers app", async 
   await page.getByRole("button", { name: "Test print" }).first().click();
   await expect(page.getByText("Test print queued.")).toBeVisible();
 
-  await page.getByLabel("Off", { exact: true }).click();
+  // The label says the current state, which the shared mock keeps between runs.
+  await page.getByRole("checkbox", { name: /^(On|Off)$/ }).click();
   await expect(page.getByText("Print settings updated.")).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
