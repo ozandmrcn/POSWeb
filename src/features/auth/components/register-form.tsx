@@ -1,9 +1,9 @@
 /*
  * Register form (Web PLAN 3.3 / 19.4, owner decisions D12 + D19).
  *
- * The corporate / employee choice is saved locally as a plain preference
- * before routing so it survives a reload before the first business exists.
- * It is NEVER sent to `/v1/auth/register` or `/api/auth/login`.
+ * A single registration form without a corporate / employee selector.
+ * After registration and login, backend memberships decide the destination
+ * (`/signed-in` when there are zero or multiple memberships).
  */
 "use client";
 
@@ -17,12 +17,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { mapAuthError } from "../auth-errors";
 import { useLogin } from "../hooks/use-login";
 import { useRegister } from "../hooks/use-register";
-import {
-  getPostLoginTarget,
-  readStoredAccountIntent,
-  writeStoredAccountIntent,
-  type AccountIntent,
-} from "../role-routing";
+import { getPostLoginTarget } from "../role-routing";
 import {
   createRegisterSchema,
   EMAIL_MAX_LENGTH,
@@ -32,8 +27,8 @@ import {
   PASSWORD_MIN_LENGTH,
   type RegisterValues,
 } from "../schemas";
-import { AccountIntentSelector } from "./account-intent-selector";
 import { AuthPasswordField, AuthTextField } from "./form-fields";
+import { GoogleSignIn } from "./google-sign-in";
 import { useAuthErrorText } from "./use-auth-error-text";
 
 export function RegisterForm() {
@@ -45,9 +40,6 @@ export function RegisterForm() {
   const registerMutation = useRegister();
   const login = useLogin();
   const [formError, setFormError] = useState<string | null>(null);
-  const [intent, setIntent] = useState<AccountIntent>(() =>
-    readStoredAccountIntent(),
-  );
   const submittingRef = useRef(false);
 
   const schema = useMemo(
@@ -79,11 +71,6 @@ export function RegisterForm() {
 
   const pending = registerMutation.isPending || login.isPending;
 
-  const handleIntentChange = (next: AccountIntent) => {
-    setIntent(next);
-    writeStoredAccountIntent(next);
-  };
-
   // eslint-disable-next-line react-hooks/refs -- the latch is read only inside this submit event handler, never during render output
   const onSubmit = handleSubmit(async (values) => {
     if (submittingRef.current) {
@@ -91,7 +78,6 @@ export function RegisterForm() {
     }
     submittingRef.current = true;
     setFormError(null);
-    writeStoredAccountIntent(intent);
     const credentials = { email: values.email, password: values.password };
     try {
       await registerMutation.mutateAsync(values);
@@ -111,7 +97,6 @@ export function RegisterForm() {
             : null,
         userRole: null,
         membershipCount: loginResponse.businesses.length,
-        intent,
         memberships: loginResponse.businesses.map((b) => ({
           businessId: b.businessId,
           role: b.role,
@@ -126,53 +111,50 @@ export function RegisterForm() {
   });
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      className="flex min-w-0 flex-col gap-5"
-    >
-      {formError && <Banner variant="error" title={formError} />}
-      <AccountIntentSelector
-        value={intent}
-        onChange={handleIntentChange}
-        disabled={pending}
-        name="register-intent"
-      />
-      <AuthTextField
-        label={t("name")}
-        error={errors.name?.message}
-        type="text"
-        autoComplete="name"
-        disabled={pending}
-        inputProps={register("name")}
-      />
-      <AuthTextField
-        label={tCommon("email")}
-        error={errors.email?.message}
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        disabled={pending}
-        inputProps={register("email")}
-      />
-      <AuthPasswordField
-        label={tCommon("password")}
-        error={errors.password?.message}
-        hint={t("passwordHint", { min: PASSWORD_MIN_LENGTH })}
-        autoComplete="new-password"
-        disabled={pending}
-        showLabel={tCommon("showPassword")}
-        hideLabel={tCommon("hidePassword")}
-        inputProps={register("password")}
-      />
-      <Button
-        type="submit"
-        size="lg"
-        disabled={pending}
-        className="w-full sm:w-auto"
+    <div className="flex min-w-0 flex-col gap-5">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="flex min-w-0 flex-col gap-5"
       >
-        {pending ? t("submitting") : t("submit")}
-      </Button>
+        {formError && <Banner variant="error" title={formError} />}
+        <AuthTextField
+          label={t("name")}
+          error={errors.name?.message}
+          type="text"
+          autoComplete="name"
+          disabled={pending}
+          inputProps={register("name")}
+        />
+        <AuthTextField
+          label={tCommon("email")}
+          error={errors.email?.message}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          disabled={pending}
+          inputProps={register("email")}
+        />
+        <AuthPasswordField
+          label={tCommon("password")}
+          error={errors.password?.message}
+          hint={t("passwordHint", { min: PASSWORD_MIN_LENGTH })}
+          autoComplete="new-password"
+          disabled={pending}
+          showLabel={tCommon("showPassword")}
+          hideLabel={tCommon("hidePassword")}
+          inputProps={register("password")}
+        />
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending}
+          className="w-full sm:w-auto"
+        >
+          {pending ? t("submitting") : t("submit")}
+        </Button>
+      </form>
+      <GoogleSignIn onAuthenticated={() => router.push("/signed-in")} />
       <p className="text-base text-muted-foreground">
         {t("hasAccount")}{" "}
         <Link
@@ -182,6 +164,6 @@ export function RegisterForm() {
           {t("loginLink")}
         </Link>
       </p>
-    </form>
+    </div>
   );
 }

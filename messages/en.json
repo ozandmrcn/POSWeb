@@ -100,7 +100,8 @@
       "pricing": "Pricing",
       "contact": "Contact",
       "login": "Sign in",
-      "register": "Register"
+      "register": "Register",
+      "menus": "Menus"
     },
     "menu": {
       "open": "Open menu",
@@ -126,6 +127,7 @@
     "nav": {
       "dashboard": "Dashboard",
       "tables": "Tables",
+      "orders": "Orders",
       "menu": "Menu",
       "reports": "Analytics",
       "staff": "Staff",
@@ -136,7 +138,6 @@
       "stock": "Stock",
       "qrMenus": "QR menus",
       "requests": "Requests",
-      "notificationTest": "Create test notification",
       "requestsUnread": "{count} unread requests",
       "workspace": "Workspaces"
     },
@@ -253,38 +254,32 @@
     "moveUp": "Move {app} up",
     "moveDown": "Move {app} down",
     "notifications": {
+      "empty": "No notifications",
+      "dismiss": "Dismiss notification",
+      "order": {
+        "table": "A table",
+        "sale": "Counter or takeaway order",
+        "body": "{name}",
+        "numberedTable": "Table {name}",
+        "phase": {
+          "NEW": "New order",
+          "PREPARING": "Order is being prepared",
+          "READY": "Order is ready",
+          "SERVED": "Order was served"
+        }
+      },
       "table-request": {
         "title": "New table request",
         "body": "A guest is waiting for service."
-      },
-      "demo-one": {
-        "title": "Test notification",
-        "body": "The notification animation is working."
-      },
-      "demo-two": {
-        "title": "Service pulse",
-        "body": "A random development notification arrived."
-      },
-      "demo-three": {
-        "title": "Kitchen update",
-        "body": "This is a simulated notification for testing."
-      },
-      "one": {
-        "title": "Notifications are ready",
-        "body": "New service updates will appear here."
-      },
-      "two": {
-        "title": "Stay in the flow",
-        "body": "Requests and operational alerts will collect in this space."
-      },
-      "three": {
-        "title": "Backend connected",
-        "body": "Live data will replace these placeholders when the feed is implemented."
       }
     },
     "dockLabel": "Application dock",
     "homeLabel": "Home",
     "apps": {
+      "orders": {
+        "title": "Orders",
+        "description": "Follow open orders until they are served."
+      },
       "tables": {
         "title": "Tables",
         "description": "See the floor and start service."
@@ -372,7 +367,8 @@
     "welcome": "Welcome, {name}. Choose the workspace you need next.",
     "roles": {
       "cashier": "Cashier",
-      "waiter": "Waiter"
+      "waiter": "Waiter",
+      "manager": "Manager"
     },
     "readOnlyTitle": "Read-only access",
     "readOnlyBody": "This business is not currently active. Read actions remain available; the backend controls which writes are allowed.",
@@ -474,7 +470,10 @@
     "regenerateConfirm": "Create a new QR for {name}? The current menu will be deleted after the new QR is created.",
     "regenerateError": "The new QR was created, but the old menu could not be deleted. Check the QR Menus list.",
     "qrAlt": "QR code for {name}",
-    "noImage": "No QR image was returned by the backend."
+    "noImage": "No QR image was returned by the backend.",
+    "design": "Design",
+    "listed": "Show in search engines and the menu directory",
+    "listedError": "The listing could not be changed."
   },
   "PublicQrMenuPage": {
     "loading": "Loading menu…",
@@ -491,7 +490,13 @@
     "errorTitle": "Menu unavailable",
     "errorBody": "The live menu could not be loaded. Please try again later.",
     "metadataTitle": "Live QR menu",
-    "metadataDescription": "View the live menu and prices."
+    "metadataDescription": "View the live menu and prices.",
+    "editHeader": "Edit logo, cover and colours",
+    "editItem": "Edit {name}",
+    "featured": "Featured",
+    "soldOut": "Sold out",
+    "details": "Ingredients and allergens",
+    "allergens": "Allergens"
   },
   "LocalSettings": {
     "eyebrow": "This device",
@@ -527,9 +532,11 @@
     "navbarTitle": "Navbar applications",
     "navbarBody": "Choose and reorder the applications shown in the navbar. This list is independent from dashboard quick access.",
     "dragLabel": "Drag {app} to reorder",
-    "moveUp": "Move {app} up",
-    "moveDown": "Move {app} down",
     "quickAccess": {
+      "orders": {
+        "label": "Orders",
+        "description": "Orders"
+      },
       "tables": {
         "label": "Tables",
         "description": "Open the live floor map."
@@ -585,13 +592,25 @@
     },
     "toggleLabel": "Toggle {app} application",
     "authorityNote": "To reset these preferences, clear this site's cookies. Hiding an application never removes backend access or changes server data.",
-    "installAppLabel": "Install app",
+    "installAppLabel": "Download the app",
     "installAppAvailable": "Installable",
     "installAppDescription": "Add POSWeb to your home screen for quick access and a native app experience.",
-    "installAppIosTitle": "Install on iOS",
-    "installAppIosDescription": "Tap the Share button <span role=\"img\" aria-label=\"share icon\"> ⎋ </span> in Safari, then choose \"Add to Home Screen\".",
-    "installAppIosDismiss": "Dismiss",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "installHelp": {
+      "insecure": "To install, open the site from its secure address that starts with https.",
+      "ios": "In Safari tap Share, then “Add to Home Screen”.",
+      "safari": "In Safari choose “Add to Dock” from the File menu.",
+      "firefox": "This browser cannot install apps. Open the site in Chrome or Edge.",
+      "menu": "Choose “Install app” or “Add to Home screen” in the browser menu. If it is already installed, open it from its icon."
+    },
+    "resetNavbar": "Restore default navbar",
+    "resetAll": "Reset all settings",
+    "resetAllTitle": "Reset all settings?",
+    "resetAllBody": "The dock, optional apps, sound, full screen and theme on this device go back to their defaults. Business data does not change.",
+    "resetAllConfirm": "Reset",
+    "resetCancel": "Cancel",
+    "sessionTitle": "Business and session",
+    "sessionDescription": "Switch business or sign out."
   },
   "AdminShell": {
     "skipToContent": "Skip to content",
@@ -604,7 +623,8 @@
       "businesses": "Businesses",
       "subscriptions": "Subscriptions",
       "users": "Users",
-      "design": "Design references"
+      "design": "Design references",
+      "onlinePayments": "Online payments"
     }
   },
   "AdminOverview": {
@@ -649,6 +669,7 @@
     },
     "roles": {
       "OWNER": "Owner",
+      "MANAGER": "Manager",
       "CASHIER": "Cashier",
       "WAITER": "Waiter"
     },
@@ -761,6 +782,25 @@
           "description": "This ends the current subscription without closing the business."
         }
       }
+    },
+    "log": {
+      "title": "Notification log",
+      "description": "Kept for 90 days, also after a person removed them.",
+      "from": "From",
+      "to": "To",
+      "type": "Type",
+      "allTypes": "All types",
+      "types": {
+        "ORDER_NEW": "New order",
+        "ORDER_PHASE": "Order stage",
+        "TABLE_REQUEST": "Request",
+        "MESSAGE": "Staff message"
+      },
+      "loading": "Loading the log…",
+      "error": "The log could not be loaded.",
+      "empty": "No notifications for these filters.",
+      "receipts": "Read: {read}, removed: {removed}",
+      "loadMore": "Load more"
     }
   },
   "Placeholder": {
@@ -925,6 +965,7 @@
       "outsideWorkingHours": "This business is outside its working hours right now.",
       "roles": {
         "OWNER": "Owner",
+        "MANAGER": "Manager",
         "CASHIER": "Cashier",
         "WAITER": "Waiter"
       }
@@ -1032,6 +1073,16 @@
       "openDashboard": "Open dashboard",
       "signOut": "Sign out",
       "signingOut": "Signing out…"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "linkBody": "An account with this email already exists. Enter its password once to connect Google.",
+      "link": "Connect and sign in",
+      "popupBlocked": "The browser blocked the Google window. Allow it and try again.",
+      "rejected": "Google sign-in was not accepted. Try again.",
+      "unavailable": "Google sign-in is not available right now.",
+      "noPassword": "You sign in with Google and have no password.",
+      "addPassword": "Set a password"
     }
   },
   "ComponentsPage": {
@@ -1245,8 +1296,11 @@
       "BILL_CLOSED": "Bill closed",
       "BILL_CANCELLED": "Bill cancelled",
       "TABLES_LINKED": "Tables merged",
-      "TABLES_UNLINKED": "Tables separated"
-    }
+      "TABLES_UNLINKED": "Tables separated",
+      "TIP_ADDED": "Tip added",
+      "TIP_VOIDED": "Tip voided"
+    },
+    "online": "Online"
   },
   "TableAreas": {
     "title": "Areas",
@@ -1266,8 +1320,6 @@
     "empty": "No areas yet. Without areas the floor shows every table together.",
     "tableCount": "{count, plural, =0 {No tables} one {# table} other {# tables}}",
     "withoutArea": "{count, plural, one {# table has} other {# tables have}} no area. The floor keeps the \"All\" tab until every table has one.",
-    "moveUp": "Move {name} up",
-    "moveDown": "Move {name} down",
     "tables": "Tables",
     "tablesOf": "Choose the tables of {name}",
     "renameOf": "Rename {name}",
@@ -1290,7 +1342,8 @@
     "notFound": "This area or one of the tables was deleted on another device. The list is up to date now.",
     "orderChanged": "The areas changed on another device. The list is up to date now; set the order again.",
     "denied": "You are not allowed to do this. The business owner can change it in the permissions.",
-    "readOnly": "The workspace is read-only. Nothing was changed."
+    "readOnly": "The workspace is read-only. Nothing was changed.",
+    "drag": "Drag {name}"
   },
   "TablesPage": {
     "manageAreas": "Manage areas",
@@ -1312,6 +1365,14 @@
     "title": "Tables",
     "body": "See every table, open a bill and keep the floor moving.",
     "addTable": "Add table",
+    "editOrder": "Edit order",
+    "dragTable": "Drag {name}",
+    "orderModeTitle": "You are in edit mode",
+    "orderModeBody": "Drag a table to its new place. Save when you are done.",
+    "saveOrder": "Save order",
+    "cancelOrder": "Cancel",
+    "orderSaveError": "The order could not be saved.",
+    "orderConflict": "The tables changed on another device. The latest list is loaded; arrange it again.",
     "readOnlyTitle": "Read-only workspace",
     "readOnlyBody": "Your role or subscription does not allow table changes.",
     "floorTitle": "Floor plan",
@@ -1498,7 +1559,12 @@
     "leaveBody": "The items you changed have not been saved.",
     "leaveStay": "Keep editing",
     "leaveDiscard": "Leave without saving",
-    "saleClosed": "This sale is closed and cannot be changed."
+    "saleClosed": "This sale is closed and cannot be changed.",
+    "noPermission": "You do not have permission to change this order.",
+    "sendForApproval": "Send for approval",
+    "sentForApproval": "Sent for approval.",
+    "waitingTitle": "Waiting for approval",
+    "approvalRequired": "Orders now need approval. Press the button again to send it."
   },
   "PrintersPage": {
     "loading": "Loading printers…",
@@ -1532,8 +1598,6 @@
     "addStation": "Add station",
     "stationSaved": "Station saved.",
     "stationArchived": "Station archived.",
-    "moveUp": "Move up",
-    "moveDown": "Move down",
     "unrouted": "No printer assigned",
     "testPrint": "Test print",
     "testPrintQueued": "Test print queued.",
@@ -1587,7 +1651,8 @@
     "downloadButton": "Download POS Cloud",
     "save": "Save",
     "cancel": "Cancel",
-    "actionFailed": "The action could not be completed. Please try again."
+    "actionFailed": "The action could not be completed. Please try again.",
+    "drag": "Drag {name}"
   },
   "OrderPrintStatus": {
     "autoSendActive": "New items are sent to the kitchen automatically.",
@@ -1665,7 +1730,8 @@
       "keepAction": "Keep invite",
       "cancelling": "Cancelling…",
       "alreadyUsed": "This invite was already used. The list has been refreshed.",
-      "cancelFailed": "Could not cancel the invite. Please try again."
+      "cancelFailed": "Could not cancel the invite. Please try again.",
+      "phoneRequired": "Phone number required"
     },
     "inviteErrors": {
       "generic": "Failed to invite staff member.",
@@ -1688,7 +1754,8 @@
       "role": "Role",
       "status": "Status",
       "created": "Joined",
-      "actions": "Actions"
+      "actions": "Actions",
+      "phone": "Phone"
     },
     "statuses": {
       "active": "Active",
@@ -1696,6 +1763,7 @@
     },
     "roles": {
       "cashier": "Cashier",
+      "manager": "Manager",
       "waiter": "Waiter",
       "owner": "Owner"
     },
@@ -1705,8 +1773,54 @@
       "confirmDeactivate": "Deactivate",
       "confirmReactivate": "Reactivate",
       "submitting": "Submitting…",
-      "confirmAction": "Confirm"
-    }
+      "confirmAction": "Confirm",
+      "cancelAction": "Cancel",
+      "deactivateTitle": "Deactivate {name}?",
+      "deactivateBody": "Their access to this business ends right away. You can reactivate them at any time.",
+      "reactivateTitle": "Reactivate {name}?",
+      "reactivateBody": "They can access this business again with their role."
+    },
+    "requirePhone": "Require phone number"
+  },
+  "RolesSection": {
+    "loading": "Loading roles…",
+    "error": "Could not load roles.",
+    "errorBody": "Refresh the workspace and try again.",
+    "eyebrow": "Custom roles",
+    "title": "Roles",
+    "body": "Built-in role templates and the custom roles you create for your team.",
+    "addRole": "Add role",
+    "edit": "Edit",
+    "delete": "Delete",
+    "newRole": "New role",
+    "editRole": "Edit role",
+    "nameLabel": "Role name",
+    "templateLabel": "Template",
+    "templateBlank": "Blank",
+    "templateBuiltin": "Built-in role",
+    "template": {
+      "MANAGER": "Manager",
+      "CASHIER": "Cashier",
+      "WAITER": "Waiter",
+      "blank": "Blank"
+    },
+    "permissionsLabel": "Permissions",
+    "enforceWorkingHours": "Restrict members to business working hours",
+    "save": "Save",
+    "submitting": "Saving…",
+    "cancelAction": "Cancel",
+    "deleteConfirmTitle": "Delete this role?",
+    "deleteConfirmBody": "This cannot be undone. A role with members or pending invites is not deleted.",
+    "confirmDelete": "Delete",
+    "memberCount": "{count} member(s)",
+    "errors": {
+      "generic": "Could not save the role. Please try again.",
+      "roleInUse": "This role still has members or pending invites and cannot be deleted.",
+      "duplicate": "A role with this name already exists."
+    },
+    "editBuiltin": "Edit permissions",
+    "copyOf": "Copy of {name}",
+    "basedOn": "Based on {role}"
   },
   "InviteRedeem": {
     "title": "Join a business",
@@ -1745,7 +1859,11 @@
     "membershipInactive": "Your membership in this business is inactive. Ask the owner to reactivate your account.",
     "accountUnavailable": "Your account could not be loaded.",
     "retry": "Try again",
-    "inviteUnusable": "The invite could not be used. The code may be wrong, expired, or already used."
+    "inviteUnusable": "The invite could not be used. The code may be wrong, expired, or already used.",
+    "roleManager": "Manager",
+    "phoneLabel": "Phone number",
+    "phoneRequired": "A phone number is required to join.",
+    "phoneInvalid": "Enter a valid phone number."
   },
   "InviteScanner": {
     "cameraEyebrow": "Camera scanner",
@@ -1783,6 +1901,8 @@
   "MenuPage": {
     "title": "Menu management",
     "body": "Create and manage categories and products. Owners and cashiers can add, edit and activate/deactivate items; waiters have read-only access.",
+    "readOnlyTitle": "Read-only access",
+    "readOnlyBody": "You can view categories and products here, but you cannot make changes.",
     "categories": "Categories",
     "products": "Products",
     "name": "Name",
@@ -2048,7 +2168,8 @@
       "cash": "Cash",
       "card": "Card",
       "meal_voucher": "Meal voucher",
-      "other": "Other"
+      "other": "Other",
+      "online": "Online"
     },
     "paymentMethodsNone": "No payment methods for this period.",
     "rangeChartTitle": "Payment method chart",
@@ -2073,10 +2194,14 @@
       "totalKurus": "Total (kurus)",
       "paymentMethod": "Payment method",
       "vatKurus": "VAT (kurus)",
-      "discountKurus": "Discount (kurus)"
+      "discountKurus": "Discount (kurus)",
+      "totalTipKurus": "Total tips (kurus)",
+      "tipKurus": "Tips (kurus)"
     },
     "noDailyData": "No daily report for this date.",
-    "noRangeData": "Select a range to see the report."
+    "noRangeData": "Select a range to see the report.",
+    "totalTips": "Tips",
+    "tipOfMethod": "Tips: {amount}"
   },
   "ReportsHistoryPage": {
     "loading": "Loading history…",
@@ -2087,6 +2212,12 @@
     "title": "Reports history",
     "body": "Past closed bills, the receipts issued for them and the audit log of what happened.",
     "statusLabel": "Bill status",
+    "sortLabel": "Sort",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "dateFieldLabel": "Date field",
+    "dateFieldOpened": "Opened",
+    "dateFieldClosed": "Closed",
     "statusClosed": "Closed",
     "statusCancelled": "Cancelled",
     "resultsCount": "{count} bill(s)",
@@ -2139,7 +2270,8 @@
       "cash": "Cash",
       "card": "Card",
       "mealVoucher": "Meal voucher",
-      "other": "Other"
+      "other": "Other",
+      "online": "Online"
     },
     "voided": "voided",
     "voidReason": "Reason: {reason}",
@@ -2159,7 +2291,81 @@
     "reprintLabel": "Reprint receipt {number}",
     "reprintError": "The receipt could not be reprinted.",
     "receiptSnapshot": "Receipt snapshot",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "billTypeLabel": "Bill type",
+    "billTypePlaceholder": "All types",
+    "tableLabel": "Table",
+    "tablePlaceholder": "All tables",
+    "clearFilters": "Clear filters",
+    "from": "From",
+    "to": "To",
+    "actor": "Handled by",
+    "actorPlaceholder": "Everyone",
+    "paymentMethodLabel": "Payment method",
+    "paymentMethodPlaceholder": "All methods",
+    "tipTotal": "Tips",
+    "filters": "Filters",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "lastWeek": "Last 7 days",
+    "actorMe": "Me",
+    "rangeInvalidTitle": "Invalid date range",
+    "rangeInvalidBody": "The start day cannot be after the end day."
+  },
+  "ShareCodes": {
+    "exportAction": "Copy code",
+    "exporting": "Making…",
+    "exportError": "Could not make the code.",
+    "codeLabel": "Share code",
+    "copied": "Copied",
+    "importTitle": "Paste a code",
+    "codePlaceholder": "Paste the code here",
+    "previewAction": "Preview",
+    "previewing": "Previewing…",
+    "previewError": "Could not preview the code.",
+    "previewCounts": "{created} to add, {skipped} to skip",
+    "missingParents": "{count} rows belong to an area or station that does not exist.",
+    "conflictStrategyLabel": "Already existing",
+    "skipExisting": "Skip",
+    "createAll": "Add anyway",
+    "createMissingParents": "Create the missing areas and stations too",
+    "importAction": "Import",
+    "importing": "Importing…",
+    "importError": "Could not import the code.",
+    "actions": {
+      "create": "Will be added",
+      "exists": "Already exists",
+      "missingParent": "Parent missing"
+    },
+    "errors": {
+      "invalid": "This code is not valid or was copied only partly.",
+      "kind": "This code is for another list. Paste it on that screen.",
+      "forbidden": "You do not have permission for this.",
+      "readOnly": "The subscription is read-only."
+    },
+    "openAction": "Share code",
+    "closeAction": "Close",
+    "dialogBody": "Make a code to give to another business, or paste one you were given.",
+    "createTab": "Make a code",
+    "createAction": "Make the code",
+    "copyError": "Could not copy. Select the code and copy it by hand.",
+    "tablesTitle": "Share tables",
+    "areasTitle": "Share areas",
+    "menuTitle": "Share the menu",
+    "scopeAreaTables": "The code holds only the tables of “{name}” ({count}).",
+    "scopeAllTables": "The code holds the tables of every area ({count}).",
+    "scopeAreas": "The code holds every area ({count}).",
+    "kinds": {
+      "categories": "Categories",
+      "products": "Products"
+    },
+    "scope": {
+      "categories": "The code holds every category.",
+      "products": "The code holds every product."
+    },
+    "previewTitle": "Preview",
+    "previewBody": "This is how the list will look after importing. Nothing has changed yet.",
+    "backAction": "Back"
   },
   "RequestsPage": {
     "loading": "Loading requests…",
@@ -2170,32 +2376,24 @@
     "body": "Keep guest requests visible without crowding the floor or bill workspaces.",
     "count": "{count} pending requests",
     "createTitle": "Create a request",
-    "createBody": "Send a service or add-items request for the selected table.",
+    "createBody": "Ask for service, or send an order for approval.",
     "table": "Table",
-    "bill": "Open bill",
-    "chooseBill": "Choose a bill",
     "chooseTable": "Choose a table",
     "requestType": "Request type",
     "service": "Service",
     "addItems": "Add items",
-    "barcode": "Product barcode",
     "quantity": "Quantity",
     "note": "Note",
     "create": "Create request",
     "creating": "Creating…",
-    "createValidation": "Choose a table and enter a note between 1 and 500 characters.",
-    "itemValidation": "Enter a barcode and a whole quantity from 1 to 1000.",
+    "createValidation": "Enter a note between 1 and 500 characters.",
+    "itemValidation": "Choose a product and a whole quantity from 1 to 1000.",
     "createError": "The request could not be created.",
     "writeDenied": "This business is read-only or you do not have permission for this action.",
     "statusFilter": "Status",
     "typeFilter": "Type",
     "allStatuses": "All statuses",
     "allTypes": "All types",
-    "pending": "Pending",
-    "accepted": "Accepted",
-    "completed": "Completed",
-    "rejected": "Rejected",
-    "cancelled": "Cancelled",
     "tableValue": "Table: {table}",
     "unknownTable": "Unknown",
     "accept": "Accept",
@@ -2210,7 +2408,52 @@
     "close": "Close",
     "emptyTitle": "No requests",
     "emptyBody": "New service requests will appear here.",
-    "versionConflict": "This request changed elsewhere. Refresh and review it before continuing."
+    "versionConflict": "This request changed elsewhere. Refresh and review it before continuing.",
+    "status": {
+      "PENDING": "Pending",
+      "ACCEPTED": "Accepted",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "EXPIRED": "Timed out"
+    },
+    "source": {
+      "TABLE_CODE": "From the table QR",
+      "KIOSK": "From the kiosk",
+      "PUBLIC_MENU": "From the QR menu"
+    },
+    "takeaway": "Takeaway",
+    "counter": "Counter",
+    "unknownProduct": "Unknown product",
+    "paidOnline": "Paid online: {amount}",
+    "refundDue": "{amount} paid online is not on the bill and has to be refunded.",
+    "orderFor": "Order for",
+    "customerLabel": "Customer name (optional)",
+    "product": "Product",
+    "chooseProduct": "Choose a product",
+    "addLine": "Add",
+    "removeLine": "Remove {name}",
+    "chooseTableError": "Choose a table.",
+    "linesRequired": "Add at least one product.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "errors": {
+      "productInactive": "A product on this request is no longer sold.",
+      "productSoldOut": "A product on this request is sold out.",
+      "billNotOpen": "The bill is no longer open.",
+      "tableOccupied": "The table already has another bill.",
+      "tableInactive": "The table is not in use.",
+      "notFound": "Something this request needs no longer exists.",
+      "rateLimited": "Too many tries. Wait a moment."
+    },
+    "viewsLabel": "Request views",
+    "views": {
+      "requests": "Requests",
+      "calls": "Waiter calls"
+    },
+    "orderNumber": "Order number",
+    "find": "Find",
+    "showAll": "Show all"
   },
   "AdminUsers": {
     "title": "User administration",
@@ -2262,6 +2505,7 @@
     "memberInactive": "Inactive",
     "roles": {
       "OWNER": "Owner",
+      "MANAGER": "Manager",
       "CASHIER": "Cashier",
       "WAITER": "Waiter"
     }
@@ -2271,16 +2515,88 @@
     "error": "Could not load permissions.",
     "errorBody": "Refresh the workspace and try again.",
     "eyebrow": "Role permissions & working hours",
-    "title": "Role permissions",
-    "body": "Set what cashiers and waiters can do, and the cafe working hours that control when they can use the POS.",
-    "roleBody": "Checked items are allowed for this role.",
+    "title": "Permissions",
+    "body": "Control what cashiers and waiters can see and do, and set the cafe's working hours.",
+    "roleBody": "Checked permissions are enabled for this role. Expand a category to make changes.",
     "roleCashier": "Cashier",
     "roleWaiter": "Waiter",
-    "customized": "Customized for this business",
+    "customized": "Customized",
     "saving": "Saving…",
-    "saveAction": "Save",
+    "saveAction": "Save changes",
+    "savedNotice": "Changes saved.",
+    "searchPlaceholder": "Search permissions…",
+    "noSearchResults": "No permissions match your search.",
+    "selectCategory": "Select all",
+    "clearCategory": "Clear all",
     "enforceWorkingHoursLabel": "Enforce working hours",
-    "enforceWorkingHoursDescription": "When on and business hours are set, members with this role cannot use the POS outside the shift window.",
+    "enforceWorkingHoursDescription": "When enabled, members with this role cannot use the POS outside the shift window.",
+    "tabs": {
+      "members": "Staff overrides"
+    },
+    "groups": {
+      "tables": "Tables & areas",
+      "catalog": "Menu & catalog",
+      "stock": "Stock",
+      "qrMenus": "QR menus",
+      "bills": "Bills & orders",
+      "receipts": "Receipts",
+      "fiscal": "Fiscal & e-Documents",
+      "requests": "Table requests",
+      "reports": "Reports & analytics",
+      "printers": "Printers",
+      "other": "Other",
+      "staff": "Staff"
+    },
+    "keys": {
+      "TABLES_READ": "View tables and open durations",
+      "TABLES_WRITE": "Create, update, and delete tables",
+      "TABLES_LINK": "Link and unlink tables",
+      "TABLE_AREAS_CREATE": "Create table areas",
+      "TABLE_AREAS_UPDATE": "Rename and edit table areas",
+      "TABLE_AREAS_DELETE": "Delete table areas",
+      "TABLE_AREAS_REORDER": "Reorder table areas",
+      "TABLE_AREAS_ASSIGN": "Assign tables to areas",
+      "TABLE_ACTIVITY_READ": "View table activity history",
+      "CATALOG_READ": "View menu, categories, and products",
+      "CATALOG_WRITE": "Create, update, and delete menu items",
+      "STOCK_READ": "View stock levels and history",
+      "STOCK_ADJUST": "Adjust stock quantities",
+      "QR_MENUS_READ": "View QR menus",
+      "QR_MENUS_WRITE": "Create, update, and delete QR menus",
+      "BILLS_READ": "View bills",
+      "BILLS_OPEN": "Open new bills",
+      "BILLS_ADD_ITEMS": "Add items to bills",
+      "BILLS_REMOVE_ITEMS": "Remove items from bills",
+      "BILLS_SEND_KITCHEN": "Send orders to kitchen",
+      "BILLS_MOVE": "Move bills between tables",
+      "BILLS_MERGE": "Merge bills",
+      "BILLS_DISCOUNT": "Apply or remove discounts",
+      "BILLS_PAYMENT": "Record payments",
+      "BILLS_VOID_PAYMENT": "Void recorded payments",
+      "BILLS_CLOSE": "Close paid bills",
+      "BILLS_CANCEL": "Cancel bills",
+      "RECEIPTS_READ": "View receipts",
+      "RECEIPTS_CREATE": "Create receipts",
+      "RECEIPTS_REPRINT": "Reprint receipts",
+      "FISCAL_READ": "View fiscal records",
+      "FISCAL_WRITE": "Create fiscal records",
+      "INVOICES_READ": "View e-Document requests",
+      "INVOICES_WRITE": "Create and retry e-Document requests",
+      "TABLE_REQUESTS_READ": "View table requests",
+      "TABLE_REQUESTS_CREATE": "Create table requests",
+      "TABLE_REQUESTS_HANDLE": "Handle and dismiss table requests",
+      "REPORTS_READ": "View reports and analytics",
+      "PRINTERS_MANAGE": "Manage printers",
+      "TABLES_REORDER": "Reorder tables on the floor plan",
+      "ORDERS_READ": "View the orders workspace",
+      "ORDERS_UPDATE": "Change order phases",
+      "STAFF_PHONES_READ": "View staff phone numbers",
+      "NOTIFICATIONS_SEND": "Send notifications to staff",
+      "SHARE_CODES_CREATE": "Make share codes",
+      "SHARE_CODES_IMPORT": "Import share codes",
+      "SHIFTS_READ": "View everyone's work hours",
+      "QR_MENUS_DESIGN": "Design QR menus"
+    },
     "workingHours": {
       "title": "Working hours",
       "body": "Set the cafe's shift window. Staff whose role enforces working hours can only use the POS inside this window.",
@@ -2326,7 +2642,8 @@
       "server": "An unexpected error occurred."
     },
     "noBusiness": "No active business",
-    "noBusinessBody": "Select a business first to manage permissions."
+    "noBusinessBody": "Select a business first to manage permissions.",
+    "roleManager": "Manager"
   },
   "OverviewPage": {
     "title": "Overview",
@@ -2339,10 +2656,16 @@
     "noData": "No overview data for this date.",
     "hourlySales": "Hourly sales",
     "hourlyChartLabel": "Hourly sales progression, 00-23, revenue in the API currency",
+    "minuteTitle": "{time} · {amount} · {count, plural, one {# bill} other {# bills}}",
+    "hourSummary": "{hour} — {amount} — {count, plural, one {# bill} other {# bills}}",
     "tableOccupancy": "Table occupancy",
+    "occupancyChartLabel": "{occupied} of {total} tables occupied",
     "totalTables": "Total tables",
     "occupiedTables": "Occupied tables",
-    "freeTables": "Free tables"
+    "freeTables": "Free tables",
+    "legendMinutes": "Bars are hourly totals, the line is sales minute by minute.",
+    "legendHours": "Bars and line are hourly totals.",
+    "pickHour": "Tap an hour for details."
   },
   "PaymentWorkspace": {
     "title": "Payment",
@@ -2374,7 +2697,23 @@
       "CASH": "Cash",
       "CARD": "Card",
       "MEAL_VOUCHER": "Meal card",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "ONLINE": "Online"
+    },
+    "addTip": "Add tip",
+    "tipAmount": "Tip amount",
+    "tipBackspace": "Delete",
+    "addTipConfirm": "Add tip",
+    "backToMethods": "Back to payment types",
+    "tipError": "The tip could not be added.",
+    "tips": {
+      "title": "Tips",
+      "noMethod": "No payment type given",
+      "method": "Tip payment type (optional)",
+      "void": "Void the {amount} tip",
+      "voidTitle": "Void this tip?",
+      "reason": "Reason",
+      "voidConfirm": "Void tip"
     },
     "save": "Save",
     "saving": "Saving…",
@@ -2436,7 +2775,9 @@
       "denied": "You do not have permission to change discounts.",
       "applyError": "The discount could not be applied. Try again.",
       "removeError": "The discount could not be removed. Try again."
-    }
+    },
+    "tipConflict": "The bill changed. It has been reloaded, try again.",
+    "tipBillClosed": "The bill is no longer open."
   },
   "ReportsTabs": {
     "label": "Reports sections",
@@ -2472,5 +2813,666 @@
     "placeholder": "DD.MM.YYYY",
     "placeholderWithTime": "DD.MM.YYYY HH:MM",
     "openCalendar": "Choose from calendar: {field}"
+  },
+  "OrdersPage": {
+    "numberedTable": "Table {name}",
+    "orderGone": "This order is no longer open.",
+    "title": "Orders",
+    "body": "Follow every open order from new to served. The longest waiting one comes first.",
+    "loading": "Loading orders…",
+    "loadError": "The orders could not be loaded.",
+    "retry": "Try again",
+    "deniedTitle": "You cannot see orders",
+    "deniedBody": "Ask an owner to give you the orders permission.",
+    "readOnlyTitle": "Read-only access",
+    "readOnlyBody": "You can see orders here, but you cannot advance their phase.",
+    "filterLabel": "Filter orders by phase",
+    "filterAll": "All",
+    "phase": {
+      "open": "New",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "served": "Served"
+    },
+    "emptyAll": "No open orders right now.",
+    "emptyPhase": "No orders in this phase.",
+    "itemsSummary": "{count, plural, one {# item} other {# items}}",
+    "orderDetail": "Order detail",
+    "advanceToPreparing": "Start preparing",
+    "advanceToReady": "Mark ready",
+    "advanceToServed": "Mark served",
+    "takeaway": "Takeaway",
+    "counter": "Counter",
+    "openFor": "Open for",
+    "table": "Table",
+    "advanceError": "The order phase could not be changed.",
+    "versionConflict": "This order changed on another device. The list was reloaded; try again.",
+    "billNotOpen": "This order is already closed or cancelled.",
+    "advanceDenied": "You are not allowed to change order phases."
+  },
+  "OutsideHours": {
+    "title": "You are outside working hours",
+    "body": "The screens of {business} are closed outside its working hours. You are still signed in and can carry on when the shift starts.",
+    "bodyUnnamed": "The business screens are closed outside working hours. You are still signed in and can carry on when the shift starts.",
+    "hours": "Working hours: {start} – {end}",
+    "businesses": "Back to my businesses",
+    "check": "Check again",
+    "checking": "Checking…",
+    "ownerNote": "If you need to work now, ask the business owner."
+  },
+  "OrderApproval": {
+    "title": "Staff orders",
+    "label": "Accept orders automatically",
+    "description": "Off: orders of staff who cannot handle requests wait for approval.",
+    "ownerOnly": "Only the owner changes this.",
+    "error": "The setting could not be saved."
+  },
+  "Notifications": {
+    "message": "Message",
+    "numberedTable": "Table {name}",
+    "table": "Table",
+    "sale": "Counter sale",
+    "newOrder": "New order",
+    "orderChanged": "Order updated",
+    "phase": {
+      "OPEN_ORDER": "Order waiting",
+      "PREPARING": "Order being prepared",
+      "READY": "Order ready",
+      "SERVED": "Order served"
+    },
+    "request": {
+      "PENDING": "New request",
+      "ACCEPTED": "Request accepted",
+      "COMPLETED": "Request completed",
+      "REJECTED": "Request rejected",
+      "CANCELLED": "Request cancelled",
+      "EXPIRED": "Request timed out"
+    },
+    "call": {
+      "ORDER": "Guest wants to order",
+      "BILL": "Guest asks for the bill",
+      "OTHER": "Guest calls the waiter",
+      "expired": "Nobody answered the call"
+    },
+    "readAll": "Mark all read",
+    "loadMore": "Load more",
+    "error": "Notifications could not be loaded.",
+    "dismissError": "The notification could not be removed.",
+    "send": "Send a notification"
+  },
+  "Work": {
+    "title": "Work time",
+    "pageTitle": "Work hours",
+    "start": "Start work",
+    "starting": "Starting…",
+    "startError": "The shift could not be started.",
+    "end": "End work",
+    "ending": "Ending…",
+    "endTitle": "End your shift?",
+    "endBody": "The time worked so far is recorded.",
+    "endError": "The shift could not be ended.",
+    "cancel": "Cancel",
+    "startBody": "Start your shift to open the screens of this business.",
+    "businesses": "Back to my businesses",
+    "working": "You are working",
+    "notWorking": "Your shift is not started",
+    "autoEnded": "Your last shift was ended automatically.",
+    "myHours": "My hours",
+    "allHours": "Everyone’s hours",
+    "settingLabel": "Count working time",
+    "settingDescription": "Staff press “Start work” and “End work”.",
+    "settingError": "The setting could not be saved.",
+    "today": "Today",
+    "week": "This week",
+    "month": "This month",
+    "from": "From",
+    "to": "To",
+    "rangeError": "The start date is after the end date.",
+    "loadError": "The hours could not be loaded.",
+    "mostHours": "Most hours",
+    "sessions": "Shifts",
+    "empty": "No shifts in this range.",
+    "stillWorking": "still working",
+    "loadMore": "Load more",
+    "endReason": {
+      "AUTO": "Ended automatically",
+      "MEMBER_DEACTIVATED": "Ended: member deactivated",
+      "TRACKING_DISABLED": "Ended: counter turned off",
+      "SELF": "Ended"
+    },
+    "durationHours": "{hours} h {minutes} min",
+    "durationMinutes": "{count} min",
+    "durationSeconds": "{count} s"
+  },
+  "StaffPhones": {
+    "title": "Staff phones",
+    "ownTitle": "My phone number",
+    "ownBody": "Only this business can see it.",
+    "none": "No number",
+    "edit": "Edit the number of {name}",
+    "numberOf": "Phone number of {name}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "invalid": "Enter a valid phone number.",
+    "error": "The number could not be saved.",
+    "loadError": "The numbers could not be loaded."
+  },
+  "Messages": {
+    "title": "Send a notification",
+    "subject": "Title",
+    "body": "Message",
+    "to": "To",
+    "targets": {
+      "ALL": "Everyone",
+      "ROLES": "Roles",
+      "CUSTOM_ROLES": "Custom roles",
+      "MEMBERS": "People"
+    },
+    "roles": {
+      "OWNER": "Owners",
+      "MANAGER": "Managers",
+      "CASHIER": "Cashiers",
+      "WAITER": "Waiters"
+    },
+    "required": "Write a title and a message.",
+    "nobody": "Nobody would receive this. Choose who it is for.",
+    "review": "Send",
+    "confirmTitle": "Send this notification?",
+    "confirmBody": "{count, plural, one {# person} other {# people}} will receive it.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Sent to {count, plural, one {# person} other {# people}}.",
+    "cancel": "Cancel",
+    "rateLimited": "Too many messages. Wait a minute.",
+    "denied": "You cannot send notifications now.",
+    "error": "Something went wrong. Try again.",
+    "history": "Sent",
+    "empty": "Nothing sent yet.",
+    "readCount": "{read} of {total} read",
+    "loadMore": "Load more"
+  },
+  "ProductDetails": {
+    "allergens": {
+      "GLUTEN": "Gluten",
+      "CRUSTACEANS": "Crustaceans",
+      "EGGS": "Eggs",
+      "FISH": "Fish",
+      "PEANUTS": "Peanuts",
+      "SOY": "Soy",
+      "MILK": "Milk",
+      "NUTS": "Nuts",
+      "CELERY": "Celery",
+      "MUSTARD": "Mustard",
+      "SESAME": "Sesame",
+      "SULPHITES": "Sulphites",
+      "LUPIN": "Lupin",
+      "MOLLUSCS": "Molluscs"
+    },
+    "badges": {
+      "NEW": "New",
+      "POPULAR": "Popular",
+      "VEGETARIAN": "Vegetarian"
+    },
+    "title": "Details for guests",
+    "description": "Description",
+    "ingredients": "Ingredients",
+    "allergensTitle": "Allergens",
+    "badgesTitle": "Labels"
+  },
+  "MenuDesign": {
+    "title": "Menu design",
+    "back": "QR menus",
+    "loading": "Loading the design…",
+    "loadError": "The design could not be loaded.",
+    "unpublished": "Guests do not see your latest changes yet.",
+    "upToDate": "Guests see this design.",
+    "template": "Template",
+    "accent": "Accent colour",
+    "background": "Background",
+    "layout": "Layout",
+    "itemDetails": "Show ingredients and allergens",
+    "logo": "Logo",
+    "cover": "Cover photo",
+    "removeLogo": "Remove logo",
+    "removeCover": "Remove cover",
+    "products": "Products",
+    "featured": "Featured",
+    "hidden": "Hidden",
+    "menuDescription": "Description on this menu",
+    "preview": "Phone preview",
+    "save": "Save draft",
+    "publish": "Publish",
+    "saved": "Draft saved.",
+    "published": "Published.",
+    "conflict": "Someone else changed the design. It has been reloaded.",
+    "imageTooLarge": "The image is too large.",
+    "error": "That did not work. Try again.",
+    "shareTitle": "Share this design",
+    "copyCode": "Copy design code",
+    "codeCopied": "Code copied.",
+    "pasteCode": "Paste a design code",
+    "useCode": "Use this design",
+    "codeImported": "The design is in your draft.",
+    "codeError": "This code could not be used.",
+    "templates": {
+      "classic": "Classic",
+      "modern": "Modern",
+      "minimal": "Minimal",
+      "gallery": "Gallery",
+      "night": "Night"
+    },
+    "layouts": {
+      "list": "List",
+      "grid": "Grid",
+      "cards": "Cards"
+    },
+    "accents": {
+      "espresso": "Espresso",
+      "terracotta": "Terracotta",
+      "olive": "Olive",
+      "forest": "Forest",
+      "teal": "Teal",
+      "navy": "Navy",
+      "plum": "Plum",
+      "rose": "Rose",
+      "slate": "Slate",
+      "black": "Black"
+    },
+    "backgrounds": {
+      "white": "White",
+      "cream": "Cream",
+      "sand": "Sand",
+      "mist": "Mist",
+      "charcoal": "Charcoal",
+      "midnight": "Midnight"
+    }
+  },
+  "ProductImport": {
+    "open": "Import from file",
+    "title": "Import products",
+    "body": "Choose a CSV (UTF-8) or Excel file, up to 2 MB and 2000 rows.",
+    "template": "Download template",
+    "export": "Download my products",
+    "file": "File",
+    "onExisting": "If a product already exists",
+    "skip": "Leave it as it is",
+    "update": "Update it",
+    "checking": "Checking the file…",
+    "columns": "Match the columns",
+    "notUsed": "Not used",
+    "summary": "{create} new, {update} updated, {skip} skipped, {error} with errors",
+    "newCategories": "New categories: {names}",
+    "rowError": "Check the {column} column.",
+    "import": "Import",
+    "importing": "Importing…",
+    "done": "Done: {create} added, {update} updated, {skip} skipped.",
+    "close": "Close",
+    "errors": {
+      "tooLarge": "The file is larger than 2 MB.",
+      "unsupported": "Only CSV and Excel files can be read.",
+      "invalid": "Some rows are wrong; nothing was imported.",
+      "readOnly": "This business is read-only.",
+      "generic": "The file could not be processed."
+    },
+    "action": {
+      "CREATE": "new",
+      "UPDATE": "update",
+      "SKIP": "skipped",
+      "ERROR": "error"
+    },
+    "column": {
+      "name": "Name",
+      "category": "Category",
+      "price": "Price",
+      "vat": "VAT",
+      "barcode": "Barcode",
+      "description": "Description",
+      "ingredients": "Ingredients",
+      "allergens": "Allergens",
+      "badges": "Labels",
+      "active": "Active"
+    }
+  },
+  "MenuDirectory": {
+    "title": "Menus",
+    "body": "Find the menu of a café or restaurant.",
+    "search": "Menu or business",
+    "city": "City",
+    "submit": "Search",
+    "empty": "No menu matched.",
+    "error": "Menus could not be loaded.",
+    "more": "More menus"
+  },
+  "PublicProfile": {
+    "title": "Public profile",
+    "body": "Everyone can read these on your menus and in the menu directory.",
+    "displayName": "Business name",
+    "city": "City",
+    "district": "District",
+    "address": "Address",
+    "phone": "Phone",
+    "save": "Save profile",
+    "saved": "Saved.",
+    "error": "The profile could not be saved. Check the phone number."
+  },
+  "Guest": {
+    "tableTitle": "Table menu",
+    "loading": "Loading…",
+    "loadError": "This page could not be loaded. Try again.",
+    "oldCode": "This table code is no longer valid. Ask the staff.",
+    "noOrder": "This order was not found.",
+    "closed": "We are closed right now.",
+    "close": "Close",
+    "add": "Add {name}",
+    "less": "One less {name}",
+    "cart": "See order ({count}) · {total}",
+    "yourOrder": "Your order",
+    "estimate": "The final amount is what the business confirms.",
+    "lineNote": "Note for this item",
+    "orderNote": "Note for the order",
+    "send": "Order · {total}",
+    "sending": "Sending…",
+    "total": "Total",
+    "state": {
+      "WAITING": "Waiting for approval",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "The order was not accepted",
+      "CANCELLED": "Cancelled",
+      "OPEN_ORDER": "Accepted, waiting for the kitchen",
+      "PREPARING": "Being prepared",
+      "READY": "Ready",
+      "SERVED": "Served"
+    },
+    "call": {
+      "open": "Call the waiter",
+      "body": "What do you need?",
+      "table": "Your table",
+      "pickTable": "Choose your table",
+      "note": "Something else (for “Other”)",
+      "cancel": "Cancel the call",
+      "reason": {
+        "ORDER": "I want to order",
+        "BILL": "The bill, please",
+        "OTHER": "Other"
+      },
+      "status": {
+        "WAITING": "The waiter has been called.",
+        "TAKEN": "A waiter is on the way.",
+        "DONE": "Done. You can call again.",
+        "CANCELLED": "The call was cancelled.",
+        "EXPIRED": "Nobody answered in time. You can call again."
+      }
+    },
+    "payment": {
+      "online": "Pay online",
+      "counter": "You can pay at the counter with the order number.",
+      "why": "The payment provider asks for these. They are not saved.",
+      "go": "Continue to payment",
+      "paid": "Paid: {amount}",
+      "refunded": "Refunded: {amount}",
+      "failed": "The payment did not go through.",
+      "pending": "The payment is still being checked.",
+      "fields": {
+        "name": "Name",
+        "surname": "Surname",
+        "email": "E-mail",
+        "gsmNumber": "Mobile number",
+        "identityNumber": "Identity number",
+        "address": "Address",
+        "city": "City"
+      }
+    },
+    "errors": {
+      "ORDERING_DISABLED": "Ordering from the table is off right now.",
+      "BUSINESS_CLOSED": "We are closed right now.",
+      "PRODUCT_INACTIVE": "Something in your order is no longer on the menu.",
+      "PRODUCT_SOLD_OUT": "Something in your order is sold out.",
+      "TOO_MANY_OPEN_ORDERS": "This table has too many waiting orders.",
+      "RATE_LIMITED": "Too many tries. Wait a minute.",
+      "WAITER_CALLS_DISABLED": "Calling the waiter is off.",
+      "WAITER_ALREADY_CALLED": "A waiter is already called for this table.",
+      "WAITER_CALL_TOO_SOON": "You called a moment ago. Wait a little.",
+      "ONLINE_PAYMENTS_DISABLED": "Online payment is off. Pay at the counter.",
+      "ORDER_NOT_PAYABLE": "This order cannot be paid online now.",
+      "FEATURE_DISABLED": "Online payment is not available. Pay at the counter.",
+      "NOT_FOUND": "This code is no longer valid.",
+      "generic": "That did not work. Try again."
+    },
+    "saveToAccount": "Save to my account (optional)"
+  },
+  "WaiterCalls": {
+    "title": "Waiter calls",
+    "loadError": "Calls could not be loaded.",
+    "alreadyTaken": "Someone else already took this call.",
+    "error": "That did not work. Try again.",
+    "empty": "No open calls.",
+    "noTable": "No table",
+    "reason": {
+      "ORDER": "Wants to order",
+      "BILL": "Asks for the bill",
+      "OTHER": "Something else"
+    },
+    "taken": "A waiter is on the way.",
+    "waiting": "Waiting",
+    "left": "{minutes} min left",
+    "take": "I will take it",
+    "finish": "Done",
+    "mute": "Mute this table for me",
+    "unmute": "Unmute this table"
+  },
+  "GuestOrdering": {
+    "title": "Ordering from the table",
+    "tableCodes": "Table codes",
+    "kiosks": "Kiosks and pickup screen",
+    "loadError": "These settings could not be loaded.",
+    "saveError": "The change was not saved.",
+    "mode": "A table code offers",
+    "modes": {
+      "MENU": "The menu only",
+      "ORDER": "Menu and ordering",
+      "WAITER_CALL": "Menu and waiter call",
+      "BOTH": "Ordering and waiter call"
+    },
+    "menu": "Menu shown at the table",
+    "noMenu": "No menu chosen",
+    "autoAccept": "Accept customer orders automatically",
+    "autoAcceptHint": "When off, staff approve each order first.",
+    "online": "Online payment",
+    "onlineHint": "Guests can pay an accepted order through the payment provider.",
+    "callsTitle": "Calling the waiter",
+    "onPrintedMenus": "Button on printed menus",
+    "onKiosks": "Button on kiosks",
+    "whoIsCalled": "Who is called",
+    "roles": {
+      "MANAGER": "Managers",
+      "CASHIER": "Cashiers",
+      "WAITER": "Waiters"
+    },
+    "openMinutes": "A call stays open (minutes)",
+    "save": "Save",
+    "balances": "Online money"
+  },
+  "TableCodes": {
+    "title": "Table codes",
+    "body": "Print these and put them on the tables. Guests scan them to see the menu.",
+    "loading": "Loading…",
+    "error": "That did not work. Try again.",
+    "create": "Create missing codes",
+    "print": "Print",
+    "empty": "No codes yet.",
+    "qrAlt": "QR code of {table}",
+    "blocked": "Blocked",
+    "block": "Block",
+    "unblock": "Unblock",
+    "replace": "Replace",
+    "remove": "Remove",
+    "replaceTitle": "Replace the code of {table}?",
+    "removeTitle": "Remove the code of {table}?",
+    "deadCode": "The printed code stops working at once.",
+    "cancel": "Cancel"
+  },
+  "Kiosk": {
+    "title": "Kiosk",
+    "loading": "Loading the menu…",
+    "loadError": "The kiosk could not connect.",
+    "retry": "Try again",
+    "closed": "We are closed right now.",
+    "noMenu": "No menu is set for kiosks.",
+    "done": "Your order number",
+    "payAtCounter": "Show this number at the counter.",
+    "qr": "QR code of your order",
+    "newOrder": "New order",
+    "eatHere": "Eat here",
+    "takeAway": "Take away",
+    "leave": "Leave kiosk mode",
+    "pin": "PIN (4 to 8 digits)",
+    "wrongPin": "Wrong PIN.",
+    "cancel": "Cancel",
+    "pairTitle": "Set up this tablet",
+    "pairBody": "Create a kiosk in the business app and enter its details here.",
+    "kioskId": "Kiosk ID",
+    "kioskSecret": "Kiosk secret",
+    "pair": "Connect",
+    "pairError": "These details were not accepted."
+  },
+  "Pickup": {
+    "title": "Pickup screen",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "error": "The screen could not be loaded."
+  },
+  "Kiosks": {
+    "title": "Kiosks",
+    "body": "Tablets where guests order by themselves. Open /kiosk on the tablet.",
+    "error": "That did not work. Try again.",
+    "name": "Kiosk name",
+    "pair": "Add kiosk",
+    "once": "Shown only once. Enter these on the tablet now.",
+    "kioskId": "Kiosk ID",
+    "kioskSecret": "Kiosk secret",
+    "copy": "Copy",
+    "openOnTablet": "On the tablet open /kiosk.",
+    "revoke": "Revoke",
+    "empty": "No kiosks yet.",
+    "pickup": "Open the pickup screen"
+  },
+  "Account": {
+    "title": "My account",
+    "loading": "Loading…",
+    "optional": "An account is optional. It keeps your orders together.",
+    "name": "Name",
+    "email": "E-mail",
+    "password": "Password",
+    "login": "Sign in",
+    "register": "Create account",
+    "toRegister": "I have no account",
+    "toLogin": "I have an account",
+    "signInError": "Sign-in failed. Check the details.",
+    "orders": "My orders",
+    "noOrders": "No orders yet.",
+    "claimed": "The order is saved to your account.",
+    "claimError": "The order could not be saved.",
+    "loadError": "Something went wrong. Try again.",
+    "signOut": "Sign out",
+    "delete": "Delete my account",
+    "deleteWarning": "Your account and personal data are deleted for good. Orders stay with the businesses, without your name.",
+    "deleteConfirm": "Delete for good",
+    "keep": "Keep my account",
+    "wrongPassword": "Wrong password."
+  },
+  "Balances": {
+    "title": "Online money",
+    "adminTitle": "Online payments",
+    "body": "What guests paid online, what was deducted and what was sent to you.",
+    "loadError": "This could not be loaded.",
+    "saveError": "That did not work. Check the values and try again.",
+    "nothing": "Nothing yet.",
+    "loadMore": "Load more",
+    "payments": "Payments",
+    "refunds": "Refunds",
+    "refundRequests": "Refund requests",
+    "payouts": "Sent money",
+    "entries": "All entries",
+    "accounts": "Payout accounts",
+    "deductions": "Payment fee {fee} · Commission {commission} · Refunded {refunded}",
+    "askRefund": "Refund",
+    "amount": "Amount (₺)",
+    "reason": "Reason",
+    "confirmRefund": "Send the refund request",
+    "cancel": "Cancel",
+    "approve": "Approve",
+    "reject": "Reject",
+    "wasRefunded": "It was refunded",
+    "wasNotRefunded": "It was not refunded",
+    "reversed": "reversed",
+    "newAccount": "New or recently changed account",
+    "newAccountWarning": "This account is new. Confirm it with the owner before sending money.",
+    "remove": "Remove",
+    "kind": "Type",
+    "value": "IBAN, phone or e-mail",
+    "holderName": "Account holder",
+    "addAccount": "Add account",
+    "markSent": "Mark as sent",
+    "confirmSent": "Yes, this money was sent",
+    "paidOn": "Date",
+    "how": "How",
+    "choose": "Choose…",
+    "note": "Note",
+    "commissionRate": "Commission % (now {current})",
+    "useDefault": "Default",
+    "save": "Save",
+    "correction": "Correction (₺, may be negative)",
+    "addCorrection": "Add correction",
+    "defaultCommission": "Default commission %",
+    "waitingDays": "Waiting days",
+    "businesses": "Businesses",
+    "csv": "Download pending transfers",
+    "owed": "To pay {payable} · balance {balance}",
+    "totals": {
+      "balanceKurus": "Balance",
+      "payableKurus": "Ready to be sent",
+      "waitingKurus": "Still waiting",
+      "grossKurus": "Guests paid",
+      "providerFeeKurus": "Payment provider fee",
+      "commissionKurus": "Commission",
+      "refundedKurus": "Refunded",
+      "paidOutKurus": "Sent",
+      "correctionKurus": "Corrections"
+    },
+    "kinds": {
+      "IBAN": "IBAN",
+      "PHONE": "Phone",
+      "EMAIL": "E-mail"
+    },
+    "method": {
+      "ACCOUNT": "Bank transfer",
+      "CASH": "Cash",
+      "OTHER": "Other"
+    },
+    "entry": {
+      "PAYMENT": "Payment",
+      "PROVIDER_FEE": "Provider fee",
+      "COMMISSION": "Commission",
+      "REFUND": "Refund",
+      "PAYOUT": "Sent",
+      "CORRECTION": "Correction"
+    },
+    "refundStatus": {
+      "REQUESTED": "Requested",
+      "REJECTED": "Rejected",
+      "SENDING": "Being refunded",
+      "UNKNOWN": "Waiting for the admin",
+      "DONE": "Refunded",
+      "FAILED": "Failed"
+    },
+    "ownerOnly": "Only the owner can see this."
+  },
+  "Push": {
+    "label": "Notifications on this device",
+    "hint": "Get new orders and calls even when the app is closed.",
+    "unsupported": "This browser cannot receive them. On iPhone, install the app first (iOS 16.4 or later).",
+    "denied": "Notifications are blocked in the browser settings.",
+    "unavailable": "Notifications are not set up on the server yet.",
+    "error": "That did not work. Try again."
   }
 }

@@ -8,20 +8,19 @@
 
 import {
   Armchair,
-  ArrowDown,
-  ArrowUp,
   Barcode,
   BellRing,
   ChartNoAxesCombined,
   Check,
   CreditCard,
   FileText,
-  LayoutGrid,
   PackageSearch,
   Percent,
   QrCode,
   ReceiptText,
-  SlidersHorizontal,
+  Building2,
+  GripVertical,
+  RotateCcw,
   UserRound,
   UtensilsCrossed,
   ContactRound,
@@ -31,6 +30,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { cn } from "@/lib/utils";
+import { mayUser } from "@/features/permissions/may-user";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -41,6 +41,27 @@ import {
 } from "@/features/settings/local-settings";
 import { FullscreenToggle } from "@/features/settings/components/fullscreen-toggle";
 import { InstallAppButton } from "@/features/settings/components/install-app-button";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { resetDeviceSettings } from "@/features/settings/reset-device-settings";
+import {
+  draggedItemClassName,
+  reorderItemClassName,
+  useDragReorder,
+} from "@/components/use-drag-reorder";
+import { GuestOrderingSettings } from "@/features/customer-orders/components/guest-ordering-settings";
+import { GooglePasswordHint } from "@/features/auth/components/google-password-hint";
+import { PushSetting } from "@/features/push/push-setting";
+import { OrderApprovalSetting } from "@/features/orders/components/order-approval-setting";
+import { WorkSetting } from "@/features/work/components/work-setting";
 import { AreaSettings } from "@/features/tables/components/area-settings";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -51,7 +72,6 @@ const LAUNCHER_OPTIONS: Array<{ key: LauncherApp; icon: LucideIcon }> = [
   { key: "menu", icon: UtensilsCrossed },
   { key: "reports", icon: ChartNoAxesCombined },
   { key: "staff", icon: ContactRound },
-  { key: "staffWorkspace", icon: LayoutGrid },
   { key: "stock", icon: PackageSearch },
   { key: "qrMenus", icon: QrCode },
   { key: "requests", icon: BellRing },
@@ -66,6 +86,8 @@ export function LocalSettingsPage() {
   const [settings, setSettings] = useState<LocalLauncherSettings>(
     DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   );
+
+  const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -83,12 +105,12 @@ export function LocalSettingsPage() {
   function canUseApp(key: LauncherApp) {
     const role = me.data?.userRole;
     if (key === "staff" || key === "subscription") return role === "OWNER";
-    if (key === "staffWorkspace")
-      return role === "CASHIER" || role === "WAITER";
-    if (key === "stock") return role === "OWNER" || role === "CASHIER";
-    if (key === "qrMenus")
-      return role === "OWNER" || role === "CASHIER" || role === "WAITER";
-    if (key === "reports") return role !== "WAITER";
+    if (key === "tables") return mayUser(me.data, "TABLES_READ");
+    if (key === "menu") return mayUser(me.data, "CATALOG_READ");
+    if (key === "stock") return mayUser(me.data, "STOCK_READ");
+    if (key === "qrMenus") return mayUser(me.data, "QR_MENUS_READ");
+    if (key === "requests") return mayUser(me.data, "TABLE_REQUESTS_READ");
+    if (key === "reports") return mayUser(me.data, "REPORTS_READ");
     return true;
   }
 
@@ -121,16 +143,10 @@ export function LocalSettingsPage() {
     updateList(list, next);
   }
 
-  function moveAppByOffset(
-    list: "navbarApps",
-    app: LauncherApp,
-    offset: -1 | 1,
-  ) {
-    const current = settings[list];
-    const index = current.indexOf(app);
-    const target = current[index + offset];
-    if (!target) return;
-    moveApp(list, app, target);
+  function moveAppByOffset(app: LauncherApp, offset: -1 | 1) {
+    const current = settings.navbarApps;
+    const target = current[current.indexOf(app) + offset];
+    if (target) moveApp("navbarApps", app, target);
   }
 
   return (
@@ -156,6 +172,24 @@ export function LocalSettingsPage() {
         description={t("localOnlyBody")}
       />
 
+      {/* The same place as the building icon on the dashboard, in words. */}
+      <Link
+        href="/signed-in"
+        className="flex min-h-20 items-center gap-4 rounded-3xl border bg-card p-4 shadow-sm transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
+          <Building2 aria-hidden="true" className="size-6" />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-lg font-semibold">
+            {t("sessionTitle")}
+          </span>
+          <span className="block text-base text-muted-foreground">
+            {t("sessionDescription")}
+          </span>
+        </span>
+      </Link>
+
       <SystemStatusPanel />
 
       <section aria-labelledby="launcher-settings-title" className="space-y-4">
@@ -168,47 +202,55 @@ export function LocalSettingsPage() {
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <PreferenceToggle
-            active={settings.stock}
-            icon={PackageSearch}
-            label={t("stockLabel")}
-            description={t("stockDescription")}
-            onToggle={() => toggle("stock")}
-            toggleLabel={t("toggleLabel", { app: t("stockLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.qrMenus}
-            icon={QrCode}
-            label={t("qrMenusLabel")}
-            description={t("qrMenusDescription")}
-            onToggle={() => toggle("qrMenus")}
-            toggleLabel={t("toggleLabel", { app: t("qrMenusLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.discounts}
-            icon={Percent}
-            label={t("discountsLabel")}
-            description={t("discountsDescription")}
-            onToggle={() => toggle("discounts")}
-            toggleLabel={t("toggleLabel", { app: t("discountsLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.receiptActions}
-            icon={ReceiptText}
-            label={t("receiptActionsLabel")}
-            description={t("receiptActionsDescription")}
-            onToggle={() => {
-              const next = {
-                ...settings,
-                receiptActions: !settings.receiptActions,
-              };
-              saveLocalLauncherSettings(next);
-              setSettings(next);
-            }}
-            toggleLabel={t("toggleLabel", {
-              app: t("receiptActionsLabel"),
-            })}
-          />
+          {mayUser(me.data, "STOCK_READ") && (
+            <PreferenceToggle
+              active={settings.stock}
+              icon={PackageSearch}
+              label={t("stockLabel")}
+              description={t("stockDescription")}
+              onToggle={() => toggle("stock")}
+              toggleLabel={t("toggleLabel", { app: t("stockLabel") })}
+            />
+          )}
+          {mayUser(me.data, "QR_MENUS_READ") && (
+            <PreferenceToggle
+              active={settings.qrMenus}
+              icon={QrCode}
+              label={t("qrMenusLabel")}
+              description={t("qrMenusDescription")}
+              onToggle={() => toggle("qrMenus")}
+              toggleLabel={t("toggleLabel", { app: t("qrMenusLabel") })}
+            />
+          )}
+          {mayUser(me.data, "BILLS_DISCOUNT") && (
+            <PreferenceToggle
+              active={settings.discounts}
+              icon={Percent}
+              label={t("discountsLabel")}
+              description={t("discountsDescription")}
+              onToggle={() => toggle("discounts")}
+              toggleLabel={t("toggleLabel", { app: t("discountsLabel") })}
+            />
+          )}
+          {mayUser(me.data, "RECEIPTS_READ") && (
+            <PreferenceToggle
+              active={settings.receiptActions}
+              icon={ReceiptText}
+              label={t("receiptActionsLabel")}
+              description={t("receiptActionsDescription")}
+              onToggle={() => {
+                const next = {
+                  ...settings,
+                  receiptActions: !settings.receiptActions,
+                };
+                saveLocalLauncherSettings(next);
+                setSettings(next);
+              }}
+              toggleLabel={t("toggleLabel", {
+                app: t("receiptActionsLabel"),
+              })}
+            />
+          )}
           <PreferenceToggle
             active={settings.barcodeEnabled}
             icon={Barcode}
@@ -217,24 +259,28 @@ export function LocalSettingsPage() {
             onToggle={() => toggle("barcodeEnabled")}
             toggleLabel={t("toggleLabel", { app: t("barcodeLabel") })}
           />
-          <PreferenceToggle
-            active={settings.requestSound}
-            icon={BellRing}
-            label={t("requestSoundLabel")}
-            description={t("requestSoundDescription")}
-            onToggle={() => toggle("requestSound")}
-            toggleLabel={t("toggleLabel", { app: t("requestSoundLabel") })}
-          />
-          <PreferenceToggle
-            active={settings.fiscalDocuments}
-            icon={FileText}
-            label={t("fiscalDocumentsLabel")}
-            description={t("fiscalDocumentsDescription")}
-            comingSoon={t("comingSoon")}
-            toggleLabel={t("toggleLabel", {
-              app: t("fiscalDocumentsLabel"),
-            })}
-          />
+          {mayUser(me.data, "TABLE_REQUESTS_READ") && (
+            <PreferenceToggle
+              active={settings.requestSound}
+              icon={BellRing}
+              label={t("requestSoundLabel")}
+              description={t("requestSoundDescription")}
+              onToggle={() => toggle("requestSound")}
+              toggleLabel={t("toggleLabel", { app: t("requestSoundLabel") })}
+            />
+          )}
+          {mayUser(me.data, "FISCAL_READ") && (
+            <PreferenceToggle
+              active={settings.fiscalDocuments}
+              icon={FileText}
+              label={t("fiscalDocumentsLabel")}
+              description={t("fiscalDocumentsDescription")}
+              comingSoon={t("comingSoon")}
+              toggleLabel={t("toggleLabel", {
+                app: t("fiscalDocumentsLabel"),
+              })}
+            />
+          )}
         </div>
       </section>
 
@@ -275,13 +321,75 @@ export function LocalSettingsPage() {
           t={t}
           onToggle={toggleApp}
           onMove={moveApp}
-          onMoveByOffset={moveAppByOffset}
+          onStep={moveAppByOffset}
         />
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={() =>
+            updateList("navbarApps", [
+              ...DEFAULT_LOCAL_LAUNCHER_SETTINGS.navbarApps,
+            ])
+          }
+        >
+          {t("resetNavbar")}
+        </Button>
       </section>
 
       <AreaSettings />
 
+      <OrderApprovalSetting />
+
+      <WorkSetting />
+
+      <GuestOrderingSettings />
+
+      <PushSetting />
+
+      <GooglePasswordHint />
+
+      <Button
+        type="button"
+        variant="destructive"
+        className="min-h-12 self-start"
+        onClick={() => setConfirmReset(true)}
+      >
+        <RotateCcw aria-hidden="true" />
+        {t("resetAll")}
+      </Button>
+
       <p className="text-sm text-muted-foreground">{t("authorityNote")}</p>
+
+      <Dialog open={confirmReset} onOpenChange={setConfirmReset}>
+        <DialogContent closeLabel={t("resetCancel")}>
+          <DialogHeader>
+            <DialogTitle className="pr-10">{t("resetAllTitle")}</DialogTitle>
+            <DialogDescription>{t("resetAllBody")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => setConfirmReset(false)}
+            >
+              {t("resetCancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              className="min-h-11"
+              onClick={() => {
+                setSettings(resetDeviceSettings());
+                setConfirmReset(false);
+              }}
+            >
+              {t("resetAllConfirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
@@ -293,7 +401,7 @@ function LauncherOptionList({
   t,
   onToggle,
   onMove,
-  onMoveByOffset,
+  onStep,
 }: {
   items: Array<{ key: LauncherApp; icon: LucideIcon }>;
   selected: LauncherApp[];
@@ -301,14 +409,11 @@ function LauncherOptionList({
   t: ReturnType<typeof useTranslations<"LocalSettings">>;
   onToggle: (list: "navbarApps", app: LauncherApp) => void;
   onMove: (list: "navbarApps", app: LauncherApp, target: LauncherApp) => void;
-  onMoveByOffset: (
-    list: "navbarApps",
-    app: LauncherApp,
-    offset: -1 | 1,
-  ) => void;
+  onStep: (app: LauncherApp, offset: -1 | 1) => void;
 }) {
-  const [draggingKey, setDraggingKey] = useState<LauncherApp | null>(null);
-  const [dragOverKey, setDragOverKey] = useState<LauncherApp | null>(null);
+  const { draggedKey, handleProps } = useDragReorder({
+    onMove: (from, to) => onMove(list, from as LauncherApp, to as LauncherApp),
+  });
   const ordered = [
     ...selected.filter((key) => items.some((item) => item.key === key)),
     ...items.map((item) => item.key).filter((key) => !selected.includes(key)),
@@ -321,52 +426,19 @@ function LauncherOptionList({
         const Icon = item.icon;
         const active = selected.includes(key);
         const pinned = key === "settings";
-        const selectedIndex = selected.indexOf(key);
-        return (
-          <div
-            key={key}
-            onDragEnter={() => setDragOverKey(key)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              const source = event.dataTransfer.getData(
-                "text/plain",
-              ) as LauncherApp;
-              if (source) onMove(list, source, key);
-              setDraggingKey(null);
-              setDragOverKey(null);
-            }}
-            onDragLeave={() => setDragOverKey(null)}
-            className={cn(
-              "flex min-h-20 flex-wrap items-center gap-3 rounded-3xl border bg-card p-3 shadow-sm transition-[transform,opacity,background-color,border-color] duration-200",
-              draggingKey === key && "scale-[0.985] opacity-50",
-              dragOverKey === key && "-translate-y-1 border-primary shadow-lg",
+        const movable = active && !pinned;
+        const content = (
+          <>
+            {movable && (
+              <GripVertical
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground"
+              />
             )}
-          >
-            <button
-              type="button"
-              draggable={active && !pinned}
-              aria-label={t("dragLabel", {
-                app: t(`quickAccess.${key}.label`),
-              })}
-              onDragStart={(event) => {
-                event.dataTransfer.setData("text/plain", key);
-                event.dataTransfer.effectAllowed = "move";
-                setDraggingKey(key);
-              }}
-              onDragEnd={() => {
-                setDraggingKey(null);
-                setDragOverKey(null);
-              }}
-              className="grid size-11 shrink-0 cursor-grab place-items-center rounded-2xl text-muted-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <SlidersHorizontal aria-hidden="true" className="size-5" />
-            </button>
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
               <Icon aria-hidden="true" className="size-6" />
             </span>
-            {/* On phones the buttons move to a second row, so the label keeps
-                a readable width in every language. */}
-            <span className="min-w-0 flex-[1_1_7rem]">
+            <span className="min-w-0 flex-1">
               <span className="block text-lg font-semibold">
                 {t(`quickAccess.${key}.label`)}
               </span>
@@ -374,6 +446,37 @@ function LauncherOptionList({
                 {t(`quickAccess.${key}.description`)}
               </span>
             </span>
+          </>
+        );
+        return (
+          <div
+            key={key}
+            data-order-unit={movable ? key : undefined}
+            className={cn(
+              "flex min-h-20 items-center gap-3 bg-card p-3 shadow-sm",
+              movable
+                ? cn(reorderItemClassName, "border-primary/40")
+                : "rounded-2xl border",
+              draggedKey === key && draggedItemClassName,
+            )}
+          >
+            {movable ? (
+              <button
+                type="button"
+                aria-label={t("dragLabel", {
+                  app: t(`quickAccess.${key}.label`),
+                })}
+                aria-keyshortcuts="ArrowUp ArrowDown"
+                {...handleProps(key, (offset) => onStep(key, offset))}
+                className="flex min-w-0 flex-1 cursor-grab touch-none items-center gap-3 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-ring active:cursor-grabbing"
+              >
+                {content}
+              </button>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                {content}
+              </div>
+            )}
             <button
               type="button"
               aria-pressed={active}
@@ -382,36 +485,10 @@ function LauncherOptionList({
               })}
               onClick={() => onToggle(list, key)}
               disabled={pinned}
-              className="ml-auto grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="grid size-11 shrink-0 place-items-center rounded-2xl border text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {active && <Check aria-hidden="true" className="size-5" />}
             </button>
-            {active && (
-              <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  aria-label={t("moveUp", {
-                    app: t(`quickAccess.${key}.label`),
-                  })}
-                  onClick={() => onMoveByOffset(list, key, -1)}
-                  disabled={pinned || selectedIndex <= 0}
-                  className="grid size-11 place-items-center rounded-2xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                >
-                  <ArrowUp aria-hidden="true" className="size-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t("moveDown", {
-                    app: t(`quickAccess.${key}.label`),
-                  })}
-                  onClick={() => onMoveByOffset(list, key, 1)}
-                  disabled={pinned || selectedIndex === selected.length - 1}
-                  className="grid size-11 place-items-center rounded-2xl border bg-background/70 text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary active:bg-primary/25 active:text-primary focus-visible:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-                >
-                  <ArrowDown aria-hidden="true" className="size-5" />
-                </button>
-              </div>
-            )}
           </div>
         );
       })}

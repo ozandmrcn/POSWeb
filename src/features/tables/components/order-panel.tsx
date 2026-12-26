@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Minus,
   NotebookPen,
@@ -42,9 +42,14 @@ export interface OrderPanelProps {
   canDecrease: (line: OrderLine) => boolean;
   onIncrease: (line: OrderLine) => void;
   onDecrease: (line: OrderLine) => void;
+  canRemove: (line: OrderLine) => boolean;
   onRemove: (line: OrderLine) => void;
   onNote: (line: OrderLine, note: string) => void;
   onSave: () => void;
+  /** The order waits for approval instead of going onto the bill. */
+  needsApproval?: boolean;
+  /** Orders already waiting; not part of the lines or the total. */
+  waiting?: ReactNode;
   /** Present only when the bill can be paid right now. */
   onContinueToPayment?: () => void;
 }
@@ -61,9 +66,12 @@ export function OrderPanel({
   canDecrease,
   onIncrease,
   onDecrease,
+  canRemove,
   onRemove,
   onNote,
   onSave,
+  needsApproval = false,
+  waiting,
   onContinueToPayment,
 }: OrderPanelProps) {
   const t = useTranslations("OrderEntryPage");
@@ -74,6 +82,7 @@ export function OrderPanel({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {waiting}
       <ul className="pos-os-scrollbar grid min-h-0 flex-1 content-start gap-2 overflow-y-auto overscroll-contain">
         {lines.length === 0 && (
           <li className="grid min-h-40 place-items-center rounded-2xl border border-dashed p-5 text-center text-base text-muted-foreground">
@@ -183,7 +192,7 @@ export function OrderPanel({
                   <button
                     type="button"
                     aria-label={t("removeItem", { name })}
-                    disabled={locked || line.quantity === 0}
+                    disabled={locked || line.quantity === 0 || !canRemove(line)}
                     onClick={() => onRemove(line)}
                     className={cn(stepButtonClassName, "text-destructive")}
                   >
@@ -246,7 +255,11 @@ export function OrderPanel({
             disabled={!dirty || saving}
             onClick={onSave}
           >
-            {saving ? t("saving") : t("save")}
+            {saving
+              ? t("saving")
+              : needsApproval
+                ? t("sendForApproval")
+                : t("save")}
           </Button>
         )}
         {onContinueToPayment && (

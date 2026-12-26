@@ -28,6 +28,12 @@ const mockListReceiptsForBill = vi.fn();
 const mockReprintReceipt = vi.fn();
 const mockUseMe = vi.fn();
 
+vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
+  useListStaffMembers: () => ({
+    data: { data: [{ id: "user-2", name: "Ayşe" }] },
+  }),
+}));
+
 vi.mock("@/features/bills/hooks/use-list-bills", () => ({
   useListBills: (options: unknown) => mockListBills(options),
 }));
@@ -260,6 +266,14 @@ function renderHistory(locale: "en" | "tr", messages: typeof enMessages) {
   );
 }
 
+/* The filter is a Base UI select: it picks on a pointer press, not a click. */
+async function choose(select: RegExp, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: select }));
+  const item = await screen.findByRole("option", { name: option });
+  fireEvent.pointerDown(item, { pointerType: "mouse" });
+  fireEvent.click(item);
+}
+
 describe("ReportsHistoryPageContent", () => {
   afterEach(() => {
     cleanup();
@@ -378,7 +392,7 @@ describe("ReportsHistoryPageContent", () => {
     expect(screen.getByText(/Customer left/)).not.toBeNull();
   });
 
-  it("appends the next page and shows the newest bill first", async () => {
+  it("appends the next page and keeps the server order", async () => {
     mockListBills.mockImplementation((options: { cursor?: string }) =>
       options.cursor === "page-2" ? closedPageTwo : closedPageWithMore,
     );
@@ -397,7 +411,7 @@ describe("ReportsHistoryPageContent", () => {
         screen
           .getAllByRole("button", { name: /Closed: / })
           .map((row) => /Jan \d/.exec(row.textContent ?? "")?.[0]),
-      ).toEqual(["Jan 2", "Jan 1"]),
+      ).toEqual(["Jan 1", "Jan 2"]),
     );
   });
 
@@ -422,5 +436,183 @@ describe("ReportsHistoryPageContent", () => {
       screen.getByRole("heading", { name: "Rapor geçmişi" }),
     ).not.toBeNull();
     expect(screen.getByText(/Kapalı:/)).not.toBeNull();
+  });
+
+  it("sends payment method filter to the bills hook", async () => {
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Closed: Jan 1, 2026/ }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Reprint/ })).not.toBeNull(),
+    );
+    await choose(/Payment method/, "Card");
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { paymentMethod?: string }).paymentMethod === "CARD",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("sends bill type filter to the bills hook", async () => {
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    await choose(/Bill type/, "Takeaway");
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { billType?: string }).billType === "TAKEAWAY",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("sends table filter to the bills hook", async () => {
+    mockListTables.mockReturnValue({
+      data: { data: [{ id: "table-1", name: "Table 1" }] },
+    });
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    await choose(/Table/, "Table 1");
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { tableId?: string }).tableId === "table-1",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("clears all filters and re-requests the default page", async () => {
+    const captured: unknown[] = [];
+    mockListBills.mockImplementation((options: unknown) => {
+      captured.push(options);
+      return closedPage;
+    });
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+
+    await choose(/Bill type/, "Takeaway");
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { billType?: string }).billType === "TAKEAWAY",
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Clear filters/ }));
+
+    await waitFor(() =>
+      expect(
+        captured.some(
+          (o) =>
+            o &&
+            typeof o === "object" &&
+            (o as { billType?: string }).billType === undefined,
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("sends a single day as its first and last instant", async () => {
+    mockListBills.mockReturnValue(closedPage);
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+    for (const label of ["From", "To"]) {
+      fireEvent.change(screen.getByLabelText(label), {
+        target: { value: "2026-06-01" },
+      });
+    }
+
+    await waitFor(() =>
+      expect(mockListBills).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          from: "2026-05-31T21:00:00.000Z",
+          to: "2026-06-01T20:59:59.999Z",
+        }),
+      ),
+    );
+  });
+
+  it("lets the owner pick who handled the bill, by name", async () => {
+    mockListBills.mockReturnValue(closedPage);
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({
+      data: { businessId: "biz-1", userId: "user-1", userRole: "OWNER" },
+    });
+
+    renderHistory("en", enMessages);
+    await choose(/Handled by/, "Ayşe");
+
+    await waitFor(() =>
+      expect(mockListBills).toHaveBeenLastCalledWith(
+        expect.objectContaining({ actorUserId: "user-2" }),
+      ),
+    );
+  });
+
+  it("removes the date filter when the active preset is pressed again", () => {
+    mockListBills.mockReturnValue(closedPage);
+    mockListTables.mockReturnValue({ data: { data: [] } });
+    mockUseMe.mockReturnValue({ data: { businessId: "biz-1" } });
+
+    renderHistory("en", enMessages);
+    const today = screen.getByRole("button", { name: "Today" });
+
+    fireEvent.click(today);
+    expect(today.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(today);
+
+    expect(today.getAttribute("aria-pressed")).toBe("false");
+    expect(mockListBills).toHaveBeenLastCalledWith(
+      expect.objectContaining({ from: undefined, to: undefined }),
+    );
   });
 });

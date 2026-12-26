@@ -180,7 +180,9 @@ for (const locale of ["en", "tr"] as Locale[]) {
       });
 
       // Fill in prompt and generate
+      // The product form behind has its own "description" field.
       await page
+        .getByRole("dialog", { name: DIALOG[locale].generateTitle })
         .getByLabel(DIALOG[locale].generatePromptLabel)
         .fill("A delicious espresso");
       await page

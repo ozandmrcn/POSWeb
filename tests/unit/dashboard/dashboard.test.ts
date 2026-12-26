@@ -26,15 +26,14 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain("SystemStatusPanel");
     expect(launcher).toContain("indicatorsOnly");
     expect(launcher).toContain('t("launcherTitle")');
-    expect(launcher).toContain('key: "staffWorkspace"');
-    expect(launcher).toContain('role === "CASHIER" || role === "WAITER"');
+    expect(launcher).not.toContain('key: "staffWorkspace"');
+    // What an app needs is a permission; only the owner's apps go by role.
+    expect(launcher).toContain('mayUser(me.data, "TABLES_READ")');
     expect(launcher).toContain('app.key === "qrMenus"');
-    expect(launcher).toContain(
-      'role === "OWNER" || role === "CASHIER" || role === "WAITER"',
-    );
+    expect(launcher).toContain('return role === "OWNER";');
     expect(launcher).toContain('key: "settings"');
     expect(launcher).toContain('t("notificationsTitle")');
-    expect(launcher).toContain("notifications.${item}.title");
+    expect(launcher).toContain('useTranslations("Notifications")');
     expect(launcher).not.toContain("notificationsEyebrow");
     expect(launcher).not.toContain("QuickAccessDialog");
     expect(launcher).not.toContain("quickAccess");
@@ -42,12 +41,30 @@ describe("POS operating-system dashboard", () => {
   });
 
   test("keeps preview copy localized and out of the component", () => {
-    expect(launcher).not.toContain("Tables");
+    // Hook names may say "Tables"; copy in quotes or markup may not.
+    expect(launcher).not.toMatch(/["'>]Tables["'<]/);
     expect(launcher).not.toContain("System status");
     expect(en.DashboardOS.systemTitle).not.toBe(tr.DashboardOS.systemTitle);
     expect(en.DashboardOS.apps.tables.title).not.toBe(
       tr.DashboardOS.apps.tables.title,
     );
+  });
+
+  test("has a title and description for every launcher app", () => {
+    const definitions = launcher.split("const APP_DEFINITIONS")[1]!;
+    const keys = [
+      ...definitions.split("\n];")[0]!.matchAll(/key: "(\w+)"/g),
+    ].map((match) => match[1]!);
+    expect(keys).toContain("orders");
+    for (const messages of [en, tr]) {
+      const apps: Record<string, { title?: string; description?: string }> =
+        messages.DashboardOS.apps;
+      for (const key of keys)
+        expect(
+          [apps[key]?.title, apps[key]?.description].every(Boolean),
+          key,
+        ).toBe(true);
+    }
   });
 
   test("uses short EN/TR labels in both dashboard header layouts", () => {
@@ -79,12 +96,12 @@ describe("POS operating-system dashboard", () => {
       "grid w-full shrink-0 grid-cols-2 auto-rows-max gap-3",
     );
     expect(launcher).toContain("launcher-page-dot");
-    expect(launcher).toContain("handleTouchEnd");
+    // The swipe itself is tested in dashboard/use-page-swipe.
+    expect(launcher).toContain("usePageSwipe");
     expect(launcher).not.toContain("mobileAppPages");
     expect(launcher).toContain("LauncherPager");
     expect(launcher).toContain("overflow-y-auto pr-1");
-    expect(launcher).toContain("handleTouchMove");
-    expect(launcher).toContain("dismissDashboardNotification");
+    expect(launcher).toContain("useDismissNotification");
     expect(launcher).toContain("launcherPreviousPage");
     expect(launcher).toContain("launcherNextPage");
     expect(launcher).toContain("function NotificationRail");
@@ -92,11 +109,8 @@ describe("POS operating-system dashboard", () => {
     expect(launcher).toContain(
       'className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:hidden"',
     );
-    expect(launcher).toContain(
-      "setOffset(Math.min(delta - startX.current, 220))",
-    );
-    expect(launcher).toContain("distance > 96");
-    expect(launcher).toContain("opacity: isDismissing ? 0 : 1");
+    // The swipe itself is tested in features/requests/notification-row.
+    expect(launcher).toContain("<NotificationRow");
     expect(launcher).toContain('mobile ? "size-12 rounded-2xl"');
     expect(launcher).toContain('mobile && "hidden"');
   });

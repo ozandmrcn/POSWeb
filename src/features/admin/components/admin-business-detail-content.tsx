@@ -56,6 +56,7 @@ import {
   AdminBusinessStatusBadge,
   getClosedAtIso,
 } from "./admin-business-status-badge";
+import { AdminNotificationLog } from "./admin-notification-log";
 
 export function AdminBusinessDetailContent({
   businessId,
@@ -583,6 +584,12 @@ export function AdminBusinessDetailContent({
               </Button>
             )}
           </section>
+
+          <AdminNotificationLog
+            businessId={businessId}
+            client={client}
+            manager={manager}
+          />
         </>
       )}
 

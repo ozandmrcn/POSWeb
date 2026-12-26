@@ -11,7 +11,6 @@ import {
   Plus,
   Shield,
   SlidersHorizontal,
-  User,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -19,11 +18,26 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { Banner } from "@/components/banner";
 import { Link } from "@/i18n/navigation";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import type { ApiError } from "@/lib/api/client";
-import type { StaffInvite, StaffMember } from "@/lib/api/types";
+import type {
+  ChangeStaffRoleRequest,
+  CreateStaffInviteRequest,
+  StaffInvite,
+  StaffMember,
+  StaffRole,
+} from "@/lib/api/types";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useGetBusiness } from "@/features/businesses/hooks/use-get-business";
 import { useSessionState } from "@/lib/session/use-session-state";
@@ -34,11 +48,24 @@ import {
   useReactivateStaffMember,
   useChangeStaffRole,
 } from "../hooks/staff-profile-hooks";
+import { PhoneField } from "./phone-field";
+import { useListRoles } from "../hooks/role-hooks";
 import { InviteShareCard } from "./invite-share-card";
 import { PendingInvitesSection } from "./pending-invites-section";
+import { RolesSection } from "./roles-section";
+import { ROLE_ICONS } from "../role-icons";
 
 function getStringId(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+/**
+ * The generated schema types the nullable uuid `customRoleId` as
+ * `Record<string, never> | null` because it is declared `type: object` with a
+ * `format: uuid`. At runtime it is a uuid string; narrow it for comparisons.
+ */
+function getCustomRoleId(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
 }
 
 function formatDate(dateStr: string, locale: string): string {
@@ -61,7 +88,26 @@ function getStaffErrorKey(error: unknown, action: "role" | "status"): string {
   return "generic";
 }
 
-type InviteRole = "CASHIER" | "WAITER";
+/* List order: owner, manager, cashier, waiter, then custom roles. */
+const ROLE_RANK: Record<StaffMember["role"], number> = {
+  OWNER: 0,
+  MANAGER: 1,
+  CASHIER: 2,
+  WAITER: 3,
+};
+
+function roleRank(member: StaffMember): number {
+  return getCustomRoleId(member.customRoleId) ? 4 : ROLE_RANK[member.role];
+}
+
+interface CustomRoleOption {
+  customRoleId: string;
+  customRoleName: string;
+  /* The backend rejects a custom role sent with any other base role. */
+  templateRole: StaffRole;
+}
+
+type InviteRole = "CASHIER" | "WAITER" | "MANAGER" | CustomRoleOption;
 
 export function StaffPageContent() {
   const t = useTranslations("StaffPage");
@@ -98,9 +144,32 @@ export function StaffPageContent() {
       signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
   });
   const createInvite = useCreateStaffInvite({ businessId: activeBusinessId });
+  const [requirePhone, setRequirePhone] = useState(false);
   const deactivate = useDeactivateStaffMember({ businessId: activeBusinessId });
   const reactivate = useReactivateStaffMember({ businessId: activeBusinessId });
   const changeRole = useChangeStaffRole({ businessId: activeBusinessId });
+  const roles = useListRoles({
+    businessId: activeBusinessId,
+    enabled:
+      signedIn && Boolean(activeBusinessId) && me.data?.userRole === "OWNER",
+  });
+
+  const customRoleOptions = (roles.data?.customRoles ?? []).map((role) => ({
+    customRoleId: role.id,
+    customRoleName: role.name,
+    templateRole: role.templateRole,
+  }));
+
+  const roleOptions: StaffRowProps["roleOptions"] = [
+    { value: "OWNER", label: t("roles.owner"), disabled: true },
+    { value: "CASHIER", label: t("roles.cashier") },
+    { value: "MANAGER", label: t("roles.manager") },
+    { value: "WAITER", label: t("roles.waiter") },
+    ...customRoleOptions.map((option) => ({
+      value: option,
+      label: option.customRoleName,
+    })),
+  ];
 
   if (!signedIn || me.isLoading || list.isLoading) {
     return <PosOsLoader label={t("loading")} />;
@@ -112,19 +181,42 @@ export function StaffPageContent() {
     );
   }
 
-  const staff = list.data?.data ?? [];
+  // Active members first, then by role; ties keep the server's order.
+  const staff = [...(list.data?.data ?? [])].sort(
+    (a, b) =>
+      Number(b.isActive) - Number(a.isActive) || roleRank(a) - roleRank(b),
+  );
+  const confirmMember = staff.find(
+    (member) => member.id === (deactivateConfirmId ?? reactivateConfirmId),
+  );
+  const confirmPending = deactivate.isPending || reactivate.isPending;
 
   const handleCreateInvite = async () => {
     setInviteError(null);
     setInviteSuccess(null);
     try {
-      const result = await createInvite.mutateAsync({ role: inviteRole });
+      const chosen =
+        typeof inviteRole === "string"
+          ? { role: inviteRole }
+          : {
+              role: inviteRole.templateRole,
+              customRoleId: inviteRole.customRoleId,
+            };
+      const result = await createInvite.mutateAsync({
+        ...chosen,
+        ...(requirePhone && { requirePhone: true }),
+      } as CreateStaffInviteRequest);
       setInviteSuccess(result);
       setInviteOpen(false);
     } catch (error) {
       const key = getStaffErrorKey(error, "status");
       setInviteError(t(`inviteErrors.${key}`));
     }
+  };
+
+  const closeConfirm = () => {
+    setDeactivateConfirmId(null);
+    setReactivateConfirmId(null);
   };
 
   const handleRequestDeactivate = (id: string) => setDeactivateConfirmId(id);
@@ -153,14 +245,18 @@ export function StaffPageContent() {
     }
   };
 
-  const handleRoleChange = async (
-    id: string,
-    newRole: "CASHIER" | "WAITER",
-  ) => {
+  const handleRoleChange = async (id: string, option: InviteRole) => {
     try {
+      const input =
+        typeof option === "string"
+          ? { role: option }
+          : {
+              role: option.templateRole,
+              customRoleId: option.customRoleId,
+            };
       await changeRole.mutateAsync({
         staffMemberId: id,
-        input: { role: newRole },
+        input: input as ChangeStaffRoleRequest,
       });
     } catch (error) {
       const key = getStaffErrorKey(error, "role");
@@ -204,6 +300,11 @@ export function StaffPageContent() {
           </Link>
         </div>
       </section>
+
+      <RolesSection
+        businessId={activeBusinessId}
+        readOnly={business.data?.accessLevel === "READ_ONLY"}
+      />
 
       <section className="min-w-0 rounded-3xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
@@ -251,13 +352,46 @@ export function StaffPageContent() {
               </label>
               <select
                 id="invite-role"
-                value={inviteRole}
-                onChange={(e) => setInviteRole(e.target.value as InviteRole)}
+                value={
+                  typeof inviteRole === "string"
+                    ? inviteRole
+                    : `custom:${inviteRole.customRoleId}`
+                }
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value.startsWith("custom:")) {
+                    const customRoleId = value.slice("custom:".length);
+                    const customRole = customRoleOptions.find(
+                      (option) => option.customRoleId === customRoleId,
+                    );
+                    setInviteRole(customRole ?? "WAITER");
+                  } else {
+                    setInviteRole(value as InviteRole);
+                  }
+                }}
                 className="touch-target flex h-10 min-w-[140px] items-center gap-2 rounded-xl border bg-background px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <option value="WAITER">{t("roles.waiter")}</option>
                 <option value="CASHIER">{t("roles.cashier")}</option>
+                <option value="MANAGER">{t("roles.manager")}</option>
+                {customRoleOptions.map((option) => (
+                  <option
+                    key={option.customRoleId}
+                    value={`custom:${option.customRoleId}`}
+                  >
+                    {option.customRoleName}
+                  </option>
+                ))}
               </select>
+              <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  checked={requirePhone}
+                  onChange={(event) => setRequirePhone(event.target.checked)}
+                  className="size-5"
+                />
+                {t("requirePhone")}
+              </label>
               <button
                 type="button"
                 disabled={createInvite.isPending}
@@ -331,6 +465,12 @@ export function StaffPageContent() {
                     scope="col"
                     className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
                   >
+                    {t("columns.phone")}
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left text-sm font-semibold text-muted-foreground"
+                  >
                     {t("columns.role")}
                   </th>
                   <th
@@ -357,18 +497,15 @@ export function StaffPageContent() {
                 {staff.map((member) => (
                   <StaffRow
                     key={member.id}
+                    businessId={activeBusinessId}
                     member={member}
                     locale={locale}
                     t={t}
+                    roleOptions={roleOptions}
+                    customRoleOptions={customRoleOptions}
                     onDeactivate={() => handleRequestDeactivate(member.id)}
                     onReactivate={() => handleRequestReactivate(member.id)}
-                    onConfirmDeactivate={(id) => handleConfirmDeactivate(id)}
-                    onConfirmReactivate={(id) => handleConfirmReactivate(id)}
                     onRoleChange={handleRoleChange}
-                    deactivateConfirmId={deactivateConfirmId}
-                    reactivateConfirmId={reactivateConfirmId}
-                    setDeactivateConfirmId={setDeactivateConfirmId}
-                    setReactivateConfirmId={setReactivateConfirmId}
                     deactivating={
                       deactivate.isPending && deactivate.variables === member.id
                     }
@@ -392,63 +529,109 @@ export function StaffPageContent() {
           </div>
         </div>
       </section>
+
+      {confirmMember && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !confirmPending) closeConfirm();
+          }}
+        >
+          <DialogContent closeLabel={t("actions.cancelAction")}>
+            <DialogHeader>
+              <DialogTitle className="pr-10 leading-snug break-words">
+                {t(
+                  confirmMember.isActive
+                    ? "actions.deactivateTitle"
+                    : "actions.reactivateTitle",
+                  { name: confirmMember.name },
+                )}
+              </DialogTitle>
+              <DialogDescription>
+                {t(
+                  confirmMember.isActive
+                    ? "actions.deactivateBody"
+                    : "actions.reactivateBody",
+                )}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                disabled={confirmPending}
+                onClick={closeConfirm}
+              >
+                {t("actions.cancelAction")}
+              </Button>
+              <Button
+                type="button"
+                variant={confirmMember.isActive ? "destructive" : "default"}
+                className="min-h-11"
+                disabled={confirmPending}
+                onClick={() =>
+                  confirmMember.isActive
+                    ? handleConfirmDeactivate(confirmMember.id)
+                    : handleConfirmReactivate(confirmMember.id)
+                }
+              >
+                {confirmPending
+                  ? t("actions.submitting")
+                  : t(
+                      confirmMember.isActive
+                        ? "actions.confirmDeactivate"
+                        : "actions.confirmReactivate",
+                    )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </main>
   );
 }
 
 interface StaffRowProps {
+  businessId: string | null;
   member: StaffMember;
   locale: string;
   t: ReturnType<typeof useTranslations<"StaffPage">>;
+  roleOptions: {
+    value: "OWNER" | "CASHIER" | "WAITER" | "MANAGER" | CustomRoleOption;
+    label: string;
+    disabled?: boolean;
+  }[];
+  customRoleOptions: CustomRoleOption[];
   onDeactivate: () => void;
   onReactivate: () => void;
-  onConfirmDeactivate: (id: string) => void;
-  onConfirmReactivate: (id: string) => void;
-  onRoleChange: (id: string, newRole: "CASHIER" | "WAITER") => void;
-  deactivateConfirmId: string | null;
-  reactivateConfirmId: string | null;
-  setDeactivateConfirmId: (id: string | null) => void;
-  setReactivateConfirmId: (id: string | null) => void;
+  onRoleChange: (id: string, option: InviteRole) => void;
   deactivating: boolean;
   reactivating: boolean;
   changingRole: boolean;
 }
 
 function StaffRow({
+  businessId,
   member,
   locale,
   t,
+  roleOptions,
+  customRoleOptions,
   onDeactivate,
   onReactivate,
-  onConfirmDeactivate,
-  onConfirmReactivate,
   onRoleChange,
-  deactivateConfirmId,
-  reactivateConfirmId,
-  setDeactivateConfirmId,
-  setReactivateConfirmId,
   deactivating,
   reactivating,
   changingRole,
 }: StaffRowProps) {
   const isOwner = member.role === "OWNER";
-  const showDeactivateConfirm = deactivateConfirmId === member.id;
-  const showReactivateConfirm = reactivateConfirmId === member.id;
+  const RoleIcon = ROLE_ICONS[member.role];
 
   const statusText = member.isActive
     ? t("statuses.active")
     : t("statuses.inactive");
   const statusTone = member.isActive ? "text-status-free" : "text-status-error";
-
-  const roleOptions: {
-    value: "OWNER" | "CASHIER" | "WAITER";
-    label: string;
-    disabled?: boolean;
-  }[] = [
-    { value: "OWNER", label: t("roles.owner"), disabled: true },
-    { value: "CASHIER", label: t("roles.cashier") },
-    { value: "WAITER", label: t("roles.waiter") },
-  ];
 
   const pendingAction = deactivating || reactivating || changingRole;
 
@@ -460,13 +643,7 @@ function StaffRow({
             className="shrink-0 size-10 rounded-full bg-primary/10 grid place-items-center"
             aria-hidden="true"
           >
-            {member.role === "OWNER" ? (
-              <Shield className="size-5 text-primary" />
-            ) : member.role === "CASHIER" ? (
-              <UserCheck className="size-5 text-primary" />
-            ) : (
-              <User className="size-5 text-primary" />
-            )}
+            <RoleIcon className="size-5 text-primary" />
           </div>
           <div className="min-w-0">
             <p className="text-base font-medium break-words">
@@ -487,13 +664,40 @@ function StaffRow({
           {member.email}
         </p>
       </td>
+      <td data-label={t("columns.phone")} className="px-4 py-3 text-sm">
+        {!isOwner && (
+          <PhoneField
+            businessId={businessId}
+            memberId={member.id}
+            name={member.name}
+            phone={member.phone ?? null}
+            editable
+          />
+        )}
+      </td>
       <td data-label={t("columns.role")} className="px-4 py-3">
         <select
-          value={member.role}
+          value={
+            getCustomRoleId(member.customRoleId)
+              ? `custom:${getCustomRoleId(member.customRoleId)}`
+              : member.role
+          }
           onChange={(e) => {
-            const newRole = e.target.value as "CASHIER" | "WAITER";
-            if (newRole !== member.role) {
-              onRoleChange(member.id, newRole);
+            const value = e.target.value;
+            const currentCustomId = getCustomRoleId(member.customRoleId);
+            if (value === member.role && !currentCustomId) return;
+            if (value.startsWith("custom:")) {
+              const customRoleId = value.slice("custom:".length);
+              if (customRoleId === currentCustomId) return;
+              const option = customRoleOptions.find(
+                (item) => item.customRoleId === customRoleId,
+              );
+              if (option) onRoleChange(member.id, option);
+            } else if (value !== member.role || currentCustomId) {
+              onRoleChange(
+                member.id,
+                value as "CASHIER" | "WAITER" | "MANAGER",
+              );
             }
           }}
           disabled={isOwner || pendingAction}
@@ -501,7 +705,23 @@ function StaffRow({
           aria-label={t("columns.role")}
         >
           {roleOptions.map((opt) => (
-            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
+            <option
+              key={
+                opt.value === "OWNER"
+                  ? "OWNER"
+                  : typeof opt.value === "object"
+                    ? opt.value.customRoleId
+                    : opt.value
+              }
+              value={
+                opt.value === "OWNER"
+                  ? "OWNER"
+                  : typeof opt.value === "object"
+                    ? `custom:${opt.value.customRoleId}`
+                    : opt.value
+              }
+              disabled={opt.disabled}
+            >
               {opt.label}
             </option>
           ))}
@@ -527,13 +747,14 @@ function StaffRow({
       </td>
       <td data-row-actions className="px-4 py-3">
         <div className="flex flex-wrap items-center justify-end gap-2 md:flex-nowrap md:justify-start">
-          {!isOwner && !pendingAction && (
+          {!isOwner && (
             <>
               {member.isActive ? (
                 <button
                   type="button"
                   onClick={onDeactivate}
-                  className="touch-target inline-flex items-center justify-center rounded-xl border border-destructive/40 px-3 text-sm font-medium text-destructive hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  disabled={pendingAction}
+                  className="touch-target inline-flex items-center justify-center rounded-xl border border-destructive/40 px-3 text-sm font-medium text-destructive hover:bg-destructive/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   aria-label={t("actions.deactivate")}
                 >
                   <UserMinus className="size-4" />
@@ -543,7 +764,8 @@ function StaffRow({
                 <button
                   type="button"
                   onClick={onReactivate}
-                  className="touch-target inline-flex items-center justify-center rounded-xl border border-status-free/40 px-3 text-sm font-medium text-status-free hover:bg-status-free/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  disabled={pendingAction}
+                  className="touch-target inline-flex items-center justify-center rounded-xl border border-status-free/40 px-3 text-sm font-medium text-status-free hover:bg-status-free/10 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   aria-label={t("actions.reactivate")}
                 >
                   <UserPlus className="size-4" />
@@ -551,50 +773,6 @@ function StaffRow({
                 </button>
               )}
             </>
-          )}
-          {showDeactivateConfirm && (
-            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-destructive bg-destructive/10 px-3 py-1">
-              <span className="text-sm text-destructive">
-                {t("confirmDeactivate")}
-              </span>
-              <button
-                type="button"
-                onClick={() => onConfirmDeactivate(member.id)}
-                disabled={deactivating}
-                className="touch-target inline-flex items-center justify-center rounded-lg bg-destructive px-2 text-xs font-medium text-destructive-foreground disabled:opacity-60"
-              >
-                {deactivating ? t("submitting") : t("confirmAction")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeactivateConfirmId(null)}
-                className="touch-target inline-flex items-center justify-center rounded-lg border px-2 text-xs"
-              >
-                {t("cancelAction")}
-              </button>
-            </div>
-          )}
-          {showReactivateConfirm && (
-            <div className="flex flex-wrap items-center justify-end gap-2 rounded-xl border border-status-free bg-status-free/10 px-3 py-1">
-              <span className="text-sm text-status-free">
-                {t("confirmReactivate")}
-              </span>
-              <button
-                type="button"
-                onClick={() => onConfirmReactivate(member.id)}
-                disabled={reactivating}
-                className="touch-target inline-flex items-center justify-center rounded-lg bg-status-free px-2 text-xs font-medium text-status-free-foreground disabled:opacity-60"
-              >
-                {reactivating ? t("submitting") : t("confirmAction")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setReactivateConfirmId(null)}
-                className="touch-target inline-flex items-center justify-center rounded-lg border px-2 text-xs"
-              >
-                {t("cancelAction")}
-              </button>
-            </div>
           )}
         </div>
       </td>

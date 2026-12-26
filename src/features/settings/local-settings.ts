@@ -12,10 +12,10 @@ export type OptionalLauncherApp =
   | "fullscreenEnabled";
 export type LauncherApp =
   | "tables"
+  | "orders"
   | "menu"
   | "reports"
   | "staff"
-  | "staffWorkspace"
   | "stock"
   | "qrMenus"
   | "requests"
@@ -50,7 +50,10 @@ export const DEFAULT_LOCAL_LAUNCHER_SETTINGS: LocalLauncherSettings = {
   requestSound: true,
   fiscalDocuments: false,
   fullscreenEnabled: false,
-  navbarApps: ["tables", "menu", "reports", "requests", "profile", "settings"],
+  // In the order of a service: floor, orders, requests, then the back office.
+  // With Home in front this is seven links, which fit a 320 px phone without
+  // scrolling. Profile, staff, stock and the rest stay on the launcher.
+  navbarApps: ["tables", "orders", "requests", "menu", "reports", "settings"],
 };
 
 /** Settings is a permanent OS destination and always occupies the final slot. */
@@ -116,10 +119,10 @@ export function localLauncherCookieValue(
 function isLauncherApp(value: string): value is LauncherApp {
   return [
     "tables",
+    "orders",
     "menu",
     "reports",
     "staff",
-    "staffWorkspace",
     "stock",
     "qrMenus",
     "requests",

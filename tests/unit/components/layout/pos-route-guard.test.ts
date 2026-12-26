@@ -1,8 +1,10 @@
 /* Pure route/access rules for the POS guard (Web PLAN 3.5). */
 import { describe, expect, it } from "vitest";
 import {
+  canAccessPath,
   getPosAccessState,
   isBillingPath,
+  requiredPermissionForPath,
   roleCanAccessPath,
   requiredRoleForPath,
 } from "@/components/layout/pos-route-guard";
@@ -43,5 +45,32 @@ describe("POS role routes", () => {
     expect(isBillingPath("/payment")).toBe(true);
     expect(isBillingPath("/payment/return")).toBe(true);
     expect(isBillingPath("/tables")).toBe(false);
+  });
+
+  it("gates POS routes by effective backend permissions", () => {
+    expect(requiredPermissionForPath("/tables")).toBe("TABLES_READ");
+    expect(requiredPermissionForPath("/menu")).toBe("CATALOG_READ");
+    expect(requiredPermissionForPath("/bills")).toBe("BILLS_READ");
+    expect(requiredPermissionForPath("/stock")).toBe("STOCK_READ");
+    expect(requiredPermissionForPath("/qr-menus")).toBe("QR_MENUS_READ");
+    expect(requiredPermissionForPath("/requests")).toBe("TABLE_REQUESTS_READ");
+    expect(requiredPermissionForPath("/reports/daily")).toBe("REPORTS_READ");
+    expect(requiredPermissionForPath("/analytics")).toBe("REPORTS_READ");
+    expect(requiredPermissionForPath("/dashboard")).toBeNull();
+
+    const limitedWaiter = {
+      userRole: "WAITER" as const,
+      permissions: ["TABLES_READ" as const],
+    };
+    expect(canAccessPath(limitedWaiter, "/tables")).toBe(true);
+    expect(canAccessPath(limitedWaiter, "/menu")).toBe(false);
+    expect(canAccessPath(limitedWaiter, "/qr-menus")).toBe(false);
+    expect(canAccessPath(limitedWaiter, "/stock")).toBe(false);
+    expect(canAccessPath(limitedWaiter, "/dashboard")).toBe(true);
+
+    const owner = { userRole: "OWNER" as const, permissions: [] };
+    expect(canAccessPath(owner, "/qr-menus")).toBe(true);
+    expect(canAccessPath(owner, "/menu")).toBe(true);
+    expect(canAccessPath(owner, "/staff")).toBe(true);
   });
 });

@@ -18,6 +18,7 @@ import { RolePermissionEditor } from "@/features/permissions/components/role-per
 import { PERMISSION_KEYS } from "@/features/permissions/permissions-schemas";
 import { session } from "@/lib/session/session";
 import { server } from "../../api/server";
+import enMessages from "../../../../messages/en.json";
 import { API, V1, renderWithProviders } from "../tables/floor-harness";
 import { DEFAULT_PERMISSIONS } from "./role-permissions";
 
@@ -49,7 +50,7 @@ it.each(AREA_KEYS)("switches %s on by itself", async (key) => {
   };
   server.use(
     http.get(`${V1}/permissions/roles`, () =>
-      HttpResponse.json({ roles: [config] }),
+      HttpResponse.json({ builtInRoles: [config], customRoles: [] }),
     ),
     http.all(`${V1}/permissions/roles/CASHIER`, async ({ request }) => {
       if (request.method === "GET") return HttpResponse.json(config);
@@ -74,7 +75,8 @@ it.each(AREA_KEYS)("switches %s on by itself", async (key) => {
     />,
   );
   const box = await screen.findByRole<HTMLInputElement>("checkbox", {
-    name: new RegExp(`Allows ${key}`),
+    // The editor shows its own translated label, not the catalog's text.
+    name: new RegExp(enMessages.Permissions.keys[key as "TABLE_AREAS_CREATE"]),
   });
   expect(box.checked).toBe(false);
   fireEvent.click(box);

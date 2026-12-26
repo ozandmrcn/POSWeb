@@ -1,6 +1,6 @@
 "use client";
 
-import { ScanBarcode } from "lucide-react";
+import { FileUp, ScanBarcode, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
@@ -19,6 +19,18 @@ import {
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useRouter } from "@/i18n/navigation";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { menuKeys } from "../keys";
+import { mayUser } from "@/features/permissions/may-user";
+import {
+  detailsInput,
+  newDetails,
+  detailsOf,
+  NO_DETAILS,
+  ProductDetailsFields,
+} from "./product-details-fields";
+import type { ProductDetails } from "@/features/public-menu/types";
+import { ProductImportDialog } from "./product-import-dialog";
+import { ShareCodeDialog } from "@/features/share-codes/components/share-code-dialog";
 import { CameraBarcodeScanner } from "@/features/bills/components/camera-barcode-scanner";
 import { useListStations } from "@/features/printing/hooks/printing-hooks";
 import { useListCategories } from "@/features/menu/hooks/use-list-categories";
@@ -46,6 +58,7 @@ type CategoryEditor = {
 
 type ProductEditor = {
   id: string | null;
+  details: ProductDetails;
   name: string;
   priceLira: string;
   vatRatePercent: number;
@@ -128,11 +141,12 @@ export function MenuPageContent() {
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
-  const userRole = me.data?.userRole ?? null;
+  const shareT = useTranslations("ShareCodes");
   const businessStatus = me.data?.businessStatus ?? null;
   const canWrite =
-    (userRole === "OWNER" || userRole === "CASHIER") &&
-    businessStatus === "ACTIVE";
+    businessStatus === "ACTIVE" && mayUser(me.data, "CATALOG_WRITE");
+  const canShareOut = mayUser(me.data, "SHARE_CODES_CREATE");
+  const canShareIn = canWrite && mayUser(me.data, "SHARE_CODES_IMPORT");
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryStatus>("all");
   const [productFilterActive, setProductFilterActive] =
@@ -146,6 +160,9 @@ export function MenuPageContent() {
   const [barcodeDraft, setBarcodeDraft] = useState("");
   const [barcodeError, setBarcodeError] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const importT = useTranslations("ProductImport");
+  const [importOpen, setImportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const [loading, setLoading] = useState({ cat: false, prod: false });
   const [error, setError] = useState<string | null>(null);
@@ -318,6 +335,8 @@ export function MenuPageContent() {
           unitPriceKurus: priceKurus,
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           currency: "TRY",
+          // A new product sends only the details that were filled in.
+          ...newDetails(prodEditor.details),
           ...(prodEditor.categoryId
             ? { categoryId: prodEditor.categoryId }
             : {}),
@@ -373,6 +392,7 @@ export function MenuPageContent() {
           vatRatePercent: prodEditor.vatRatePercent as 0 | 1 | 8 | 10 | 20,
           categoryId: prodEditor.categoryId as Record<string, never> | null,
           stationId: prodEditor.stationId,
+          ...detailsInput(prodEditor.details),
           trackStock: prodEditor.trackStock,
           lowStockThreshold: prodEditor.lowStockThreshold as Record<
             string,
@@ -480,6 +500,36 @@ export function MenuPageContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+      {canWrite && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          className="self-start"
+          onClick={() => setImportOpen(true)}
+        >
+          <FileUp aria-hidden="true" />
+          {importT("open")}
+        </Button>
+      )}
+      {importOpen && canWrite && (
+        <ProductImportDialog
+          businessId={businessId}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
+      {(canShareOut || canShareIn) && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          className="self-start"
+          onClick={() => setShareOpen(true)}
+        >
+          <Share2 aria-hidden="true" />
+          {shareT("openAction")}
+        </Button>
+      )}
       <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="mt-2 break-words text-3xl font-semibold sm:text-4xl">
@@ -514,6 +564,7 @@ export function MenuPageContent() {
                   name: "",
                   priceLira: "",
                   vatRatePercent: 0,
+                  details: NO_DETAILS,
                   categoryId: null,
                   stationId: null,
                   trackStock: false,
@@ -818,6 +869,7 @@ export function MenuPageContent() {
                   name: "",
                   priceLira: "",
                   vatRatePercent: 0,
+                  details: NO_DETAILS,
                   categoryId: null,
                   stationId: null,
                   trackStock: false,
@@ -884,6 +936,7 @@ export function MenuPageContent() {
                     name: "",
                     priceLira: "",
                     vatRatePercent: 0,
+                    details: NO_DETAILS,
                     categoryId: null,
                     stationId: null,
                     trackStock: false,
@@ -1010,6 +1063,7 @@ export function MenuPageContent() {
                                   2,
                                 ),
                                 vatRatePercent: prod.vatRatePercent ?? 10,
+                                details: detailsOf(prod),
                                 categoryId: catId,
                                 stationId: prod.stationId ?? null,
                                 trackStock: prod.trackStock ?? false,
@@ -1188,6 +1242,12 @@ export function MenuPageContent() {
                       <option value="__new__">{t("newStation")}</option>
                     </select>
                   </label>
+                  <ProductDetailsFields
+                    value={prodEditor.details}
+                    onChange={(details) =>
+                      setProdEditor({ ...prodEditor, details })
+                    }
+                  />
                   <label className="flex min-w-0 flex-col gap-2 text-base font-medium">
                     {t("trackStockLabel")}
                     <select
@@ -1388,6 +1448,24 @@ export function MenuPageContent() {
           </Dialog>
         )}
       </section>
+      {shareOpen && (
+        <ShareCodeDialog
+          title={shareT("menuTitle")}
+          businessId={businessId}
+          canExport={canShareOut}
+          canImport={canShareIn}
+          targets={(["categories", "products"] as const).map((kind) => ({
+            kind,
+            label: shareT(`kinds.${kind}`),
+            summary: shareT(`scope.${kind}`),
+            existing: (
+              (kind === "categories" ? catListData : prodListData)?.data ?? []
+            ).map((item) => item.name),
+            invalidateKeys: [menuKeys.all(businessId)],
+          }))}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
     </main>
   );
 }

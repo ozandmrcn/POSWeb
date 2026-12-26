@@ -1,10 +1,14 @@
 /*
- * Staff work center route (Web PLAN 12.3). The backend exposes profile and
- * session context, but no shift, assignment or sales-summary resource, so this
- * screen only presents server-owned identity plus links to real POS tools.
+ * Legacy staff work center route. Replaced by the single permission-filtered
+ * `/dashboard` launcher; redirects keep older bookmarks working.
  */
-import { StaffWorkspace } from "@/features/staff/components/staff-workspace";
+import { redirect } from "@/i18n/navigation";
 
-export default function StaffWorkspacePage() {
-  return <StaffWorkspace />;
+export default async function StaffWorkspacePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  redirect({ href: "/dashboard", locale });
 }

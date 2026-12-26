@@ -14,7 +14,7 @@ import { SessionProvider } from "@/components/providers/session-provider";
 import { Toaster } from "@/components/ui/toast";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import { Fraunces, Inter } from "next/font/google";
-import { THEME_COOKIE } from "@/lib/theme";
+import { THEME_BAR_COLORS, THEME_COOKIE } from "@/lib/theme";
 import "../globals.css";
 
 const fraunces = Fraunces({
@@ -58,6 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t("description"),
       type: "website",
     },
+    appleWebApp: {
+      capable: true,
+      title: t("siteName"),
+      // "default" keeps the status bar readable in the light theme and lets
+      // iOS color it with the theme-color set below.
+      statusBarStyle: "default",
+    },
   };
 }
 
@@ -77,12 +84,13 @@ export const viewport: Viewport = {
  * script runs synchronously in <head> while the browser parses the first
  * HTML, reads the theme cookie itself (System via prefers-color-scheme,
  * dark when absent or invalid), and sets the `dark` class before first
- * paint. There is no Content Security Policy in this repo, so no nonce is
- * needed; if one is added later, this inline script needs a nonce or
+ * paint. The same script adds the theme-color meta, which follows the cookie
+ * and so cannot be static `viewport` metadata. There is no Content Security
+ * Policy in this repo, so no nonce is needed; if one is added later, this inline script needs a nonce or
  * 'unsafe-inline'. suppressHydrationWarning on <html> tells React to keep
  * the script's class/style mutation instead of reporting a mismatch.
  */
-const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/);var t=m?decodeURIComponent(m[1]):"dark";var dark=t==="system"?window.matchMedia("(prefers-color-scheme: dark)").matches:t!=="light";document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
+const THEME_BOOTSTRAP_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=([^;]*)/);var t=m?decodeURIComponent(m[1]):"dark";var dark=t==="system"?window.matchMedia("(prefers-color-scheme: dark)").matches:t!=="light";document.documentElement.classList.toggle("dark",dark);document.documentElement.style.colorScheme=dark?"dark":"light";var c=document.createElement("meta");c.name="theme-color";c.content=dark?"${THEME_BAR_COLORS.dark}":"${THEME_BAR_COLORS.light}";document.head.appendChild(c);}catch(e){}})();`;
 
 export default async function LocaleLayout({
   children,

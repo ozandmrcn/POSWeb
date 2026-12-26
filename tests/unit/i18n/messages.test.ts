@@ -39,7 +39,7 @@ describe("launcher copy", () => {
     ["en", en],
     ["tr", tr],
   ] as const)("%s names and describes every app", (_locale, messages) => {
-    expect(appKeys).toContain("staffWorkspace");
+    expect(appKeys).toContain("tables");
     const apps: Record<string, { title?: string; description?: string }> =
       messages.DashboardOS.apps;
     expect(

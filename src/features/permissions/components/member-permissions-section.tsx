@@ -121,9 +121,13 @@ export function MemberPermissionsSection({
                   className="px-4 py-3"
                 >
                   <span className="text-sm text-muted-foreground">
-                    {member.role === "CASHIER"
-                      ? t("roleCashier")
-                      : t("roleWaiter")}
+                    {t(
+                      member.role === "MANAGER"
+                        ? "roleManager"
+                        : member.role === "CASHIER"
+                          ? "roleCashier"
+                          : "roleWaiter",
+                    )}
                   </span>
                 </td>
                 <td
@@ -140,10 +144,13 @@ export function MemberPermissionsSection({
                     {(member.permissionsOverride ?? []).length > 0
                       ? t("members.customOverride")
                       : t("members.inheritsRole", {
-                          role:
-                            member.role === "CASHIER"
-                              ? t("roleCashier")
-                              : t("roleWaiter"),
+                          role: t(
+                            member.role === "MANAGER"
+                              ? "roleManager"
+                              : member.role === "CASHIER"
+                                ? "roleCashier"
+                                : "roleWaiter",
+                          ),
                         })}
                   </span>
                 </td>

@@ -14,10 +14,12 @@ import { io, type Socket } from "socket.io-client";
 import type { Bill, ListResponse, TableGroup } from "@/lib/api/types";
 import type { SessionManager } from "@/lib/session/session";
 import { billKeys } from "./keys";
+import { orderSettingsKeys } from "@/features/orders/keys";
+import { workKeys } from "@/features/work/keys";
 import { billTableIds } from "./bill-display";
 import { tableKeys } from "@/features/tables/keys";
 import { requestKeys } from "@/features/requests/keys";
-import { notifyNewTableRequest } from "@/features/requests/notifications";
+import { createIncomingNotificationHandler } from "@/features/notifications/incoming";
 import {
   reconcilePrinterStatus,
   reconcilePrintJobUpdated,
@@ -184,6 +186,8 @@ export interface ConnectBillRealtimeOptions {
   queryClient: QueryClient;
   origin?: string;
   socketFactory?: SocketFactory;
+  /** The signed-in user, whose own actions make no sound. */
+  userId?: string | null;
 }
 
 /**
@@ -196,6 +200,7 @@ export function connectBillRealtime({
   queryClient,
   origin = getRealtimeOrigin(),
   socketFactory = defaultSocketFactory,
+  userId = null,
 }: ConnectBillRealtimeOptions): () => void {
   const initialToken = manager.getAccessToken();
   if (!initialToken) {
@@ -213,9 +218,12 @@ export function connectBillRealtime({
 
   let disposed = false;
   let refreshing = false;
+  // The gateway closed the business to this person; do not come back until
+  // the work status says so and the hook opens a new connection.
+  let blocked = false;
 
   const refreshAndReconnect = async () => {
-    if (disposed || refreshing) {
+    if (disposed || refreshing || blocked) {
       return;
     }
     refreshing = true;
@@ -245,7 +253,6 @@ export function connectBillRealtime({
 
   const handleTableRequestUpdated = (payload: TableRequestUpdatedPayload) => {
     if (!disposed) {
-      if (payload.status === "PENDING") notifyNewTableRequest();
       reconcileTableRequestUpdated(queryClient, businessId, payload);
     }
   };
@@ -258,6 +265,21 @@ export function connectBillRealtime({
   const handleTableGroupDissolved = () => {
     if (!disposed) reconcileTableGroupChanged(queryClient, businessId);
   };
+
+  // The event only names the new order; the table lists are the source.
+  const handleTablesReordered = () => {
+    if (!disposed)
+      void queryClient.invalidateQueries({
+        queryKey: tableKeys.all(businessId),
+      });
+  };
+
+  // New orders, phase changes, requests and messages arrive as records.
+  const handleNotification = createIncomingNotificationHandler({
+    businessId,
+    userId,
+    queryClient,
+  });
 
   const handlePrinterStatus = (payload: PrinterStatusEventPayload) => {
     if (!disposed) reconcilePrinterStatus(queryClient, businessId, payload);
@@ -281,6 +303,23 @@ export function connectBillRealtime({
     void refreshAndReconnect();
   };
 
+  /** Outside working hours, or before the shift was started. */
+  const handleAccessBlocked = () => {
+    if (disposed) return;
+    blocked = true;
+    socket.disconnect();
+    void queryClient.invalidateQueries({
+      queryKey: workKeys.all(businessId),
+    });
+  };
+
+  const handleOrderSettings = () => {
+    if (!disposed)
+      void queryClient.invalidateQueries({
+        queryKey: orderSettingsKeys.all(businessId),
+      });
+  };
+
   const handleConnect = () => {
     connectionStatus.setStatus("connected");
   };
@@ -290,8 +329,12 @@ export function connectBillRealtime({
   socket.on("table-group.dissolved", handleTableGroupDissolved);
   socket.on("table-request.created", handleTableRequestUpdated);
   socket.on("table-request.updated", handleTableRequestUpdated);
+  socket.on("tables.reordered", handleTablesReordered);
+  socket.on("notification.created", handleNotification);
   socket.on("printer.status", handlePrinterStatus);
   socket.on("print.job.updated", handlePrintJobUpdated);
+  socket.on("access.blocked", handleAccessBlocked);
+  socket.on("order-settings.updated", handleOrderSettings);
   socket.on("connect", handleConnect);
   socket.on("disconnect", handleDisconnect);
   socket.on("connect_error", handleConnectError);
@@ -318,8 +361,12 @@ export function connectBillRealtime({
     socket.off("table-group.dissolved", handleTableGroupDissolved);
     socket.off("table-request.created", handleTableRequestUpdated);
     socket.off("table-request.updated", handleTableRequestUpdated);
+    socket.off("tables.reordered", handleTablesReordered);
+    socket.off("notification.created", handleNotification);
     socket.off("printer.status", handlePrinterStatus);
     socket.off("print.job.updated", handlePrintJobUpdated);
+    socket.off("access.blocked", handleAccessBlocked);
+    socket.off("order-settings.updated", handleOrderSettings);
     socket.off("connect", handleConnect);
     socket.off("disconnect", handleDisconnect);
     socket.off("connect_error", handleConnectError);

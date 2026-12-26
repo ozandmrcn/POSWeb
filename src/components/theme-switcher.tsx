@@ -7,7 +7,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { type Theme } from "@/lib/theme";
+import { applyThemeColor, type Theme } from "@/lib/theme";
 
 type ThemeSwitcherProps = {
   compact?: boolean;
@@ -32,6 +32,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
         window.matchMedia("(prefers-color-scheme: dark)").matches);
     document.documentElement.classList.toggle("dark", isDark);
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    applyThemeColor(isDark);
     setIsDark(isDark);
   }
 

@@ -63,7 +63,7 @@ describe("camera cutouts", () => {
     "components/layout/admin-shell.tsx",
     "components/layout/marketing-header.tsx",
     "features/bills/components/payment-workspace.tsx",
-    "features/qr-menus/components/public-qr-menu-page-content.tsx",
+    "features/public-menu/menu-view.tsx",
   ])("%s keeps clear of the camera", (path) => {
     expect(read(path)).toContain("pt-cutout");
   });

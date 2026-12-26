@@ -28,15 +28,18 @@ test("owner manages stations, auto-send, and test print in Printers app", async 
   await page.getByLabel("Station name").fill("Kitchen");
   await page.getByRole("button", { name: "Add station" }).click();
   await expect(page.getByText("Station saved.")).toBeVisible();
-  await expect(page.getByText("Kitchen")).toBeVisible();
+  await expect(
+    page.getByText("Kitchen", { exact: true }).first(),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Test print" }).first().click();
   await expect(page.getByText("Test print queued.")).toBeVisible();
 
-  await page.getByLabel("Off").click();
+  // The label says the current state, which the shared mock keeps between runs.
+  await page.getByRole("checkbox", { name: /^(On|Off)$/ }).click();
   await expect(page.getByText("Print settings updated.")).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
   await page.goto("/en/dashboard");
-  await expect(page.locator("[data-printer-status]").first()).toBeVisible();
+  await expect(page.locator("[data-printer-status]:visible")).toBeVisible();
 });

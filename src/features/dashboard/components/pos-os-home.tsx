@@ -19,6 +19,7 @@ import {
   CreditCard,
   History,
   LayoutGrid,
+  ListOrdered,
   PackageSearch,
   Printer,
   QrCode,
@@ -32,14 +33,18 @@ import { LocaleSwitcher } from "@/components/locale-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { mayUser } from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { SystemStatusPanel } from "@/features/health/components/system-status-panel";
 import { PrinterStatusIndicator } from "@/features/printing/components/printer-status-indicator";
-import {
-  dismissDashboardNotification,
-  getDashboardNotifications,
-  subscribeDashboardNotifications,
-} from "@/features/requests/notifications";
+import { describeNotification } from "@/features/notifications/describe";
+import { useDismissNotification } from "@/features/notifications/hooks/use-dismiss-notification";
+import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useReadNotifications } from "@/features/notifications/hooks/use-read-notifications";
+import { NotificationRow } from "@/features/requests/components/notification-row";
+import { WorkCard } from "@/features/work/components/work-card";
+import { usePageSwipe } from "@/features/dashboard/use-page-swipe";
+import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
   readLocalLauncherSettings,
@@ -56,11 +61,11 @@ import {
 type AppDefinition = {
   key:
     | "tables"
+    | "orders"
     | "menu"
     | "reports"
     | "analytics"
     | "staff"
-    | "staffWorkspace"
     | "stock"
     | "qrMenus"
     | "profile"
@@ -70,11 +75,11 @@ type AppDefinition = {
     | "requests";
   href:
     | "/tables"
+    | "/orders"
     | "/menu"
     | "/reports"
     | "/analytics"
     | "/staff"
-    | "/staff-workspace"
     | "/stock"
     | "/qr-menus"
     | "/printers"
@@ -92,6 +97,12 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/tables",
     icon: Armchair,
     tone: "bg-primary text-primary-foreground",
+  },
+  {
+    key: "orders",
+    href: "/orders",
+    icon: ListOrdered,
+    tone: "bg-primary/15 text-primary",
   },
   {
     key: "menu",
@@ -116,12 +127,6 @@ const APP_DEFINITIONS: AppDefinition[] = [
     href: "/staff",
     icon: ContactRound,
     tone: "bg-accent text-accent-foreground",
-  },
-  {
-    key: "staffWorkspace",
-    href: "/staff-workspace",
-    icon: LayoutGrid,
-    tone: "bg-primary/15 text-primary",
   },
   {
     key: "stock",
@@ -184,26 +189,46 @@ export function PosOsHome() {
   });
   const launcherAreaRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [dashboardNotifications, setDashboardNotifications] = useState(
-    getDashboardNotifications,
+  const activeBusinessId =
+    typeof me.data?.businessId === "string" ? me.data.businessId : null;
+  const notifications = useNotifications({
+    businessId: activeBusinessId,
+    enabled: sessionState.status === "signed-in",
+  });
+  const readNotifications = useReadNotifications({
+    businessId: activeBusinessId,
+  });
+  const dismissNotification = useDismissNotification({
+    businessId: activeBusinessId,
+  });
+  /* A refused dismiss brings the card back: its key changes with the count. */
+  const [failedDismissals, setFailedDismissals] = useState<
+    Record<string, number>
+  >({});
+  const records = notifications.data?.data ?? [];
+  const tables = useListTables({
+    businessId: activeBusinessId,
+    enabled:
+      records.some((record) => record.tableId) &&
+      mayUser(me.data, "TABLES_READ"),
+    limit: "all",
+  });
+  const tableNames = new Map(
+    (tables.data?.data ?? []).map((table) => [table.id, table.name]),
   );
-  const touchStartX = useRef<number | null>(null);
+  const tNotice = useTranslations("Notifications");
 
   useEffect(() => {
     const update = () => setNow(new Date());
     const frame = window.requestAnimationFrame(() =>
       setLocalSettings(readLocalLauncherSettings()),
     );
-    const unsubscribe = subscribeDashboardNotifications(() => {
-      setDashboardNotifications(getDashboardNotifications());
-    });
     const firstUpdate = window.setTimeout(update, 0);
     const timer = window.setInterval(update, 30_000);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(firstUpdate);
       window.clearInterval(timer);
-      unsubscribe();
     };
   }, []);
 
@@ -278,19 +303,18 @@ export function PosOsHome() {
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
   const visibleApps = APP_DEFINITIONS.filter((app) => {
     if (app.key === "profile") return false;
-    if (app.key === "staffWorkspace")
-      return role === "CASHIER" || role === "WAITER";
+    if (app.key === "tables") return mayUser(me.data, "TABLES_READ");
+    if (app.key === "orders") return mayUser(me.data, "ORDERS_READ");
+    if (app.key === "menu") return mayUser(me.data, "CATALOG_READ");
     if (app.key === "stock")
-      return (role === "OWNER" || role === "CASHIER") && localSettings.stock;
+      return mayUser(me.data, "STOCK_READ") && localSettings.stock;
     if (app.key === "qrMenus")
-      return (
-        (role === "OWNER" || role === "CASHIER" || role === "WAITER") &&
-        localSettings.qrMenus
-      );
+      return mayUser(me.data, "QR_MENUS_READ") && localSettings.qrMenus;
+    if (app.key === "requests") return mayUser(me.data, "TABLE_REQUESTS_READ");
     if (app.key === "staff" || app.key === "subscription")
       return role === "OWNER";
     if (app.key === "reports" || app.key === "analytics")
-      return role !== "WAITER";
+      return mayUser(me.data, "REPORTS_READ");
     return true;
   });
   const layout = getLauncherLayout(launcherArea, visibleApps.length);
@@ -300,39 +324,43 @@ export function PosOsHome() {
     (_, index) => visibleApps.slice(index * pageSize, (index + 1) * pageSize),
   );
   const pageCount = Math.max(appPages.length, 1);
-  const notificationItems = dashboardNotifications.length
-    ? dashboardNotifications.map((notification) => ({
-        id: notification.id,
-        title: t(`notifications.${notification.kind}.title`),
-        body: t(`notifications.${notification.kind}.body`),
-      }))
-    : (["one", "two", "three"] as const).map((item) => ({
-        id: item,
-        title: t(`notifications.${item}.title`),
-        body: t(`notifications.${item}.body`),
-      }));
+  const notificationItems = records.map((record) => ({
+    id: record.id,
+    key: `${record.id}:${failedDismissals[record.id] ?? 0}`,
+    unread: !record.readAt,
+    ...describeNotification(
+      record,
+      tNotice,
+      record.tableId ? (tableNames.get(record.tableId) ?? null) : null,
+    ),
+  }));
+  const railActions = {
+    onDismiss: (id: string) =>
+      dismissNotification.mutate(id, {
+        onError: () =>
+          setFailedDismissals((current) => ({
+            ...current,
+            [id]: (current[id] ?? 0) + 1,
+          })),
+      }),
+    onOpen: (id: string) => readNotifications.mutate({ ids: [id] }),
+    onReadAll: notifications.data?.unreadCount
+      ? () => readNotifications.mutate({ all: true })
+      : undefined,
+    onMore: notifications.hasNextPage
+      ? () => void notifications.fetchNextPage()
+      : undefined,
+    readAllLabel: tNotice("readAll"),
+    moreLabel: tNotice("loadMore"),
+    sendLabel: mayUser(me.data, "NOTIFICATIONS_SEND") ? tNotice("send") : null,
+    errorText: notifications.isError
+      ? tNotice("error")
+      : dismissNotification.isError
+        ? tNotice("dismissError")
+        : null,
+  };
 
   const displayPage = Math.min(currentPage, pageCount - 1);
-
-  function movePage(direction: -1 | 1) {
-    // Start from the page on screen: a resize can leave `currentPage` too high.
-    setCurrentPage(
-      Math.max(0, Math.min(displayPage + direction, pageCount - 1)),
-    );
-  }
-
-  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
-  }
-
-  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
-    if (touchStartX.current === null) return;
-    const delta = event.changedTouches[0]?.clientX ?? touchStartX.current;
-    if (Math.abs(delta - touchStartX.current) > 48) {
-      movePage(delta < touchStartX.current ? 1 : -1);
-    }
-    touchStartX.current = null;
-  }
 
   return (
     <main
@@ -421,6 +449,7 @@ export function PosOsHome() {
             </div>
           </div>
         </header>
+        <WorkCard />
         <div className="grid grid-cols-1 min-w-0 flex-1 gap-5 md:min-h-0 md:overflow-hidden md:overscroll-contain lg:h-full lg:grid-cols-[minmax(0,1fr)_18rem] md:max-lg:grid-rows-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
           <section
             aria-labelledby="pos-apps-title"
@@ -447,8 +476,6 @@ export function PosOsHome() {
               data-mobile-launcher="true"
               className="md:hidden"
               aria-label={t("mobileLauncherLabel")}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
             >
               <LauncherPager
                 pages={appPages}
@@ -461,8 +488,6 @@ export function PosOsHome() {
               ref={launcherAreaRef}
               data-launcher-area="true"
               className="hidden min-h-0 flex-1 md:block"
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
             >
               <LauncherPager
                 pages={appPages}
@@ -475,8 +500,10 @@ export function PosOsHome() {
             <div className="mt-4 md:hidden">
               <NotificationRail
                 items={notificationItems}
-                animated={dashboardNotifications.length > 0}
                 title={t("notificationsTitle")}
+                dismissLabel={t("notifications.dismiss")}
+                {...railActions}
+                emptyLabel={t("notifications.empty")}
                 mobile
               />
             </div>
@@ -484,8 +511,10 @@ export function PosOsHome() {
           <aside className="hidden min-h-0 min-w-0 overflow-hidden md:block">
             <NotificationRail
               items={notificationItems}
-              animated={dashboardNotifications.length > 0}
               title={t("notificationsTitle")}
+              dismissLabel={t("notifications.dismiss")}
+              {...railActions}
+              emptyLabel={t("notifications.empty")}
             />
           </aside>
         </div>
@@ -496,14 +525,39 @@ export function PosOsHome() {
 
 function NotificationRail({
   items,
-  animated,
   title,
+  dismissLabel,
+  emptyLabel,
   mobile = false,
+  onDismiss,
+  onOpen,
+  onReadAll,
+  onMore,
+  readAllLabel,
+  moreLabel,
+  errorText,
+  sendLabel,
 }: {
-  items: { id: string; title: string; body: string }[];
-  animated: boolean;
+  items: {
+    id: string;
+    key: string;
+    title: string;
+    body: string;
+    href?: string;
+    unread: boolean;
+  }[];
   title: string;
+  dismissLabel: string;
+  emptyLabel: string;
   mobile?: boolean;
+  onDismiss: (id: string) => void;
+  onOpen: (id: string) => void;
+  onReadAll?: () => void;
+  onMore?: () => void;
+  readAllLabel: string;
+  moreLabel: string;
+  errorText: string | null;
+  sendLabel: string | null;
 }) {
   return (
     <section
@@ -514,94 +568,67 @@ function NotificationRail({
         <h2 id="notifications-title" className="text-xl font-semibold">
           {title}
         </h2>
-        <BellRing aria-hidden="true" className="size-5 text-primary" />
+        {onReadAll ? (
+          <button
+            type="button"
+            onClick={onReadAll}
+            className="min-h-11 rounded-xl px-3 text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {readAllLabel}
+          </button>
+        ) : (
+          <BellRing aria-hidden="true" className="size-5 text-primary" />
+        )}
       </div>
+      {sendLabel && (
+        <Link
+          href="/messages"
+          className="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {sendLabel}
+        </Link>
+      )}
+      {errorText && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {errorText}
+        </p>
+      )}
       <div
         className={cn(
           "mt-3 space-y-2",
           !mobile && "pos-os-scrollbar min-h-0 flex-1 overflow-y-auto pr-1",
         )}
       >
+        {items.length === 0 && (
+          <p
+            role="status"
+            className="rounded-2xl border border-dashed p-4 text-base text-muted-foreground"
+          >
+            {emptyLabel}
+          </p>
+        )}
         {items.map((item) => (
-          <DashboardNotificationRow
-            key={item.id}
+          <NotificationRow
+            key={item.key}
             item={item}
-            animated={animated}
-            dismissible={animated}
+            animated
+            dismissible
+            dismissLabel={dismissLabel}
+            onDismiss={onDismiss}
+            onOpen={onOpen}
           />
         ))}
+        {onMore && (
+          <button
+            type="button"
+            onClick={onMore}
+            className="min-h-11 w-full rounded-2xl border text-base font-medium focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {moreLabel}
+          </button>
+        )}
       </div>
     </section>
-  );
-}
-
-function DashboardNotificationRow({
-  item,
-  animated,
-  dismissible,
-}: {
-  item: { id: string; title: string; body: string };
-  animated: boolean;
-  dismissible: boolean;
-}) {
-  const [offset, setOffset] = useState(0);
-  const [isDismissing, setIsDismissing] = useState(false);
-  const startX = useRef<number | null>(null);
-
-  function handleTouchStart(event: React.TouchEvent<HTMLDivElement>) {
-    if (!dismissible) return;
-    startX.current = event.touches[0]?.clientX ?? null;
-  }
-
-  function handleTouchMove(event: React.TouchEvent<HTMLDivElement>) {
-    if (startX.current === null) return;
-    const delta = event.touches[0]?.clientX;
-    if (delta === undefined || delta <= startX.current) return;
-    setOffset(Math.min(delta - startX.current, 220));
-  }
-
-  function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
-    if (startX.current === null) return;
-    const delta = event.changedTouches[0]?.clientX ?? startX.current;
-    const distance = delta - startX.current;
-    startX.current = null;
-    if (distance > 96) {
-      setIsDismissing(true);
-      setOffset(260);
-      window.setTimeout(() => dismissDashboardNotification(item.id), 320);
-      return;
-    }
-    setOffset(0);
-  }
-
-  return (
-    <div
-      role="status"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      style={{
-        transform: `translateX(${offset}px)`,
-        opacity: isDismissing ? 0 : 1,
-        maxHeight: isDismissing ? 0 : "12rem",
-      }}
-      className={cn(
-        "flex min-w-0 touch-pan-y items-start gap-3 overflow-hidden rounded-2xl p-3 transition-[max-height,opacity,transform] duration-300 ease-out",
-        item.id === "one"
-          ? "bg-primary/10"
-          : item.id === "two"
-            ? "bg-accent/70"
-            : "bg-secondary/70",
-        animated && !isDismissing && "dashboard-notification-enter",
-        isDismissing && "pointer-events-none",
-      )}
-    >
-      <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" />
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{item.title}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{item.body}</p>
-      </div>
-    </div>
   );
 }
 
@@ -699,12 +726,25 @@ function LauncherPager({
   t: ReturnType<typeof useTranslations<"DashboardOS">>;
   onPageChange: (page: number) => void;
 }) {
+  const swipe = usePageSwipe({
+    page: currentPage,
+    pageCount: pages.length,
+    onPageChange,
+  });
   return (
     <div className="min-w-0">
-      <div className="overflow-hidden">
+      {/* Sideways drags turn pages; vertical ones still scroll the phone. */}
+      <div className="touch-pan-y overflow-hidden" {...swipe.handlers}>
         <div
-          className="flex min-w-0 transition-transform duration-300 ease-out motion-reduce:transition-none"
-          style={{ transform: `translateX(-${currentPage * 100}%)` }}
+          className={cn(
+            "flex min-w-0 select-none",
+            // While held the pages stick to the finger; then they glide.
+            !swipe.dragging &&
+              "transition-transform duration-300 ease-out motion-reduce:transition-none",
+          )}
+          style={{
+            transform: `translateX(calc(${-currentPage * 100}% + ${swipe.offset}px))`,
+          }}
         >
           {pages.map((page, pageIndex) => (
             <div

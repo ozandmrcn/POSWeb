@@ -11,11 +11,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { notificationKeys } from "@/features/notifications/keys";
 import type { Bill, ListResponse } from "@/lib/api/types";
 import { billKeys } from "@/features/bills/keys";
 import { tableKeys } from "@/features/tables/keys";
 import { useBillRealtime } from "@/features/bills/hooks/use-bill-realtime";
 import {
+  connectBillRealtime,
   reconcileBillUpdated,
   type RealtimeSocket,
   type SocketFactory,
@@ -64,6 +66,10 @@ function makeBill(overrides: Partial<Bill> = {}): Bill {
     cancellationReason: null,
     cancelledByUserId: null,
     unappliedPaymentKurus: 0,
+    orderPhase: "OPEN_ORDER",
+    orderPhaseUpdatedAt: null,
+    tips: [],
+    tipTotalKurus: 0,
     ...overrides,
   };
 }
@@ -322,8 +328,31 @@ describe("linked tables", () => {
     );
     expect(isStale()).toBe(true);
 
+    queryClient.setQueryData(tablesKey, makeListResponse([]));
+    act(() => socket.emitEvent("tables.reordered", { tableIds: tables }));
+    expect(isStale()).toBe(true);
+
+    queryClient.setQueryData(notificationKeys.list(BUSINESS_ID), {
+      pages: [],
+    });
+    act(() =>
+      socket.emitEvent("notification.created", {
+        id: "notification-1",
+        actorUserId: null,
+      }),
+    );
+    expect(
+      queryClient.getQueryState(notificationKeys.list(BUSINESS_ID))
+        ?.isInvalidated,
+    ).toBe(true);
+
     unmount();
-    for (const event of ["table-group.updated", "table-group.dissolved"])
+    for (const event of [
+      "notification.created",
+      "table-group.updated",
+      "table-group.dissolved",
+      "tables.reordered",
+    ])
       expect(socket.handlers.get(event)?.size).toBe(0);
   });
 });
@@ -442,5 +471,28 @@ describe("useBillRealtime", () => {
     unmount();
     expect(activeSocket!.disconnectCalls).toBe(callsAfterFailedRefresh);
     expect(getRealtimeStatus()).toBe("disconnected");
+  });
+
+  it("stays away after the gateway blocks the business", () => {
+    const socket = new FakeSocket("token-1");
+    const refreshAccessToken = vi.fn(async () => "token-2");
+    const manager = {
+      getAccessToken: () => "token-1",
+      refreshAccessToken,
+      subscribe: () => () => undefined,
+    } as unknown as SessionManager;
+    const disconnect = connectBillRealtime({
+      businessId: "b1",
+      manager,
+      queryClient: createQueryClient(),
+      origin: "http://test",
+      socketFactory: () => socket as unknown as RealtimeSocket,
+    });
+
+    socket.emitEvent("access.blocked", { reason: "SHIFT_NOT_STARTED" });
+    socket.emitEvent("disconnect", "io server disconnect");
+
+    expect(refreshAccessToken).not.toHaveBeenCalled();
+    disconnect();
   });
 });

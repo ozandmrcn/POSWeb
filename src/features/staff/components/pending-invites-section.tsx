@@ -103,7 +103,11 @@ export function PendingInvitesSection({
   };
 
   const roleLabel = (role: PendingStaffInvite["role"]) =>
-    role === "CASHIER" ? tRoles("cashier") : tRoles("waiter");
+    role === "MANAGER"
+      ? tRoles("manager")
+      : role === "CASHIER"
+        ? tRoles("cashier")
+        : tRoles("waiter");
 
   return (
     <div className="mt-6 min-w-0 border-t pt-6">
@@ -187,7 +191,14 @@ export function PendingInvitesSection({
                       data-label={t("columns.role")}
                       className="px-4 py-3 font-medium"
                     >
-                      {roleLabel(invite.role)}
+                      {/* A custom role is known by its own name. */}
+                      {(invite as { customRoleName?: string | null })
+                        .customRoleName ?? roleLabel(invite.role)}
+                      {invite.requirePhone && (
+                        <span className="block text-sm text-muted-foreground">
+                          {t("phoneRequired")}
+                        </span>
+                      )}
                     </td>
                     <td
                       data-label={t("columns.createdBy")}

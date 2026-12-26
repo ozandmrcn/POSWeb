@@ -3025,3 +3025,738 @@ Terms: "Station" in code and English copy, "İstasyon" in Turkish. "Printers" ap
     print jobs (including test-print and reprint), print settings, and `/v1/printers/status`. Added
     `tests/e2e/printers.spec.ts`. Tests written, not run (not verified in browser, rotation, 200% zoom,
     or live backend).
+
+## Phase 21: Drag-and-drop table ordering
+
+Allow owners and cashiers to reorder tables on `/tables` from an icon-only edit-order toggle next to
+"Add table", using press-and-hold drag-and-drop. Depends on Backend Phase 22 (`sortOrder` +
+`PUT /v1/tables/order`).
+
+**Review and rework (2026-12-25, owner-requested).** Reorder mode rewritten in
+`table-reorder-mode.tsx`: it overflowed at 320 px, squeezed linked groups into one cell, left cards
+clickable, kept a stale draft after `409` and could lose a drag release. Also fixed: full-screen loader
+while saving, cache seeding under the wrong key, the button needing `TABLES_WRITE`, and the missing
+`tables.reordered` listener. Owner decision: linked tables now sit in the saved order (replaces 17.5
+"groups come first"). Typecheck, lint, i18n parity pass; `format:check` still flags `schema.d.ts`.
+Tests written, not run; no browser, device or live-backend check.
+
+- [x] 21.1 Sync OpenAPI types, permission key, and add the reorder hook.
+  - Done in 9b61874 (hook/key/types) and 5cf52ba (PUT /v1/tables/order MSW handler + hook test
+    for seeded order, 409, 403). Tests written, not run.
+  - Refresh `docs/openapi.json` (or apply a targeted patch matching Backend Phase 22, including the new
+    `TABLES_REORDER` permission) and run `npm run api:types`.
+  - Surface `TABLES_REORDER` in permission helpers and staff role/member permission editors (with `en`
+    and `tr` labels, matching `TABLE_AREAS_REORDER`).
+  - Add `useReorderTables` in `src/features/tables/hooks/use-reorder-tables.ts` following
+    `use-reorder-table-areas.ts`: calls `PUT /v1/tables/order` with `{ tableIds }`, seeds the cache on
+    success, and invalidates table queries on `onSettled` (including after `409 CONFLICT`).
+  - Add query key entry in `src/features/tables/keys.ts`.
+  - Add MSW handler in `tests/unit/api/handlers.ts` and hook unit tests (success, `409 CONFLICT`,
+    `403`, payload shape).
+
+- [x] 21.2 Add the icon-only "Edit order" button and reorder mode on `/tables`.
+  - Done in 6bf686d: drag handles (pointer press-and-hold, 6 px threshold, touch-action none) and
+    move up/down buttons; linked groups move as one unit; hidden area-tab tables keep their slots
+    in the full saved list (`table-reorder-order.ts` + component/pure tests). en/tr keys added.
+    Tests written, not run.
+  - In `src/features/tables/components/tables-page-content.tsx`, immediately to the left of the
+    "Add table" button (visible when the user has `TABLES_REORDER`, and disabled/hidden when read-only):
+    - Add an icon-only button (`ArrowUpDown` or `GripHorizontal` from `lucide-react`, minimum 44x44 px
+      touch target, accessible `aria-label` + tooltip, no visible text label).
+    - Add `en` and `tr` translation keys (e.g. `editOrder`, `saveOrder`, `cancelOrder`,
+      `orderSaveError`, `orderConflict`, `orderModeHint`).
+  - Pressing it enters reorder mode:
+    - Opening a table or its `...` options menu is suppressed while reordering.
+    - Sales cards (`COUNTER`/`TAKEAWAY`) stay pinned or hidden from drag handles; linked table groups
+      move together as one unit (or remain locked with a clear indicator — decide before coding).
+    - Press-and-hold initiates dragging on touch screens without blocking normal page scrolling;
+      provide keyboard fallback (move up/down) for accessibility.
+    - Show clear edit-mode controls ("Save" / "Cancel") and revert cleanly on cancel.
+    - Note: ask the owner before adding a new dependency (e.g. `@dnd-kit/core`) vs. using pointer events.
+  - On save, send the full ordered `tableIds` list (preserving tables hidden by an active area filter).
+    On `409 CONFLICT`, refetch tables and display the translated conflict banner.
+  - Tests: button placement & icon-only rendering (44x44 target, `aria-label`), `TABLES_REORDER`
+    permission visibility (independent from `TABLES_WRITE`), entering/cancelling/saving reorder mode,
+    area-filter preservation of hidden tables, `409` conflict recovery, both locales and themes,
+    mandatory viewports (including 320 px and touch viewport).
+
+- [x] 21.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for table reordering.
+  - Done in ff9be3c: mock floor sorts by `sortOrder`, implements PUT /v1/tables/order (409 on a
+    non-permutation), and `tests/e2e/table-reorder.spec.ts` covers keyboard move, reload
+    persistence, cancel reset, the 409 banner and viewports. E2E written, not run.
+  - Add `sortOrder`, `TABLES_REORDER` permission, and `PUT /v1/tables/order` to the mock backend.
+  - Cover reorder persistence across reload, cancelling without saving, conflict error handling,
+    permission hiding/allowing, and 320 px / tablet layouts.
+
+## Phase 22: Orders screen, order phases, and notification deep-link foundation
+
+Add a dedicated `/orders` workspace (default `OWNER` and `CASHIER`, gated by `ORDERS_READ` /
+`ORDERS_UPDATE`) showing open-table orders with phases and an "Order detail" action that opens
+`/tables/{tableId}/order`. Prepare the deep-link foundation for future cashier notifications without
+building the notification UI/delivery flow yet. Depends on Backend Phase 23.
+
+- [x] 22.1 Sync OpenAPI types, permissions, and add order-phase hook.
+  - Review and rework (2026-12-25, owner-requested), covering 22.1 to 22.4: phase labels rendered as raw
+    keys, cards showed a table id fragment, refusals were silent and left a stale version, the detail link
+    dropped the locale, the launcher ignored `ORDERS_READ`, and the Turkish counter label said "kitchen".
+    Added the missing hook test. Typecheck, lint, i18n parity pass; `format:check` flags only
+    `schema.d.ts`. Tests written, not run; no browser or live-backend check.
+  - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 23) and run
+    `npm run api:types`.
+  - Surface `ORDERS_READ` and `ORDERS_UPDATE` in permission helpers, `pos-route-guard.tsx`
+    (`/orders` requires `ORDERS_READ`), dock/launcher navigation, and staff permission editors (EN/TR).
+  - Add `useUpdateBillOrderPhase` in `src/features/bills/hooks/use-update-bill-order-phase.ts` with
+    `If-Match` and `Idempotency-Key` (following `use-move-bill.ts`), seeding the bill cache on success
+    and invalidating bill lists on `onSettled`.
+  - Extend `useListBills` / `billKeys` to accept optional `orderPhase` filter.
+  - Add MSW handlers and unit tests (success, `403`, `409`/`412`, `If-Match` header).
+
+- [x] 22.2 Build the `/orders` screen (`src/app/[locale]/(app)/orders/page.tsx`).
+  - Created `src/features/orders/` (getOrderDetailPath, use-orders, page content) and the route:
+    phase chips with counts, cards (table/counter+takeaway label, elapsed, item count, remaining
+    total, phase badge), advance action gated by ORDERS_UPDATE, detail link via getOrderDetailPath,
+    empty/loading/error/read-only states. Route guard `/orders` → ORDERS_READ; nav entries in the
+    dashboard launcher and app shell; `nav.orders` + `OrdersPage` en/tr. Unit tests added.
+    Done in 6448861; e2e coverage is 22.4 (not run here).
+  - Create `src/features/orders/` (or extend `features/bills/`) with its own layout tailored to live
+    order tracking:
+    - Phase filter tabs/chips (`ALL`, `OPEN_ORDER`, `PREPARING`, `READY`, `SERVED`) with counts.
+    - Cards on phones (320 px+), denser grid/table from `md`, showing table name (or counter/takeaway
+      label), elapsed duration, item summary, total, and phase badge.
+    - Phase transition action button gated by `ORDERS_UPDATE` (disabled when read-only).
+    - **"Order detail"** button navigating via a shared helper `getOrderDetailPath(bill)`:
+      - table bill → `/tables/{tableId}/order`
+      - counter/takeaway bill without a table → `/tables/{saleRouteId(bill.id)}/order`
+  - Empty, loading, read-only, and error states in both `en` and `tr`, dark and light themes.
+  - Tests: route guard (`OWNER`/`CASHIER` default, custom `ORDERS_READ`/`ORDERS_UPDATE`, `WAITER`
+    denied by default), phase filtering, phase update, detail link routing, 320 px / tablet / desktop.
+
+- [x] 22.3 Prepare notification deep-link foundation (no notification UI flow yet).
+  - Added `getOrderDetailPath` (`src/features/orders/get-order-detail-path.ts`) shared by /orders
+    and future notifications, with unit tests (table bill, linked group, counter/takeaway).
+    Notification payload kind + realtime cache refresh remain for a later flow.
+
+- [x] 22.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/orders`.
+  - Mock now defaults open bills to `orderPhase: OPEN_ORDER` and handles
+    `PATCH /v1/bills/{id}/order-phase` (409 BILL_NOT_OPEN, 400 invalid). 
+  - `tests/e2e/orders.spec.ts` covers advance + detail link + filters + viewports (2489dad);
+    not executed here (owner test session).
+
+- 2026-12-25 (owner request): `order.phase.updated` now reaches the dashboard rail (other devices
+  only, deep-linked, per business, `ORDERS_READ`), notifications swipe away with a red bin, and the
+  missing Orders tile and settings texts were added. Tests written, not run.
+
+## Phase 23: Tip entry keypad, audit display, and tip reporting
+
+Add an "Add tip" button next to payment methods on the payment screen that swaps the methods panel
+for a dedicated keypad tip-entry view, show tips in bill history/audit logs, and display tip totals
+in `/reports`. Depends on Backend Phase 24.
+
+- [x] 23.1 Sync OpenAPI types and add tip hooks.
+  - Hooks existed in 5c879b6 (`useAddBillTip`, `useVoidBillTip` with If-Match/idempotency and cache
+    updates). 6865fad adds the tip/void MSW handlers and `tip-hooks.test.tsx` (headers, seeded total,
+    409 BILL_NOT_OPEN). Tests written, not run.
+  - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 24) and run
+    `npm run api:types`.
+  - Add `useAddBillTip` (`POST /v1/bills/{billId}/tips`) and `useVoidBillTip`
+    (`POST /v1/bills/{billId}/tips/{tipId}/void`) in `src/features/bills/hooks/`, with `If-Match`
+    and `Idempotency-Key`, seeding the bill cache on success and invalidating on `onSettled`.
+  - Add MSW handlers and unit tests (success, `Idempotency-Key` / `If-Match` headers, error codes).
+
+- [x] 23.2 Add "Add tip" button and keypad tip screen in `payment-workspace.tsx`.
+  - Added an "Add tip" button beside the payment-type tiles that swaps to a dedicated keypad
+    (digits, decimal, backspace, clear) with an "Add tip" confirm and "Back to payment types";
+    calls `useAddBillTip` with the bill id, amount and version, then returns to the types.
+    Recorded tips and `tipTotalKurus` show in the summary (active tips only, server total).
+    en/tr keys added; unit test in payment-workspace-tips.test.tsx. Done in 5c879b6.
+  - Immediately beside the payment method tiles in `src/features/bills/components/payment-workspace.tsx`,
+    add an **"Add tip"** button (minimum 44x44 px touch target, `en`/`tr` labels).
+  - Pressing it replaces the payment methods view with the **tip entry view**:
+    - Dedicated numeric keypad (reusing `PaymentKeypad` styling/key height >= 56 px, owner-approved
+      joined layout) for entering the tip amount.
+    - Optional method selector (`CASH`, `CARD`, `MEAL_VOUCHER`, `OTHER`) if desired.
+    - **"Add tip"** confirm button and **"Back to payment methods"** button.
+  - Display recorded tips and `tipTotalKurus` in the payment summary panel (clearly separated from
+    bill subtotal, VAT, and remaining balance), with a void action for allowed roles.
+  - Note: never compute authoritative VAT/totals on the client; show backend-returned `tipTotalKurus`.
+  - Tests: toggling between payment methods and tip view, entering amount via keypad, adding/voiding
+    a tip, read-only state, 320 px / tablet / desktop, both locales and themes.
+
+- [x] 23.3 Show tips in bill audit logs and `/reports`.
+  - Audit log: added `TIP_ADDED`/`TIP_VOIDED` to the `BillsPage.auditLogAction` map (en/tr); the
+    log already renders any action by key with a raw-name fallback, so tips now show labeled.
+  - `/reports` tip totals are BLOCKED on the backend: `DailyReportDto`/`DailyReportRangeDto` in
+    `docs/openapi.json`/schema.d.ts have no tip field (only `totalKurus`/`totalVatKurus`/
+    `totalDiscountKurus`). The web client must not reconstruct it. Needs the backend to add
+    `tipTotalKurus` (and per-method tip totals) to the report DTOs; then a totals line can be added.
+  - 2026-12-25 review fix: the add-tip answer is the whole bill (the client treated it as one tip),
+    a lost request now replays with the same key, tips can be voided with a reason, the tip type can
+    be chosen, and `/analytics` and bill history show tip totals (backend 24.3 fields declared in
+    `types.ts`; refresh the OpenAPI snapshot later). Tests written, not run.
+
+- [ ] 23.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for tips and reports.
+  - Not ticked: tips UI/handlers/unit tests are done (5c879b6, 6865fad) but no tips e2e exists, and
+    `/reports` tip totals are blocked: `DailyReportDto`/`DailyReportRangeDto` in
+    `src/lib/api/types.ts` (~4818/~4862) carry no tip fields, so the totals cannot come from the
+    backend. Reported, not reconstructed.
+  - Add `tips`, `tipTotalKurus`, tip add/void endpoints, audit log entries, and report tip fields to
+    the mock backend.
+  - Cover switching from payment methods to the tip keypad, adding a tip, verifying summary/log
+    display, and confirming the tip total appears in `/tr/reports`. Both locales and themes, mandatory
+    viewports.
+
+## Phase 24: Analytics Overview (radial occupancy & hourly-with-minutes sales chart)
+
+Place a redesigned **Overview** section at the very top of `/analytics` featuring a circular table
+occupancy chart and a left-to-right daily sales chart with hourly nodes and minute-level
+progression inside each hour. Depends on Backend Phase 25 for minute buckets (`tableOccupancy` is
+already available).
+
+- [x] 24.1 Sync OpenAPI types and update the hourly report hook.
+  - Done in 9b61874 (types/hook accept `includeMinutes`, `minuteBuckets`, `reportKeys.hourly`
+    carries it) and 31cd620: `use-get-hourly-report.test.tsx` now asserts sparse `minuteBuckets`
+    (key `"08:30"`) and the legacy response without them, using an all-zero 24-hour payload as the
+    empty day. Tests written, not run.
+  - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 25) and run
+    `npm run api:types`.
+  - Update `useGetHourlyReport` and `reportKeys` to accept the optional `includeMinutes` /
+    `granularity: "minute"` option.
+  - Add MSW handlers and unit tests covering minute buckets, empty day, and legacy response without
+    `minuteBuckets`.
+
+- [x] 24.2 Put the **Overview** section at the very top of `/analytics`.
+  - Done in 9b61874 (components) and cfa8f64: fixed the minute lookup (it always read "00:00"),
+    drew one polyline per active hour plus a tooltip per sparse minute (HH:mm, amount, bill count),
+    added the hidden per-hour summary list and semantic-stroke donut colors. Component tests
+    (cfa8f64) cover 0/partial/full occupancy, minute ticks, en/tr and the empty day; e2e
+    (ffd290c) asserts 7 polylines and the 08:30 tooltip. Theme toggling is not exercised by e2e.
+    Tests written, not run.
+  - Place the overview section at the top of the `/analytics` page (above existing analytics cards),
+    lazy-loading heavy chart code with `next/dynamic`.
+  - **Circular table occupancy chart:** replace or upgrade `table-occupancy-summary.tsx` into a
+    responsive radial/donut chart (using semantic tokens in `globals.css`, accessible label and text
+    summary: occupied / free / total tables). Works in both dark and light themes.
+  - **Daily sales progression chart (hourly nodes + minute detail):**
+    - Flows left-to-right across `00`–`23` hourly nodes.
+    - Inside each hour, plots minute-by-minute points (0–59) from `minuteBuckets` so rises and dips
+      inside every hour are visible as the line connects hour nodes.
+    - Interactive tooltip/focus readout (pointer + keyboard) showing exact `HH:mm`, sales amount
+      (`Intl.NumberFormat` in backend currency), and bill count.
+    - Mobile-first: no page-level horizontal scroll at 320 px (labelled horizontal scroll container
+      or responsive zoomable chart viewport).
+  - Loading, empty, error, and fallback states (when `minuteBuckets` is absent, show the 24 hourly
+    nodes clearly without faking minute points).
+  - Tests: circular occupancy calculations (0 tables, partial, full), minute-to-hour chart rendering,
+    tooltip keyboard accessibility, both locales (`en`, `tr`) and themes, mandatory viewports.
+  - 2026-12-25 review fix: the overview was on `/overview`, not on `/analytics`; it now sits there
+    (`/overview` redirects). Donut text no longer rotates, the minute line is visible, the chart
+    keeps a readable size on phones, hours are focusable, and Turkish wording is corrected.
+    `minuteBuckets` is a list in the backend (snapshot says map). Tests written, not run.
+
+- [x] 24.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/analytics` overview.
+  - Done in 31cd620 (mock sparse `minuteBuckets`) and ffd290c (`overview.spec.ts` asserts 7
+    polylines and the 08:30 tooltip in `/tr/overview`). The empty day is not asserted because the
+    overview always loads the business's today; component tests cover the empty payload. E2E written,
+    not run.
+  - Return `minuteBuckets` alongside `buckets` and `tableOccupancy` from `/v1/reports/hourly`.
+  - Cover the top Overview section on `/tr/analytics`, circular occupancy chart, hourly+minute sales
+    chart, empty day, and 320 px / tablet / desktop viewports.
+
+## Phase 25: Reports history filters, date picker, and newest-first fix
+
+Add single-day / date-range selection and rich filters (actor, status, bill type, payment method,
+table) to `/reports`, request newest-first ordering so the latest events appear at the top, and fix
+"Load more" so clicking it loads strictly older records below. Depends on Backend Phase 26.
+
+- [x] 25.1 Sync OpenAPI types and extend list hooks.
+  - `billKeys.list` already carries `sort`, `from`, `to`, `dateField`, `billType`, `tableId`,
+    `actorUserId`, `paymentMethod`; `useListBills` accepts all of them. `useListTableActivity`
+    already accepts `actorUserId` (Phase 22). Remaining: refresh `docs/openapi.json` + `api:types`
+    once Backend Phase 26 is live; MSW handlers for new params.
+
+- [x] 25.2 Add filter bar and newest-first pagination to `reports-history-page-content.tsx`.
+  - Filter bar added: status, sort (newest/oldest), date field (opened/closed), from/to dates,
+    actor (text), payment method, bill type, table select, clear filters. Changing any filter
+    resets cursor/bills/expandedId; "Load more" appends older bills below; dedupe by bill.id.
+    Newest-first (`sort: "newest"`) requested on load. Translations added for en and tr.
+    Unit tests added covering payment method, bill type, table, and clear-filters reaching
+    `useListBills`. Remaining: date presets (Today/Yesterday/Last 7 days), actor staff select,
+    collapsible phone drawer, E2E coverage (25.3).
+
+- [x] 25.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `/reports` filters.
+  - Done in 0c2cd09 (filter/sort mock + spec) and cafcb4d (bills endpoint pages at 20 with offset
+    cursors, 30 extra closed bills dated 2025-03 so the 2026-06 range test stays empty, and a
+    load-more test asserting the newest row stays first while the count grows past 20 and the
+    button disappears). E2E written, not run.
+  - Support `order`/`sort=desc`, `actorUserId`, `paymentMethod`, and `dateField` in the mock backend.
+  - Cover newest bill appearing at top, "Load more" loading older bills below, single-day and
+    date-range filtering, user ("who did it") filtering, clearing filters, and 320 px / tablet views.
+  - 2026-12-25 review fix: from/to now go as the business day's first and last instant (a bare date
+    matched midnight only); the free-text actor box became an owner-only staff select; selects show
+    names and can be cleared; rows keep server order; filters stay during loading/errors; added date
+    presets and a phone filter toggle. Tests written, not run.
+
+## Phase 26: Manager role (`MANAGER`) and custom role management UI
+
+Support the built-in `MANAGER` role across role routing, invites, and staff management, and add an
+owner-only UI to create, edit, and delete custom roles starting from a chosen template. Depends on
+Backend Phase 27.
+
+- [x] 26.1 Sync OpenAPI types, `MANAGER` role labels/routing, and role hooks.
+  - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 27) and run
+    `npm run api:types`.
+  - Add `MANAGER` to `en`/`tr` role labels ("Manager" / "Müdür"), `pos-route-guard.tsx`
+    (operational routes follow permissions; `OWNER`-only routes like `/subscription` and `/staff`
+    role management stay `OWNER`-only), and `role-routing.ts` (corporate/employee routing treats
+    `MANAGER` as employee-side by default with access to manager-allowed workspaces).
+  - Add hooks in `src/features/staff/hooks/` (one per endpoint): `useListRoles`, `useCreateRole`,
+    `useUpdateRole`, `useDeleteRole`.
+  - Add MSW handlers and unit tests for all hooks and `MANAGER` route guards.
+
+- [x] 26.2 Add custom role creation and editing UI in Staff / Roles (`OWNER`-only).
+  - Add a **Roles** section/tab inside `/staff` (visible only to `OWNER`, disabled when read-only):
+    - Lists built-in roles (`MANAGER`, `CASHIER`, `WAITER`) with their editable permissions and all
+      custom roles with name, base template badge, and active member count.
+    - **"Add role"** button opens a dialog/sheet (bottom sheet on phones, centered dialog from `md`):
+      - Role name input (`1..40` chars, min 16 px font).
+      - Template selector: **Manager (Müdür)**, **Cashier (Kasiyer)**, **Waiter (Garson)**,
+        **Blank**, or an existing custom role to copy from.
+      - Grouped permission checkboxes pre-filled from the chosen template, freely editable before
+        saving.
+      - `enforceWorkingHours` toggle.
+    - Edit and Delete actions on custom roles (confirm before delete; handle `409 CONFLICT` when
+      members/invites still use the role).
+  - Update staff role assignment and invite creation forms to show `MANAGER` and all custom roles
+    (displaying `customRoleName` when set).
+  - Translate every new string and error code in both `en` and `tr`.
+  - Tests: creating from `MANAGER` / `CASHIER` / `WAITER` / blank templates, duplicate name `409`,
+    deleting assigned role `409`, editing permissions updates the list, inviting with `MANAGER` or
+    custom role, 320 px / tablet / desktop, both locales and themes.
+
+- [x] 26.3 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for `MANAGER` & custom roles.
+  - Done in e16767e (mock `/v1/roles` CRUD, custom-role invite/redeem, `roles.spec.ts`) and 2983d43
+    (OWNER-only `/staff` redirect asserted for the cashier and MANAGER). Custom roles are created via
+    the API in the e2e, so the MANAGER-template UI itself is not exercised. E2E written, not run.
+  - Add `MANAGER` default permissions and custom role CRUD endpoints to the mock backend.
+  - Cover creating a custom role from the `MANAGER` template, customizing its permissions, assigning
+    it to a staff member, creating a `MANAGER` invite, and verifying `OWNER`-only restrictions.
+  - 2026-12-25 review fix: roles UI and /staff/permissions were built on a contract the backend does
+    not have (`templates`/`roles`/`template`); both now follow `permissions.dto.ts`. Custom roles send
+    their own base role on invite/assign; MANAGER can be edited and gets the operational buttons.
+    `docs/openapi.json` is still stale for these shapes. Tests written, not run.
+
+## Phase 27: Shareable copy/paste codes UI (`tables-`, `areas-`, `categories-`, `products-`)
+
+Add "Copy code" export buttons and "Paste code" import flows (with preview before committing) to
+Tables, Table Areas, Categories, and Products, using the backend share-code endpoints. Depends on
+Backend Phase 28.
+
+- [x] 27.1 Sync OpenAPI types and add share-code hooks.
+  - Refresh `docs/openapi.json` (or targeted patch matching Backend Phase 28) and run
+    `npm run api:types`.
+  - Add hooks in `src/features/share-codes/hooks/`: `useExportShareCode`, `usePreviewShareCode`,
+    `useImportShareCode` (with `Idempotency-Key` on import; invalidate the target feature's query
+    cache on success).
+  - Add MSW handlers and unit tests (success, `INVALID_SHARE_CODE`, `SHARE_CODE_KIND_MISMATCH`,
+    `403`).
+
+- [x] 27.2 Build reusable `ShareCodeExportButton` and `ShareCodeImportDialog` components.
+  - `ShareCodeExportButton`: requests the code from `POST /v1/share-codes/export`, copies it to
+    the clipboard (with a visible read-only code box fallback if clipboard permission is denied), and
+    shows clear success/error feedback.
+  - `ShareCodeImportDialog` (bottom sheet on phones, centered dialog from `md`):
+    - Paste textarea (`min 16 px` font, expects `<kind>-...` prefix).
+    - **Preview** step displaying counts (`created`, `skipped`, missing parents) and a readable list
+      of items before anything is written.
+    - Conflict strategy toggle (`SKIP_EXISTING` / `CREATE_ALL`) and `createMissingParents` checkbox
+      when applicable.
+    - **Import** confirm button (disabled during mutation / when preview has errors).
+  - Map all share-code error codes in both `en` and `tr`.
+  - Tests: copy/fallback, paste & preview, confirm import, invalid/wrong-prefix errors, 320 px /
+    tablet / desktop, both locales and themes.
+
+- [x] 27.3 Wire export/import into Tables, Table Areas, Categories, and Products screens.
+  - `/tables`: header shows `ShareCodeExportButton kind="tables"` + `Paste code` opening
+    `ShareCodeImportDialog expectedKind="tables"` (invalidates `["business",id,"tables"]`).
+  - `/settings` areas: toolbar `ShareCodeExportButton kind="areas"` + `Paste code` → import areas
+    (invalidates `tableAreaKeys.all`). 
+  - `/menu`: toolbar exports `categories`/`products` and two `Paste code` buttons (`pasteCodeCategories`/`pasteCodeProducts`) opening import dialogs (invalidates categories+products keys).
+  - Respect read-only subscription state and each entity's read/write permissions.
+  - Pattern extends to `stations-` and `roles-` later.
+
+- [x] 27.4 Extend `tests/e2e/mock-backend.mjs` and add Playwright coverage for share codes.
+  - Add export/preview/import handlers for all 4 kinds in the mock backend. DONE in 9cf2e76.
+  - Cover exporting `tables-v1-...`, pasting into "Add table" with preview, confirming import,
+    rejecting a wrong-prefix code (`categories-` pasted into `tables-`), and 320 px / tablet views.
+    DONE in 9cf2e76 (`tests/e2e/share-codes.spec.ts`); not executed here.
+  - 2026-12-25 review fix: preview/import read fields the backend does not send (preview crashed); now
+    follow `share-codes.dto.ts`. Errors and row actions are translated, paste needs write access, menu
+    imports refresh the right cache, export buttons are named. Snapshot still stale. Tests written, not run.
+  - 2026-12-25 owner request: one share-code dialog (make/paste, tile preview, tables limited to the open
+    area), copy works over plain HTTP, and every reorderable list drags like the floor, without arrow
+    buttons (arrow keys still move). Tests written, not run.
+  - 2026-12-25 owner request: the share button needs the list's write permission (`TABLES_WRITE`,
+    `TABLE_AREAS_CREATE`, `CATALOG_WRITE`). UI only: backend export still accepts the read permission.
+  - 2026-12-25 owner request: the permissions screen lists all 44 backend keys, and write buttons follow
+    permissions, not role names. No web screen yet for `BILLS_VOID_PAYMENT`, `FISCAL_WRITE`, `INVOICES_READ`,
+    `STAFF_PHONES_READ` (Phase 31) or `NOTIFICATIONS_SEND` (Phase 33). Tests not run.
+  - 2026-12-25 owner request: staff outside working hours see one screen with the hours and ways out
+    (my businesses, check again, sign out), checked just after every minute. The session still ends
+    when the token expires until Backend Phase 36. Tests written, not run.
+
+## Phase 28: PWA installability, branded splash screen, and HTTPS readiness
+
+No backend change is required. Diagnosis (2026-12-25): `manifest.ts`, `public/sw.js`, and icons
+already exist, so the main reason Brave on Android reports "This app cannot be installed" is that
+`http://ozan-excalibur.tail11c2da.ts.net:3001` is served over plain HTTP (non-secure context blocks
+`navigator.serviceWorker` and PWA installability outside `localhost`). This phase completes the PWA
+manifest, splash/install UX, and offline-shell polish.
+
+- [x] 28.1 Harden `src/app/manifest.ts` and icons for Brave/Chrome/iOS installability.
+  - Add stable `id`, keep `display: "standalone"`, add `display_override`, and change `orientation`
+    from `"portrait-primary"` to `"any"` (AGENTS.md: do not lock orientation; tablets run both ways).
+  - Verify `start_url` resolves cleanly with no unexpected redirect chain, and declare both
+    `purpose: "any"` (`icon-192.png`, `icon-512.png`) and `purpose: "maskable"` (`icon-maskable-512.png`)
+    explicitly.
+  - Add `shortcuts` (e.g. Tables, Orders, Bills) and optional `screenshots` (narrow mobile + wide
+    tablet) so Chromium/Brave shows the richer install sheet.
+  - Check `theme_color` and `background_color` against `globals.css` copper/dark D8/D9 tokens.
+  - Unit test for `manifest()` shape and required fields.
+  - Done in 6f00df9 (`manifest.ts`: stable `id`, `display_override`, `orientation: "any"`, explicit
+    `any`/`maskable` purposes, shortcuts) and `tests/unit/app/manifest.test.ts`. E2E assertions are
+    in 28.4.
+
+- [ ] 28.2 Add branded splash screen & iOS/Android web-app metadata.
+  - Still open: `appleWebApp` and `viewportFit: "cover"` are set (6f00df9), but there are no
+    `apple-touch-startup-image` assets in `public/` and no brand splash imagery exists to reuse; the
+    owner must supply the iPhone/iPad sizes or approve a documented placeholder.
+  - Configure `appleWebApp` (`capable: true`, `title`, `statusBarStyle`) and `viewportFit: "cover"`
+    in root metadata/viewport.
+  - Polish Android splash appearance (maskable icon safe zone, dark copper background `#1f1a17`) and
+    add branded startup images (`apple-touch-startup-image`) for common iPhone/iPad sizes so iOS also
+    shows a clean splash screen instead of a white flash.
+  - Document the optional static boot loader appearance in `src/app/[locale]/layout.tsx` (never
+    blocking interaction or hiding auth/error states; respects `prefers-reduced-motion`).
+  - Partial: `appleWebApp` and `viewportFit: "cover"` are set in 6f00df9. Startup images are still
+    open: the repo has no `apple-touch-startup-image` assets, and inventing brand splash images is
+    not acceptable; the owner must supply the iPhone/iPad sizes. Documented in 28.4's note below.
+  - 2026-12-25 review fix: the installed app painted the system bars copper (`theme_color`). They now
+    use the dock color in both themes, and iOS uses the `default` status bar. Startup images still
+    wait for the owner. Tests written, not run; not seen on a device.
+
+- [x] 28.3 Add in-app install button & static offline fallback page (security-safe).
+  - Capture `beforeinstallprompt` in a small client component/hook (`usePwaInstall`) and show an
+    optional **"Install app"** action (e.g. in Settings / launcher banner) when installable; hide
+    once installed (`display-mode: standalone`).
+  - For iOS Safari (no `beforeinstallprompt`), show concise translated "Share → Add to Home Screen"
+    instructions.
+  - Extend `public/sw.js` only with a static, unauthenticated `public/offline.html` fallback for
+    failed navigation requests (`mode === "navigate"`). Never cache `/api/`, `/v1/`, tokens, or
+    authenticated HTML/tenant data (D10 online-only rule).
+  - Unit tests for `usePwaInstall` states (prompt available, accepted, dismissed, already installed,
+    iOS hint) and both locales (`en`, `tr`).
+  - Done in acaee83: `use-pwa-install.ts`, `install-app-button.tsx` (refactored to the hook),
+    `public/offline.html`, `sw.js` navigation fallback, and
+    `tests/unit/features/settings/use-pwa-install.test.tsx` (idle/promptable/installed/iOS).
+    Unit tests written, not run; no e2e yet.
+  - 2026-12-25 fix: the prompt fired before the settings page existed, so the button stayed disabled.
+    It is now captured from the root layout; the button stays in settings only (owner). The service
+    worker fetches the manifest from the network first. Tests written, not run.
+
+- [x] 28.4 Document HTTPS testing setup (Tailscale Serve / production) & verify installability.
+  - Add a short note in `docs/` (or README) explaining how to expose the local dev server over HTTPS
+    with `tailscale serve` so phones on Tailscale get a Secure Context for Brave/Chrome PWA install
+    (and camera QR scanning).
+  - Add Playwright assertions checking `/manifest.webmanifest` HTTP 200, valid JSON fields, icon
+    paths returning 200, and `sw.js` served cleanly with `application/javascript`.
+  - Manual check (human, over HTTPS): Brave & Chrome Android "Install app" prompt, splash screen,
+    standalone launch, portrait/landscape rotation, dark/light theme.
+  - Done in this step: `docs/PWA-HTTPS.md` (Tailscale Serve / production, secure-context
+    requirement, manual checklist) and `tests/e2e/pwa-manifest.spec.ts` (manifest 200 + fields,
+    icon 200s, `sw.js` JavaScript MIME + offline fallback, offline navigation serves
+    `offline.html`). Manual HTTPS install is the human step; e2e written, not run.
+  - 2026-12-25 owner request (outside the plan): default navbar is Tables, Orders, Requests, Menu,
+    Reports, Settings (Profile stays on the launcher); settings can restore it. Tests written, not run.
+  - 2026-12-25 owner request: settings can reset this device's preferences after a confirmation.
+    Tests written, not run.
+
+## Phase 29: Requests workspace fixes and approved orders
+
+29.1 needs no backend change. 29.2 and 29.3 depend on Backend Phase 29.
+
+- [x] 29.1 Fix the Requests workspace.
+  - Gate create, handle and cancel by permissions (`TABLE_REQUESTS_CREATE`,
+    `TABLE_REQUESTS_HANDLE`), not role names.
+  - No notification for the device that created the request; notify the creator when it is accepted
+    or rejected.
+  - Replace the barcode and bill-id fields with table and product pickers; show item names and
+    quantities on the cards.
+  - Show dialog errors inside the dialog; add "load more".
+  - Tests: MANAGER and a custom role, own-request silence, accept/reject notice, dialog error.
+
+- [x] 29.2 Add the "accept orders automatically" switch.
+  - Sync OpenAPI types; one hook per endpoint; business-scoped query key; realtime invalidation.
+  - Settings screen: OWNER edits, others see the state; read-only subscription disables it.
+
+- [x] 29.3 Send orders for approval from the order screen.
+  - With the setting off and no `TABLE_REQUESTS_HANDLE`, the primary button reads "Send for approval"
+    and creates an `ADD_ITEMS` request (one `Idempotency-Key` per intent).
+  - Show the table's waiting items apart from the bill lines; they are not part of the total.
+  - On `ORDER_APPROVAL_REQUIRED` (setting changed meanwhile), keep the draft and offer to send it.
+  - Accept errors keep the card pending and show the translated reason.
+  - Extend the mock backend; tests for both setting values, 320 px, tablet, both locales and themes.
+
+- 2026-12-26 (b50683d): Request queue rebuilt, auto-accept switch, send for approval from the order screen.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 30: Persistent notifications and the admin log
+
+Depends on Backend Phase 30.
+
+- [x] 30.1 Read notifications from the backend.
+  - One hook per endpoint, business-scoped keys, `notification.created` invalidates them.
+  - Replace the in-memory store and the client-side detection of new orders with the server records;
+    keep the sound and the swipe.
+
+- [x] 30.2 Read and dismissed state.
+  - Unread notices are marked and counted; opening one marks it read.
+  - Swipe dismisses on the server and restores the card when the call fails.
+  - Tests: reload keeps unread notices, dismiss, failure, "load more", both locales and themes.
+
+- [x] 30.3 Show the log in the admin panel.
+  - A "Notification log" section on the business detail with date and type filters, read-only,
+    through the admin session only.
+  - Tests: list, filters, empty and error states, 320 px.
+
+- 2026-12-26 (09ff784): Stored notifications with read/dismissed state and the admin log.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 31: Staff phone numbers
+
+Depends on Backend Phase 31.
+
+- [x] 31.1 Require a phone number with an invite.
+  - A "Require phone number" switch in the invite dialog; pending invites show it.
+  - The join screens (new and existing account) show the phone field when required, with
+    `type="tel"` and `autocomplete="tel"`, and map `PHONE_REQUIRED` and `INVALID_PHONE`.
+
+- [x] 31.2 Show the numbers to those allowed.
+  - Owner: a phone column on `/staff`, editable. Others with `STAFF_PHONES_READ`: a read-only
+    "Staff phones" list in the staff workspace. Each number is a `tel:` link.
+  - Own number editable on the profile screen.
+  - `STAFF_PHONES_READ` appears translated in the permission screens.
+  - Numbers are never put in a URL query, logs or browser storage.
+
+- Tests: switch, required field, errors, visibility per permission, both locales and themes, 320 px.
+
+- 2026-12-26 (ebbed23): Phone required with an invite, numbers listed by permission, own number.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 32: Push notifications in the installed app
+
+Depends on Backend Phase 32. Needs HTTPS; on iPhone only the installed app (iOS 16.4+) can receive.
+
+- [x] 32.1 Turn notifications on per device.
+  - A switch in settings. The browser permission is asked only after the user presses it; denied,
+    unsupported and `503` states are explained.
+  - Subscribe with the Push API, register the device, unregister on sign-out.
+
+- [x] 32.2 Show them.
+  - `public/sw.js` handles `push` and `notificationclick` and opens the right screen; no tenant data is
+    cached. No second notice while the app is in front.
+  - Tests: permission states, register and unregister, click targets, both locales.
+
+- 2026-12-26 (82fc150): Per-device switch, register at start/switch, remove at sign-out, `sw.js` push and click. Needs HTTPS and the server VAPID keys.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 33: Send a message to staff
+
+Depends on Backend Phase 33.
+
+- [x] 33.1 A "Send notification" form for `NOTIFICATIONS_SEND`: everyone, roles or people; title and
+  body with their limits; a confirmation showing how many people will receive it; one
+  `Idempotency-Key` per intent.
+- [x] 33.2 Sent history with read counts, and messages in the notification list. The permission is
+  translated in the permission screens.
+  - Tests: visibility, each target, errors, read-only, both themes and locales, 320 px.
+
+- 2026-12-26 (78d2a9a): `/messages`: send to everyone, roles or people; history with read counts.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 34: Sign in with Google
+
+Depends on Backend Phase 34. Owner's request (2026-12-25), through the same Firebase project as push.
+
+- [x] 34.1 "Continue with Google" on the sign-in, register and join screens.
+  - Uses the Firebase web SDK for the Google step only (a new dependency, loaded when the button is
+    pressed), then sends its ID token to `POST /v1/auth/google` through the server like the password
+    login. Our own session cookies stay the only session; sign out of Firebase right after.
+  - The button is hidden when the backend reports Google sign-in as unavailable.
+  - The Firebase web settings are public values; document them in `.env.example`, and allow only the
+    needed Firebase and Google hosts in the content security policy.
+  - Check the installed app on iPhone and Android, where a popup may be blocked.
+
+- [x] 34.2 Link an existing account and handle errors.
+  - When the email already has a password account, ask for that password once and finish the sign-in.
+  - A closed popup is not an error; inactive account, working hours, rate limit and `503` are explained.
+  - The Google name and photo appear on the profile; an account without a password is offered "forgot
+    password" to add one.
+  - Tests: new and known account, linking, wrong password, cancelled popup, hidden button, no token in
+    storage, URL or logs, both locales and themes, 320 px.
+
+- 2026-12-26 (9e5a30b): Google button on sign-in, register and join, linking, password hint in settings.
+  The SDK loads when the button shows, not on press, so iOS does not block the popup. Typecheck, lint,
+  i18n parity pass; failure mapping tested, not run; no screen tests, e2e, device or live check. Needs the
+  four `NEXT_PUBLIC_FIREBASE_*` values and the web domain in Firebase's authorised domains.
+
+## Phase 35: Permissions for share codes
+
+Depends on Backend Phase 35. Owner request (2026-12-25).
+
+- [x] 35.1 Add `SHARE_CODES_CREATE` and `SHARE_CODES_IMPORT` to the permission screens, translated.
+- [x] 35.2 The share button and its "Make a code" and "Paste a code" tabs follow them, together with
+  the list's own permission; neither permission hides the button.
+  - Tests: each permission alone, both, none, read-only, both locales.
+
+- 2026-12-26 (6212976): Share code permissions on the screens and buttons.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 37: Work time tracking
+
+Depends on Backend Phases 36 and 37. Owner request (2026-12-25). Tracking off keeps today's app.
+
+- [x] 37.1 Settings: the owner turns the business's work counter on or off.
+- [x] 37.2 Dashboard for staff.
+  - Not started and required: only "Start work" (with the ways out); other screens are closed, tables too.
+  - Not required: a "Start work" button next to the normal dashboard.
+  - Working: time worked so far and "End work", with a confirmation. An automatic end is explained.
+- [x] 37.3 The outside-hours screen gets "End work" while a session is open.
+- [x] 37.4 Work log and "most hours" list with date and member filters for `SHIFTS_READ`; own hours for
+  everyone. Translate the permission.
+  - Tests: every state, role and permission, tracking off, read-only, both locales and themes, 320 px.
+
+- 2026-12-26 (3a39b53): Owner switch, start/end work, outside-hours end, log and hours list.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 38: Menu designs
+
+Owner request (2026-12-26). Customers scan with a phone, so every menu is designed for a phone held
+upright first. 38.1 needs no backend.
+
+- [x] 38.1 Modernise today's public menu and render it on the server.
+- [x] 38.2 Depends on Backend Phase 38: ready templates, today's one named and default; a phone-sized
+  live preview; editing by tapping parts of the preview; product details; publish.
+- [x] 38.3 `QR_MENUS_DESIGN` in the permission screens; copy and paste a design with a share code.
+
+- 2026-12-26 (3a7ab42): Server-rendered public menu, design editor with templates and preview, share codes.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 39: Product import from files
+
+Depends on Backend Phase 39.
+
+- [x] 39.1 Choose a CSV or Excel file, map columns, see each row's result, then import. Template
+  download and export.
+
+- 2026-12-26 (2d39eef): CSV/Excel import with column mapping and row results, template and export.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 40: Menus in search engines and a directory
+
+Depends on Backend Phase 40. Cannot promise a search rank.
+
+- [x] 40.1 Readable menu addresses, server-rendered pages with titles, descriptions, structured data
+  and a sitemap; `noindex` for unlisted menus; old QR links keep working.
+- [x] 40.2 A "Menus" page on the site with search by menu, business and city; listing switch and public
+  profile in the QR menu settings.
+
+- 2026-12-26 (f0c66d1): Readable addresses, `/menus` directory, sitemap, listing switch and public profile.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 41: Ordering from the table
+
+Depends on Backend Phase 41. Needs the scope in `AGENTS.md` changed first.
+
+- [x] 41.1 Table QR codes to print; menu mode and auto accept settings.
+- [x] 41.2 Cart, order, order state, without an account; staff
+  see the orders in the requests screen.
+
+- 2026-12-26 (3b1b884, 9cbe31a): Table codes, settings, guest cart/order/status, staff queue. `AGENTS.md` scope updated.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 42: Customer accounts
+
+- [x] 42.1 Depends on Backend Phase 42: optional sign-in, own orders, delete account.
+
+- 2026-12-26 (c8c355a): Optional account at `/account`: orders, claim, delete. No password reset or consent texts (backend/owner).
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 43: Self-service kiosk
+
+- [x] 43.1 Depends on Backend Phase 43: full-screen tablet ordering that resets when idle and leaves
+  only with a PIN; order number and QR; cashier lookup; pickup screen.
+
+- 2026-12-26 (5ad54a5): Pairing, `/kiosk` with idle reset and PIN, pickup screen. PIN guessing is only slowed.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 44: Paying for an order
+
+- [x] 44.1 Depends on Backend Phase 44: pay at the counter with the order number or QR (always), and
+  online through the hosted form when the business turns it on.
+
+- 2026-12-26 (3b1b884, aec42f0): Counter lookup, hosted online payment, `ONLINE` labels.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 45: Business balances, payouts and refunds
+
+Depends on Backend Phase 45.
+
+- [x] 45.1 Admin panel: per business amount owed, iyzico fee, commission, paid and waiting; commission
+  rate; saved IBANs and aliases; "mark as sent" choosing bank transfer, cash or other, with a note;
+  refund button with a confirmation; refund requests.
+- [x] 45.2 Business screen: payout accounts, sales, deductions, payouts and how they were paid, balance
+  and asking for a refund.
+  - Tests: admin and owner separation, amounts shown as the server sends them, both locales, 320 px.
+
+- 2026-12-26 (0096baa): Admin `/admin/online-payments` and owner `/balances`.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Phase 46: Calling the waiter
+
+Depends on Backend Phase 46.
+
+- [x] 46.1 Settings: on or off, where the button appears, roles and how long a call stays open.
+- [x] 46.2 The button on the table code page and the printed menu (with a table picker), reason and
+  "a waiter is on the way" state. Never on the search engine pages.
+- [x] 46.3 Staff: the notification opens the calls; "I will take it", taken and expired states, sound.
+  - Tests: every state, both locales and themes, 320 px.
+
+- 2026-12-26 (3b1b884, 9cbe31a): Settings, guest button on table page and QR menu, staff calls list.
+  Typecheck, lint, i18n parity pass. Unit tests written where noted in the commit, not run; no e2e for
+  the new screens, no build, no viewport/theme or live-backend check.
+
+## Test session 2026-12-26
+- The first test run since Phases 29-46. It replaces the "written, not run" notes above for tests that
+  already existed. Results: unit 1100/1100, build 208 pages, e2e 897 passed, 131 skipped by the specs'
+  own project rules, 0 failed; typecheck and lint pass; `format:check` flags only the generated
+  `schema.d.ts`. Viewports: the four Playwright projects, `en` and `tr`, against the mock backend.
+- App fixes: 46785af (phone grids, pointer capture, reorder toolbar, empty product details), a79d6d4
+  (the production build failed on `/balances`, `/work` and `/settings`). Test and mock fixes:
+  6d55af2..0e5fee4.
+- Not verified: live backend, real devices, hosted environment. Screens of Phases 29-46 that have no
+  e2e spec are still untested end to end.

@@ -18,20 +18,20 @@ import {
   Armchair,
   ChartNoAxesCombined,
   LayoutGrid,
+  ListOrdered,
   UserRound,
   UtensilsCrossed,
   PackageSearch,
   QrCode,
   Settings2,
-  UserRound as StaffWorkspaceIcon,
   CreditCard,
   BellRing,
-  TestTube2,
   ContactRound,
 } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { mayUser } from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
 import {
   DEFAULT_LOCAL_LAUNCHER_SETTINGS,
@@ -41,7 +41,6 @@ import {
   type NavbarApp,
 } from "@/features/settings/local-settings";
 import { useTableRequestUnread } from "@/features/requests/hooks/use-table-request-unread";
-import { pushDemoNotification } from "@/features/requests/notifications";
 
 type NavItem = {
   key:
@@ -51,7 +50,6 @@ type NavItem = {
     | "reports"
     | "profile"
     | "requests"
-    | "notificationTest"
     | NavbarApp;
   href: string;
   icon: LucideIcon;
@@ -67,20 +65,14 @@ const DOCK_ITEMS: NavItem[] = [
 
 const NAVBAR_APP_ITEMS: NavItem[] = [
   ...DOCK_ITEMS.filter((item) => item.key !== "dashboard"),
+  { key: "orders", href: "/orders", icon: ListOrdered },
   { key: "staff", href: "/staff", icon: ContactRound },
-  { key: "staffWorkspace", href: "/staff-workspace", icon: StaffWorkspaceIcon },
   { key: "stock", href: "/stock", icon: PackageSearch },
   { key: "qrMenus", href: "/qr-menus", icon: QrCode },
   { key: "requests", href: "/requests", icon: BellRing },
   { key: "subscription", href: "/subscription", icon: CreditCard },
   { key: "settings", href: "/settings", icon: Settings2 },
 ];
-
-const DEV_NOTIFICATION_ITEM: NavItem = {
-  key: "notificationTest",
-  href: "#notification-test",
-  icon: TestTube2,
-};
 
 /*
  * The base classes in the markup draw the square bar; these add the floating
@@ -183,27 +175,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     .filter((item) => {
       if (item.key === "staff" || item.key === "subscription")
         return me.data?.userRole === "OWNER";
-      if (item.key === "staffWorkspace")
-        return (
-          me.data?.userRole === "CASHIER" || me.data?.userRole === "WAITER"
-        );
-      if (item.key === "stock")
-        return me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
-      if (item.key === "qrMenus")
-        return (
-          me.data?.userRole === "OWNER" ||
-          me.data?.userRole === "CASHIER" ||
-          me.data?.userRole === "WAITER"
-        );
-      if (item.key === "reports") return me.data?.userRole !== "WAITER";
+      if (item.key === "tables") return mayUser(me.data, "TABLES_READ");
+      if (item.key === "orders") return mayUser(me.data, "ORDERS_READ");
+      if (item.key === "menu") return mayUser(me.data, "CATALOG_READ");
+      if (item.key === "stock") return mayUser(me.data, "STOCK_READ");
+      if (item.key === "qrMenus") return mayUser(me.data, "QR_MENUS_READ");
+      if (item.key === "requests")
+        return mayUser(me.data, "TABLE_REQUESTS_READ");
+      if (item.key === "reports") return mayUser(me.data, "REPORTS_READ");
       return true;
     });
   /* Home stays reachable; every other navbar entry follows the saved order. */
-  const visibleDockItems = [
-    DOCK_ITEMS[0],
-    ...configuredNavbarItems,
-    ...(process.env.NODE_ENV === "development" ? [DEV_NOTIFICATION_ITEM] : []),
-  ];
+  const visibleDockItems = [DOCK_ITEMS[0], ...configuredNavbarItems];
   const floating = floatingDockFor(visibleDockItems.length);
 
   return (
@@ -254,14 +237,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
                 title={label}
-                onClick={
-                  item.key === "notificationTest"
-                    ? (event) => {
-                        event.preventDefault();
-                        pushDemoNotification();
-                      }
-                    : undefined
-                }
                 className={cn(
                   // The bar clips its overflow, so its focus ring is drawn
                   // inside the link; on the active link it needs a color that

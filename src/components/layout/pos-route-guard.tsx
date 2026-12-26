@@ -12,17 +12,26 @@
  */
 "use client";
 
+import { syncPush } from "@/features/push/device";
+import { StartWorkScreen } from "@/features/work/components/start-work-screen";
+import { EndWorkButton } from "@/features/work/components/work-buttons";
+import { OutsideHoursScreen } from "@/components/layout/outside-hours-screen";
+import { useWorkStatus } from "@/features/work/hooks/use-work-status";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { Banner } from "@/components/banner";
 import { AppShell } from "./app-shell";
 import { PosOsLoader } from "./pos-os-loader";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useBillRealtime } from "@/features/bills/hooks/use-bill-realtime";
+import {
+  mayUser,
+  type PermissionHolder,
+} from "@/features/permissions/may-user";
 import { useSessionState } from "@/lib/session/use-session-state";
-import type { MeResponse } from "@/lib/api/types";
+import type { MeResponse, PermissionKey } from "@/lib/api/types";
 
 export type PosAccessState = "FULL" | "READ_ONLY" | "NONE";
 
@@ -63,16 +72,72 @@ export function requiredRoleForPath(
   return null;
 }
 
+export function requiredPermissionForPath(
+  pathname: string,
+): PermissionKey | null {
+  if (pathname === "/tables" || pathname.startsWith("/tables/"))
+    return "TABLES_READ";
+  if (pathname === "/menu" || pathname.startsWith("/menu/"))
+    return "CATALOG_READ";
+  if (pathname === "/bills" || pathname.startsWith("/bills/"))
+    return "BILLS_READ";
+  if (pathname === "/orders" || pathname.startsWith("/orders/"))
+    return "ORDERS_READ";
+  if (pathname === "/table-codes") return "TABLES_WRITE";
+  // Kiosks are the owner's; the backend refuses everyone else.
+  if (pathname === "/kiosks") return "QR_MENUS_WRITE";
+  if (pathname === "/messages" || pathname.startsWith("/messages/"))
+    return "NOTIFICATIONS_SEND";
+  if (pathname === "/stock" || pathname.startsWith("/stock/"))
+    return "STOCK_READ";
+  if (pathname.startsWith("/qr-menus/") && pathname.endsWith("/design"))
+    return "QR_MENUS_DESIGN";
+  if (pathname === "/qr-menus" || pathname.startsWith("/qr-menus/"))
+    return "QR_MENUS_READ";
+  if (pathname === "/requests" || pathname.startsWith("/requests/"))
+    return "TABLE_REQUESTS_READ";
+  if (
+    pathname === "/reports" ||
+    pathname.startsWith("/reports/") ||
+    pathname === "/analytics" ||
+    pathname.startsWith("/analytics/")
+  ) {
+    return "REPORTS_READ";
+  }
+  return null;
+}
+
 export function roleCanAccessPath(
   role: MeResponse["userRole"],
   requirement: PosRoleRequirement | null,
 ): boolean {
   if (!requirement) return true;
   if (requirement === "OWNER") return role === "OWNER";
-  if (requirement === "STAFF") return role === "CASHIER" || role === "WAITER";
+  if (requirement === "STAFF")
+    return role === "MANAGER" || role === "CASHIER" || role === "WAITER";
   if (requirement === "REQUESTS")
-    return role === "OWNER" || role === "CASHIER" || role === "WAITER";
-  return role === "OWNER" || role === "CASHIER";
+    return (
+      role === "OWNER" ||
+      role === "MANAGER" ||
+      role === "CASHIER" ||
+      role === "WAITER"
+    );
+  return role === "OWNER" || role === "MANAGER" || role === "CASHIER";
+}
+
+export function canAccessPath(me: PermissionHolder, pathname: string): boolean {
+  if (!me) return false;
+  const requiredRole = requiredRoleForPath(pathname);
+  if (
+    requiredRole === "OWNER" ||
+    requiredRole === "STAFF" ||
+    requiredRole === "REQUESTS"
+  ) {
+    if (!roleCanAccessPath(me.userRole ?? null, requiredRole)) return false;
+  }
+  const requiredPermission = requiredPermissionForPath(pathname);
+  if (requiredPermission) return mayUser(me, requiredPermission);
+  return roleCanAccessPath(me.userRole ?? null, requiredRole);
 }
 
 function isWorkspaceSetupPath(pathname: string) {
@@ -83,6 +148,8 @@ export function isBillingPath(pathname: string) {
   return (
     pathname === "/subscription" ||
     pathname.startsWith("/subscription/") ||
+    // Money owed stays reachable after the subscription ended.
+    pathname === "/balances" ||
     pathname === "/payment" ||
     pathname.startsWith("/payment/")
   );
@@ -131,9 +198,26 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
       ? getPosAccessState(me.data.businessStatus)
       : null;
 
+  // Owners are never limited by working hours.
+  const work = useWorkStatus({
+    businessId: activeBusinessId,
+    enabled: signedIn && me.data?.userRole !== "OWNER",
+  });
+
+  // A push device belongs to the business it was registered in.
+  const locale = useLocale();
+  useEffect(() => {
+    if (activeBusinessId) void syncPush(locale).catch(() => {});
+  }, [activeBusinessId, locale]);
+
   useBillRealtime({
     businessId: activeBusinessId,
-    enabled: Boolean(activeBusinessId) && activeAccess !== "NONE",
+    userId: me.data?.userId ?? null,
+    enabled:
+      Boolean(activeBusinessId) &&
+      activeAccess !== "NONE" &&
+      !work.outside &&
+      !work.shiftNotStarted,
   });
 
   useEffect(() => {
@@ -149,8 +233,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     }
     if (!me.data.businessId) return;
 
-    const requiredRole = requiredRoleForPath(pathname);
-    if (!roleCanAccessPath(me.data.userRole, requiredRole)) {
+    if (!canAccessPath(me.data, pathname)) {
       router.replace("/dashboard");
       return;
     }
@@ -181,9 +264,7 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     return <GuardLoading />;
   }
 
-  const requiredRole = requiredRoleForPath(pathname);
-  if (!roleCanAccessPath(me.data.userRole, requiredRole))
-    return <GuardLoading />;
+  if (!canAccessPath(me.data, pathname)) return <GuardLoading />;
 
   const access = me.data.businessId
     ? getPosAccessState(me.data.businessStatus)
@@ -194,6 +275,40 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     !isWorkspaceSetupPath(pathname)
   ) {
     return <GuardLoading />;
+  }
+
+  // The business chooser stays reachable, to switch or sign out.
+  if (work.outside && !isWorkspaceSetupPath(pathname)) {
+    return (
+      <OutsideHoursScreen
+        businessName={
+          typeof me.data.businessName === "string" ? me.data.businessName : null
+        }
+        schedule={work.schedule}
+        checking={work.checking}
+        onCheck={work.check}
+      >
+        {work.status?.current && activeBusinessId && (
+          <EndWorkButton businessId={activeBusinessId} />
+        )}
+      </OutsideHoursScreen>
+    );
+  }
+
+  // With the work counter on, the business opens only after "Start work".
+  if (
+    work.shiftNotStarted &&
+    activeBusinessId &&
+    !isWorkspaceSetupPath(pathname)
+  ) {
+    return (
+      <StartWorkScreen
+        businessId={activeBusinessId}
+        businessName={
+          typeof me.data.businessName === "string" ? me.data.businessName : null
+        }
+      />
+    );
   }
 
   if (isPaymentPath(pathname)) {

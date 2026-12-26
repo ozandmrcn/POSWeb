@@ -144,9 +144,8 @@ describe("actions", () => {
     areas.push({ id: "a3", name: "Hall" });
     accept();
     await open();
-    expect(button("Move Terrace up").disabled).toBe(true);
-    expect(button("Move Hall down").disabled).toBe(true);
-    fireEvent.click(button("Move Terrace down"));
+    fireEvent.keyDown(button("Drag Terrace"), { key: "ArrowUp" });
+    fireEvent.keyDown(button("Drag Terrace"), { key: "ArrowDown" });
     await waitFor(() =>
       expect(writes).toEqual([
         {
@@ -226,7 +225,7 @@ describe("refusals", () => {
     refuse(409, "CONFLICT");
     await open();
     areas = [...areas, { id: "a3", name: "Hall" }];
-    fireEvent.click(button("Move Garden up"));
+    fireEvent.keyDown(button("Drag Garden"), { key: "ArrowUp" });
     expect(await screen.findByText(/set the order again/)).toBeTruthy();
     expect(await screen.findByText("Hall")).toBeTruthy();
   });
@@ -283,12 +282,17 @@ describe("permissions", () => {
     ["TABLE_AREAS_CREATE", /^Add area/],
     ["TABLE_AREAS_UPDATE", /^Rename /],
     ["TABLE_AREAS_DELETE", /^Delete /],
-    ["TABLE_AREAS_REORDER", /^Move /],
+    ["TABLE_AREAS_REORDER", /^(Move|Drag) /],
     ["TABLE_AREAS_ASSIGN", /^Choose the tables/],
   ];
 
   it.each(ACTIONS)("%s alone shows only its own action", async (key, own) => {
-    await open(staffMember("CASHIER", key));
+    const member = staffMember("CASHIER", key);
+    // Share codes have their own permissions and their own button.
+    member.permissions = member.permissions.filter(
+      (item) => !item.startsWith("SHARE_CODES_"),
+    );
+    await open(member);
     const names = screen
       .getAllByRole("button")
       .map((item) => item.getAttribute("aria-label") ?? item.textContent!);

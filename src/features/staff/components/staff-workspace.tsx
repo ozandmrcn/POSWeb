@@ -7,6 +7,7 @@
 
 import { Armchair, BookOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { StaffPhonesList } from "./staff-phones-list";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Link } from "@/i18n/navigation";
 import { Banner } from "@/components/banner";
@@ -22,10 +23,11 @@ export function StaffWorkspace() {
     enabled:
       sessionState.status === "signed-in" &&
       Boolean(me.data?.businessId) &&
-      (me.data?.userRole === "CASHIER" || me.data?.userRole === "WAITER"),
+      (me.data?.userRole === "MANAGER" ||
+        me.data?.userRole === "CASHIER" ||
+        me.data?.userRole === "WAITER"),
   });
   const role = me.data?.userRole;
-  const isCashier = role === "CASHIER";
   const businessName =
     typeof me.data?.businessName === "string" ? me.data.businessName : null;
 
@@ -68,7 +70,13 @@ export function StaffWorkspace() {
           </p>
           <div className="mt-5 flex flex-wrap gap-2 text-sm">
             <span className="rounded-full bg-accent px-3 py-2 font-medium">
-              {isCashier ? t("roles.cashier") : t("roles.waiter")}
+              {t(
+                role === "MANAGER"
+                  ? "roles.manager"
+                  : role === "CASHIER"
+                    ? "roles.cashier"
+                    : "roles.waiter",
+              )}
             </span>
             {businessName && (
               <span className="rounded-full border px-3 py-2 text-muted-foreground">
@@ -118,6 +126,8 @@ export function StaffWorkspace() {
             ))}
           </div>
         </section>
+
+        <StaffPhonesList />
 
         <p className="max-w-prose text-sm text-muted-foreground">
           {t("honesty")}

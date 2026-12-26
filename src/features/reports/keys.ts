@@ -20,6 +20,7 @@ export interface ReportRangeParams {
 
 export interface ReportHourlyParams {
   date: string;
+  includeMinutes?: boolean;
 }
 
 export const reportKeys = {
@@ -29,6 +30,11 @@ export const reportKeys = {
     [...reportKeys.all(businessId), "daily", date] as const,
   range: (businessId: string | null, params: ReportRangeParams) =>
     [...reportKeys.all(businessId), "range", params.from, params.to] as const,
-  hourly: (businessId: string | null, date: string) =>
-    [...reportKeys.all(businessId), "hourly", date] as const,
+  hourly: (businessId: string | null, params: ReportHourlyParams) =>
+    [
+      ...reportKeys.all(businessId),
+      "hourly",
+      params.date,
+      params.includeMinutes ?? null,
+    ] as const,
 };

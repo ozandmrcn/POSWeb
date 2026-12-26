@@ -6,6 +6,7 @@
  */
 "use client";
 
+import { OwnPhoneSection } from "@/features/staff/components/own-phone-section";
 import { useState, type FormEvent } from "react";
 import {
   LoaderCircle,
@@ -62,7 +63,7 @@ export function ProfilePageContent() {
   const activeBusinessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
   const isOwner = role === "OWNER";
-  const isStaff = role === "CASHIER" || role === "WAITER";
+  const isStaff = role === "MANAGER" || role === "CASHIER" || role === "WAITER";
 
   // Owner profile query (only enabled for OWNER)
   const ownerProfile = useGetOwnerProfile({
@@ -839,6 +840,8 @@ export function ProfilePageContent() {
             )}
           </section>
         )}
+
+        <OwnPhoneSection />
 
         {/* Selected staff profile detail (OWNER only) */}
         {isOwner && selectedStaffId && selectedStaffProfile.data && (

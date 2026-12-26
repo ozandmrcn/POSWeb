@@ -19,6 +19,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import {
+  DEFAULT_HISTORY_FILTERS,
+  HistoryFilters,
+  type HistoryFilterValues,
+} from "./history-filters";
+import { useListStaffMembers } from "@/features/staff/hooks/staff-profile-hooks";
+import { businessDayBounds } from "@/lib/dates/business-date";
 import { useLocale, useTranslations } from "next-intl";
 import { Ban, ReceiptText } from "lucide-react";
 import { Banner } from "@/components/banner";
@@ -43,8 +50,6 @@ import type {
 } from "@/lib/api/types";
 
 const HISTORY_PAGE_LIMIT = 20;
-
-type HistoryStatus = "CLOSED" | "CANCELLED";
 
 interface HistoryState {
   cursor: string | undefined;
@@ -100,10 +105,12 @@ function billTypeKey(
 
 function paymentMethodKey(
   method: BillPayment["method"],
-): "cash" | "card" | "mealVoucher" | "other" {
+): "cash" | "card" | "mealVoucher" | "online" | "other" {
   if (method === "CASH") return "cash";
   if (method === "CARD") return "card";
   if (method === "MEAL_VOUCHER") return "mealVoucher";
+  // The committed snapshot is older than online payments.
+  if ((method as string) === "ONLINE") return "online";
   return "other";
 }
 
@@ -184,6 +191,18 @@ function BillTotals({ bill, locale }: { bill: Bill; locale: string }) {
           />
         </dd>
       </div>
+      {Boolean(bill.tipTotalKurus) && (
+        <div className="flex items-center justify-between gap-2">
+          <dt className="text-muted-foreground">{t("tipTotal")}</dt>
+          <dd className="font-medium tabular-nums">
+            <Money
+              amountKurus={bill.tipTotalKurus!}
+              currency={bill.currency}
+              locale={locale}
+            />
+          </dd>
+        </div>
+      )}
       {bill.changeDueKurus > 0 && (
         <div className="flex items-center justify-between gap-2">
           <dt className="text-muted-foreground">{t("changeDue")}</dt>
@@ -725,25 +744,59 @@ export function ReportsHistoryPageContent() {
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
 
-  const [statusFilter, setStatusFilter] = useState<HistoryStatus>("CLOSED");
+  const [filters, setFilters] = useState<HistoryFilterValues>(
+    DEFAULT_HISTORY_FILTERS,
+  );
   const [historyState, dispatch] = useReducer(historyReducer, {
     cursor: undefined,
     bills: [],
     expandedId: null,
   });
 
+  // The backend takes instants, so a chosen day is sent as its first and last
+  // moment in the business timezone. A date alone would mean midnight only.
+  const from = filters.from
+    ? businessDayBounds(filters.from)?.start
+    : undefined;
+  const to = filters.to ? businessDayBounds(filters.to)?.end : undefined;
+  const rangeInvalid = Boolean(from && to && from > to);
+
   const billsQuery = useListBills({
     businessId,
-    status: statusFilter,
+    status: filters.status,
+    sort: filters.sort,
+    dateField: filters.dateField,
+    from,
+    to,
+    actorUserId: filters.actorUserId,
+    paymentMethod: filters.paymentMethod,
+    billType: filters.billType,
+    tableId: filters.tableId,
     cursor: historyState.cursor,
     limit: HISTORY_PAGE_LIMIT,
-    enabled: Boolean(businessId),
+    enabled: Boolean(businessId) && !rangeInvalid,
   });
+
+  // Only the owner may list the staff; the owner is not in that list.
+  const isOwner = me.data?.userRole === "OWNER";
+  const staff = useListStaffMembers({
+    businessId,
+    limit: 100,
+    enabled: Boolean(businessId) && isOwner,
+  });
+  const people =
+    isOwner && me.data
+      ? [
+          { value: me.data.userId, label: t("actorMe") },
+          ...(staff.data?.data ?? [])
+            .filter((member) => member.id !== me.data.userId)
+            .map((member) => ({ value: member.id, label: member.name })),
+        ]
+      : null;
 
   const tables = useListTables({
     businessId,
     enabled: Boolean(businessId),
-    isActive: true,
     limit: "all",
   });
 
@@ -757,12 +810,6 @@ export function ReportsHistoryPageContent() {
     [tables.data?.data],
   );
 
-  // Reset the cursor and accumulated rows whenever the status changes so the
-  // next page never mixes CLOSED and CANCELLED bills.
-  useEffect(() => {
-    dispatch({ type: "RESET" });
-  }, [statusFilter]);
-
   useEffect(() => {
     if (!billsQuery.data) return;
     if (!historyState.cursor) {
@@ -772,18 +819,8 @@ export function ReportsHistoryPageContent() {
     }
   }, [billsQuery.data, historyState.cursor]);
 
-  // The server orders pages, but the screen promises chronological history, so
-  // the accumulated list is always rendered newest-close first regardless of
-  // the order pages arrive in.
-  const orderedBills = useMemo(
-    () =>
-      [...historyState.bills].sort(
-        (a, b) =>
-          new Date(billTimestamp(b)).getTime() -
-          new Date(billTimestamp(a)).getTime(),
-      ),
-    [historyState.bills],
-  );
+  // Rows keep the server's order, so "Load more" only ever adds below.
+  const orderedBills = rangeInvalid ? [] : historyState.bills;
 
   const hasMore = Boolean(
     billsQuery.data?.meta.hasMore && billsQuery.data.meta.nextCursor,
@@ -801,35 +838,26 @@ export function ReportsHistoryPageContent() {
     dispatch({ type: "TOGGLE_EXPANDED", billId });
   }, []);
 
-  if (isInitialLoading) {
-    return (
-      <main
-        data-reports-history="true"
-        className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
-      >
-        <PosOsLoader label={t("loading")} />
-      </main>
-    );
-  }
+  // Paging restarts in the same update as the filter, so a request never mixes
+  // an old cursor with new filters. Choosing the current value does nothing.
+  const changeFilters = (patch: Partial<HistoryFilterValues>) => {
+    const next = { ...filters, ...patch };
+    const keys = Object.keys(patch) as Array<keyof HistoryFilterValues>;
+    if (keys.every((key) => next[key] === filters[key])) return;
+    setFilters(next);
+    dispatch({ type: "RESET" });
+  };
 
-  if (billsQuery.isError) {
-    return (
-      <main
-        data-reports-history="true"
-        className="mx-auto w-full max-w-5xl min-w-0 px-4 py-5 sm:px-6 sm:py-8"
-      >
-        <Banner
-          variant="error"
-          title={t("errorTitle")}
-          description={t("errorBody")}
-        >
-          <Button type="button" onClick={() => void billsQuery.refetch()}>
-            {t("retry")}
-          </Button>
-        </Banner>
-      </main>
-    );
-  }
+  const clearFilters = () =>
+    changeFilters({
+      ...DEFAULT_HISTORY_FILTERS,
+      from: undefined,
+      to: undefined,
+      actorUserId: undefined,
+      paymentMethod: undefined,
+      billType: undefined,
+      tableId: undefined,
+    });
 
   return (
     <main
@@ -850,40 +878,49 @@ export function ReportsHistoryPageContent() {
         </p>
       </header>
 
-      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          role="group"
-          aria-label={t("statusLabel")}
-          className="inline-flex w-full overflow-hidden rounded-2xl border bg-card p-1 shadow-sm sm:w-auto"
-        >
-          {(["CLOSED", "CANCELLED"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={statusFilter === value}
-              onClick={() => setStatusFilter(value)}
-              className="min-h-11 flex-1 rounded-xl px-4 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:flex-none"
-            >
-              {value === "CLOSED" ? t("statusClosed") : t("statusCancelled")}
-            </button>
-          ))}
-        </div>
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("resultsCount", { count: orderedBills.length })}
-        </p>
-      </div>
+      <HistoryFilters
+        values={filters}
+        tables={(tables.data?.data ?? []).map((table) => ({
+          value: table.id,
+          label: table.name,
+        }))}
+        people={people}
+        onChange={changeFilters}
+        onClear={clearFilters}
+      />
+      <p className="mt-3 text-sm text-muted-foreground" role="status">
+        {t("resultsCount", { count: orderedBills.length })}
+      </p>
 
       <section className="mt-4 space-y-3" aria-label={t("title")}>
-        {orderedBills.length === 0 ? (
+        {rangeInvalid ? (
+          <Banner
+            variant="error"
+            title={t("rangeInvalidTitle")}
+            description={t("rangeInvalidBody")}
+          />
+        ) : billsQuery.isError ? (
+          <Banner
+            variant="error"
+            title={t("errorTitle")}
+            description={t("errorBody")}
+          >
+            <Button type="button" onClick={() => void billsQuery.refetch()}>
+              {t("retry")}
+            </Button>
+          </Banner>
+        ) : isInitialLoading ? (
+          <PosOsLoader label={t("loading")} />
+        ) : orderedBills.length === 0 ? (
           <EmptyState
-            icon={statusFilter === "CLOSED" ? ReceiptText : Ban}
+            icon={filters.status === "CLOSED" ? ReceiptText : Ban}
             title={
-              statusFilter === "CLOSED"
+              filters.status === "CLOSED"
                 ? t("emptyTitle")
                 : t("emptyCancelledTitle")
             }
             description={
-              statusFilter === "CLOSED"
+              filters.status === "CLOSED"
                 ? t("emptyDescription")
                 : t("emptyCancelledDescription")
             }
@@ -973,7 +1010,7 @@ export function ReportsHistoryPageContent() {
         )}
       </section>
 
-      {hasMore && (
+      {(hasMore || (historyState.cursor && billsQuery.isFetching)) && (
         <div className="mt-4 flex justify-center">
           <Button
             type="button"

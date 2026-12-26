@@ -116,6 +116,8 @@ export interface ApiRequestOptions {
   /** Bill version for `If-Match` optimistic concurrency on mutations. */
   ifMatch?: number | string;
   signal?: AbortSignal;
+  /** "text" returns a successful body as it is (file downloads). */
+  responseType?: "text";
 }
 
 /**
@@ -272,6 +274,10 @@ export class ApiClient {
         requestId,
         retryAfterSeconds,
       });
+    }
+
+    if (options.responseType === "text") {
+      return text as T;
     }
 
     if (parsed === undefined && text) {

@@ -30,7 +30,7 @@ import type { components } from "./schema";
 
 type Schemas = components["schemas"];
 
-export type Role = Schemas["AuthBusinessDto"]["role"];
+export type BusinessRole = Schemas["AuthBusinessDto"]["role"];
 
 export type StaffRole = Schemas["CreateStaffInviteRequestDto"]["role"];
 
@@ -56,7 +56,34 @@ export type ApiErrorCode =
   | "AUTHENTICATION_REQUIRED"
   | "FORBIDDEN"
   | "OUTSIDE_WORKING_HOURS"
+  // Phases 29 to 46.
+  | "SHIFT_NOT_STARTED"
+  | "ORDER_APPROVAL_REQUIRED"
+  | "PRODUCT_SOLD_OUT"
+  | "ORDERING_DISABLED"
+  | "BUSINESS_CLOSED"
+  | "TOO_MANY_OPEN_ORDERS"
+  | "WAITER_CALLS_DISABLED"
+  | "WAITER_ALREADY_CALLED"
+  | "WAITER_CALL_TOO_SOON"
+  | "ONLINE_PAYMENTS_DISABLED"
+  | "ORDER_NOT_PAYABLE"
+  | "ONLINE_PAYMENT_LOCKED"
+  | "GOOGLE_LINK_REQUIRED"
+  | "PAYOUT_EXCEEDS_PAYABLE"
+  | "REFUND_EXCEEDS_PAYMENT"
+  | "GOOGLE_LINK_REQUIRED"
+  | "DEVICE_REVOKED"
+  | "PHONE_REQUIRED"
+  | "INVALID_PHONE"
+  | "IMPORT_FILE_TOO_LARGE"
+  | "UNSUPPORTED_IMPORT_FILE"
+  | "TIME_TRACKING_DISABLED"
+  | "WORK_SESSION_ALREADY_OPEN"
+  | "WORK_SESSION_NOT_OPEN"
   | "ACCESS_READ_ONLY"
+  | "INVALID_SHARE_CODE"
+  | "SHARE_CODE_KIND_MISMATCH"
   | "NOT_FOUND"
   | "REGISTRATION_REJECTED"
   | "CONFLICT"
@@ -166,7 +193,10 @@ export type AdminLoginResponse = Omit<AdminAuthTokens, "refreshToken">;
 export type RefreshRequest = Schemas["RefreshRequestDto"];
 export type LogoutRequest = Schemas["LogoutRequestDto"];
 export type SwitchBusinessRequest = Schemas["SwitchBusinessRequestDto"];
-export type MeResponse = Schemas["MeResponseDto"];
+export type MeResponse = WithAllPermissions<Schemas["MeResponseDto"]> & {
+  /** False for an account made with Google (backend Phase 34). */
+  hasPassword?: boolean;
+};
 export type ChangePasswordRequest = Schemas["ChangePasswordRequestDto"];
 export type ForgotPasswordRequest = Schemas["ForgotPasswordRequestDto"];
 export type ForgotPasswordResponse = Schemas["ForgotPasswordResponseDto"];
@@ -284,7 +314,8 @@ export type BillStatus = Schemas["BillDto"]["status"];
 export type PaymentMethod = NonNullable<Schemas["BillDto"]["paymentMethod"]>;
 
 /** Payment record method; split payments are defined in the schema. */
-export type BillPaymentMethod = Schemas["BillPaymentDto"]["method"];
+/** `ONLINE` is recorded by the server only (backend Phase 44). */
+export type BillPaymentMethod = Schemas["BillPaymentDto"]["method"] | "ONLINE";
 
 export type BillItem = Schemas["BillItemDto"];
 export type DiscountKind = Schemas["BillDiscountDto"]["kind"];
@@ -313,6 +344,21 @@ export type ApplyBillDiscountRequest = Schemas["ApplyBillDiscountRequestDto"];
 export type RecordBillPaymentRequest = Schemas["RecordBillPaymentRequestDto"];
 export type SendBillResponse = Schemas["SendBillResponseDto"];
 export type VoidBillPaymentRequest = Schemas["VoidBillPaymentRequestDto"];
+
+/* Phase 23 / backend Phase 24: tips */
+export type BillTip = Schemas["BillTipDto"];
+export type AddBillTipRequest = Schemas["AddBillTipRequestDto"];
+export type VoidBillTipRequest = Schemas["VoidBillTipRequestDto"];
+
+/* Phase 22 / backend Phase 23: order phase */
+export type UpdateBillOrderPhaseRequest =
+  Schemas["UpdateBillOrderPhaseRequestDto"];
+
+/* Phase 21 / backend Phase 22: table reorder */
+export interface ReorderTablesRequest {
+  tableIds: string[];
+}
+export type ReorderTablesResponse = Schemas["ReorderTablesResponseDto"];
 
 /* ------------------------------------------------------------------ */
 /* Bill audit log                                                     */
@@ -358,10 +404,15 @@ export type ListStockMovementsResponse =
 /* QR menus                                                           */
 /* ------------------------------------------------------------------ */
 
-export type QrMenu = Schemas["QrMenuDto"];
+export type QrMenu = Schemas["QrMenuDto"] & {
+  /** In the public directory and search engines (backend Phase 40). */
+  listed?: boolean;
+};
 export type CreateQrMenuRequest = Schemas["CreateQrMenuRequestDto"];
-export type ListQrMenusResponse = Schemas["ListQrMenusResponseDto"];
-export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"];
+export type ListQrMenusResponse = { data: QrMenu[] };
+export type UpdateQrMenuRequest = Schemas["UpdateQrMenuRequestDto"] & {
+  listed?: boolean;
+};
 export type PublicQrMenuResponse = Schemas["PublicQrMenuResponseDto"];
 
 /* ------------------------------------------------------------------ */
@@ -397,15 +448,36 @@ export type ListInvoiceRequestsResponse =
 /* ------------------------------------------------------------------ */
 
 export type DailyProductSales = Schemas["DailyProductSalesDto"];
-export type DailyReport = Schemas["DailyReportDto"];
+/*
+ * Tips in reports (backend 24.3) are newer than the OpenAPI snapshot, so they
+ * are declared here; an older backend simply leaves them out.
+ */
+export type DailyReport = Schemas["DailyReportDto"] & {
+  tipTotalKurus?: number;
+};
 export type BillTypeCount = Schemas["BillTypeCountDto"];
-export type PaymentMethodReport = Schemas["PaymentMethodReportDto"];
-export type DailyReportRange = Schemas["DailyReportRangeDto"];
-export type HourlySales = Schemas["HourlySalesDto"];
+export type PaymentMethodReport = Schemas["PaymentMethodReportDto"] & {
+  tipTotalKurus?: number;
+};
+export type DailyReportRange = Omit<
+  Schemas["DailyReportRangeDto"],
+  "paymentMethodTotals"
+> & { tipTotalKurus?: number; paymentMethodTotals: PaymentMethodReport[] };
+export type MinuteBucket = Schemas["MinuteBucketDto"];
+/*
+ * The backend sends `minuteBuckets` as a list; the OpenAPI snapshot still
+ * describes a map by "HH:mm". Both are read with `Object.values`.
+ */
+export type HourlySales = Omit<Schemas["HourlySalesDto"], "minuteBuckets"> & {
+  minuteBuckets?: MinuteBucket[] | Record<string, MinuteBucket> | null;
+};
 export type HourlyBucket = Schemas["HourlyBucketDto"];
 export type TableOccupancy = Schemas["TableOccupancyDto"];
 export type Profile = Schemas["ProfileResponseDto"];
-export type StaffMember = Schemas["StaffMemberDto"];
+export type StaffMember = WithAllPermissions<Schemas["StaffMemberDto"]> & {
+  /** Sent to the owner with the list (backend Phase 31). */
+  phone?: string | null;
+};
 
 /* ------------------------------------------------------------------ */
 /* Permissions (backend Phase 16, Web PLAN 16.1)                      */
@@ -413,30 +485,133 @@ export type StaffMember = Schemas["StaffMemberDto"];
 
 /* Key of one configurable permission. Derived from the schema enum so a
  * backend change to the key list fails typecheck instead of drifting. */
-export type PermissionKey = Schemas["PermissionCatalogItemDto"]["key"];
+export type PermissionKey =
+  | Schemas["PermissionCatalogItemDto"]["key"]
+  // Added by the backend after the schema snapshot (Phases 31 and 33).
+  | "STAFF_PHONES_READ"
+  | "NOTIFICATIONS_SEND"
+  // Phases 35, 37 and 38.
+  | "SHARE_CODES_CREATE"
+  | "SHARE_CODES_IMPORT"
+  | "SHIFTS_READ"
+  | "QR_MENUS_DESIGN";
 
-export type PermissionCatalog = Schemas["PermissionCatalogResponseDto"];
-export type PermissionCatalogItem = Schemas["PermissionCatalogItemDto"];
-export type RolePermissionConfig = Schemas["RolePermissionConfigDto"];
-export type RolePermissionsListResponse =
-  Schemas["RolePermissionsListResponseDto"];
-export type UpdateRolePermissionsRequest =
-  Schemas["UpdateRolePermissionsRequestDto"];
+/* A schema type with every permission key in it widened to the current list. */
+type WithAllPermissions<T> =
+  T extends Schemas["PermissionCatalogItemDto"]["key"]
+    ? PermissionKey
+    : T extends readonly (infer Item)[]
+      ? WithAllPermissions<Item>[]
+      : T extends object
+        ? { [Key in keyof T]: WithAllPermissions<T[Key]> }
+        : T;
+
+export type PermissionCatalog = WithAllPermissions<
+  Schemas["PermissionCatalogResponseDto"]
+>;
+export type PermissionCatalogItem = WithAllPermissions<
+  Schemas["PermissionCatalogItemDto"]
+>;
+export type RolePermissionConfig = Omit<
+  WithAllPermissions<Schemas["RolePermissionConfigDto"]>,
+  "role"
+> & { role: StaffRole };
+/* `GET /v1/permissions/roles` and `GET /v1/roles` answer the same shape. */
+export type RolePermissionsListResponse = ListRolesResponse;
+export type UpdateRolePermissionsRequest = WithAllPermissions<
+  Schemas["UpdateRolePermissionsRequestDto"]
+>;
 export type WorkingHoursConfig = Schemas["WorkingHoursConfigDto"];
 export type UpdateWorkingHoursRequest = Schemas["UpdateWorkingHoursRequestDto"];
-export type MemberPermissions = Schemas["MemberPermissionsDto"];
-export type UpdateMemberPermissionsRequest =
-  Schemas["UpdateMemberPermissionsRequestDto"];
-export type CreateStaffInviteRequest = Schemas["CreateStaffInviteRequestDto"];
+export type MemberPermissions = WithAllPermissions<
+  Schemas["MemberPermissionsDto"]
+>;
+export type UpdateMemberPermissionsRequest = WithAllPermissions<
+  Schemas["UpdateMemberPermissionsRequestDto"]
+>;
+export type CreateStaffInviteRequest =
+  Schemas["CreateStaffInviteRequestDto"] & { requirePhone?: boolean };
 export type StaffInvite = Schemas["StaffInviteDto"];
 export type StaffInviteCodeRequest = Schemas["StaffInviteCodeRequestDto"];
-export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"];
+export type AcceptStaffInviteRequest = StaffInviteCodeRequest & {
+  phone?: string;
+};
+export type StaffInvitePreview = Schemas["StaffInvitePreviewDto"] & {
+  requirePhone?: boolean;
+};
 export type AcceptStaffInviteResponse = Schemas["AcceptStaffInviteResponseDto"];
-export type PendingStaffInvite = Schemas["PendingStaffInviteDto"];
-export type ListStaffInvitesResponse = Schemas["ListStaffInvitesResponseDto"];
+export type PendingStaffInvite = Schemas["PendingStaffInviteDto"] & {
+  requirePhone?: boolean;
+};
+export type ListStaffInvitesResponse = Omit<
+  Schemas["ListStaffInvitesResponseDto"],
+  "data"
+> & { data: PendingStaffInvite[] };
 export type RedeemStaffInviteRequest = Schemas["RedeemStaffInviteRequestDto"];
 export type ChangeStaffRoleRequest = Schemas["ChangeStaffRoleRequestDto"];
 export type ListStaffMembersResponse = Schemas["ListStaffMembersResponseDto"];
+
+/* Phase 27 / backend Phase 28: shareable codes */
+export type ShareCodeExportRequest = Schemas["ShareCodeExportRequestDto"];
+export type ShareCodeExportResponse = Schemas["ShareCodeExportResponseDto"];
+export type ShareCodePreviewRequest = Schemas["ShareCodePreviewRequestDto"];
+/*
+ * The snapshot describes preview and import answers the backend does not send;
+ * these follow `share-codes.dto.ts` until it is refreshed.
+ */
+export interface ShareCodePreviewItem {
+  action: "CREATE" | "SKIP_EXISTING" | "MISSING_PARENT";
+  name: string;
+  detail?: string | null;
+}
+export interface ShareCodePreviewResponse {
+  kind: ShareCodeExportRequest["kind"];
+  items: ShareCodePreviewItem[];
+}
+export type ShareCodeImportRequest = Schemas["ShareCodeImportRequestDto"];
+export interface ShareCodeImportResponse {
+  kind: ShareCodeExportRequest["kind"];
+  createdCount: number;
+  skippedCount: number;
+  createdParentsCount: number;
+  items: {
+    action: "CREATED" | "SKIPPED" | "PARENT_CREATED";
+    name: string;
+    id?: string | null;
+  }[];
+}
+
+/* Phase 26 / backend Phase 27: roles */
+/*
+ * Custom roles. The OpenAPI snapshot describes an older, different shape, so
+ * these follow the backend DTOs (`permissions.dto.ts`) until it is refreshed.
+ */
+export interface CustomRole {
+  id: string;
+  name: string;
+  /** The built-in role a member of this custom role is assigned. */
+  templateRole: StaffRole;
+  permissions: PermissionKey[];
+  enforceWorkingHours: boolean;
+  memberCount: number;
+  pendingInviteCount: number;
+}
+export interface ListRolesResponse {
+  builtInRoles: RolePermissionConfig[];
+  customRoles: CustomRole[];
+}
+export interface CreateRoleRequest {
+  name: string;
+  templateRole?: StaffRole | null;
+  copyFromRoleId?: string;
+  permissions?: PermissionKey[];
+  enforceWorkingHours?: boolean;
+}
+export interface UpdateRoleRequest {
+  name?: string;
+  permissions?: PermissionKey[];
+  enforceWorkingHours?: boolean;
+}
 export type ProfileAvatar = Schemas["ProfileAvatarDto"];
 export type ListProfileAvatarsResponse =
   Schemas["ListProfileAvatarsResponseDto"];

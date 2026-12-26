@@ -84,6 +84,7 @@ export function InviteWelcome({
     string | null
   >(null);
   const [unusableOnAccept, setUnusableOnAccept] = useState(false);
+  const [phone, setPhone] = useState("");
 
   useEffect(() => {
     if (requestedCodeRef.current === code) return;
@@ -116,7 +117,10 @@ export function InviteWelcome({
     setAlreadyMemberBusinessId(null);
     setUnusableOnAccept(false);
     try {
-      const result = await accept.mutateAsync({ code });
+      const result = await accept.mutateAsync({
+        code,
+        ...(phone.trim() && { phone: phone.trim() }),
+      });
       void queryClient.invalidateQueries({ queryKey: ["business"] });
       await openBusiness(result.businessId);
     } catch (error) {
@@ -171,7 +175,13 @@ export function InviteWelcome({
   }
 
   const { businessName, role, expiresAt } = preview.data;
-  const roleLabel = role === "CASHIER" ? t("roleCashier") : t("roleWaiter");
+  const roleLabel = t(
+    role === "MANAGER"
+      ? "roleManager"
+      : role === "CASHIER"
+        ? "roleCashier"
+        : "roleWaiter",
+  );
   const expiresLabel = format.dateTime(new Date(expiresAt), {
     dateStyle: "medium",
   });
@@ -206,6 +216,20 @@ export function InviteWelcome({
           <p className="text-base break-words text-muted-foreground">
             {t("signedInAs", { email: me.data.userEmail })}
           </p>
+          {preview.data.requirePhone && !alreadyMemberBusinessId && (
+            <label className="block text-sm font-medium">
+              {t("phoneLabel")}
+              <input
+                type="tel"
+                autoComplete="tel"
+                maxLength={32}
+                required
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+          )}
           {alreadyMemberBusinessId ? (
             <Button
               size="lg"
@@ -221,7 +245,7 @@ export function InviteWelcome({
           ) : (
             <Button
               size="lg"
-              disabled={joining}
+              disabled={joining || (preview.data.requirePhone && !phone.trim())}
               onClick={() => void handleJoin()}
             >
               {joining ? t("joining") : t("join")}

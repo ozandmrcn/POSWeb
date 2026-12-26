@@ -40,9 +40,12 @@ test("taking control keeps typed input and caches no pages", async ({
     }
     return paths;
   });
+  // The static offline fallback is the one page the worker stores on purpose.
   expect(
     cachedPaths.filter(
-      (path) => !/\.(png|svg|ico|woff2|webmanifest)$/.test(path),
+      (path) =>
+        path !== "/offline.html" &&
+        !/\.(png|svg|ico|woff2|webmanifest)$/.test(path),
     ),
   ).toEqual([]);
 });

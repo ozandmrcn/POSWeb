@@ -12,6 +12,7 @@ import {
   screen,
   cleanup,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
@@ -44,6 +45,7 @@ const mockUseCreateStaffInvite = vi.fn();
 const mockUseDeactivateStaffMember = vi.fn();
 const mockUseReactivateStaffMember = vi.fn();
 const mockUseChangeStaffRole = vi.fn();
+const mockUseListRoles = vi.fn();
 
 vi.mock("@/lib/session/use-session-state", () => ({
   useSessionState: () => mockUseSessionState(),
@@ -79,6 +81,16 @@ vi.mock("@/features/staff/hooks/staff-profile-hooks", () => ({
   useReactivateStaffMember: () => mockUseReactivateStaffMember(),
   useChangeStaffRole: () => mockUseChangeStaffRole(),
 }));
+vi.mock("@/features/staff/hooks/role-hooks", () => ({
+  useListRoles: () => mockUseListRoles(),
+  useCreateRole: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateRole: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteRole: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+    variables: null,
+  }),
+}));
 
 const API_BASE = "http://localhost:3000";
 
@@ -107,6 +119,13 @@ beforeEach(() => {
     isFetching: false,
     refetch: vi.fn(),
   });
+  mockUseListRoles.mockReturnValue({
+    data: { builtInRoles: [], customRoles: [] },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
   mockUseListStaffMembers.mockReturnValue({
     data: {
       data: [
@@ -129,6 +148,13 @@ beforeEach(() => {
       ],
       meta: { nextCursor: null, hasMore: false },
     },
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    refetch: vi.fn(),
+  });
+  mockUseListRoles.mockReturnValue({
+    data: { builtInRoles: [], customRoles: [] },
     isLoading: false,
     isError: false,
     isFetching: false,
@@ -237,5 +263,84 @@ describe("StaffPageContent basic behavior", () => {
       expect(screen.getByText(/CAFE-1234/)).not.toBeNull();
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("confirms a deactivation in a dialog, not inside the row", async () => {
+    const mutateAsync = vi.fn().mockResolvedValue(undefined);
+    mockUseDeactivateStaffMember.mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Deactivate" }));
+    const dialog = screen.getByRole("dialog", {
+      name: "Deactivate Test Cashier?",
+    });
+    expect(mutateAsync).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Deactivate" }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith("staff-1"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("lists deactivated members below active ones", () => {
+    const member = (id: string, name: string, isActive: boolean) => ({
+      id,
+      name,
+      email: `${id}@example.test`,
+      role: "WAITER",
+      isActive,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    });
+    mockUseListStaffMembers.mockReturnValue({
+      data: {
+        data: [
+          member("staff-1", "Former Waiter", false),
+          member("staff-2", "Current Waiter", true),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isSuccess: true,
+      refetch: vi.fn(),
+    });
+    renderPage();
+
+    const rows = screen.getAllByRole("row");
+    expect(rows[1].textContent).toContain("Current Waiter");
+    expect(rows[2].textContent).toContain("Former Waiter");
+  });
+
+  it("orders members by role, with custom roles last", () => {
+    const member = (name: string, role: string, customRoleId?: string) => ({
+      id: name,
+      name,
+      email: `${name.length}-${role}@example.test`,
+      role,
+      customRoleId: customRoleId ?? null,
+      isActive: true,
+      createdAt: "2026-01-01T10:00:00.000Z",
+    });
+    mockUseListStaffMembers.mockReturnValue({
+      data: {
+        data: [
+          member("Custom One", "WAITER", "role-1"),
+          member("Till One", "CASHIER"),
+          member("Floor One", "WAITER"),
+          member("Manager One", "MANAGER"),
+          member("Owner One", "OWNER"),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isSuccess: true,
+      refetch: vi.fn(),
+    });
+    renderPage();
+
+    const names = ["Owner", "Manager", "Till", "Floor", "Custom"];
+    const rows = screen.getAllByRole("row").slice(1);
+    names.forEach((name, index) => {
+      expect(rows[index].textContent).toContain(`${name} One`);
+    });
   });
 });

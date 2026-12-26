@@ -37,6 +37,20 @@ const barcodeProducts: Record<
 };
 const isValidBarcode = (code: string) => /^[0-9A-Za-z]{1,64}$/.test(code);
 
+/* A minimal table row for the reorder handlers; the full GET list above is
+ * authoritative for the screens. */
+function tableRow(id: string, name: string, seats: number, sortOrder: number) {
+  return {
+    id,
+    name,
+    seats,
+    isActive: true,
+    sortOrder,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+  };
+}
+
 /*
  * Mutable state for permissions tests (shared across handlers).
  * This module-level state is reset by `resetPermissionsState()` between tests.
@@ -1229,6 +1243,49 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   /*
+   * Table order (Web PLAN 21.1). Accepts the full ordered id list and answers
+   * the reordered tables; anything missing, duplicated or unknown is a 409
+   * CONFLICT, like the backend.
+   */
+  http.put(`${API_BASE}/v1/tables/order`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      tableIds?: string[];
+    };
+    const tableIds = body.tableIds ?? [];
+    const known = new Set(["table-1", "table-2"]);
+    const isPermutation =
+      tableIds.length === 2 &&
+      new Set(tableIds).size === 2 &&
+      tableIds.every((id) => known.has(id));
+    if (!isPermutation) {
+      return HttpResponse.json(
+        { error: { code: "CONFLICT", message: "The table order changed." } },
+        { status: 409 },
+      );
+    }
+    return HttpResponse.json({
+      data: tableIds.map((id, index) =>
+        tableRow(
+          id,
+          id === "table-1" ? "Table 1" : "Table 2",
+          id === "table-1" ? 4 : 2,
+          index,
+        ),
+      ),
+    });
+  }),
+  /*
    * Table areas (Web PLAN 18.2). The default cafe has none, like a cafe that
    * never used the feature; a test that needs areas overrides the list.
    */
@@ -2097,6 +2154,108 @@ export const handlers = [
       });
     },
   ),
+  /*
+   * Tip endpoints (Web PLAN 23.1). Both need an Idempotency-Key and accept
+   * If-Match; the add returns the tip, the void returns the updated bill.
+   */
+  http.post(
+    `${API_BASE}/v1/bills/:billId/tips`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        amountKurus?: number;
+        method?: string;
+      };
+      // The backend answers the whole bill with the tip on it.
+      return HttpResponse.json(
+        {
+          id: params.billId,
+          status: "OPEN",
+          currency: "TRY",
+          version: 2,
+          items: [],
+          tips: [
+            {
+              id: "tip-new",
+              billId: params.billId,
+              amountKurus: body.amountKurus ?? 0,
+              method: body.method ?? null,
+              createdAt: "2026-01-01T11:30:00.000Z",
+            },
+          ],
+          tipTotalKurus: body.amountKurus ?? 0,
+        },
+        { status: 201 },
+      );
+    },
+  ),
+  http.post(
+    `${API_BASE}/v1/bills/:billId/tips/:tipId/void`,
+    async ({ request, params }) => {
+      if (!request.headers.get("Authorization")) {
+        return HttpResponse.json(
+          {
+            error: {
+              code: "AUTHENTICATION_REQUIRED",
+              message: "Authentication is required.",
+            },
+          },
+          { status: 401 },
+        );
+      }
+      const body = (await request.json().catch(() => ({}))) as {
+        reason?: string;
+      };
+      return HttpResponse.json({
+        id: params.billId,
+        tableId: "table-1",
+        status: "OPEN",
+        paymentMethod: null,
+        currency: "TRY",
+        version: 3,
+        items: [],
+        subtotalKurus: 0,
+        discounts: [],
+        discountTotalKurus: 0,
+        payments: [],
+        tips: [
+          {
+            id: params.tipId,
+            billId: params.billId,
+            amountKurus: 500,
+            method: "CASH",
+            voidedAt: "2026-01-01T11:35:00.000Z",
+            voidReason: body.reason ?? null,
+          },
+        ],
+        tipTotalKurus: 0,
+        paidTotalKurus: 0,
+        changeDueKurus: 0,
+        remainingTotalKurus: 0,
+        totalKurus: 0,
+        vatBreakdown: [],
+        openedAt: "2026-01-01T10:00:00.000Z",
+        closedAt: null,
+        openedOccurredAt: null,
+        closedOccurredAt: null,
+        cancellationReason: null,
+        cancelledByUserId: null,
+        cancelledAt: null,
+        createdAt: "2026-01-01T10:00:00.000Z",
+        updatedAt: "2026-01-01T11:35:00.000Z",
+      });
+    },
+  ),
   http.post(`${API_BASE}/v1/bills/:billId/payments`, async ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(
@@ -2889,6 +3048,186 @@ export const handlers = [
       createdAt: "2026-01-01T10:00:00.000Z",
     }),
   ),
+  http.get(`${API_BASE}/v1/roles`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const builtIn = (role: string, permissions: string[]) => ({
+      role,
+      permissions,
+      enforceWorkingHours: false,
+      isCustomized: false,
+    });
+    return HttpResponse.json({
+      builtInRoles: [
+        builtIn("MANAGER", ["BILLS_READ", "BILLS_CLOSE"]),
+        builtIn("CASHIER", ["BILLS_READ"]),
+        builtIn("WAITER", ["TABLES_READ"]),
+      ],
+      customRoles: [
+        {
+          id: "role-custom-1",
+          name: "Shift lead",
+          templateRole: "MANAGER",
+          permissions: ["BILLS_READ", "BILLS_CLOSE", "TABLES_READ"],
+          enforceWorkingHours: false,
+          memberCount: 2,
+          pendingInviteCount: 0,
+        },
+      ],
+    });
+  }),
+  http.post(`${API_BASE}/v1/roles`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      name: string;
+      templateRole?: string | null;
+      permissions?: string[];
+      enforceWorkingHours?: boolean;
+    };
+    return HttpResponse.json(
+      {
+        id: "role-custom-new",
+        name: body.name,
+        templateRole: body.templateRole ?? "CASHIER",
+        permissions: body.permissions ?? [],
+        enforceWorkingHours: body.enforceWorkingHours ?? false,
+        memberCount: 0,
+        pendingInviteCount: 0,
+      },
+      { status: 201 },
+    );
+  }),
+  http.patch(`${API_BASE}/v1/roles/:roleId`, async ({ request, params }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      name?: string;
+      permissions?: string[];
+      enforceWorkingHours?: boolean;
+    };
+    return HttpResponse.json({
+      id: params.roleId,
+      name: body.name ?? "Shift lead",
+      templateRole: "MANAGER",
+      permissions: body.permissions ?? [],
+      enforceWorkingHours: body.enforceWorkingHours ?? false,
+      memberCount: 2,
+      pendingInviteCount: 0,
+    });
+  }),
+  http.delete(`${API_BASE}/v1/roles/:roleId`, ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({ deleted: true });
+  }),
+  http.post(`${API_BASE}/v1/share-codes/export`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as { kind: string };
+    return HttpResponse.json({
+      code: `${body.kind}-v1-EXPORT`,
+      kind: body.kind,
+      itemCount: 1,
+    });
+  }),
+  http.post(`${API_BASE}/v1/share-codes/preview`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    const body = (await request.json()) as {
+      code: string;
+      expectedKind: string;
+    };
+    if (!body.code.includes(body.expectedKind)) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "SHARE_CODE_KIND_MISMATCH",
+            message: "The code kind does not match.",
+          },
+        },
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({
+      kind: body.expectedKind,
+      items: [{ name: "Table 1", action: "CREATE" }],
+    });
+  }),
+  http.post(`${API_BASE}/v1/share-codes/import`, async ({ request }) => {
+    if (!request.headers.get("Authorization")) {
+      return HttpResponse.json(
+        {
+          error: {
+            code: "AUTHENTICATION_REQUIRED",
+            message: "Authentication is required.",
+          },
+        },
+        { status: 401 },
+      );
+    }
+    return HttpResponse.json({
+      kind: "tables",
+      createdCount: 1,
+      skippedCount: 0,
+      createdParentsCount: 0,
+      items: [{ action: "CREATED", name: "Table 1" }],
+    });
+  }),
   http.get(`${API_BASE}/v1/profile-avatars`, ({ request }) => {
     if (!request.headers.get("Authorization"))
       return HttpResponse.json(
@@ -4313,6 +4652,33 @@ export const handlers = [
     },
   ),
 
+  http.get("http://localhost:3000/v1/notifications", () =>
+    HttpResponse.json({
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+      unreadCount: 0,
+    }),
+  ),
+  http.get(
+    "http://localhost:3000/v1/admin/businesses/:businessId/notifications",
+    () =>
+      HttpResponse.json({
+        data: [],
+        meta: { nextCursor: null, hasMore: false },
+      }),
+  ),
+  http.get("http://localhost:3000/v1/order-settings", () =>
+    HttpResponse.json({ autoAcceptOrders: true, updatedAt: null }),
+  ),
+  http.get("http://localhost:3000/v1/work-sessions/me", () =>
+    HttpResponse.json({
+      timeTrackingEnabled: false,
+      outsideWorkingHours: false,
+      shiftNotStarted: false,
+      current: null,
+      totals: { todaySeconds: 0, weekSeconds: 0, monthSeconds: 0 },
+    }),
+  ),
   http.get("http://localhost:3000/v1/table-requests", ({ request }) => {
     if (!request.headers.get("authorization")) {
       return HttpResponse.json(
@@ -4590,7 +4956,7 @@ export const handlers = [
       defaults: {},
     });
   }),
-  http.get(`${API_BASE}/v1/permissions/roles/:role`, ({ request, params }) => {
+  http.get(`${API_BASE}/v1/permissions/roles`, ({ request }) => {
     if (!request.headers.get("Authorization")) {
       return HttpResponse.json(
         {
@@ -4599,14 +4965,22 @@ export const handlers = [
         { status: 401 },
       );
     }
-    const roleParam = String(params.role).toUpperCase();
-    const roleKey = roleParam === "CASHIER" ? "cashier" : "waiter";
-    const state = permissionsState[roleKey];
     return HttpResponse.json({
-      role: roleParam,
-      permissions: state.permissions,
-      enforceWorkingHours: state.enforceWorkingHours,
-      isCustomized: state.isCustomized,
+      customRoles: [],
+      builtInRoles: [
+        {
+          role: "CASHIER",
+          permissions: permissionsState.cashier.permissions,
+          enforceWorkingHours: permissionsState.cashier.enforceWorkingHours,
+          isCustomized: permissionsState.cashier.isCustomized,
+        },
+        {
+          role: "WAITER",
+          permissions: permissionsState.waiter.permissions,
+          enforceWorkingHours: permissionsState.waiter.enforceWorkingHours,
+          isCustomized: permissionsState.waiter.isCustomized,
+        },
+      ],
     });
   }),
   http.put(

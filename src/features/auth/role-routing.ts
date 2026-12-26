@@ -8,7 +8,7 @@
 export type AccountIntent = "corporate" | "employee";
 /** Backwards-compatible alias kept for any older imports. */
 export type LoginIntent = AccountIntent;
-export type UserRole = "OWNER" | "CASHIER" | "WAITER";
+export type UserRole = "OWNER" | "MANAGER" | "CASHIER" | "WAITER";
 
 export interface RoutingMembership {
   businessId: string;

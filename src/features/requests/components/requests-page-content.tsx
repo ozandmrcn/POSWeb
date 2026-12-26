@@ -2,49 +2,65 @@
  * Table-request workspace. Requests stay separate from Tables and Bills so
  * the floor map and transaction workspace keep their single primary jobs.
  * Server responses own status, versions and request identity; this component
- * only manages filters, a small creation form and explicit staff actions.
+ * only manages filters and explicit staff actions.
  */
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { BellRing, Check, CircleAlert, HandPlatter, X } from "lucide-react";
+import { BellRing, CircleAlert } from "lucide-react";
 import { Banner } from "@/components/banner";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
-import { ApiError } from "@/lib/api/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useMe } from "@/features/auth/hooks/use-me";
-import { useSessionState } from "@/lib/session/use-session-state";
+import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products";
+import { mayUser } from "@/features/permissions/may-user";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useTableLabels } from "@/features/tables/hooks/use-table-labels";
-import { useListBills } from "@/features/bills/hooks/use-list-bills";
-import { useListTableRequests } from "../hooks/use-list-table-requests";
-import { useCreateTableRequest } from "../hooks/use-create-table-request";
+import { Link } from "@/i18n/navigation";
+import { useSessionState } from "@/lib/session/use-session-state";
 import { useAcceptTableRequest } from "../hooks/use-accept-table-request";
-import { useRejectTableRequest } from "../hooks/use-reject-table-request";
-import { useCompleteTableRequest } from "../hooks/use-complete-table-request";
 import { useCancelTableRequest } from "../hooks/use-cancel-table-request";
-import { markTableRequestsRead } from "../notifications";
+import { useCompleteTableRequest } from "../hooks/use-complete-table-request";
+import { useListTableRequests } from "../hooks/use-list-table-requests";
+import { useRejectTableRequest } from "../hooks/use-reject-table-request";
+import { useNotifications } from "@/features/notifications/hooks/use-notifications";
+import { useReadNotifications } from "@/features/notifications/hooks/use-read-notifications";
+import { requestErrorKey } from "../request-errors";
 import type {
   TableRequest,
   TableRequestStatus,
   TableRequestType,
 } from "../types";
+import { useFindOrder } from "../hooks/use-find-order";
+import { WaiterCalls } from "./waiter-calls";
+import { RequestCard } from "./request-card";
+import { RequestCreateForm } from "./request-create-form";
 
 type StatusFilter = TableRequestStatus | "ALL";
 
-function isReadOnly(error: unknown): boolean {
-  return error instanceof ApiError && error.code === "ACCESS_READ_ONLY";
-}
+const STATUSES: TableRequestStatus[] = [
+  "PENDING",
+  "ACCEPTED",
+  "COMPLETED",
+  "REJECTED",
+  "CANCELLED",
+  "EXPIRED",
+];
 
-function tableRequestStatusClass(status: TableRequestStatus): string {
-  if (status === "PENDING") return "bg-primary/15 text-primary";
-  if (status === "ACCEPTED") return "bg-accent text-accent-foreground";
-  if (status === "COMPLETED") return "bg-secondary text-secondary-foreground";
-  return "bg-muted text-muted-foreground";
-}
-
-export function RequestsPageContent() {
+export function RequestsPageContent({
+  view = "requests",
+}: {
+  /** The calls view is where a waiter call notice leads. */
+  view?: "requests" | "calls";
+}) {
   const t = useTranslations("RequestsPage");
   const locale = useLocale();
   const sessionState = useSessionState();
@@ -52,53 +68,48 @@ export function RequestsPageContent() {
   const me = useMe({ enabled: signedIn });
   const businessId =
     typeof me.data?.businessId === "string" ? me.data.businessId : null;
-  const isWaiter = me.data?.userRole === "WAITER";
-  const canCreate =
-    me.data?.userRole === "OWNER" ||
-    me.data?.userRole === "CASHIER" ||
-    me.data?.userRole === "WAITER";
-  const canHandle =
-    me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
-  const [status, setStatus] = useState<StatusFilter>(
-    isWaiter ? "ALL" : "PENDING",
-  );
+  const enabled = signedIn && Boolean(businessId);
+  const canCreate = mayUser(me.data, "TABLE_REQUESTS_CREATE");
+  const canHandle = mayUser(me.data, "TABLE_REQUESTS_HANDLE");
+  // Without a choice, whoever handles requests starts at the waiting ones.
+  const [chosenStatus, setStatus] = useState<StatusFilter | null>(null);
+  const status = chosenStatus ?? (canHandle ? "PENDING" : "ALL");
   const [type, setType] = useState<TableRequestType | "ALL">("ALL");
-  const [note, setNote] = useState("");
-  const [requestType, setRequestType] = useState<TableRequestType>("SERVICE");
-  const [tableId, setTableId] = useState("");
-  const [billId, setBillId] = useState("");
-  const [barcode, setBarcode] = useState("");
-  const [quantity, setQuantity] = useState("1");
+  const [numberDraft, setNumberDraft] = useState("");
+  const [orderNumber, setOrderNumber] = useState<number | null>(null);
+  const found = useFindOrder({ businessId, orderNumber });
   const [rejecting, setRejecting] = useState<TableRequest | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [rejectError, setRejectError] = useState<string | null>(null);
+  const [failed, setFailed] = useState<{ id: string; text: string } | null>(
+    null,
+  );
 
+  // Opening the queue reads its notices.
+  const notifications = useNotifications({ businessId, enabled });
+  const { mutate: markRead } = useReadNotifications({ businessId });
+  const unreadIds = (notifications.data?.data ?? [])
+    .filter((row) => row.type === "TABLE_REQUEST" && !row.readAt)
+    .map((row) => row.id)
+    .join();
   useEffect(() => {
-    markTableRequestsRead();
-  }, []);
+    if (unreadIds) markRead({ ids: unreadIds.split(",") });
+  }, [markRead, unreadIds]);
 
   const tables = useListTables({
     businessId,
-    enabled: signedIn && Boolean(businessId),
+    enabled,
     isActive: true,
     limit: "all",
   });
-  const openBills = useListBills({
-    businessId,
-    enabled: signedIn && Boolean(businessId),
-    status: "OPEN",
-    limit: "all",
-  });
+  const products = useListAllProducts({ businessId, enabled });
   const requests = useListTableRequests({
     businessId,
-    enabled: signedIn && Boolean(businessId),
+    enabled,
     status: status === "ALL" ? undefined : status,
     type: type === "ALL" ? undefined : type,
-    // Keep the request queue compatible with older deployed backend builds;
-    // the current contract allows more, but 50 is the documented default.
     limit: 50,
   });
-  const createRequest = useCreateTableRequest({ businessId });
   const accept = useAcceptTableRequest({ businessId });
   const reject = useRejectTableRequest({ businessId });
   const complete = useCompleteTableRequest({ businessId });
@@ -115,93 +126,50 @@ export function RequestsPageContent() {
     );
   }
 
-  const runAction = async (
-    request: TableRequest,
-    action: "accept" | "complete" | "cancel",
-  ) => {
-    setActionError(null);
+  // A looked-up number replaces the queue until the search is cleared.
+  const rows =
+    (orderNumber === null ? requests.data?.data : found.data?.data) ?? [];
+  const currency = products.data?.[0]?.currency ?? "TRY";
+  const busy = accept.isPending || complete.isPending || cancel.isPending;
+
+  const runAction = async (request: TableRequest, mutation: typeof accept) => {
+    setFailed(null);
     try {
-      const mutation =
-        action === "accept"
-          ? accept
-          : action === "complete"
-            ? complete
-            : cancel;
       await mutation.mutateAsync({
         requestId: request.id,
         version: request.version,
       });
     } catch (error) {
-      setActionError(isReadOnly(error) ? t("writeDenied") : t("actionError"));
+      setFailed({ id: request.id, text: t(requestErrorKey(error)) });
+      void requests.refetch();
     }
+  };
+
+  const closeReject = () => {
+    setRejecting(null);
+    setRejectionReason("");
+    setRejectError(null);
   };
 
   const handleReject = async () => {
     if (!rejecting) return;
     const reason = rejectionReason.trim();
     if (reason.length < 1 || reason.length > 500) {
-      setActionError(t("rejectionValidation"));
+      setRejectError(t("rejectionValidation"));
       return;
     }
-    setActionError(null);
+    setRejectError(null);
     try {
       await reject.mutateAsync({
         requestId: rejecting.id,
         version: rejecting.version,
         rejectionReason: reason,
       });
-      setRejecting(null);
-      setRejectionReason("");
+      closeReject();
     } catch (error) {
-      setActionError(isReadOnly(error) ? t("writeDenied") : t("actionError"));
+      setRejectError(t(requestErrorKey(error)));
     }
   };
-
-  const handleCreate = async () => {
-    const trimmedNote = note.trim();
-    if (!tableId || trimmedNote.length < 1 || trimmedNote.length > 500) {
-      setActionError(t("createValidation"));
-      return;
-    }
-    const parsedQuantity = Number(quantity);
-    if (
-      requestType === "ADD_ITEMS" &&
-      (!billId ||
-        !barcode.trim() ||
-        !Number.isInteger(parsedQuantity) ||
-        parsedQuantity < 1 ||
-        parsedQuantity > 1000)
-    ) {
-      setActionError(t("itemValidation"));
-      return;
-    }
-    setActionError(null);
-    try {
-      await createRequest.mutateAsync({
-        input: {
-          type: requestType,
-          tableId,
-          ...(requestType === "ADD_ITEMS" ? { billId } : {}),
-          note: trimmedNote,
-          ...(requestType === "ADD_ITEMS"
-            ? { items: [{ barcode: barcode.trim(), quantity: parsedQuantity }] }
-            : {}),
-        },
-      });
-      setNote("");
-      setBarcode("");
-      setQuantity("1");
-    } catch (error) {
-      setActionError(isReadOnly(error) ? t("writeDenied") : t("createError"));
-    }
-  };
-
-  const rows = requests.data?.data ?? [];
-  const formatDate = (value: string) =>
-    new Intl.DateTimeFormat(locale, {
-      dateStyle: "short",
-      timeStyle: "short",
-    }).format(new Date(value));
 
   return (
     <main className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-5 px-4 py-5 sm:px-6 sm:py-7">
@@ -227,249 +195,182 @@ export function RequestsPageContent() {
         </div>
       </header>
 
-      {actionError && <Banner variant="error" title={actionError} />}
+      <nav aria-label={t("viewsLabel")} className="flex flex-wrap gap-2">
+        {(["requests", "calls"] as const).map((name) => (
+          <Link
+            key={name}
+            href={name === "calls" ? "/requests?view=calls" : "/requests"}
+            aria-current={view === name ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center rounded-2xl border px-4 font-medium ${view === name ? "bg-primary text-primary-foreground" : "bg-card"}`}
+          >
+            {t(`views.${name}`)}
+          </Link>
+        ))}
+      </nav>
+      {view === "calls" ? (
+        <WaiterCalls businessId={businessId} tableNames={tableNames} />
+      ) : (
+        <>
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const value = Number(numberDraft);
+              setOrderNumber(
+                Number.isInteger(value) && value > 0 ? value : null,
+              );
+            }}
+          >
+            <label className="block text-sm font-medium">
+              {t("orderNumber")}
+              <input
+                inputMode="numeric"
+                value={numberDraft}
+                maxLength={6}
+                onChange={(event) => setNumberDraft(event.target.value)}
+                className="mt-1 min-h-12 w-36 rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+            <Button type="submit" variant="outline" className="min-h-12">
+              {t("find")}
+            </Button>
+            {orderNumber !== null && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="min-h-12"
+                onClick={() => {
+                  setOrderNumber(null);
+                  setNumberDraft("");
+                }}
+              >
+                {t("showAll")}
+              </Button>
+            )}
+          </form>
+          {canCreate && (
+            <RequestCreateForm
+              businessId={businessId}
+              tables={tableRows.map((table) => ({
+                id: table.id,
+                name: tableNames.get(table.id) ?? table.name,
+              }))}
+              products={(products.data ?? []).filter((item) => item.isActive)}
+            />
+          )}
 
-      {canCreate && (
-        <section className="rounded-3xl border bg-card p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex items-center gap-3">
-            <HandPlatter aria-hidden="true" className="size-5 text-primary" />
-            <div>
-              <h2 className="text-xl font-semibold">{t("createTitle")}</h2>
-              <p className="text-sm text-muted-foreground">{t("createBody")}</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <section className="grid grid-cols-1 gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
             <label className="block">
-              <span className="text-sm font-medium">{t("table")}</span>
+              <span className="text-sm font-medium">{t("statusFilter")}</span>
               <select
-                value={tableId}
-                onChange={(event) => setTableId(event.target.value)}
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as StatusFilter)
+                }
                 className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
               >
-                <option value="">{t("chooseTable")}</option>
-                {tableRows.map((table) => (
-                  <option key={table.id} value={table.id}>
-                    {tableNames.get(table.id) ?? table.name}
+                <option value="ALL">{t("allStatuses")}</option>
+                {STATUSES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`status.${value}`)}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="text-sm font-medium">{t("requestType")}</span>
+              <span className="text-sm font-medium">{t("typeFilter")}</span>
               <select
-                value={requestType}
+                value={type}
                 onChange={(event) =>
-                  setRequestType(event.target.value as TableRequestType)
+                  setType(event.target.value as TableRequestType | "ALL")
                 }
                 className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
               >
+                <option value="ALL">{t("allTypes")}</option>
                 <option value="SERVICE">{t("service")}</option>
                 <option value="ADD_ITEMS">{t("addItems")}</option>
               </select>
             </label>
-            {requestType === "ADD_ITEMS" && (
-              <label className="block">
-                <span className="text-sm font-medium">{t("bill")}</span>
-                <select
-                  value={billId}
-                  onChange={(event) => setBillId(event.target.value)}
-                  className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
-                >
-                  <option value="">{t("chooseBill")}</option>
-                  {(openBills.data?.data ?? []).map((bill) => (
-                    <option key={bill.id} value={bill.id}>
-                      {bill.id}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {requestType === "ADD_ITEMS" && (
-              <>
-                <label className="block">
-                  <span className="text-sm font-medium">{t("barcode")}</span>
-                  <input
-                    value={barcode}
-                    onChange={(event) => setBarcode(event.target.value)}
-                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-sm font-medium">{t("quantity")}</span>
-                  <input
-                    inputMode="numeric"
-                    value={quantity}
-                    onChange={(event) => setQuantity(event.target.value)}
-                    className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
-                  />
-                </label>
-              </>
-            )}
-            <label className="block md:col-span-2">
-              <span className="text-sm font-medium">{t("note")}</span>
-              <textarea
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                maxLength={500}
-                className="mt-1 min-h-24 w-full rounded-2xl border bg-background px-3 py-3 text-base"
+          </section>
+
+          <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {rows.map((request) => (
+              <RequestCard
+                key={request.id}
+                request={request}
+                tableName={
+                  request.tableId
+                    ? (tableNames.get(request.tableId) ?? null)
+                    : null
+                }
+                locale={locale}
+                currency={currency}
+                canHandle={canHandle}
+                // Without the permission to handle, only one's own are listed.
+                canCancel={
+                  !canHandle &&
+                  canCreate &&
+                  (request.status === "PENDING" ||
+                    request.status === "ACCEPTED")
+                }
+                busy={busy}
+                error={failed?.id === request.id ? failed.text : null}
+                onAccept={() => void runAction(request, accept)}
+                onReject={() => setRejecting(request)}
+                onComplete={() => void runAction(request, complete)}
+                onCancel={() => void runAction(request, cancel)}
               />
-            </label>
-          </div>
-          <Button
-            type="button"
-            size="lg"
-            className="mt-4"
-            onClick={() => void handleCreate()}
-            disabled={createRequest.isPending}
-          >
-            {createRequest.isPending ? t("creating") : t("create")}
-          </Button>
-        </section>
-      )}
+            ))}
+          </section>
+          {/* A refused request can leave the list; its reason must stay visible. */}
+          {failed && !rows.some((row) => row.id === failed.id) && (
+            <Banner variant="error" title={failed.text} />
+          )}
 
-      <section className="grid grid-cols-1 gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
-        <label className="block">
-          <span className="text-sm font-medium">{t("statusFilter")}</span>
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value as StatusFilter)}
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
-          >
-            <option value="ALL">{t("allStatuses")}</option>
-            <option value="PENDING">{t("pending")}</option>
-            <option value="ACCEPTED">{t("accepted")}</option>
-            <option value="COMPLETED">{t("completed")}</option>
-            <option value="REJECTED">{t("rejected")}</option>
-            <option value="CANCELLED">{t("cancelled")}</option>
-          </select>
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium">{t("typeFilter")}</span>
-          <select
-            value={type}
-            onChange={(event) =>
-              setType(event.target.value as TableRequestType | "ALL")
-            }
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
-          >
-            <option value="ALL">{t("allTypes")}</option>
-            <option value="SERVICE">{t("service")}</option>
-            <option value="ADD_ITEMS">{t("addItems")}</option>
-          </select>
-        </label>
-      </section>
+          {orderNumber === null && requests.hasNextPage && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="min-h-12 self-center"
+              disabled={requests.isFetchingNextPage}
+              onClick={() => void requests.fetchNextPage()}
+            >
+              {requests.isFetchingNextPage ? t("loadingMore") : t("loadMore")}
+            </Button>
+          )}
 
-      <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {rows.map((request) => (
-          <article
-            key={request.id}
-            className="rounded-3xl border bg-card p-4 shadow-sm sm:p-5"
-          >
-            <div className="flex items-start justify-between gap-3">
+          {rows.length === 0 && (
+            <section className="grid min-h-56 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center">
               <div>
-                <p className="text-sm text-muted-foreground">
-                  {t("tableValue", {
-                    table: tableNames.get(request.tableId) ?? t("unknownTable"),
-                  })}
-                </p>
-                <h2 className="mt-1 text-lg font-semibold">
-                  {request.type === "SERVICE" ? t("service") : t("addItems")}
+                <CircleAlert
+                  aria-hidden="true"
+                  className="mx-auto size-10 text-muted-foreground"
+                />
+                <h2 className="mt-3 text-xl font-semibold">
+                  {t("emptyTitle")}
                 </h2>
+                <p className="mt-2 text-base text-muted-foreground">
+                  {t("emptyBody")}
+                </p>
               </div>
-              <span
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${tableRequestStatusClass(request.status)}`}
-              >
-                {t(
-                  request.status.toLowerCase() as
-                    | "pending"
-                    | "accepted"
-                    | "completed"
-                    | "rejected"
-                    | "cancelled",
-                )}
-              </span>
-            </div>
-            <p className="mt-4 text-base">{request.note}</p>
-            <p className="mt-3 text-sm text-muted-foreground">
-              {formatDate(request.createdAt)}
-            </p>
-            {request.rejectionReason && (
-              <p className="mt-2 text-sm text-destructive">
-                {request.rejectionReason}
-              </p>
-            )}
-            {canHandle && request.status === "PENDING" && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="lg"
-                  onClick={() => void runAction(request, "accept")}
-                >
-                  <Check aria-hidden="true" className="size-4" />
-                  {t("accept")}
-                </Button>
-                <Button
-                  type="button"
-                  size="lg"
-                  variant="outline"
-                  onClick={() => setRejecting(request)}
-                >
-                  <X aria-hidden="true" className="size-4" />
-                  {t("reject")}
-                </Button>
-              </div>
-            )}
-            {canHandle && request.status === "ACCEPTED" && (
-              <Button
-                type="button"
-                size="lg"
-                className="mt-4"
-                onClick={() => void runAction(request, "complete")}
-              >
-                <Check aria-hidden="true" className="size-4" />
-                {t("complete")}
-              </Button>
-            )}
-            {isWaiter && ["PENDING", "ACCEPTED"].includes(request.status) && (
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                className="mt-4"
-                onClick={() => void runAction(request, "cancel")}
-              >
-                <X aria-hidden="true" className="size-4" />
-                {t("cancelRequest")}
-              </Button>
-            )}
-          </article>
-        ))}
-      </section>
-
-      {rows.length === 0 && (
-        <section className="grid min-h-56 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center">
-          <div>
-            <CircleAlert
-              aria-hidden="true"
-              className="mx-auto size-10 text-muted-foreground"
-            />
-            <h2 className="mt-3 text-xl font-semibold">{t("emptyTitle")}</h2>
-            <p className="mt-2 text-base text-muted-foreground">
-              {t("emptyBody")}
-            </p>
-          </div>
-        </section>
+            </section>
+          )}
+        </>
       )}
 
       {rejecting && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 grid place-items-end bg-black/50 p-4 md:place-items-center"
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) closeReject();
+          }}
         >
-          <div className="w-full max-w-md rounded-3xl border bg-card p-5 shadow-xl">
-            <h2 className="text-xl font-semibold">{t("rejectTitle")}</h2>
-            <label className="mt-4 block">
+          <DialogContent closeLabel={t("close")}>
+            <DialogHeader>
+              <DialogTitle className="pr-10">{t("rejectTitle")}</DialogTitle>
+            </DialogHeader>
+            <label className="block">
               <span className="text-sm font-medium">
                 {t("rejectionReason")}
               </span>
@@ -480,12 +381,13 @@ export function RequestsPageContent() {
                 className="mt-1 min-h-24 w-full rounded-2xl border bg-background px-3 py-3 text-base"
               />
             </label>
-            <div className="mt-4 flex justify-end gap-2">
+            {rejectError && <Banner variant="error" title={rejectError} />}
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={() => setRejecting(null)}
+                onClick={closeReject}
               >
                 {t("close")}
               </Button>
@@ -497,9 +399,9 @@ export function RequestsPageContent() {
               >
                 {reject.isPending ? t("rejecting") : t("reject")}
               </Button>
-            </div>
-          </div>
-        </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </main>
   );

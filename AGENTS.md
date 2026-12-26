@@ -10,7 +10,8 @@ One Next.js project serves four surfaces:
 3. **Admin panel** (separate administrator accounts): business lifecycle, subscriptions, users,
    protected design references.
 4. **Public customer pages** (unauthenticated, no shell): the live QR menu. The first customer-facing
-   surface; customer ordering is out of scope until the backend enables it.
+   surface. Guests may also order, call the waiter and pay an order through the provider's hosted
+   page where the backend enables it (backend Phases 41-46).
 
 The web client only consumes the backend API. It never owns business rules, prices, VAT, roles,
 stock, receipt numbers or payment state.
@@ -136,7 +137,8 @@ work at the same time, and each one running its own tests overloads the machine.
 ## Scope
 - Frontend only. No server business logic beyond thin Next.js route handlers for auth cookies and
   safe proxying (see Authentication).
-- Payments are only for the SaaS subscription, via the backend's iyzico **sandbox** Checkout Form.
+- Payments are the SaaS subscription and, when the business turns it on, guests paying an order, both
+  via the backend's iyzico **sandbox** hosted form. The buyer form is never stored or logged.
   Never collect card data in our own fields. Never build live charging.
 - The web client may expose the backend's optional features: stock tracking and its ledger, product
   barcodes, immutable non-fiscal receipt snapshots, fiscal-result recording, the asynchronous
@@ -144,7 +146,7 @@ work at the same time, and each one running its own tests overloads the machine.
   behind them and never controls physical hardware. Printing is browser or bridge printing triggered
   by the user.
 - Out of scope: cafe-customer payment processing, live card charging, physical cash-register (ÖKC)
-  integration and printer drivers, warehouse automation, and customer ordering through the QR menu.
+  integration and printer drivers, and warehouse automation.
 - Optional backend providers (image storage, mail, AI image generation, fiscal adapter, e-Document
   integrator) may be disabled and answer `503 FEATURE_DISABLED`. The UI must degrade gracefully: hide
   or disable that feature with a clear message, never break the rest of the screen. Features blocked

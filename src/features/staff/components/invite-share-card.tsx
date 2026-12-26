@@ -61,7 +61,13 @@ export function InviteShareCard({ invite }: { invite: StaffInvite }) {
         <div>
           <h3 className="text-lg font-semibold">
             {t("title", {
-              role: tRoles(invite.role === "CASHIER" ? "cashier" : "waiter"),
+              role: tRoles(
+                invite.role === "MANAGER"
+                  ? "manager"
+                  : invite.role === "CASHIER"
+                    ? "cashier"
+                    : "waiter",
+              ),
             })}
           </h3>
           <p className="mt-1 text-base text-muted-foreground">

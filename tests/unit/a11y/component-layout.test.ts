@@ -52,8 +52,8 @@ describe("layout shells keep content inside the 320px floor", () => {
     );
     expect(dashboard).toContain("SystemStatusPanel");
     expect(dashboard).toContain("notifications-title");
-    expect(settings).toContain("onMoveByOffset");
-    expect(settings).toContain("size-11 place-items-center");
+    expect(settings).toContain("onStep");
+    expect(settings).toContain("size-11 shrink-0 place-items-center");
   });
 
   test("admin chip nav scrolls inside its own container", () => {

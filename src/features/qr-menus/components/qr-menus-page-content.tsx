@@ -7,23 +7,27 @@
  */
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { mayUser } from "@/features/permissions/may-user";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Copy,
   Download,
   ExternalLink,
   Pencil,
   Plus,
+  Palette,
   Printer,
   QrCode,
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Banner } from "@/components/banner";
 import { EmptyState } from "@/components/empty-state";
 import { PosOsLoader } from "@/components/layout/pos-os-loader";
 import { Button } from "@/components/ui/button";
+import { PublicProfileSection } from "@/features/qr-menus/components/public-profile-section";
 import { useMe } from "@/features/auth/hooks/use-me";
 import { useListProducts } from "@/features/menu/hooks/use-list-products";
 import { useCreateQrMenu } from "@/features/qr-menus/hooks/use-create-qr-menu";
@@ -43,8 +47,77 @@ function isFeatureDisabled(error: unknown) {
 }
 
 function menuImage(menu: QrMenu): string | null {
-  if (typeof menu.qrImageUrl === "string") return menu.qrImageUrl;
-  return typeof menu.qrImageDataUrl === "string" ? menu.qrImageDataUrl : null;
+  const url = menu.qrImageUrl as unknown;
+  if (typeof url === "string" && url.trim().length > 0) return url;
+  const dataUrl = menu.qrImageDataUrl as unknown;
+  return typeof dataUrl === "string" && dataUrl.trim().length > 0
+    ? dataUrl
+    : null;
+}
+
+const FALLBACK_QR_SIZE = 480;
+
+function GeneratedQrCode({
+  menuUrl,
+  menuPath,
+  alt,
+  fallbackText,
+}: {
+  menuUrl: string | null;
+  menuPath: string;
+  alt: string;
+  fallbackText: string;
+}) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const target =
+      menuUrl && menuUrl.trim().length > 0
+        ? menuUrl
+        : `${window.location.origin}${menuPath}`;
+    import("@zxing/browser")
+      .then(({ BrowserQRCodeSvgWriter }) => {
+        if (!active) return;
+        const svg = new BrowserQRCodeSvgWriter().write(
+          target,
+          FALLBACK_QR_SIZE,
+          FALLBACK_QR_SIZE,
+        );
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "100%");
+        svg.setAttribute(
+          "viewBox",
+          `0 0 ${FALLBACK_QR_SIZE} ${FALLBACK_QR_SIZE}`,
+        );
+        svg.setAttribute("aria-hidden", "true");
+        boxRef.current?.replaceChildren(svg);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [menuPath, menuUrl]);
+
+  if (failed) {
+    return (
+      <p className="mt-4 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
+        {fallbackText}
+      </p>
+    );
+  }
+
+  return (
+    <div
+      ref={boxRef}
+      role="img"
+      aria-label={alt}
+      className="qr-menu-print-image mx-auto mt-4 aspect-square size-48 rounded-2xl border bg-white p-1"
+    />
+  );
 }
 
 async function waitForPrintImages(card: HTMLElement) {
@@ -71,8 +144,8 @@ export function QrMenusPageContent() {
     businessId,
     enabled: sessionState.status === "signed-in" && Boolean(businessId),
   });
-  const canManageMenus =
-    me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER";
+  // Product names come from the catalog, so reading it is what counts.
+  const canManageMenus = mayUser(me.data, "CATALOG_READ");
   const products = useListProducts({
     businessId,
     enabled:
@@ -117,9 +190,7 @@ export function QrMenusPageContent() {
   const readOnly =
     me.data?.businessStatus === "CANCELLED" ||
     me.data?.businessStatus === "EXPIRED";
-  const canWrite =
-    (me.data?.userRole === "OWNER" || me.data?.userRole === "CASHIER") &&
-    !readOnly;
+  const canWrite = mayUser(me.data, "QR_MENUS_WRITE") && !readOnly;
   const items = menus.data?.data ?? [];
   const availableProducts = products.data?.data ?? [];
 
@@ -281,6 +352,9 @@ export function QrMenusPageContent() {
         />
       )}
       {actionError && <Banner variant="error" title={actionError} />}
+      {me.data?.userRole === "OWNER" && !readOnly && (
+        <PublicProfileSection businessId={businessId} />
+      )}
       {copyState && <Banner variant="success" title={t("copied")} />}
 
       {showEditor && canWrite && (
@@ -399,15 +473,20 @@ export function QrMenusPageContent() {
                   <Image
                     src={image}
                     alt={t("qrAlt", { name: menu.name })}
-                    width={160}
-                    height={160}
+                    width={192}
+                    height={192}
                     unoptimized
-                    className="qr-menu-print-image mx-auto mt-4 aspect-square size-40 rounded-2xl border bg-white object-contain p-2"
+                    className="qr-menu-print-image mx-auto mt-4 aspect-square size-48 rounded-2xl border bg-white object-contain p-1"
                   />
                 ) : (
-                  <p className="mt-4 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
-                    {t("noImage")}
-                  </p>
+                  <GeneratedQrCode
+                    menuUrl={
+                      typeof menu.menuUrl === "string" ? menu.menuUrl : null
+                    }
+                    menuPath={menu.menuPath}
+                    alt={t("qrAlt", { name: menu.name })}
+                    fallbackText={t("noImage")}
+                  />
                 )}
                 <a
                   href={
@@ -421,9 +500,30 @@ export function QrMenusPageContent() {
                 >
                   {menu.menuPath}
                 </a>
-                <p className="text-sm text-muted-foreground">
-                  {t("productCount", { count: menu.productIds.length })}
-                </p>
+                {(canWrite || menu.productIds.length > 0) && (
+                  <p className="text-sm text-muted-foreground">
+                    {t("productCount", { count: menu.productIds.length })}
+                  </p>
+                )}
+                {canWrite && menu.listed !== undefined && (
+                  <label className="mt-2 flex min-h-11 items-center gap-3 text-sm print:hidden">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      checked={menu.listed}
+                      disabled={updateMenu.isPending}
+                      onChange={(event) =>
+                        void updateMenu
+                          .mutateAsync({
+                            qrMenuId: menu.id,
+                            input: { listed: event.target.checked },
+                          })
+                          .catch(() => setActionError(t("listedError")))
+                      }
+                    />
+                    {t("listed")}
+                  </label>
+                )}
                 {/* Two columns on a 320 px phone are narrower than the longest
                     Turkish label, so the labels may wrap to a second line. */}
                 <div className="qr-menu-print-controls mt-4 grid grid-cols-2 gap-2 *:h-auto *:min-h-11 *:min-w-0 *:py-1.5 *:whitespace-normal print:hidden">
@@ -472,6 +572,15 @@ export function QrMenusPageContent() {
                     <Printer aria-hidden="true" />
                     {t("print")}
                   </Button>
+                  {mayUser(me.data, "QR_MENUS_DESIGN") && !readOnly && (
+                    <Link
+                      href={`/qr-menus/${menu.id}/design`}
+                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 text-center text-sm font-medium"
+                    >
+                      <Palette aria-hidden="true" className="size-4 shrink-0" />
+                      {t("design")}
+                    </Link>
+                  )}
                   {canWrite && (
                     <Button
                       type="button"

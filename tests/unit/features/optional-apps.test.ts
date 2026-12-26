@@ -38,7 +38,7 @@ describe("optional POS applications", () => {
     expect(qrMenus).toContain("readOnlyTitle");
     expect(qrMenus).toContain("menuPath");
     expect(qrMenus).toContain('me.data?.userRole === "OWNER"');
-    expect(qrMenus).toContain('me.data?.userRole === "CASHIER"');
+    expect(qrMenus).toContain('mayUser(me.data, "QR_MENUS_WRITE")');
     expect(qrMenus).toContain("showToCustomer");
     expect(qrMenus).toContain("regenerateMenu");
     expect(qrMenus).toContain(

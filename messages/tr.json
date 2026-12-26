@@ -100,7 +100,8 @@
       "pricing": "Fiyatlandırma",
       "contact": "İletişim",
       "login": "Giriş yap",
-      "register": "Kayıt ol"
+      "register": "Kayıt ol",
+      "menus": "Menüler"
     },
     "menu": {
       "open": "Menüyü aç",
@@ -126,6 +127,7 @@
     "nav": {
       "dashboard": "Panel",
       "tables": "Masalar",
+      "orders": "Siparişler",
       "menu": "Menü",
       "reports": "Analitik",
       "staff": "Personel",
@@ -136,7 +138,6 @@
       "stock": "Stok",
       "qrMenus": "QR menüler",
       "requests": "İstekler",
-      "notificationTest": "Test bildirimi oluştur",
       "requestsUnread": "{count} okunmamış istek",
       "workspace": "Çalışma alanları"
     },
@@ -253,38 +254,32 @@
     "moveUp": "{app} uygulamasını yukarı taşı",
     "moveDown": "{app} uygulamasını aşağı taşı",
     "notifications": {
+      "empty": "Bildirim yok",
+      "dismiss": "Bildirimi sil",
+      "order": {
+        "table": "Bir masa",
+        "sale": "Tezgah veya paket siparişi",
+        "body": "{name}",
+        "numberedTable": "Masa {name}",
+        "phase": {
+          "NEW": "Yeni sipariş",
+          "PREPARING": "Sipariş hazırlanıyor",
+          "READY": "Sipariş hazır",
+          "SERVED": "Sipariş servis edildi"
+        }
+      },
       "table-request": {
         "title": "Yeni masa isteği",
         "body": "Bir misafir servis bekliyor."
-      },
-      "demo-one": {
-        "title": "Test bildirimi",
-        "body": "Bildirim animasyonu çalışıyor."
-      },
-      "demo-two": {
-        "title": "Servis hareketi",
-        "body": "Geliştirme ortamında rastgele bir bildirim geldi."
-      },
-      "demo-three": {
-        "title": "Mutfak güncellemesi",
-        "body": "Bu, test amacıyla oluşturulmuş simüle bir bildirimdir."
-      },
-      "one": {
-        "title": "Bildirimler hazır",
-        "body": "Yeni servis güncellemeleri burada görünecek."
-      },
-      "two": {
-        "title": "Akışta kalın",
-        "body": "İstekler ve operasyon uyarıları bu alanda toplanacak."
-      },
-      "three": {
-        "title": "Backend bağlantısı hazır",
-        "body": "Akış uygulandığında bu yer tutucular canlı verilerle değişecek."
       }
     },
     "dockLabel": "Uygulama dock'u",
     "homeLabel": "Ana ekran",
     "apps": {
+      "orders": {
+        "title": "Siparişler",
+        "description": "Açık siparişleri servise kadar izleyin."
+      },
       "tables": {
         "title": "Masalar",
         "description": "Salonu görün ve servisi başlatın."
@@ -372,7 +367,8 @@
     "welcome": "Hoş geldiniz, {name}. Sıradaki görev için bir çalışma alanı seçin.",
     "roles": {
       "cashier": "Kasiyer",
-      "waiter": "Garson"
+      "waiter": "Garson",
+      "manager": "Müdür"
     },
     "readOnlyTitle": "Salt okunur erişim",
     "readOnlyBody": "Bu işletme şu anda aktif değil. Okuma işlemleri kullanılabilir; yazma yetkilerini backend belirler.",
@@ -474,7 +470,10 @@
     "regenerateConfirm": "{name} menüsü için yeni QR oluşturulsun mu? Yeni QR oluşturulunca mevcut menü silinecek.",
     "regenerateError": "Yeni QR oluşturuldu ancak eski menü silinemedi. QR Menüler listesini kontrol edin.",
     "qrAlt": "{name} için QR kodu",
-    "noImage": "Backend QR görseli döndürmedi."
+    "noImage": "Backend QR görseli döndürmedi.",
+    "design": "Tasarım",
+    "listed": "Arama motorlarında ve menü rehberinde göster",
+    "listedError": "Listeleme değiştirilemedi."
   },
   "PublicQrMenuPage": {
     "loading": "Menü yükleniyor…",
@@ -491,7 +490,13 @@
     "errorTitle": "Menü kullanılamıyor",
     "errorBody": "Canlı menü yüklenemedi. Lütfen daha sonra tekrar deneyin.",
     "metadataTitle": "Canlı QR menüsü",
-    "metadataDescription": "Güncel menüyü ve fiyatları görüntüleyin."
+    "metadataDescription": "Güncel menüyü ve fiyatları görüntüleyin.",
+    "editHeader": "Logo, kapak ve renkleri düzenle",
+    "editItem": "{name} düzenle",
+    "featured": "Öne çıkanlar",
+    "soldOut": "Tükendi",
+    "details": "İçindekiler ve alerjenler",
+    "allergens": "Alerjenler"
   },
   "LocalSettings": {
     "eyebrow": "Bu cihaz",
@@ -527,9 +532,11 @@
     "navbarTitle": "Navbar uygulamaları",
     "navbarBody": "Navbar’da gösterilecek uygulamaları seçip sıralayın. Bu liste dashboard hızlı erişiminden bağımsızdır.",
     "dragLabel": "{app} uygulamasını sıralamak için sürükle",
-    "moveUp": "{app} uygulamasını yukarı taşı",
-    "moveDown": "{app} uygulamasını aşağı taşı",
     "quickAccess": {
+      "orders": {
+        "label": "Siparişler",
+        "description": "Siparişler"
+      },
       "tables": {
         "label": "Masalar",
         "description": "Canlı masa planını açın."
@@ -585,13 +592,25 @@
     },
     "toggleLabel": "{app} uygulamasını aç/kapat",
     "authorityNote": "Tercihleri sıfırlamak için bu sitenin cookie'lerini temizleyin. Bir uygulamayı gizlemek backend erişimini veya sunucu verisini değiştirmez.",
-    "installAppLabel": "Uygulamayı kur",
+    "installAppLabel": "Uygulamayı indir",
     "installAppAvailable": "Kurulabilir",
-    "installAppDescription": "POSWeb'i ana ekrinize ekleyin, hızlı erişim ve yerel uygulama deneyimi için.",
-    "installAppIosTitle": "iOS'ta kur",
-    "installAppIosDescription": "Safari'de Paylaş butonuna <span role=\"img\" aria-label=\"paylaş simgesi\"> ⎋ </span> dokunun, ardından \"Ana Ekrana Ekle\"yi seçin.",
-    "installAppIosDismiss": "Kapat",
-    "comingSoon": "Çok yakında"
+    "installAppDescription": "POSWeb'i ana ekranınıza ekleyin, hızlı erişim ve yerel uygulama deneyimi için.",
+    "comingSoon": "Çok yakında",
+    "installHelp": {
+      "insecure": "Kurulum için siteyi https ile başlayan güvenli adresten açın.",
+      "ios": "Safari’de Paylaş düğmesine, ardından “Ana Ekrana Ekle”ye dokunun.",
+      "safari": "Safari’de Dosya menüsünden “Dock’a Ekle”yi seçin.",
+      "firefox": "Bu tarayıcı uygulama kuramıyor. Siteyi Chrome ya da Edge ile açın.",
+      "menu": "Tarayıcı menüsünden “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seçin. Zaten kuruluysa uygulamayı simgesinden açın."
+    },
+    "resetNavbar": "Varsayılan menüye dön",
+    "resetAll": "Tüm ayarları sıfırla",
+    "resetAllTitle": "Tüm ayarlar sıfırlansın mı?",
+    "resetAllBody": "Bu cihazdaki alt menü, açık uygulamalar, ses, tam ekran ve tema varsayılana döner. İşletme verileri değişmez.",
+    "resetAllConfirm": "Sıfırla",
+    "resetCancel": "Vazgeç",
+    "sessionTitle": "İşletme ve oturum",
+    "sessionDescription": "İşletme değiştirin ya da çıkış yapın."
   },
   "AdminShell": {
     "skipToContent": "İçeriğe geç",
@@ -604,7 +623,8 @@
       "businesses": "İşletmeler",
       "subscriptions": "Abonelikler",
       "users": "Kullanıcılar",
-      "design": "Tasarım referansları"
+      "design": "Tasarım referansları",
+      "onlinePayments": "Online ödemeler"
     }
   },
   "AdminOverview": {
@@ -649,6 +669,7 @@
     },
     "roles": {
       "OWNER": "İşletme sahibi",
+      "MANAGER": "Müdür",
       "CASHIER": "Kasiyer",
       "WAITER": "Garson"
     },
@@ -761,6 +782,25 @@
           "description": "İşletme kapanmadan mevcut abonelik sonlandırılır."
         }
       }
+    },
+    "log": {
+      "title": "Bildirim kayıtları",
+      "description": "Kişiler silse bile 90 gün saklanır.",
+      "from": "Başlangıç",
+      "to": "Bitiş",
+      "type": "Tür",
+      "allTypes": "Tüm türler",
+      "types": {
+        "ORDER_NEW": "Yeni sipariş",
+        "ORDER_PHASE": "Sipariş aşaması",
+        "TABLE_REQUEST": "İstek",
+        "MESSAGE": "Personel mesajı"
+      },
+      "loading": "Kayıtlar yükleniyor…",
+      "error": "Kayıtlar yüklenemedi.",
+      "empty": "Bu filtrelerle bildirim yok.",
+      "receipts": "Okuyan: {read}, silen: {removed}",
+      "loadMore": "Daha fazla göster"
     }
   },
   "Placeholder": {
@@ -925,6 +965,7 @@
       "outsideWorkingHours": "Bu işletme şu anda çalışma saatleri dışında.",
       "roles": {
         "OWNER": "Sahip",
+        "MANAGER": "Müdür",
         "CASHIER": "Kasiyer",
         "WAITER": "Garson"
       }
@@ -1032,6 +1073,16 @@
       "openDashboard": "Panele git",
       "signOut": "Çıkış yap",
       "signingOut": "Çıkış yapılıyor…"
+    },
+    "google": {
+      "continue": "Google ile devam et",
+      "linkBody": "Bu e-postayla bir hesap zaten var. Google’ı bağlamak için şifresini bir kez gir.",
+      "link": "Bağla ve giriş yap",
+      "popupBlocked": "Tarayıcı Google penceresini engelledi. İzin verip tekrar dene.",
+      "rejected": "Google ile giriş kabul edilmedi. Tekrar dene.",
+      "unavailable": "Google ile giriş şu an kullanılamıyor.",
+      "noPassword": "Google ile giriş yapıyorsun, şifren yok.",
+      "addPassword": "Şifre belirle"
     }
   },
   "ComponentsPage": {
@@ -1245,8 +1296,11 @@
       "BILL_CLOSED": "Hesap kapatıldı",
       "BILL_CANCELLED": "Hesap iptal edildi",
       "TABLES_LINKED": "Masalar birleştirildi",
-      "TABLES_UNLINKED": "Masalar ayrıldı"
-    }
+      "TABLES_UNLINKED": "Masalar ayrıldı",
+      "TIP_ADDED": "Bahşiş eklendi",
+      "TIP_VOIDED": "Bahşiş iptal edildi"
+    },
+    "online": "Online"
   },
   "TableAreas": {
     "title": "Salonlar",
@@ -1266,8 +1320,6 @@
     "empty": "Henüz salon yok. Salon yokken bütün masalar birlikte gösterilir.",
     "tableCount": "{count, plural, =0 {Masa yok} other {# masa}}",
     "withoutArea": "{count} masanın salonu yok. Her masanın bir salonu olana kadar “Tümü” sekmesi görünür.",
-    "moveUp": "{name} salonunu yukarı taşı",
-    "moveDown": "{name} salonunu aşağı taşı",
     "tables": "Masalar",
     "tablesOf": "{name} salonunun masalarını seç",
     "renameOf": "{name} salonunun adını değiştir",
@@ -1290,7 +1342,8 @@
     "notFound": "Bu salon veya masalardan biri başka bir cihazda silinmiş. Liste şimdi güncel.",
     "orderChanged": "Salonlar başka bir cihazda değişmiş. Liste şimdi güncel; sırayı yeniden belirleyin.",
     "denied": "Bu işlem için izniniz yok. İşletme sahibi bunu izinlerden değiştirebilir.",
-    "readOnly": "Çalışma alanı salt okunur. Hiçbir şey değişmedi."
+    "readOnly": "Çalışma alanı salt okunur. Hiçbir şey değişmedi.",
+    "drag": "{name}: sürükle"
   },
   "TablesPage": {
     "manageAreas": "Salonları yönet",
@@ -1312,6 +1365,14 @@
     "title": "Masalar",
     "body": "Tüm masaları görün, hesap açın ve servisi yönetin.",
     "addTable": "Masa ekle",
+    "editOrder": "Sıralamayı düzenle",
+    "dragTable": "{name}: sürükle",
+    "orderModeTitle": "Şu anda düzenleme modundasınız",
+    "orderModeBody": "Masayı sürükleyip bırakın. Bitince kaydedin.",
+    "saveOrder": "Sırayı kaydet",
+    "cancelOrder": "İptal",
+    "orderSaveError": "Sıra kaydedilemedi.",
+    "orderConflict": "Masalar başka bir cihazda değişti. Güncel liste yüklendi; yeniden sıralayın.",
     "readOnlyTitle": "Salt okunur çalışma alanı",
     "readOnlyBody": "Rolünüz veya abonelik durumunuz masa değişikliğine izin vermiyor.",
     "floorTitle": "Salon planı",
@@ -1498,7 +1559,12 @@
     "leaveBody": "Değiştirdiğiniz ürünler henüz kaydedilmedi.",
     "leaveStay": "Siparişe dön",
     "leaveDiscard": "Kaydetmeden çık",
-    "saleClosed": "Bu satış kapandı, değiştirilemez."
+    "saleClosed": "Bu satış kapandı, değiştirilemez.",
+    "noPermission": "Bu siparişi değiştirme izniniz yok.",
+    "sendForApproval": "Onaya gönder",
+    "sentForApproval": "Onaya gönderildi.",
+    "waitingTitle": "Onay bekliyor",
+    "approvalRequired": "Siparişler artık onay istiyor. Göndermek için düğmeye tekrar bas."
   },
   "PrintersPage": {
     "loading": "Yazıcılar yükleniyor…",
@@ -1532,8 +1598,6 @@
     "addStation": "İstasyon ekle",
     "stationSaved": "İstasyon kaydedildi.",
     "stationArchived": "İstasyon arşivlendi.",
-    "moveUp": "Yukarı taşı",
-    "moveDown": "Aşağı taşı",
     "unrouted": "Yazıcı atanmadı",
     "testPrint": "Test yazdır",
     "testPrintQueued": "Test yazdırma kuyruğa alındı.",
@@ -1587,7 +1651,8 @@
     "downloadButton": "POS Cloud'u indir",
     "save": "Kaydet",
     "cancel": "Vazgeç",
-    "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+    "actionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+    "drag": "{name}: sürükle"
   },
   "OrderPrintStatus": {
     "autoSendActive": "Yeni ürünler mutfağa otomatik gönderiliyor.",
@@ -1665,7 +1730,8 @@
       "keepAction": "Daveti koru",
       "cancelling": "İptal ediliyor…",
       "alreadyUsed": "Bu davet zaten kullanılmış. Liste yenilendi.",
-      "cancelFailed": "Davet iptal edilemedi. Lütfen tekrar deneyin."
+      "cancelFailed": "Davet iptal edilemedi. Lütfen tekrar deneyin.",
+      "phoneRequired": "Telefon numarası zorunlu"
     },
     "inviteErrors": {
       "generic": "Personel daveti başarısız oldu.",
@@ -1688,7 +1754,8 @@
       "role": "Rol",
       "status": "Durum",
       "created": "Katılım",
-      "actions": "İşlemler"
+      "actions": "İşlemler",
+      "phone": "Telefon"
     },
     "statuses": {
       "active": "Aktif",
@@ -1696,6 +1763,7 @@
     },
     "roles": {
       "cashier": "Kasiyer",
+      "manager": "Müdür",
       "waiter": "Garson",
       "owner": "Sahip"
     },
@@ -1705,8 +1773,54 @@
       "confirmDeactivate": "Pasifleştir",
       "confirmReactivate": "Etkinleştir",
       "submitting": "Gönderiliyor…",
-      "confirmAction": "Onayla"
-    }
+      "confirmAction": "Onayla",
+      "cancelAction": "İptal",
+      "deactivateTitle": "{name} pasifleştirilsin mi?",
+      "deactivateBody": "Bu işletmeye erişimi hemen kapanır. İstediğiniz zaman yeniden etkinleştirebilirsiniz.",
+      "reactivateTitle": "{name} etkinleştirilsin mi?",
+      "reactivateBody": "Rolüyle birlikte bu işletmeye yeniden erişebilir."
+    },
+    "requirePhone": "Telefon numarası iste"
+  },
+  "RolesSection": {
+    "loading": "Roller yükleniyor…",
+    "error": "Roller yüklenemedi.",
+    "errorBody": "Çalışma alanınızı yenileyip tekrar deneyin.",
+    "eyebrow": "Özel roller",
+    "title": "Roller",
+    "body": "Hazır roller ve kendi oluşturduğunuz özel roller.",
+    "addRole": "Rol ekle",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "newRole": "Yeni rol",
+    "editRole": "Rolü düzenle",
+    "nameLabel": "Rol adı",
+    "templateLabel": "Şablon",
+    "templateBlank": "Boş",
+    "templateBuiltin": "Yerleşik rol",
+    "template": {
+      "MANAGER": "Müdür",
+      "CASHIER": "Kasiyer",
+      "WAITER": "Garson",
+      "blank": "Boş"
+    },
+    "permissionsLabel": "İzinler",
+    "enforceWorkingHours": "Üyeleri işletme çalışma saatlerine kısıtla",
+    "save": "Kaydet",
+    "submitting": "Kaydediliyor…",
+    "cancelAction": "İptal",
+    "deleteConfirmTitle": "Bu rol silinsin mi?",
+    "deleteConfirmBody": "Bu işlem geri alınamaz. Üyesi ya da bekleyen daveti olan rol silinmez.",
+    "confirmDelete": "Sil",
+    "memberCount": "{count} üye",
+    "errors": {
+      "generic": "Rol kaydedilemedi. Lütfen tekrar deneyin.",
+      "roleInUse": "Bu rolün hâlâ üyesi veya bekleyen daveti var ve silinemez.",
+      "duplicate": "Bu adda bir rol zaten var."
+    },
+    "editBuiltin": "İzinleri düzenle",
+    "copyOf": "{name} kopyası",
+    "basedOn": "Temel: {role}"
   },
   "InviteRedeem": {
     "title": "İşletmeye katıl",
@@ -1745,7 +1859,11 @@
     "membershipInactive": "Bu işletmedeki üyeliğiniz pasif durumda. Hesabınızı yeniden aktif etmesi için işletme sahibinden yardım isteyin.",
     "accountUnavailable": "Hesabınız yüklenemedi.",
     "retry": "Tekrar dene",
-    "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir."
+    "inviteUnusable": "Davet kullanılamadı. Kod geçersiz, süresi dolmuş veya daha önce kullanılmış olabilir.",
+    "roleManager": "Müdür",
+    "phoneLabel": "Telefon numarası",
+    "phoneRequired": "Katılmak için telefon numarası gerekli.",
+    "phoneInvalid": "Geçerli bir telefon numarası yaz."
   },
   "InviteScanner": {
     "cameraEyebrow": "Kamera tarayıcı",
@@ -1783,6 +1901,8 @@
   "MenuPage": {
     "title": "Menü yönetimi",
     "body": "Kategorileri ve ürünleri oluşturun ve yönetin. Sahipler ve kasiyerler ekleyebilir, düzenleyebilir ve öğeleri aktif/pasif yapabilir; garsonların salt okunur erişimi vardır.",
+    "readOnlyTitle": "Salt okunur erişim",
+    "readOnlyBody": "Buradaki kategorileri ve ürünleri görüntüleyebilirsiniz; ancak değişiklik yapamazsınız.",
     "categories": "Kategoriler",
     "products": "Ürünler",
     "name": "Ad",
@@ -2048,7 +2168,8 @@
       "cash": "Nakit",
       "card": "Kart",
       "meal_voucher": "Çeşitli kart",
-      "other": "Diğer"
+      "other": "Diğer",
+      "online": "Online"
     },
     "paymentMethodsNone": "Bu dönemde ödeme yöntemi yok.",
     "rangeChartTitle": "Ödeme yöntemi grafiği",
@@ -2073,10 +2194,14 @@
       "totalKurus": "Toplam (kuruş)",
       "paymentMethod": "Ödeme yöntemi",
       "vatKurus": "KDV (kuruş)",
-      "discountKurus": "İndirim (kuruş)"
+      "discountKurus": "İndirim (kuruş)",
+      "totalTipKurus": "Toplam bahşiş (kuruş)",
+      "tipKurus": "Bahşiş (kuruş)"
     },
     "noDailyData": "Bu tarihte günlük rapor yok.",
-    "noRangeData": "Aralık seçmeden rapor yok."
+    "noRangeData": "Aralık seçmeden rapor yok.",
+    "totalTips": "Bahşiş",
+    "tipOfMethod": "Bahşiş: {amount}"
   },
   "ReportsHistoryPage": {
     "loading": "Geçmiş yükleniyor…",
@@ -2087,10 +2212,16 @@
     "title": "Rapor geçmişi",
     "body": "Geçmiş kapanan hesaplar, bunlar için kesilen fişler ve olayların denetim kaydı.",
     "statusLabel": "Hesap durumu",
+    "sortLabel": "Sıralama",
+    "sortNewest": "Yeniden eskiye",
+    "sortOldest": "Eskiden yeniye",
+    "dateFieldLabel": "Tarih alanı",
+    "dateFieldOpened": "Açılış",
+    "dateFieldClosed": "Kapanış",
     "statusClosed": "Kapalı",
     "statusCancelled": "İptal",
     "resultsCount": "{count} hesap",
-    "loadMore": "Daha yükle",
+    "loadMore": "Daha fazla yükle",
     "loadingMore": "Daha fazla yükleniyor…",
     "emptyTitle": "Burada kapalı hesap yok",
     "emptyDescription": "Kapanan hesaplar ve fişleri, satışlar kapanınca burada görünür.",
@@ -2139,7 +2270,8 @@
       "cash": "Nakit",
       "card": "Kart",
       "mealVoucher": "Yemek kartı",
-      "other": "Diğer"
+      "other": "Diğer",
+      "online": "Online"
     },
     "voided": "iptal",
     "voidReason": "Sebep: {reason}",
@@ -2159,7 +2291,81 @@
     "reprintLabel": "Fiş {number}yi yeniden kes",
     "reprintError": "Fiş yeniden kesilemedi.",
     "receiptSnapshot": "Fiş anlık görüntüsü",
-    "auditLog": "Denetim kaydı"
+    "auditLog": "Denetim kaydı",
+    "billTypeLabel": "Hesap tipi",
+    "billTypePlaceholder": "Tüm tipler",
+    "tableLabel": "Masa",
+    "tablePlaceholder": "Tüm masalar",
+    "clearFilters": "Filtreleri temizle",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "actor": "İşlemi yapan",
+    "actorPlaceholder": "Herkes",
+    "paymentMethodLabel": "Ödeme yöntemi",
+    "paymentMethodPlaceholder": "Tüm yöntemler",
+    "tipTotal": "Bahşiş",
+    "filters": "Filtreler",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "lastWeek": "Son 7 gün",
+    "actorMe": "Ben",
+    "rangeInvalidTitle": "Tarih aralığı geçersiz",
+    "rangeInvalidBody": "Başlangıç günü bitiş gününden sonra olamaz."
+  },
+  "ShareCodes": {
+    "exportAction": "Kodu kopyala",
+    "exporting": "Oluşturuluyor…",
+    "exportError": "Kod oluşturulamadı.",
+    "codeLabel": "Paylaşım kodu",
+    "copied": "Kopyalandı",
+    "importTitle": "Kod yapıştır",
+    "codePlaceholder": "Kodu buraya yapıştırın",
+    "previewAction": "Önizle",
+    "previewing": "Önizleniyor…",
+    "previewError": "Kod önizlenemedi.",
+    "previewCounts": "{created} eklenecek, {skipped} atlanacak",
+    "missingParents": "{count} kaydın bağlı olduğu alan ya da istasyon yok.",
+    "conflictStrategyLabel": "Zaten var olanlar",
+    "skipExisting": "Atla",
+    "createAll": "Yine de ekle",
+    "createMissingParents": "Eksik alan ve istasyonları da oluştur",
+    "importAction": "İçe aktar",
+    "importing": "İçe aktarılıyor…",
+    "importError": "Kod içe aktarılamadı.",
+    "actions": {
+      "create": "Eklenecek",
+      "exists": "Zaten var",
+      "missingParent": "Bağlı kayıt yok"
+    },
+    "errors": {
+      "invalid": "Bu kod geçersiz ya da eksik kopyalanmış.",
+      "kind": "Bu kod başka bir liste için. Doğru ekranda yapıştırın.",
+      "forbidden": "Bu işlem için yetkiniz yok.",
+      "readOnly": "Abonelik salt okunur durumda."
+    },
+    "openAction": "Paylaşım kodu",
+    "closeAction": "Kapat",
+    "dialogBody": "Kod oluşturup başka bir işletmeye verin ya da size verilen kodu yapıştırın.",
+    "createTab": "Kod oluştur",
+    "createAction": "Kodu oluştur",
+    "copyError": "Kopyalanamadı. Kodu seçip elle kopyalayın.",
+    "tablesTitle": "Masaları paylaş",
+    "areasTitle": "Alanları paylaş",
+    "menuTitle": "Menüyü paylaş",
+    "scopeAreaTables": "Koda yalnızca “{name}” alanındaki masalar girer ({count}).",
+    "scopeAllTables": "Koda tüm alanlardaki masalar girer ({count}).",
+    "scopeAreas": "Koda tüm alanlar girer ({count}).",
+    "kinds": {
+      "categories": "Kategoriler",
+      "products": "Ürünler"
+    },
+    "scope": {
+      "categories": "Koda tüm kategoriler girer.",
+      "products": "Koda tüm ürünler girer."
+    },
+    "previewTitle": "Önizleme",
+    "previewBody": "İçe aktarırsanız liste böyle görünecek. Henüz hiçbir şey değişmedi.",
+    "backAction": "Geri"
   },
   "RequestsPage": {
     "loading": "İstekler yükleniyor…",
@@ -2170,32 +2376,24 @@
     "body": "Misafir isteklerini salon ve hesap çalışma alanlarını kalabalıklaştırmadan görünür tutun.",
     "count": "{count} bekleyen istek",
     "createTitle": "İstek oluştur",
-    "createBody": "Seçili masa için servis veya ürün ekleme isteği gönderin.",
+    "createBody": "Hizmet iste ya da siparişi onaya gönder.",
     "table": "Masa",
-    "bill": "Açık hesap",
-    "chooseBill": "Hesap seçin",
     "chooseTable": "Masa seçin",
     "requestType": "İstek tipi",
     "service": "Servis",
     "addItems": "Ürün ekle",
-    "barcode": "Ürün barkodu",
     "quantity": "Adet",
     "note": "Not",
     "create": "İstek oluştur",
     "creating": "Oluşturuluyor…",
-    "createValidation": "Bir masa seçin ve 1–500 karakter arası not girin.",
-    "itemValidation": "Barkod ve 1–1000 arasında tam sayı adet girin.",
+    "createValidation": "1 ile 500 karakter arasında bir not yaz.",
+    "itemValidation": "Bir ürün ve 1 ile 1000 arasında tam sayı adet seç.",
     "createError": "İstek oluşturulamadı.",
     "writeDenied": "Bu işletme salt okunur veya bu işlem için yetkiniz yok.",
     "statusFilter": "Durum",
     "typeFilter": "Tip",
     "allStatuses": "Tüm durumlar",
     "allTypes": "Tüm tipler",
-    "pending": "Bekliyor",
-    "accepted": "Kabul edildi",
-    "completed": "Tamamlandı",
-    "rejected": "Reddedildi",
-    "cancelled": "İptal edildi",
     "tableValue": "Masa: {table}",
     "unknownTable": "Bilinmiyor",
     "accept": "Kabul et",
@@ -2210,7 +2408,52 @@
     "close": "Kapat",
     "emptyTitle": "İstek yok",
     "emptyBody": "Yeni servis istekleri burada görünecek.",
-    "versionConflict": "Bu istek başka bir yerde değişti. Devam etmeden yenileyip kontrol edin."
+    "versionConflict": "Bu istek başka bir yerde değişti. Devam etmeden yenileyip kontrol edin.",
+    "status": {
+      "PENDING": "Bekliyor",
+      "ACCEPTED": "Kabul edildi",
+      "COMPLETED": "Tamamlandı",
+      "REJECTED": "Reddedildi",
+      "CANCELLED": "İptal edildi",
+      "EXPIRED": "Süresi doldu"
+    },
+    "source": {
+      "TABLE_CODE": "Masa QR kodundan",
+      "KIOSK": "Kiosktan",
+      "PUBLIC_MENU": "QR menüden"
+    },
+    "takeaway": "Paket",
+    "counter": "Tezgâh",
+    "unknownProduct": "Bilinmeyen ürün",
+    "paidOnline": "Online ödendi: {amount}",
+    "refundDue": "Online ödenen {amount} adisyonda yok; iade edilmesi gerekiyor.",
+    "orderFor": "Sipariş türü",
+    "customerLabel": "Müşteri adı (isteğe bağlı)",
+    "product": "Ürün",
+    "chooseProduct": "Ürün seç",
+    "addLine": "Ekle",
+    "removeLine": "{name} ürününü çıkar",
+    "chooseTableError": "Bir masa seç.",
+    "linesRequired": "En az bir ürün ekle.",
+    "loadMore": "Daha fazla göster",
+    "loadingMore": "Yükleniyor…",
+    "errors": {
+      "productInactive": "Bu istekteki bir ürün artık satışta değil.",
+      "productSoldOut": "Bu istekteki bir ürün tükendi.",
+      "billNotOpen": "Adisyon artık açık değil.",
+      "tableOccupied": "Masada başka bir adisyon var.",
+      "tableInactive": "Masa kullanımda değil.",
+      "notFound": "Bu isteğin ihtiyaç duyduğu bir kayıt artık yok.",
+      "rateLimited": "Çok fazla deneme. Biraz bekle."
+    },
+    "viewsLabel": "İstek görünümleri",
+    "views": {
+      "requests": "İstekler",
+      "calls": "Garson çağrıları"
+    },
+    "orderNumber": "Sipariş numarası",
+    "find": "Bul",
+    "showAll": "Tümünü göster"
   },
   "AdminUsers": {
     "title": "Kullanıcı yönetimi",
@@ -2262,6 +2505,7 @@
     "memberInactive": "Pasif",
     "roles": {
       "OWNER": "İşletme sahibi",
+      "MANAGER": "Müdür",
       "CASHIER": "Kasiyer",
       "WAITER": "Garson"
     }
@@ -2270,31 +2514,103 @@
     "loading": "İzinler yükleniyor…",
     "error": "İzinler yüklenemedi.",
     "errorBody": "Çalışma alanını yenileyin ve tekrar deneyin.",
-    "eyebrow": "Rol izinleri ve çalışma saatleri",
-    "title": "Rol izinleri",
-    "body": "Kasiyer ve garsonların neler yapabileceğini ve kafenin çalışma saatlerini ayarlayın.",
-    "roleBody": "İşaretli öğeler bu role izin verilir.",
+    "eyebrow": "Yetki ve çalışma saatleri",
+    "title": "Yetkiler",
+    "body": "Kasiyer ve garsonların hangi ekranları görebileceğini ve hangi işlemleri yapabileceğini kategori bazında yönetin.",
+    "roleBody": "İşaretli yetkiler bu rol için açıktır. Değişiklik yapmak için bir kategoriye tıklayın.",
     "roleCashier": "Kasiyer",
     "roleWaiter": "Garson",
-    "customized": "Bu işletme için özelleştirildi",
+    "customized": "Özelleştirilmiş",
     "saving": "Kaydediliyor…",
-    "saveAction": "Kaydet",
-    "enforceWorkingHoursLabel": "Çalışma saatlerini zorla",
-    "enforceWorkingHoursDescription": "Açıldığında ve işletme saatleri belirlendiğinde, bu role sahip üyeler shift penceresi dışında POS'ı kullanamaz.",
+    "saveAction": "Değişiklikleri kaydet",
+    "savedNotice": "Değişiklikler kaydedildi.",
+    "searchPlaceholder": "Yetki ara…",
+    "noSearchResults": "Aramanızla eşleşen yetki bulunamadı.",
+    "selectCategory": "Tümünü seç",
+    "clearCategory": "Tümünü kaldır",
+    "enforceWorkingHoursLabel": "Çalışma saatlerini zorunlu kıl",
+    "enforceWorkingHoursDescription": "Açık olduğunda, bu role sahip personel belirlenen çalışma saatleri dışında POS'u kullanamaz.",
+    "tabs": {
+      "members": "Kişisel izinler"
+    },
+    "groups": {
+      "tables": "Masalar ve alanlar",
+      "catalog": "Menü ve katalog",
+      "stock": "Stok",
+      "qrMenus": "QR menüler",
+      "bills": "Adisyonlar ve siparişler",
+      "receipts": "Fişler",
+      "fiscal": "Mali kayıtlar ve e-Belgeler",
+      "requests": "Masa istekleri",
+      "reports": "Raporlar ve analiz",
+      "printers": "Yazıcılar",
+      "other": "Diğer",
+      "staff": "Çalışanlar"
+    },
+    "keys": {
+      "TABLES_READ": "Masaları ve açık kalma sürelerini görüntüle",
+      "TABLES_WRITE": "Masa oluştur, düzenle ve sil",
+      "TABLES_LINK": "Masaları birleştir ve ayır",
+      "TABLE_AREAS_CREATE": "Masa alanı oluştur",
+      "TABLE_AREAS_UPDATE": "Masa alanlarını düzenle",
+      "TABLE_AREAS_DELETE": "Masa alanlarını sil",
+      "TABLE_AREAS_REORDER": "Masa alanlarının sırasını değiştir",
+      "TABLE_AREAS_ASSIGN": "Masaları alanlara ata",
+      "TABLE_ACTIVITY_READ": "Masa işlem geçmişini görüntüle",
+      "CATALOG_READ": "Menü, kategori ve ürünleri görüntüle",
+      "CATALOG_WRITE": "Menü öğelerini oluştur, düzenle ve sil",
+      "STOCK_READ": "Stok seviyelerini ve geçmişini görüntüle",
+      "STOCK_ADJUST": "Stok miktarlarını güncelle",
+      "QR_MENUS_READ": "QR menüleri görüntüle",
+      "QR_MENUS_WRITE": "QR menü oluştur, düzenle ve sil",
+      "BILLS_READ": "Adisyonları görüntüle",
+      "BILLS_OPEN": "Yeni adisyon aç",
+      "BILLS_ADD_ITEMS": "Adisyona ürün ekle",
+      "BILLS_REMOVE_ITEMS": "Adisyondan ürün çıkar",
+      "BILLS_SEND_KITCHEN": "Siparişi mutfağa gönder",
+      "BILLS_MOVE": "Adisyonu başka masaya taşı",
+      "BILLS_MERGE": "Adisyonları birleştir",
+      "BILLS_DISCOUNT": "İndirim uygula veya kaldır",
+      "BILLS_PAYMENT": "Ödeme al",
+      "BILLS_VOID_PAYMENT": "Alınan ödemeyi iptal et",
+      "BILLS_CLOSE": "Ödenmiş adisyonu kapat",
+      "BILLS_CANCEL": "Adisyonu iptal et",
+      "RECEIPTS_READ": "Fişleri görüntüle",
+      "RECEIPTS_CREATE": "Fiş oluştur",
+      "RECEIPTS_REPRINT": "Fişi yeniden yazdır",
+      "FISCAL_READ": "Mali kayıtları görüntüle",
+      "FISCAL_WRITE": "Mali kayıt oluştur",
+      "INVOICES_READ": "e-Belge taleplerini görüntüle",
+      "INVOICES_WRITE": "e-Belge talebi oluştur ve yeniden dene",
+      "TABLE_REQUESTS_READ": "Masa isteklerini görüntüle",
+      "TABLE_REQUESTS_CREATE": "Masa isteği oluştur",
+      "TABLE_REQUESTS_HANDLE": "Masa isteklerini yanıtla ve kapat",
+      "REPORTS_READ": "Raporları ve analizleri görüntüle",
+      "PRINTERS_MANAGE": "Yazıcıları yönet",
+      "TABLES_REORDER": "Masa sırasını yeniden düzenle",
+      "ORDERS_READ": "Sipariş çalışma alanını görüntüle",
+      "ORDERS_UPDATE": "Sipariş aşamasını değiştir",
+      "STAFF_PHONES_READ": "Çalışan telefon numaralarını gör",
+      "NOTIFICATIONS_SEND": "Çalışanlara bildirim gönder",
+      "SHARE_CODES_CREATE": "Paylaşım kodu oluşturma",
+      "SHARE_CODES_IMPORT": "Paylaşım kodu içe aktarma",
+      "SHIFTS_READ": "Herkesin çalışma saatlerini görme",
+      "QR_MENUS_DESIGN": "QR menü tasarlama"
+    },
     "workingHours": {
       "title": "Çalışma saatleri",
-      "body": "Kafenin shift penceresini ayarlayın. Çalışma saatlerini zorlama rolündeki personel bu pencere içinde yalnızca POS'ı kullanabilir.",
+      "body": "Kafenin vardiya saatlerini belirleyin. Saat kısıtlaması açık olan roller yalnızca bu aralıkta POS'u kullanabilir.",
       "saveAction": "Saatleri kaydet",
       "enabledLabel": "Çalışma saatlerini etkinleştir",
-      "enabledDescription": "Kapalı olduğunda hiçbir rol çalışma saatleri tarafından engellenmez.",
+      "enabledDescription": "Kapalı olduğunda hiçbir rol saat nedeniyle engellenmez.",
       "startTimeLabel": "Başlangıç",
       "endTimeLabel": "Bitiş",
       "daysLabel": "Günler",
       "timezoneLabel": "Saat dilimi"
     },
     "members": {
-      "title": "Personel izin geçersiz kılmaları",
-      "body": "Bir personel üyesinin rol izinlerini geçersiz kılın veya rol varsayılanlarını devralması için ayarlanmamış bırakın.",
+      "title": "Kişisel yetki ayarları",
+      "body": "Bir personelin rol yetkilerini kişiye özel değiştirin veya rol varsayılanlarını devralması için boş bırakın.",
       "listTitle": "Personel üyeleri",
       "listEmpty": "Henüz personel üyesi yok.",
       "columns": {
@@ -2307,12 +2623,12 @@
       "customOverride": "Özel",
       "inheritsRole": "{role} izinlerini devralıyor",
       "dialogTitle": "{name} için izinleri düzenle",
-      "dialogBody": "Bu üyenin sahip olacağı izinleri işaretleyin. Tümünü işaretlemeyi bırakırsanız rol varsayılanlarını devralır.",
+      "dialogBody": "Bu personelin sahip olacağı yetkileri seçin. Tümünü boş bırakırsanız rol varsayılanlarını devralır.",
       "permissionsLabel": "İzinler",
-      "inheritHint": "İşaretli izinler yalnızca bu üye için rol varsayılanlarını geçersiz kılar.",
-      "bypassWorkingHoursLabel": "Çalışma saatlerini atla",
-      "bypassWorkingHoursDescription": "Açıldığında, bu üye iş saatleri dışında POS'ı kullanabilir.",
-      "saveAction": "Geçersiz kılmayı kaydet",
+      "inheritHint": "İşaretli yetkiler yalnızca bu personel için rol varsayılanlarının yerine geçer.",
+      "bypassWorkingHoursLabel": "Çalışma saatlerinden muaf tut",
+      "bypassWorkingHoursDescription": "Açık olduğunda bu personel çalışma saatleri dışında da POS'u kullanabilir.",
+      "saveAction": "Kaydet",
       "cancelAction": "İptal"
     },
     "errors": {
@@ -2320,13 +2636,14 @@
       "validation": "Lütfen formu kontrol edip tekrar deneyin.",
       "ownerOnly": "İzinleri yalnızca işletme sahibi değiştirebilir.",
       "notFound": "İstenen öğe bulunamadı.",
-      "conflict": "Bu değişiklik mevcut durumla çakışıyor. Yenileyin ve tekrar deneyin.",
-      "outsideWorkingHours": "Bu işlem iş saatleri dışında izin verilmez.",
+      "conflict": "Bu değişiklik mevcut durumla çakışıyor. Sayfayı yenileyip tekrar deneyin.",
+      "outsideWorkingHours": "Bu işlem çalışma saatleri dışında yapılamaz.",
       "network": "Sunucuya erişilemedi. Bağlantınızı kontrol edin.",
       "server": "Beklenmeyen bir hata oluştu."
     },
     "noBusiness": "Etkin işletme yok",
-    "noBusinessBody": "İzinleri yönetmek için önce bir işletme seçin."
+    "noBusinessBody": "İzinleri yönetmek için önce bir işletme seçin.",
+    "roleManager": "Müdür"
   },
   "OverviewPage": {
     "title": "Genel bakış",
@@ -2339,10 +2656,16 @@
     "noData": "Bu tarih için genel bakış verisi yok.",
     "hourlySales": "Saatlik satış",
     "hourlyChartLabel": "Saatlik satış ilerlemesi, 00-23, gelir API para biriminde",
-    "tableOccupancy": "Masa doluluku",
+    "minuteTitle": "{time} · {amount} · {count, plural, one {# fiş} other {# fiş}}",
+    "hourSummary": "{hour} — {amount} — {count, plural, one {# fiş} other {# fiş}}",
+    "tableOccupancy": "Masa doluluğu",
+    "occupancyChartLabel": "{total} masanın {occupied} tanesi dolu",
     "totalTables": "Toplam masa",
     "occupiedTables": "Dolu masa",
-    "freeTables": "Boş masa"
+    "freeTables": "Boş masa",
+    "legendMinutes": "Çubuklar saatlik toplam, çizgi dakika dakika satış.",
+    "legendHours": "Çubuklar ve çizgi saatlik toplam.",
+    "pickHour": "Ayrıntı için bir saate dokunun."
   },
   "PaymentWorkspace": {
     "title": "Ödeme",
@@ -2374,7 +2697,23 @@
       "CASH": "Nakit",
       "CARD": "Kredi kartı",
       "MEAL_VOUCHER": "Yemek kartı",
-      "OTHER": "Diğer"
+      "OTHER": "Diğer",
+      "ONLINE": "Online"
+    },
+    "addTip": "Bahşiş ekle",
+    "tipAmount": "Bahşiş tutarı",
+    "tipBackspace": "Sil",
+    "addTipConfirm": "Bahşiş ekle",
+    "backToMethods": "Ödeme tiplerine dön",
+    "tipError": "Bahşiş eklenemedi.",
+    "tips": {
+      "title": "Bahşişler",
+      "noMethod": "Ödeme türü belirtilmedi",
+      "method": "Bahşiş ödeme türü (isteğe bağlı)",
+      "void": "{amount} bahşişi iptal et",
+      "voidTitle": "Bahşiş iptal edilsin mi?",
+      "reason": "İptal nedeni",
+      "voidConfirm": "Bahşişi iptal et"
     },
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
@@ -2436,7 +2775,9 @@
       "denied": "İndirimleri değiştirme izniniz yok.",
       "applyError": "İndirim uygulanamadı. Tekrar deneyin.",
       "removeError": "İndirim kaldırılamadı. Tekrar deneyin."
-    }
+    },
+    "tipConflict": "Hesap değişti. Güncel hali yüklendi, tekrar deneyin.",
+    "tipBillClosed": "Hesap artık açık değil."
   },
   "ReportsTabs": {
     "label": "Rapor bölümleri",
@@ -2472,5 +2813,666 @@
     "placeholder": "GG.AA.YYYY",
     "placeholderWithTime": "GG.AA.YYYY SS:DD",
     "openCalendar": "Takvimden seç: {field}"
+  },
+  "OrdersPage": {
+    "numberedTable": "Masa {name}",
+    "orderGone": "Bu sipariş artık açık değil.",
+    "title": "Siparişler",
+    "body": "Açık siparişleri yeni alınandan servis edilene kadar izleyin. En uzun bekleyen en başta.",
+    "loading": "Siparişler yükleniyor…",
+    "loadError": "Siparişler yüklenemedi.",
+    "retry": "Tekrar dene",
+    "deniedTitle": "Siparişleri göremezsiniz",
+    "deniedBody": "Sipariş izni için işletme sahibine başvurun.",
+    "readOnlyTitle": "Salt okunur erişim",
+    "readOnlyBody": "Siparişleri görebilirsiniz ancak aşamalarını ilerletemezsiniz.",
+    "filterLabel": "Siparişleri aşamaya göre filtrele",
+    "filterAll": "Tümü",
+    "phase": {
+      "open": "Yeni",
+      "preparing": "Hazırlanıyor",
+      "ready": "Hazır",
+      "served": "Servis edildi"
+    },
+    "emptyAll": "Şu anda açık sipariş yok.",
+    "emptyPhase": "Bu aşamada sipariş yok.",
+    "itemsSummary": "{count} ürün",
+    "orderDetail": "Sipariş detayı",
+    "advanceToPreparing": "Hazırlamaya başla",
+    "advanceToReady": "Hazır işaretle",
+    "advanceToServed": "Servis edildi olarak işaretle",
+    "takeaway": "Paket",
+    "counter": "Tezgah",
+    "openFor": "Açık kalma:",
+    "table": "Masa",
+    "advanceError": "Sipariş aşaması değiştirilemedi.",
+    "versionConflict": "Bu sipariş başka bir cihazda değişti. Liste yenilendi; tekrar deneyin.",
+    "billNotOpen": "Bu sipariş zaten kapatılmış veya iptal edilmiş.",
+    "advanceDenied": "Sipariş aşamasını değiştirme izniniz yok."
+  },
+  "OutsideHours": {
+    "title": "Şu an mesai dışındasınız",
+    "body": "{business} için çalışma saatleri dışında olduğunuzdan işletme ekranları kapalı. Hesabınız açık; mesai başlayınca devam edebilirsiniz.",
+    "bodyUnnamed": "Çalışma saatleri dışında olduğunuzdan işletme ekranları kapalı. Hesabınız açık; mesai başlayınca devam edebilirsiniz.",
+    "hours": "Çalışma saatleri: {start} – {end}",
+    "businesses": "İşletmelerime dön",
+    "check": "Tekrar kontrol et",
+    "checking": "Kontrol ediliyor…",
+    "ownerNote": "Bu saatte çalışmanız gerekiyorsa işletme sahibine başvurun."
+  },
+  "OrderApproval": {
+    "title": "Personel siparişleri",
+    "label": "Siparişleri otomatik kabul et",
+    "description": "Kapalıyken istekleri yönetemeyen personelin siparişi onay bekler.",
+    "ownerOnly": "Bunu yalnızca işletme sahibi değiştirir.",
+    "error": "Ayar kaydedilemedi."
+  },
+  "Notifications": {
+    "message": "Mesaj",
+    "numberedTable": "Masa {name}",
+    "table": "Masa",
+    "sale": "Tezgâh satışı",
+    "newOrder": "Yeni sipariş",
+    "orderChanged": "Sipariş güncellendi",
+    "phase": {
+      "OPEN_ORDER": "Sipariş bekliyor",
+      "PREPARING": "Sipariş hazırlanıyor",
+      "READY": "Sipariş hazır",
+      "SERVED": "Sipariş servis edildi"
+    },
+    "request": {
+      "PENDING": "Yeni istek",
+      "ACCEPTED": "İstek kabul edildi",
+      "COMPLETED": "İstek tamamlandı",
+      "REJECTED": "İstek reddedildi",
+      "CANCELLED": "İstek iptal edildi",
+      "EXPIRED": "İsteğin süresi doldu"
+    },
+    "call": {
+      "ORDER": "Müşteri sipariş vermek istiyor",
+      "BILL": "Müşteri hesap istiyor",
+      "OTHER": "Müşteri garson çağırıyor",
+      "expired": "Çağrıya kimse bakmadı"
+    },
+    "readAll": "Tümünü okundu yap",
+    "loadMore": "Daha fazla göster",
+    "error": "Bildirimler yüklenemedi.",
+    "dismissError": "Bildirim kaldırılamadı.",
+    "send": "Bildirim gönder"
+  },
+  "Work": {
+    "title": "Çalışma süresi",
+    "pageTitle": "Çalışma saatleri",
+    "start": "Çalışmaya başla",
+    "starting": "Başlatılıyor…",
+    "startError": "Mesai başlatılamadı.",
+    "end": "Çalışmayı bitir",
+    "ending": "Bitiriliyor…",
+    "endTitle": "Mesaini bitiriyor musun?",
+    "endBody": "Şu ana kadar çalışılan süre kaydedilir.",
+    "endError": "Mesai bitirilemedi.",
+    "cancel": "Vazgeç",
+    "startBody": "Bu işletmenin ekranlarını açmak için mesaine başla.",
+    "businesses": "İşletmelerime dön",
+    "working": "Çalışıyorsun",
+    "notWorking": "Mesain başlamadı",
+    "autoEnded": "Son mesain otomatik bitirildi.",
+    "myHours": "Saatlerim",
+    "allHours": "Herkesin saatleri",
+    "settingLabel": "Çalışma süresini say",
+    "settingDescription": "Personel “Çalışmaya başla” ve “Çalışmayı bitir” düğmelerine basar.",
+    "settingError": "Ayar kaydedilemedi.",
+    "today": "Bugün",
+    "week": "Bu hafta",
+    "month": "Bu ay",
+    "from": "Başlangıç",
+    "to": "Bitiş",
+    "rangeError": "Başlangıç tarihi bitişten sonra.",
+    "loadError": "Saatler yüklenemedi.",
+    "mostHours": "En çok çalışanlar",
+    "sessions": "Mesailer",
+    "empty": "Bu aralıkta mesai yok.",
+    "stillWorking": "sürüyor",
+    "loadMore": "Daha fazla göster",
+    "endReason": {
+      "AUTO": "Otomatik bitirildi",
+      "MEMBER_DEACTIVATED": "Bitirildi: üye pasifleştirildi",
+      "TRACKING_DISABLED": "Bitirildi: sayaç kapatıldı",
+      "SELF": "Bitirildi"
+    },
+    "durationHours": "{hours} sa {minutes} dk",
+    "durationMinutes": "{count} dk",
+    "durationSeconds": "{count} sn"
+  },
+  "StaffPhones": {
+    "title": "Personel telefonları",
+    "ownTitle": "Telefon numaram",
+    "ownBody": "Yalnızca bu işletme görebilir.",
+    "none": "Numara yok",
+    "edit": "{name} numarasını düzenle",
+    "numberOf": "{name} telefon numarası",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "invalid": "Geçerli bir telefon numarası yaz.",
+    "error": "Numara kaydedilemedi.",
+    "loadError": "Numaralar yüklenemedi."
+  },
+  "Messages": {
+    "title": "Bildirim gönder",
+    "subject": "Başlık",
+    "body": "Mesaj",
+    "to": "Kime",
+    "targets": {
+      "ALL": "Herkese",
+      "ROLES": "Rollere",
+      "CUSTOM_ROLES": "Özel rollere",
+      "MEMBERS": "Kişilere"
+    },
+    "roles": {
+      "OWNER": "Sahipler",
+      "MANAGER": "Müdürler",
+      "CASHIER": "Kasiyerler",
+      "WAITER": "Garsonlar"
+    },
+    "required": "Başlık ve mesaj yaz.",
+    "nobody": "Bunu kimse almaz. Kime gideceğini seç.",
+    "review": "Gönder",
+    "confirmTitle": "Bu bildirim gönderilsin mi?",
+    "confirmBody": "{count} kişi alacak.",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "sent": "{count} kişiye gönderildi.",
+    "cancel": "Vazgeç",
+    "rateLimited": "Çok fazla mesaj. Bir dakika bekle.",
+    "denied": "Şu an bildirim gönderemezsin.",
+    "error": "Bir şeyler ters gitti. Tekrar dene.",
+    "history": "Gönderilenler",
+    "empty": "Henüz bir şey gönderilmedi.",
+    "readCount": "{total} kişiden {read} okudu",
+    "loadMore": "Daha fazla göster"
+  },
+  "ProductDetails": {
+    "allergens": {
+      "GLUTEN": "Gluten",
+      "CRUSTACEANS": "Kabuklu deniz ürünü",
+      "EGGS": "Yumurta",
+      "FISH": "Balık",
+      "PEANUTS": "Yer fıstığı",
+      "SOY": "Soya",
+      "MILK": "Süt",
+      "NUTS": "Sert kabuklu yemişler",
+      "CELERY": "Kereviz",
+      "MUSTARD": "Hardal",
+      "SESAME": "Susam",
+      "SULPHITES": "Sülfit",
+      "LUPIN": "Acı bakla",
+      "MOLLUSCS": "Yumuşakçalar"
+    },
+    "badges": {
+      "NEW": "Yeni",
+      "POPULAR": "Popüler",
+      "VEGETARIAN": "Vejetaryen"
+    },
+    "title": "Müşteriye gösterilecek ayrıntılar",
+    "description": "Açıklama",
+    "ingredients": "İçindekiler",
+    "allergensTitle": "Alerjenler",
+    "badgesTitle": "Etiketler"
+  },
+  "MenuDesign": {
+    "title": "Menü tasarımı",
+    "back": "QR menüler",
+    "loading": "Tasarım yükleniyor…",
+    "loadError": "Tasarım yüklenemedi.",
+    "unpublished": "Müşteriler son değişiklikleri henüz görmüyor.",
+    "upToDate": "Müşteriler bu tasarımı görüyor.",
+    "template": "Şablon",
+    "accent": "Vurgu rengi",
+    "background": "Arka plan",
+    "layout": "Yerleşim",
+    "itemDetails": "İçindekiler ve alerjenleri göster",
+    "logo": "Logo",
+    "cover": "Kapak fotoğrafı",
+    "removeLogo": "Logoyu kaldır",
+    "removeCover": "Kapağı kaldır",
+    "products": "Ürünler",
+    "featured": "Öne çıkar",
+    "hidden": "Gizle",
+    "menuDescription": "Bu menüdeki açıklama",
+    "preview": "Telefon önizlemesi",
+    "save": "Taslağı kaydet",
+    "publish": "Yayınla",
+    "saved": "Taslak kaydedildi.",
+    "published": "Yayınlandı.",
+    "conflict": "Tasarımı başka biri değiştirdi. Yeniden yüklendi.",
+    "imageTooLarge": "Görsel çok büyük.",
+    "error": "Olmadı. Tekrar dene.",
+    "shareTitle": "Bu tasarımı paylaş",
+    "copyCode": "Tasarım kodunu kopyala",
+    "codeCopied": "Kod kopyalandı.",
+    "pasteCode": "Tasarım kodu yapıştır",
+    "useCode": "Bu tasarımı kullan",
+    "codeImported": "Tasarım taslağına alındı.",
+    "codeError": "Bu kod kullanılamadı.",
+    "templates": {
+      "classic": "Klasik",
+      "modern": "Modern",
+      "minimal": "Sade",
+      "gallery": "Galeri",
+      "night": "Gece"
+    },
+    "layouts": {
+      "list": "Liste",
+      "grid": "Izgara",
+      "cards": "Kartlar"
+    },
+    "accents": {
+      "espresso": "Espresso",
+      "terracotta": "Kiremit",
+      "olive": "Zeytin",
+      "forest": "Orman",
+      "teal": "Turkuaz",
+      "navy": "Lacivert",
+      "plum": "Mürdüm",
+      "rose": "Gül",
+      "slate": "Arduvaz",
+      "black": "Siyah"
+    },
+    "backgrounds": {
+      "white": "Beyaz",
+      "cream": "Krem",
+      "sand": "Kum",
+      "mist": "Sis",
+      "charcoal": "Antrasit",
+      "midnight": "Gece mavisi"
+    }
+  },
+  "ProductImport": {
+    "open": "Dosyadan içe aktar",
+    "title": "Ürünleri içe aktar",
+    "body": "En fazla 2 MB ve 2000 satırlık bir CSV (UTF-8) ya da Excel dosyası seç.",
+    "template": "Şablonu indir",
+    "export": "Ürünlerimi indir",
+    "file": "Dosya",
+    "onExisting": "Ürün zaten varsa",
+    "skip": "Olduğu gibi bırak",
+    "update": "Güncelle",
+    "checking": "Dosya kontrol ediliyor…",
+    "columns": "Sütunları eşleştir",
+    "notUsed": "Kullanılmıyor",
+    "summary": "{create} yeni, {update} güncellenecek, {skip} atlanacak, {error} hatalı",
+    "newCategories": "Yeni kategoriler: {names}",
+    "rowError": "{column} sütununu kontrol et.",
+    "import": "İçe aktar",
+    "importing": "İçe aktarılıyor…",
+    "done": "Bitti: {create} eklendi, {update} güncellendi, {skip} atlandı.",
+    "close": "Kapat",
+    "errors": {
+      "tooLarge": "Dosya 2 MB’den büyük.",
+      "unsupported": "Yalnızca CSV ve Excel dosyaları okunur.",
+      "invalid": "Bazı satırlar hatalı; hiçbir şey içe aktarılmadı.",
+      "readOnly": "Bu işletme salt okunur.",
+      "generic": "Dosya işlenemedi."
+    },
+    "action": {
+      "CREATE": "yeni",
+      "UPDATE": "güncelleme",
+      "SKIP": "atlanacak",
+      "ERROR": "hata"
+    },
+    "column": {
+      "name": "Ad",
+      "category": "Kategori",
+      "price": "Fiyat",
+      "vat": "KDV",
+      "barcode": "Barkod",
+      "description": "Açıklama",
+      "ingredients": "İçindekiler",
+      "allergens": "Alerjenler",
+      "badges": "Etiketler",
+      "active": "Aktif"
+    }
+  },
+  "MenuDirectory": {
+    "title": "Menüler",
+    "body": "Bir kafe ya da restoranın menüsünü bul.",
+    "search": "Menü ya da işletme",
+    "city": "Şehir",
+    "submit": "Ara",
+    "empty": "Eşleşen menü yok.",
+    "error": "Menüler yüklenemedi.",
+    "more": "Daha fazla menü"
+  },
+  "PublicProfile": {
+    "title": "Herkese açık profil",
+    "body": "Bunları menülerinde ve menü rehberinde herkes görebilir.",
+    "displayName": "İşletme adı",
+    "city": "Şehir",
+    "district": "İlçe",
+    "address": "Adres",
+    "phone": "Telefon",
+    "save": "Profili kaydet",
+    "saved": "Kaydedildi.",
+    "error": "Profil kaydedilemedi. Telefon numarasını kontrol et."
+  },
+  "Guest": {
+    "tableTitle": "Masa menüsü",
+    "loading": "Yükleniyor…",
+    "loadError": "Sayfa yüklenemedi. Tekrar dene.",
+    "oldCode": "Bu masa kodu artık geçerli değil. Personele sor.",
+    "noOrder": "Bu sipariş bulunamadı.",
+    "closed": "Şu an kapalıyız.",
+    "close": "Kapat",
+    "add": "{name} ekle",
+    "less": "{name} bir azalt",
+    "cart": "Siparişi gör ({count}) · {total}",
+    "yourOrder": "Siparişin",
+    "estimate": "Kesin tutarı işletme onaylar.",
+    "lineNote": "Bu ürün için not",
+    "orderNote": "Sipariş notu",
+    "send": "Sipariş ver · {total}",
+    "sending": "Gönderiliyor…",
+    "total": "Toplam",
+    "state": {
+      "WAITING": "Onay bekliyor",
+      "ACCEPTED": "Onaylandı",
+      "REJECTED": "Sipariş kabul edilmedi",
+      "CANCELLED": "İptal edildi",
+      "OPEN_ORDER": "Onaylandı, mutfak bekliyor",
+      "PREPARING": "Hazırlanıyor",
+      "READY": "Hazır",
+      "SERVED": "Servis edildi"
+    },
+    "call": {
+      "open": "Garson çağır",
+      "body": "Neye ihtiyacın var?",
+      "table": "Masan",
+      "pickTable": "Masanı seç",
+      "note": "Başka bir şey (“Diğer” için)",
+      "cancel": "Çağrıyı iptal et",
+      "reason": {
+        "ORDER": "Sipariş vereceğim",
+        "BILL": "Hesap lütfen",
+        "OTHER": "Diğer"
+      },
+      "status": {
+        "WAITING": "Garson çağrıldı.",
+        "TAKEN": "Garson yolda.",
+        "DONE": "Tamamlandı. Tekrar çağırabilirsin.",
+        "CANCELLED": "Çağrı iptal edildi.",
+        "EXPIRED": "Zamanında yanıt gelmedi. Tekrar çağırabilirsin."
+      }
+    },
+    "payment": {
+      "online": "Online öde",
+      "counter": "Sipariş numaranla kasada ödeyebilirsin.",
+      "why": "Ödeme kuruluşu bu bilgileri istiyor. Kaydedilmez.",
+      "go": "Ödemeye devam et",
+      "paid": "Ödendi: {amount}",
+      "refunded": "İade edildi: {amount}",
+      "failed": "Ödeme gerçekleşmedi.",
+      "pending": "Ödeme henüz kontrol ediliyor.",
+      "fields": {
+        "name": "Ad",
+        "surname": "Soyad",
+        "email": "E-posta",
+        "gsmNumber": "Cep telefonu",
+        "identityNumber": "Kimlik numarası",
+        "address": "Adres",
+        "city": "Şehir"
+      }
+    },
+    "errors": {
+      "ORDERING_DISABLED": "Masadan sipariş şu an kapalı.",
+      "BUSINESS_CLOSED": "Şu an kapalıyız.",
+      "PRODUCT_INACTIVE": "Siparişindeki bir ürün artık menüde yok.",
+      "PRODUCT_SOLD_OUT": "Siparişindeki bir ürün tükendi.",
+      "TOO_MANY_OPEN_ORDERS": "Bu masada çok fazla bekleyen sipariş var.",
+      "RATE_LIMITED": "Çok fazla deneme. Bir dakika bekle.",
+      "WAITER_CALLS_DISABLED": "Garson çağırma kapalı.",
+      "WAITER_ALREADY_CALLED": "Bu masa için garson zaten çağrıldı.",
+      "WAITER_CALL_TOO_SOON": "Az önce çağırdın. Biraz bekle.",
+      "ONLINE_PAYMENTS_DISABLED": "Online ödeme kapalı. Kasada öde.",
+      "ORDER_NOT_PAYABLE": "Bu sipariş şu an online ödenemez.",
+      "FEATURE_DISABLED": "Online ödeme kullanılamıyor. Kasada öde.",
+      "NOT_FOUND": "Bu kod artık geçerli değil.",
+      "generic": "Olmadı. Tekrar dene."
+    },
+    "saveToAccount": "Hesabıma kaydet (isteğe bağlı)"
+  },
+  "WaiterCalls": {
+    "title": "Garson çağrıları",
+    "loadError": "Çağrılar yüklenemedi.",
+    "alreadyTaken": "Bu çağrıyı başkası aldı.",
+    "error": "Olmadı. Tekrar dene.",
+    "empty": "Açık çağrı yok.",
+    "noTable": "Masasız",
+    "reason": {
+      "ORDER": "Sipariş verecek",
+      "BILL": "Hesap istiyor",
+      "OTHER": "Başka bir şey"
+    },
+    "taken": "Bir garson yolda.",
+    "waiting": "Bekliyor",
+    "left": "{minutes} dk kaldı",
+    "take": "Ben bakıyorum",
+    "finish": "Tamamlandı",
+    "mute": "Bu masayı benim için sustur",
+    "unmute": "Bu masanın sesini aç"
+  },
+  "GuestOrdering": {
+    "title": "Masadan sipariş",
+    "tableCodes": "Masa kodları",
+    "kiosks": "Kiosklar ve teslim ekranı",
+    "loadError": "Bu ayarlar yüklenemedi.",
+    "saveError": "Değişiklik kaydedilmedi.",
+    "mode": "Masa kodu ne sunar",
+    "modes": {
+      "MENU": "Yalnızca menü",
+      "ORDER": "Menü ve sipariş",
+      "WAITER_CALL": "Menü ve garson çağırma",
+      "BOTH": "Sipariş ve garson çağırma"
+    },
+    "menu": "Masada gösterilen menü",
+    "noMenu": "Menü seçilmedi",
+    "autoAccept": "Müşteri siparişlerini otomatik onayla",
+    "autoAcceptHint": "Kapalıyken her siparişi önce personel onaylar.",
+    "online": "Online ödeme",
+    "onlineHint": "Müşteriler onaylanan siparişi ödeme kuruluşu üzerinden ödeyebilir.",
+    "callsTitle": "Garson çağırma",
+    "onPrintedMenus": "Basılı menülerde düğme",
+    "onKiosks": "Kiosklarda düğme",
+    "whoIsCalled": "Kimler çağrılır",
+    "roles": {
+      "MANAGER": "Müdürler",
+      "CASHIER": "Kasiyerler",
+      "WAITER": "Garsonlar"
+    },
+    "openMinutes": "Çağrı açık kalma süresi (dakika)",
+    "save": "Kaydet",
+    "balances": "Online paralar"
+  },
+  "TableCodes": {
+    "title": "Masa kodları",
+    "body": "Yazdırıp masalara koy. Müşteriler okutunca menüyü görür.",
+    "loading": "Yükleniyor…",
+    "error": "Olmadı. Tekrar dene.",
+    "create": "Eksik kodları oluştur",
+    "print": "Yazdır",
+    "empty": "Henüz kod yok.",
+    "qrAlt": "{table} QR kodu",
+    "blocked": "Engelli",
+    "block": "Engelle",
+    "unblock": "Engeli kaldır",
+    "replace": "Yenile",
+    "remove": "Kaldır",
+    "replaceTitle": "{table} kodu yenilensin mi?",
+    "removeTitle": "{table} kodu kaldırılsın mı?",
+    "deadCode": "Basılı kod hemen çalışmaz olur.",
+    "cancel": "Vazgeç"
+  },
+  "Kiosk": {
+    "title": "Kiosk",
+    "loading": "Menü yükleniyor…",
+    "loadError": "Kiosk bağlanamadı.",
+    "retry": "Tekrar dene",
+    "closed": "Şu an kapalıyız.",
+    "noMenu": "Kiosk için menü seçilmemiş.",
+    "done": "Sipariş numaran",
+    "payAtCounter": "Bu numarayı kasada söyle.",
+    "qr": "Siparişinin QR kodu",
+    "newOrder": "Yeni sipariş",
+    "eatHere": "Burada",
+    "takeAway": "Paket",
+    "leave": "Kiosk modundan çık",
+    "pin": "PIN (4-8 rakam)",
+    "wrongPin": "PIN yanlış.",
+    "cancel": "Vazgeç",
+    "pairTitle": "Bu tableti kur",
+    "pairBody": "İşletme uygulamasında bir kiosk oluştur ve bilgilerini buraya gir.",
+    "kioskId": "Kiosk kimliği",
+    "kioskSecret": "Kiosk gizli anahtarı",
+    "pair": "Bağla",
+    "pairError": "Bu bilgiler kabul edilmedi."
+  },
+  "Pickup": {
+    "title": "Teslim ekranı",
+    "preparing": "Hazırlanıyor",
+    "ready": "Hazır",
+    "error": "Ekran yüklenemedi."
+  },
+  "Kiosks": {
+    "title": "Kiosklar",
+    "body": "Müşterilerin kendi sipariş verdiği tabletler. Tablette /kiosk adresini aç.",
+    "error": "Olmadı. Tekrar dene.",
+    "name": "Kiosk adı",
+    "pair": "Kiosk ekle",
+    "once": "Yalnızca bir kez gösterilir. Bunları şimdi tablette gir.",
+    "kioskId": "Kiosk kimliği",
+    "kioskSecret": "Kiosk gizli anahtarı",
+    "copy": "Kopyala",
+    "openOnTablet": "Tablette /kiosk adresini aç.",
+    "revoke": "İptal et",
+    "empty": "Henüz kiosk yok.",
+    "pickup": "Teslim ekranını aç"
+  },
+  "Account": {
+    "title": "Hesabım",
+    "loading": "Yükleniyor…",
+    "optional": "Hesap zorunlu değil. Siparişlerini bir arada tutar.",
+    "name": "Ad",
+    "email": "E-posta",
+    "password": "Şifre",
+    "login": "Giriş yap",
+    "register": "Hesap oluştur",
+    "toRegister": "Hesabım yok",
+    "toLogin": "Hesabım var",
+    "signInError": "Giriş olmadı. Bilgileri kontrol et.",
+    "orders": "Siparişlerim",
+    "noOrders": "Henüz sipariş yok.",
+    "claimed": "Sipariş hesabına kaydedildi.",
+    "claimError": "Sipariş kaydedilemedi.",
+    "loadError": "Bir şeyler ters gitti. Tekrar dene.",
+    "signOut": "Çıkış yap",
+    "delete": "Hesabımı sil",
+    "deleteWarning": "Hesabın ve kişisel verilerin kalıcı olarak silinir. Siparişler işletmelerde adın olmadan kalır.",
+    "deleteConfirm": "Kalıcı olarak sil",
+    "keep": "Vazgeç",
+    "wrongPassword": "Şifre yanlış."
+  },
+  "Balances": {
+    "title": "Online paralar",
+    "adminTitle": "Online ödemeler",
+    "body": "Müşterilerin online ödediği, yapılan kesintiler ve sana gönderilen paralar.",
+    "loadError": "Yüklenemedi.",
+    "saveError": "Olmadı. Değerleri kontrol edip tekrar dene.",
+    "nothing": "Henüz bir şey yok.",
+    "loadMore": "Daha fazla göster",
+    "payments": "Ödemeler",
+    "refunds": "İadeler",
+    "refundRequests": "İade talepleri",
+    "payouts": "Gönderilen paralar",
+    "entries": "Tüm hareketler",
+    "accounts": "Ödeme hesapları",
+    "deductions": "Ödeme ücreti {fee} · Komisyon {commission} · İade {refunded}",
+    "askRefund": "İade et",
+    "amount": "Tutar (₺)",
+    "reason": "Neden",
+    "confirmRefund": "İade talebini gönder",
+    "cancel": "Vazgeç",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "wasRefunded": "İade edilmiş",
+    "wasNotRefunded": "İade edilmemiş",
+    "reversed": "geri alındı",
+    "newAccount": "Yeni ya da yakın zamanda değişmiş hesap",
+    "newAccountWarning": "Bu hesap yeni. Para göndermeden önce sahibiyle doğrula.",
+    "remove": "Kaldır",
+    "kind": "Tür",
+    "value": "IBAN, telefon ya da e-posta",
+    "holderName": "Hesap sahibi",
+    "addAccount": "Hesap ekle",
+    "markSent": "Gönderildi olarak işaretle",
+    "confirmSent": "Evet, bu para gönderildi",
+    "paidOn": "Tarih",
+    "how": "Nasıl",
+    "choose": "Seç…",
+    "note": "Not",
+    "commissionRate": "Komisyon % (şu an {current})",
+    "useDefault": "Varsayılan",
+    "save": "Kaydet",
+    "correction": "Düzeltme (₺, eksi olabilir)",
+    "addCorrection": "Düzeltme ekle",
+    "defaultCommission": "Varsayılan komisyon %",
+    "waitingDays": "Bekleme günü",
+    "businesses": "İşletmeler",
+    "csv": "Bekleyen transferleri indir",
+    "owed": "Ödenecek {payable} · bakiye {balance}",
+    "totals": {
+      "balanceKurus": "Bakiye",
+      "payableKurus": "Gönderilmeye hazır",
+      "waitingKurus": "Bekleyen",
+      "grossKurus": "Müşterilerin ödediği",
+      "providerFeeKurus": "Ödeme kuruluşu ücreti",
+      "commissionKurus": "Komisyon",
+      "refundedKurus": "İade edilen",
+      "paidOutKurus": "Gönderilen",
+      "correctionKurus": "Düzeltmeler"
+    },
+    "kinds": {
+      "IBAN": "IBAN",
+      "PHONE": "Telefon",
+      "EMAIL": "E-posta"
+    },
+    "method": {
+      "ACCOUNT": "Banka transferi",
+      "CASH": "Nakit",
+      "OTHER": "Diğer"
+    },
+    "entry": {
+      "PAYMENT": "Ödeme",
+      "PROVIDER_FEE": "Kuruluş ücreti",
+      "COMMISSION": "Komisyon",
+      "REFUND": "İade",
+      "PAYOUT": "Gönderim",
+      "CORRECTION": "Düzeltme"
+    },
+    "refundStatus": {
+      "REQUESTED": "Talep edildi",
+      "REJECTED": "Reddedildi",
+      "SENDING": "İade ediliyor",
+      "UNKNOWN": "Yönetici bekleniyor",
+      "DONE": "İade edildi",
+      "FAILED": "Başarısız"
+    },
+    "ownerOnly": "Bunu yalnızca işletme sahibi görebilir."
+  },
+  "Push": {
+    "label": "Bu cihazda bildirimler",
+    "hint": "Uygulama kapalıyken de yeni siparişleri ve çağrıları al.",
+    "unsupported": "Bu tarayıcı alamıyor. iPhone’da önce uygulamayı kur (iOS 16.4 ve üstü).",
+    "denied": "Bildirimler tarayıcı ayarlarında engelli.",
+    "unavailable": "Bildirimler sunucuda henüz kurulu değil.",
+    "error": "Olmadı. Tekrar dene."
   }
 }

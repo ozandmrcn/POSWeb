@@ -52,7 +52,8 @@ export async function openMobileMenuIfNeeded(page: Page): Promise<void> {
 const MOCK_ORIGIN = `http://localhost:${process.env.MOCK_BACKEND_PORT ?? 3199}`;
 const WEB_ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3001}`;
 const DEMO_PASSWORD = "Demo!2345";
-type FloorRole = "owner" | "cashier" | "waiter" | "areas" | "nolink";
+type FloorRole =
+  "owner" | "cashier" | "waiter" | "areas" | "nolink" | "manager";
 
 const floorEmail = (role: FloorRole, key: string) =>
   `floor.${role}.${key}@demo.cafe`;

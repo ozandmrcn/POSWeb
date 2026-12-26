@@ -52,7 +52,11 @@ for (const locale of ["en", "tr"] as const)
 
     // Turkish dates are day first whatever language the browser itself uses.
     if (locale === "tr") {
-      const from = page.getByLabel("Başlangıç", { exact: true });
+      // By role: a hidden date field of another screen carries the same label.
+      const from = page.getByRole("textbox", {
+        name: "Başlangıç",
+        exact: true,
+      });
       await from.pressSequentially("01022026");
       await expect(from).toHaveValue("01.02.2026");
       await expect(rows).toHaveCount(1);

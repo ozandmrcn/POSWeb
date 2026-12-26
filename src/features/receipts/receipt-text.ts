@@ -25,6 +25,7 @@ export function receiptText(
     card: string;
     mealVoucher: string;
     other: string;
+    online?: string;
     nonFiscal: string;
   },
 ): string {
@@ -46,6 +47,7 @@ export function receiptText(
     if (value === "CASH") return labels.cash;
     if (value === "CARD") return labels.card;
     if (value === "MEAL_VOUCHER") return labels.mealVoucher;
+    if ((value as string) === "ONLINE") return labels.online ?? labels.other;
     return labels.other;
   };
   const line = (item: NonNullable<Receipt["snapshot"]["lines"]>[number]) => {

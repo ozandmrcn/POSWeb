@@ -95,10 +95,14 @@ test("reports history renders English heading and content", async ({
   ).toBeVisible();
   await expect(page.getByText("Chronological history")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Closed", exact: true }),
+    page
+      .getByRole("group", { name: "Bill status" })
+      .getByRole("button", { name: "Closed", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Cancelled", exact: true }),
+    page
+      .getByRole("group", { name: "Bill status" })
+      .getByRole("button", { name: "Cancelled", exact: true }),
   ).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

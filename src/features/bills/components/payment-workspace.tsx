@@ -66,6 +66,7 @@ import { settleErrorKey } from "../settle-error";
 import { DiscountDialog, discountErrorKey } from "./discount-dialog";
 import { PaymentKeypad } from "./payment-keypad";
 import { PaymentMethodIcon, PaymentMethodTiles } from "./payment-method-tiles";
+import { TipEntry, TipSummary } from "./tip-panel";
 
 const columnClassName =
   "flex min-h-0 min-w-0 flex-col gap-3 rounded-3xl border bg-card p-3";
@@ -106,6 +107,7 @@ export function PaymentWorkspace({
   const [result, setResult] = useState<SettleBillResult | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [discountOpen, setDiscountOpen] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
 
   // Closing removes the bill from the list before the closing screen shows.
   const bill = target.bill ?? settle.variables?.bill ?? null;
@@ -398,6 +400,12 @@ export function PaymentWorkspace({
                   {money(bill.totalKurus)}
                 </span>
               </div>
+              <TipSummary
+                bill={bill}
+                businessId={businessId}
+                money={money}
+                disabled={saving}
+              />
               <ul className="pos-os-scrollbar grid min-h-0 content-start gap-2 md:min-h-12 md:flex-1 md:overflow-y-auto">
                 {bill.discounts.map((discount) => (
                   <li
@@ -537,12 +545,39 @@ export function PaymentWorkspace({
               aria-label={t("methods")}
               className={cn(columnClassName, "lg:content-start")}
             >
-              <h2 className="text-lg font-semibold">{t("methods")}</h2>
-              <PaymentMethodTiles
-                disabled={saving || left === 0}
-                onSelect={pay}
-                className="lg:auto-rows-[7rem]"
-              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold">{t("methods")}</h2>
+                {!tipOpen && bill && bill.status === "OPEN" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    className="min-h-12"
+                    onClick={() => {
+                      setTipOpen(true);
+                      setError(null);
+                    }}
+                  >
+                    <Plus aria-hidden="true" className="size-4" />
+                    {t("addTip")}
+                  </Button>
+                )}
+              </div>
+              {tipOpen ? (
+                <TipEntry
+                  bill={bill}
+                  businessId={businessId}
+                  money={money}
+                  disabled={saving}
+                  onClose={() => setTipOpen(false)}
+                />
+              ) : (
+                <PaymentMethodTiles
+                  disabled={saving || left === 0}
+                  onSelect={pay}
+                  className="lg:auto-rows-[7rem]"
+                />
+              )}
             </section>
           </div>
         </div>

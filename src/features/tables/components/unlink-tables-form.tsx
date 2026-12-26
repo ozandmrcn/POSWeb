@@ -56,6 +56,9 @@ export function UnlinkTablesForm({
     groupVersion: group.version,
     billVersion: bill?.version ?? null,
     keepTableId,
+    // Once unlinking starts or finishes, the group is being dissolved; do not
+    // refetch its preview or flash a 404 error while invalidation settles.
+    enabled: !unlink.isPending && !unlink.isSuccess,
   });
 
   const nameOf = (id: string) => tableNames.get(id) ?? t("unknownTable");
@@ -125,7 +128,7 @@ export function UnlinkTablesForm({
         error !== null && <Banner variant="error" title={messageOf(error)} />
       )}
 
-      {preview.isError ? (
+      {preview.isError && !unlink.isSuccess ? (
         <Banner variant="error" title={messageOf(preview.error)}>
           <Button
             type="button"

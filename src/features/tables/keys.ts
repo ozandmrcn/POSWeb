@@ -24,6 +24,7 @@ export interface TableActivityParams {
   from?: string;
   to?: string;
   tableId?: string;
+  actorUserId?: string;
   limit?: number;
 }
 
@@ -73,6 +74,7 @@ export const tableKeys = {
       params.from ?? null,
       params.to ?? null,
       params.tableId ?? null,
+      params.actorUserId ?? null,
       params.limit ?? null,
     ] as const,
   unlinkPreview: (businessId: string | null, params: UnlinkPreviewParams) =>
@@ -94,4 +96,6 @@ export const tableKeys = {
     [...tableKeys.all(businessId), "update"] as const,
   delete: (businessId: string | null) =>
     [...tableKeys.all(businessId), "delete"] as const,
+  reorder: (businessId: string | null) =>
+    [...tableKeys.all(businessId), "reorder"] as const,
 };

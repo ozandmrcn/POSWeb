@@ -15,7 +15,7 @@
 "use client";
 
 import { useTranslations, useLocale } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Banner } from "@/components/banner";
 import { DateInput } from "@/components/date-input";
 import { Money } from "@/components/money";
@@ -109,7 +109,12 @@ function ReportBarChart({
   );
 }
 
-export function ReportsPageContent() {
+export function ReportsPageContent({
+  overview,
+}: {
+  /** The live overview, shown above the report workspace. */
+  overview?: ReactNode;
+} = {}) {
   const t = useTranslations("ReportsPage");
   const locale = useLocale();
   const [view, setView] = useState<ReportView>("daily");
@@ -160,6 +165,7 @@ export function ReportsPageContent() {
       [t("csv.date"), formatCalendarDate(dailyData.date, locale)],
       [t("csv.currency"), dailyData.currency],
       [t("csv.totalRevenueKurus"), dailyData.totalKurus],
+      [t("csv.totalTipKurus"), dailyData.tipTotalKurus ?? 0],
       [t("csv.billsClosed"), dailyData.billCount],
       [],
       [t("csv.billType"), t("csv.count")],
@@ -189,18 +195,21 @@ export function ReportsPageContent() {
       [t("csv.billsClosed"), rangeData.grandBillCount],
       [t("csv.totalVatKurus"), rangeData.totalVatKurus],
       [t("csv.totalDiscountKurus"), rangeData.totalDiscountKurus],
+      [t("csv.totalTipKurus"), rangeData.tipTotalKurus ?? 0],
       [],
       [
         t("csv.paymentMethod"),
         t("csv.totalKurus"),
         t("csv.vatKurus"),
         t("csv.discountKurus"),
+        t("csv.tipKurus"),
       ],
       ...rangeData.paymentMethodTotals.map((paymentMethod) => [
         t(`paymentMethods.${paymentMethod.method.toLowerCase()}`),
         paymentMethod.totalKurus,
         paymentMethod.vatKurus,
         paymentMethod.discountKurus,
+        paymentMethod.tipTotalKurus ?? 0,
       ]),
       [],
       [t("csv.billType"), t("csv.count")],
@@ -252,6 +261,8 @@ export function ReportsPageContent() {
           </p>
         </div>
       </header>
+
+      {overview}
 
       {/* View selector */}
       <div
@@ -403,6 +414,20 @@ export function ReportsPageContent() {
                         : formatMoney(0, currency, locale)}
                     </p>
                   </article>
+                  {dailyData.tipTotalKurus !== undefined && (
+                    <article className="rounded-2xl border bg-secondary/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                        {t("totalTips")}
+                      </p>
+                      <p className="mt-2 text-2xl font-semibold whitespace-nowrap">
+                        <Money
+                          amountKurus={dailyData.tipTotalKurus}
+                          currency={currency}
+                          locale={locale}
+                        />
+                      </p>
+                    </article>
+                  )}
                 </div>
 
                 {/* Bill type breakdown */}
@@ -652,6 +677,20 @@ export function ReportsPageContent() {
                       />
                     </p>
                   </article>
+                  {rangeData.tipTotalKurus !== undefined && (
+                    <article className="rounded-2xl border bg-secondary/70 p-4">
+                      <p className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
+                        {t("totalTips")}
+                      </p>
+                      <p className="mt-2 text-2xl font-semibold whitespace-nowrap">
+                        <Money
+                          amountKurus={rangeData.tipTotalKurus}
+                          currency={currency}
+                          locale={locale}
+                        />
+                      </p>
+                    </article>
+                  )}
                 </div>
 
                 {/* Payment methods */}
@@ -669,12 +708,23 @@ export function ReportsPageContent() {
                           <span className="min-w-0 truncate text-base">
                             {t(`paymentMethods.${pm.method.toLowerCase()}`)}
                           </span>
-                          <span className="shrink-0 text-base font-semibold whitespace-nowrap">
+                          <span className="shrink-0 text-right text-base font-semibold whitespace-nowrap">
                             <Money
                               amountKurus={pm.totalKurus}
                               currency={currency}
                               locale={locale}
                             />
+                            {Boolean(pm.tipTotalKurus) && (
+                              <span className="block text-sm font-normal text-muted-foreground">
+                                {t("tipOfMethod", {
+                                  amount: formatMoney(
+                                    pm.tipTotalKurus!,
+                                    currency,
+                                    locale,
+                                  ),
+                                })}
+                              </span>
+                            )}
                           </span>
                         </div>
                       ))

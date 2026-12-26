@@ -593,7 +593,7 @@ describe("TablesPageContent table cards", () => {
     },
   );
 
-  it("shows linked tables first, in one card with one total", async () => {
+  it("shows linked tables in their saved place, in one card with one total", async () => {
     const group = { id: "g1", version: 1, tableIds: ["table-1", "table-20"] };
     const row = (id: string, name: string, linked: boolean) => ({
       id,
@@ -618,8 +618,10 @@ describe("TablesPageContent table cards", () => {
     const { container } = renderPage();
     const cards = container.querySelectorAll<HTMLElement>("article");
     expect(cards).toHaveLength(2);
-    const card = within(cards[0]!);
-    expect(cards[0]!.textContent!.match(/30\.00/g)).toHaveLength(1);
+    // Table 2 comes before the group in the API order, so it stays in front.
+    expect(cards[0]!.querySelector("h3")!.textContent).toBe("Table 2");
+    const card = within(cards[1]!);
+    expect(cards[1]!.textContent!.match(/30\.00/g)).toHaveLength(1);
     const names = card.getByRole("button", { name: "Table 1 + Table 20" });
     expect(names.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(names);
@@ -692,5 +694,208 @@ describe("TablesPageContent table cards", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: "Edit table" }));
     expect(await screen.findByDisplayValue("Table 2")).toBeTruthy();
+  });
+});
+
+/* A tile is moved from its handle: by dragging, or with the arrow keys. */
+const press = (name: string, key: string) =>
+  fireEvent.keyDown(screen.getByRole("button", { name: `Drag ${name}` }), {
+    key,
+  });
+
+describe("TablesPageContent reorder mode (Web PLAN 21.2)", () => {
+  const reorderTable = (
+    id: string,
+    group?: { id: string; tableIds: string[] },
+  ) => ({
+    id,
+    name:
+      id === "table-1" ? "Table 1" : id === "table-2" ? "Table 2" : "Table 3",
+    seats: 2,
+    isActive: true,
+    sortOrder: Number(id.slice(-1)) - 1,
+    createdAt: "2026-01-01T10:00:00.000Z",
+    updatedAt: "2026-01-01T10:00:00.000Z",
+    ...(group ? { group } : {}),
+  });
+
+  it("saves the full ordered list, expanding a linked group", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          reorderTable("table-1"),
+          reorderTable("table-2", {
+            id: "group-1",
+            tableIds: ["table-2", "table-3"],
+          }),
+          // Every member of a linked group carries the group.
+          reorderTable("table-3", {
+            id: "group-1",
+            tableIds: ["table-2", "table-3"],
+          }),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+    let payload: { tableIds?: string[] } | undefined;
+    server.use(
+      http.put(`${API_BASE}/v1/tables/order`, async ({ request }) => {
+        payload = (await request.json()) as { tableIds?: string[] };
+        return HttpResponse.json({
+          data: (payload?.tableIds ?? []).map((id, index) => ({
+            id,
+            name: id,
+            seats: 2,
+            isActive: true,
+            sortOrder: index,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          })),
+        });
+      }),
+    );
+
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
+    press("Table 1", "ArrowRight");
+    fireEvent.click(screen.getByRole("button", { name: "Save order" }));
+
+    await waitFor(() =>
+      expect(payload?.tableIds).toEqual(["table-2", "table-3", "table-1"]),
+    );
+    expect(screen.queryByRole("button", { name: "Save order" })).toBeNull();
+  });
+
+  it("cancels back to the API order and keeps the full list on save", async () => {
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          reorderTable("table-1"),
+          reorderTable("table-2"),
+          reorderTable("table-3"),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+    const payloads: string[][] = [];
+    server.use(
+      http.put(`${API_BASE}/v1/tables/order`, async ({ request }) => {
+        const body = (await request.json()) as { tableIds?: string[] };
+        payloads.push(body.tableIds ?? []);
+        return HttpResponse.json({
+          data: (body.tableIds ?? []).map((id, index) => ({
+            id,
+            name: id,
+            seats: 2,
+            isActive: true,
+            sortOrder: index,
+            createdAt: "2026-01-01T10:00:00.000Z",
+            updatedAt: "2026-01-01T10:00:00.000Z",
+          })),
+        });
+      }),
+    );
+
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
+    press("Table 1", "ArrowRight");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(payloads).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit order" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save order" }));
+    await waitFor(() =>
+      expect(payloads).toEqual([["table-1", "table-2", "table-3"]]),
+    );
+  });
+
+  const threeTables = () =>
+    mockUseListTables.mockReturnValue({
+      data: {
+        data: [
+          reorderTable("table-1"),
+          reorderTable("table-2"),
+          reorderTable("table-3"),
+        ],
+        meta: { nextCursor: null, hasMore: false },
+      },
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      dataUpdatedAt: Date.now(),
+      refetch: vi.fn(),
+    });
+
+  const tileNames = () =>
+    [...document.querySelectorAll("[data-tile-name]")].map(
+      (node) => node.textContent,
+    );
+
+  it("leaves only moving, saving and cancelling in reorder mode", async () => {
+    threeTables();
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
+    expect(screen.queryByRole("button", { name: "Add table" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /options/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Table 1,/ })).toBeNull();
+    expect(screen.getByRole("status").textContent).toContain(
+      "You are in edit mode",
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "Drag Table 2" })
+        .getAttribute("aria-keyshortcuts"),
+    ).toBe("ArrowUp ArrowDown ArrowLeft ArrowRight");
+    // The first tile has no place before it.
+    press("Table 1", "ArrowLeft");
+    expect(tileNames()).toEqual(["Table 1", "Table 2", "Table 3"]);
+  });
+
+  it("starts again from the server list after a conflict", async () => {
+    threeTables();
+    server.use(
+      http.put(`${API_BASE}/v1/tables/order`, () =>
+        HttpResponse.json(
+          { error: { code: "CONFLICT", message: "The table order changed." } },
+          { status: 409 },
+        ),
+      ),
+    );
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Edit order" }));
+    press("Table 1", "ArrowRight");
+    expect(tileNames()).toEqual(["Table 2", "Table 1", "Table 3"]);
+    fireEvent.click(screen.getByRole("button", { name: "Save order" }));
+
+    expect(await screen.findByText(/changed on another device/)).toBeTruthy();
+    expect(tileNames()).toEqual(["Table 1", "Table 2", "Table 3"]);
+  });
+
+  it("offers ordering with TABLES_REORDER alone", async () => {
+    threeTables();
+    const me = mockUseMe();
+    mockUseMe.mockReturnValue({
+      ...me,
+      data: {
+        ...me.data,
+        userRole: "CASHIER",
+        permissions: ["TABLES_READ", "TABLES_REORDER"],
+      },
+    });
+    renderPage();
+    expect(
+      await screen.findByRole("button", { name: "Edit order" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add table" })).toBeNull();
   });
 });

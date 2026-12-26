@@ -16,7 +16,7 @@
  * so a UI that leaks raw backend text fails loudly.
  */
 import { createServer } from "node:http";
-import { createFloor, permissionsOf } from "./mock-floor.mjs";
+import { createFloor, permissionsOf, ROLE_PERMISSIONS } from "./mock-floor.mjs";
 
 /** A UUIDv7 like the backend's line ids: the web reads the time from it. */
 function timeOrderedId(number) {
@@ -26,6 +26,48 @@ function timeOrderedId(number) {
 
 const port = Number(process.env.MOCK_BACKEND_PORT ?? 3199);
 
+const roles = new Map();
+const BUILTIN_ROLES = [
+  {
+    id: "role-owner",
+    name: "Owner",
+    isBuiltin: true,
+    permissions: null,
+    enforceWorkingHours: false,
+  },
+  {
+    id: "role-cashier",
+    name: "Cashier",
+    isBuiltin: true,
+    permissions: null,
+    enforceWorkingHours: false,
+  },
+  {
+    id: "role-waiter",
+    name: "Waiter",
+    isBuiltin: true,
+    permissions: null,
+    enforceWorkingHours: false,
+  },
+];
+function customRoleBody(role) {
+  return {
+    id: role.id,
+    name: role.name,
+    templateRole: role.templateRole ?? "CASHIER",
+    permissions: role.permissions,
+    enforceWorkingHours: role.enforceWorkingHours,
+    memberCount: 0,
+    pendingInviteCount: 0,
+  };
+}
+function seedRoles(businessId) {
+  if (roles.has(businessId)) return;
+  roles.set(businessId, new Map());
+  for (const r of BUILTIN_ROLES) {
+    roles.get(businessId).set(r.id, { ...r, businessId });
+  }
+}
 const users = new Map();
 const sessions = new Map();
 const accessIndex = new Map();
@@ -80,6 +122,7 @@ const e2eBills = new Map([
       billType: "DINE_IN",
       status: "CLOSED",
       paymentMethod: "CASH",
+      openedByUserId: "u-1",
       currency: "TRY",
       version: 2,
       items: [
@@ -155,6 +198,7 @@ const e2eBills = new Map([
       billType: "TAKEAWAY",
       status: "CLOSED",
       paymentMethod: "CARD",
+      openedByUserId: "u-1",
       currency: "TRY",
       version: 1,
       items: [
@@ -255,6 +299,31 @@ const e2eBills = new Map([
     },
   ],
 ]);
+// Web PLAN 25.3: enough closed bills to exercise the 20-row history page
+// and the "Load more" append. Built from the seeded closed bill so every
+// field the UI reads is present; dates sit outside the 2026-06 range used
+// by the from/to filter test.
+for (let index = 0; index < 30; index += 1) {
+  const id = `bill-e2e-paged-${index + 1}`;
+  if (e2eBills.has(id)) continue;
+  const total = 50000 + index * 1000;
+  e2eBills.set(id, {
+    ...e2eBills.get("bill-e2e-closed-1"),
+    id,
+    tableId: index % 2 === 0 ? "table-1" : "table-2",
+    subtotalKurus: total,
+    totalKurus: total,
+    paidTotalKurus: total,
+    changeDueKurus: 0,
+    remainingTotalKurus: 0,
+    discountTotalKurus: 0,
+    openedAt: "2025-03-01T10:00:00.000Z",
+    closedAt: new Date(
+      Date.UTC(2025, 2, 1, 12, 0, 0) + index * 3600_000,
+    ).toISOString(),
+    version: 1,
+  });
+}
 const e2eInvoiceRequests = new Map();
 const e2eReceipts = new Map([
   [
@@ -1045,6 +1114,16 @@ const server = createServer(async (request, response) => {
           vatTotalKurus: 273,
         },
       ],
+      minuteBuckets: [
+        { hour: 6, minute: 5, totalKurus: 1200, billCount: 1 },
+        { hour: 7, minute: 14, totalKurus: 4500, billCount: 2 },
+        { hour: 8, minute: 30, totalKurus: 9800, billCount: 3 },
+        { hour: 9, minute: 12, totalKurus: 15000, billCount: 4 },
+        { hour: 10, minute: 7, totalKurus: 22000, billCount: 5 },
+        { hour: 11, minute: 45, totalKurus: 31000, billCount: 6 },
+        { hour: 12, minute: 20, totalKurus: 45000, billCount: 7 },
+        { hour: 12, minute: 58, totalKurus: 26000, billCount: 4 },
+      ],
       tableOccupancy: {
         totalTables: 8,
         occupiedTables: 3,
@@ -1075,6 +1154,85 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Web PLAN 26.3: custom roles (test-only mock support).
+  if (path === "/v1/roles" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    sendJson(response, 200, {
+      builtInRoles: ["MANAGER", "CASHIER", "WAITER"].map((role) => ({
+        role,
+        permissions: ROLE_PERMISSIONS[role] ?? [],
+        enforceWorkingHours: false,
+        isCustomized: false,
+      })),
+      customRoles: [...roles.get(bid).values()]
+        .filter((r) => !r.isBuiltin)
+        .map((r) => customRoleBody(r)),
+    });
+    return;
+  }
+  if (path === "/v1/roles" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const role = {
+      id: `role-custom-${Date.now()}`,
+      businessId: bid,
+      name: body.name,
+      isBuiltin: false,
+      templateRole: body.templateRole ?? "CASHIER",
+      permissions: body.permissions ?? [],
+      enforceWorkingHours: body.enforceWorkingHours ?? false,
+    };
+    roles.get(bid).set(role.id, role);
+    sendJson(response, 201, customRoleBody(role));
+    return;
+  }
+  const roleMatch = path.match(/^\/v1\/roles\/([^/]+)$/);
+  if (roleMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const r = roles.get(bid)?.get(roleMatch[1]);
+    if (!r) {
+      sendError(response, 404, "NOT_FOUND", "Role not found.");
+      return;
+    }
+    const body = await readJson(request);
+    if (typeof body.name === "string") r.name = body.name;
+    if (Array.isArray(body.permissions)) r.permissions = body.permissions;
+    if (typeof body.enforceWorkingHours === "boolean")
+      r.enforceWorkingHours = body.enforceWorkingHours;
+    sendJson(response, 200, customRoleBody(r));
+    return;
+  }
+  if (roleMatch && request.method === "DELETE") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bid = auth.user.businessId;
+    seedRoles(bid);
+    const r = roles.get(bid)?.get(roleMatch[1]);
+    if (!r) {
+      sendError(response, 404, "NOT_FOUND", "Role not found.");
+      return;
+    }
+    const inUse = [...users.values()].some(
+      (u) => u.businessId === bid && u.customRoleId === roleMatch[1],
+    );
+    if (inUse) {
+      sendError(response, 409, "CONFLICT", "Role in use.");
+      return;
+    }
+    roles.get(bid).delete(roleMatch[1]);
+    sendJson(response, 200, { deleted: true });
+    return;
+  }
+
   if (path === "/v1/staff-members" && request.method === "GET") {
     const auth = requireAuth(request, response);
     if (!auth) return;
@@ -1086,6 +1244,7 @@ const server = createServer(async (request, response) => {
           name: user.name,
           email: user.email,
           role: user.userRole,
+          customRoleId: user.customRoleId ?? null,
           isActive: true,
           createdAt: "2026-01-01T10:00:00.000Z",
         })),
@@ -1506,6 +1665,7 @@ const server = createServer(async (request, response) => {
     staffInvites.set(code, {
       id: inviteId,
       role: body.role,
+      customRoleId: body.customRoleId ?? null,
       businessId: auth.user.businessId,
       businessName: auth.user.businessName,
       businessStatus: auth.user.businessStatus,
@@ -1517,6 +1677,7 @@ const server = createServer(async (request, response) => {
       id: inviteId,
       code,
       role: body.role,
+      customRoleId: body.customRoleId ?? null,
       expiresAt,
     });
     return;
@@ -1562,6 +1723,12 @@ const server = createServer(async (request, response) => {
     auth.user.businessId = invite.businessId;
     auth.user.businessName = invite.businessName;
     auth.user.businessStatus = invite.businessStatus;
+    const role = invite.customRoleId
+      ? roles.get(invite.businessId)?.get(invite.customRoleId)
+      : undefined;
+    auth.user.customRoleId = invite.customRoleId ?? null;
+    auth.user.customPermissions =
+      role && !role.isBuiltin ? role.permissions : undefined;
     sendJson(response, 201, {
       businessId: invite.businessId,
       businessName: invite.businessName,
@@ -1600,6 +1767,12 @@ const server = createServer(async (request, response) => {
     user.businessId = invite.businessId;
     user.businessName = invite.businessName;
     user.businessStatus = invite.businessStatus;
+    const role = invite.customRoleId
+      ? roles.get(invite.businessId)?.get(invite.customRoleId)
+      : undefined;
+    user.customRoleId = invite.customRoleId ?? null;
+    user.customPermissions =
+      role && !role.isBuiltin ? role.permissions : undefined;
     users.set(email, user);
     sendJson(response, 201, {
       id: user.id,
@@ -1639,6 +1812,47 @@ const server = createServer(async (request, response) => {
       return;
     }
     sendJson(response, 200, table);
+    return;
+  }
+
+  if (path === "/v1/work-sessions/settings") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, { timeTrackingEnabled: false });
+    return;
+  }
+
+  // Stored notifications (Phase 30): the shared mock starts with none.
+  if (path.startsWith("/v1/notifications")) {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      data: [],
+      meta: { nextCursor: null, hasMore: false },
+      unreadCount: 0,
+    });
+    return;
+  }
+
+  // Order approval (Phase 29) and the work counter (Phases 36 and 37): both
+  // off by default, so the other specs keep their behavior.
+  if (path === "/v1/order-settings") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, { autoAcceptOrders: true, updatedAt: null });
+    return;
+  }
+
+  if (path === "/v1/work-sessions/me" && request.method === "GET") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    sendJson(response, 200, {
+      timeTrackingEnabled: false,
+      outsideWorkingHours: false,
+      shiftNotStarted: false,
+      current: null,
+      totals: { todaySeconds: 0, weekSeconds: 0, monthSeconds: 0 },
+    });
     return;
   }
 
@@ -1855,16 +2069,99 @@ const server = createServer(async (request, response) => {
     if (!auth) return;
     const status = url.searchParams.get("status");
     const tableId = url.searchParams.get("tableId");
-    const data = [...e2eBills.values()].filter(
-      (bill) =>
-        !floor.owns(bill) &&
-        (!status || bill.status === status) &&
-        (!tableId || bill.tableId === tableId),
-    );
+    const paymentMethod = url.searchParams.get("paymentMethod");
+    const billType = url.searchParams.get("billType");
+    const actorUserId = url.searchParams.get("actorUserId");
+    const sort =
+      url.searchParams.get("sort") === "oldest" ? "oldest" : "newest";
+    const dateField =
+      url.searchParams.get("dateField") === "openedAt"
+        ? "openedAt"
+        : "closedAt";
+    const from = url.searchParams.get("from");
+    const to = url.searchParams.get("to");
+    const data = [...e2eBills.values()]
+      .filter((bill) => !floor.owns(bill))
+      .filter((bill) => !status || bill.status === status)
+      .filter((bill) => !tableId || bill.tableId === tableId)
+      .filter((bill) => !paymentMethod || bill.paymentMethod === paymentMethod)
+      .filter((bill) => !billType || bill.billType === billType)
+      .filter((bill) => !actorUserId || bill.openedByUserId === actorUserId)
+      .filter((bill) => {
+        // Without a range, an open bill (no closing time) is listed too.
+        if (!from && !to) return true;
+        const value = bill[dateField];
+        if (!value) return false;
+        // The client sends instants, like the real backend takes them.
+        const at = Date.parse(value);
+        return (
+          (!from || at >= Date.parse(from)) && (!to || at <= Date.parse(to))
+        );
+      })
+      .sort((a, b) => {
+        const left = a[dateField] ?? a.openedAt ?? "";
+        const right = b[dateField] ?? b.openedAt ?? "";
+        return sort === "oldest"
+          ? left.localeCompare(right)
+          : right.localeCompare(left);
+      })
+      .map((bill) =>
+        bill.status === "OPEN" && !bill.orderPhase
+          ? { ...bill, orderPhase: "OPEN_ORDER", orderPhaseUpdatedAt: null }
+          : bill,
+      );
+    const requestedLimit = Number(url.searchParams.get("limit") ?? 20);
+    const limit =
+      Number.isFinite(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, 100)
+        : 20;
+    const offset = Number(url.searchParams.get("cursor") ?? 0) || 0;
+    const page = data.slice(offset, offset + limit);
     sendJson(response, 200, {
-      data,
-      meta: { nextCursor: null, hasMore: false },
+      data: page,
+      meta: {
+        nextCursor:
+          offset + page.length < data.length
+            ? String(offset + page.length)
+            : null,
+        hasMore: offset + page.length < data.length,
+      },
     });
+    return;
+  }
+
+  const orderPhaseMatch = path.match(/^\/v1\/bills\/([^/]+)\/order-phase$/);
+  if (orderPhaseMatch && request.method === "PATCH") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const bill = e2eBills.get(orderPhaseMatch[1]);
+    if (!bill) {
+      sendError(response, 404, "NOT_FOUND", "Bill not found.");
+      return;
+    }
+    if (bill.status !== "OPEN") {
+      sendError(response, 409, "BILL_NOT_OPEN", "Bill is not open.");
+      return;
+    }
+    const body = await readJson(request);
+    const orderPhase = body.orderPhase;
+    if (!["OPEN_ORDER", "PREPARING", "READY", "SERVED"].includes(orderPhase)) {
+      sendError(response, 400, "INVALID_ORDER_PHASE", "Invalid order phase.");
+      return;
+    }
+    if (staleVersion(request, bill)) {
+      sendError(response, 409, "VERSION_CONFLICT", "The bill has changed.");
+      return;
+    }
+    const updated = {
+      ...bill,
+      orderPhase,
+      orderPhaseUpdatedAt: new Date().toISOString(),
+      version: bill.version + 1,
+    };
+    e2eBills.set(updated.id, updated);
+    broadcastBillUpdated(auth.user.businessId, updated, null);
+    sendJson(response, 200, updated);
     return;
   }
 
@@ -2010,6 +2307,8 @@ const server = createServer(async (request, response) => {
       vatBreakdown: [],
       openedAt: new Date().toISOString(),
       openDurationSeconds: 0,
+      orderPhase: "OPEN_ORDER",
+      orderPhaseUpdatedAt: null,
       openedByUserId: auth.user.id,
       openedByUserName: auth.user.displayName ?? auth.user.name ?? "Demo Owner",
       closedAt: null,
@@ -3024,6 +3323,72 @@ const server = createServer(async (request, response) => {
       return;
     }
     sendJson(response, 200, found);
+    return;
+  }
+
+  // Share-code endpoints (Web PLAN 27): export returns a code with the kind
+  // prefix, preview validates the prefix and item count, import applies it.
+  if (path === "/v1/share-codes/export" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const kind = String(body.kind ?? "tables");
+    sendJson(response, 201, {
+      code: `${kind}-v1-EXPORT`,
+      kind,
+      itemCount: 2,
+    });
+    return;
+  }
+
+  if (path === "/v1/share-codes/preview" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const code = String(body.code ?? "");
+    const expectedKind = String(body.expectedKind ?? "tables");
+    if (!code.startsWith(`${expectedKind}-`)) {
+      sendError(
+        response,
+        400,
+        "SHARE_CODE_KIND_MISMATCH",
+        "The code kind does not match.",
+      );
+      return;
+    }
+    sendJson(response, 200, {
+      kind: expectedKind,
+      items: [
+        { name: "Table 1", action: "CREATE" },
+        { name: "Table 2", action: "CREATE" },
+      ],
+    });
+    return;
+  }
+
+  if (path === "/v1/share-codes/import" && request.method === "POST") {
+    const auth = requireAuth(request, response);
+    if (!auth) return;
+    const body = await readJson(request);
+    const code = String(body.code ?? "");
+    const expectedKind = String(body.expectedKind ?? "tables");
+    if (!code.startsWith(`${expectedKind}-`)) {
+      sendError(
+        response,
+        400,
+        "SHARE_CODE_KIND_MISMATCH",
+        "The code kind does not match.",
+      );
+      return;
+    }
+    sequence += 1;
+    sendJson(response, 201, {
+      kind: expectedKind,
+      createdCount: 2,
+      skippedCount: 0,
+      createdParentsCount: 0,
+      items: [],
+    });
     return;
   }
 

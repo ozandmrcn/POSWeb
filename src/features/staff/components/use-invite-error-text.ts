@@ -18,6 +18,12 @@ export function useInviteErrorText() {
       if (error.code === "INVALID_INVITE") {
         return t("inviteUnusable");
       }
+      if (error.code === "PHONE_REQUIRED") {
+        return t("phoneRequired");
+      }
+      if (error.code === "INVALID_PHONE") {
+        return t("phoneInvalid");
+      }
       if (error.code === "ALREADY_MEMBER") {
         return t("alreadyMember");
       }
