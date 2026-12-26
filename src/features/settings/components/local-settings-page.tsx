@@ -58,6 +58,7 @@ import {
   useDragReorder,
 } from "@/components/use-drag-reorder";
 import { GuestOrderingSettings } from "@/features/customer-orders/components/guest-ordering-settings";
+import { GooglePasswordHint } from "@/features/auth/components/google-password-hint";
 import { PushSetting } from "@/features/push/push-setting";
 import { OrderApprovalSetting } from "@/features/orders/components/order-approval-setting";
 import { WorkSetting } from "@/features/work/components/work-setting";
@@ -345,6 +346,8 @@ export function LocalSettingsPage() {
       <GuestOrderingSettings />
 
       <PushSetting />
+
+      <GooglePasswordHint />
 
       <Button
         type="button"

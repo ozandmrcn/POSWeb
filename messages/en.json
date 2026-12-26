@@ -1073,6 +1073,16 @@
       "openDashboard": "Open dashboard",
       "signOut": "Sign out",
       "signingOut": "Signing out…"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "linkBody": "An account with this email already exists. Enter its password once to connect Google.",
+      "link": "Connect and sign in",
+      "popupBlocked": "The browser blocked the Google window. Allow it and try again.",
+      "rejected": "Google sign-in was not accepted. Try again.",
+      "unavailable": "Google sign-in is not available right now.",
+      "noPassword": "You sign in with Google and have no password.",
+      "addPassword": "Set a password"
     }
   },
   "ComponentsPage": {

@@ -28,6 +28,7 @@ import {
   type RegisterValues,
 } from "../schemas";
 import { AuthPasswordField, AuthTextField } from "./form-fields";
+import { GoogleSignIn } from "./google-sign-in";
 import { useAuthErrorText } from "./use-auth-error-text";
 
 export function RegisterForm() {
@@ -110,47 +111,50 @@ export function RegisterForm() {
   });
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      className="flex min-w-0 flex-col gap-5"
-    >
-      {formError && <Banner variant="error" title={formError} />}
-      <AuthTextField
-        label={t("name")}
-        error={errors.name?.message}
-        type="text"
-        autoComplete="name"
-        disabled={pending}
-        inputProps={register("name")}
-      />
-      <AuthTextField
-        label={tCommon("email")}
-        error={errors.email?.message}
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        disabled={pending}
-        inputProps={register("email")}
-      />
-      <AuthPasswordField
-        label={tCommon("password")}
-        error={errors.password?.message}
-        hint={t("passwordHint", { min: PASSWORD_MIN_LENGTH })}
-        autoComplete="new-password"
-        disabled={pending}
-        showLabel={tCommon("showPassword")}
-        hideLabel={tCommon("hidePassword")}
-        inputProps={register("password")}
-      />
-      <Button
-        type="submit"
-        size="lg"
-        disabled={pending}
-        className="w-full sm:w-auto"
+    <div className="flex min-w-0 flex-col gap-5">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="flex min-w-0 flex-col gap-5"
       >
-        {pending ? t("submitting") : t("submit")}
-      </Button>
+        {formError && <Banner variant="error" title={formError} />}
+        <AuthTextField
+          label={t("name")}
+          error={errors.name?.message}
+          type="text"
+          autoComplete="name"
+          disabled={pending}
+          inputProps={register("name")}
+        />
+        <AuthTextField
+          label={tCommon("email")}
+          error={errors.email?.message}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          disabled={pending}
+          inputProps={register("email")}
+        />
+        <AuthPasswordField
+          label={tCommon("password")}
+          error={errors.password?.message}
+          hint={t("passwordHint", { min: PASSWORD_MIN_LENGTH })}
+          autoComplete="new-password"
+          disabled={pending}
+          showLabel={tCommon("showPassword")}
+          hideLabel={tCommon("hidePassword")}
+          inputProps={register("password")}
+        />
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending}
+          className="w-full sm:w-auto"
+        >
+          {pending ? t("submitting") : t("submit")}
+        </Button>
+      </form>
+      <GoogleSignIn onAuthenticated={() => router.push("/signed-in")} />
       <p className="text-base text-muted-foreground">
         {t("hasAccount")}{" "}
         <Link
@@ -160,6 +164,6 @@ export function RegisterForm() {
           {t("loginLink")}
         </Link>
       </p>
-    </form>
+    </div>
   );
 }

@@ -69,6 +69,7 @@ export type ApiErrorCode =
   | "ONLINE_PAYMENTS_DISABLED"
   | "ORDER_NOT_PAYABLE"
   | "ONLINE_PAYMENT_LOCKED"
+  | "GOOGLE_LINK_REQUIRED"
   | "PAYOUT_EXCEEDS_PAYABLE"
   | "REFUND_EXCEEDS_PAYMENT"
   | "GOOGLE_LINK_REQUIRED"
@@ -192,7 +193,10 @@ export type AdminLoginResponse = Omit<AdminAuthTokens, "refreshToken">;
 export type RefreshRequest = Schemas["RefreshRequestDto"];
 export type LogoutRequest = Schemas["LogoutRequestDto"];
 export type SwitchBusinessRequest = Schemas["SwitchBusinessRequestDto"];
-export type MeResponse = WithAllPermissions<Schemas["MeResponseDto"]>;
+export type MeResponse = WithAllPermissions<Schemas["MeResponseDto"]> & {
+  /** False for an account made with Google (backend Phase 34). */
+  hasPassword?: boolean;
+};
 export type ChangePasswordRequest = Schemas["ChangePasswordRequestDto"];
 export type ForgotPasswordRequest = Schemas["ForgotPasswordRequestDto"];
 export type ForgotPasswordResponse = Schemas["ForgotPasswordResponseDto"];

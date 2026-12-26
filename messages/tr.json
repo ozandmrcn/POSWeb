@@ -1073,6 +1073,16 @@
       "openDashboard": "Panele git",
       "signOut": "Çıkış yap",
       "signingOut": "Çıkış yapılıyor…"
+    },
+    "google": {
+      "continue": "Google ile devam et",
+      "linkBody": "Bu e-postayla bir hesap zaten var. Google’ı bağlamak için şifresini bir kez gir.",
+      "link": "Bağla ve giriş yap",
+      "popupBlocked": "Tarayıcı Google penceresini engelledi. İzin verip tekrar dene.",
+      "rejected": "Google ile giriş kabul edilmedi. Tekrar dene.",
+      "unavailable": "Google ile giriş şu an kullanılamıyor.",
+      "noPassword": "Google ile giriş yapıyorsun, şifren yok.",
+      "addPassword": "Şifre belirle"
     }
   },
   "ComponentsPage": {
