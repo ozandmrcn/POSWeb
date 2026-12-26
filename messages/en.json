@@ -3293,5 +3293,50 @@
     "removeTitle": "Remove the code of {table}?",
     "deadCode": "The printed code stops working at once.",
     "cancel": "Cancel"
+  },
+  "Kiosk": {
+    "title": "Kiosk",
+    "loading": "Loading the menu…",
+    "loadError": "The kiosk could not connect.",
+    "retry": "Try again",
+    "closed": "We are closed right now.",
+    "noMenu": "No menu is set for kiosks.",
+    "done": "Your order number",
+    "payAtCounter": "Show this number at the counter.",
+    "qr": "QR code of your order",
+    "newOrder": "New order",
+    "eatHere": "Eat here",
+    "takeAway": "Take away",
+    "leave": "Leave kiosk mode",
+    "pin": "PIN (4 to 8 digits)",
+    "wrongPin": "Wrong PIN.",
+    "cancel": "Cancel",
+    "pairTitle": "Set up this tablet",
+    "pairBody": "Create a kiosk in the business app and enter its details here.",
+    "kioskId": "Kiosk ID",
+    "kioskSecret": "Kiosk secret",
+    "pair": "Connect",
+    "pairError": "These details were not accepted."
+  },
+  "Pickup": {
+    "title": "Pickup screen",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "error": "The screen could not be loaded."
+  },
+  "Kiosks": {
+    "title": "Kiosks",
+    "body": "Tablets where guests order by themselves. Open /kiosk on the tablet.",
+    "error": "That did not work. Try again.",
+    "name": "Kiosk name",
+    "pair": "Add kiosk",
+    "once": "Shown only once. Enter these on the tablet now.",
+    "kioskId": "Kiosk ID",
+    "kioskSecret": "Kiosk secret",
+    "copy": "Copy",
+    "openOnTablet": "On the tablet open /kiosk.",
+    "revoke": "Revoke",
+    "empty": "No kiosks yet.",
+    "pickup": "Open the pickup screen"
   }
 }

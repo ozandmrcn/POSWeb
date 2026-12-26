@@ -83,6 +83,8 @@ export function requiredPermissionForPath(
   if (pathname === "/orders" || pathname.startsWith("/orders/"))
     return "ORDERS_READ";
   if (pathname === "/table-codes") return "TABLES_WRITE";
+  // Kiosks are the owner's; the backend refuses everyone else.
+  if (pathname === "/kiosks") return "QR_MENUS_WRITE";
   if (pathname === "/messages" || pathname.startsWith("/messages/"))
     return "NOTIFICATIONS_SEND";
   if (pathname === "/stock" || pathname.startsWith("/stock/"))

@@ -223,3 +223,24 @@ export const useRevokeKiosk = (options: GuestAdminOptions) =>
 
 export const usePickupLink = (options: GuestAdminOptions) =>
   useRead<{ code: string }>(options, "pickup", "/v1/pickup-screen");
+
+/** The secret is in this answer only; it is not cached. */
+export function usePairKiosk(options: GuestAdminOptions) {
+  const { manager, client } = context(options);
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: (name: string) =>
+      manager.withSessionRetry(
+        () =>
+          client.post<{ kioskId: string; kioskSecret: string }>("/v1/kiosks", {
+            name,
+          }),
+        { method: "POST" },
+      ),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: keys(options.businessId, "kiosks"),
+      }),
+  });
+}

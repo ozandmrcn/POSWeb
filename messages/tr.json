@@ -3293,5 +3293,50 @@
     "removeTitle": "{table} kodu kaldırılsın mı?",
     "deadCode": "Basılı kod hemen çalışmaz olur.",
     "cancel": "Vazgeç"
+  },
+  "Kiosk": {
+    "title": "Kiosk",
+    "loading": "Menü yükleniyor…",
+    "loadError": "Kiosk bağlanamadı.",
+    "retry": "Tekrar dene",
+    "closed": "Şu an kapalıyız.",
+    "noMenu": "Kiosk için menü seçilmemiş.",
+    "done": "Sipariş numaran",
+    "payAtCounter": "Bu numarayı kasada söyle.",
+    "qr": "Siparişinin QR kodu",
+    "newOrder": "Yeni sipariş",
+    "eatHere": "Burada",
+    "takeAway": "Paket",
+    "leave": "Kiosk modundan çık",
+    "pin": "PIN (4-8 rakam)",
+    "wrongPin": "PIN yanlış.",
+    "cancel": "Vazgeç",
+    "pairTitle": "Bu tableti kur",
+    "pairBody": "İşletme uygulamasında bir kiosk oluştur ve bilgilerini buraya gir.",
+    "kioskId": "Kiosk kimliği",
+    "kioskSecret": "Kiosk gizli anahtarı",
+    "pair": "Bağla",
+    "pairError": "Bu bilgiler kabul edilmedi."
+  },
+  "Pickup": {
+    "title": "Teslim ekranı",
+    "preparing": "Hazırlanıyor",
+    "ready": "Hazır",
+    "error": "Ekran yüklenemedi."
+  },
+  "Kiosks": {
+    "title": "Kiosklar",
+    "body": "Müşterilerin kendi sipariş verdiği tabletler. Tablette /kiosk adresini aç.",
+    "error": "Olmadı. Tekrar dene.",
+    "name": "Kiosk adı",
+    "pair": "Kiosk ekle",
+    "once": "Yalnızca bir kez gösterilir. Bunları şimdi tablette gir.",
+    "kioskId": "Kiosk kimliği",
+    "kioskSecret": "Kiosk gizli anahtarı",
+    "copy": "Kopyala",
+    "openOnTablet": "Tablette /kiosk adresini aç.",
+    "revoke": "İptal et",
+    "empty": "Henüz kiosk yok.",
+    "pickup": "Teslim ekranını aç"
   }
 }
