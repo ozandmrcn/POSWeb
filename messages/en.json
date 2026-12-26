@@ -3131,5 +3131,89 @@
     "save": "Save profile",
     "saved": "Saved.",
     "error": "The profile could not be saved. Check the phone number."
+  },
+  "Guest": {
+    "tableTitle": "Table menu",
+    "loading": "Loading…",
+    "loadError": "This page could not be loaded. Try again.",
+    "oldCode": "This table code is no longer valid. Ask the staff.",
+    "noOrder": "This order was not found.",
+    "closed": "We are closed right now.",
+    "close": "Close",
+    "add": "Add {name}",
+    "less": "One less {name}",
+    "cart": "See order ({count}) · {total}",
+    "yourOrder": "Your order",
+    "estimate": "The final amount is what the business confirms.",
+    "lineNote": "Note for this item",
+    "orderNote": "Note for the order",
+    "send": "Order · {total}",
+    "sending": "Sending…",
+    "total": "Total",
+    "state": {
+      "WAITING": "Waiting for approval",
+      "ACCEPTED": "Accepted",
+      "REJECTED": "The order was not accepted",
+      "CANCELLED": "Cancelled",
+      "OPEN_ORDER": "Accepted, waiting for the kitchen",
+      "PREPARING": "Being prepared",
+      "READY": "Ready",
+      "SERVED": "Served"
+    },
+    "call": {
+      "open": "Call the waiter",
+      "body": "What do you need?",
+      "table": "Your table",
+      "pickTable": "Choose your table",
+      "note": "Something else (for “Other”)",
+      "cancel": "Cancel the call",
+      "reason": {
+        "ORDER": "I want to order",
+        "BILL": "The bill, please",
+        "OTHER": "Other"
+      },
+      "status": {
+        "WAITING": "The waiter has been called.",
+        "TAKEN": "A waiter is on the way.",
+        "DONE": "Done. You can call again.",
+        "CANCELLED": "The call was cancelled.",
+        "EXPIRED": "Nobody answered in time. You can call again."
+      }
+    },
+    "payment": {
+      "online": "Pay online",
+      "counter": "You can pay at the counter with the order number.",
+      "why": "The payment provider asks for these. They are not saved.",
+      "go": "Continue to payment",
+      "paid": "Paid: {amount}",
+      "refunded": "Refunded: {amount}",
+      "failed": "The payment did not go through.",
+      "pending": "The payment is still being checked.",
+      "fields": {
+        "name": "Name",
+        "surname": "Surname",
+        "email": "E-mail",
+        "gsmNumber": "Mobile number",
+        "identityNumber": "Identity number",
+        "address": "Address",
+        "city": "City"
+      }
+    },
+    "errors": {
+      "ORDERING_DISABLED": "Ordering from the table is off right now.",
+      "BUSINESS_CLOSED": "We are closed right now.",
+      "PRODUCT_INACTIVE": "Something in your order is no longer on the menu.",
+      "PRODUCT_SOLD_OUT": "Something in your order is sold out.",
+      "TOO_MANY_OPEN_ORDERS": "This table has too many waiting orders.",
+      "RATE_LIMITED": "Too many tries. Wait a minute.",
+      "WAITER_CALLS_DISABLED": "Calling the waiter is off.",
+      "WAITER_ALREADY_CALLED": "A waiter is already called for this table.",
+      "WAITER_CALL_TOO_SOON": "You called a moment ago. Wait a little.",
+      "ONLINE_PAYMENTS_DISABLED": "Online payment is off. Pay at the counter.",
+      "ORDER_NOT_PAYABLE": "This order cannot be paid online now.",
+      "FEATURE_DISABLED": "Online payment is not available. Pay at the counter.",
+      "NOT_FOUND": "This code is no longer valid.",
+      "generic": "That did not work. Try again."
+    }
   }
 }

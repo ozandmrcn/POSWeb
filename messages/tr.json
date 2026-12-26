@@ -3131,5 +3131,89 @@
     "save": "Profili kaydet",
     "saved": "Kaydedildi.",
     "error": "Profil kaydedilemedi. Telefon numarasını kontrol et."
+  },
+  "Guest": {
+    "tableTitle": "Masa menüsü",
+    "loading": "Yükleniyor…",
+    "loadError": "Sayfa yüklenemedi. Tekrar dene.",
+    "oldCode": "Bu masa kodu artık geçerli değil. Personele sor.",
+    "noOrder": "Bu sipariş bulunamadı.",
+    "closed": "Şu an kapalıyız.",
+    "close": "Kapat",
+    "add": "{name} ekle",
+    "less": "{name} bir azalt",
+    "cart": "Siparişi gör ({count}) · {total}",
+    "yourOrder": "Siparişin",
+    "estimate": "Kesin tutarı işletme onaylar.",
+    "lineNote": "Bu ürün için not",
+    "orderNote": "Sipariş notu",
+    "send": "Sipariş ver · {total}",
+    "sending": "Gönderiliyor…",
+    "total": "Toplam",
+    "state": {
+      "WAITING": "Onay bekliyor",
+      "ACCEPTED": "Onaylandı",
+      "REJECTED": "Sipariş kabul edilmedi",
+      "CANCELLED": "İptal edildi",
+      "OPEN_ORDER": "Onaylandı, mutfak bekliyor",
+      "PREPARING": "Hazırlanıyor",
+      "READY": "Hazır",
+      "SERVED": "Servis edildi"
+    },
+    "call": {
+      "open": "Garson çağır",
+      "body": "Neye ihtiyacın var?",
+      "table": "Masan",
+      "pickTable": "Masanı seç",
+      "note": "Başka bir şey (“Diğer” için)",
+      "cancel": "Çağrıyı iptal et",
+      "reason": {
+        "ORDER": "Sipariş vereceğim",
+        "BILL": "Hesap lütfen",
+        "OTHER": "Diğer"
+      },
+      "status": {
+        "WAITING": "Garson çağrıldı.",
+        "TAKEN": "Garson yolda.",
+        "DONE": "Tamamlandı. Tekrar çağırabilirsin.",
+        "CANCELLED": "Çağrı iptal edildi.",
+        "EXPIRED": "Zamanında yanıt gelmedi. Tekrar çağırabilirsin."
+      }
+    },
+    "payment": {
+      "online": "Online öde",
+      "counter": "Sipariş numaranla kasada ödeyebilirsin.",
+      "why": "Ödeme kuruluşu bu bilgileri istiyor. Kaydedilmez.",
+      "go": "Ödemeye devam et",
+      "paid": "Ödendi: {amount}",
+      "refunded": "İade edildi: {amount}",
+      "failed": "Ödeme gerçekleşmedi.",
+      "pending": "Ödeme henüz kontrol ediliyor.",
+      "fields": {
+        "name": "Ad",
+        "surname": "Soyad",
+        "email": "E-posta",
+        "gsmNumber": "Cep telefonu",
+        "identityNumber": "Kimlik numarası",
+        "address": "Adres",
+        "city": "Şehir"
+      }
+    },
+    "errors": {
+      "ORDERING_DISABLED": "Masadan sipariş şu an kapalı.",
+      "BUSINESS_CLOSED": "Şu an kapalıyız.",
+      "PRODUCT_INACTIVE": "Siparişindeki bir ürün artık menüde yok.",
+      "PRODUCT_SOLD_OUT": "Siparişindeki bir ürün tükendi.",
+      "TOO_MANY_OPEN_ORDERS": "Bu masada çok fazla bekleyen sipariş var.",
+      "RATE_LIMITED": "Çok fazla deneme. Bir dakika bekle.",
+      "WAITER_CALLS_DISABLED": "Garson çağırma kapalı.",
+      "WAITER_ALREADY_CALLED": "Bu masa için garson zaten çağrıldı.",
+      "WAITER_CALL_TOO_SOON": "Az önce çağırdın. Biraz bekle.",
+      "ONLINE_PAYMENTS_DISABLED": "Online ödeme kapalı. Kasada öde.",
+      "ORDER_NOT_PAYABLE": "Bu sipariş şu an online ödenemez.",
+      "FEATURE_DISABLED": "Online ödeme kullanılamıyor. Kasada öde.",
+      "NOT_FOUND": "Bu kod artık geçerli değil.",
+      "generic": "Olmadı. Tekrar dene."
+    }
   }
 }

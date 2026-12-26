@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { MenuWaiterCall } from "@/features/guest/components/menu-waiter-call";
 import { readMenuById } from "@/features/public-menu/server";
 import type { PublicQrMenuResponse } from "@/lib/api/types";
 import { PublicQrMenuPageContent } from "@/features/qr-menus/components/public-qr-menu-page-content";
@@ -52,6 +53,7 @@ export default async function PublicQrMenuPage({
   const initial = await readMenuById(qrMenuId);
   return (
     <QueryProvider>
+      <MenuWaiterCall qrMenuId={qrMenuId} />
       <PublicQrMenuPageContent
         qrMenuId={qrMenuId}
         initialData={

@@ -34,6 +34,7 @@ export function MenuView({
   headerExtra,
   onPick,
   embedded = false,
+  itemAction,
 }: {
   menu: PublicMenu;
   /** Language and theme switches on the public page. */
@@ -41,6 +42,8 @@ export function MenuView({
   onPick?: (pick: MenuPick) => void;
   /** Inside the editor's phone frame: no viewport height, no sticky bar. */
   embedded?: boolean;
+  /** Ordering controls under each item. */
+  itemAction?: (item: PublicMenuItem) => ReactNode;
 }) {
   const t = useTranslations("PublicQrMenuPage");
   const locale = useLocale();
@@ -73,6 +76,7 @@ export function MenuView({
       accent={accent}
       locale={locale}
       onPick={onPick}
+      action={itemAction?.(item)}
     />
   );
   const listClass =
@@ -228,7 +232,9 @@ function Item({
   accent,
   locale,
   onPick,
+  action,
 }: {
+  action?: ReactNode;
   item: PublicMenuItem;
   layout: string;
   details: boolean;
@@ -317,6 +323,7 @@ function Item({
         <p className="mt-1 text-lg font-bold" style={accent}>
           {price}
         </p>
+        {action}
         {onPick && (
           <button
             type="button"
