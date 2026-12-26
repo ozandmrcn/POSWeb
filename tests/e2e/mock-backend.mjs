@@ -68,6 +68,8 @@ function seedRoles(businessId) {
     roles.get(businessId).set(r.id, { ...r, businessId });
   }
 }
+const users = new Map();
+const sessions = new Map();
 const accessIndex = new Map();
 // Unused staff invites by code; a redeemed code is removed.
 const staffInvites = new Map();
