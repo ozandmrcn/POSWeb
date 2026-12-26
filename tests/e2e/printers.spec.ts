@@ -28,12 +28,14 @@ test("owner manages stations, auto-send, and test print in Printers app", async 
   await page.getByLabel("Station name").fill("Kitchen");
   await page.getByRole("button", { name: "Add station" }).click();
   await expect(page.getByText("Station saved.")).toBeVisible();
-  await expect(page.getByText("Kitchen")).toBeVisible();
+  await expect(
+    page.getByText("Kitchen", { exact: true }).first(),
+  ).toBeVisible();
 
   await page.getByRole("button", { name: "Test print" }).first().click();
   await expect(page.getByText("Test print queued.")).toBeVisible();
 
-  await page.getByLabel("Off").click();
+  await page.getByLabel("Off", { exact: true }).click();
   await expect(page.getByText("Print settings updated.")).toBeVisible();
   await expectNoHorizontalOverflow(page);
 

@@ -51,13 +51,13 @@ test("en owner reorders with the keyboard and the order persists", async ({
   await expect(
     page.getByRole("button", { name: COPY.en.saveOrder }),
   ).toBeHidden();
-  expect(await tableNames(page)).toEqual(COPY.en.moved);
+  await expect.poll(() => tableNames(page)).toEqual(COPY.en.moved);
 
   await page.reload();
   await expect(
     page.getByRole("button", { name: COPY.en.editOrder }),
   ).toBeVisible();
-  expect(await tableNames(page)).toEqual(COPY.en.moved);
+  await expect.poll(() => tableNames(page)).toEqual(COPY.en.moved);
 });
 
 test("en cancel keeps the API order and a 409 shows the conflict banner", async ({
@@ -108,7 +108,7 @@ test("en a table is dragged onto another one's place", async ({
   await expect(
     page.getByRole("button", { name: COPY.en.editOrder }),
   ).toBeVisible();
-  expect(await tableNames(page)).toEqual(COPY.en.moved);
+  await expect.poll(() => tableNames(page)).toEqual(COPY.en.moved);
 });
 
 test("en the down arrow moves a table one row", async ({ page }, testInfo) => {

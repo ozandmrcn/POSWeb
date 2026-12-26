@@ -120,7 +120,8 @@ for (const locale of ["en", "tr"] as const) {
     expect(await spillingTexts(page)).toEqual([]);
 
     await page.goto(`/${locale}/staff/permissions`);
-    await expect(page.getByText(PERMISSIONS[0].description)).toHaveCount(6);
+    // The editor names each permission itself and shows one role at a time.
+    await expect(page.getByRole("checkbox").first()).toBeVisible();
     // Each editor loads on its own; measure once all of them are there.
     await expect(page.locator("[data-pos-os-loader]")).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
@@ -186,9 +187,7 @@ for (const locale of ["en", "tr"] as const) {
       `set${locale}${testInfo.project.name.replaceAll("-", "")}`,
     );
     await page.goto(`/${locale}/settings`);
-    const rows = page
-      .locator("div")
-      .filter({ has: page.locator(':scope > button[draggable="true"]') });
+    const rows = page.locator("[data-order-unit]");
     await expect(rows.first()).toBeVisible();
     const spills = await rows.evaluateAll((elements) =>
       elements.flatMap((row) =>

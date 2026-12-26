@@ -37,7 +37,7 @@ test("a custom role gates the staff actions a cashier may use", async ({
   const roleResponse = await ownerPost(request, token, "/v1/roles", {
     name: "Runner",
     templateRole: "CASHIER",
-    permissions: ["TABLES_WRITE"],
+    permissions: ["TABLES_READ", "TABLES_WRITE"],
   });
   expect(roleResponse.ok()).toBeTruthy();
   const role = (await roleResponse.json()) as { id: string };
@@ -60,7 +60,7 @@ test("a custom role gates the staff actions a cashier may use", async ({
   // The owner sees the custom role in the roles section.
   await signInToFloor(page, "owner", key);
   await page.goto("/en/staff");
-  await expect(page.getByText("Runner")).toBeVisible();
+  await expect(page.getByText("Runner", { exact: true }).first()).toBeVisible();
 
   // The cashier has TABLES_WRITE but not TABLES_REORDER.
   await signIn(page, email);

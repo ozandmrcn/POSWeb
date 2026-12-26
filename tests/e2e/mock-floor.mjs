@@ -14,7 +14,7 @@
 const PASSWORD = "Demo!2345";
 const TABLE_NAMES = ["Table 1", "Table 2", "Table 20", "Terrace corner 4"];
 const EMAIL =
-  /^floor\.(owner|cashier|waiter|areas|nolink)\.([\w-]+)@demo\.cafe$/;
+  /^floor\.(owner|cashier|waiter|areas|nolink|manager)\.([\w-]+)@demo\.cafe$/;
 
 const AREA_PERMISSIONS = [
   "TABLE_AREAS_CREATE",
