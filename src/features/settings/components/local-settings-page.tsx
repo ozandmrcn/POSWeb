@@ -57,6 +57,7 @@ import {
   reorderItemClassName,
   useDragReorder,
 } from "@/components/use-drag-reorder";
+import { GuestOrderingSettings } from "@/features/customer-orders/components/guest-ordering-settings";
 import { OrderApprovalSetting } from "@/features/orders/components/order-approval-setting";
 import { WorkSetting } from "@/features/work/components/work-setting";
 import { AreaSettings } from "@/features/tables/components/area-settings";
@@ -339,6 +340,8 @@ export function LocalSettingsPage() {
       <OrderApprovalSetting />
 
       <WorkSetting />
+
+      <GuestOrderingSettings />
 
       <Button
         type="button"

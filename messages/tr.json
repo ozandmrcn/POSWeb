@@ -2431,7 +2431,15 @@
       "tableInactive": "Masa kullanımda değil.",
       "notFound": "Bu isteğin ihtiyaç duyduğu bir kayıt artık yok.",
       "rateLimited": "Çok fazla deneme. Biraz bekle."
-    }
+    },
+    "viewsLabel": "İstek görünümleri",
+    "views": {
+      "requests": "İstekler",
+      "calls": "Garson çağrıları"
+    },
+    "orderNumber": "Sipariş numarası",
+    "find": "Bul",
+    "showAll": "Tümünü göster"
   },
   "AdminUsers": {
     "title": "Kullanıcı yönetimi",
@@ -3215,5 +3223,75 @@
       "NOT_FOUND": "Bu kod artık geçerli değil.",
       "generic": "Olmadı. Tekrar dene."
     }
+  },
+  "WaiterCalls": {
+    "title": "Garson çağrıları",
+    "loadError": "Çağrılar yüklenemedi.",
+    "alreadyTaken": "Bu çağrıyı başkası aldı.",
+    "error": "Olmadı. Tekrar dene.",
+    "empty": "Açık çağrı yok.",
+    "noTable": "Masasız",
+    "reason": {
+      "ORDER": "Sipariş verecek",
+      "BILL": "Hesap istiyor",
+      "OTHER": "Başka bir şey"
+    },
+    "taken": "Bir garson yolda.",
+    "waiting": "Bekliyor",
+    "left": "{minutes} dk kaldı",
+    "take": "Ben bakıyorum",
+    "finish": "Tamamlandı",
+    "mute": "Bu masayı benim için sustur",
+    "unmute": "Bu masanın sesini aç"
+  },
+  "GuestOrdering": {
+    "title": "Masadan sipariş",
+    "tableCodes": "Masa kodları",
+    "kiosks": "Kiosklar ve teslim ekranı",
+    "loadError": "Bu ayarlar yüklenemedi.",
+    "saveError": "Değişiklik kaydedilmedi.",
+    "mode": "Masa kodu ne sunar",
+    "modes": {
+      "MENU": "Yalnızca menü",
+      "ORDER": "Menü ve sipariş",
+      "WAITER_CALL": "Menü ve garson çağırma",
+      "BOTH": "Sipariş ve garson çağırma"
+    },
+    "menu": "Masada gösterilen menü",
+    "noMenu": "Menü seçilmedi",
+    "autoAccept": "Müşteri siparişlerini otomatik onayla",
+    "autoAcceptHint": "Kapalıyken her siparişi önce personel onaylar.",
+    "online": "Online ödeme",
+    "onlineHint": "Müşteriler onaylanan siparişi ödeme kuruluşu üzerinden ödeyebilir.",
+    "callsTitle": "Garson çağırma",
+    "onPrintedMenus": "Basılı menülerde düğme",
+    "onKiosks": "Kiosklarda düğme",
+    "whoIsCalled": "Kimler çağrılır",
+    "roles": {
+      "MANAGER": "Müdürler",
+      "CASHIER": "Kasiyerler",
+      "WAITER": "Garsonlar"
+    },
+    "openMinutes": "Çağrı açık kalma süresi (dakika)",
+    "save": "Kaydet"
+  },
+  "TableCodes": {
+    "title": "Masa kodları",
+    "body": "Yazdırıp masalara koy. Müşteriler okutunca menüyü görür.",
+    "loading": "Yükleniyor…",
+    "error": "Olmadı. Tekrar dene.",
+    "create": "Eksik kodları oluştur",
+    "print": "Yazdır",
+    "empty": "Henüz kod yok.",
+    "qrAlt": "{table} QR kodu",
+    "blocked": "Engelli",
+    "block": "Engelle",
+    "unblock": "Engeli kaldır",
+    "replace": "Yenile",
+    "remove": "Kaldır",
+    "replaceTitle": "{table} kodu yenilensin mi?",
+    "removeTitle": "{table} kodu kaldırılsın mı?",
+    "deadCode": "Basılı kod hemen çalışmaz olur.",
+    "cancel": "Vazgeç"
   }
 }

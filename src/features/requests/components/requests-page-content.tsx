@@ -24,6 +24,7 @@ import { useListAllProducts } from "@/features/menu/hooks/use-list-all-products"
 import { mayUser } from "@/features/permissions/may-user";
 import { useListTables } from "@/features/tables/hooks/use-list-tables";
 import { useTableLabels } from "@/features/tables/hooks/use-table-labels";
+import { Link } from "@/i18n/navigation";
 import { useSessionState } from "@/lib/session/use-session-state";
 import { useAcceptTableRequest } from "../hooks/use-accept-table-request";
 import { useCancelTableRequest } from "../hooks/use-cancel-table-request";
@@ -38,6 +39,8 @@ import type {
   TableRequestStatus,
   TableRequestType,
 } from "../types";
+import { useFindOrder } from "../hooks/use-find-order";
+import { WaiterCalls } from "./waiter-calls";
 import { RequestCard } from "./request-card";
 import { RequestCreateForm } from "./request-create-form";
 
@@ -52,7 +55,12 @@ const STATUSES: TableRequestStatus[] = [
   "EXPIRED",
 ];
 
-export function RequestsPageContent() {
+export function RequestsPageContent({
+  view = "requests",
+}: {
+  /** The calls view is where a waiter call notice leads. */
+  view?: "requests" | "calls";
+}) {
   const t = useTranslations("RequestsPage");
   const locale = useLocale();
   const sessionState = useSessionState();
@@ -67,6 +75,9 @@ export function RequestsPageContent() {
   const [chosenStatus, setStatus] = useState<StatusFilter | null>(null);
   const status = chosenStatus ?? (canHandle ? "PENDING" : "ALL");
   const [type, setType] = useState<TableRequestType | "ALL">("ALL");
+  const [numberDraft, setNumberDraft] = useState("");
+  const [orderNumber, setOrderNumber] = useState<number | null>(null);
+  const found = useFindOrder({ businessId, orderNumber });
   const [rejecting, setRejecting] = useState<TableRequest | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectError, setRejectError] = useState<string | null>(null);
@@ -115,7 +126,9 @@ export function RequestsPageContent() {
     );
   }
 
-  const rows = requests.data?.data ?? [];
+  // A looked-up number replaces the queue until the search is cleared.
+  const rows =
+    (orderNumber === null ? requests.data?.data : found.data?.data) ?? [];
   const currency = products.data?.[0]?.currency ?? "TRY";
   const busy = accept.isPending || complete.isPending || cancel.isPending;
 
@@ -182,106 +195,168 @@ export function RequestsPageContent() {
         </div>
       </header>
 
-      {canCreate && (
-        <RequestCreateForm
-          businessId={businessId}
-          tables={tableRows.map((table) => ({
-            id: table.id,
-            name: tableNames.get(table.id) ?? table.name,
-          }))}
-          products={(products.data ?? []).filter((item) => item.isActive)}
-        />
-      )}
-
-      <section className="grid grid-cols-1 gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
-        <label className="block">
-          <span className="text-sm font-medium">{t("statusFilter")}</span>
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value as StatusFilter)}
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+      <nav aria-label={t("viewsLabel")} className="flex flex-wrap gap-2">
+        {(["requests", "calls"] as const).map((name) => (
+          <Link
+            key={name}
+            href={name === "calls" ? "/requests?view=calls" : "/requests"}
+            aria-current={view === name ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center rounded-2xl border px-4 font-medium ${view === name ? "bg-primary text-primary-foreground" : "bg-card"}`}
           >
-            <option value="ALL">{t("allStatuses")}</option>
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {t(`status.${value}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="text-sm font-medium">{t("typeFilter")}</span>
-          <select
-            value={type}
-            onChange={(event) =>
-              setType(event.target.value as TableRequestType | "ALL")
-            }
-            className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
-          >
-            <option value="ALL">{t("allTypes")}</option>
-            <option value="SERVICE">{t("service")}</option>
-            <option value="ADD_ITEMS">{t("addItems")}</option>
-          </select>
-        </label>
-      </section>
-
-      <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {rows.map((request) => (
-          <RequestCard
-            key={request.id}
-            request={request}
-            tableName={
-              request.tableId ? (tableNames.get(request.tableId) ?? null) : null
-            }
-            locale={locale}
-            currency={currency}
-            canHandle={canHandle}
-            // Without the permission to handle, only one's own are listed.
-            canCancel={
-              !canHandle &&
-              canCreate &&
-              (request.status === "PENDING" || request.status === "ACCEPTED")
-            }
-            busy={busy}
-            error={failed?.id === request.id ? failed.text : null}
-            onAccept={() => void runAction(request, accept)}
-            onReject={() => setRejecting(request)}
-            onComplete={() => void runAction(request, complete)}
-            onCancel={() => void runAction(request, cancel)}
-          />
+            {t(`views.${name}`)}
+          </Link>
         ))}
-      </section>
-      {/* A refused request can leave the list; its reason must stay visible. */}
-      {failed && !rows.some((row) => row.id === failed.id) && (
-        <Banner variant="error" title={failed.text} />
-      )}
-
-      {requests.hasNextPage && (
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="min-h-12 self-center"
-          disabled={requests.isFetchingNextPage}
-          onClick={() => void requests.fetchNextPage()}
-        >
-          {requests.isFetchingNextPage ? t("loadingMore") : t("loadMore")}
-        </Button>
-      )}
-
-      {rows.length === 0 && (
-        <section className="grid min-h-56 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center">
-          <div>
-            <CircleAlert
-              aria-hidden="true"
-              className="mx-auto size-10 text-muted-foreground"
+      </nav>
+      {view === "calls" ? (
+        <WaiterCalls businessId={businessId} tableNames={tableNames} />
+      ) : (
+        <>
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const value = Number(numberDraft);
+              setOrderNumber(
+                Number.isInteger(value) && value > 0 ? value : null,
+              );
+            }}
+          >
+            <label className="block text-sm font-medium">
+              {t("orderNumber")}
+              <input
+                inputMode="numeric"
+                value={numberDraft}
+                maxLength={6}
+                onChange={(event) => setNumberDraft(event.target.value)}
+                className="mt-1 min-h-12 w-36 rounded-2xl border bg-background px-3 text-base"
+              />
+            </label>
+            <Button type="submit" variant="outline" className="min-h-12">
+              {t("find")}
+            </Button>
+            {orderNumber !== null && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="min-h-12"
+                onClick={() => {
+                  setOrderNumber(null);
+                  setNumberDraft("");
+                }}
+              >
+                {t("showAll")}
+              </Button>
+            )}
+          </form>
+          {canCreate && (
+            <RequestCreateForm
+              businessId={businessId}
+              tables={tableRows.map((table) => ({
+                id: table.id,
+                name: tableNames.get(table.id) ?? table.name,
+              }))}
+              products={(products.data ?? []).filter((item) => item.isActive)}
             />
-            <h2 className="mt-3 text-xl font-semibold">{t("emptyTitle")}</h2>
-            <p className="mt-2 text-base text-muted-foreground">
-              {t("emptyBody")}
-            </p>
-          </div>
-        </section>
+          )}
+
+          <section className="grid grid-cols-1 gap-3 rounded-3xl border bg-card p-4 shadow-sm sm:grid-cols-2 sm:p-5">
+            <label className="block">
+              <span className="text-sm font-medium">{t("statusFilter")}</span>
+              <select
+                value={status}
+                onChange={(event) =>
+                  setStatus(event.target.value as StatusFilter)
+                }
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              >
+                <option value="ALL">{t("allStatuses")}</option>
+                {STATUSES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`status.${value}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="text-sm font-medium">{t("typeFilter")}</span>
+              <select
+                value={type}
+                onChange={(event) =>
+                  setType(event.target.value as TableRequestType | "ALL")
+                }
+                className="mt-1 min-h-12 w-full rounded-2xl border bg-background px-3 text-base"
+              >
+                <option value="ALL">{t("allTypes")}</option>
+                <option value="SERVICE">{t("service")}</option>
+                <option value="ADD_ITEMS">{t("addItems")}</option>
+              </select>
+            </label>
+          </section>
+
+          <section className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {rows.map((request) => (
+              <RequestCard
+                key={request.id}
+                request={request}
+                tableName={
+                  request.tableId
+                    ? (tableNames.get(request.tableId) ?? null)
+                    : null
+                }
+                locale={locale}
+                currency={currency}
+                canHandle={canHandle}
+                // Without the permission to handle, only one's own are listed.
+                canCancel={
+                  !canHandle &&
+                  canCreate &&
+                  (request.status === "PENDING" ||
+                    request.status === "ACCEPTED")
+                }
+                busy={busy}
+                error={failed?.id === request.id ? failed.text : null}
+                onAccept={() => void runAction(request, accept)}
+                onReject={() => setRejecting(request)}
+                onComplete={() => void runAction(request, complete)}
+                onCancel={() => void runAction(request, cancel)}
+              />
+            ))}
+          </section>
+          {/* A refused request can leave the list; its reason must stay visible. */}
+          {failed && !rows.some((row) => row.id === failed.id) && (
+            <Banner variant="error" title={failed.text} />
+          )}
+
+          {orderNumber === null && requests.hasNextPage && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="min-h-12 self-center"
+              disabled={requests.isFetchingNextPage}
+              onClick={() => void requests.fetchNextPage()}
+            >
+              {requests.isFetchingNextPage ? t("loadingMore") : t("loadMore")}
+            </Button>
+          )}
+
+          {rows.length === 0 && (
+            <section className="grid min-h-56 place-items-center rounded-3xl border border-dashed bg-card p-8 text-center">
+              <div>
+                <CircleAlert
+                  aria-hidden="true"
+                  className="mx-auto size-10 text-muted-foreground"
+                />
+                <h2 className="mt-3 text-xl font-semibold">
+                  {t("emptyTitle")}
+                </h2>
+                <p className="mt-2 text-base text-muted-foreground">
+                  {t("emptyBody")}
+                </p>
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       {rejecting && (

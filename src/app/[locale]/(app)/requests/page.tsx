@@ -3,6 +3,11 @@ import { RequestsPageContent } from "@/features/requests/components/requests-pag
 
 export const instant = false;
 
-export default function RequestsPage() {
-  return <RequestsPageContent />;
+export default async function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { view } = await searchParams;
+  return <RequestsPageContent view={view === "calls" ? "calls" : "requests"} />;
 }

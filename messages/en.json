@@ -2431,7 +2431,15 @@
       "tableInactive": "The table is not in use.",
       "notFound": "Something this request needs no longer exists.",
       "rateLimited": "Too many tries. Wait a moment."
-    }
+    },
+    "viewsLabel": "Request views",
+    "views": {
+      "requests": "Requests",
+      "calls": "Waiter calls"
+    },
+    "orderNumber": "Order number",
+    "find": "Find",
+    "showAll": "Show all"
   },
   "AdminUsers": {
     "title": "User administration",
@@ -3215,5 +3223,75 @@
       "NOT_FOUND": "This code is no longer valid.",
       "generic": "That did not work. Try again."
     }
+  },
+  "WaiterCalls": {
+    "title": "Waiter calls",
+    "loadError": "Calls could not be loaded.",
+    "alreadyTaken": "Someone else already took this call.",
+    "error": "That did not work. Try again.",
+    "empty": "No open calls.",
+    "noTable": "No table",
+    "reason": {
+      "ORDER": "Wants to order",
+      "BILL": "Asks for the bill",
+      "OTHER": "Something else"
+    },
+    "taken": "A waiter is on the way.",
+    "waiting": "Waiting",
+    "left": "{minutes} min left",
+    "take": "I will take it",
+    "finish": "Done",
+    "mute": "Mute this table for me",
+    "unmute": "Unmute this table"
+  },
+  "GuestOrdering": {
+    "title": "Ordering from the table",
+    "tableCodes": "Table codes",
+    "kiosks": "Kiosks and pickup screen",
+    "loadError": "These settings could not be loaded.",
+    "saveError": "The change was not saved.",
+    "mode": "A table code offers",
+    "modes": {
+      "MENU": "The menu only",
+      "ORDER": "Menu and ordering",
+      "WAITER_CALL": "Menu and waiter call",
+      "BOTH": "Ordering and waiter call"
+    },
+    "menu": "Menu shown at the table",
+    "noMenu": "No menu chosen",
+    "autoAccept": "Accept customer orders automatically",
+    "autoAcceptHint": "When off, staff approve each order first.",
+    "online": "Online payment",
+    "onlineHint": "Guests can pay an accepted order through the payment provider.",
+    "callsTitle": "Calling the waiter",
+    "onPrintedMenus": "Button on printed menus",
+    "onKiosks": "Button on kiosks",
+    "whoIsCalled": "Who is called",
+    "roles": {
+      "MANAGER": "Managers",
+      "CASHIER": "Cashiers",
+      "WAITER": "Waiters"
+    },
+    "openMinutes": "A call stays open (minutes)",
+    "save": "Save"
+  },
+  "TableCodes": {
+    "title": "Table codes",
+    "body": "Print these and put them on the tables. Guests scan them to see the menu.",
+    "loading": "Loading…",
+    "error": "That did not work. Try again.",
+    "create": "Create missing codes",
+    "print": "Print",
+    "empty": "No codes yet.",
+    "qrAlt": "QR code of {table}",
+    "blocked": "Blocked",
+    "block": "Block",
+    "unblock": "Unblock",
+    "replace": "Replace",
+    "remove": "Remove",
+    "replaceTitle": "Replace the code of {table}?",
+    "removeTitle": "Remove the code of {table}?",
+    "deadCode": "The printed code stops working at once.",
+    "cancel": "Cancel"
   }
 }
