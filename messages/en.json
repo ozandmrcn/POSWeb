@@ -3456,5 +3456,13 @@
       "FAILED": "Failed"
     },
     "ownerOnly": "Only the owner can see this."
+  },
+  "Push": {
+    "label": "Notifications on this device",
+    "hint": "Get new orders and calls even when the app is closed.",
+    "unsupported": "This browser cannot receive them. On iPhone, install the app first (iOS 16.4 or later).",
+    "denied": "Notifications are blocked in the browser settings.",
+    "unavailable": "Notifications are not set up on the server yet.",
+    "error": "That did not work. Try again."
   }
 }

@@ -3456,5 +3456,13 @@
       "FAILED": "Başarısız"
     },
     "ownerOnly": "Bunu yalnızca işletme sahibi görebilir."
+  },
+  "Push": {
+    "label": "Bu cihazda bildirimler",
+    "hint": "Uygulama kapalıyken de yeni siparişleri ve çağrıları al.",
+    "unsupported": "Bu tarayıcı alamıyor. iPhone’da önce uygulamayı kur (iOS 16.4 ve üstü).",
+    "denied": "Bildirimler tarayıcı ayarlarında engelli.",
+    "unavailable": "Bildirimler sunucuda henüz kurulu değil.",
+    "error": "Olmadı. Tekrar dene."
   }
 }

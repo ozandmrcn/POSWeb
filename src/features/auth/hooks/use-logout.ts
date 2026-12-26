@@ -16,6 +16,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
+import { disablePush } from "@/features/push/device";
 import {
   session as defaultSession,
   type SessionManager,
@@ -30,7 +31,11 @@ export function logoutMutationOptions(options: LogoutOptions = {}) {
   const manager = options.manager ?? defaultSession;
   return mutationOptions({
     mutationKey: authKeys.logout(null),
-    mutationFn: () => manager.signOut(),
+    mutationFn: async () => {
+      // The device stops receiving this person's messages first.
+      await disablePush(manager).catch(() => {});
+      await manager.signOut();
+    },
   });
 }
 

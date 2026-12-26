@@ -12,13 +12,14 @@
  */
 "use client";
 
+import { syncPush } from "@/features/push/device";
 import { StartWorkScreen } from "@/features/work/components/start-work-screen";
 import { EndWorkButton } from "@/features/work/components/work-buttons";
 import { OutsideHoursScreen } from "@/components/layout/outside-hours-screen";
 import { useWorkStatus } from "@/features/work/hooks/use-work-status";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { Banner } from "@/components/banner";
 import { AppShell } from "./app-shell";
@@ -202,6 +203,12 @@ export function PosRouteGuard({ children }: { children: ReactNode }) {
     businessId: activeBusinessId,
     enabled: signedIn && me.data?.userRole !== "OWNER",
   });
+
+  // A push device belongs to the business it was registered in.
+  const locale = useLocale();
+  useEffect(() => {
+    if (activeBusinessId) void syncPush(locale).catch(() => {});
+  }, [activeBusinessId, locale]);
 
   useBillRealtime({
     businessId: activeBusinessId,
